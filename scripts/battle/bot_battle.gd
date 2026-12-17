@@ -35,8 +35,8 @@ static func spawn_of(bot: BotCastle, plan: AttackPlan) -> Vector2i:
 
 
 ## Bitwa z danych serwera: odpowiedź `start_attack` (AttackStart.parse_response) albo job workera
-## w tym samym kształcie. Null, gdy dane dotyczą innego bota, plan nie pasuje do armii (z falami ataku, #691,
-## tylko do 1. fali), fale (`front`, `squad_limit`, `waves`) łamią limity albo strona startu (`side`, #601) jest zła.
+## w tym samym kształcie. Null, gdy dane dotyczą innego bota, plan nie pasuje do armii i jej fal
+## (ADR 0176), fale (`front`, `squad_limit`, `waves`) łamią limity albo strona startu (`side`, #601) jest zła.
 static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle:
 	if bot == null or army.is_empty() or int(start.get("bot_idx", -1)) != bot.index:
 		return null

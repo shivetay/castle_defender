@@ -35,14 +35,14 @@ const START2_BADGE := "Obóz 2"
 ## Mgła (#28, #355, #828): chmury nad całym obszarem zamku, bez zarysów budynków.
 ## Margines mgły wokół zabudowy, w kratkach (#355).
 const FOG_MARGIN := 1
-## Przezroczystość strzałek innych fal niż wybrana (ADR 0174).
+## Przezroczystość strzałek innych fal niż wybrana (ADR 0176).
 const OTHER_WAVE_DIM := 0.3
 
 var bot: BotCastle
 var plan: AttackPlan
 ## Oddziały w ataku [rodzaj, liczba] ze wszystkich fal, w kolejności planu (oddział 1 = pierwszy).
 var squads: Array = []
-## Wielkości fal ataku (AttackPlan.wave_list, ADR 0174); puste: cała armia w jednej fali.
+## Wielkości fal ataku (AttackPlan.wave_list, ADR 0176); puste: cała armia w jednej fali.
 var waves: Array[int] = []
 var age := 0
 ## Badania gracza: manewry bez zbadanej technologii (#12) są pomijane przy przełączaniu.
@@ -135,42 +135,38 @@ static func unit_list(army: Array) -> Array[int]:
 	return out
 
 
-## Dopasowuje plan do `count` oddziałów w falach `wave_sizes` (bez nich jedna fala): każdy oddział 1. fali ma rozkaz,
-## nadmiarowe rozkazy znikają. Z `units` rozkaz, którego jednostka oddziału nie umie wykonać (np. inny skład armii),
-## wraca do domyślnego manewru jednostki (Szturm, a dla Wozu Tabor, #235). Partner Osłony i oddział, na który czeka
-## start, muszą być w tej samej fali. Oddział rezerwy ma własny rozkaz tylko, gdy coś w nim ustawiono (ADR 0174).
+## Dopasowuje plan do `count` oddziałów w falach `wave_sizes` (bez nich jedna fala): rozkazy zostają przy swoich falach
+## (AttackPlan.refit), a każdy oddział 1. fali ma rozkaz. Z `units` rozkaz, którego jednostka oddziału nie umie wykonać
+## (np. inny skład armii), wraca do domyślnego manewru jednostki (Szturm, a dla Wozu Tabor, #235), a rozkaz rezerwy taki
+## sam jak odziedziczony po 1. fali wypada (ADR 0176).
 static func fit_plan(p: AttackPlan, count: int, units: Array[int] = [], wave_sizes: Array[int] = []) -> void:
 	var sizes := wave_sizes if not wave_sizes.is_empty() else ([count] as Array[int])
-	var keep: Array[AttackPlan.Order] = []
+	p.refit(sizes)
 	for o in p.orders:
-		var wave := AttackPlan.wave_at(sizes, o.squad)
-		if wave > 0:
-			var span := AttackPlan.wave_span(sizes, wave)
-			if o.squad <= units.size() and not AttackPlan.unit_can(o.manoeuvre, units[o.squad - 1]):
-				o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1])
-			if AttackPlan.uses_escort(o.manoeuvre) and not escort_ok(o, span.y, units, span.x):
-				next_escort(o, span.y, units, span.x)  # Osłona (#106), Wieża oblężnicza (#458): wskazany oddział zniknął z armii
-				if o.escort == 0:
-					o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1] if o.squad <= units.size() else -1)
-			if not AttackPlan.uses_escort(o.manoeuvre):
-				o.escort = 0
-			if o.start == AttackPlan.Start.AFTER_SQUAD and (o.start_value < span.x or o.start_value > span.y):
-				o.start = AttackPlan.Start.NOW
-				o.start_value = 0
-			if wave == 1 or not is_blank(o, units[o.squad - 1] if o.squad <= units.size() else -1):
-				keep.append(o)
-	p.orders = keep
+		var span := AttackPlan.wave_span(sizes, AttackPlan.wave_at(sizes, o.squad))
+		if o.squad <= units.size() and not AttackPlan.unit_can(o.manoeuvre, units[o.squad - 1]):
+			o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1])
+		if AttackPlan.uses_escort(o.manoeuvre) and not escort_ok(o, span.y, units, span.x):
+			next_escort(o, span.y, units, span.x)  # Osłona (#106), Wieża oblężnicza (#458): wskazany oddział zniknął z armii
+			if o.escort == 0:
+				o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1] if o.squad <= units.size() else -1)
+		if not AttackPlan.uses_escort(o.manoeuvre):
+			o.escort = 0
 	for i in range(1, sizes[0] + 1):
 		if p.order_for(i) == null:
 			p.add(i, AttackPlan.default_manoeuvre(units[i - 1] if i <= units.size() else -1))
+	if units.size() < count:
+		return
+	var keep: Array[AttackPlan.Order] = []
+	for o in p.orders:
+		var wave := AttackPlan.wave_at(sizes, o.squad)
+		if wave == 1 or not o.same_as(p.derived_order(o.squad, units, sizes[0], p.enters_second(o.squad, wave))):
+			keep.append(o)
+	p.orders = keep
 
 
-## Czy w rozkazie `o` oddziału z jednostkami `unit` nic nie ustawiono: jest taki, jaki dostaje nowy oddział.
-static func is_blank(o: AttackPlan.Order, unit: int) -> bool:
-	var fresh := AttackPlan.Order.new()
-	fresh.squad = o.squad
-	fresh.manoeuvre = AttackPlan.default_manoeuvre(unit)
-	return o.same_as(fresh)
+## Rozkaz tuż po edit(), do sprawdzenia w settle(), czy coś się zmieniło.
+var _created: AttackPlan.Order = null
 
 
 func _wave_sizes() -> Array[int]:
@@ -215,7 +211,7 @@ func order_of(squad: int) -> AttackPlan.Order:
 	return plan.derived_order(squad, unit_list(squads), _wave_sizes()[0], from_second(squad))
 
 
-## Czy oddział `squad` z rezerwy nie ma własnego rozkazu i walczy według 1. fali (ADR 0174).
+## Czy oddział `squad` z rezerwy nie ma własnego rozkazu i walczy według 1. fali (ADR 0176).
 func inherits(squad: int) -> bool:
 	return plan != null and AttackPlan.wave_at(_wave_sizes(), squad) > 1 and plan.order_for(squad) == null
 
@@ -233,6 +229,14 @@ func inherited_text(squad: int) -> String:
 func edit() -> AttackPlan.Order:
 	if plan == null or not inherits(selected):
 		return order()
+	_created = _own_copy()
+	var o := _own_copy()
+	plan.orders.append(o)
+	return o
+
+
+## Odziedziczony rozkaz wybranego oddziału jako własny (edit).
+func _own_copy() -> AttackPlan.Order:
 	var o := order()
 	var span := wave_span(wave())
 	var units := unit_list(squads)
@@ -240,16 +244,19 @@ func edit() -> AttackPlan.Order:
 		next_escort(o, span.y, units, span.x)
 		if o.escort == 0:
 			o.manoeuvre = AttackPlan.default_manoeuvre(unit_of(selected))
-	plan.orders.append(o)
 	return o
 
 
-## Zdejmuje własny rozkaz oddziału rezerwy, który niczym nie różni się od odziedziczonego.
-func settle() -> void:
+## Zdejmuje własny rozkaz oddziału rezerwy, który niczym nie różni się od odziedziczonego albo powstał w edit() i nic się
+## w nim nie zmieniło (np. dotknięcie wody). `chosen`: gracz wybrał go wprost, więc drugi warunek się nie liczy.
+func settle(chosen: bool = false) -> void:
+	var made := _created
+	_created = null
 	var own := plan.order_for(selected) if plan != null else null
 	if own == null or wave() == 1:
 		return
-	if own.same_as(plan.derived_order(selected, unit_list(squads), _wave_sizes()[0], from_second(selected))):
+	if (not chosen and made != null and own.same_as(made)) \
+			or own.same_as(plan.derived_order(selected, unit_list(squads), _wave_sizes()[0], from_second(selected))):
 		plan.orders.erase(own)
 
 

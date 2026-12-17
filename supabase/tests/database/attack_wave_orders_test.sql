@@ -1,6 +1,6 @@
--- Testy rozkazów dla każdej fali ataku (ADR 0174), uruchamiane przez `supabase test db` (pgTAP). Kryteria: plan
+-- Testy rozkazów dla każdej fali ataku (ADR 0176), uruchamiane przez `supabase test db` (pgTAP). Kryteria: plan
 -- przyjmuje rozkaz dowolnego oddziału armii, osłona i start po oddziale tylko w tej samej fali (przy 2 i przy 3 falach),
--- rozkaz rezerwy wymaga wersji symulacji po 0.24.0, a pełny plan 4 × 8 oddziałów mieści się w limicie rozmiaru.
+-- rozkaz rezerwy wymaga wersji symulacji po 0.24.1, a pełny plan 4 × 8 oddziałów mieści się w limicie rozmiaru.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -12,7 +12,7 @@ insert into auth.users (id) values ('00000000-0000-0000-0000-0000001740a1');
 update public.players set attack_rating = 67200, defense_rating = 67200, age = 0
 where id = '00000000-0000-0000-0000-0000001740a1';
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
-insert into private.sim_versions (version, supported) values (2400, true), (2401, true)
+insert into private.sim_versions (version, supported) values (2401, true), (2402, true)
   on conflict (version) do update set supported = true;
 insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-0000001740a1', 17401, 8, jsonb_build_object(
@@ -30,7 +30,7 @@ language sql as $$
     'start', start, 'start_value', val, 'retreat', 0, 'flank_left', true) || extra
 $$;
 -- start na bota 0 z 6 oddziałami: zapisane rozkazy przy ataku równe wysłanym → `ok`, inaczej komunikat błędu
-create function pg_temp.bot(front int, sizes smallint[], plan jsonb, sim int default 2401) returns text
+create function pg_temp.bot(front int, sizes smallint[], plan jsonb, sim int default 2402) returns text
 language plpgsql as $$
 declare
   r record;
@@ -80,8 +80,8 @@ select is(pg_temp.bot(2, '{2,1,3}', jsonb_build_array(pg_temp.o(6, 0, 0, '{"esco
 select is(pg_temp.bot(2, '{2,1,3}', jsonb_build_array(pg_temp.o(6, 0, 0, '{"escort": 2}'))), 'bad_plan', 'partner z 1. fali przy 3 falach');
 
 -- ---- wersja symulacji ----
-select is(pg_temp.bot(2, null, jsonb_build_array(pg_temp.o(3)), 2400), 'unsupported_version', 'pack 0.24.0 nie zna rozkazów rezerw');
-select is(pg_temp.bot(2, null, jsonb_build_array(pg_temp.o(1)), 2400), 'ok', 'starszy klient: plan 1. fali jak dotąd');
+select is(pg_temp.bot(2, null, jsonb_build_array(pg_temp.o(3)), 2401), 'unsupported_version', 'pack 0.24.1 nie zna rozkazów rezerw');
+select is(pg_temp.bot(2, null, jsonb_build_array(pg_temp.o(1)), 2401), 'ok', 'starszy klient: plan 1. fali jak dotąd');
 
 -- ---- rozmiar planu ----
 select is(pg_temp.err($$select private.check_second_plan(pg_temp.full_plan(32), 32, 0::smallint)$$), 'ok', 'pełny plan 4 × 8');

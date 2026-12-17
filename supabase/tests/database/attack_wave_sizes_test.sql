@@ -106,7 +106,7 @@ select is(pg_temp.err($$select * from public.begin_attack('00000000-0000-0000-00
 -- ---- plan i wersja symulacji ----
 select is(pg_temp.bot(6, 2, '{2,1,3}', 1, 2100), 'unsupported_version', 'pack 0.21.0 nie zna 3 fal');
 select is(pg_temp.bot(3, 2, null, 1, 2100), 'null', 'dwie fale z packiem 0.21.0 jak dotąd');
-select is(pg_temp.bot(6, 2, '{2,1,3}', 3, 2101), 'unsupported_version', 'rozkaz dla 2. fali ze starszym packiem (ADR 0174)');
+select is(pg_temp.bot(6, 2, '{2,1,3}', 3, 2101), 'unsupported_version', 'rozkaz dla 2. fali ze starszym packiem (ADR 0176)');
 select is(pg_temp.bot(6, 2, '{2,1,3}', 1, 2101), '{2,1,3}', 'plan 1. fali z nowym packiem');
 reset role;
 

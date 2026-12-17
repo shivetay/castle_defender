@@ -1,5 +1,5 @@
 extends TestCase
-## Rozkazy każdej fali na ekranie planu (ADR 0174): zakładki fal, oddział rezerwy bez własnego rozkazu i edycja.
+## Rozkazy każdej fali na ekranie planu (ADR 0176): zakładki fal, oddział rezerwy bez własnego rozkazu i edycja.
 
 
 const AXE := UnitTypes.Unit.AXE_WARRIOR
@@ -88,18 +88,54 @@ func test_escort_stays_in_wave() -> bool:
 	return true
 
 
-## Zapisany plan przy innych falach: partner i start spoza fali znikają, puste rozkazy rezerw wypadają.
-func test_fit_plan_after_waves_change() -> bool:
+## Zapisany plan przy innych falach: rozkaz zostaje przy swojej fali i numerze w niej, a partner i start idą z nim.
+func test_orders_follow_their_wave() -> bool:
 	var plan := AttackPlan.new()
-	for i in 5:
-		plan.add(i + 1, AttackPlan.Manoeuvre.FRONTAL)
+	plan.waves = [3, 2] as Array[int]
+	plan.add(4, AttackPlan.Manoeuvre.FRONTAL).retreat_percent = 30
 	plan.order_for(4).start = AttackPlan.Start.AFTER_SQUAD
-	plan.order_for(4).start_value = 1
-	plan.order_for(4).retreat_percent = 30
-	var panel := _panel(plan)
+	plan.order_for(4).start_value = 5
+	plan.add(3, AttackPlan.Manoeuvre.FLANK)
+	plan = AttackPlan.from_dict(JSON.parse_string(JSON.stringify(plan.to_dict())) as Dictionary)
+	var panel := _panel(plan)  # teraz 2 + 2 + 1
+	assert_eq([plan.order_for(3).retreat_percent, plan.order_for(3).start_value], [30, 4], "1. oddział 2. fali dalej czeka na drugi")
+	assert_eq(plan.waves, [2, 2, 1] as Array[int], "plan zna nowe fale")
+	assert_true(panel.planner.inherits(4) and panel.planner.inherits(5), "rozkaz 3. oddziału 1. fali nie przeszedł na rezerwę")
+	assert_true(not plan.orders.any(func(o: AttackPlan.Order) -> bool: return o.manoeuvre == AttackPlan.Manoeuvre.FLANK), "i wypadł")
+	_free(panel)
+	var old := AttackPlan.new()  # stary zapis: plan samej 1. fali, bez wielkości fal
+	for i in 5:
+		old.add(i + 1, AttackPlan.Manoeuvre.FLANK)
+	panel = _panel(old)
+	assert_eq(old.orders.size(), 2, "stary plan zostaje przy 1. fali")
+	_free(panel)
+	return true
+
+
+## Szturm wybrany wprost dla rezerwy zostaje po ponownym otwarciu planu, choć wygląda jak rozkaz domyślny.
+func test_chosen_default_survives_reopening() -> bool:
+	var panel := _panel()
 	var p := panel.planner
-	assert_true(p.inherits(3) and p.inherits(5), "puste rozkazy rezerw wypadły")
-	assert_eq([plan.order_for(4).start, plan.order_for(4).retreat_percent], [AttackPlan.Start.NOW, 30], "start poprawiony, reszta zostaje")
+	p.plan.order_for(1).manoeuvre = AttackPlan.Manoeuvre.FLANK
+	panel.activate(T.WAVE + 1)
+	panel.choose(AttackPlan.Manoeuvre.FRONTAL)
+	assert_true(not p.inherits(3), "własny szturm zamiast oskrzydlenia")
+	p.open(p.bot, p.plan, p.squads, p.waves, 0)
+	assert_true(not p.inherits(3), "po ponownym otwarciu też")
+	_free(panel)
+	return true
+
+
+## Nieudane dotknięcie mapy nie zmienia oddziału, który dziedziczy Osłonę z partnerem z 1. fali.
+func test_failed_tap_keeps_inheriting() -> bool:
+	var panel := _panel()
+	var p := panel.planner
+	p.plan.order_for(1).manoeuvre = AttackPlan.Manoeuvre.COVER
+	p.plan.order_for(1).escort = 2
+	panel.activate(T.WAVE + 1)
+	assert_true(p.edit() != null, "dotknięcie, które niczego nie ustawia")
+	p.settle()
+	assert_true(p.inherits(3), "dalej dziedziczy")
 	_free(panel)
 	return true
 

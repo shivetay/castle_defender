@@ -123,9 +123,9 @@ select is((select count(*)::int from public.attacks
     where attacker_id in ('00000000-0000-0000-0000-0000000691a2', '00000000-0000-0000-0000-0000000691a3')),
   0, 'odrzucony start niczego nie zapisuje');
 
--- ---- plan tylko dla 1. fali (begin_bot_attack = begin_attack + launch_attack) ----
+-- ---- plan z falami (begin_bot_attack = begin_attack + launch_attack) ----
 select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ', '
-    || pg_temp.order_of(3) || ']', 1001), 'unsupported_version', 'rozkaz dla rezerwy ze starszym packiem (ADR 0174)');
+    || pg_temp.order_of(3) || ']', 1001), 'unsupported_version', 'rozkaz dla rezerwy ze starszym packiem (ADR 0176)');
 select is(pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1) || ']'
     , 1001) || pg_temp.bot('[[0, 3], [0, 3], [0, 3], [0, 3]]', 2, '[' || pg_temp.order_of(1, ', "escort": 3') || ']', 1001),
   '2/5bad_plan', 'osłona rezerwy');

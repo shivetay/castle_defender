@@ -344,7 +344,7 @@ func test_waves_from_server_fields() -> bool:
 	return true
 
 
-## Wielkości i numery fal (ADR 0174): jedna, dwie i cztery fale.
+## Wielkości i numery fal (ADR 0176): jedna, dwie i cztery fale.
 func test_wave_list_numbers() -> bool:
 	assert_eq(AttackPlan.wave_list(3, 0), [3] as Array[int], "bez fal jedna")
 	assert_eq(AttackPlan.wave_list(3, 3), [3] as Array[int], "bez rezerw jedna")
@@ -356,7 +356,7 @@ func test_wave_list_numbers() -> bool:
 	return true
 
 
-## Osłona i start po oddziale tylko w tej samej fali, rozkaz dla każdej (ADR 0174, P5).
+## Osłona i start po oddziale tylko w tej samej fali, rozkaz dla każdej (ADR 0176, P5).
 func test_plan_from_server_keeps_partners_in_wave() -> bool:
 	var waves: Array[int] = [2, 2]
 	var read := func(p: AttackPlan) -> AttackPlan: return AttackPlan.from_server(_wire(p), 4, null, null, waves)
@@ -398,7 +398,7 @@ func test_plan_problem_by_wave() -> bool:
 	return true
 
 
-## Własny rozkaz rezerwy (ADR 0174) wygrywa z dziedziczeniem, a sekundy startu liczą się od wejścia na pole.
+## Własny rozkaz rezerwy (ADR 0176) wygrywa z dziedziczeniem, a sekundy startu liczą się od wejścia na pole.
 func test_reserve_uses_own_order_and_clock() -> bool:
 	var b := _battle(_six())
 	var p := AttackPlan.new()

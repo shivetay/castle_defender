@@ -78,7 +78,7 @@ func test_tech_a15() -> bool:
 	assert_true(not TechTree.is_key("A15") and not TechTree.is_doctrine("A15"), "zwykła technologia")
 	assert_true(TechTree.effect("A15").contains("Muszkieter") and not TechTree.effect("A15").contains("wkrótce"),
 			"A15 odblokowuje Muszkietera")
-	assert_eq(ResearchConfig.tech_cost("A15"), [46655, 15550, 31100, 10365] as Array[int], "koszt z drzewka (d = 1, n = 5)")
+	assert_eq(ResearchConfig.tech_cost("A15"), [46655, 15550, 41470, 0] as Array[int], "koszt z drzewka (d = 1, n = 5)")
 	assert_eq(ResearchConfig.tech_time_ms("A15"), 38_700_000, "10 h 45 min")
 	var r := _research(["A1", "A6", "A9", "A12", "A13"])
 	assert_eq(r.check("A15", 3), Research.Result.WRONG_AGE, "nie w epoce IV")
@@ -287,9 +287,6 @@ func test_server_migration_knows_musketeer() -> bool:
 	assert_true(sql.contains("v_n constant integer := %d;" % GOODS_N), "bilans liczy wszystkie towary")
 	assert_true(sql.contains("generate_series(0, %d)" % (GOODS_N - 1)), "zapas i plan wszystkich towarów")
 	assert_true(sql.contains("\"A15\": [4, [\"A13\"]]"), "A15 w private.tech_tree")
-	var cost := ResearchConfig.tech_cost("A15")
-	assert_true(sql.contains("\"A15\": [%d, %d, %d, %d, %d]" % [cost[0], cost[1], cost[2], cost[3],
-			ResearchConfig.tech_time_ms("A15")]), "A15 w private.research_tech")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
 	assert_true(FileAccess.file_exists(PGTAP), "testy pgTAP są")

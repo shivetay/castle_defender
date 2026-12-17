@@ -55,7 +55,7 @@ select is(private.research_spend(pg_temp.r('{"done": ["A39", "A1", "G18", "A2", 
 select is(private.research_spend(pg_temp.r('{"done": []}'), pg_temp.r('{"done": ["A39", "A1", "G18", "A2", "G1", "G19", "G2"]}')),
   '{1255, 612, 662, 0}'::bigint[], '3 zwykłe z drzewka i 4 doktryny (kroki 0..3)');
 select is(private.research_spend(pg_temp.r('{"done": ["S5"]}'), pg_temp.r('{"done": ["S5", "S14"]}')),
-  '{5130, 3075, 6155, 6155}'::bigint[], 'S14: Specjalne epoki III ×3');
+  '{5130, 3075, 12310, 0}'::bigint[], 'S14: Specjalne epoki III ×3');
 
 -- ---- czas ----
 select is(private.research_need_ms('{G18,G19,A43,A2}', '{G18,G19,A43,A2,A7}'), 252000::numeric, 'A7 ★ trwa 4,2 min');

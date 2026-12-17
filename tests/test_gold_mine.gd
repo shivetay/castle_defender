@@ -62,14 +62,9 @@ func test_tech_g30() -> bool:
 	return true
 
 
-## Dopłata w złocie do technologii łańcucha złota: 20/50/100/200/400 wg epoki, także w epoce I.
-func test_research_gold_surcharge() -> bool:
-	assert_eq(ResearchConfig.GOLD_TECH_SURCHARGE, [20, 50, 100, 200, 400] as Array[int], "dopłata wg epoki")
-	assert_eq(ResearchConfig.gold_surcharge("G30"), 20, "G30 z epoki I: 20 zł")
-	assert_eq(ResearchConfig.gold_surcharge("G28"), 0, "inne technologie bez dopłaty")
-	assert_eq(ResearchConfig.tech_cost("G30"), [270, 135, 135, 20] as Array[int], "koszt G30 z dopłatą")
-	var plain := ResearchConfig.tech_cost("G28")
-	assert_eq(plain[EconomyConfig.Res.GOLD], 0, "G28 bez złota w epoce I")
+## G30 jest wymagana do przejścia I → II, ale w epoce I badania nie kosztują złota (ADR 0175).
+func test_research_costs_no_gold() -> bool:
+	assert_eq(ResearchConfig.tech_cost("G30"), [270, 135, 135, 0] as Array[int], "koszt G30")
 	return true
 
 
@@ -235,7 +230,6 @@ func test_server_knows_gold_mine() -> bool:
 		gold.append(BuildConfig.gold_level_cost(K.GOLD_MINE, level))
 	assert_true(sql.contains("when p_kind = %d then coalesce((array%s)[v_lv], 0)" % [K.GOLD_MINE, str(gold)]),
 			"złoto za poziom w `private.build_cost`")
-	assert_true(sql.contains("GOLD_TECH_SURCHARGE = %s" % str(ResearchConfig.GOLD_TECH_SURCHARGE)), "dopłata w komentarzu")
 	assert_true(sql.contains("\"%d\": \"G30\"}" % K.GOLD_MINE), "G30 w `private.locked_new_building`")
 	assert_true(sql.contains("where b.kind = %d) > 1 then" % K.GOLD_MINE), "druga Kopalnia to `bad_building`")
 	assert_true(sql.contains("when b.kind = %d then %d * ((v_manor - 1) / %d + 1)" % [K.GOLD_MINE,

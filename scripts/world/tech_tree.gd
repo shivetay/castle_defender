@@ -29,7 +29,7 @@ extends RefCounted
 ## Prochownię (#616, ADR 0077).
 ## G28 Podatki (#372, ADR 0090, epoka I, bez wymagań) stawia Poborcę podatkowego.
 ## G30 Kopalnia złota (#1036, ADR 0148, epoka I, ★ I → II, wymaga G4) stawia Kopalnię złota; pierwsze ogniwo łańcucha
-## złota (ResearchConfig.GOLD_TECHS, dopłata w złocie). G31 Złotnictwo (#1038, epoka II, ★ II → III, wymaga G30 i G6)
+## złota (ADR 0148). G31 Złotnictwo (#1038, epoka II, ★ II → III, wymaga G30 i G6)
 ## stawia Odlewnię złota: Kopalnia daje +1 zł na cykl (GoldMine.FOUNDRY_GOLD). G32 Mennica (#1039, epoka III, ★ III → IV,
 ## wymaga G31 i G23) pozwala przebudować Odlewnię złota na poziomie 7 w Mennicę: Kopalnia +2 zł na cykl (GoldMine.MINT_GOLD).
 ## G33 Bankowość (#1040, epoka IV, ★ IV → V, wymaga G32 i G12) stawia Kantor: skrzynia złota Poborcy i Kopalni mieści

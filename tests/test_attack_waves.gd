@@ -87,7 +87,7 @@ func test_bad_waves_reject_attack() -> bool:
 	assert_true(_attacker(plan, FRONT, null) == null, "front bez limitu")
 	var wide := REPLAY._plan(REPLAY._keep_cell())
 	wide.add(4, AttackPlan.Manoeuvre.FRONTAL)
-	assert_true(_attacker(wide) != null, "plan z rozkazem rezerwy (ADR 0174)")
+	assert_true(_attacker(wide) != null, "plan z rozkazem rezerwy (ADR 0176)")
 	wide.order_for(4).start = AttackPlan.Start.AFTER_SQUAD
 	wide.order_for(4).start_value = 1
 	assert_true(_attacker(wide) == null, "rezerwa czeka na oddział 1. fali")
@@ -171,7 +171,7 @@ func test_wave_sizes_reach_battle_replay_and_worker() -> bool:
 	return true
 
 
-## Rozkazy rezerw (ADR 0174): telefon, powtórka i worker liczą tę samą bitwę, inną niż bez nich.
+## Rozkazy rezerw (ADR 0176): telefon, powtórka i worker liczą tę samą bitwę, inną niż bez nich.
 func test_reserve_orders_reach_replay_and_worker() -> bool:
 	var plan := AttackPlan.new()
 	plan.add(1, AttackPlan.Manoeuvre.FRONTAL)
@@ -205,15 +205,15 @@ func _function_body(sql: String, name: String) -> String:
 	return sql.substr(from, sql.find("$$;", from) - from)
 
 
-## Migracja rozkazów rezerw (ADR 0174): check_plan różni się od poprzedniego tylko limitem rozmiaru, więc strażniki
+## Migracja rozkazów rezerw (ADR 0176): check_plan różni się od poprzedniego tylko limitem rozmiaru, więc strażniki
 ## zakresów z innych testów dalej go pilnują, a oba wejścia serwera przyjmują rozkaz dla każdego oddziału armii.
 func test_wave_orders_migration() -> bool:
-	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270226100000_attack_wave_orders.sql")
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270301100000_attack_wave_orders.sql")
 	var old := FileAccess.get_file_as_string("res://supabase/migrations/20261206120000_cavalry_hunt.sql")
 	var body := _function_body(sql, "private.check_plan(")
 	assert_true(body.length() > 500, "check_plan jest w migracji")
 	assert_eq(body, _function_body(old, "private.check_plan(").replace("> 8192", "> 16384"), "zmiana tylko w rozmiarze")
-	assert_true(sql.contains("WAVE_ORDERS_SIM_VERSION = 2401") and sql.contains("< 2401"), "wersja symulacji")
+	assert_true(sql.contains("WAVE_ORDERS_SIM_VERSION = 2402") and sql.contains("< 2402"), "wersja symulacji")
 	for f: String in ["launch_attack", "start_attack"]:
 		var fn := FileAccess.get_file_as_string("res://supabase/functions/%s/index.ts" % f)
 		assert_true(fn.contains("MAX_WAVES = %d;" % BattleConfig.ATTACK_WAVES)

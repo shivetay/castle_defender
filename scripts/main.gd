@@ -1277,6 +1277,16 @@ func _catch_up(prefix: String) -> void:
 	_save()
 
 
+## Plan ataku do zapisu gry. Atak na gracza (`on_player`) nie wraca po restarcie, więc jego plan się nie zapisuje:
+## inaczej cele i starty z zamku gracza trafiłyby na mapę zamku-bota (L20).
+static func plan_to_save(plan: AttackPlan, on_player: bool) -> AttackPlan:
+	if not on_player:
+		return plan
+	var clean := AttackPlan.from_dict(plan.to_dict())
+	AttackPlanner.new_target(clean)
+	return clean
+
+
 ## Zapisuje grę. Błąd zapisu nie przerywa gry, tylko trafia do logu.
 func _save() -> void:
 	if _restoring:
@@ -1284,7 +1294,7 @@ func _save() -> void:
 	# posterunki rozwiązanych oddziałów (np. po stratach) nie trafiają do zapisu
 	defense.prune(recruitment)
 	var save := SaveGame.to_dict(world_seed, grid, economy, queue, research, goods, recruitment,
-			pve_cleared, attack_plan, bots_beaten, defense, attack_target, seal_check, scouting, generals,
+			pve_cleared, plan_to_save(attack_plan, _player != null), bots_beaten, defense, attack_target, seal_check, scouting, generals,
 			target_refresh, doctrine, attack_pick, pve_reward_wave)
 	var err := SaveGame.write(SaveGame.PATH, save)
 	if err != OK:
@@ -2883,12 +2893,19 @@ func _on_plan_changed(message: String) -> void:
 	_save()
 
 
+## Koniec ataku na gracza (Wróć albo po bitwie): plan na jego zamek nie przechodzi na następny cel (L20).
+func _leave_player() -> void:
+	_player = null
+	AttackPlanner.new_target(attack_plan)
+
+
 ## Wróć z ekranu planu. Przy graczu (#240) atak na serwerze jest już zaczęty: klient go porzuca
 ## (nowy start albo 10 minut zwalnia cel), a gracz dowiaduje się, że ten cel wróci dopiero po dobie
 ## (serwer liczy start jako atak na ten zamek, `target_recent`).
 func _on_attack_back() -> void:
 	var abandoned := _player != null
-	_player = null
+	if abandoned:
+		_leave_player()
 	_close_attack()
 	if abandoned:
 		hud.message = Lang.t(ABANDONED_MESSAGE)
@@ -3237,7 +3254,7 @@ func _finish_player_attack(b: Battle) -> void:
 	hud.battle_general = -1
 	_attacking = false
 	_close_attack()
-	_player = null
+	_leave_player()
 	hud.overlay = true
 	_save()
 	_send_finish()

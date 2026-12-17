@@ -54,9 +54,8 @@ func test_tech_g32() -> bool:
 	assert_eq(TechTree.tech_name("G32"), "Mennica", "nazwa")
 	assert_eq(TechTree.requires("G32"), ["G31", "G23"] as Array[String], "wymaga G31 i G23")
 	assert_eq(Ages.transition_techs(2), ["A12", "G32"] as Array[String], "warunek przejścia III → IV")
-	assert_true(ResearchConfig.GOLD_TECHS.has("G32"), "łańcuch złota")
-	assert_eq(ResearchConfig.gold_surcharge("G32"), 100, "dopłata epoki III: 100 zł")
-	assert_eq(ResearchConfig.tech_cost("G32"), [7020, 3510, 3510, 100] as Array[int], "koszt G32 z dopłatą")
+	assert_eq(ResearchConfig.gate_gold("G32"), 10, "złoto technologii przejścia (ADR 0175)")
+	assert_eq(ResearchConfig.tech_cost("G32"), [7020, 3510, 3510, 10] as Array[int], "koszt G32")
 	assert_eq(_research(["G31", "G23"]).check("G32", 2), Research.Result.OK, "do zbadania w epoce III")
 	assert_eq(_research(["G31"]).check("G32", 2), Research.Result.MISSING_REQUIREMENTS, "bez G23 nie")
 	assert_eq(_research(["G31", "G23"]).check("G32", 1), Research.Result.WRONG_AGE, "w epoce II nie")
@@ -224,10 +223,7 @@ func test_server_knows_mint() -> bool:
 	assert_true(sql.contains("n.kind = %d and n.level >= %d" % [K.MANOR, Ages.total_level(3, 1)])
 			and sql.contains("@> '[\"G32\"]'::jsonb"), "nowy Dwór epoki IV wymaga G32")
 	assert_true(sql.contains("@> '[\"A12\"]'::jsonb) then\n    return 'age_locked'"), "`age_locked` dalej z samą A12")
-	# drzewko i koszt
-	var cost := ResearchConfig.tech_cost("G32")
-	assert_true(sql.contains("\"G32\": [%d, %d, %d, %d, %d]" % [cost[0], cost[1], cost[2], cost[3],
-			ResearchConfig.tech_time_ms("G32")]), "`private.research_tech`: G32 z dopłatą")
+	# drzewko
 	assert_true(sql.contains("\"G32\": [%d, %s]" % [TechTree.age("G32"), JSON.stringify(TechTree.requires("G32")).replace(",", ", ")]),
 			"`private.tech_tree`: G32")
 	var pgtap := FileAccess.get_file_as_string(PGTAP)

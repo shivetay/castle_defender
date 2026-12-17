@@ -284,7 +284,7 @@ var _field: Dictionary[int, bool] = {}
 var _entries: Array[int] = []
 ## Rozkazy rezerw, które weszły (oddział → rozkaz, _reserve_order): własne z planu albo wyprowadzone z 1. fali.
 var _reserve_orders: Dictionary[int, AttackPlan.Order] = {}
-## Tick wejścia oddziału rezerwy (ADR 0174); oddziałów, które stoją na polu od początku, tu nie ma.
+## Tick wejścia oddziału rezerwy (ADR 0176); oddziałów, które stoją na polu od początku, tu nie ma.
 var _entered: Dictionary[int, int] = {}
 var _waves_ready := false
 ## Zdarzenie: [tick, Fx, jednostka albo FX_TOWER, x0, y0, x1, y1]. SHOT i HIT w podjednostkach
@@ -2301,7 +2301,7 @@ func _enter(squad: int) -> void:
 	_reserve_order(squad)
 
 
-## Rozkaz rezerwy `squad` w chwili wejścia na pole: własny z planu (ADR 0174), a bez niego wyprowadzony z 1. fali
+## Rozkaz rezerwy `squad` w chwili wejścia na pole: własny z planu (ADR 0176), a bez niego wyprowadzony z 1. fali
 ## (AttackPlan.derived_order, ADR 0070); wtedy Osłona i Wieża oblężnicza idą przy oddziale z rozkazu tylko, jeśli on
 ## jeszcze walczy. Bez planu rezerwa walczy jak 1. fala bez planu.
 func _reserve_order(squad: int) -> void:
@@ -2488,7 +2488,7 @@ func _order_convoy(f: Fighter, key: int) -> void:
 func _start_ready(o: AttackPlan.Order) -> bool:
 	match o.start:
 		AttackPlan.Start.AFTER_SECONDS:
-			# rezerwa (ADR 0174) liczy sekundy od swojego wejścia na pole, 1. fala od początku bitwy
+			# rezerwa (ADR 0176) liczy sekundy od swojego wejścia na pole, 1. fala od początku bitwy
 			return tick - int(_entered.get(o.squad, 0)) >= o.start_value * BattleConfig.TICK_HZ
 		AttackPlan.Start.AFTER_SQUAD:
 			var other := _squad_key(Side.ATTACKER, o.start_value)

@@ -76,7 +76,7 @@ func test_squad_tile_label_fits() -> bool:
 	return true
 
 
-## Zakładki fal (ADR 0174): cel dotyku co najmniej 12×12, obok siebie na górnej krawędzi panelu, bez zachodzenia na
+## Zakładki fal (ADR 0176): cel dotyku co najmniej 12×12, obok siebie na górnej krawędzi panelu, bez zachodzenia na
 ## kolumnę przycisków, drugi obóz i kafelki; napis się mieści, a kafelki najliczniejszej fali stoją w panelu.
 func test_wave_tabs_fit() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())

@@ -1,8 +1,8 @@
--- Rozkazy dla każdej fali ataku (ADR 0174): plan może mieć rozkaz oddziału 2., 3. i 4. fali, a nie tylko pierwszej.
+-- Rozkazy dla każdej fali ataku (ADR 0176): plan może mieć rozkaz oddziału 2., 3. i 4. fali, a nie tylko pierwszej.
 --
 -- - `private.attacks_check_plan_front`: rozkaz dla dowolnego oddziału armii, ale osłona (`escort`) i start po oddziale
 --   (Start.AFTER_SQUAD = 2) tylko w tej samej fali; inaczej `bad_plan`. Rozkaz spoza 1. fali wymaga wersji symulacji,
---   która go zna (WAVE_ORDERS_SIM_VERSION = 2401, pierwsze wydanie po 0.24.0): starszy pack policzyłby inną bitwę, więc
+--   która go zna (WAVE_ORDERS_SIM_VERSION = 2402, pierwsze wydanie po 0.24.1): starszy pack policzyłby inną bitwę, więc
 --   `unsupported_version`. Plany tylko z rozkazami 1. fali (starszy klient) przechodzą jak dotąd.
 -- - `private.check_plan` (z `20261206120000_cavalry_hunt.sql`) i ograniczenie `attacks_orders_size`: rozmiar planu do
 --   16 384 B zamiast 8192, bo pełny plan to 32 rozkazy (4 fale po 8 oddziałów), a jeden zajmuje do ok. 370 B. Reszta
@@ -115,7 +115,7 @@ begin
     v_first := 1;
     v_last := new.attacker_front;
     if v_squad > v_last then
-      if coalesce(new.sim_version, 0) < 2401 then
+      if coalesce(new.sim_version, 0) < 2402 then
         raise exception 'unsupported_version' using errcode = 'P0001';
       end if;
       if new.attacker_waves is null then
@@ -140,5 +140,5 @@ begin
 end;
 $$;
 comment on function private.attacks_check_plan_front() is
-  'Plan ataku z falami (#691, ADR 0070, ADR 0174): rozkaz dla oddziału każdej fali, osłona i start po oddziale tylko w tej samej fali, wersja symulacji, która zna rezerwy, wielkości fal i rozkazy rezerw.';
+  'Plan ataku z falami (#691, ADR 0070, ADR 0176): rozkaz dla oddziału każdej fali, osłona i start po oddziale tylko w tej samej fali, wersja symulacji, która zna rezerwy, wielkości fal i rozkazy rezerw.';
 revoke all on function private.attacks_check_plan_front() from public, anon, authenticated, service_role;

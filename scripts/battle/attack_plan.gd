@@ -136,6 +136,9 @@ class Order:
 
 
 var orders: Array[Order] = []
+## Wielkości fal, dla których ułożono rozkazy (ADR 0176): po zmianie składu refit zostawia rozkaz przy jego fali.
+## Puste w starym zapisie: plan dotyczył wtedy samej 1. fali.
+var waves: Array[int] = []
 ## Strona startu (AttackSide.Side) albo -1: domyślna (stare ataki z serwera mogą mieć inną).
 var side := -1
 ## Drugi start (#834, AttackSide.Side) albo -1: bez drugiego startu.
@@ -192,7 +195,7 @@ static func sizes_ok(sizes: Array[int], front: int, limit: int, squads: int) -> 
 	return sum == squads
 
 
-## Wielkości wszystkich fal armii z `squads` oddziałów (ADR 0174): `sizes` przy 3 i 4 falach, inaczej 1. fala `front`
+## Wielkości wszystkich fal armii z `squads` oddziałów (ADR 0176): `sizes` przy 3 i 4 falach, inaczej 1. fala `front`
 ## i reszta, a bez rezerw (`front` 0 albo cała armia) jedna fala.
 static func wave_list(squads: int, front: int, sizes: Array[int] = []) -> Array[int]:
 	if not sizes.is_empty():
@@ -220,7 +223,7 @@ static func wave_span(waves: Array[int], wave: int) -> Vector2i:
 	return Vector2i(first, first + waves[wave - 1] - 1)
 
 
-## Numer oddziału `squad` w jego fali (od 1), taki jak na kafelku planu (ADR 0174).
+## Numer oddziału `squad` w jego fali (od 1), taki jak na kafelku planu (ADR 0176).
 static func local_number(waves: Array[int], squad: int) -> int:
 	var wave := wave_at(waves, squad)
 	return squad - wave_span(waves, wave).x + 1 if wave > 0 else squad
@@ -278,6 +281,35 @@ func derived_order(squad: int, units: Array[int], front: int, second: bool) -> O
 		r.hold = NO_TARGET
 		r.waypoints = r.waypoints.slice(-1) if r.manoeuvre == Manoeuvre.CONVOY else ([] as Array[Vector2i])
 	return r
+
+
+## Przenosi rozkazy na fale `sizes` (wave_list): oddział N fali W zostaje oddziałem N fali W, razem z partnerem i
+## startem po oddziale, a rozkaz oddziału, którego już nie ma, wypada. Partner spoza fali dostaje 0.
+func refit(sizes: Array[int]) -> void:
+	var keep: Array[Order] = []
+	for o in orders:
+		var wave := wave_at(waves, o.squad) if not waves.is_empty() else 1
+		if wave == 0 or wave > sizes.size():
+			continue
+		var from := wave_span(waves, wave).x if not waves.is_empty() else 1
+		var to := wave_span(sizes, wave)
+		var squad := to.x + o.squad - from
+		if squad < to.x or squad > to.y:
+			continue
+		o.squad = squad
+		o.escort = _moved(o.escort, from, to)
+		if o.start == Start.AFTER_SQUAD:
+			o.start_value = _moved(o.start_value, from, to)
+			if o.start_value == 0:
+				o.start = Start.NOW
+		keep.append(o)
+	orders = keep
+	waves = sizes.duplicate()
+
+
+static func _moved(squad: int, from: int, to: Vector2i) -> int:
+	var n := to.x + squad - from
+	return n if squad > 0 and n >= to.x and n <= to.y else 0
 
 
 func order_for(squad: int) -> Order:
@@ -365,7 +397,7 @@ static func missing(m: int, unit: int, age: int, research: Research = null) -> S
 
 
 ## Pusty napis, gdy plan jest poprawny dla armii z `squad_count` oddziałów w epoce `age`; inaczej powód po polsku
-## (dla ekranu planu, #17), od 2. fali z numerem fali. `waves` to wielkości fal (wave_list, ADR 0174), bez nich cała
+## (dla ekranu planu, #17), od 2. fali z numerem fali. `waves` to wielkości fal (wave_list, ADR 0176), bez nich cała
 ## armia to jedna fala: limit oddziałów epoki liczy się na falę, a osłona i start po oddziale działają tylko w tej
 ## samej fali. Oddział rezerwy bez rozkazu jest poprawny (derived_order).
 ## Z `research` (badania atakującego) sprawdza też technologie manewrów (#12); bez badań je pomija.
@@ -496,6 +528,8 @@ func to_dict() -> Dictionary:
 			d[SECOND_KEY] = true  # tylko stary atak (#834), i tylko gdy plan ma drugi start
 		list.append(d)
 	var out := {"orders": list}
+	if not waves.is_empty():
+		out["waves"] = waves.duplicate()  # tylko w zapisie gry: serwer dostaje same rozkazy (to_server)
 	if side2 >= 0:
 		out["side2"] = side2  # drugi start (#834) tylko po wyborze
 	return out
@@ -540,7 +574,7 @@ static func side_from(raw: Variant) -> int:
 
 ## Plan z serwera (#29): rozkazy zapisane przy zatwierdzeniu, które przyszły z klienta atakującego, więc
 ## sprawdzone jak w `private.check_plan`: tablica 1..`squads` rozkazów, oddziały 1..`squads` bez powtórek,
-## osłona i start po oddziale tylko w tej samej fali (`waves` z wave_list, ADR 0174; bez nich cała armia to jedna fala),
+## osłona i start po oddziale tylko w tej samej fali (`waves` z wave_list, ADR 0176; bez nich cała armia to jedna fala),
 ## liczby całkowite w zakresach gry, bez obcych kluczy. Null, gdy coś się nie zgadza (bez wyjątków
 ## i bez częściowego planu: powtórka z innego planu wyglądałaby inaczej niż bitwa atakującego).
 ## `side_raw`: strona startu zapisana na serwerze (#601, side_from), osobno od rozkazów; `side2_raw` to drugi
@@ -631,9 +665,21 @@ static func _cell(v: Variant, allow_none: bool) -> Vector2i:
 
 
 ## Plan z danych zapisu (JSON daje liczby jako float, więc wszystko idzie przez int()).
+static func _saved_waves(raw: Variant) -> Array[int]:
+	var out: Array[int] = []
+	if raw is Array:
+		for v: Variant in raw as Array:
+			var n := _int_in(v, 1, MAX_SQUADS_BY_AGE[-1] * BattleConfig.ATTACK_WAVES)
+			if n < 1:
+				return [] as Array[int]
+			out.append(n)
+	return out
+
+
 static func from_dict(d: Dictionary) -> AttackPlan:
 	var p := AttackPlan.new()
 	p.side2 = maxi(-1, side_from(d.get("side2")))
+	p.waves = _saved_waves(d.get("waves"))
 	for e: Variant in d.get("orders", []) as Array:
 		if not e is Dictionary:
 			continue

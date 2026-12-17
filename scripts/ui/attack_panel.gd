@@ -25,7 +25,7 @@ signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
 ## GENERAL: okrąg generała na karcie, CHANGE: Zmień w dymku premii (#597).
-## SIDE2: drugi start (#834). WAVE + numer od 0: zakładka fali (ADR 0174).
+## SIDE2: drugi start (#834). WAVE + numer od 0: zakładka fali (ADR 0176).
 enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE2, PANEL = 40, WAVE = 60,
 		SQUAD = 100,
 		PICK = 200 }
@@ -39,7 +39,7 @@ const SQUAD_TILE := Vector2(44, 16)
 ## Co ile px stoją kafelki oddziałów i najwęższy kafelek, w którym mieści się „8×10” ze znakiem klasy i znacznikiem.
 const SQUAD_STEP := int(SQUAD_TILE.x) + Hud.BUTTON_GAP
 const SQUAD_TILE_MIN := 32
-## Zakładki fal nad dolnym panelem (ADR 0174): wysokość celu dotyku i margines napisu.
+## Zakładki fal nad dolnym panelem (ADR 0176): wysokość celu dotyku i margines napisu.
 const TAB_H := 14
 const TAB_PAD := 12
 ## Pasek opisu rozkazu nad oddziałami.
@@ -168,7 +168,7 @@ static func tab_label(i: int) -> String:
 	return Lang.t("Fala %d") % (i + 1)
 
 
-## Zakładka fali `i` na górnej krawędzi dolnego panelu, od lewej (ADR 0174).
+## Zakładka fali `i` na górnej krawędzi dolnego panelu, od lewej (ADR 0176).
 static func tab_rect(view: Vector2, left: float, right: float, i: int) -> Rect2:
 	var w := PixelFont.text_width(tab_label(BattleConfig.ATTACK_WAVES - 1)) + TAB_PAD
 	return Rect2(left + i * (w + Hud.BUTTON_GAP), panel_rect(view, left, right).position.y - TAB_H, w, TAB_H)
@@ -781,6 +781,7 @@ func choose(m: int) -> void:
 	if m != AttackPlan.Manoeuvre.RANGED:
 		o.hold = AttackPlan.NO_TARGET  # ręczny postój ma tylko Ostrzał (#730)
 	picking = false
+	planner.settle(true)
 	changed.emit(AttackPlanner.describe(o, planner.wave_span(planner.wave()).x)[0])
 
 

@@ -39,7 +39,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 42, 10]]}}',
 -- ---- technologia A58 ----
 select is(private.tech_tree() -> 'A58', '[4, ["A15"]]'::jsonb, 'A58 Gwintówka: epoka V, wymaga A15');
 select is(private.tech_tree() -> 'A15', '[4, ["A13"]]'::jsonb, 'A15 bez zmian');
-select is(private.research_tech_cost('A58'), '{57020, 19005, 38015, 12670}'::bigint[], 'A58: koszt Ataku z drzewka');
+select is(private.research_tech_cost('A58'), '{57020, 19005, 50685, 0}'::bigint[], 'A58: koszt Ataku z drzewka');
 select is(private.research_need_ms('{}', '{A58}'), 48600000::numeric, 'A58 trwa 13 h 30 min');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]},
     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "A13", "A15", "A58", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),

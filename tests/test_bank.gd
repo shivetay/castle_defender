@@ -61,9 +61,8 @@ func test_tech_g15() -> bool:
 	assert_eq(TechTree.tech_name("G15"), "Bank i weksle", "nazwa")
 	assert_eq(TechTree.requires("G15"), ["G33", "G13"] as Array[String], "wymaga G33 i G13")
 	assert_eq(Ages.transition_techs(3), ["O14", "G33"] as Array[String], "przejście IV → V bez zmian")
-	assert_true(ResearchConfig.GOLD_TECHS.has("G15"), "łańcuch złota")
-	assert_eq(ResearchConfig.gold_surcharge("G15"), 400, "dopłata epoki V: 400 zł")
-	assert_eq(ResearchConfig.tech_cost("G15"), [74880, 37440, 37440, 400] as Array[int], "koszt G15 z dopłatą")
+	assert_eq(ResearchConfig.gate_gold("G15"), 0, "złoto technologii przejścia (ADR 0175)")
+	assert_eq(ResearchConfig.tech_cost("G15"), [74880, 37440, 37440, 0] as Array[int], "koszt G15")
 	assert_eq(_research(["G33", "G13"]).check("G15", 4), Research.Result.OK, "do zbadania w epoce V")
 	assert_eq(_research(["G33"]).check("G15", 4), Research.Result.MISSING_REQUIREMENTS, "bez G13 nie")
 	assert_eq(_research(["G33", "G13"]).check("G15", 3), Research.Result.WRONG_AGE, "w epoce IV nie")
@@ -244,10 +243,7 @@ func test_server_knows_bank() -> bool:
 				% BattleResult.BANK_GOLD_LOOT_PERCENT)
 			and sql.contains("if i = 3 and v_bank then\n      v_loot[i + 1] := v_loot[i + 1] * %d / 100;"
 				% BattleResult.BANK_GOLD_LOOT_PERCENT), "łup w `end_attack` i `private.attack_loot`")
-	# drzewko i koszt
-	var cost := ResearchConfig.tech_cost("G15")
-	assert_true(sql.contains("\"G15\": [%d, %d, %d, %d, %d]" % [cost[0], cost[1], cost[2], cost[3],
-			ResearchConfig.tech_time_ms("G15")]), "`private.research_tech`: G15 z dopłatą")
+	# drzewko
 	assert_true(sql.contains("\"G15\": [%d, %s]" % [TechTree.age("G15"), JSON.stringify(TechTree.requires("G15")).replace(",", ", ")]),
 			"`private.tech_tree`: G15")
 	var pgtap := FileAccess.get_file_as_string(PGTAP)

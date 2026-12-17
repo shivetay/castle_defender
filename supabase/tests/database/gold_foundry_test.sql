@@ -51,7 +51,7 @@ select is(private.build_cost(54, 6), array[765, 510, 340, 150]::bigint[], 'pozio
 select is(private.build_time_ms(54, 1), 55000::bigint, 'Odlewnia buduje się 55 s na poziomie 1');
 select is(private.new_building_ms(54, 4), private.build_time_ms(54, 4), 'nowa Odlewnia: czas samego poziomu 4');
 select is(private.tech_tree() -> 'G31', '[1, ["G30", "G6"]]'::jsonb, 'G31 w epoce II, wymaga G30 i G6');
-select is(private.research_tech_cost('G31'), array[1350, 675, 675, 50]::bigint[], 'G31 z dopłatą 50 zł');
+select is(private.research_tech_cost('G31'), array[1350, 675, 675, 5]::bigint[], 'G31 przejścia: 5 zł (ADR 0175)');
 select ok(private.locked_new_building('{}', pg_temp.castle('[[4, 4]]', 10, null, '["O1", "G1", "A7", "G4", "G30", "G6"]')),
   'Odlewnia bez G31 odrzucona');
 select ok(not private.locked_new_building('{}', pg_temp.castle('[[4, 4]]')), 'Odlewnia z G31 przechodzi');

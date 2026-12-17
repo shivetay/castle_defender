@@ -1,4 +1,4 @@
-# ADR 0174: Rozkazy dla oddziałów każdej fali ataku
+# ADR 0176: Rozkazy dla oddziałów każdej fali ataku
 
 - **Status:** przyjęty
 - **Data:** 2026-12-16
@@ -20,10 +20,12 @@ tylko oddziałami z pierwszego. Wyglądało to jak błąd.
    stoi w obozie). Ekran to pisze, np. „Jak oddział 1 z fali 1”. „Wyczyść” w dalszej fali wraca do tego stanu.
 4. „Start po X s” rezerwy liczy się od jej wejścia na pole, nie od początku bitwy.
 5. Osłona, Wieża oblężnicza i start po oddziale działają tylko w tej samej fali. Oddział nie czeka na partnera, którego
-   jeszcze nie ma na polu (np. przez limit oddziałów naraz).
-6. Serwer sprawdza to samo w `private.attacks_check_plan_front` i przyjmuje plan do 32 rozkazów i 16 384 B. Rozkaz spoza
-   fali 1 wymaga `sim_version` ≥ 2401, inaczej `unsupported_version`.
-7. Plany tylko z rozkazami fali 1 dają tę samą bitwę co przedtem.
+   jeszcze nie ma na polu (np. przez limit oddziałów naraz): szturmuje, a gdy partner wejdzie, Osłona wraca do niego.
+6. Plan pamięta wielkości fal, dla których powstał. Gdy fala się skurczy albo urośnie, rozkazy zostają przy swojej fali
+   i numerze w fali, a rozkazy bez oddziału znikają. Stary zapis bez wielkości fal dotyczył samej fali 1.
+7. Serwer sprawdza to samo w `private.attacks_check_plan_front` i przyjmuje plan do 32 rozkazów i 16 384 B. Rozkaz spoza
+   fali 1 wymaga `sim_version` ≥ 2402, inaczej `unsupported_version`.
+8. Plany tylko z rozkazami fali 1 dają tę samą bitwę co przedtem.
 
 ## Rozważane opcje
 
@@ -33,9 +35,10 @@ tylko oddziałami z pierwszego. Wyglądało to jak błąd.
 
 ## Konsekwencje
 
-- Migracja `20270226100000_attack_wave_orders.sql` i Edge Functions muszą być na produkcji przed wydaniem gry.
-- Rozkazy rezerw działają online dopiero od wydania 0.24.1 albo nowszego z packiem weryfikacji. Wersja testowa 0.24.0
-  dostanie przy nich `unsupported_version`.
+- Migracja `20270301100000_attack_wave_orders.sql` i Edge Functions muszą być na produkcji przed wydaniem gry.
+- Rozkazy rezerw działają online dopiero od pierwszego wydania po 0.24.1 z packiem weryfikacji. Wersja 0.24.1 bez
+  nowego wydania (np. testowa z `main`) dostanie przy nich `unsupported_version`. Gdyby wcześniej wyszło wydanie bez tej zmiany,
+  trzeba podnieść próg w migracji.
 - Wpływ na wygrane z botami: pomiar w toku, wynik do wpisania przed scaleniem.
 
 ## Dotknięte notatki
