@@ -52,6 +52,24 @@ func test_card_state_and_label() -> bool:
 	return true
 
 
+## Karta generała jest szersza niż zwykła, ale nie jest straganem: pinezka działa przy lewej ramce, gdzie jest narysowana.
+func test_pin_on_general_card() -> bool:
+	var view := Vector2(320, 180)
+	var group := ShopNet.Group.new()
+	group.id = 1
+	group.offers.append(_offer(Generals.Kind.SEER, 150))
+	var panel := ShopPanel.new()
+	panel.open(Economy.new(0))
+	panel.set_groups([group] as Array[ShopNet.Group], true)
+	panel.select_tab(ShopPanel.Tab.GENERALS)
+	var card := ShopPanel.offer_rects(view, 0, group.offers)[0]
+	var icon := Rect2(ShopPanel.pin_icon_pos(card, true), Vector2(PixelIcons.PIN_SIZE, PixelIcons.PIN_SIZE))
+	assert_eq(icon.position.x, card.position.x + ShopPanel.CARD_PAD, "pinezka przy lewej ramce")
+	assert_eq(panel.target_at(icon.get_center(), view), ShopPanel.pin_target(group.offers[0].id), "dotyk pinezki generała")
+	panel.free()
+	return true
+
+
 func test_card_layout() -> bool:
 	var seer := _offer(Generals.Kind.SEER, 150)
 	var wood := ShopNet.Offer.new()
