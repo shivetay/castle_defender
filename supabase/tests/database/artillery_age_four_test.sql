@@ -25,7 +25,7 @@ select is(private.unit_res_cost(35), '{150, 0, 0, 0}'::bigint[], 'Bombarda: 150 
 select is(private.unit_goods_cost(33), '{"23": 15, "35": 2}'::jsonb, 'Taraśnica: 15 żelaza i 2 prochu');
 select is(private.unit_goods_cost(34), '{"23": 25, "35": 3}'::jsonb, 'Kolubryna: 25 żelaza i 3 prochu');
 select is(private.unit_goods_cost(35), '{"23": 40, "35": 5}'::jsonb, 'Bombarda: 40 żelaza i 5 prochu');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(32), '{"20": 2, "35": 2}'::jsonb, 'Ogniomistrz bez zmian');
 select is(private.unit_rules() -> 33, '[3, "A13", 44]'::jsonb, 'Taraśnica: epoka IV, A13, Prochownia');
 select is(private.unit_rules() -> 34, '[3, "A14", 44]'::jsonb, 'Kolubryna: epoka IV, A14, Prochownia');

@@ -24,7 +24,7 @@ select is(private.unit_goods_cost(23), '{"14": 1}'::jsonb, 'Balista: cięciwa');
 select is(private.unit_goods_cost(24), '{"37": 2}'::jsonb, 'Perriera: 2 liny (od #819)');
 select is(private.unit_goods_cost(25), '{"23": 10}'::jsonb, 'Mangonela: 10 żelaza');
 select is(private.unit_goods_cost(26), '{"23": 20}'::jsonb, 'Trebusz: 20 żelaza');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 -- od #662 (ADR 0089) artylerię szkoli Warsztat oblężniczy (46)
 select is(private.unit_rules() -> 23, '[0, "A35", 46]'::jsonb, 'Balista: epoka I, A35, Warsztat oblężniczy');
 select is(private.unit_rules() -> 24, '[1, "A36", 46]'::jsonb, 'Perriera: epoka II, A36, Warsztat oblężniczy');

@@ -18,7 +18,7 @@ select is(private.unit_upkeep(36), 8, 'Wóz bojowy: utrzymanie 8 żywności na g
 select is(private.unit_class(36), -1, 'Wóz bojowy to inżynieria');
 select is(private.unit_res_cost(36), '{120, 0, 0, 0}'::bigint[], 'Wóz bojowy: 120 drewna');
 select is(private.unit_goods_cost(36), '{"19": 1, "21": 1, "23": 20}'::jsonb, 'Wóz bojowy: uprząż, koń i 20 żelaza');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(35), '{"23": 40, "35": 5}'::jsonb, 'Bombarda bez zmian');
 select is(private.unit_goods_cost_at(36, 3), '{"19": 1, "21": 1, "23": 20}'::jsonb, 'Wóz bojowy w epoce IV: ten sam koszt (#534)');
 select is(private.unit_goods_cost_at(19, 3), '{"24": 1, "36": 1}'::jsonb, 'Puklerznik w epoce IV dalej z puklerzem żelaznym (#534)');

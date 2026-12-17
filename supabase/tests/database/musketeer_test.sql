@@ -24,7 +24,7 @@ select is(private.unit_upkeep(41), 2, 'Muszkieter: utrzymanie 2 żywności na go
 select is(private.unit_class(41), 2, 'Muszkieter to klasa strzelecka');
 select is(private.unit_res_cost(41), '{0, 0, 24, 0}'::bigint[], 'Muszkieter: 24 żywności');
 select is(private.unit_goods_cost(41), '{"34": 15, "35": 3, "40": 1}'::jsonb, 'Muszkieter: muszkiet, 15 kul i 3 prochu');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'Hakownik bez zmian: hakownica, kule i proch');
 select is(private.unit_goods_cost_at(41, 4), '{"34": 15, "35": 3, "40": 1}'::jsonb,
   'Muszkieter w epoce V: koszt z tabeli (bez AGE_GOODS_COST)');

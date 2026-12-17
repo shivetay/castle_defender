@@ -22,7 +22,7 @@ select is(private.unit_res_cost(29), '{0, 0, 20, 0}'::bigint[], 'Pikinier: 20 ż
 select is(private.unit_res_cost(30), '{0, 0, 23, 0}'::bigint[], 'Hakownik: 23 żywności (#862)');
 select is(private.unit_goods_cost(29), '{"32": 1, "33": 1}'::jsonb, 'Pikinier: pika i napierśnik');
 select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'Hakownik: hakownica, 15 kul i 3 prochu (#862)');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 29, '[3, "A24", 19]'::jsonb, 'Pikinier: epoka IV, A24, Dom drużyny');
 select is(private.unit_rules() -> 30, '[3, "A55", 20]'::jsonb, 'Hakownik: epoka IV, A55, Strzelnica');
 select is(private.train_ms(29, 1), 70000::bigint, 'Pikinier: 70 s na poziomie 1');

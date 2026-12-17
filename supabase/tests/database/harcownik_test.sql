@@ -39,7 +39,7 @@ select is(array[private.unit_carry(38), private.unit_upkeep(38), private.unit_cl
   'udźwig 10, utrzymanie 4 (ADR 0145), klasa szybka');
 select is(private.unit_res_cost(38), '{0, 0, 15, 0}'::bigint[], '15 żywności, bez złota');
 select is(private.unit_goods_cost(38), '{"11": 2, "18": 1, "21": 1}'::jsonb, '2 oszczepy, siodło i koń');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 38, '[0, "", 21]'::jsonb, 'epoka I, bez badań, Donżon');
 select is(private.train_ms(38, 1), 45000::bigint, 'szkolenie 45 s jak Jeździec');
 select is(private.defense_strength(pg_temp.castle('[[1, 38, 3]]'), null), 42, 'siła obrony 14 za Harcownika');

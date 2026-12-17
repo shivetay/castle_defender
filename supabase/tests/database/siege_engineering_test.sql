@@ -25,7 +25,7 @@ select is(private.unit_res_cost(22), '{50, 0, 0, 0}'::bigint[], 'Kot: 50 drewna'
 select is(private.unit_goods_cost(20), '{}'::jsonb, 'Cieśla bez towarów');
 select is(private.unit_goods_cost(21), '{}'::jsonb, 'Drabiniarz bez towarów');
 select is(private.unit_goods_cost(22), '{"9": 2}'::jsonb, 'Kot: 2 mokre skóry');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 20, '[0, "", 18]'::jsonb, 'Cieśla: epoka I, bez badań, Koszary');
 select is(private.unit_rules() -> 21, '[1, "A5", 18]'::jsonb, 'Drabiniarz: epoka II, A5, Koszary');
 select is(private.unit_rules() -> 22, '[1, "A6", 46]'::jsonb, 'Kot: epoka II, A6, Warsztat oblężniczy (#662)');

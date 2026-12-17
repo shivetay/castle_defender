@@ -18,7 +18,7 @@ select is(private.unit_class(18), 2, 'klasa strzelecka');
 select is(private.unit_res_cost(18), '{0, 0, 23, 0}'::bigint[], 'Kusznik: 23 żywności (#862)');
 select is(private.unit_goods_cost(18), '{"28": 1, "29": 15}'::jsonb, 'Kusznik: kusza i 15 bełtów (#862)');
 select is(private.unit_goods_cost(2), '{"15": 1, "17": 30}'::jsonb, 'Łucznik: łuk i 30 strzał (#862)');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 18, '[2, "A8", 20]'::jsonb, 'Kusznik: epoka III, A8, Strzelnica');
 select is(private.train_ms(18, 1), 45000::bigint, 'czas szkolenia na poziomie 1');
 select is(private.unit_carry(16), 5, 'Pawężnik bez zmian');

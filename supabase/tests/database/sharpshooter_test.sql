@@ -26,7 +26,7 @@ select is(private.unit_upkeep(42), 2, 'Strzelec wyborowy: utrzymanie 2 żywnośc
 select is(private.unit_class(42), 4, 'Strzelec wyborowy to klasa specjalna');
 select is(private.unit_res_cost(42), '{0, 0, 20, 0}'::bigint[], 'Strzelec wyborowy: 20 żywności');
 select is(private.unit_goods_cost(42), '{"34": 10, "35": 2, "41": 1}'::jsonb, 'Strzelec wyborowy: gwintówka, 10 kul i 2 prochu');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(41), '{"34": 15, "35": 3, "40": 1}'::jsonb, 'Muszkieter bez zmian: muszkiet, kule i proch');
 select is(private.unit_goods_cost_at(42, 4), '{"34": 10, "35": 2, "41": 1}'::jsonb,
   'Strzelec wyborowy w epoce V: koszt z tabeli (bez AGE_GOODS_COST)');

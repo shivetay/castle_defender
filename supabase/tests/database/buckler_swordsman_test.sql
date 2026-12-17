@@ -17,7 +17,7 @@ select is(private.unit_class(19), 0, 'klasa lekka');
 select is(private.unit_res_cost(19), '{0, 0, 19, 0}'::bigint[], 'Puklerznik: 19 żywności (skala armii, #862)');
 select is(private.unit_goods_cost(19), '{"8": 1, "24": 1}'::jsonb, 'Puklerznik: tarcza i miecz');
 select is(private.unit_goods_cost(18), '{"28": 1, "29": 15}'::jsonb, 'Kusznik: kusza i 15 bełtów (#862)');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 19, '[2, "A50", 18]'::jsonb, 'Puklerznik: epoka III, A50, Koszary');
 select is(private.train_ms(19, 1), 30000::bigint, 'czas szkolenia na poziomie 1');
 select is(private.tech_tree() -> 'A50', '[2, ["A48"]]'::jsonb, 'A50 bez zmian: epoka III, wymaga A48');

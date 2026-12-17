@@ -21,7 +21,7 @@ select is(private.unit_res_cost(17), '{0, 0, 20, 0}'::bigint[], 'Halabardnik: 20
 select is(private.unit_goods_cost(16), '{"8": 1, "26": 1}'::jsonb, 'Pawężnik: tarcza i kolczuga');
 select is(private.unit_goods_cost(17), '{"25": 1, "26": 1}'::jsonb, 'Halabardnik: halabarda i kolczuga');
 select is(private.unit_goods_cost(3), '{"6": 1, "8": 1}'::jsonb, 'Tarczownik bez zmian');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 16, '[2, "A8", 19]'::jsonb, 'Pawężnik: epoka III, A8, Dom drużyny');
 select is(private.unit_rules() -> 17, '[2, "A23", 19]'::jsonb, 'Halabardnik: epoka III, A23, Dom drużyny');
 select is(array[private.train_ms(16, 1), private.train_ms(17, 1), private.train_ms(3, 1)],
@@ -48,8 +48,8 @@ select is(private.castle_army_problem(jsonb_set(pg_temp.army('["O1", "G1", "A7",
     '{grid,buildings,0,2}', '10')), 'unit_age', 'Pawężnik w epoce II odrzucony');
 select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A21", "A8", "G4", "G30", "G31"]', '[[1, 3, 5]]')),
   null::text, 'Tarczownik po A8 dalej przechodzi (ewolucja tylko w kliencie)');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 46, 5]]')), 'bad_army',
-  'rodzaj 46 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy, 43–45 piechota epoki VI)');
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 50, 5]]')), 'bad_army',
+  'rodzaj 50 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy, 43–45 piechota epoki VI, 46–49 artyleria epoki VI)');
 
 -- ---- bilans towarów (ADR 0035) ----
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (8, 25, 26))

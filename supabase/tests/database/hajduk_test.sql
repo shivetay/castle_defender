@@ -22,7 +22,7 @@ select is(private.unit_class(39), 0, 'Hajduk to klasa lekka');
 select is(private.unit_res_cost(39), '{0, 0, 19, 0}'::bigint[], 'Hajduk: 19 żywności');
 select is(private.unit_goods_cost(39), '{"24": 1, "30": 1, "34": 5, "35": 1}'::jsonb,
   'Hajduk: miecz, hakownica, 5 kul i proch');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(19), '{"8": 1, "24": 1}'::jsonb, 'Puklerznik bez zmian');
 select is(private.unit_goods_cost_at(39, 4), '{"24": 1, "30": 1, "34": 5, "35": 1}'::jsonb,
   'Hajduk w epoce V: koszt z tabeli (bez AGE_GOODS_COST)');

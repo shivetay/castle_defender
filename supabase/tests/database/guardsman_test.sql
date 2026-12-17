@@ -22,7 +22,7 @@ select is(private.unit_upkeep(40), 2, 'Gwardzista: utrzymanie 2 żywności na go
 select is(private.unit_class(40), 1, 'Gwardzista to klasa ciężka');
 select is(private.unit_res_cost(40), '{0, 0, 20, 0}'::bigint[], 'Gwardzista: 20 żywności');
 select is(private.unit_goods_cost(40), '{"38": 1, "39": 1}'::jsonb, 'Gwardzista: kirys i partyzana');
-select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(29), '{"32": 1, "33": 1}'::jsonb, 'Pikinier bez zmian: pika i napierśnik');
 select is(private.unit_goods_cost_at(40, 4), '{"38": 1, "39": 1}'::jsonb,
   'Gwardzista w epoce V: koszt z tabeli (bez AGE_GOODS_COST)');
