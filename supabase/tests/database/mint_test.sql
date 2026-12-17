@@ -53,7 +53,7 @@ $$;
 
 -- ---- technologia i koszt ----
 select is(private.tech_tree() -> 'G32', '[2, ["G31", "G23"]]'::jsonb, 'G32 w epoce III, wymaga G31 i G23');
-select is(private.research_tech_cost('G32'), array[7020, 3510, 3510, 100]::bigint[], 'G32 z dopłatą 100 zł');
+select is(private.research_tech_cost('G32'), array[7020, 3510, 3510, 10]::bigint[], 'G32 przejścia: 10 zł (ADR 0175)');
 select is(private.build_cost(54, 7), array[1035, 690, 460, 125]::bigint[], 'Mennica poziom 7 (III.1): koszt i 125 zł');
 select is(private.build_cost(54, 9), array[1755, 1170, 780, 375]::bigint[], 'poziom 9 (III.3): 375 zł');
 select is(private.build_cost(54, 10), array[2250, 1500, 1000, 312]::bigint[], 'poziom 10 (IV.1): 312 zł (×2,5 na epokę)');

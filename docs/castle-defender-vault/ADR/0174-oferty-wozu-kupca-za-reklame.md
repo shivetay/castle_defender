@@ -35,7 +35,7 @@ nonce, SSV AdMob i nagrodę z serwera ([[ADR/0074-reklamy-z-nagroda-ssv-i-oferty
 
 ## Konsekwencje
 
-- Migracja `20270226100000_merchant_ads.sql`: `shop_offer_merchant_check`, `ads_used_today`, `ad_start`, `ad_grant`,
+- Migracja `20270227110000_merchant_ads.sql`: `shop_offer_merchant_check`, `ads_used_today`, `ad_start`, `ad_grant`,
   `ad_catalog` i `merchant_catalog(p_ads)`. Edge Function `ad_reward` zna błąd `bought`.
 - **Kolejność:** migracja i funkcja `ad_reward`, panel admina, wydanie gry, a dopiero na końcu przełączenie ofert na
   reklamę. Kto nie zaktualizuje gry, po przełączeniu wszystkich ofert nie znajdzie w wozie żadnej.

@@ -4,7 +4,7 @@ extends TestCase
 ## pusto), oferta za reklamę (ADR 0174), wóz na Targu z celem dotyku i kontrakt z migracją.
 
 const MIGRATION := "res://supabase/migrations/20261228100000_merchant_wagon.sql"
-const ADS_MIGRATION := "res://supabase/migrations/20270226100000_merchant_ads.sql"
+const ADS_MIGRATION := "res://supabase/migrations/20270227110000_merchant_ads.sql"
 const NOW := 1_000_000_000
 const SERVER_NOW := "2026-12-26T12:00:00+00:00"
 const ENDS := "2026-12-26T14:00:00+00:00"

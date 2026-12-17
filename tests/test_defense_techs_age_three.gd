@@ -158,10 +158,10 @@ func test_o6_battle_is_deterministic() -> bool:
 func test_age_three_research_cost_and_time() -> bool:
 	# liczby z tabeli w #954 (ADR 0125): Obrona płaci głównie kamieniem
 	var r := Research.new()
-	assert_eq(r.cost_of("O6"), [1725, 2880, 860, 285] as Array[int], "O6: d = 1, n = 3")
-	assert_eq(r.cost_of("O10"), [2375, 3960, 1185, 395] as Array[int], "O10: d = 2, n = 6")
+	assert_eq(r.cost_of("O6"), [1725, 2880, 1150, 0] as Array[int], "O6: d = 1, n = 3")
+	assert_eq(r.cost_of("O10"), [2375, 3960, 1580, 0] as Array[int], "O10: d = 2, n = 6")
 	assert_eq(r.time_of("O6"), 13320 * 1000, "O6 trwa 3,7 h")
-	assert_eq(r.cost_of("O5"), [375, 630, 185, 60] as Array[int], "O5 epoki II")
+	assert_eq(r.cost_of("O5"), [375, 630, 250, 0] as Array[int], "O5 epoki II")
 	assert_eq(r.time_of("O5"), 2790 * 1000, "O5 trwa 46,5 min")
 	# koszt każdej technologii Obrony epoki III mieści się w grodzie z jednym Magazynem na poziomie 11 (III.1)
 	for code in TechTree.in_branch(TechTree.Branch.DEFENSE):
