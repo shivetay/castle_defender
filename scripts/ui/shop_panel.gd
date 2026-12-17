@@ -5,7 +5,7 @@ extends Node2D
 ## dwie po połowie; nazwa oferty, ikona
 ## surowca, ilość i Odbierz jako główny przycisk w kolorze proporców). Po odbiorze karta odlicza odnowienie („2 h 15 min”), a gdy według telefonu surowiec
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
-## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
+## Pakiet (#577) ma na wąskiej karcie w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
 ## surowiec. Skrócenie budowy ma ikonę klepsydry, a bez zlecenia w toku przycisk „Brak budowy”.
 ## Reklamy z nagrodą (#33, ADR 0074) to grupy pod zwykłymi ofertami (AdNet, flaga `ads`): przycisk „Obejrzyj 2/6”
 ## z licznikiem doby, „Limit na dziś” po wyczerpaniu limitu oferty albo łącznego, a przy ×2 bez surowca z panelu
@@ -16,7 +16,7 @@ extends Node2D
 ## który już służy, ma przygaszone „Służy”, a oferty z epoki wyższej niż zamek sklep nie pokazuje (ADR 0052).
 ## Zakładki kategorii (#860) pod wstęgą „Targ”: Przypięte (pinezka), Surowce, Złoto, Dekoracje i Generałowie. Kategorię
 ## liczy klient z typu oferty, a grupa z panelu admina pokazuje w zakładce tylko pasujące oferty, pod tą samą nazwą.
-## Pinezka w lewym górnym rogu karty przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
+## Pinezka przed nazwą (w lewym górnym rogu karty, a na straganie za półką) przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
 ## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
@@ -130,15 +130,17 @@ const PIN_W := PixelIcons.PIN_SIZE + 2
 const PIN_HIT := 12
 const AMOUNT_Y := 15
 ## Stragan (szeroka karta, jedna albo dwie w rzędzie): półka z towarem po lewej. Karta na cały rząd (od STALL_FULL_W)
-## ma szerszą półkę, tekst na środku wysokości i przycisk z prawej zamiast pod tekstem.
+## ma szerszą półkę, tekst na środku wysokości i przycisk z prawej zamiast pod tekstem. Półka na karcie na pół rzędu
+## mieści dwie ikony obok siebie, żeby „Przyspieszenie budowy” i pakiet z czterech surowców zmieściły się w wierszu.
 const STALL_FULL_W := 200
-const SHELF_W := 38
-const SHELF_FULL_W := 72
-const SHELF_GAP := 5
+const SHELF_W := 23
+const SHELF_FULL_W := 62
+const SHELF_GAP := 3
 const STALL_BUTTON := Vector2(92, 16)
 const STALL_NAME_Y := 11
-## Stos na półce: ikony co PILE_STEP px, rzędy co PILE_RISE px, najwyżej PILE_MAX sztuk (3 + 2 + 1).
-const PILE_STEP := Vector2i(11, 8)
+## Stos na półce: ikony co PILE_STEP.x px, rzędy co PILE_STEP.y px (trzeci rząd kończy się pod wstęgą grupy), najwyżej
+## PILE_MAX sztuk: piramida 3 + 2 + 1, a na wąskiej półce 2 + 2 + 2.
+const PILE_STEP := Vector2i(11, 7)
 const PILE_MAX := 6
 ## Progi, od których stos rośnie o sztukę: surowce i złoto.
 const PILE_STEPS: Array[int] = [50, 100, 200, 500, 1000]
@@ -784,8 +786,11 @@ static func _pile_icon(res: int) -> int:
 	return PixelIcons.shop_icon_index(PILE_KEYS[res])
 
 
-## Lewe górne rogi `count` ikon 12×12 ułożonych w piramidę na półce `shelf`: od dolnego rzędu, każdy na środku.
+## Lewe górne rogi `count` ikon 12×12 ułożonych w stos na półce `shelf`: od dolnego rzędu, każdy na środku. Każdy rząd
+## piramidy jest o sztukę krótszy, ale żaden nie jest szerszy od półki.
 static func pile_positions(shelf: Rect2, count: int) -> Array[Vector2]:
+	@warning_ignore("integer_division")
+	var fits := (int(shelf.size.x) - PixelIcons.HUD_MENU_SIZE) / PILE_STEP.x + 1
 	var base := 1
 	@warning_ignore("integer_division")
 	while base * (base + 1) / 2 < count:
@@ -793,13 +798,14 @@ static func pile_positions(shelf: Rect2, count: int) -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	var y := shelf.end.y - PixelUi.SHELF_H - PixelIcons.HUD_MENU_SIZE + 1
 	while out.size() < count:
-		var n := mini(base, count - out.size())
+		var n := mini(mini(base, fits), count - out.size())
 		var w := (n - 1) * PILE_STEP.x + PixelIcons.HUD_MENU_SIZE
 		var x := shelf.position.x + floorf((shelf.size.x - w) / 2.0)
 		for i in n:
 			out.append(Vector2(x + i * PILE_STEP.x, y))
 		y -= PILE_STEP.y
-		base -= 1
+		if base <= fits:
+			base -= 1
 	return out
 
 
@@ -904,8 +910,8 @@ static func shop_icon_pos(card: Rect2) -> Vector2:
 	return card.position + Vector2(card.size.x - CARD_PAD - PixelIcons.HUD_MENU_SIZE, NAME_Y - 1)
 
 
-## Szerokość nazwy oferty na wąskiej karcie między pinezką a ikoną w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym
-## surowcu bez ikony do prawej ramki).
+## Szerokość nazwy oferty na wąskiej karcie między pinezką a ikoną w rogu (ikona z panelu 12×12, wóz albo
+## klepsydra 7×7, przy samym surowcu bez ikony do prawej ramki).
 static func name_width(o: ShopNet.Offer) -> int:
 	var w := CARD_TEXT_W - PIN_W
 	if o.icon >= 0:
@@ -920,7 +926,7 @@ static func name_left() -> int:
 	return CARD_PAD + PIN_W
 
 
-## Pinezka (#860): ikona w wierszu nazwy przy lewej ramce, cel dotyku PIN_HIT×PIN_HIT wokół niej, nad przyciskiem.
+## Pinezka (#860): ikona w wierszu nazwy przy lewej ramce, a na straganie za półką; cel dotyku PIN_HIT×PIN_HIT wokół niej, nad przyciskiem.
 static func pin_icon_pos(card: Rect2, general: bool = false) -> Vector2:
 	var at := stall_text_rect(card).position if is_stall(card) and not general else card.position + Vector2(CARD_PAD, NAME_Y)
 	return at + Vector2(0, PixelFont.icon_top(PixelIcons.PIN_SIZE))

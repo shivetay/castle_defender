@@ -96,6 +96,8 @@ func test_stall_layout() -> bool:
 					assert_eq(at.size(), n, "stos %d" % n)
 					for p in at:
 						assert_true(shelf.encloses(Rect2(p, Vector2(12, 12))) and p == p.floor(), "stos %d na półce: %s" % [n, p])
+						assert_true(p.y >= PixelUi.ribbon_rect(card, "Dary").end.y, "stos %d pod wstęgą grupy: %s" % [n, p])
+						assert_eq(at.count(p), 1, "każda sztuka w swoim miejscu")
 	assert_true(not ShopPanel.is_stall(ShopPanel.card_rect(Vector2(320, 180), 0, 0)), "trzy w rzędzie bez zmian")
 	return true
 
@@ -134,6 +136,32 @@ func test_stall_time_text_fits() -> bool:
 	var room := int(ShopPanel.stall_text_rect(pair[0]).size.x) - PixelIcons.MENU_SIZE - 2
 	for text: String in [ShopNet.build_text(90), ShopNet.build_percent_text(25, 15), ShopNet.boost_text(2, 720), ShopNet.boost_text(-1, 60)]:
 		assert_true(PixelFont.text_width(text) <= room, "%s (%d z %d)" % [text, PixelFont.text_width(text), room])
+	return true
+
+
+## Nazwy ofert (domyślne i z bazy) mieszczą się za pinezką, a pakiet z czterech surowców do 2000 sztuk w jednym
+## wierszu, więc nie zabiera miejsca nazwie. Karta na cały rząd mieści też pięciocyfrowe ilości.
+func test_stall_names_and_bundles_fit() -> bool:
+	var pair := ShopPanel.offer_rects(Vector2(320, 180), 0, [ShopNet.Offer.new(), ShopNet.Offer.new()] as Array[ShopNet.Offer])
+	var one := ShopPanel.offer_rects(Vector2(320, 180), 0, [ShopNet.Offer.new()] as Array[ShopNet.Offer])
+	var was := Lang.locale
+	Lang.load_translations()
+	for card: Rect2 in [pair[0], one[0]]:
+		var row := int(ShopPanel.stall_text_rect(card).size.x)
+		var name_w := row - ShopPanel.PIN_W
+		for lang: String in ["pl", "en"]:
+			Lang.locale = lang
+			for key: String in [ShopNet.BUNDLE_NAME, ShopNet.BUILD_NAME, ShopNet.BUILD_PERCENT_NAME, ShopNet.BOOST_NAME]:
+				var text := Lang.t(key)
+				assert_true(PixelFont.text_width(text) <= name_w, "%s (%d z %d)" % [text, PixelFont.text_width(text), name_w])
+		for raw: Array in [[300, 200, 200, 50], [1500, 1500, 1500, 100], [1999, 1999, 1999, 99], [2000, 2000, 2000, 100]]:
+			var bundle: Array[int] = []
+			bundle.assign(raw)
+			assert_eq(ShopNet.bundle_lines(bundle, row, name_w).size(), 1, "pakiet %s w jednym wierszu (%d px)" % [raw, row])
+	Lang.locale = was
+	var big: Array[int] = [12500, 12500, 12500, 150]
+	var wide := int(ShopPanel.stall_text_rect(one[0]).size.x)
+	assert_eq(ShopNet.bundle_lines(big, wide, wide - ShopPanel.PIN_W).size(), 1, "duży pakiet na cały rząd w jednym wierszu")
 	return true
 
 
