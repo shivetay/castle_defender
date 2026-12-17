@@ -519,3 +519,14 @@ static func divider(ci: CanvasItem, center_x: float, y: float) -> void:
 	ci.draw_rect(Rect2(x, y + 1, DIVIDER_W, 1), Palette.SHADOW)
 	ci.draw_rect(Rect2(x - 2, y, 1, 1), c[3])
 	ci.draw_rect(Rect2(x + DIVIDER_W + 1, y, 1, 1), c[3])
+
+
+## Półka na towar (Targ): ciemne wnętrze straganu i deska SHELF_H px z materiału epoki na dole.
+const SHELF_H := 3
+
+
+static func shelf(ci: CanvasItem, r: Rect2, age: int) -> void:
+	var ramp := frame_ramp(age)
+	ci.draw_rect(r, Palette.SHADOW)
+	ci.draw_rect(Rect2(r.position.x, r.end.y - SHELF_H, r.size.x, SHELF_H), ramp[1])
+	ci.draw_rect(Rect2(r.position.x, r.end.y - SHELF_H, r.size.x, 1), ramp[2])
