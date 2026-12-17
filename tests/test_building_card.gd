@@ -195,14 +195,14 @@ func test_consumer_layout_fits() -> bool:
 			var where := "%s, epoka %d" % [BuildingTypes.name_of(kind), age]
 			assert_true(InfoPopup.unit_lines(InfoPopup.consumer_layout_rows(layout)) <= InfoPopup.max_lines(VIEW),
 					where + ": wiersze się mieszczą")
-			var name_end := {}
+			# pozycje jednego wiersza idą od lewej i nie nachodzą na siebie, także w dwóch kolumnach (epoka VI, #1089)
+			var ends := {}
 			for item: Array in layout:
-				if int(item[0]) != I.GOOD:
-					name_end[int(item[3])] = InfoPopup.consumer_name_width([int(item[0]), int(item[1])])
-				else:
-					assert_true(int(item[2]) >= int(name_end.get(int(item[3]), 0)), where + ": towar nie wchodzi na nazwę")
-					assert_true(int(item[2]) + InfoPopup.good_width(int(item[1]), int(item[4])) <= width,
-							where + ": %s mieści się" % GoodsConfig.NAMES[int(item[1])])
+				var line := int(item[3])
+				var icon := 0 if int(item[0]) == I.BUILDING else InfoPopup.UNIT_ICON_W if int(item[0]) == I.UNIT else InfoPopup.GOOD_ICON_W
+				assert_true(int(item[2]) >= int(ends.get(line, 0)), where + ": %s nie wchodzi na poprzedni napis" % item[4])
+				ends[line] = int(item[2]) + icon + PixelFont.text_width(str(item[4]))
+				assert_true(int(ends[line]) <= width, where + ": %s mieści się" % item[4])
 	return true
 
 

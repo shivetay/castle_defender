@@ -12,11 +12,11 @@ const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 30 (#1084) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#1087: karabin i granat).
-const GOODS_MIGRATION := "res://supabase/migrations/20270501110000_age_six_infantry.sql"
-## Najnowsze tabele jednostek (#1087: piechota epoki VI, ADR 0179).
-const UNITS_MIGRATION := "res://supabase/migrations/20270501110000_age_six_infantry.sql"
-## Najnowsze `private.unit_rules` (#1087: piechota epoki VI, ADR 0179).
-const RULES_MIGRATION := "res://supabase/migrations/20270501110000_age_six_infantry.sql"
+const GOODS_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
+## Najnowsze tabele jednostek (#1089: artyleria epoki VI, ADR 0184).
+const UNITS_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
+## Najnowsze `private.unit_rules` (#1089: artyleria epoki VI, ADR 0184).
+const RULES_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 
 
 func _sql() -> String:
@@ -138,7 +138,7 @@ func test_goods_match_game() -> bool:
 	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
 	# zapis starszego klienta (22 towary przed #462, 24 przed #463, 26 przed #464, 28 przed #465, 30 przed #620,
 	# 31 przed #621, 35 przed #616, 36 przed #534, 37 przed #819, 38 przed #962, 40 przed #963, 41 przed #964, 42 przed #1087) dalej przechodzi
-	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, 41, 42, %d)" % GoodsConfig.count()),
+	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, 41, 42, 44, %d)" % GoodsConfig.count()),
 			"liczba towarów w funkcji")
 	assert_eq(sql.count("generate_series(0, %d)" % (GoodsConfig.count() - 1)), 2, "towary w zapasach i planie produkcji")
 	assert_true(sql.contains("ARMORY_CAPACITY = %d" % GoodsConfig.ARMORY_CAPACITY), "pojemność zbrojowni")

@@ -16,6 +16,7 @@ extends RefCounted
 ## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty, a Puszkarz
 ## (#963, ADR 0135) muszkiety dla Muszkietera, a od #964 (ADR 0136) gwintówki dla Strzelca wyborowego.
 ## Od poziomu 26 (VI.1, #1087, ADR 0179) Puszkarz robi karabiny, a Prochownia granaty.
+## Saletrzarnia (#643, ADR 0183, epoka IV) robi saletrę z żywności i drewna; proch dostanie ją z otwarciem epoki V.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -40,6 +41,7 @@ enum Good {
 	MUSKET,
 	RIFLE,
 	CARBINE, GRENADE,
+	SALTPETRE,
 }
 
 const NAMES: Array[String] = [
@@ -61,6 +63,7 @@ const NAMES: Array[String] = [
 	"Muszkiet",
 	"Gwintówka",
 	"Karabin", "Granat",
+	"Saletra",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -70,7 +73,7 @@ const ARMORY_CAPACITY := 1000
 ## Goods.advance liczy w kolejności przepisów RECIPES, nie tej listy (#508).
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
-		"armorer", "crossbow_workshop", "gunsmith", "powder_house", "ropemaker"]
+		"armorer", "crossbow_workshop", "gunsmith", "saltpetre_works", "powder_house", "ropemaker"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata łowczego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
 	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Grotnik",
@@ -78,6 +81,7 @@ const PRODUCER_NAMES := {
 	"stable": "Masztalnia", "charcoal_burner": "Mielerz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
 	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat samostrzałów",
 	"gunsmith": "Puszkarz", "powder_house": "Prochownia", "ropemaker": "Powroźnik",
+	"saltpetre_works": "Saletrzarnia",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -90,7 +94,7 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.ORE_MINE: "ore_mine", BuildingTypes.Kind.FORGE: "forge",
 	BuildingTypes.Kind.ARMORER: "armorer", BuildingTypes.Kind.CROSSBOW_WORKSHOP: "crossbow_workshop",
 	BuildingTypes.Kind.GUNSMITH: "gunsmith", BuildingTypes.Kind.POWDER_HOUSE: "powder_house",
-	BuildingTypes.Kind.ROPEMAKER: "ropemaker",
+	BuildingTypes.Kind.ROPEMAKER: "ropemaker", BuildingTypes.Kind.SALTPETRE_WORKS: "saltpetre_works",
 }
 
 ## Klucz gotowej Odlewni dział w słowniku wytwórców (Goods.producers): nie jest wytwórcą (nie ma przepisów),
@@ -185,6 +189,9 @@ const RECIPES: Array = [
 	## VI.1–VI.5), a Prochownia granat z żelaza i prochu. Na końcu, więc przy braku żelaza biorą je ostatnie. TYMCZASOWE.
 	["gunsmith", 26, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.CARBINE: 1}, {}],
 	["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}],
+	## Saletrzarnia (#643, ADR 0183, epoka IV): saletra z 2 żywności i 1 drewna od pierwszego poziomu (16), 27–35 na godzinę
+	## na IV.1–IV.5. Bez złota (ADR 0033). Z otwarciem epoki V proch weźmie po 2 saletry. TYMCZASOWE.
+	["saltpetre_works", 1, 2, {R.FOOD: 2, R.WOOD: 1}, {}, {G.SALTPETRE: 1}, {}],
 ]
 ## Tempo poziomów 1–30 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–30 (epoki III–VI, ADR 0022, ADR 0060, ADR 0126, ADR 0182) dalej o 100 na poziom.

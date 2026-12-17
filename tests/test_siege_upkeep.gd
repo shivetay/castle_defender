@@ -7,15 +7,16 @@ const U := UnitTypes.Unit
 
 
 func test_rates_match_server() -> bool:
-	for unit in [U.RAM, U.MANTLET, U.BALLISTA, U.PERRIER, U.WAR_WAGON]:
+	for unit in [U.RAM, U.MANTLET, U.BALLISTA, U.PERRIER, U.WAR_WAGON, U.ROCKETS]:
 		assert_eq(SiegeUpkeep.rate(unit), 1, "mała machina %d płaci 1" % unit)
-	for unit in [U.MANGONEL, U.TREBUCHET, U.SIEGE_TOWER, U.FIELD_GUN, U.CULVERIN, U.BOMBARD]:
+	for unit in [U.MANGONEL, U.TREBUCHET, U.SIEGE_TOWER, U.FIELD_GUN, U.CULVERIN, U.BOMBARD,
+			U.TWELVE_POUNDER, U.HOWITZER, U.HORSE_ARTILLERY]:
 		assert_eq(SiegeUpkeep.rate(unit), 3, "duża machina %d płaci 3" % unit)
 	assert_eq(SiegeUpkeep.rate(U.AXE_WARRIOR), 0, "piechota nie płaci")
 	assert_eq(SiegeUpkeep.rate(U.WAGON), 0, "Wóz taborowy nie płaci")
-	# numery jednostek z migracji `*_siege_upkeep.sql`: małe 11, 22, 23, 24, 36, duże 25, 26, 27, 33, 34, 35
-	var small: Array[int] = [11, 22, 23, 24, 36]
-	var big: Array[int] = [25, 26, 27, 33, 34, 35]
+	# numery jednostek z migracji `*_age_six_artillery.sql`
+	var small: Array[int] = [11, 22, 23, 24, 36, 49]
+	var big: Array[int] = [25, 26, 27, 33, 34, 35, 46, 47, 48]
 	assert_eq(SiegeUpkeep.SMALL, small, "małe jak na serwerze")
 	assert_eq(SiegeUpkeep.BIG, big, "duże jak na serwerze")
 	return true

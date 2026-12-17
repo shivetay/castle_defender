@@ -12,8 +12,8 @@ const T := DefensePlan.Task
 const ST := AttackPlan.Start
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
-## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11).
-const MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
+## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#1089: manewry 0..13).
+const MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady z bramą w dolnym boku. Zwraca [grid, keep, gate, ring].

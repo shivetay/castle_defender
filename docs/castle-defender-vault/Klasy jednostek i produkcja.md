@@ -87,6 +87,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Warsztat samostrzałów | III | kusze (#465, A8) | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
 | Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |
 | Prochownia | IV | proch; od VI granaty (od poziomu 26, #1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | 2 węgla drzewnego + 1 kamień → 1 proch, 1 żelazo + 1 proch → 1 granat, bez złota (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
+| Saletrzarnia | IV | saletra | 2 żywności + 1 drewno → 1 saletra, bez złota (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach\|ADR 0183]]) | Prochownia od otwarcia epoki V |
 | Puszkarz | IV | broń palna ręczna: od IV hakownice (#620), od V muszkiety (od poziomu 21, 3 żelaza i drewno, #963) i gwintówki (od poziomu 21, 4 żelaza i drewno, #964), od VI karabiny (od poziomu 26, 4 żelaza i drewno, #1087) | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
 | Odlewnia dział | V | podwaja wydobycie żelaza (od #960: 2 żelaza z cyklu Kopalni rudy, jedna na zamek, [[ADR/0130-odlewnia-podwaja-zelazo|ADR 0130]]); działa później | przy działach: żelazo + kamień + złoto (złoto do zmiany przy tickecie, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | artyleria V–VI |
 

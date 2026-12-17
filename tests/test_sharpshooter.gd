@@ -354,7 +354,7 @@ func test_battle_is_deterministic() -> bool:
 ## Gwintówka (Puszkarz): nowy towar na końcu, przepis na końcu, od poziomu 21, bez złota.
 func test_good_and_recipe() -> bool:
 	assert_eq(G.RIFLE, 41, "nowy towar na końcu")
-	assert_eq(GoodsConfig.count(), 44, "44 towary (od #1087 z karabinem i granatem)")
+	assert_eq(GoodsConfig.count(), 45, "45 towarów (od #643 z saletrą)")
 	assert_eq(GoodsConfig.NAMES[G.RIFLE], "Gwintówka", "nazwa gwintówki")
 	assert_eq(GoodsConfig.producer_name(G.RIFLE), "Puszkarz", "gwintówka od Puszkarza")
 	assert_eq(GoodsConfig.capacity(G.RIFLE), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")

@@ -384,11 +384,10 @@ func test_battle_is_deterministic() -> bool:
 # ---- karabin i granat ----
 
 func test_goods_and_recipes() -> bool:
-	assert_eq([G.CARBINE, G.GRENADE, GoodsConfig.count()], [42, 43, 44], "nowe towary na końcu")
+	assert_eq([G.CARBINE, G.GRENADE], [42, 43], "nowe towary na końcu")
 	assert_eq([GoodsConfig.NAMES[G.CARBINE], GoodsConfig.NAMES[G.GRENADE]], ["Karabin", "Granat"], "nazwy")
 	assert_eq(GoodsConfig.RECIPES[41], ["gunsmith", 26, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.CARBINE: 1}, {}], "karabin: 4 żelaza i drewno")
 	assert_eq(GoodsConfig.RECIPES[42], ["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}], "granat: żelazo i proch")
-	assert_eq(GoodsConfig.RECIPES.size(), 43, "przepisy na końcu (ułamki cykli w zapisie są indeksowane pozycją)")
 	for good: int in [G.CARBINE, G.GRENADE]:
 		var i := _recipe(good)
 		assert_eq(GoodsConfig.cycles_per_hour(i, 25), 0, "V.5: jeszcze nie")
@@ -458,7 +457,7 @@ func test_server_migration() -> bool:
 	assert_true(sql.contains("[%d, 26, 1, {\"%d\": 1}], [%d, 26, 1, {\"%d\": 1}]]" % [K.GUNSMITH, G.CARBINE, K.POWDER_HOUSE, G.GRENADE]),
 			"przepisy na końcu")
 	assert_true(sql.contains("{\"%d\": 4}, {\"%d\": 1, \"%d\": 1}]" % [G.IRON, G.IRON, G.POWDER]), "wejścia karabinu i granatu")
-	assert_true(sql.contains("v_n constant integer := %d;" % GoodsConfig.count()), "bilans liczy wszystkie towary")
+	assert_true(sql.contains("v_n constant integer := 44;"), "bilans liczy wszystkie towary")
 	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, 41, 42"), "starsze klienty")
 	assert_true(sql.contains("\"A17\": [4, [\"A15\"]], \"A19\": [5, [\"A17\"]], \"A29\": [5, [\"A17\"]]"), "technologie")
 	assert_eq(sql.count("create or replace function"), sql.count("revoke all on function"), "każda funkcja bez dostępu klienta")

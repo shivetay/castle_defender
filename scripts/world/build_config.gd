@@ -95,6 +95,8 @@ const BASE_COST := {
 	K.CASEMATE: [150, 150, 100, 12],
 	K.REDOUBT: [130, 90, 60, 6],
 	K.LUNETTE: [140, 110, 70, 8],
+	# Saletrzarnia (#643, ADR 0183): trochę tańsza od Prochowni, bo proch potrzebuje obu. TYMCZASOWE
+	K.SALTPETRE_WORKS: [100, 60, 30, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -110,6 +112,7 @@ const BASE_TIME_S := {
 	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60,
 	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
+	K.SALTPETRE_WORKS: 45,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -127,6 +130,7 @@ const REQUIRED_TECH := {
 	K.ROPEMAKER: "G29", K.FOUNDRY: "G13", K.BASTION: "O14", K.GOLD_MINE: "G30",
 	K.GOLD_FOUNDRY: "G31", K.EXCHANGE: "G33",
 	K.GLACIS: "O20", K.CASEMATE: "O21", K.REDOUBT: "O22", K.LUNETTE: "O22",
+	K.SALTPETRE_WORKS: "G10",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -146,6 +150,7 @@ const FIRST_AGE := {
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
 	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3,
 	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
+	K.SALTPETRE_WORKS: 3,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0182). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
@@ -171,7 +176,7 @@ const COUNT_LIMITS := {
 	K.BOWSTRING: CRAFT_LIMIT, K.ROPEMAKER: CRAFT_LIMIT, K.BOWYER: CRAFT_LIMIT, K.FLETCHER: CRAFT_LIMIT,
 	K.SADDLER: CRAFT_LIMIT, K.TAR_KILN: CRAFT_LIMIT, K.CHARCOAL_BURNER: CRAFT_LIMIT, K.ORE_MINE: CRAFT_LIMIT,
 	K.FORGE: CRAFT_LIMIT, K.ARMORER: CRAFT_LIMIT, K.CROSSBOW_WORKSHOP: CRAFT_LIMIT, K.GUNSMITH: CRAFT_LIMIT,
-	K.POWDER_HOUSE: CRAFT_LIMIT,
+	K.POWDER_HOUSE: CRAFT_LIMIT, K.SALTPETRE_WORKS: CRAFT_LIMIT,
 }
 ## Miejsca ponad limit za złoto (#1025): najwyżej MAX_BUILDING_SLOTS na rodzaj, na stałe do końca sezonu, po cenach
 ## BUILDING_SLOT_GOLD (pierwsze, drugie). Zakup przyjmuje serwer (`castles.building_slots`). TYMCZASOWE.

@@ -20,6 +20,8 @@ const NONE := "brak"
 const STARTING_GROUP := "budynek startowy zamku"
 ## Reguła Odlewni dział (#960, ADR 0130), której dane nie mówią: hasło Odlewni i Kopalni rudy.
 const FOUNDRY_IRON_TEXT := "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek."
+## Saletra (#643, ADR 0183): do otwarcia epoki V tylko zapas, czego dane nie mówią. Hasło Saletrzarni i saletry.
+const SALTPETRE_TEXT := "Saletra jest na razie tylko zapasem: proch robi się z węgla drzewnego i kamienia. Gdy otworzy się epoka V, proch będzie potrzebował saletry."
 ## Budynek 3×2 obraca się przy stawianiu (#368, BuildingTypes.can_rotate).
 const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie."
 ## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
@@ -236,6 +238,14 @@ static func counter_lines(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if UnitTypes.unit_class(unit) == UnitTypes.ENGINEERING:
 		out.append(Lang.t("Machina: bez przewag klas, bije budynki i umocnienia."))
+		if BattleConfig.DEPLOY_UNITS.has(unit):
+			out.append(Lang.t("Rozstawia się: po każdym ruchu stoi chwilę, zanim strzeli."))
+		if BattleConfig.CANISTER_UNITS.has(unit):
+			out.append(Lang.t("Kartacze: wrogów tuż przed sobą bije przed budynkami, z odłamkami wokół celu."))
+		if BattleConfig.KEEP_SPARING.has(unit):
+			out.append(Lang.t("Bije budynki za murami, ale nigdy Donżon."))
+		if BattleConfig.SCATTER_UNITS.has(unit):
+			out.append(Lang.t("Rozrzut: spada blisko celu, nie zawsze w cel, i podpala drewno."))
 		return out
 	var strong: PackedStringArray = []
 	for c in UnitTypes.strong_against(unit):
@@ -327,6 +337,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(SCOUT_TARGET_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
+	if kind == BuildingTypes.Kind.SALTPETRE_WORKS:
+		out.append(Lang.t(SALTPETRE_TEXT))
 	if BuildConfig.is_gold_building(kind):
 		out.append(Lang.t(GOLD_BUILDING_TEXT) % BuildConfig.GOLD_LEVELS_PER_AGE)
 	if kind == BuildingTypes.Kind.TAX_COLLECTOR:
@@ -438,6 +450,25 @@ static func class_entries() -> Array[Entry]:
 	eng.body.append(Lang.t("Kule dział słabiej biją ziemię i Mur obniżony (O13), a najsłabiej Kurtynę ziemną (O15)."))
 	eng.body.append(Lang.t("Jednostki: %s.") % _join(_units_of_class(UnitTypes.ENGINEERING)))
 	out.append(eng)
+	var deploy := Entry.new(Lang.t("Rozstawianie dział"), -1)
+	deploy.body.append(Lang.t("Działo epoki VI po zatrzymaniu stoi %d s, zanim strzeli. Każdy ruch liczy to od nowa.") % BattleConfig.DEPLOY_S)
+	deploy.body.append(Lang.t("Badanie %s skraca rozstawianie o połowę. Starsze działa strzelają od razu.") % TechTree.tech_name("A20"))
+	deploy.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.DEPLOY_UNITS)))
+	out.append(deploy)
+	var canister := Entry.new(Lang.t("Kartacze"), -1)
+	canister.body.append(Lang.t("Wroga najdalej o %d kratek działo bije kartaczami: cel dostaje całe obrażenia, a inni tuż obok połowę.") % BattleConfig.CANISTER_RANGE)
+	canister.body.append(Lang.t("Budynków kartacze nie ruszają. Dalej działo strzela kulą, najpierw w budynki."))
+	canister.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.CANISTER_UNITS)))
+	out.append(canister)
+	var bombard := Entry.new(Lang.t("Bombardowanie"), -1)
+	bombard.body.append(Lang.t("Manewr Haubicy: bije wskazany budynek za murami z pełnego zasięgu, aż padnie, a potem najbliższy następny."))
+	bombard.body.append(Lang.t("Donżonu nie można wskazać. Haubica i Rakiety nigdy w niego nie celują."))
+	bombard.body.append(Lang.t("Granaty Haubicy lecą nad Stokiem bez strat, ale sklepienie Kazamaty je osłabia."))
+	out.append(bombard)
+	var rockets := Entry.new(Lang.t("Rakiety"), -1)
+	rockets.body.append(Lang.t("Lecą najdalej, ale spadają do %d kratek od celu w każdą stronę i biją obszar wokół.") % BattleConfig.SCATTER_CELLS)
+	rockets.body.append(Lang.t("Podpalają drewno jak garnki Ogniomistrza, ale nie biją go mocniej."))
+	out.append(rockets)
 	out.append(squad_entry())
 	var pole := Entry.new(Lang.t("Drzewce"), -1)
 	pole.body.append(Lang.t("Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą."))
@@ -592,6 +623,8 @@ static func good_entries() -> Array[Entry]:
 			e.body.append(Lang.t("Biorą jednostki: %s.") % ", ".join(units))
 		if not makers.is_empty():
 			e.body.append(Lang.t("Biorą wytwórcy: %s.") % ", ".join(makers))
+		if good == GoodsConfig.Good.SALTPETRE:
+			e.body.append(Lang.t(SALTPETRE_TEXT))
 		out.append(e)
 	return out
 

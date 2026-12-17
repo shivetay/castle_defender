@@ -230,8 +230,9 @@ func test_unit_special_counters() -> bool:
 	assert_true(not musketeer.contains("Salwa"), "Muszkieter: salwa dopiero w #1001")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.ARQUEBUSIER))).contains("Rozwija się w: %s." % UnitTypes.unit_name(U.MUSKETEER)),
 			"Hakownik: rozwija się w Muszkietera (#963)")
-	for pair: Array in [[U.FUSILIER, "Bagnet"], [U.MUSKETEER, "Bagnet"], [U.VOLTIGEUR, "Szyk rozproszony"], [U.GRENADIER, "Granat:"]]:
-		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087)" % pair[1])
+	for pair: Array in [[U.FUSILIER, "Bagnet"], [U.MUSKETEER, "Bagnet"], [U.VOLTIGEUR, "Szyk rozproszony"], [U.GRENADIER, "Granat:"],
+			[U.TWELVE_POUNDER, "Kartacze:"], [U.HOWITZER, "nigdy Donżon"], [U.HORSE_ARTILLERY, "Rozstawia się"], [U.ROCKETS, "Rozrzut:"]]:
+		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089)" % pair[1])
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."),
 			"Strzelec wyborowy: celuje w machiny i strzelców (#964)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
@@ -390,6 +391,10 @@ func test_class_entries() -> bool:
 	# piechota epoki VI (#1087): bagnet, szyk rozproszony, granaty i kolumna szturmowa
 	for pair: Array in [["Bagnet", U.FUSILIER], ["Szyk rozproszony", U.VOLTIGEUR], ["Granaty", U.GRENADIER]]:
 		assert_true(_text(_find(classes, pair[0] as String)).contains(UnitTypes.unit_name(pair[1] as int)), "hasło %s z jednostką" % pair[0])
+	# artyleria epoki VI (#1089): rozstawianie, kartacze, Bombardowanie i rozrzut
+	for pair: Array in [["Rozstawianie dział", "4 s"], ["Kartacze", "Działo 12-funtowe"], ["Bombardowanie", "Donżonu nie można wskazać"],
+			["Rakiety", "do 2 kratek"]]:
+		assert_true(_text(_find(classes, pair[0] as String)).contains(pair[1] as String), "hasło %s" % pair[0])
 	assert_true(_text(_find(classes, "Kolumna szturmowa")).contains("wyższym morale"), "hasło Kolumna szturmowa")
 	var sniper := _text(_find(classes, "Wyborowy strzał"))
 	assert_true(sniper.contains(UnitTypes.unit_name(U.SHARPSHOOTER)) and sniper.contains("najpierw w machiny oblężnicze i działa")

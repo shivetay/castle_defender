@@ -99,12 +99,14 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 | Bombarda | IV | 200 | 120 (mury) | 3–10 | 1 | kruszy wysokie mury: tylko mury, palisady i bramy co 7 s; Wybicie wyłomu; 150 drewna, 40 żelaza, 5 prochu (#626, [[ADR/0078-dziala-epoki-iv|ADR 0078]]) | A13 | Prochownia |
 | Moździerz | V | 140 | 60 (obszar) | 11 | 1 | strzela nad murami | A14 | Odlewnia dział |
 | Kartauna | V | 220 | 140 (mury) | 11 | 1 | ciężkie działo oblężnicze, bije bastiony | A14 | Odlewnia dział |
-| Działo 12-funtowe | VI | 180 | 80 | 14 | 1 | ciężka artyleria piesza, kartacze z bliska | A14, G13 | Odlewnia dział |
-| Artyleria konna | VI | 120 | 50 | 12 | 4 | szybko zmienia pozycję | A20 | Odlewnia dział |
-| Haubica | VI | 160 | 70 (obszar) | 13 | 1 | ogień w głąb twierdzy | A18 | Odlewnia dział |
+| Działo 12-funtowe | VI | 180 | 80 | 2–14 | 1 | kula co 6 s jak Kolubryna, a wroga do 5 kratek bije kartaczami w obszar 3×3; Wybicie wyłomu (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A14 | Prochownia (w notatce Odlewnia dział) |
+| Artyleria konna | VI | 120 | 50 | 3–12 | 4 | strzela co 4 s jak Taraśnica, szybko zmienia pozycję (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A20 | Prochownia (w notatce Odlewnia dział) |
+| Haubica | VI | 160 | 70 (obszar) | 4–13 | 1 | granaty co 6 s w budynki za murami, obszar 3×3, ogień stromy; manewr Bombardowanie; w donżon nie celuje (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 | Prochownia (w notatce Odlewnia dział) |
+| Rakiety | VI | 60 | 50 (obszar) | 5–15 | 3 | cele jak Haubica co 6 s, rozrzut do 2 kratek z seeda bitwy, podpalają drewno; w donżon nie celują (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A37 | Prochownia (w notatce Sztab) |
 
-Zasięg artylerii to pierścień min–max w kratkach: cel bliżej niż minimum jest w martwej strefie i machina go nie bije ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]], TYMCZASOWE). Artyleria epok V–VI dostanie minimum razem ze swoim ticketem.
-| Rakiety | VI | 60 | 50 (obszar, losowy rozrzut) | 15 | 3 | podpalają wnętrze twierdzy | A37 | Sztab |
+Zasięg artylerii to pierścień min–max w kratkach: cel bliżej niż minimum jest w martwej strefie i machina go nie bije ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]], TYMCZASOWE). Artyleria epoki V dostanie minimum razem ze swoim ticketem.
+
+Działa epoki VI **rozstawiają się** 4 s przed pierwszym strzałem, z A20 2 s; każdy ruch liczy to od nowa. Starsze działa strzelają od razu ([[ADR/0184-artyleria-epoki-vi-i-bombardowanie|ADR 0184]], TYMCZASOWE).
 
 ## Jednostki dziedzictwa
 

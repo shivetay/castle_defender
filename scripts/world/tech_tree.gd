@@ -58,6 +58,9 @@ extends RefCounted
 ## a A29 Strzelcy lekcy Woltyżera (epoka VI, wymagają A17).
 ## Obrona epoki VI (#1085, ADR 0180): O20 Glacis stawia Stok, O21 Kazamaty sklepione Kazamatę, a O22 Reduty Redutę i Fort
 ## zewnętrzny.
+## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper z #113 jeszcze „wkrótce”) otwiera A18
+## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
+## daje A14 w epoce VI.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -107,15 +110,19 @@ const TECHS: Array = [
 	["A54", "Ogniomistrzostwo", Branch.ATTACK, 3, false, ["A12", "A3"], "jednostka Ogniomistrz: garnki z prochem i smołą"],
 	["A55", "Puszkarstwo", Branch.ATTACK, 3, false, ["A12", "A48"], "budynek Puszkarz, jednostka Hakownik (następca Kusznika)"],
 	["A13", "Bombardy", Branch.ATTACK, 3, false, ["A12"], "jednostki Taraśnica i Bombarda"],
-	["A14", "Kule żeliwne", Branch.ATTACK, 3, false, ["A13"], "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi"],
+	["A14", "Kule żeliwne", Branch.ATTACK, 3, false, ["A13"], "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce VI jednostka Działo 12-funtowe"],
 	["A25", "Tabor wozowy", Branch.ATTACK, 3, false, ["A12"], "jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców"],
 	["A56", "Hajducy", Branch.ATTACK, 4, false, ["A55"], "jednostka Hajduk (następca Puklerznika)"],
 	["A57", "Gwardia", Branch.ATTACK, 4, false, ["A49", "A24"], "jednostka Gwardzista z partyzaną (następca Pikiniera)"],
 	["A15", "Muszkiet", Branch.ATTACK, 4, false, ["A13"], "jednostka Muszkieter (następca Hakownika)"],
 	["A58", "Gwintówka", Branch.ATTACK, 4, false, ["A15"], "jednostka Strzelec wyborowy: celuje w machiny i strzelców"],
 	["A17", "Bagnet", Branch.ATTACK, 4, false, ["A15"], "Muszkieter i Fizylier z bliska +20% obrażeń, w epoce VI jednostka Fizylier"],
+	["A16", "Szkoła saperów", Branch.ATTACK, 4, false, ["A14"], "jednostka Saper (efekt wkrótce)"],
 	["A19", "Kolumna szturmowa", Branch.ATTACK, 5, false, ["A17"], "jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich"],
 	["A29", "Strzelcy lekcy", Branch.ATTACK, 5, false, ["A17"], "jednostka Woltyżer (następca Hajduka)"],
+	["A18", "Haubica", Branch.ATTACK, 5, false, ["A16"], "jednostka Haubica, manewr Bombardowanie"],
+	["A20", "Artyleria konna", Branch.ATTACK, 5, false, ["A18"], "jednostka Artyleria konna, działa epoki VI rozstawiają się 2× szybciej"],
+	["A37", "Rakiety", Branch.ATTACK, 5, false, ["A18"], "jednostka Rakiety: podpalają wnętrze twierdzy"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "umiejętność władcy: Zdobywca i +15% łupu z PvP"],
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "umiejętność władcy: Łupieżca i machiny +15% HP w ataku"],
@@ -166,7 +173,7 @@ const TECHS: Array = [
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Mielerz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV"],
-	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
+	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynki Prochownia i Saletrzarnia: proch i saletra"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],

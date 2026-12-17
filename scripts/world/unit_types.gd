@@ -39,6 +39,7 @@ enum Unit {
 	MUSKETEER,
 	SHARPSHOOTER,
 	FUSILIER, VOLTIGEUR, GRENADIER,
+	TWELVE_POUNDER, HOWITZER, HORSE_ARTILLERY, ROCKETS,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -182,6 +183,18 @@ const UNITS: Array = [
 	# Grenadier: granat w obszar 3×3, cel dostaje całe obrażenia, sąsiedzi połowę (BattleConfig.GRENADE_UNITS).
 	# Ewolucja Gwardzisty, ale bez drzewca.
 	["Grenadier", C.HEAVY, 5, 110, 38, 3, 3, "A19", K.WARBAND_HOUSE, {R.FOOD: 20}, {G.SWORD: 1, G.GRENADE: 3}],
+	# Artyleria epoki VI (#1089, ADR 0184): statystyki z notatki Jednostki, szkoli ją Prochownia jak działa epoki IV. Każde
+	# działo rozstawia się przed strzałem (BattleConfig.DEPLOY_UNITS). Cele i przeładowanie: BattleConfig. Koszty TYMCZASOWE.
+	# Działo 12-funtowe: kula jak Kolubryna, a z bliska kartacze w obszarze 3×3 (BattleConfig.CANISTER_UNITS).
+	["Działo 12-funtowe", ENGINEERING, 5, 180, 80, 14, 1, "A14", K.POWDER_HOUSE, {R.WOOD: 120},
+			{G.IRON: 40, G.POWDER: 5}],
+	# Haubica: granaty w budynki za murami, obszar 3×3, manewr Bombardowanie. W Donżon nie celuje (BattleConfig.KEEP_SPARING).
+	["Haubica", ENGINEERING, 5, 160, 70, 13, 1, "A18", K.POWDER_HOUSE, {R.WOOD: 120}, {G.IRON: 35, G.POWDER: 6}],
+	# Artyleria konna: strzela jak Taraśnica i szybko zmienia pozycję; koń ze Stajni i uprząż od Rymarza jak u Wozu.
+	["Artyleria konna", ENGINEERING, 5, 120, 50, 12, 4, "A20", K.POWDER_HOUSE, {R.WOOD: 100},
+			{G.IRON: 25, G.POWDER: 4, G.HORSE: 1, G.HARNESS: 1}],
+	# Rakiety: cele jak Haubica, rozrzut z seeda bitwy (BattleConfig.SCATTER_UNITS), podpalają drewno.
+	["Rakiety", ENGINEERING, 5, 60, 50, 15, 3, "A37", K.POWDER_HOUSE, {R.WOOD: 60}, {G.IRON: 10, G.POWDER: 8}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -195,11 +208,11 @@ const AGE_GOODS_COST := {
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
-## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_age_six_infantry.sql`),
+## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE), jej artyleria 0 (#1089).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_age_six_artillery.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -208,9 +221,9 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 10, Kot 8, Cieśla, Drabiniarz i Górnik 2, Balista 6, Perriera 10,
 ## Mangonela 12, Trebusz 16, Wieża oblężnicza 20. Proch: Taraśnica 8, Kolubryna 12, Bombarda 16 (#626), Wóz bojowy 8
 ## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter i Strzelec wyborowy 2 jak piechota,
-## Fizylier, Woltyżer i Grenadier też (#1087). Decyzja balansowa właścicielki, TYMCZASOWE.
+## Fizylier, Woltyżer i Grenadier też (#1087). Działo 12-funtowe i Haubica 8, Artyleria konna 6, Rakiety 4 (#1089). Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -245,7 +258,8 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
-		"Muszkieter", "Strz. wyb.", "Fizylier", "Woltyżer", "Grenadier"]
+		"Muszkieter", "Strz. wyb.", "Fizylier", "Woltyżer", "Grenadier",
+		"Działo 12", "Haubica", "Art. konna", "Rakiety"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -295,12 +309,17 @@ const ROLES: Array[String] = [
 	"Karabin z 6 kratek, a z bliska bagnet: +20% obrażeń i szybkie ciosy. Następca Muszkietera.",
 	"Strzela z 8 kratek w szyku rozproszonym: −30% obrażeń od dział i machin. Następca Hajduka.",
 	"Rzuca granaty z 3 kratek: obszar 3×3, sąsiedzi celu dostają połowę. Następca Gwardzisty.",
+	"Ciężkie działo z 2-14 kratek co 6 s: kula w budynki, z bliska kartacze w obszar 3×3.",
+	"Granaty z 4-13 kratek co 6 s, obszar 3×3: bije budynki za murami, ale nie Donżon.",
+	"Szybkie działo polowe: kula z 3-12 kratek co 4 s w jednostki i budynki.",
+	"Z 5-15 kratek co 6 s, obszar 3×3: rozrzut do 2 kratek, podpala drewno za murami.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
 const MIN_RANGE := {
 	Unit.BALLISTA: 2, Unit.PERRIER: 3, Unit.MANGONEL: 3, Unit.TREBUCHET: 4,
 	Unit.FIELD_GUN: 2, Unit.CULVERIN: 4, Unit.BOMBARD: 3,
+	Unit.TWELVE_POUNDER: 2, Unit.HOWITZER: 4, Unit.HORSE_ARTILLERY: 3, Unit.ROCKETS: 5,
 }
 
 
@@ -398,11 +417,12 @@ static func is_legacy(unit: int) -> bool:
 ## Jednostki tylko do zwiadu (#648): nie idą do ataku ani do obrony (ScoutConfig.SCOUT_UNITS).
 const SCOUT_ONLY: Array[int] = [Unit.TRACKER, Unit.SCOUT]
 ## Jednostki, które nie bronią zamku (#648): zwiad, Wóz, Kopacz, Podpalacz i Ogniomistrz (#625, ADR 0077) mają
-## zadania tylko w ataku, a Taran, Kot, artyleria (także działa, #626), Wieża oblężnicza i Wóz bojowy (#627, ADR 0080)
+## zadania tylko w ataku, a Taran, Kot, artyleria (także działa, #626 i #1089), Wieża oblężnicza i Wóz bojowy (#627, ADR 0080)
 ## w obronie nie walczą (ADR 0046). Cieśla, Drabiniarz i Górnik bronią się jak lekka piechota, więc ich tu nie ma.
 const NOT_IN_DEFENSE: Array[int] = [Unit.TRACKER, Unit.SCOUT, Unit.WAGON, Unit.DIGGER, Unit.FIRE_RAISER,
 		Unit.RAM, Unit.MANTLET, Unit.BALLISTA, Unit.PERRIER, Unit.MANGONEL, Unit.TREBUCHET, Unit.SIEGE_TOWER,
-		Unit.FIRE_MASTER, Unit.FIELD_GUN, Unit.CULVERIN, Unit.BOMBARD, Unit.WAR_WAGON]
+		Unit.FIRE_MASTER, Unit.FIELD_GUN, Unit.CULVERIN, Unit.BOMBARD, Unit.WAR_WAGON,
+		Unit.TWELVE_POUNDER, Unit.HOWITZER, Unit.HORSE_ARTILLERY, Unit.ROCKETS]
 
 
 ## Czy oddział jednostki `unit` idzie do ataku i dostaje rozkaz w planie (#648). Zły rodzaj: nie.

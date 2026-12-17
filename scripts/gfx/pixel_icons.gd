@@ -72,7 +72,8 @@ const CLASSES: Array = [
 ## ostrzami obok kirysu z fioletowym pasem epoki V), #962, muszkieter (kapelusz z fioletowym piórem epoki V nad
 ## poziomym muszkietem), #963, strzelec wyborowy (celownik z fioletowym środkiem epoki V), #964, oraz piechota epoki VI
 ## z granatem mundurów (#1087): fizylier (czako nad karabinem z bagnetem), woltyżer (zielony pióropusz i ukośny karabin)
-## i grenadier (bermyca i granat z lontem).
+## i grenadier (bermyca i granat z lontem). Artyleria epoki VI (#1089): działo 12-funtowe (gruba lufa na wielkim kole),
+## haubica (krótka lufa w górę), artyleria konna (głowa konia przed działem) i rakieta (głowica na kiju, iskry pod nią).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -120,6 +121,10 @@ const UNITS: Array = [
 	[".nnn.", ".nfn.", ".iii.", "fEEEw", "...wm"],
 	["g...f", "nn.E.", "nnE..", ".wmn.", "w..n."],
 	["iii..", "iii.a", "nfn.m", "...Ee", "...ee"],
+	["EEEEf", "eeeen", ".kkk.", ".kwkm", ".kkk."],
+	["...Ef", "..EEE", ".nEe.", ".kwk.", "mkkk."],
+	["T....", "TTt..", "y.eEf", "y.nkm", "y..k."],
+	["...nf", "..nEn", "..w..", "aw...", "raa.."],
 ]
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
@@ -180,6 +185,7 @@ const GOODS: Array = [
 	["..ii.", "fEEEv", "...wm", "....m", "....."],
 	["....f", "...fE", "..E..", ".nm..", "wmm.."],
 	["...a.", "..m..", ".eEe.", "ennne", ".eee."],
+	["..i..", ".iTi.", "iTiTi", "lwwwm", ".mmm."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),
