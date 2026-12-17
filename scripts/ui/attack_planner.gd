@@ -18,6 +18,8 @@ const RETREAT_STEPS: Array[int] = [0, 30, 50, 70]
 const HINT := "Dotknij budynku: cel, trawy: punkt trasy"
 ## Cel w budynku spoza odsłoniętego fragmentu: bez rodzaju (#28).
 const HIDDEN_TARGET := "Cel: nieznany budynek"
+## Bombardowanie (#1089): donżon nie może być celem.
+const BOMBARDMENT_HINT := "Bombardowanie: wskaż budynek, nie Donżon"
 const WAGON_HINT := "Wóz: dotknij trawy, ostatni punkt to postój"
 ## Ostrzał (#314): obszar postoju łuczników na mapie, kratki wokół punktu postoju (3×3).
 const HOLD_RADIUS := 1
@@ -335,6 +337,12 @@ static func target_id(grid: BuildGrid, cell: Vector2i) -> int:
 	return 0 if id != 0 and BuildingTypes.is_decoration(grid.kinds[id]) else id
 
 
+## Czy budynek na kratce `cell` może być celem manewru `m`: Bombardowanie (#1089, ADR 0184) nie bierze donżonu. Miejsca donżonu
+## zwiad nie chowa (to domyślny koniec strzałki), więc odmowa niczego nie zdradza.
+static func target_fits(m: int, grid: BuildGrid, cell: Vector2i) -> bool:
+	return m != AttackPlan.Manoeuvre.BOMBARDMENT or cell == AttackPlan.NO_TARGET or target_id(grid, cell) != grid.keep_id()
+
+
 ## Dotknięcie kratki `cell` mapy celu: budynek staje się celem rozkazu, trawa dodaje punkt trasy
 ## (czwarty punkt zaczyna trasę od nowa). Tabor (#235) nie ma celu-budynku: ostatni punkt trasy
 ## to postój Wozu. Zwraca komunikat dla paska.
@@ -344,6 +352,8 @@ static func tap(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: Sco
 	var id := target_id(grid, cell)
 	if id != 0 and o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
 		return Lang.t(WAGON_HINT)
+	if id != 0 and not target_fits(o.manoeuvre, grid, cell):
+		return Lang.t(BOMBARDMENT_HINT)
 	if id != 0:
 		o.target = cell
 		return target_text(grid, id, scout)
@@ -394,6 +404,8 @@ static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout:
 	var id := target_id(grid, cell)
 	if id == 0:
 		return Lang.t("Koniec trasy: wskaż budynek")
+	if not target_fits(o.manoeuvre, grid, cell):
+		return Lang.t(BOMBARDMENT_HINT)
 	o.target = cell
 	return target_text(grid, id, scout)
 

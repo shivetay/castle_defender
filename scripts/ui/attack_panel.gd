@@ -780,6 +780,8 @@ func choose(m: int) -> void:
 	o.manoeuvre = m
 	if m != AttackPlan.Manoeuvre.RANGED:
 		o.hold = AttackPlan.NO_TARGET  # ręczny postój ma tylko Ostrzał (#730)
+	if planner.bot != null and not AttackPlanner.target_fits(m, planner.bot.grid, o.target):
+		o.target = AttackPlan.NO_TARGET  # Bombardowanie (#1089) nie bierze donżonu z poprzedniego manewru
 	picking = false
 	planner.settle(true)
 	changed.emit(AttackPlanner.describe(o, planner.wave_span(planner.wave()).x)[0])

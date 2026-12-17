@@ -985,7 +985,6 @@ jednostka Strzelec konny (efekt wkrótce),unit Mounted archer (effect soon)
 jednostka Ogniomistrz: garnki z prochem i smołą,unit Master gunner: pots of powder and pitch
 "budynek Puszkarz, jednostka Hakownik (następca Kusznika)","building Gunsmith, unit Hook gunner (succeeds the Crossbowman)"
 jednostki Taraśnica i Bombarda,units Field gun and Bombard
-"jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi","unit Culverin, guns +30% damage against stone"
 jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców,unit War wagon: mobile cover for 4 shooters
 "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności","ruler skill: +10% attack damage, excludes other skills"
 umiejętność władcy: Zdobywca i +15% łupu z PvP,ruler skill: Conqueror and +15% PvP loot
@@ -2361,7 +2360,6 @@ Mury i tarcze osłaniają przed granatem jak przed strzałą.,Walls and shields 
 "Granat nie podpala drewna, to robią garnki Ogniomistrza.",A grenade does not set wood on fire; the Master gunner's pots do that.
 Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale.,"Once researched, attacking squads made only of light and heavy infantry start the battle with higher morale."
 "Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny","From Age IV; hook guns, from V muskets and rifles, from VI carbines"
-"Od epoki IV; proch z węgla, od VI granaty, wybucha","From Age IV; gunpowder from charcoal, grenades from VI, explodes"
 Stok,Glacis
 Kazamata,Casemate
 Reduta,Redoubt
@@ -2424,3 +2422,42 @@ Saletrzarnia,Saltpetre works
 skrót:Saletra,Saltpetre
 "Od epoki IV; saletra, którą Prochownia weźmie od epoki V","From Age IV; saltpetre the Powder house will need from Age V"
 "Saletra jest na razie tylko zapasem: proch robi się z węgla drzewnego i kamienia. Gdy otworzy się epoka V, proch będzie potrzebował saletry.","For now saltpetre is only a stockpile: gunpowder is made from charcoal and stone. When Age V opens, gunpowder will need saltpetre."
+Działo 12-funtowe,Twelve-pounder
+Haubica,Howitzer
+Artyleria konna,Horse artillery
+Rakiety,Rockets
+skrót:Działo 12,12-pounder
+skrót:Haubica,Howitzer
+skrót:Art. konna,Horse art.
+skrót:Rakiety,Rockets
+"Ciężkie działo z 2-14 kratek co 6 s: kula w budynki, z bliska kartacze w obszar 3×3.","Heavy gun, 2-14 tiles, every 6 s: shot at buildings, canister up close in a 3×3 area."
+"Granaty z 4-13 kratek co 6 s, obszar 3×3: bije budynki za murami, ale nie Donżon.","Shells from 4-13 tiles every 6 s, 3×3 area: hits buildings behind walls, never the Keep."
+Szybkie działo polowe: kula z 3-12 kratek co 4 s w jednostki i budynki.,Fast field gun: shot from 3-12 tiles every 4 s at units and buildings.
+"Z 5-15 kratek co 6 s, obszar 3×3: rozrzut do 2 kratek, podpala drewno za murami.","5-15 tiles, every 6 s, 3×3 area: lands up to 2 tiles off, sets wood behind walls on fire."
+"jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce VI jednostka Działo 12-funtowe","unit Culverin, guns +30% damage against stone, unit Twelve-pounder in Age VI"
+Szkoła saperów,School of sappers
+jednostka Saper (efekt wkrótce),unit Sapper (effect soon)
+"jednostka Haubica, manewr Bombardowanie","unit Howitzer, manoeuvre Bombardment"
+"jednostka Artyleria konna, działa epoki VI rozstawiają się 2× szybciej","unit Horse artillery, Age VI guns deploy 2× faster"
+jednostka Rakiety: podpalają wnętrze twierdzy,unit Rockets: set the inside of the fortress on fire
+Bombardowanie,Bombardment
+Haubice biją budynek za murami,Howitzers shell a building inside
+tylko Haubica,Howitzer only
+Oddział %d: wskaż budynek za murami,Squad %d: pick a building behind the walls
+"Bombardowanie: wskaż budynek, nie Donżon","Bombardment: pick a building, not the Keep"
+"Od epoki IV; proch z węgla, od VI granaty, wybucha","From Age IV; gunpowder from charcoal, grenades from VI, explodes"
+"Rozstawia się: po każdym ruchu stoi chwilę, zanim strzeli.",Deploys: after every move it stands for a moment before firing.
+"Kartacze: wrogów tuż przed sobą bije przed budynkami, z odłamkami wokół celu.","Canister: hits enemies right in front of it before buildings, with shot spreading around the target."
+"Bije budynki za murami, ale nigdy Donżon.","Hits buildings behind the walls, but never the Keep."
+"Rozrzut: spada blisko celu, nie zawsze w cel, i podpala drewno.","Scatter: lands near the target, not always on it, and sets wood on fire."
+Rozstawianie dział,Deploying guns
+"Działo epoki VI po zatrzymaniu stoi %d s, zanim strzeli. Każdy ruch liczy to od nowa.",An Age VI gun stands for %d s after stopping before it fires. Every move starts this over.
+Badanie %s skraca rozstawianie o połowę. Starsze działa strzelają od razu.,Researching %s halves the deploying time. Older guns fire at once.
+Kartacze,Canister
+"Wroga najdalej o %d kratek działo bije kartaczami: cel dostaje całe obrażenia, a inni tuż obok połowę.","The gun hits an enemy up to %d tiles away with canister: the target takes full damage, others right next to it take half."
+"Budynków kartacze nie ruszają. Dalej działo strzela kulą, najpierw w budynki.","Canister does not harm buildings. Farther away the gun fires shot, at buildings first."
+"Manewr Haubicy: bije wskazany budynek za murami z pełnego zasięgu, aż padnie, a potem najbliższy następny.","A Howitzer manoeuvre: it shells the chosen building behind the walls from full range until it falls, then the next nearest one."
+Donżonu nie można wskazać. Haubica i Rakiety nigdy w niego nie celują.,The Keep cannot be chosen. Howitzers and Rockets never aim at it.
+"Granaty Haubicy lecą nad Stokiem bez strat, ale sklepienie Kazamaty je osłabia.","Howitzer shells fly over the Glacis unharmed, but the Casemate's vault weakens them."
+"Lecą najdalej, ale spadają do %d kratek od celu w każdą stronę i biją obszar wokół.","They fly the farthest, but land up to %d tiles off the target each way and hit the area around."
+"Podpalają drewno jak garnki Ogniomistrza, ale nie biją go mocniej.","They set wood on fire like the Master gunner's pots, but do not hit it harder."
