@@ -44,7 +44,9 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Edge Function, która importuje z `_shared/` | Importowana nazwa istnieje w pliku źródłowym (`tools/test_edge_imports.py`); CI nie ma Deno, więc nie sprawdzi tego nic innego. Funkcję wołaną tylko z crona uruchom raz na projekcie testowym | L15 |
 | Wysyłka, którą serwer oznacza jako zrobioną (push), albo stan „wysłano” w grze | Najpierw sprawdź, że da się wysłać (token OAuth), potem oznaczaj. Chwilową awarię ponów na miejscu, a błąd jednego odbiorcy nie przerywa reszty. Zmiana w trakcie zapisu idzie po nim, także po nieudanym | L16 |
 | Stan zgłoszenia do serwera (fala, atak), gdy gracz może zacząć następną bitwę przed odpowiedzią | Pytaj o zgłoszenie tej bitwy, a nie o „jakieś w toku”: nagroda, opłata i wysłany wynik zależą od tego, czyje ono jest. Wynik, który czeka, jest nienadpisywalny. Test zaczyna drugą bitwę przed odpowiedzią o pierwszej | L17 |
-| Stan, który przechodzi na następny cel, bitwę albo ekran (plan ataku, wybór gracza) | Czyści go jedna funkcja dla całego stanu, a test porównuje wynik ze świeżym obiektem, nie pole po polu | L19 |
+| Zwrot surowców w bilansie zapisu (anulowanie) | Gra ucina zwrot do pojemności magazynu (`Economy.add`), więc serwer nie może oczekiwać całego. Test anuluje przy prawie pełnym magazynie | L19 |
+| Zmiana ceny, którą zna serwer | Serwer przyjmuje starą cenę, dopóki `min_code` wpuszcza starą grę, i jeszcze jakiś czas po jego podniesieniu. Tańszą część starej ceny uznaje tylko za zapłaconą droższą; test dodaje i anuluje w pętli | L19 |
+| Stan, który przechodzi na następny cel, bitwę albo ekran (plan ataku, wybór gracza) | Czyści go jedna funkcja dla całego stanu, a test porównuje wynik ze świeżym obiektem, nie pole po polu | L20 |
 
 ## Wpisy
 
@@ -300,7 +302,19 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   dopiero wymaganie aktualnej gałęzi przy merge'u (ochrona `main`), czyli decyzja właścicielki.
   Poprawka: migracja dostała numer `20270225120000`.
 
-### L19: start „po 10 s” z poprzedniego planu zatrzymywał oddział w następnym ataku (16.12.2026, atak na produkcji)
+### L19: zwrot za anulowane badanie przy pełnym magazynie daje `economy_hidden` (17.12.2026, review PR #1171)
+
+- **Objaw:** gracz anuluje czekające badanie przy prawie pełnym magazynie, gra ucina zwrot do pojemności, a serwer oczekuje
+  całego i cofa zamek. Znalezione w review, bez zgłoszenia od gracza.
+- **Początek:** `7924c2e8` (#839, od 0.12.0): `private.research_spend` odejmuje zwrot, a kontrola spadku nie znała pojemności.
+  ADR 0175 przenosi złoto (bez limitu) na żywność (z limitem), więc błąd trafiałby się częściej.
+- **Dlaczego przeszło:** testy anulowania sprawdzały samą kwotę zwrotu, nie zapis zamku po nim.
+- **Rodzeństwo:** zwrot budowy (`build_flow`) nie wchodzi do kontroli spadku, więc go to nie dotyczy. W tym samym review: ulga
+  na stare ceny badań kończyła się razem z `min_code`, czyli dokładnie wtedy, gdy gracz po aktualizacji wysyła stary postęp.
+- **Strażnik:** `supabase/tests/database/research_without_gold_test.sql` (zwrot przy pełnym magazynie, ciąg zapisów, 2 dni
+  ulgi). Na kodzie sprzed poprawki go nie puszczono (brak Postgresa lokalnie); błąd potwierdza odczyt kodu.
+
+### L20: start „po 10 s” z poprzedniego planu zatrzymywał oddział w następnym ataku (16.12.2026, atak na produkcji)
 
 - **Objaw:** 5 Toporników z obozu 1 stało 10 s i nie zdążyło do walki, choć gracz planował nowy zamek. Start „po 10 s” mieli
   też w dwóch poprzednich atakach.
@@ -308,4 +322,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Dlaczego przeszło:** test sprawdzał tylko cel i trasę po „Wyczyść”. Nikt nie sprawdzał, co zostaje po zmianie celu.
 - **Rodzeństwo:** cztery miejsca w `main.gd` czyściły plan osobno, dwa z nich bez stron startu. Wszystkie wołają teraz
   `AttackPlanner.new_target`. Przycisk „Wyczyść” dalej czyści tylko cel i trasę, jak mówi jego komunikat.
+  Review #1168 znalazło jeszcze jedno: plan ataku na gracza przechodził na zamek-bota po Wróć, po bitwie i po
+  restarcie, bo numer bota się nie zmieniał. Koniec ataku na gracza też woła `new_target` (`_leave_player`), a zapis
+  gry nie trzyma planu na gracza (`plan_to_save`).
 - **Strażnik:** `tests/test_attack_screen.gd` (`test_new_target_resets_the_plan`) porównuje plan ze świeżym.

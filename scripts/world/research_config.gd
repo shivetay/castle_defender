@@ -33,24 +33,20 @@ const MAX_DEPTH := 3
 const MAX_REQS := 10
 ## Mnożnik technologii kluczowej ★ w procentach.
 const KEY_PERCENT := 150
-## Udział surowców w koszcie według gałęzi (indeks = TechTree.Branch), w procentach. W epoce I złoto
-## przechodzi na żywność, bo złota na start prawie nie ma.
+## Udział drewna, kamienia i żywności w koszcie według gałęzi (indeks = TechTree.Branch), w procentach. Złota zwykłe
+## technologie nie kosztują w żadnej epoce (ADR 0175).
 const BRANCH_SHARE: Array = [
-	[45, 15, 30, 10],
-	[30, 50, 15, 5],
-	[50, 25, 25, 0],
-	[20, 15, 50, 15],
-	[25, 15, 30, 30],
+	[45, 15, 40],
+	[30, 50, 20],
+	[50, 25, 25],
+	[20, 15, 65],
+	[25, 15, 60],
 ]
 ## Koszt zaokrąglony w dół do wielokrotności.
 const COST_ROUND := 5
-## Dopłata w złocie do technologii łańcucha złota (#1035, ADR 0148) ponad koszt z drzewka, indeks = epoka technologii
-## (0 = I). Doliczana także w epoce I, w której udział złota z BRANCH_SHARE przechodzi na żywność. Serwer ma ją
-## w tabeli `private.research_tech` (test_research_tree_cost). TYMCZASOWE.
-const GOLD_TECH_SURCHARGE: Array[int] = [20, 50, 100, 200, 400]
-## Technologie łańcucha złota z dopłatą (ADR 0148): G30 Kopalnia złota, G31 Złotnictwo (#1038), G32 Mennica (#1039), G33 Bankowość
-## (#1040) i G15 Bank i weksle (#1041).
-const GOLD_TECHS: Array[String] = ["G30", "G31", "G32", "G33", "G15"]
+## Złoto technologii wymaganej do przejścia do następnej epoki (Ages.TRANSITION_TECHS), razy numer epoki od 0:
+## epoka I 0, II 5, III 10, IV 15 zł (ADR 0175). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
+const GATE_GOLD_STEP := 5
 ## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).
 const RESEARCHERS := 1
 ## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającym badaniem czeka FREE_WAITING miejsc,
@@ -95,7 +91,7 @@ static func doctrine_cost(tech_age: int, step: int) -> Array[int]:
 
 
 ## Koszt technologii `code` z drzewka (bez kroku doktryn): suma epoki razy mnożnik miejsca w drzewku,
-## w składzie gałęzi, plus dopłata w złocie technologii złota (gold_surcharge). Dla doktryny to doctrine_cost
+## w składzie gałęzi, plus złoto technologii przejścia (gate_gold). Dla doktryny to doctrine_cost
 ## epoki z krokiem 0.
 static func tech_cost(code: String) -> Array[int]:
 	var a := clampi(TechTree.age(code), 0, BASE_COST.size() - 1)
@@ -106,24 +102,18 @@ static func tech_cost(code: String) -> Array[int]:
 		total += x
 	@warning_ignore("integer_division")
 	total = total * _percent(code, DEPTH_COST_PERCENT, REQS_COST_PERCENT) / 100
-	var share: Array[int] = []
-	share.assign(BRANCH_SHARE[clampi(TechTree.branch(code), 0, BRANCH_SHARE.size() - 1)])
-	if a == 0:
-		share[EconomyConfig.Res.FOOD] += share[EconomyConfig.Res.GOLD]
-		share[EconomyConfig.Res.GOLD] = 0
 	var out: Array[int] = []
-	for res in share.size():
+	for share: int in BRANCH_SHARE[clampi(TechTree.branch(code), 0, BRANCH_SHARE.size() - 1)]:
 		@warning_ignore("integer_division")
-		out.append(total * share[res] / 100 / COST_ROUND * COST_ROUND)
-	out[EconomyConfig.Res.GOLD] += gold_surcharge(code)
+		out.append(total * share / 100 / COST_ROUND * COST_ROUND)
+	out.append(gate_gold(code))
 	return out
 
 
-## Dopłata w złocie technologii `code` (GOLD_TECH_SURCHARGE jej epoki); 0 poza łańcuchem złota (GOLD_TECHS).
-static func gold_surcharge(code: String) -> int:
-	if not GOLD_TECHS.has(code):
-		return 0
-	return GOLD_TECH_SURCHARGE[clampi(TechTree.age(code), 0, GOLD_TECH_SURCHARGE.size() - 1)]
+## Złoto technologii `code`: GATE_GOLD_STEP razy epoka (0 = I), gdy wymaga jej przejście do następnej epoki, inaczej 0.
+static func gate_gold(code: String) -> int:
+	var tech_age := TechTree.age(code)
+	return GATE_GOLD_STEP * tech_age if Ages.transition_techs(tech_age).has(code) else 0
 
 
 ## Czas technologii `code` w milisekundach: czas epoki razy mnożnik miejsca w drzewku.
