@@ -1075,9 +1075,6 @@ Tu już jest pułapka,There is a trap here already
 Wszystkie zamki zdobyte!,All castles taken!
 Fala %d %d/%d,Wave %d %d/%d
 "Razem: %s, miejsca %d/%d, Ży %d/%d","Total: %s, slots %d/%d, Ży %d/%d"
-Rezerwa: %d oddz.,Reserve: %d sqd
-Rezerwa: %d,Reserve: %d
-Rez. %d,Res. %d
 Łup %d,Loot %d
 Obóz 2: %s,Camp 2: %s
 brak,none
@@ -1467,6 +1464,7 @@ Ten cel jest już niedostępny,This target is gone
 Kancelaria nie przyjęła zwiadu. Spróbuj później,The chancery refused the scouting. Try later
 Gracz,Player
 "Twoje miejsce: %d., punkty: %d","Your place: %d, points: %d"
+Twój zamek jest w epoce %s,Your castle is in age %s
 "Zaatakuj gracza, żeby wejść do rankingu",Attack a player to enter the ranking
 "Zdobądź zamek-bota, żeby wejść do rankingu",Take a bot castle to enter the ranking
 Wejdziesz po pierwszym ataku na Twój zamek,You enter after the first attack on your castle
@@ -1939,6 +1937,13 @@ Obrona zamku,Castle defence
 "Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
 "Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu.","A successful scout gives a second camp on the side it revealed. Waves 2 and 4 enter from it, while waves 1 and 3 always come from the first camp."
 "Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają.","At first your troops stand only in wave 1, and you fill the next waves in order, with no empty one in between. When a wave loses all its squads, the next ones move up."
+Jak oddział %d z fali 1,Like squad %d of wave 1
+Bez trasy: stoi w obozie,No route: stays in camp
+Bez rozkazu: szturm Donżonu,No order: assaults the Keep
+Fala %d: %s,Wave %d: %s
+Fala %d wchodzi z obozu %d,Wave %d enters from camp %d
+"Każda fala ma swoją zakładkę w planie i własne rozkazy. Oddział dalszej fali bez rozkazu robi to, co podobny oddział fali 1, albo szturmuje Donżon.","Each wave has its own tab in the plan and its own orders. A later-wave squad without an order does what a similar wave 1 squad does, or assaults the Keep."
+"Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali.","A timed start counts from when the squad enters the field. Cover and starting after another squad work only within the same wave."
 "Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego.","Without a scout, a second wave or a chosen second camp, all waves enter from the first one."
 Na zamku-bocie jest jeden obóz.,A bot castle has a single camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
@@ -1947,6 +1952,8 @@ Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dni
 Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.,Your league badge shows in the ruler panel and in the Ranking. Weekly wins give a chest in the mail.
 "%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł i proporzec, które widzą inni, i stawiasz trofea na zamku.","%s next to Mail in the ruler window keeps season rewards. There you choose the crest, badge, title and pennant others see, and place trophies on your castle."
 "Bez połączenia kolekcję widać, ale wyboru nie zmienisz.",Offline you can see the collection but cannot change your choice.
+Ranking każdej epoki jest osobny. Wybierasz ją z lewej strony i widzisz też epoki przed sobą.,"Each age has its own ranking. Pick it on the left, and you can see ages ahead of you too."
+"Po pierwszej bitwie trafiasz do rankingu epoki, w której jest teraz Twój zamek.",After your first battle you enter the ranking of the age your castle is in now.
 "Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.","A new season starts your castle over on new terrain, and league rewards wait in the mail."
 "Ranking, zakładka Chwała: top 4 każdego sezonu z miejscem, nickiem i odznaką ligi, na zawsze.","Ranking, Glory tab: the top 4 of every season with place, nickname and league badge, forever."
 "Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste.","The top 4 from the %s league and up get in, 48 h after the season ends. Without such a player the place stays empty."

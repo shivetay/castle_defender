@@ -73,9 +73,9 @@ func test_planner() -> bool:
 	var p := AttackPlanner.new()
 	p.textures = BuildingTextures.new()
 	var bot := BotCastle.generate(7)
-	p.open(bot, AttackPlan.new(), [], 0, null, -1, 3)
+	p.open(bot, AttackPlan.new(), [], [], 0, null, -1, 3)
 	assert_eq(p.pennant, 3, "liga celu")
-	p.open(bot, AttackPlan.new(), [], 0)
+	p.open(bot, AttackPlan.new(), [], [], 0)
 	assert_eq(p.pennant, -1, "bot bez proporca")
 	p.free()
 	return true

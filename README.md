@@ -996,14 +996,15 @@ w sekcji „Następny etap”.
     atak podnosi więc ranking obrony, a porzucony atak (wygasły albo przerwany nowym startem) liczy się
     jak odparty. Ataki na boty rankingu nie zmieniają. Punkty zmienia tylko wyzwalacz w bazie przy
     zakończeniu ataku (`attacks` ze `started` do `finished`/`abandoned`), raz na bitwę; klient nie ma
-    prawa do tych kolumn. Edge Function `ranking` (id z tokenu) zwraca 20 najlepszych z epoki gracza
-    i jego własny wiersz: miejsce, nick, nazwę zamku, władcę i punkty, bez id innych graczy. W tabeli
+    prawa do tych kolumn. Edge Function `ranking` (id z tokenu) zwraca 20 najlepszych z epoki wybranej
+    w kolumnie I–IV po lewej (ADR 0177, na start epoka gracza) i własny wiersz gracza w jego epoce:
+    miejsce, nick, nazwę zamku, władcę i punkty, bez id innych graczy. W tabeli
     są tylko gracze z co najmniej jedną bitwą PvP w danej roli. Ranking otwiera przycisk na karcie
     Strażnicy: przełącznik Atak / Obrona, wiersz z portretem, przewijanie przeciąganiem o całe wiersze.
     Karta celu na ekranie 3 celów pokazuje ranking obrony celu (z nim mierzy się Twój atak). Punkty
     nie spadają poniżej 0, a zmianę przycina się do punktów tego, kto traci, więc suma zostaje zerowa.
   - **Ranking PvE (#242, `RankingBoard.Kind.PVE`, `PveReport`):** osobna tabela od PvP, trzeci przycisk
-    „PvE” w tym samym ekranie, w puli tej samej epoki i z tym samym wierszem (miejsce, portret, imię,
+    „PvE” w tym samym ekranie, z tą samą kolumną epok i z tym samym wierszem (miejsce, portret, imię,
     nazwa zamku, punkty). Punkty (`players.pve_points`) daje wygrany atak na zamek-bota: 10 + 5 × numer
     bota (od 10 za Gródek do 105 za Gród Pięciu Wież), ten sam bot najwyżej raz na 24 h (licznik
     `private.pve_awards`). Przegrana i porzucony atak nic nie zmieniają, ranking PvP też nie. Punkty

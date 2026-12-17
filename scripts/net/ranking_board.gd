@@ -3,7 +3,8 @@ extends RefCounted
 ## Ranking PvP (#27) i PvE (#242): kontrakt Edge Function `ranking` i wiersze tabeli. Punkty liczy
 ## wyłącznie serwer: PvP to Elo po każdej bitwie PvP (migracja `*_pvp_ranking.sql`), osobno za atak
 ## i za obronę, a PvE to punkty za wygrane z zamkami-botami (migracja `*_pve_ranking.sql`). Każda tabela
-## jest w puli tej samej epoki. Serwer zwraca 20 najlepszych i własny wiersz gracza, gdy jest niżej.
+## jest jednej epoki, wybranej zakładką (ADR 0177), i ma graczy, którzy są w niej teraz. Serwer zwraca 20
+## najlepszych i w epoce gracza jego własny wiersz, gdy jest niżej.
 ## Wiersze opisują innych graczy, więc są niezaufane: nazwy przechodzą przez te same reguły co
 ## w onboardingu (TargetSearch.safe_name), liczby są przycinane, a nieznany władca daje domyślny portret.
 
@@ -36,8 +37,12 @@ class Row:
 	var showcase := Showcase.new()
 
 
-static func request(kind: int) -> Dictionary:
-	return {"kind": KIND_KEYS[clampi(kind, 0, KIND_KEYS.size() - 1)]}
+## Żądanie tabeli rodzaju `kind` epoki `age` (0 = epoka I); Sala chwały jest wspólna, więc bez epoki.
+static func request(kind: int, age: int) -> Dictionary:
+	var body := {"kind": KIND_KEYS[clampi(kind, 0, KIND_KEYS.size() - 1)]}
+	if kind != Kind.HALL:
+		body["age"] = clampi(age, 0, Ages.COUNT - 1)
+	return body
 
 
 ## Wiersz z odpowiedzi albo null, gdy się nie nadaje (złe miejsce albo nazwa zamku).
@@ -65,14 +70,17 @@ static func row_from(raw: Dictionary) -> Row:
 	return r
 
 
-## Wiersze odpowiedzi `ranking` dla rodzaju `kind`; odpowiedź na inny rodzaj daje pustą listę.
+## Wiersze odpowiedzi `ranking` dla rodzaju `kind` i epoki `age`; odpowiedź na inną tabelę daje pustą listę.
 ## Najwyżej MAX_ROWS wierszy, miejsca nie maleją, a „to Ty” jest najwyżej raz.
-static func parse_response(data: Variant, kind: int) -> Array[Row]:
+static func parse_response(data: Variant, kind: int, age: int) -> Array[Row]:
 	var out: Array[Row] = []
 	if not data is Dictionary:
 		return out
 	var d := data as Dictionary
 	if str(d.get("kind", "")) != KIND_KEYS[clampi(kind, 0, KIND_KEYS.size() - 1)]:
+		return out
+	var got_age: Variant = d.get("age")
+	if not _is_number(got_age) or int(got_age) != age:
 		return out
 	var rows: Variant = d.get("rows", [])
 	if not rows is Array:
@@ -102,11 +110,14 @@ static func my_row(rows: Array[Row]) -> Row:
 	return null
 
 
-## Komunikat pod tabelą: miejsce gracza albo zachęta do pierwszej bitwy.
-static func summary(rows: Array[Row], kind: int) -> String:
+## Komunikat pod tabelą epoki `age`: miejsce gracza albo zachęta do pierwszej bitwy, a w cudzej epoce przypomnienie,
+## w której jest jego zamek (`player_age`).
+static func summary(rows: Array[Row], kind: int, age: int, player_age: int) -> String:
 	var me := my_row(rows)
 	if me != null:
 		return Lang.t("Twoje miejsce: %d., punkty: %d") % [me.place, me.points]
+	if age != player_age:
+		return Lang.t("Twój zamek jest w epoce %s") % BotRoster.age_name(player_age)
 	if kind == Kind.ATTACK:
 		return Lang.t("Zaatakuj gracza, żeby wejść do rankingu")
 	if kind == Kind.PVE:

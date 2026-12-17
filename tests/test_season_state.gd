@@ -129,12 +129,12 @@ func test_badge_and_next_threshold() -> bool:
 
 ## Liga w wierszu rankingu: tylko 0..5, inaczej brak.
 func test_ranking_row_league() -> bool:
-	var rows := RankingBoard.parse_response({"kind": "attack", "rows": [
+	var rows := RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": [
 		{"place": 1, "nickname": "Ala", "castle_name": "Gród", "points": 1300, "league": 4},
 		{"place": 2, "nickname": "Ola", "castle_name": "Gród", "points": 1200, "league": null},
 		{"place": 3, "nickname": "Ewa", "castle_name": "Gród", "points": 1100, "league": 6},
 		{"place": 4, "nickname": "Iza", "castle_name": "Gród", "points": 1000},
-	]}, RankingBoard.Kind.ATTACK)
+	]}, RankingBoard.Kind.ATTACK, 0)
 	assert_eq([rows[0].league, rows[1].league, rows[2].league, rows[3].league], [4, -1, -1, -1], "ligi wierszy")
 	return true
 

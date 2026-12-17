@@ -76,7 +76,6 @@ func test_only_front_limit_starts_on_field() -> bool:
 	var p := AttackPlan.new()
 	p.add(1, M.FRONTAL)
 	p.add(2, M.RANGED, Vector2i(30, 25))
-	p.add(3, M.FLANK)  # rozkaz spoza 1. fali: rezerwa go nie bierze
 	short.set_plan(p)
 	assert_true(short.set_waves(2, 3), "1. fala krótsza niż limit")
 	assert_eq(_on_field(short), [1, 2, 3] as Array[int], "rezerwa od razu zajmuje wolne miejsce")
@@ -342,41 +341,129 @@ func test_waves_from_server_fields() -> bool:
 	assert_eq(AttackPlan.waves_from(0, 3, 3), Vector2i(-1, -1), "pusta 1. fala")
 	assert_eq(AttackPlan.waves_from(3, 9, 3), Vector2i(-1, -1), "limit ponad epokę VI")
 	assert_eq(AttackPlan.waves_from("3", 3, 3), Vector2i(-1, -1), "napis zamiast liczby")
-	assert_eq(AttackPlan.plan_squads(6, Vector2i(3, 3)), 3, "plan tylko dla 1. fali")
-	assert_eq(AttackPlan.plan_squads(3, Vector2i.ZERO), 3, "bez fal plan dla całej armii")
 	return true
 
 
-func test_plan_from_server_only_for_front() -> bool:
+## Wielkości i numery fal (ADR 0176): jedna, dwie i cztery fale.
+func test_wave_list_numbers() -> bool:
+	assert_eq(AttackPlan.wave_list(3, 0), [3] as Array[int], "bez fal jedna")
+	assert_eq(AttackPlan.wave_list(3, 3), [3] as Array[int], "bez rezerw jedna")
+	assert_eq(AttackPlan.wave_list(5, 2), [2, 3] as Array[int], "1. fala i reszta")
+	var four := AttackPlan.wave_list(7, 2, [2, 1, 3, 1] as Array[int])
+	assert_eq(range(0, 9).map(func(sq: int) -> int: return AttackPlan.wave_at(four, sq)), [0, 1, 1, 2, 3, 3, 3, 4, 0], "fale")
+	assert_eq(AttackPlan.wave_span(four, 3), Vector2i(4, 6), "oddziały 3. fali")
+	assert_eq(AttackPlan.local_number(four, 5), 2, "numer w fali")
+	return true
+
+
+## Osłona i start po oddziale tylko w tej samej fali, rozkaz dla każdej (ADR 0176, P5).
+func test_plan_from_server_keeps_partners_in_wave() -> bool:
+	var waves: Array[int] = [2, 2]
+	var read := func(p: AttackPlan) -> AttackPlan: return AttackPlan.from_server(_wire(p), 4, null, null, waves)
 	var p := AttackPlan.new()
 	p.add(1, M.FRONTAL)
+	p.add(3, M.FLANK, Vector2i(9, 9))
+	assert_eq((read.call(p) as AttackPlan).to_dict(), p.to_dict(), "rozkaz 2. fali przechodzi")
+	assert_true(AttackPlan.from_server(_wire(p), 2) == null, "rozkaz spoza armii")
+	for c: Array in [[1, 2, true], [1, 3, false], [3, 4, true], [3, 1, false], [3, 5, false], [3, 0, false]]:
+		var wait := AttackPlan.new()
+		var o := wait.add(int(c[0]), M.FRONTAL)
+		o.start = AttackPlan.Start.AFTER_SQUAD
+		o.start_value = int(c[1])
+		assert_eq(read.call(wait) != null, c[2], "oddział %d czeka na %d" % [c[0], c[1]])
+		if int(c[1]) > 0:
+			var cover := AttackPlan.new()
+			cover.add(int(c[0]), M.COVER).escort = int(c[1])
+			assert_eq(read.call(cover) != null, c[2], "oddział %d osłania %d" % [c[0], c[1]])
+	return true
+
+
+func test_plan_problem_by_wave() -> bool:
+	var units: Array[int] = [U.AXE_WARRIOR, U.ARCHER, U.WAGON, U.AXE_WARRIOR]
+	var waves: Array[int] = [2, 2]
+	var p := AttackPlan.new()
+	p.add(1, M.FRONTAL)
+	assert_eq(p.problem(4, 0, null, units, waves), "", "rezerwa bez rozkazu jest poprawna, także Wóz")
+	assert_true(not p.problem(4, 0, null, units).is_empty(), "Wóz w 1. fali potrzebuje trasy")
+	p.add(3, M.CONVOY)
+	assert_eq(p.problem(4, 0, null, units, waves), "Fala 2: Oddział 1: wyznacz trasę Wozu", "numer w fali")
+	p.order_for(3).waypoints.append(Vector2i(5, 5))
+	var o := p.add(4, M.FRONTAL)
+	o.start = AttackPlan.Start.AFTER_SQUAD
+	o.start_value = 3
+	assert_eq(p.problem(4, 0, null, units, waves), "", "start po oddziale tej samej fali")
+	o.start_value = 1
+	assert_eq(p.problem(4, 0, null, units, waves), "Fala 2: Start: wskaż inny oddział", "start po 1. fali")
+	assert_true(not p.problem(7, 0, null, [] as Array[int], [1, 6] as Array[int]).is_empty(), "fala ponad limit epoki")
+	return true
+
+
+## Własny rozkaz rezerwy (ADR 0176) wygrywa z dziedziczeniem, a sekundy startu liczą się od wejścia na pole.
+func test_reserve_uses_own_order_and_clock() -> bool:
+	var b := _battle(_six())
+	var p := AttackPlan.new()
 	p.add(2, M.RANGED, Vector2i(30, 25))
-	assert_true(AttackPlan.from_server(_wire(p), 2) != null, "plan 1. fali")
-	p.add(3, M.FLANK)
-	assert_true(AttackPlan.from_server(_wire(p), 2) == null, "rozkaz dla rezerwy")
-	var wait := AttackPlan.new()
-	wait.add(1, M.FRONTAL)
-	var o := wait.add(2, M.FRONTAL)
-	o.start = AttackPlan.Start.AFTER_SQUAD
-	o.start_value = 3
-	assert_true(AttackPlan.from_server(_wire(wait), 3) != null, "czeka na oddział 1. fali")
-	assert_true(AttackPlan.from_server(_wire(wait), 2) == null, "czeka na rezerwę")
-	o.start_value = 0
-	assert_true(AttackPlan.from_server(_wire(wait), 2) == null, "czeka na oddział 0")
-	var cover := AttackPlan.new()
-	cover.add(1, M.COVER).escort = 3
-	assert_true(AttackPlan.from_server(_wire(cover), 2) == null, "osłona rezerwy")
+	var own := p.add(4, M.FRONTAL, Vector2i(20, 20))
+	own.start = AttackPlan.Start.AFTER_SECONDS
+	own.start_value = 10
+	b.set_plan(p)
+	b.set_waves(3, 3)
+	for i in 12 * BattleConfig.TICK_HZ:
+		b.step()
+	_kill_squad(b, 1)
+	while not _on_field(b).has(4):
+		b.step()
+	assert_eq(b.order_of(4), own, "własny rozkaz zamiast rozkazu łuczników")
+	var key := b._squad_key(Battle.Side.ATTACKER, 4)
+	for i in 10 * BattleConfig.TICK_HZ - 2:
+		b.step()
+	assert_true(not b._sq_started.has(key), "czeka 10 s od wejścia")
+	for i in 3:
+		b.step()
+	assert_true(b._sq_started.has(key), "i rusza")
 	return true
 
 
-func test_plan_problem_only_for_front() -> bool:
-	var units: Array[int] = [U.AXE_WARRIOR, U.ARCHER, U.WAGON]
-	var p := AttackPlan.new()
-	p.add(1, M.FRONTAL)
-	assert_eq(p.problem(2, 0, null, units), "", "Wóz w rezerwie nie potrzebuje trasy")
-	assert_true(not p.problem(3, 0, null, units).is_empty(), "Wóz w 1. fali potrzebuje trasy")
-	var o := p.add(2, M.FRONTAL)
-	o.start = AttackPlan.Start.AFTER_SQUAD
-	o.start_value = 3
-	assert_true(not p.problem(2, 0, null, units).is_empty(), "start po rezerwie")
+## Oskrzydlenie z własnego rozkazu 2. fali liczy obejście od obozu 2, a nie od pierwszego.
+func test_reserve_route_starts_from_its_camp() -> bool:
+	var c := _castle()
+	var grid: BuildGrid = c[0]
+	for side in [2, 1, 3, 0]:
+		var camp := AttackSide.second_cell(grid.terrain, side, SPAWN)
+		if camp == AttackSide.NONE:
+			continue
+		var p := AttackPlan.new()
+		p.side2 = side
+		p.add(1, M.FRONTAL)
+		var o := p.add(2, M.FLANK, (grid.buildings[c[1]] as Rect2i).get_center())
+		var b := _battle([[U.AXE_WARRIOR, 2], [U.AXE_WARRIOR, 2]])
+		b.set_plan(p)
+		b.set_waves(1, 2)
+		b.step()
+		assert_eq(b.start_of(2), camp, "oddział 2 z obozu 2")
+		assert_eq(b._sq_route[b._squad_key(Battle.Side.ATTACKER, 2)], b._route_of(o), "trasa od jego obozu")
+		return true
+	assert_true(false, "mapa bez drugiej strony z lądem")
+	return true
+
+
+## Osłona w 2. fali działa z jej partnerem, a plan z rozkazami rezerw jest deterministyczny.
+func test_own_reserve_orders_are_deterministic() -> bool:
+	var sums: Array = []
+	for with_orders: bool in [true, true, false]:
+		var p := AttackPlan.new()
+		p.add(1, M.FRONTAL)
+		if with_orders:
+			p.add(3, M.COVER).escort = 4
+			p.add(4, M.RANGED)
+		var b := _battle([[U.PEASANT, 3], [U.PEASANT, 3], [U.SHIELDBEARER, 5], [U.ARCHER, 5]], 99)
+		b.set_plan(p)
+		b.set_waves(2, 4)
+		for i in 5:
+			b.step()
+		assert_eq(b._covering(3), with_orders, "Osłona w 2. fali")
+		b.run()
+		sums.append(b.checksum())
+	assert_eq(sums[0], sums[1], "ten sam plan i seed: ten sam przebieg")
+	assert_true(sums[0] != sums[2], "rozkazy 2. fali zmieniają przebieg")
 	return true

@@ -640,6 +640,8 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi."))
 	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu."))
 	start.body.append(Lang.t("Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają."))
+	start.body.append(Lang.t("Każda fala ma swoją zakładkę w planie i własne rozkazy. Oddział dalszej fali bez rozkazu robi to, co podobny oddział fali 1, albo szturmuje Donżon."))
+	start.body.append(Lang.t("Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali."))
 	start.body.append(Lang.t("Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
 	return start
@@ -668,6 +670,8 @@ static func season_entry() -> Entry:
 			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
 	season.body.append(Lang.t("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada."))
 	season.body.append(Lang.t("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie."))
+	season.body.append(Lang.t("Ranking każdej epoki jest osobny. Wybierasz ją z lewej strony i widzisz też epoki przed sobą."))
+	season.body.append(Lang.t("Po pierwszej bitwie trafiasz do rankingu epoki, w której jest teraz Twój zamek."))
 	season.body.append(Lang.t("%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł"
 			+ " i proporzec, które widzą inni, i stawiasz trofea na zamku.") % Lang.t(TreasuryPanel.TITLE))
 	season.body.append(Lang.t("Bez połączenia kolekcję widać, ale wyboru nie zmienisz."))

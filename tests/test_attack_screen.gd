@@ -99,6 +99,44 @@ func test_map_taps_set_target_and_route() -> bool:
 	return true
 
 
+## Nowy cel (L20): z planu na poprzedni zamek zostają tylko manewry.
+func test_new_target_resets_the_plan() -> bool:
+	var p := AttackPlan.new()
+	var o := p.add(1, M.RANGED, Vector2i(30, 30))
+	o.waypoints.append(Vector2i(20, 20))
+	o.hold = Vector2i(21, 21)
+	o.start = AttackPlan.Start.AFTER_SECONDS
+	o.start_value = 10
+	o.retreat_percent = 50
+	p.side2 = AttackSide.Side.EAST
+	AttackPlanner.new_target(p)
+	var fresh := AttackPlan.new()
+	fresh.add(1, M.RANGED)
+	assert_eq(p.to_dict(), fresh.to_dict(), "jak nowy plan z tym samym manewrem")
+	return true
+
+
+## Plan na zamek gracza nie trafia na zamek-bota (L20): po Wróć jest czysty, a zapis gry w trakcie go nie trzyma.
+func test_player_plan_does_not_reach_bot() -> bool:
+	var main_script: GDScript = load("res://scripts/main.gd")
+	var p := AttackPlan.new()
+	var o := p.add(1, M.RANGED, Vector2i(30, 30))
+	o.start = AttackPlan.Start.AFTER_SECONDS
+	o.start_value = 10
+	var fresh := AttackPlan.new()
+	fresh.add(1, M.RANGED)
+	var kept: AttackPlan = main_script.plan_to_save(p, true)
+	assert_eq(kept.to_dict(), fresh.to_dict(), "zapis w trakcie ataku na gracza")
+	assert_eq(p.order_for(1).target, Vector2i(30, 30), "plan na ekranie zostaje")
+	assert_eq(main_script.plan_to_save(p, false), p, "plan na bota zapisuje się cały")
+	var game: Node = main_script.new()
+	game.attack_plan = p
+	game._leave_player()
+	assert_eq(p.to_dict(), fresh.to_dict(), "po końcu ataku na gracza")
+	game.free()
+	return true
+
+
 ## Koniec strzałki (domyślnie donżon) da się przenieść na inny budynek; trawa nie zmienia celu.
 func test_end_point_can_be_repositioned() -> bool:
 	var bot := BotCastle.generate(BotCastle.seed_for(1337, 0), 0)

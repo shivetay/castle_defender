@@ -1,6 +1,6 @@
 # ADR 0052: Widoczność treści do epoki gracza
 
-- **Status:** przyjęty; pkt 7 dla botów zmieniony przez [[ADR/0083-bot-nie-z-wyzszej-epoki-na-serwerze|ADR 0083]]
+- **Status:** przyjęty; pkt 7 dla botów zmieniony przez [[ADR/0083-bot-nie-z-wyzszej-epoki-na-serwerze|ADR 0083]], ranking w pkt 6 przez [[ADR/0177-ranking-kazdej-epoki|ADR 0177]]
 - **Data:** 2026-12-02
 - **Issue:** #562
 

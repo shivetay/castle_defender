@@ -37,9 +37,9 @@ signal attack_launched(launch: Dictionary, error: String)
 signal scout_sent(send: Dictionary, error: String)
 ## Raporty zwiadu (#28, ScoutNet.parse_reports); `ok` = serwer odpowiedział.
 signal scout_reports_loaded(rows: Array[Dictionary], ok: bool)
-## Odpowiedź `ranking` (#27): wiersze tabeli rodzaju `kind` (RankingBoard.Kind). `ok` false: błąd sieci
+## Odpowiedź `ranking` (#27): wiersze tabeli rodzaju `kind` (RankingBoard.Kind) epoki `age`. `ok` false: błąd sieci
 ## albo serwera.
-signal ranking_loaded(kind: int, rows: Array[RankingBoard.Row], ok: bool)
+signal ranking_loaded(kind: int, age: int, rows: Array[RankingBoard.Row], ok: bool)
 ## Odpowiedź `ranking` z Salą chwały (#877, RankingBoard.Kind.HALL). `ok` false: błąd sieci albo serwera.
 signal hall_loaded(board: HallOfFame.Board, ok: bool)
 ## Odpowiedź `season` (#640, SeasonState.parse_response); `state` null, gdy `ok` false (błąd sieci albo serwera)
@@ -225,11 +225,13 @@ var _revenge_of := ""
 ## Start i koniec ataku na gracza (#240) idą osobnym połączeniem, po jednym naraz.
 var _attack: HTTPRequest
 var _attack_call: int = AttackCall.NONE
-## Tabela rankingu (#27) idzie osobnym połączeniem; naraz jedno żądanie, a prośba o inny rodzaj
-## w trakcie czeka w `_ranking_next`.
+## Tabela rankingu (#27) idzie osobnym połączeniem; naraz jedno żądanie, a prośba o inną tabelę
+## (rodzaj albo epokę) w trakcie czeka w `_ranking_next` i `_ranking_next_age`.
 var _ranking: HTTPRequest
 var _ranking_kind := -1
+var _ranking_age := 0
 var _ranking_next := -1
+var _ranking_next_age := 0
 ## Stan sezonu (#640) idzie osobnym połączeniem, naraz jedno żądanie; odświeżany co SeasonState.REFRESH_S.
 var _season: HTTPRequest
 var _season_busy := false
@@ -943,25 +945,27 @@ func handle_targets(result: int, code: int, body: String) -> void:
 	targets_found.emit(TargetSearch.parse_response(SupabaseConfig.parse_json(body)), true, false)
 
 
-## Tabela rankingu `kind` (RankingBoard.Kind, #27); wynik przychodzi w `ranking_loaded`, a Sala chwały (#877)
-## w `hall_loaded`. False, gdy nie ma sieci. Gdy trwa żądanie innego rodzaju, ten idzie zaraz po nim.
-func load_ranking(kind: int) -> bool:
+## Tabela rankingu `kind` (RankingBoard.Kind, #27) epoki `age`; wynik przychodzi w `ranking_loaded`, a Sala chwały (#877)
+## w `hall_loaded`. False, gdy nie ma sieci. Gdy trwa żądanie innej tabeli, ta idzie zaraz po nim.
+func load_ranking(kind: int, age: int) -> bool:
 	if not is_online() or user_id().is_empty():
 		return false
 	if _ranking_kind >= 0:
-		# ten sam rodzaj już idzie; inny czeka (prośba o bieżący nie kasuje czekającego)
-		if kind != _ranking_kind:
+		# ta sama tabela już idzie; inna czeka (prośba o bieżącą nie kasuje czekającej)
+		if kind != _ranking_kind or age != _ranking_age:
 			_ranking_next = kind
+			_ranking_next_age = age
 		return true
 	_ranking_kind = kind
+	_ranking_age = age
 	if fake_transport:
-		sent_requests.append({"path": RankingBoard.PATH, "body": RankingBoard.request(kind)})
+		sent_requests.append({"path": RankingBoard.PATH, "body": RankingBoard.request(kind, age)})
 		return true
 	if _ranking == null:
 		_ranking_kind = -1
 		return false
 	var err := _ranking.request(config.url + RankingBoard.PATH, rest_headers(), HTTPClient.METHOD_POST,
-			JSON.stringify(RankingBoard.request(kind)))
+			JSON.stringify(RankingBoard.request(kind, age)))
 	if err != OK:
 		handle_ranking(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	return true
@@ -970,6 +974,7 @@ func load_ranking(kind: int) -> bool:
 ## Obsługa odpowiedzi `ranking` (bez sieci, wołana też z testów).
 func handle_ranking(result: int, code: int, body: String) -> void:
 	var kind := _ranking_kind
+	var age := _ranking_age
 	_ranking_kind = -1
 	if kind < 0:
 		return
@@ -977,13 +982,13 @@ func handle_ranking(result: int, code: int, body: String) -> void:
 	if kind == RankingBoard.Kind.HALL:
 		hall_loaded.emit(HallOfFame.parse_response(SupabaseConfig.parse_json(body)) if ok else HallOfFame.Board.new(), ok)
 	elif not ok:
-		ranking_loaded.emit(kind, [] as Array[RankingBoard.Row], false)
+		ranking_loaded.emit(kind, age, [] as Array[RankingBoard.Row], false)
 	else:
-		ranking_loaded.emit(kind, RankingBoard.parse_response(SupabaseConfig.parse_json(body), kind), true)
+		ranking_loaded.emit(kind, age, RankingBoard.parse_response(SupabaseConfig.parse_json(body), kind, age), true)
 	var next := _ranking_next
 	_ranking_next = -1
 	if next >= 0:
-		load_ranking(next)
+		load_ranking(next, _ranking_next_age)
 
 
 ## Stan sezonu gracza (#640); wynik przychodzi w `season_loaded`. False, gdy nie ma sieci. Prośba w trakcie
