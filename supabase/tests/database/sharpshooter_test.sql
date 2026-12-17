@@ -56,13 +56,13 @@ select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 25, 30
   null, 'A58 w epoce V z A15 przechodzi');
 
 -- ---- przepis: gwintówka z Puszkarza od poziomu 21 ----
-select is(jsonb_array_length(private.goods_recipes()), 43, '43 przepisy (od #1087 z karabinem i granatem)');
+select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy (od #643 z saletrą)');
 select is(private.goods_recipes() -> 40, '[43, 21, 1, {"41": 1}]'::jsonb, 'Puszkarz od 21: 1 cykl po 1 gwintówce');
 select is(private.goods_recipe_inputs() -> 40, '{"23": 4}'::jsonb, 'gwintówka: 4 żelaza');
 select is(private.goods_recipes() -> 39, '[43, 21, 1, {"40": 1}]'::jsonb, 'muszkiet bez zmian');
 select is((select array[min(rate) filter (where good = 41), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}')),
-  '{54, 44}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, ×3 przy pełnym skupieniu (#981), plan wszystkich 44 towarów (od #1087)');
+  '{54, 45}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, ×3 przy pełnym skupieniu (#981), plan wszystkich 45 towarów (od #643)');
 select is((select min(rate) filter (where good = 41)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 25, 0, 0, 2, 2]]}}')),
   66::bigint, 'Puszkarz V.5: 22 gwintówki na godzinę, ×3 przy pełnym skupieniu (#981)');
@@ -84,7 +84,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[43]))))), 'bad_goods', '43 towary odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[41])))))), 44, 'zapas starszego klienta: wszystkie 44 towary (od #1087)');
+    to_jsonb(array_fill(3, array[41])))))), 45, 'zapas starszego klienta: wszystkie 45 towarów (od #643)');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

@@ -1,5 +1,5 @@
 -- Testy piechoty epoki VI (#1087, ADR 0179, migracja `*_age_six_infantry.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: serwer zna 46 rodzajów jednostek, 44 towary i 43 przepisy. Fizylier (43, Plac łuczniczy, A17), Woltyżer (44,
+-- Kryteria: serwer zna 46 rodzajów jednostek, 45 towarów i 44 przepisy (od #643 z saletrą). Fizylier (43, Plac łuczniczy, A17), Woltyżer (44,
 -- Kwatery, A29) i Grenadier (45, Dwór drużyny, A19) to epoka VI: w zamku epoki V dostają `unit_age`, bez technologii
 -- `unit_locked`. A17 jest w epoce V po A15, a A19 i A29 w epoce VI po A17. Karabin robi Puszkarz od 26 z 4 żelaza i drewna,
 -- granat Prochownia od 26 z żelaza i prochu, po 23 na godzinę na VI.1. Bez towarów zapis odpada (`unit_no_goods`), karabiny
@@ -76,7 +76,7 @@ select is(private.castle_research_problem(pg_temp.study(26, pg_temp.all_done() -
 select is(private.castle_research_problem(pg_temp.study(26, pg_temp.all_done() - 'A15')), 'research_locked', 'A17 bez A15 odrzucona');
 
 -- ---- przepisy ----
-select is(jsonb_array_length(private.goods_recipes()), 43, '43 przepisy');
+select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy (od #643 z saletrą)');
 select is(private.goods_recipes() -> 41, '[43, 26, 1, {"42": 1}]'::jsonb, 'Puszkarz od 26: 1 cykl po 1 karabinie');
 select is(private.goods_recipes() -> 42, '[44, 26, 1, {"43": 1}]'::jsonb, 'Prochownia od 26: 1 cykl po 1 granacie');
 select is(private.goods_recipe_inputs() -> 41, '{"23": 4}'::jsonb, 'karabin: 4 żelaza');
@@ -84,7 +84,7 @@ select is(private.goods_recipe_inputs() -> 42, '{"23": 1, "35": 1}'::jsonb, 'gra
 select is(private.goods_recipes() -> 40, '[43, 21, 1, {"41": 1}]'::jsonb, 'gwintówka bez zmian');
 select is((select array[min(rate) filter (where good = 42), min(rate) filter (where good = 43), min(rate) filter (where good = 35), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 26, 0, 0, 2, 2], [7, 44, 26, 4, 0, 2, 2]]}}')),
-  '{92, 46, 46, 44}'::bigint[], 'VI.1 przy pełnym skupieniu (#981): 23 karabiny ×4, 23 granaty ×2 i 23 prochu ×2, plan 44 towarów');
+  '{92, 46, 46, 45}'::bigint[], 'VI.1 przy pełnym skupieniu (#981): 23 karabiny ×4, 23 granaty ×2 i 23 prochu ×2, plan 45 towarów');
 select is((select array[min(rate) filter (where good = 42), min(rate) filter (where good = 43), min(rate) filter (where good = 35)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 25, 0, 0, 2, 2], [7, 44, 25, 4, 0, 2, 2]]}}')),
   '{0, 0, 22}'::bigint[], 'V.5: bez karabinów i granatów, proch jak dotąd (jeden przepis)');
@@ -104,7 +104,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[45]))))), 'bad_goods', '45 towarów odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[42])))))), 44, 'zapas starszego klienta: wszystkie 44 towary');
+    to_jsonb(array_fill(3, array[42])))))), 45, 'zapas starszego klienta: wszystkie 45 towarów (od #643)');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
