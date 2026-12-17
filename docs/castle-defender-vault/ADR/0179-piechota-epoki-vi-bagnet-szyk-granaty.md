@@ -33,7 +33,7 @@ Wszystkie liczby są TYMCZASOWE.
    i granat z Prochowni (żelazo i proch), po 23–27 na godzinę. Prochownia ma od VI.1 dwa przepisy, więc wchodzi do skupienia produkcji.
 9. **Koszty:** Fizylier 24 żywności, karabin, 15 kul i 3 prochu; Woltyżer 19 żywności, karabin, 10 kul i 2 prochu; Grenadier
    20 żywności, miecz i 3 granaty. Wszyscy: utrzymanie 2 na godzinę, udźwig 5, szkolenie 100 s.
-10. **Serwer:** migracja `20270302120000_age_six_infantry.sql` zna 46 jednostek, 44 towary, 43 przepisy i trzy technologie. Zapis
+10. **Serwer:** migracja `20270304120000_age_six_infantry.sql` zna 46 jednostek, 44 towary, 43 przepisy i trzy technologie. Zapis
     starszej gry z 42 towarami dalej przechodzi. Boty i fale epoki VI zostają w #1092, a otwarcie epoki w #1093.
 
 ## Rozważane opcje

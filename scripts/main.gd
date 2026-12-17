@@ -273,6 +273,8 @@ var login_reward_panel: LoginRewardPanel
 var _gift: LoginRewardNet.Status = null
 ## Serwer odrzucił założenie zamku, a okienko o tym jeszcze się nie pokazało.
 var _refused_notice_due := false
+## Ochrona nowego gracza się skończyła, a okienko o tym jeszcze się nie pokazało (#1185).
+var _protection_notice_due := false
 var _gift_reward_due := false
 ## Chwila (Time.get_ticks_msec) próby przyłożenia czekającego przyspieszenia daru do budowy w toku; -1: brak.
 ## Przy nowym zleceniu próba czeka na zapis zamku z nim (`_gift_build_save`).
@@ -1179,6 +1181,7 @@ func _process(delta: float) -> void:
 		ambient.wagon = net != null and net.is_merchant_here()
 	_pump_gift()
 	_pump_refused_notice()
+	_pump_protection_notice()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -2250,7 +2253,6 @@ func _update_battle() -> void:
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
-		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
 		hud.message = with_xp_if_fits(hud.message, xp)
@@ -2780,6 +2782,8 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 			_on_bot_started(start)
 		return
 	_starting = false
+	if error.is_empty():
+		_write_protection_seen("")  # atak na gracza kończy ochronę, a gracz wie to z ostrzeżenia
 	if not target_picker.visible:
 		# gracz wyszedł z Wyprawy przed odpowiedzią: atak na serwerze wygaśnie sam, ale cel i tak
 		# wróci dopiero po dobie, więc gracz ma o tym wiedzieć
@@ -3813,6 +3817,16 @@ func _pump_refused_notice() -> void:
 	info_popup.open(Lang.t(CASTLE_REFUSED_TITLE), PackedStringArray(CASTLE_REFUSED_LINES.map(Lang.t)))
 
 
+## Okienko o końcu ochrony nowego gracza (#1185) czeka jak okienko o odrzuconym zamku. Profil zapomina o ochronie dopiero
+## po jego pokazaniu, więc gra zamknięta wcześniej powie o tym przy następnym starcie.
+func _pump_protection_notice() -> void:
+	if not _protection_notice_due or not _can_show_notice() or info_popup.visible or is_instance_valid(_title_layer):
+		return
+	_protection_notice_due = false
+	_write_protection_seen("")
+	info_popup.open(Lang.t(NewcomerNet.ENDED_TITLE), PackedStringArray(NewcomerNet.ENDED_LINES.map(Lang.t)))
+
+
 # --- Ustawienia obrony (#19) -------------------------------------------------------------------------
 
 ## Obrona: własny zamek w trybie edycji, z posterunkami załogi. Bez wojska tryb się nie otwiera.
@@ -4759,7 +4773,7 @@ func _on_tutorial_changed(on: bool) -> void:
 		_give_up_protection()
 
 
-## Koniec ochrony nowego gracza (#1124) po wyłączeniu albo ukończeniu samouczka. Czeka w profilu, aż serwer go
+## Koniec ochrony nowego gracza (#1124) po wyłączeniu samouczka. Czeka w profilu, aż serwer go
 ## potwierdzi, także po ponownym włączeniu samouczka, i dotyczy tylko konta, które było wtedy na telefonie.
 func _give_up_protection() -> void:
 	if not NewcomerNet.warns(_newcomer_left) or net == null:
@@ -4775,11 +4789,25 @@ func _on_newcomer_loaded(left_s: int) -> void:
 	if tutorial_prompt != null:
 		tutorial_prompt.warn_protection = NewcomerNet.warns(left_s)
 	if not NewcomerNet.is_given_up(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), net.user_id()):
+		if left_s > 0:
+			_write_protection_seen(net.user_id())
+		_protection_notice_due = NewcomerNet.ended_unseen(
+				PlayerProfile.read_protection_seen(PlayerProfile.PATH), net.user_id(), left_s)
 		return
 	if left_s > 0:
 		net.end_newcomer_protection()
 	else:
 		_write_given_up("")
+		_write_protection_seen("")  # gracz sam zrezygnował
+
+
+## Zapis tylko przy zmianie, bo stan ochrony przychodzi co kilka minut.
+func _write_protection_seen(user: String) -> void:
+	if PlayerProfile.read_protection_seen(PlayerProfile.PATH) == user:
+		return
+	var err := PlayerProfile.write_protection_seen(PlayerProfile.PATH, user)
+	if err != OK:
+		push_warning("Nie udało się zapisać stanu ochrony: %s" % error_string(err))
 
 
 func _write_given_up(given_up: String) -> void:
