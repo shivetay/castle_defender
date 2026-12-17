@@ -355,19 +355,19 @@ func test_launch_and_replay_carry_side2() -> bool:
 
 # --- Ekran planu --------------------------------------------------------------------------------
 
-func _panel(scouted: Array[int], on_bot: bool = false, reserves: int = 2) -> AttackPanel:
+func _panel(scouted: Array[int], on_bot: bool = false, waves: int = 2) -> AttackPanel:
 	var planner := AttackPlanner.new()
 	planner.bot = BotRoster.generate(0)
 	planner.plan = AttackPlan.new()
 	for i in 3:
 		planner.plan.add(i + 1, AttackPlan.Manoeuvre.FRONTAL)
 		planner.squads.append([UnitTypes.Unit.AXE_WARRIOR, 3])
+	planner.waves.assign([1, 2] if waves == 2 else [3])
 	planner.selected = 1
 	var panel := AttackPanel.new()
 	panel.planner = planner
 	panel.scouted = scouted
 	panel.on_bot = on_bot
-	panel.reserves = reserves
 	return panel
 
 
@@ -420,7 +420,7 @@ func test_second_button_cycles() -> bool:
 func test_second_button_locked_explains() -> bool:
 	var all: Array[int] = [0, 1, 2, 3]
 	for c: Array in [[[] as Array[int], false, 2, AttackPanel.SIDE2_NOTE_SCOUT], [all, true, 2, AttackPanel.SIDE2_NOTE_BOT],
-			[all, false, 0, AttackPanel.SIDE2_NOTE_WAVE]]:
+			[all, false, 1, AttackPanel.SIDE2_NOTE_WAVE]]:
 		var panel := _panel(c[0], c[1], c[2])
 		var hints: Array[String] = []
 		panel.hint.connect(func(m: String) -> void: hints.append(m))

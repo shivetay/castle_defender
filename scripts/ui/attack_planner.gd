@@ -35,11 +35,15 @@ const START2_BADGE := "Obóz 2"
 ## Mgła (#28, #355, #828): chmury nad całym obszarem zamku, bez zarysów budynków.
 ## Margines mgły wokół zabudowy, w kratkach (#355).
 const FOG_MARGIN := 1
+## Przezroczystość strzałek innych fal niż wybrana (ADR 0176).
+const OTHER_WAVE_DIM := 0.3
 
 var bot: BotCastle
 var plan: AttackPlan
-## Oddziały w ataku [rodzaj, liczba], w kolejności planu (oddział 1 = pierwszy).
+## Oddziały w ataku [rodzaj, liczba] ze wszystkich fal, w kolejności planu (oddział 1 = pierwszy).
 var squads: Array = []
+## Wielkości fal ataku (AttackPlan.wave_list, ADR 0176); puste: cała armia w jednej fali.
+var waves: Array[int] = []
 var age := 0
 ## Badania gracza: manewry bez zbadanej technologii (#12) są pomijane przy przełączaniu.
 var research: Research
@@ -81,9 +85,9 @@ func _ready() -> void:
 	add_child(_lights)
 
 
-## Otwiera plan dla zamku `target` i oddziałów `army`. Rozkazy dla brakujących oddziałów to
-## Szturm frontalny; rozkazy oddziałów spoza armii wypadają.
-func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: int,
+## Otwiera plan dla zamku `target` i oddziałów `army` w falach `army_waves` (AttackPlan.wave_list), na 1. fali. Rozkazy
+## dopasowuje fit_plan.
+func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: Array[int], current_age: int,
 		scout: ScoutIntel = null, banner_league: int = -1, pennant_league: int = -1) -> void:
 	intel = scout if scout != null else ScoutIntel.new()
 	banner = banner_league
@@ -97,10 +101,11 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, current_age: 
 	states = {}
 	plan = attack_plan
 	squads = army
+	waves = army_waves
 	age = current_age
 	show_plan = true
-	fit_plan(plan, squads.size(), unit_list(squads))
-	selected = clampi(selected, 1, maxi(1, squads.size()))
+	fit_plan(plan, squads.size(), unit_list(squads), waves)
+	selected = clampi(selected, 1, maxi(1, wave_span(1).y))
 	visible = true
 	queue_redraw()
 
@@ -130,30 +135,137 @@ static func unit_list(army: Array) -> Array[int]:
 	return out
 
 
-## Dopasowuje plan do liczby oddziałów: każdy ma rozkaz, nadmiarowe rozkazy znikają. Z `units`
-## rozkaz, którego jednostka oddziału nie umie wykonać (np. inny skład armii), wraca do domyślnego
-## manewru jednostki (Szturm, a dla Wozu Tabor, #235).
-static func fit_plan(p: AttackPlan, count: int, units: Array[int] = []) -> void:
-	var keep: Array[AttackPlan.Order] = []
+## Dopasowuje plan do `count` oddziałów w falach `wave_sizes` (bez nich jedna fala): rozkazy zostają przy swoich falach
+## (AttackPlan.refit), a każdy oddział 1. fali ma rozkaz. Z `units` rozkaz, którego jednostka oddziału nie umie wykonać
+## (np. inny skład armii), wraca do domyślnego manewru jednostki (Szturm, a dla Wozu Tabor, #235), a rozkaz rezerwy taki
+## sam jak odziedziczony po 1. fali wypada (ADR 0176).
+static func fit_plan(p: AttackPlan, count: int, units: Array[int] = [], wave_sizes: Array[int] = []) -> void:
+	var sizes := wave_sizes if not wave_sizes.is_empty() else ([count] as Array[int])
+	p.refit(sizes)
 	for o in p.orders:
-		if o.squad >= 1 and o.squad <= count:
-			if o.squad <= units.size() and not AttackPlan.unit_can(o.manoeuvre, units[o.squad - 1]):
-				o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1])
-			if AttackPlan.uses_escort(o.manoeuvre) and not escort_ok(o, count, units):
-				next_escort(o, count, units)  # Osłona (#106), Wieża oblężnicza (#458): wskazany oddział zniknął z armii
-				if o.escort == 0:
-					o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1] if o.squad <= units.size() else -1)
-			if not AttackPlan.uses_escort(o.manoeuvre):
-				o.escort = 0
-			keep.append(o)
-	p.orders = keep
-	for i in range(1, count + 1):
+		var span := AttackPlan.wave_span(sizes, AttackPlan.wave_at(sizes, o.squad))
+		if o.squad <= units.size() and not AttackPlan.unit_can(o.manoeuvre, units[o.squad - 1]):
+			o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1])
+		if AttackPlan.uses_escort(o.manoeuvre) and not escort_ok(o, span.y, units, span.x):
+			next_escort(o, span.y, units, span.x)  # Osłona (#106), Wieża oblężnicza (#458): wskazany oddział zniknął z armii
+			if o.escort == 0:
+				o.manoeuvre = AttackPlan.default_manoeuvre(units[o.squad - 1] if o.squad <= units.size() else -1)
+		if not AttackPlan.uses_escort(o.manoeuvre):
+			o.escort = 0
+	for i in range(1, sizes[0] + 1):
 		if p.order_for(i) == null:
 			p.add(i, AttackPlan.default_manoeuvre(units[i - 1] if i <= units.size() else -1))
+	if units.size() < count:
+		return
+	var keep: Array[AttackPlan.Order] = []
+	for o in p.orders:
+		var wave := AttackPlan.wave_at(sizes, o.squad)
+		if wave == 1 or not o.same_as(p.derived_order(o.squad, units, sizes[0], p.enters_second(o.squad, wave))):
+			keep.append(o)
+	p.orders = keep
 
 
+## Rozkaz tuż po edit(), do sprawdzenia w settle(), czy coś się zmieniło.
+var _created: AttackPlan.Order = null
+
+
+func _wave_sizes() -> Array[int]:
+	return waves if not waves.is_empty() else ([squads.size()] as Array[int])
+
+
+func wave_count() -> int:
+	return _wave_sizes().size()
+
+
+## Fala wybranego oddziału (od 1): jej kafelki pokazuje panel.
+func wave() -> int:
+	return maxi(1, AttackPlan.wave_at(_wave_sizes(), selected))
+
+
+## Pierwszy i ostatni oddział fali `of_wave`.
+func wave_span(of_wave: int) -> Vector2i:
+	return AttackPlan.wave_span(_wave_sizes(), of_wave)
+
+
+## Czy oddział `squad` wchodzi z obozu 2 (ADR 0171), jak w bitwie (Battle._from_second).
+func from_second(squad: int) -> bool:
+	return bot != null and bot.spawn2 != AttackSide.NONE and plan.enters_second(squad, AttackPlan.wave_at(_wave_sizes(), squad))
+
+
+## Kratka obozu, z którego wchodzi oddział `squad`.
+func camp_of(squad: int) -> Vector2i:
+	return bot.spawn2 if from_second(squad) else bot.spawn
+
+
+## Rozkaz wybranego oddziału do pokazania (order_of); zmiany idą przez edit().
 func order() -> AttackPlan.Order:
-	return plan.order_for(selected) if plan != null else null
+	return order_of(selected) if plan != null else null
+
+
+## Rozkaz oddziału `squad`: własny z planu, a dla oddziału rezerwy bez własnego ten, który da mu bitwa
+## (AttackPlan.derived_order), jako kopia spoza planu.
+func order_of(squad: int) -> AttackPlan.Order:
+	var own := plan.order_for(squad)
+	if own != null or not inherits(squad):
+		return own
+	return plan.derived_order(squad, unit_list(squads), _wave_sizes()[0], from_second(squad))
+
+
+## Czy oddział `squad` z rezerwy nie ma własnego rozkazu i walczy według 1. fali (ADR 0176).
+func inherits(squad: int) -> bool:
+	return plan != null and AttackPlan.wave_at(_wave_sizes(), squad) > 1 and plan.order_for(squad) == null
+
+
+## Opis oddziału rezerwy bez własnego rozkazu: po kim bierze rozkaz albo co zrobi bez wzoru w 1. fali.
+func inherited_text(squad: int) -> String:
+	var from := plan.source_for(squad, unit_list(squads), _wave_sizes()[0])
+	if from > 0:
+		return Lang.t("Jak oddział %d z fali 1") % from
+	return Lang.t("Bez trasy: stoi w obozie") if unit_of(squad) == UnitTypes.Unit.WAGON else Lang.t("Bez rozkazu: szturm Donżonu")
+
+
+## Rozkaz wybranego oddziału do zmiany. Oddział rezerwy bez własnego dostaje kopię odziedziczonego; Osłona i Wieża
+## oblężnicza szukają partnera w jego fali, a bez niego zostaje manewr domyślny. Po zmianie woła się settle().
+func edit() -> AttackPlan.Order:
+	if plan == null or not inherits(selected):
+		return order()
+	_created = _own_copy()
+	var o := _own_copy()
+	plan.orders.append(o)
+	return o
+
+
+## Odziedziczony rozkaz wybranego oddziału jako własny (edit).
+func _own_copy() -> AttackPlan.Order:
+	var o := order()
+	var span := wave_span(wave())
+	var units := unit_list(squads)
+	if AttackPlan.uses_escort(o.manoeuvre):
+		next_escort(o, span.y, units, span.x)
+		if o.escort == 0:
+			o.manoeuvre = AttackPlan.default_manoeuvre(unit_of(selected))
+	return o
+
+
+## Zdejmuje własny rozkaz oddziału rezerwy, który niczym nie różni się od odziedziczonego albo powstał w edit() i nic się
+## w nim nie zmieniło (np. dotknięcie wody). `chosen`: gracz wybrał go wprost, więc drugi warunek się nie liczy.
+func settle(chosen: bool = false) -> void:
+	var made := _created
+	_created = null
+	var own := plan.order_for(selected) if plan != null else null
+	if own == null or wave() == 1:
+		return
+	if (not chosen and made != null and own.same_as(made)) \
+			or own.same_as(plan.derived_order(selected, unit_list(squads), _wave_sizes()[0], from_second(selected))):
+		plan.orders.erase(own)
+
+
+## Wyczyść: w 1. fali czyści cel i trasę (clear), a oddział rezerwy wraca do rozkazu po 1. fali.
+func clear_selected() -> void:
+	if wave() > 1:
+		plan.orders.erase(plan.order_for(selected))
+	else:
+		clear(plan.order_for(selected))
 
 
 # --- Edycja planu (statyczne, testowane bez ekranu) ------------------------------------------------
@@ -169,19 +281,21 @@ static func next_manoeuvre(m: int, current_age: int, research: Research = null, 
 	return m
 
 
-## Czy oddział `escort` rozkazu `o` (osłaniany w Osłonie #106, z Wieżą w Wieży oblężniczej #458) istnieje w armii
-## z `squad_count` oddziałów i nie jest nim samym, a z `units` (rodzaje jednostek oddziałów) pasuje do manewru
+## Czy oddział `escort` rozkazu `o` (osłaniany w Osłonie #106, z Wieżą w Wieży oblężniczej #458) jest w fali
+## z oddziałami `first`..`last` i nie jest nim samym, a z `units` (rodzaje jednostek oddziałów) pasuje do manewru
 ## (AttackPlan.escort_fits).
-static func escort_ok(o: AttackPlan.Order, squad_count: int, units: Array[int] = []) -> bool:
-	return o.escort >= 1 and o.escort <= squad_count and o.escort != o.squad \
+static func escort_ok(o: AttackPlan.Order, last: int, units: Array[int] = [], first: int = 1) -> bool:
+	return o.escort >= first and o.escort <= last and o.escort != o.squad \
 			and (o.escort > units.size() or AttackPlan.escort_fits(o.manoeuvre, units[o.escort - 1]))
 
 
 ## Następny oddział `escort` rozkazu `o`: kolejny numer po obecnym (bez siebie, z `units` tylko pasujący do manewru,
-## np. z Wieżą), po ostatnim pierwszy; 0, gdy armia nie ma takiego oddziału.
-static func next_escort(o: AttackPlan.Order, squad_count: int, units: Array[int] = []) -> void:
-	for step in range(1, squad_count + 1):
-		var cand := (o.escort + step - 1) % squad_count + 1
+## np. z Wieżą), po ostatnim pierwszy; 0, gdy w fali `first`..`last` nie ma takiego oddziału.
+static func next_escort(o: AttackPlan.Order, last: int, units: Array[int] = [], first: int = 1) -> void:
+	var count := last - first + 1
+	var from := o.escort - first if o.escort >= first and o.escort <= last else -1
+	for step in range(1, count + 1):
+		var cand := first + (from + step) % count
 		if cand != o.squad and (cand > units.size() or AttackPlan.escort_fits(o.manoeuvre, units[cand - 1])):
 			o.escort = cand
 			return
@@ -193,14 +307,14 @@ func unit_of(squad: int) -> int:
 	return int((squads[squad - 1] as Array)[0]) if squad >= 1 and squad <= squads.size() else -1
 
 
-## Następny start: od razu → po 10, 20, 30 s → po zadaniu oddziału 1, 2, … (bez siebie) → od razu.
-static func next_start(o: AttackPlan.Order, squad_count: int) -> void:
+## Następny start: od razu → po 10, 20, 30 s → po zadaniu oddziału `first`..`last` swojej fali (bez siebie) → od razu.
+static func next_start(o: AttackPlan.Order, last: int, first: int = 1) -> void:
 	var options: Array[Vector2i] = [Vector2i(AttackPlan.Start.NOW, 0)]
 	for s in START_SECONDS:
 		# Wóz i tak czeka WAGON_DELAY_S sekund: krótsze czasy nic by nie zmieniły (#235)
 		if o.manoeuvre != AttackPlan.Manoeuvre.CONVOY or s > AttackPlan.WAGON_DELAY_S:
 			options.append(Vector2i(AttackPlan.Start.AFTER_SECONDS, s))
-	for i in range(1, squad_count + 1):
+	for i in range(first, last + 1):
 		if i != o.squad:
 			options.append(Vector2i(AttackPlan.Start.AFTER_SQUAD, i))
 	var cur := options.find(Vector2i(o.start, o.start_value if o.start != AttackPlan.Start.NOW else 0))
@@ -311,14 +425,14 @@ static func new_target(p: AttackPlan) -> void:
 
 
 ## Start rozkazu na pasku. Wóz (#235) rusza najwcześniej po AttackPlan.WAGON_DELAY_S sekundach,
-## więc krótszy czas pokazuje się jako to opóźnienie.
-static func start_text(o: AttackPlan.Order) -> String:
+## więc krótszy czas pokazuje się jako to opóźnienie. `first`: pierwszy oddział fali, od którego liczą się numery.
+static func start_text(o: AttackPlan.Order, first: int = 1) -> String:
 	var wagon := o.manoeuvre == AttackPlan.Manoeuvre.CONVOY
 	match o.start:
 		AttackPlan.Start.AFTER_SECONDS:
 			return Lang.t("po %d s") % (maxi(o.start_value, AttackPlan.WAGON_DELAY_S) if wagon else o.start_value)
 		AttackPlan.Start.AFTER_SQUAD:
-			return Lang.t("po oddz. %d") % o.start_value
+			return Lang.t("po oddz. %d") % (o.start_value - first + 1)
 	return Lang.t("po %d s") % AttackPlan.WAGON_DELAY_S if wagon else Lang.t("od razu")
 
 
@@ -326,16 +440,16 @@ static func retreat_text(percent: int) -> String:
 	return Lang.t("nigdy") if percent <= 0 else Lang.t("%d%% strat") % percent
 
 
-## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót].
-static func describe(o: AttackPlan.Order) -> Array[String]:
+## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót]; `first` jak w start_text.
+static func describe(o: AttackPlan.Order, first: int = 1) -> Array[String]:
 	var name := Lang.t(AttackPlan.MANOEUVRE_NAMES[o.manoeuvre])
 	if o.manoeuvre == AttackPlan.Manoeuvre.COVER and o.escort > 0:
-		name = Lang.t("Osłona oddziału %d") % o.escort
+		name = Lang.t("Osłona oddziału %d") % (o.escort - first + 1)
 	elif o.manoeuvre == AttackPlan.Manoeuvre.SIEGE and o.escort > 0:
-		name = Lang.t("Wieża oddziału %d") % o.escort
+		name = Lang.t("Wieża oddziału %d") % (o.escort - first + 1)
 	elif o.manoeuvre == AttackPlan.Manoeuvre.RANGED and o.hold != AttackPlan.NO_TARGET:
 		name = Lang.t(MANUAL_HOLD_NAME)
-	return [name, Lang.t("Start: %s  Odwrót: %s") % [start_text(o), retreat_text(o.retreat_percent)]]
+	return [name, Lang.t("Start: %s  Odwrót: %s") % [start_text(o, first), retreat_text(o.retreat_percent)]]
 
 
 ## Zasięg jednostki `unit` w kratkach, jak w bitwie (Battle.range_of): łucznicy z badaniem A2
@@ -352,9 +466,11 @@ static func unit_range(unit: int, research: Research = null) -> int:
 ## Punkt postoju Ostrzału (#314): ta sama kratka, którą wyznaczy bitwa (Battle.fire_hold_cell),
 ## dla celu rozkazu (albo `end_override` przy przeciąganiu). Ręczny postój (#730: `hold_override` przy
 ## przeciąganiu albo `o.hold`) to Battle.manual_hold_cell, także bez celu. NO_TARGET, gdy rozkaz to nie Ostrzał,
-## jednostka nie strzela z dystansu albo nie ma ani celu, ani ręcznego postoju.
+## jednostka nie strzela z dystansu albo nie ma ani celu, ani ręcznego postoju. `camp`: obóz oddziału (camp_of),
+## bez niego pierwszy.
 static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Research = null,
-		end_override: Vector2i = AttackPlan.NO_TARGET, hold_override: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
+		end_override: Vector2i = AttackPlan.NO_TARGET, hold_override: Vector2i = AttackPlan.NO_TARGET,
+		camp: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED or unit < 0:
 		return AttackPlan.NO_TARGET
 	var r := unit_range(unit, research)
@@ -369,7 +485,7 @@ static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Re
 	var id := target_id(b.grid, goal) if goal != AttackPlan.NO_TARGET else 0
 	if id == 0:
 		return AttackPlan.NO_TARGET
-	return Battle.fire_hold_cell(b.spawn, grid.buildings[id], r, grid.terrain.size, free,
+	return Battle.fire_hold_cell(camp if camp != AttackPlan.NO_TARGET else b.spawn, grid.buildings[id], r, grid.terrain.size, free,
 			UnitTypes.min_range(unit))
 
 
@@ -423,9 +539,10 @@ static func hold_rect(hold: Vector2i, size: int) -> Rect2i:
 ## Ostrzał z punktem postoju `hold` (#314): strzałka zaczyna się na postoju. Bez linii marszu i z celem
 ## w zasięgu postoju to sam postój (na mapie tylko obszar); z linią marszu albo celem poza zasięgiem
 ## linia biegnie z postoju przez punkty trasy do celu, jak przy wyznaczaniu celu. Zasięg to pierścień
-## `unit_near`–`unit_reach` (martwa strefa artylerii, #751).
+## `unit_near`–`unit_reach` (martwa strefa artylerii, #751). `camp`: obóz oddziału, bez niego pierwszy.
 static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2i = AttackPlan.NO_TARGET,
-		hold: Vector2i = AttackPlan.NO_TARGET, unit_reach: int = 0, unit_near: int = 0) -> Array[Vector2i]:
+		hold: Vector2i = AttackPlan.NO_TARGET, unit_reach: int = 0, unit_near: int = 0,
+		camp: Vector2i = AttackPlan.NO_TARGET) -> Array[Vector2i]:
 	if hold != AttackPlan.NO_TARGET:
 		var out_hold: Array[Vector2i] = [hold]
 		var goal_cell := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
@@ -436,7 +553,8 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 		out_hold.append_array(o.waypoints)
 		out_hold.append(goal_cell)
 		return out_hold
-	var out: Array[Vector2i] = [b.spawn]
+	var start := camp if camp != AttackPlan.NO_TARGET else b.spawn
+	var out: Array[Vector2i] = [start]
 	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
 		# Tabor: sama trasa, z podglądem przenoszonego postoju
 		out.append_array(o.waypoints)
@@ -446,7 +564,7 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 	var goal := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
 	if o.manoeuvre == AttackPlan.Manoeuvre.FLANK and o.waypoints.is_empty() and goal != AttackPlan.NO_TARGET:
 		# ten sam punkt obejścia, który wyznaczy bitwa (Battle.set_plan)
-		out.append(Battle.flank_point_between(b.spawn, goal, o.flank_left, b.grid.terrain.size))
+		out.append(Battle.flank_point_between(start, goal, o.flank_left, b.grid.terrain.size))
 	out.append_array(o.waypoints)
 	if goal != AttackPlan.NO_TARGET:
 		out.append(goal)
@@ -531,9 +649,14 @@ func _draw() -> void:
 	PlanMarks.badge(self, start_badge_center(bot.spawn, bot.grid.terrain.size), Lang.t(START_BADGE), Palette.VALID)
 	if bot.spawn2 != AttackSide.NONE:
 		PlanMarks.badge(self, start_badge_center(bot.spawn2, bot.grid.terrain.size, Lang.t(START2_BADGE)), Lang.t(START2_BADGE), Palette.VALID)
-	# najpierw pozostałe oddziały, na wierzchu wybrany
+	# najpierw inne fale (przygaszone, tylko z własnym rozkazem), potem reszta wybranej fali, na wierzchu wybrany
+	var span := wave_span(wave())
 	for o in plan.orders:
-		if o.squad != selected:
+		if o.squad < span.x or o.squad > span.y:
+			_draw_arrow(o, Color(Palette.THATCH[1], OTHER_WAVE_DIM))
+	for squad in range(span.x, span.y + 1):
+		var o := order_of(squad)
+		if squad != selected and o != null:
 			_draw_arrow(o, Color(Palette.THATCH[1], 0.8))
 	var sel := order()
 	if sel != null:
@@ -627,20 +750,22 @@ func _draw_intel() -> void:
 		PlanMarks.trap(self, e[1] as Vector2i, int(e[0]))
 
 
-## Trasa oddziału (#673): kreska z obrysem, romby punktów trasy, grot przy celu, numer oddziału przy starcie.
+## Trasa oddziału (#673) od obozu jego fali: kreska z obrysem, romby punktów trasy, grot przy celu, a przy starcie
+## numer oddziału w jego fali.
 func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	var preview := drag_end_cell if o.squad == selected else AttackPlan.NO_TARGET
 	var hold_preview := drag_hold_cell if o.squad == selected else AttackPlan.NO_TARGET
 	var unit := unit_of(o.squad)
-	var hold := fire_hold(o, bot, unit, research, preview, hold_preview)
+	var camp := camp_of(o.squad)
+	var hold := fire_hold(o, bot, unit, research, preview, hold_preview, camp)
 	var cells := arrow_cells(o, bot, preview, hold, unit_range(unit, research) if unit >= 0 else 0,
-			UnitTypes.min_range(unit) if unit >= 0 else 0)
+			UnitTypes.min_range(unit) if unit >= 0 else 0, camp)
 	if hold != AttackPlan.NO_TARGET:
 		if o.squad == selected:
 			# zasięg wybranego oddziału z postoju (#730), pod obszarem postoju
 			PlanMarks.reach(self, hold_reach(hold, unit, research, bot.grid.terrain.size), Palette.SIDE_ATTACKER)
 		# Ostrzał (#314): obszar postoju łuczników, jasna zieleń
-		PlanMarks.zone(self, hold_rect(hold, bot.grid.terrain.size), Palette.VALID, 0.35)
+		PlanMarks.zone(self, hold_rect(hold, bot.grid.terrain.size), Palette.VALID, 0.35 * col.a)
 		if cells.size() < 2:
 			return
-	PlanMarks.route(self, cells, o.waypoints, o.squad, col)
+	PlanMarks.route(self, cells, o.waypoints, AttackPlan.local_number(_wave_sizes(), o.squad), col)
