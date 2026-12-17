@@ -166,7 +166,7 @@ const TECHS: Array = [
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Mielerz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV"],
-	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
+	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynki Prochownia i Saletrzarnia: proch i saletra"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],

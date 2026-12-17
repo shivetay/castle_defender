@@ -59,7 +59,7 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
-			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.NOTICE_BOARD,
+			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.NOTICE_BOARD,
 			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION]
 
 
@@ -1308,7 +1308,7 @@ static func _parts(shape: int, e: Rect2i) -> Array[Array]:
 ## Budynki z własnym rysunkiem (has_own_art), które stoją na podwórzu (#667): Studnia i Kamieniołom z ciosami.
 ## Od #667 (ADR 0071) także Młyn ze stosem worków, Rusznikarnia z hakownicami i Prochownia z beczkami (#616); wytwórcy epoki III przez PRODUCER_KINDS.
 const YARD_OWN_ART: Array[int] = [BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MILL,
-		BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE]
+		BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.SALTPETRE_WORKS]
 
 
 ## Czy budynek ma podwórze z ubitej ziemi (#667): wytwórcy z rekwizytem epoki I i stajnia, od poziomu 1, a z budynków

@@ -106,8 +106,8 @@ func test_building() -> bool:
 	assert_eq(K.POWDER_HOUSE, 44, "rodzaj 44, jak na serwerze")
 	assert_eq(BuildingTypes.size_of(K.POWDER_HOUSE), Vector2i(2, 2), "2×2")
 	assert_eq(BuildingTypes.category(K.POWDER_HOUSE), BuildingTypes.Category.PRODUCERS, "w Wytwórcach")
-	assert_eq(BuildingTypes.BUILD_BAR.find(K.POWDER_HOUSE), BuildingTypes.BUILD_BAR.find(K.GUNSMITH) + 1,
-			"na pasku budowy za Rusznikarnią")
+	assert_eq(BuildingTypes.BUILD_BAR.find(K.POWDER_HOUSE), BuildingTypes.BUILD_BAR.find(K.SALTPETRE_WORKS) + 1,
+			"na pasku budowy za Saletrzarnią")
 	assert_eq(BuildConfig.start_level(K.POWDER_HOUSE), Ages.total_level(3, 1), "od poziomu 1 epoki IV")
 	assert_true(BuildingTypes.has_levels(K.POWDER_HOUSE), "ulepsza się")
 	assert_eq(BuildConfig.required_tech(K.POWDER_HOUSE), "G10", "Prochownia po G10")
@@ -130,7 +130,7 @@ func test_tech_g10() -> bool:
 	assert_eq(TechTree.age("G10"), 3, "epoka IV")
 	assert_eq(TechTree.requires("G10"), ["A12"] as Array[String], "wymaga A12")
 	assert_true(not TechTree.is_key("G10") and not TechTree.is_doctrine("G10"), "zwykła technologia")
-	assert_eq(TechTree.effect("G10"), "budynek Prochownia: proch z węgla drzewnego i kamienia", "efekt")
+	assert_eq(TechTree.effect("G10"), "budynki Prochownia i Saletrzarnia: proch i saletra", "efekt")
 	var no_a12: Array[String] = TECHS.duplicate()
 	no_a12.erase("A12")
 	no_a12.erase("G10")

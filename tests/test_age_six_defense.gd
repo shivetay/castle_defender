@@ -66,7 +66,7 @@ func _put(f: Battle.Fighter, c: Vector2i) -> void:
 
 func test_buildings() -> bool:
 	assert_eq(NEW_KINDS, [56, 57, 58, 59] as Array[int], "rodzaje 56–59 na końcu, jak na serwerze")
-	assert_eq(BuildingTypes.count(), 60, "60 rodzajów")
+	assert_eq(BuildingTypes.count(), 61, "61 rodzajów (od #643 z Saletrzarnią)")
 	var names: Array[String] = ["Stok", "Kazamata", "Reduta", "Fort zewnętrzny"]
 	var techs: Array[String] = ["O20", "O21", "O22", "O22"]
 	var costs: Array = [[10, 20, 5, 0], [150, 150, 100, 12], [130, 90, 60, 6], [140, 110, 70, 8]]

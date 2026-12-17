@@ -180,6 +180,7 @@ const GOODS: Array = [
 	["..ii.", "fEEEv", "...wm", "....m", "....."],
 	["....f", "...fE", "..E..", ".nm..", "wmm.."],
 	["...a.", "..m..", ".eEe.", "ennne", ".eee."],
+	["..i..", ".iTi.", "iTiTi", "lwwwm", ".mmm."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

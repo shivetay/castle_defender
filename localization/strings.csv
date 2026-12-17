@@ -1026,7 +1026,7 @@ warunek przejścia II → III,needed for II → III
 budynek Powroźnik: lina z lnu dla Taranu i Perriery,building Ropemaker: flax rope for the Ram and Perrier
 budynek Mielerz: węgiel drzewny z drewna (#462),building Charcoal clamp: charcoal from wood
 budynek Kopalnia rudy: żelazo z kamienia i węgla (#462),building Ore mine: iron from stone and charcoal
-budynek Prochownia: proch z węgla drzewnego i kamienia,building Powder house: powder from charcoal and stone
+budynki Prochownia i Saletrzarnia: proch i saletra,buildings Powder house and Saltpetre works: powder and saltpetre
 +25% kamienia,+25% stone
 "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności","ruler skill: +10% production, excludes other skills"
 umiejętność władcy: Gospodarny i budowa -10% czasu,ruler skill: Thrifty and -10% build time
@@ -2420,3 +2420,7 @@ Temat perków: %s.,Perk theme: %s.
 Zmienić perk za %d Zł?,Change perk for %d Zł?
 Stracisz: %s,You lose: %s
 Dostaniesz: %s,You get: %s
+Saletrzarnia,Saltpetre works
+skrót:Saletra,Saltpetre
+"Od epoki IV; saletra, którą Prochownia weźmie od epoki V","From Age IV; saltpetre the Powder house will need from Age V"
+"Saletra jest na razie tylko zapasem: proch robi się z węgla drzewnego i kamienia. Gdy otworzy się epoka V, proch będzie potrzebował saletry.","For now saltpetre is only a stockpile: gunpowder is made from charcoal and stone. When Age V opens, gunpowder will need saltpetre."

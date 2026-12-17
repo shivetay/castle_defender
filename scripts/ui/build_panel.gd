@@ -102,6 +102,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.CROSSBOW_WORKSHOP: "Od epoki III; kusze z drewna, żelaza i cięciwy",
 	BuildingTypes.Kind.GUNSMITH: "Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny",
 	BuildingTypes.Kind.POWDER_HOUSE: "Od epoki IV; proch z węgla, od VI granaty, wybucha",
+	BuildingTypes.Kind.SALTPETRE_WORKS: "Od epoki IV; saletra, którą Prochownia weźmie od epoki V",
 	BuildingTypes.Kind.FOUNDRY: "Od epoki V; podwaja żelazo z Kopalni rudy",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
