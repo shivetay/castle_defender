@@ -135,7 +135,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G7 | Prawo targowe | III | efekt otwarty, do ustalenia w #103 ([[ADR/0022-epoka-iii-szkielet-i-przejscie\|ADR 0022]]); nie dotyczy budynku Targ | G5 |
 | G8 | Trójpolówka | III | +25% żywności | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
-| G10 | Saletra | IV | budynek Prochownia: proch z węgla drzewnego i kamienia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12 |
+| G10 | Saletra | IV | budynki Prochownia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) i Saletrzarnia (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]]): proch i saletra | A12 |
 | G11 | Spichlerz chroniony | IV | +15 pkt proc. surowców chronionych przed łupem PvP: magazyn chroni 65% zamiast 50% (ustalenie #609, wejdzie po #606) | G8 |
 | G18 | Łowiectwo | I | budynek Chata łowczego (myśliwy): skóry, kość, ścięgna, pióra, trochę żywności | — |
 | G19 | Garbarstwo | I | budynek Garbarnia (wyprawiona skóra) | G18 |

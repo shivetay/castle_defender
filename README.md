@@ -215,6 +215,10 @@ w sekcji „Następny etap”.
   Grenadiera trafia obszar 3×3 (sąsiedzi celu połowę), a A19 daje +15 morale oddziałom ataku z samej lekkiej i ciężkiej
   piechoty. Nowe towary od VI.1: karabin (Puszkarz) i granat (Prochownia, która wchodzi do skupienia produkcji). Migracja
   `age_six_infantry` uczy serwer 46 jednostek, 44 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
+- Saletra i Saletrzarnia (#643, ADR 0183), krok 1: kamienny wytwórca 2×2 od IV.1 po G10, koszt bazowy 100/60/30, z własnym
+  rysunkiem IV.1–IV.5. Robi saletrę (45. towar) z 2 żywności i 1 drewna, 27–35 na godzinę. Proch robi się po staremu, a saletra to
+  na razie zapas: z otwarciem epoki V proch przejdzie na 1 węgiel drzewny i 2 saletry, osobnym PR-em. Migracja
+  `saltpetre_works` uczy serwer budynku, towaru i przepisu. Liczby są tymczasowe.
 - Obrona epoki VI (#1085, ADR 0180): cztery nowe budynki od VI.1. Stok (O20) to odcinki 1×1 jak fosa: kule nad nim zadają
   budynkom 75%, a atakujący na nim dostaje od strzał i kul 15–35% więcej. Kazamata (O21) stoi w linii muru, ma strzały i 3 działa,
   a mangonela zadaje jej 40%. Reduta i Fort zewnętrzny (O22) stoją przed murami: Reduta ma działo bez Prochowni, Fort

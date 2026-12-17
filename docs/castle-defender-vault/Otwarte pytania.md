@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Saletra (17.12.2026, #643): towar w zbrojowni, a nie piąty surowiec; Saletrzarnia od epoki IV po G10; siarki nie ma; nowy przepis prochu (1 węgiel drzewny i 2 saletry) dopiero z otwarciem epoki V; liczby TYMCZASOWE. [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]].
 - Obrona epoki VI (17.12.2026, #1085): Stok, Kazamata, Reduta i Fort zewnętrzny to nowe budynki od VI.1, a nie ulepszenia Bastionu i Rawelinu; O20 Stok, O21 Kazamata, O22 Reduta i Fort; limity 2–6, 1–3 i 1–3 z Dworu; liczby TYMCZASOWE, strojenie po #1089, przed otwarciem epoki (#1093). [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort|ADR 0180]].
 - Szkielet epoki VI (17.12.2026, #1084): kod powstaje przed otwarciem epoki V (V zamknięta do 06.01.2027), poziomy 26–30, rok 1730, przebudowa Dworu 368000/303000/303000 i 140 h, O16 i O19 ★ w drzewku, O19 i G15 po 20 zł, Dwór VI to Cytadela, donżon dalej Donżon, paleta z ciepłym wapieniem; zamkniętej epoki pilnuje też serwer (`private.open_ages`). [[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0182]].
 - Ochrona słabszych zamków (17.12.2026, #1185): cel ma co najmniej 10% siły obrony atakującego (zamek z 15 budynkami albo w epoce II liczy się jak siła 50), braki do 3 celów z Elo ±100 uzupełnia najbliższa siła, potem boty; ochrona nowego gracza co najmniej 24 h i do gotowości zamku (siła 50, 15 budynków albo epoka II), 5. fala jej nie kończy. [[ADR/0181-slabe-zamki-i-ochrona-do-gotowosci|ADR 0181]].
