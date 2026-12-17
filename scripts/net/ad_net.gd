@@ -38,6 +38,7 @@ const ERROR_TEXT := {
 	"storage_full": ShopNet.STORAGE_FULL,
 	"too_many_pending": "Za dużo prób, poczekaj",
 	"offer_unavailable": "Oferta już niedostępna",
+	"bought": "Już odebrane w tej wizycie",
 	"no_castle": "Kancelaria nie zna jeszcze zamku",
 	"player_not_found": "Kancelaria nie zna jeszcze konta",
 	"bad_resource": "Wybierz surowiec",
@@ -86,7 +87,7 @@ class Catalog:
 		return total_today >= total_limit
 
 	## Serwer przyznał nagrodę za ofertę `offer_id`: liczniki doby rosną (bez czekania na nowy katalog). Reklama
-	## z pieczęci i nagrody PvP nie liczą się do łącznego limitu; talon czeka, a ochrona trwa od `now_ms`.
+	## z pieczęci, nagrody PvP i wóz kupca (nie ma go w katalogu) nie liczą się do łącznego limitu; talon czeka, a ochrona trwa od `now_ms`.
 	func note_granted(offer_id: int, now_ms: int) -> void:
 		if scout_offer != null and scout_offer.id == offer_id:
 			scout_offer.used_today = mini(scout_offer.used_today + 1, scout_offer.daily_limit)
@@ -100,11 +101,11 @@ class Catalog:
 			if o.id == offer_id:
 				o.used_today = mini(o.used_today + 1, o.daily_limit)
 				return
-		total_today += 1
 		for g in groups:
 			for o in g.offers:
 				if o.id == offer_id:
 					o.used_today = mini(o.used_today + 1, o.daily_limit)
+					total_today += 1
 
 	## Rodzaj nagrody PvP (ShopNet.Kind.SCOUT_VOUCHER albo WAREHOUSE_GUARD) za ofertę `offer_id`; -1: inna oferta.
 	func kind_of(offer_id: int) -> int:

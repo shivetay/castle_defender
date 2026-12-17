@@ -1109,7 +1109,8 @@ w sekcji „Następny etap”.
   `offer.merchant_wagon` z oboma końcami okna) na Targu stoi wóz z kupcem. Dotknięcie wozu otwiera panel Targu
   w trybie wozu: do 3 ofert specjalnych z grupy `merchant`, „Odjeżdża za …”, opcjonalna cena w złocie z gry
   („Kup N Zł”), każda oferta raz na wizytę („Kupione”). Sprzedaje serwer (`merchant_catalog`, `shop_claim`,
-  migracja `merchant_wagon`). Kolejność wdrożenia: migracja `merchant_wagon`, funkcja `shop_claim`, panel admina
+  migracja `merchant_wagon`). Oferta może być zamiast złota za reklamę (ADR 0174, migracja `merchant_ads`): „Obejrzyj”,
+  raz na wizytę, poza limitem doby, a bez reklam „Niedostępne”. Kolejność wdrożenia: migracja `merchant_wagon`, funkcja `shop_claim`, panel admina
   z zakładką Wóz, dopiero potem wizyta.
 - **Tablica i Wieści** (#707, ADR 0085): Tablica (2×2) stoi od startu przy Dworze, po Targu, jedna, bez poziomów,
   rozbiórki i przenoszenia; stary zapis dostaje ją przy wczytaniu, a bez wolnego 2×2 HUD prosi „Zrób miejsce 2×2

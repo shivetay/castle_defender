@@ -20,7 +20,8 @@ extends Node2D
 ## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
-## w tej wizycie przygaszone „Kupione”. Po odjeździe lista znika.
+## w tej wizycie przygaszone „Kupione”. Oferta wozu za reklamę (ADR 0174) ma „Obejrzyj” bez licznika doby, a bez reklam
+## (`ads_on`) przygaszone „Niedostępne”. Po odjeździe lista znika.
 ## Kosmetyka (#1069, ADR 0159) w zakładce Dekoracje to siatka kafelków, GRID_COLS w rzędzie, ze wszystkich grup po
 ## kolei (grupa ma najwyżej 3 oferty, więc grupy tylko porządkują kolejność). Kafelek ma dużą tarczę jak w okienku
 ## władcy: podgląd na portrecie gracza (zestaw z jego ozdobą albo ozdoba pod jego zestawem), a pod nią przycisk
@@ -44,7 +45,7 @@ signal look_requested
 ## CONFIRM_*: okienko potwierdzenia zakupu kosmetyki (Kup, Anuluj, dotknięcie poza nim).
 enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CONFIRM_CANCEL = 41, CONFIRM_OUTSIDE = 42,
 		CLOSE = 100, TILE = 200, CARD = 1000, PIN = -1000 }
-enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT }
+enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT, NO_ADS }
 ## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069).
 enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
 
@@ -53,6 +54,7 @@ const CLAIM_LABEL := "Odbierz"
 const CLOSE_LABEL := "Zamknij"
 const NO_BUILD_LABEL := "Brak budowy"
 const LIMIT_LABEL := "Limit na dziś"
+const NO_ADS_LABEL := "Niedostępne"
 const BUY_LABEL := "Kup %d Zł"
 const OWNED_LABEL := "Służy"
 const MERCHANT_TITLE := "Wóz kupca"
@@ -69,6 +71,8 @@ const COSMETIC_ORNAMENT_LABEL := "Ozdoba pod portretem"
 const WEAR_LABEL := "Załóż"
 const BOUGHT_STATUS := "Kupiono:"
 const BOUGHT_LABEL := "Kupione"
+## Oferta wozu za reklamę (ADR 0174) po nagrodzie w tej wizycie.
+const TAKEN_LABEL := "Odebrane"
 const LEAVES := "Odjeżdża za %s"
 const LEFT := "Wóz kupca odjechał"
 ## Ikona Kolejki w PixelIcons.MENU (klepsydra) na karcie skrócenia budowy.
@@ -150,6 +154,8 @@ var loading := false
 var offline := false
 ## Tryb wozu kupca (#268): oferty wozu zamiast Targu, do odjazdu `leaves_at_ms` (zegar `_now_ms`).
 var merchant := false
+## Czy gra pokazuje teraz reklamy (main: flaga `ads` i wtyczka): oferty wozu za reklamę.
+var ads_on := false
 var leaves_at_ms := 0
 ## Linia pod listą: wynik ostatniego odbioru albo błąd.
 var status := ""
@@ -321,8 +327,11 @@ static func start_tab(list: Array[ShopNet.Group], pin_keys: Array[int]) -> int:
 
 
 ## Serwer przyznał nagrodę za reklamę: linia pod listą pokazuje nagrodę (liczniki doby podnosi
-## AdNet.Catalog.note_granted).
-func ad_done(claim: Dictionary) -> void:
+## AdNet.Catalog.note_granted), a oferta wozu kupca jest odebrana w tej wizycie (ADR 0174).
+func ad_done(offer_id: int, claim: Dictionary) -> void:
+	var o := find_offer(groups, offer_id) if merchant else null
+	if o != null:
+		o.bought = true
 	pending_offer = 0
 	choosing_offer = 0
 	status = Lang.t("Odebrano:") + " " + ShopNet.reward_text(claim) if not claim.is_empty() else Lang.t("Odebrano nagrodę")
@@ -433,10 +442,9 @@ static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps:
 
 ## Stan karty reklamy (#33): limit doby oferty, skrócenie bez zlecenia w toku albo magazyn bez miejsca na żaden
 ## surowiec nagrody (serwer przycina ilość do miejsca, więc częściowo pełny magazyn nie blokuje reklamy). Łączny
-## limit doby sprawdza `activate` z katalogu (AdNet.Catalog.total_used_up).
-static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int], building: bool,
-		total_used_up: bool = false) -> int:
-	if total_used_up or o.used_today >= o.daily_limit:
+## limit doby sprawdza `offer_state` z katalogu (AdNet.Catalog.total_used_up).
+static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int], building: bool) -> int:
+	if o.daily_limit > 0 and o.used_today >= o.daily_limit:
 		return CardState.LIMIT
 	match o.kind:
 		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:
@@ -453,6 +461,17 @@ static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int
 		if not EconomyConfig.is_capped(res) or res >= amounts.size() or res >= caps.size() or amounts[res] < caps[res]:
 			return CardState.READY
 	return CardState.FULL
+
+
+## Stan karty w otwartym panelu: card_state, a gotowa reklama zależy jeszcze od łącznego limitu doby (Targ) albo od
+## tego, czy reklamy w ogóle działają (wóz kupca, który jest poza limitami doby).
+func offer_state(o: ShopNet.Offer, now_ms: int) -> int:
+	var st := card_state(o, now_ms, _amounts(), _caps(), pending_offer, _building(), _owned(o))
+	if not o.ad or st != CardState.READY:
+		return st
+	if merchant:
+		return st if ads_on else CardState.NO_ADS
+	return CardState.LIMIT if ads != null and ads.total_used_up() else st
 
 
 ## Oferta dla pieczęci reklamy na zamku (#33, ADR 0128): pierwsza oferta pieczęci (`seal`) w kolejności katalogu,
@@ -472,12 +491,16 @@ static func quick_ad_offer(catalog: AdNet.Catalog, amounts: Array[int], caps: Ar
 ## Napis przycisku karty w danym stanie.
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 	if o.ad and state == CardState.READY:
+		if o.daily_limit == 0:
+			return Lang.t(AdNet.WATCH_LABEL)
 		return "%s %d/%d" % [Lang.t(AdNet.WATCH_LABEL), o.used_today, o.daily_limit]
 	if o.price_gold > 0 and state == CardState.READY:
 		return Lang.t(BUY_LABEL) % o.price_gold
 	match state:
 		CardState.LIMIT:
 			return Lang.t(LIMIT_LABEL)
+		CardState.NO_ADS:
+			return Lang.t(NO_ADS_LABEL)
 		CardState.COOLDOWN:
 			return ShopNet.countdown(o.ready_at_ms - now_ms)
 		CardState.FULL:
@@ -489,7 +512,7 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 		CardState.OWNED:
 			return Lang.t(OWNED_LABEL)
 		CardState.BOUGHT:
-			return Lang.t(BOUGHT_LABEL)
+			return Lang.t(TAKEN_LABEL if o.ad else BOUGHT_LABEL)
 	return Lang.t(CLAIM_LABEL)
 
 
@@ -836,8 +859,7 @@ func activate(t: int) -> void:
 	choosing_offer = 0
 	if o == null:
 		return
-	var now := _now_ms()
-	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building(), _owned(o))
+	var st := offer_state(o, _now_ms())
 	if o.kind == ShopNet.Kind.COSMETIC:
 		selected_offer = o.id
 	if st == CardState.OWNED and o.kind == ShopNet.Kind.COSMETIC:
@@ -845,11 +867,13 @@ func activate(t: int) -> void:
 		queue_redraw()
 		return
 	if st == CardState.OWNED or st == CardState.BOUGHT:
-		status = ShopNet.error_text("already_owned" if st == CardState.OWNED else "bought")
+		status = AdNet.error_text("bought") if o.ad else ShopNet.error_text("already_owned" if st == CardState.OWNED else "bought")
 		queue_redraw()
 		return
-	if o.ad and st == CardState.READY and ads != null and ads.total_used_up():
-		st = CardState.LIMIT
+	if st == CardState.NO_ADS:
+		status = AdNet.error_text("ads_disabled")
+		queue_redraw()
+		return
 	if st == CardState.LIMIT:
 		status = AdNet.error_text("total_limit" if o.used_today < o.daily_limit else "daily_limit")
 		queue_redraw()
@@ -1066,12 +1090,8 @@ func _draw_tabs(view: Vector2) -> void:
 
 func _draw_groups(view: Vector2) -> void:
 	var now := _now_ms()
-	var amounts := _amounts()
-	var caps := _caps()
 	var shown := visible_groups(view.y)
-	var building := _building()
 	var list := shown_groups()
-	var used_up := ads != null and ads.total_used_up()
 	for row in shown:
 		var gi := first + row
 		if gi >= list.size():
@@ -1082,10 +1102,7 @@ func _draw_groups(view: Vector2) -> void:
 			var o := g.offers[i]
 			if rects[i].size.x <= 0:
 				continue
-			var st := card_state(o, now, amounts, caps, pending_offer, building, _owned(o))
-			if o.ad and used_up and st == CardState.READY:
-				st = CardState.LIMIT
-			_draw_card(rects[i], o, st, now)
+			_draw_card(rects[i], o, offer_state(o, now), now)
 		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:

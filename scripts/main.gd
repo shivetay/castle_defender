@@ -5238,6 +5238,7 @@ func _on_merchant_pressed() -> void:
 	hud.overlay = true
 	shop_panel.generals = generals
 	shop_panel.castle_age = grid.age()
+	shop_panel.ads_on = _ads_visible()
 	shop_panel.open_merchant(economy, queue)
 	if net == null or not net.load_merchant():
 		shop_panel.show_offline()
@@ -5507,6 +5508,8 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 	if not error.is_empty():
 		if shop_panel.visible:
 			shop_panel.ad_failed(error)
+			if shop_panel.merchant and error in ["bought", "offer_unavailable"] and net != null:
+				net.load_merchant()  # stan wozu z serwera (odebrane, odjazd)
 		hud.message = AdNet.error_text(error)
 		_ads_catalog_due = _ads_visible()
 		return
@@ -5523,7 +5526,7 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 			_refresh_scout_lines()
 		return
 	if shop_panel.visible:
-		shop_panel.ad_done(claim)
+		shop_panel.ad_done(offer_id, claim)
 	_refresh_queue_ad()
 	match int(claim.get("kind", -1)):
 		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:
