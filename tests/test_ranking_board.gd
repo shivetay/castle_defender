@@ -19,12 +19,12 @@ func _rows(n: int, me_at: int = -1) -> Array[RankingBoard.Row]:
 	var raw: Array = []
 	for i in n:
 		raw.append(_row(i + 1, "Gracz", "Gród", 2000 - i, i == me_at))
-	return RankingBoard.parse_response({"kind": "attack", "rows": raw}, RankingBoard.Kind.ATTACK)
+	return RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": raw}, RankingBoard.Kind.ATTACK, 0)
 
 
 ## Wiersze z serwera: nazwy jak w onboardingu, liczby przycięte, zły wiersz odpada.
 func test_parse_sanitizes_rows() -> bool:
-	var rows := RankingBoard.parse_response({"kind": "attack", "rows": [
+	var rows := RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": [
 		_row(1, "Ala", "Wawel", 1016, true),
 		_row(2, "", "Gród", 99999999),
 		{"place": 3, "nickname": "Ola", "castle_name": "Gród", "ruler": "nieznany", "points": "x"},
@@ -32,7 +32,7 @@ func test_parse_sanitizes_rows() -> bool:
 		_row(4, "Ewa", ""),
 		_row("5", "Tekst", "Gród"),
 		"zły",
-	]}, RankingBoard.Kind.ATTACK)
+	]}, RankingBoard.Kind.ATTACK, 0)
 	assert_eq(rows.size(), 3, "odpadają: miejsce 0, pusty zamek, miejsce tekstem, nie-słownik")
 	assert_eq(rows[0].player_name, "Ala", "imię")
 	assert_eq(rows[0].castle_name, "Wawel", "zamek")
@@ -47,35 +47,42 @@ func test_parse_sanitizes_rows() -> bool:
 
 ## Odpowiedź na inny rodzaj albo zła odpowiedź daje pustą tabelę; najwyżej MAX_ROWS i jedno „to Ty”.
 func test_parse_limits() -> bool:
-	assert_true(RankingBoard.parse_response({"kind": "defense", "rows": [_row(1)]},
-			RankingBoard.Kind.ATTACK).is_empty(), "odpowiedź na inny widok")
-	assert_true(RankingBoard.parse_response([], RankingBoard.Kind.ATTACK).is_empty(), "nie słownik")
-	assert_true(RankingBoard.parse_response({"kind": "attack", "rows": {}},
-			RankingBoard.Kind.ATTACK).is_empty(), "rows nie lista")
+	assert_true(RankingBoard.parse_response({"kind": "defense", "age": 0, "rows": [_row(1)]},
+			RankingBoard.Kind.ATTACK, 0).is_empty(), "odpowiedź na inny widok")
+	assert_true(RankingBoard.parse_response([], RankingBoard.Kind.ATTACK, 0).is_empty(), "nie słownik")
+	assert_true(RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": {}},
+			RankingBoard.Kind.ATTACK, 0).is_empty(), "rows nie lista")
+	assert_true(RankingBoard.parse_response({"kind": "attack", "age": 1, "rows": [_row(1)]},
+			RankingBoard.Kind.ATTACK, 0).is_empty(), "odpowiedź na inną epokę")
+	assert_true(RankingBoard.parse_response({"kind": "attack", "rows": [_row(1)]},
+			RankingBoard.Kind.ATTACK, 0).is_empty(), "odpowiedź bez epoki")
 	var many: Array = []
 	for i in 40:
 		many.append(_row(i + 1, "Gracz", "Gród", 1000, true))
-	var rows := RankingBoard.parse_response({"kind": "defense", "rows": many}, RankingBoard.Kind.DEFENSE)
+	var rows := RankingBoard.parse_response({"kind": "defense", "age": 0, "rows": many}, RankingBoard.Kind.DEFENSE, 0)
 	assert_eq(rows.size(), RankingBoard.MAX_ROWS, "najwyżej 20 i własny wiersz")
 	var me := 0
 	for r in rows:
 		me += 1 if r.is_me else 0
 	assert_eq(me, 1, "„to Ty” najwyżej raz")
-	var back := RankingBoard.parse_response({"kind": "attack", "rows": [_row(3), _row(1), _row(3)]},
-			RankingBoard.Kind.ATTACK)
+	var back := RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": [_row(3), _row(1), _row(3)]},
+			RankingBoard.Kind.ATTACK, 0)
 	assert_eq(back.size(), 2, "miejsce mniejsze niż poprzednie odpada (remis zostaje)")
-	assert_eq(RankingBoard.request(RankingBoard.Kind.DEFENSE), {"kind": "defense"}, "żądanie")
+	assert_eq(RankingBoard.request(RankingBoard.Kind.DEFENSE, 0), {"kind": "defense", "age": 0}, "żądanie")
 	return true
 
 
 ## Komunikat pod tabelą: miejsce gracza albo zachęta; mieści się w dolnym pasku.
 func test_summary() -> bool:
 	var rows := _rows(3, 1)
-	assert_eq(RankingBoard.summary(rows, RankingBoard.Kind.ATTACK), "Twoje miejsce: 2., punkty: 1999", "miejsce")
-	var long := RankingBoard.parse_response({"kind": "attack", "rows": [_row(99999, "A", "B", 99999, true)]},
-			RankingBoard.Kind.ATTACK)
-	for text: String in [RankingBoard.summary(long, 0), RankingBoard.summary([] as Array[RankingBoard.Row], 0),
-			RankingBoard.summary([] as Array[RankingBoard.Row], 1), RankingPanel.OFFLINE_MESSAGE,
+	assert_eq(RankingBoard.summary(rows, RankingBoard.Kind.ATTACK, 0, 0), "Twoje miejsce: 2., punkty: 1999", "miejsce")
+	assert_eq(RankingBoard.summary(_rows(3), RankingBoard.Kind.ATTACK, 3, 1), "Twój zamek jest w epoce II",
+			"cudza epoka: w której jest gracz")
+	var long := RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": [_row(99999, "A", "B", 99999, true)]},
+			RankingBoard.Kind.ATTACK, 0)
+	for text: String in [RankingBoard.summary(long, 0, 0, 0), RankingBoard.summary([] as Array[RankingBoard.Row], 0, 0, 0),
+			RankingBoard.summary([] as Array[RankingBoard.Row], 1, 0, 0),
+			RankingBoard.summary([] as Array[RankingBoard.Row], 0, 0, 2), RankingPanel.OFFLINE_MESSAGE,
 			RankingPanel.LOADING_MESSAGE, RankingPanel.FAILED_MESSAGE]:
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "„%s” mieści się w pasku" % text)
 	return true
@@ -89,27 +96,35 @@ func test_client_requests() -> bool:
 		"url": "https://abc.supabase.co", "publishable_key": "sb_publishable_test123",
 	})), SESSION_PATH, SYNC_PATH)
 	c.fake_transport = true
-	assert_true(not c.load_ranking(RankingBoard.Kind.ATTACK), "bez sieci nic nie idzie")
+	assert_true(not c.load_ranking(RankingBoard.Kind.ATTACK, 0), "bez sieci nic nie idzie")
 	c.handle_auth(SupabaseClient.Call.SIGNUP, HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({
 		"access_token": "t1", "refresh_token": "r1", "expires_in": 3600,
 		"user": {"id": UID, "is_anonymous": true},
 	}))
 	var got: Array = []
-	c.ranking_loaded.connect(func(kind: int, rows: Array[RankingBoard.Row], ok: bool) -> void:
-		got.append([kind, rows.size(), ok]))
+	c.ranking_loaded.connect(func(kind: int, age: int, rows: Array[RankingBoard.Row], ok: bool) -> void:
+		got.append([kind, age, rows.size(), ok]))
 	c.sent_requests.clear()
-	assert_true(c.load_ranking(RankingBoard.Kind.ATTACK), "żądanie idzie")
-	assert_true(c.load_ranking(RankingBoard.Kind.DEFENSE), "drugie czeka")
-	assert_true(c.load_ranking(RankingBoard.Kind.ATTACK), "znowu atak w trakcie")
+	assert_true(c.load_ranking(RankingBoard.Kind.ATTACK, 0), "żądanie idzie")
+	assert_true(c.load_ranking(RankingBoard.Kind.DEFENSE, 0), "drugie czeka")
+	assert_true(c.load_ranking(RankingBoard.Kind.ATTACK, 0), "znowu atak w trakcie")
 	assert_eq(c.sent_requests.size(), 1, "naraz jedno żądanie")
 	assert_eq(c.sent_requests[0]["path"], RankingBoard.PATH, "ścieżka Edge Function")
-	assert_eq(c.sent_requests[0]["body"], {"kind": "attack"}, "treść")
-	c.handle_ranking(HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"kind": "attack", "rows": [_row(1)]}))
-	assert_eq(got, [[RankingBoard.Kind.ATTACK, 1, true]], "tabela ataku")
+	assert_eq(c.sent_requests[0]["body"], {"kind": "attack", "age": 0}, "treść")
+	c.handle_ranking(HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"kind": "attack", "age": 0, "rows": [_row(1)]}))
+	assert_eq(got, [[RankingBoard.Kind.ATTACK, 0, 1, true]], "tabela ataku")
 	assert_eq(c.sent_requests.size(), 2, "po niej obrona")
-	assert_eq(c.sent_requests[1]["body"], {"kind": "defense"}, "treść obrony")
+	assert_eq(c.sent_requests[1]["body"], {"kind": "defense", "age": 0}, "treść obrony")
 	c.handle_ranking(HTTPRequest.RESULT_SUCCESS, 500, "")
-	assert_eq(got[1], [RankingBoard.Kind.DEFENSE, 0, false], "błąd serwera")
+	assert_eq(got[1], [RankingBoard.Kind.DEFENSE, 0, 0, false], "błąd serwera")
+	c.sent_requests.clear()
+	c.load_ranking(RankingBoard.Kind.ATTACK, 0)
+	c.load_ranking(RankingBoard.Kind.ATTACK, 3)
+	assert_eq(c.sent_requests.size(), 1, "ta sama lista, inna epoka: czeka")
+	c.handle_ranking(HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"kind": "attack", "age": 0, "rows": []}))
+	assert_eq(c.sent_requests[1]["body"], {"kind": "attack", "age": 3}, "po niej epoka IV")
+	c.handle_ranking(HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"kind": "attack", "age": 3, "rows": [_row(1)]}))
+	assert_eq(got[3], [RankingBoard.Kind.ATTACK, 3, 1, true], "tabela epoki IV")
 	SupabaseSession.clear(SESSION_PATH)
 	SaveGame.delete(SYNC_PATH)
 	c.free()
@@ -152,7 +167,7 @@ func test_layout_fits() -> bool:
 	for label: String in RankingPanel.TAB_LABELS:
 		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się" % label)
 	for text: String in RankingPanel.EMPTY_TEXTS:
-		assert_true(PixelFont.text_width(text) <= int(b.y - b.x), "„%s” mieści się" % text)
+		assert_true(PixelFont.text_width(text) <= int(b.y - RankingPanel.LIST_INSET - last.position.x), "„%s” mieści się" % text)
 	# najdłuższy wiersz: miejsce 99999, długie nazwy, punkty 99999 — nic nie wychodzi poza wiersz
 	var r := RankingBoard.Row.new()
 	r.place = RankingBoard.MAX_PLACE
@@ -169,6 +184,65 @@ func test_layout_fits() -> bool:
 	assert_true((lines[1][0] as Vector2).x + PixelFont.text_width(lines[1][1] as String)
 			< (lines[3][0] as Vector2).x, "imię nie zachodzi na punkty")
 	assert_true((lines[1][0] as Vector2).x >= RankingPanel.crest_rect(Rect2(0, 0, w, 26)).end.x, "imię obok tarczy")
+	return true
+
+
+## Kolumna epok (ADR 0177): po zakładce na otwartą epokę, w panelu, obok wierszy i osobno, cel dotyku 12×12.
+func test_era_column() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var inner := RankingPanel.panel_rect(VIEW, b.x, b.y).grow(-PixelUi.PANEL_BORDER)
+	var row := RankingPanel.row_rect(0, b.x, b.y)
+	for a in Ages.OPEN_COUNT:
+		var r := RankingPanel.era_rect(a, VIEW, b.x)
+		assert_true(inner.encloses(r), "zakładka epoki w panelu")
+		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku 12×12")
+		assert_eq(r, Rect2(r.position.floor(), r.size.floor()), "całe piksele")
+		assert_true(r.end.x < row.position.x, "obok wierszy")
+		assert_true(PixelFont.text_width(BotRoster.age_name(a)) <= int(r.size.x) - 4, "numer epoki mieści się")
+		assert_eq(RankingPanel.era_at(r.get_center(), VIEW, b.x), a, "dotyk epoki")
+		if a > 0:
+			assert_true(r.position.y > RankingPanel.era_rect(a - 1, VIEW, b.x).end.y, "zakładki osobno")
+	assert_eq(RankingPanel.era_at(row.get_center(), VIEW, b.x), -1, "wiersz to nie epoka")
+	return true
+
+
+## Epoki w panelu: start na epoce gracza, wybrana zostaje przy zmianie widoku, każda tabela ma osobną pamięć.
+func test_panel_switches_eras() -> bool:
+	var p := RankingPanel.new()
+	var asked: Array = []
+	p.table_changed.connect(func(k: int, a: int) -> void: asked.append([k, a]))
+	p.open(1, true)
+	assert_eq(asked, [[RankingBoard.Kind.ATTACK, 1]], "start na epoce gracza")
+	p.set_rows(RankingBoard.Kind.ATTACK, 1, _rows(3, 0), true)
+	p._activate(RankingPanel.Target.ERA + 3)
+	assert_eq(asked[1], [RankingBoard.Kind.ATTACK, 3], "prośba o epokę IV")
+	p.set_rows(RankingBoard.Kind.ATTACK, 2, _rows(5), true)
+	assert_eq(p.load, RankingPanel.Load.LOADING, "tabela innej epoki nie kończy wczytywania")
+	p.set_rows(RankingBoard.Kind.ATTACK, 3, _rows(2), true)
+	assert_eq(p.rows.size(), 2, "tabela epoki IV")
+	assert_eq(p.message(), "Twój zamek jest w epoce II", "komunikat w cudzej epoce")
+	p._activate(RankingPanel.Target.DEFENSE)
+	assert_eq(asked[2], [RankingBoard.Kind.DEFENSE, 3], "epoka zostaje przy zmianie widoku")
+	p._activate(RankingPanel.Target.ATTACK)
+	p._activate(RankingPanel.Target.ERA + 1)
+	assert_eq(p.message(), "Twoje miejsce: 1., punkty: 2000", "własna epoka z pamięci")
+	assert_eq(asked.size(), 3, "bez drugiego żądania")
+	p.open(1, true)
+	assert_eq(p.view_age, 1, "ponowne otwarcie na epoce gracza")
+	p.free()
+	return true
+
+
+## Serwer (ADR 0177): epoka w żądaniu jest opcjonalna, sprawdzona, a funkcje zostają tylko dla service_role.
+func test_server_takes_age() -> bool:
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270302100000_ranking_by_age.sql")
+	for f: String in ["pvp_ranking(uuid, text, smallint)", "pve_ranking(uuid, smallint)"]:
+		assert_true(sql.contains("revoke all on function public.%s from public, anon, authenticated" % f), "bez gracza: " + f)
+		assert_true(sql.contains("grant execute on function public.%s to service_role" % f), "service_role: " + f)
+	assert_eq(sql.count("v_age := coalesce(p_age, v_age)"), 2, "bez epoki: epoka gracza")
+	assert_eq(sql.count("r.ord <= %d" % RankingBoard.TOP), 2, "limit wierszy")
+	var fn := FileAccess.get_file_as_string("res://supabase/functions/ranking/index.ts")
+	assert_true(fn.contains("MAX_AGE = %d" % (Ages.COUNT - 1)), "Edge Function: ostatnia epoka gry")
 	return true
 
 
@@ -190,13 +264,13 @@ func test_scroll() -> bool:
 func test_panel_switches_views() -> bool:
 	var p := RankingPanel.new()
 	var asked: Array[int] = []
-	p.kind_changed.connect(func(k: int) -> void: asked.append(k))
+	p.table_changed.connect(func(k: int, _age: int) -> void: asked.append(k))
 	p.open(0, true)
 	assert_eq(asked, [RankingBoard.Kind.ATTACK] as Array[int], "otwarcie prosi o atak")
 	assert_eq(p.status_text(), "Wczytuję...", "wczytywanie")
-	p.set_rows(RankingBoard.Kind.DEFENSE, _rows(2), true)
+	p.set_rows(RankingBoard.Kind.DEFENSE, 0, _rows(2), true)
 	assert_eq(p.load, RankingPanel.Load.LOADING, "odpowiedź na inny widok nie zmienia bieżącego")
-	p.set_rows(RankingBoard.Kind.ATTACK, _rows(3, 0), true)
+	p.set_rows(RankingBoard.Kind.ATTACK, 0, _rows(3, 0), true)
 	assert_eq(p.rows.size(), 3, "tabela ataku")
 	assert_eq(p.message(), "Twoje miejsce: 1., punkty: 2000", "komunikat z miejscem")
 	p._activate(RankingPanel.Target.DEFENSE)

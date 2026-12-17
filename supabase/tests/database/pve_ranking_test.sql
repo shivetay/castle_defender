@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(37);
+select plan(42);
 
 -- Gracze testu są w epoce 9 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa. A = d1 i B = d2 atakują boty, C = d3 (epoka 8), N = d4 (bez wygranych),
@@ -156,6 +156,22 @@ select is((select count(*)::int from public.pve_ranking(gen_random_uuid())),
   0, 'nieznany gracz: pusta tabela');
 select is((select count(*)::int from public.pve_ranking(null)),
   0, 'brak gracza: pusta tabela');
+
+-- ---- epoka z zakładki (ADR 0177) ----
+select results_eq(
+  $$select points, is_me from public.pve_ranking('00000000-0000-0000-0000-0000000000d1', 8::smallint)$$,
+  $$values (5000, false)$$, 'A ogląda epokę 8: jest C, nie ma wiersza A');
+select results_eq(
+  $$select * from public.pve_ranking('00000000-0000-0000-0000-0000000000d1', 9::smallint)$$,
+  $$select * from public.pve_ranking('00000000-0000-0000-0000-0000000000d1')$$,
+  'własna epoka podana wprost: ta sama tabela co bez epoki');
+select throws_ok(
+  $$select * from public.pve_ranking('00000000-0000-0000-0000-0000000000d1', (-1)::smallint)$$,
+  'P0001', 'bad_age', 'epoka spoza zakresu odrzucona');
+select ok(not has_function_privilege('authenticated', 'public.pve_ranking(uuid, smallint)', 'execute'),
+  'gracz nie wywoła pve_ranking z epoką');
+select ok(not has_function_privilege('anon', 'public.pve_ranking(uuid, smallint)', 'execute'),
+  'anon nie wywoła pve_ranking z epoką');
 
 -- remis: to samo miejsce
 update public.players set pve_points = 95 where id = '00000000-0000-0000-0000-0000000000d2';
