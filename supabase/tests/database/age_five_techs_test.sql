@@ -23,9 +23,9 @@ select ok(not exists (select 1 from unnest(array['O15', 'O17', 'G13', 'A56', 'A5
 
 -- ---- koszt i czas z tabeli gry (ADR 0125) ----
 select is(private.research_need_ms('{}', '{O15}'), 44100000::numeric, 'O15 trwa 12,25 h');
-select is(private.research_tech_cost('O15'), '{34560, 57600, 17280, 5760}'::bigint[], 'O15: koszt Obrony z drzewka');
+select is(private.research_tech_cost('O15'), '{34560, 57600, 23040, 0}'::bigint[], 'O15: koszt Obrony z drzewka');
 select is(private.research_tech_cost('G13'), '{63360, 31680, 31680, 0}'::bigint[], 'G13: koszt Gospodarki z drzewka');
-select is(private.research_tech_cost('A57'), '{59615, 19870, 39740, 13245}'::bigint[], 'A57: koszt Ataku z drzewka');
+select is(private.research_tech_cost('A57'), '{59615, 19870, 52990, 0}'::bigint[], 'A57: koszt Ataku z drzewka');
 
 -- ---- epoka technologii w zapisie ----
 -- Dwór (rodzaj 5) na poziomie 20 z O14 to epoka IV, na poziomie 25 epoka V.

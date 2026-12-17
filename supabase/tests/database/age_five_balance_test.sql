@@ -52,7 +52,7 @@ select is(private.research_cost(4, 0), '{25600, 19200, 12800, 0}'::bigint[], 'te
 select is(private.research_cost(4, 1), '{40960, 30720, 20480, 0}'::bigint[], 'doktryna epoki V: +60% na poziom');
 select is(private.tech_tree() -> 'O14', '[3, ["O11", "O13"]]'::jsonb, 'O14 Szkoła włoska: epoka IV, wymaga O11 i O13');
 select is(private.research_need_ms('{}'::text[], '{O14}'::text[]), 66960000::numeric, 'O14 ★: czas z miejsca w drzewku (ADR 0125), 18,6 h');
-select is(private.research_tech_cost('O14'), '{16200, 27000, 8100, 2700}'::bigint[], 'O14 ★: koszt Obrony z miejsca w drzewku (ADR 0125)');
+select is(private.research_tech_cost('O14'), '{16200, 27000, 10800, 15}'::bigint[], 'O14 ★: koszt Obrony z miejsca w drzewku (ADR 0125)');
 select is(private.doctrine_max_level(4), 5, 'doktryny w epoce V do poziomu 5');
 select is(private.pve_endless_wave(9999), '{3, 80}'::integer[], 'pułap fal w epoce IV, póki epoka V zamknięta (#966)');
 select is(private.pve_wave_reward(9999), '{3200, 1920, 3200, 0}'::integer[], 'nagroda fali na pułapie: ×4 (epoka IV)');

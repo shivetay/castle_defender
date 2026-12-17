@@ -3,12 +3,12 @@ extends TestCase
 ## w #954 (wyliczonej skryptem poza grą), a nie z ResearchConfig.
 
 const MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
-## Najnowsza tabela `private.research_tech` (#1041: wiersz G15 Bank i weksle z dopłatą w złocie).
-const TABLE_MIGRATION := "res://supabase/migrations/20270201100000_bank.sql"
+## Najnowsza tabela `private.research_tech` (ADR 0175: badania bez złota poza technologiami przejścia).
+const TABLE_MIGRATION := "res://supabase/migrations/20270227100000_research_without_gold.sql"
 
 
 func test_root_tech_costs_like_before() -> bool:
-	# A39 Drzewcarstwo: Atak, bez wymagań; suma epoki I 200 w składzie Ataku (złoto epoki I na żywność)
+	# A39 Drzewcarstwo: Atak, bez wymagań; suma epoki I 200 w składzie Ataku
 	assert_eq(ResearchConfig.tech_cost("A39"), [90, 30, 80, 0] as Array[int], "A39 korzeń Ataku")
 	assert_eq(ResearchConfig.tech_time_ms("A39"), 60 * 1000, "A39 trwa minutę")
 	assert_eq(ResearchConfig.tech_cost("G18"), [100, 50, 50, 0] as Array[int], "G18 korzeń Gospodarki")
@@ -21,16 +21,25 @@ func test_deeper_tech_costs_more() -> bool:
 	assert_eq(ResearchConfig.tech_cost("A7"), [310, 100, 275, 0] as Array[int], "A7 ★")
 	assert_eq(ResearchConfig.tech_time_ms("A7"), 252 * 1000, "A7 ★ 4,2 min")
 	# A51 Rycerstwo: epoka III, d = 3, n = 10
-	assert_eq(ResearchConfig.tech_cost("A51"), [4695, 1565, 3130, 1040] as Array[int], "A51")
+	assert_eq(ResearchConfig.tech_cost("A51"), [4695, 1565, 4175, 0] as Array[int], "A51")
 	assert_eq(ResearchConfig.tech_time_ms("A51"), 26640 * 1000, "A51 7,4 h")
 	# O1 ★ korzeń Obrony, G6 ★ epoki II
 	assert_eq(ResearchConfig.tech_cost("O1"), [90, 150, 60, 0] as Array[int], "O1 ★")
-	assert_eq(ResearchConfig.tech_cost("G6"), [1010, 505, 505, 0] as Array[int], "G6 ★")
+	assert_eq(ResearchConfig.tech_cost("G6"), [1010, 505, 505, 5] as Array[int], "G6 ★")
+	return true
+
+
+## Złoto kosztują tylko technologie wymagane do przejścia do następnej epoki: 5 zł w epoce II i +5 za każdą kolejną
+## (ADR 0175). Reszta, także łańcuch złota G15, kosztuje 0.
+func test_gold_only_for_transition_techs() -> bool:
+	var want := {"G6": 5, "G31": 5, "A12": 10, "G32": 10, "O14": 15, "G33": 15}
+	for code in TechTree.codes():
+		assert_eq(ResearchConfig.tech_cost(code)[EconomyConfig.Res.GOLD], int(want.get(code, 0)), "%s: złoto" % code)
 	return true
 
 
 func test_chancellery_triple() -> bool:
-	assert_eq(ResearchConfig.tech_cost("S14"), [5130, 3075, 6155, 6155] as Array[int], "S14 ×3")
+	assert_eq(ResearchConfig.tech_cost("S14"), [5130, 3075, 12310, 0] as Array[int], "S14 ×3")
 	assert_eq(ResearchConfig.tech_time_ms("S14"), 48600 * 1000, "S14 13,5 h")
 	return true
 
