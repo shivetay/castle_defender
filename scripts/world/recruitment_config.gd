@@ -39,13 +39,21 @@ const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 3
 ## Gwardzista 80 (#962), Muszkieter 80 jak Gwardzista (#963), Strzelec wyborowy 80 jak Muszkieter (#964).
 const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30, 20, 25, 75,
 		60, 80, 100, 120, 150, 30, 70, 75, 25, 60, 120, 120, 120, 90, 75, 45, 35, 80, 80, 80]
-## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i za każdy poziom Koszar (#89, #81).
+## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i budynków klas z ARMY_PER_LEVEL (#89, #81, ADR 0168).
 ## Każdy poziom Dworu daje tyle miejsc, ile wpis jego epoki (indeks = epoka): 10 w epoce I, 8 w epoce II
 ## (#262), 6 w epoce III (ADR 0022), 5 w epoce IV (ADR 0060) i 4 w epoce V (ADR 0126), czyli do
-## 10 × 5 + 8 × 5 + 6 × 5 + 5 × 5 + 4 × 5 = 165. Koszary tyle samo na każdym poziomie. TYMCZASOWE (poziomy 6–10:
+## 10 × 5 + 8 × 5 + 6 × 5 + 5 × 5 + 4 × 5 = 165. TYMCZASOWE (poziomy 6–10:
 ## decyzja właścicielki #262, 11–15: #104, 16–20: #607, 21–25: #956).
 const ARMY_PER_MANOR_LEVEL_BY_AGE: Array[int] = [10, 8, 6, 5, 4]
-const ARMY_PER_BARRACKS_LEVEL := 2
+## Miejsca w armii za każdy poziom każdego gotowego budynku rodzaju, tyle samo w każdej epoce (ADR 0168, decyzja
+## właścicielki 16.12.2026): Kwatery 4, Dwór drużyny, Plac łuczniczy i Masztalnia po 2. Serwer liczy to samo
+## (`private.army_limit`).
+const ARMY_PER_LEVEL := {
+	BuildingTypes.Kind.BARRACKS: 4,
+	BuildingTypes.Kind.WARBAND_HOUSE: 2,
+	BuildingTypes.Kind.ARCHERY_RANGE: 2,
+	BuildingTypes.Kind.STABLE: 2,
+}
 ## Garnizon Dworu (#81, decyzja właścicielki 23.11.2026): Dwór mieści tyle jednostek za każdy swój
 ## poziom narastająco (Ages.bonus_level, #262), czyli 4–60. Poziomy 6–15 TYMCZASOWE.
 const GARRISON_PER_MANOR_LEVEL := 4

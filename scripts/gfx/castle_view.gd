@@ -4,39 +4,62 @@ extends RefCounted
 ## własnego zamku (main) i zamku-celu ataku (#17), żeby oba wyglądały tak samo.
 
 
-## Rysuje wszystkie budynki `grid` na `ci` (w pikselach mapy), z tekstur z `textures`.
-## Najpierw podwórza (#667), potem cienie wszystkich budynków (#150), żeby żaden cień nie padał na sąsiedni
-## budynek, a cień padał na podwórze.
+## Gotowy rysunek jednego budynku: tekstury i ich lewe górne rogi w pikselach mapy. CastleLayer trzyma go, póki nie
+## zmieni się budynek albo sąsiedni mur (#1157).
+class Drawing:
+	extends RefCounted
+	## Podwórze (#667) albo null.
+	var yard: Texture2D
+	var shadow: Texture2D
+	## Róg podwórza i cienia.
+	var at := Vector2.ZERO
+	## Wpusty palisady, budynek i okapy w kolejności rysowania.
+	var body: Array[Texture2D] = []
+	var points: Array[Vector2] = []
+
+	func add(tex: Texture2D, p: Vector2) -> void:
+		body.append(tex)
+		points.append(p)
+
+
+## Rysunek budynku `id` z tekstur z `textures`.
 ## `states` (id → BuildingTypes.State) to stan zniszczeń w trwającej bitwie (BattleView.states_of);
 ## budynek spoza słownika jest cały. Bez tego zburzony odcinek muru wyglądał w bitwie na cały,
-## a jednostki przechodziły przez wyłom, którego nie było widać.
+## a jednostki przechodziły przez wyłom, którego nie było widać. Poza własnym stanem rysunek zależy tylko od stanu
+## murów, które stykają się z nim bokiem (wpusty i okapy).
 ## `hidden` (id → true) to budynki pominięte, np. zakryte mgłą w planie ataku (#28).
 ## `banner`: liga proporca Kwatery weteranów na Donżonie (#817, ADR 0113), -1 bez proporca. Własny zamek bierze ją
 ## z odblokowań i wyboru w Skarbcu, zamek innego gracza z jego pokazu (`showcase.legacy`, #832); bot nie ma proporca.
-static func draw_buildings(ci: CanvasItem, grid: BuildGrid, textures: BuildingTextures,
-		states: Dictionary = {}, hidden: Dictionary = {}, banner: int = -1) -> void:
-	for id in grid.draw_order():
-		if hidden.has(id):
-			continue
-		var yard := textures.ground(grid.kinds[id], display_level(grid, id), lean_of(grid, id), grid.cells_of(id))
-		if yard != null:
-			ci.draw_texture(yard, Vector2(draw_origin(grid, id)))
-	for id in grid.draw_order():
-		if hidden.has(id):
-			continue
-		var kind := grid.kinds[id]
-		var sh := textures.shadow(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
-				grid.wall_mask(id, hidden), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id))
-		ci.draw_texture(sh, Vector2(draw_origin(grid, id)))
-	for id in grid.draw_order():
-		if hidden.has(id):
-			continue
-		var kind := grid.kinds[id]
-		draw_wall_stubs(ci, grid, textures, id, states, hidden)
-		var tex := textures.draw_building(kind, display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
-				grid.wall_mask(id, hidden), grid.is_vertical(id), lean_of(grid, id), grid.cells_of(id), banner)
-		ci.draw_texture(tex, Vector2(draw_origin(grid, id)))
-		draw_eaves(ci, grid, textures, id, states, hidden)
+static func drawing_of(grid: BuildGrid, textures: BuildingTextures, id: int, states: Dictionary = {},
+		hidden: Dictionary = {}, banner: int = -1) -> Drawing:
+	var out := Drawing.new()
+	var kind := grid.kinds[id]
+	var level := display_level(grid, id)
+	var state := int(states.get(id, BuildingTypes.State.INTACT))
+	var mask := grid.wall_mask(id, hidden)
+	var vertical := grid.is_vertical(id)
+	var lean := lean_of(grid, id)
+	var cells := grid.cells_of(id)
+	out.at = Vector2(draw_origin(grid, id))
+	out.yard = textures.ground(kind, level, lean, cells)
+	out.shadow = textures.shadow(kind, level, state, mask, vertical, lean, cells)
+	_add_wall_stubs(out, grid, textures, id, states, hidden)
+	out.add(textures.draw_building(kind, level, state, mask, vertical, lean, cells, banner), out.at)
+	_add_eaves(out, grid, textures, id, states, hidden)
+	return out
+
+
+## Rysuje budynki na `ci` w podanej kolejności. Najpierw podwórza (#667), potem cienie wszystkich budynków (#150),
+## żeby żaden cień nie padał na sąsiedni budynek, a cień padał na podwórze.
+static func draw_all(ci: CanvasItem, drawings: Array[Drawing]) -> void:
+	for d in drawings:
+		if d.yard != null:
+			ci.draw_texture(d.yard, d.at)
+	for d in drawings:
+		ci.draw_texture(d.shadow, d.at)
+	for d in drawings:
+		for i in d.body.size():
+			ci.draw_texture(d.body[i], d.points[i])
 
 
 ## Poziom, z którym budynek `id` się rysuje. Tablica (#707, ADR 0085) stoi zawsze na poziomie 1, ale wygląda jak
@@ -73,8 +96,8 @@ static func texture_origin(cell: Vector2i, _kind: int) -> Vector2i:
 ## Wpusty: na kratce budynku przy sąsiedniej palisadzie rysuje się jej krótki odcinek (od krawędzi
 ## do środka kratki), a budynek przykrywa go zaraz potem. Linia dochodzi wtedy do korpusu.
 ## Wpust zburzonego odcinka ma jego stan (`states`), żeby przy wyłomie nie sterczał cały kawałek muru.
-static func draw_wall_stubs(ci: CanvasItem, grid: BuildGrid, textures: BuildingTextures, id: int,
-		states: Dictionary = {}, hidden: Dictionary = {}) -> void:
+static func _add_wall_stubs(out: Drawing, grid: BuildGrid, textures: BuildingTextures, id: int,
+		states: Dictionary, hidden: Dictionary) -> void:
 	for stub in grid.wall_stubs(id):
 		var c := Vector2i(stub.x, stub.y)
 		var wall := grid.building_at(c + dir_of(stub.z))
@@ -82,13 +105,13 @@ static func draw_wall_stubs(ci: CanvasItem, grid: BuildGrid, textures: BuildingT
 			continue  # wpust zdradziłby rodzaj ukrytego muru (#28)
 		var kind := grid.kinds[wall]
 		var tex := textures.draw_building(kind, grid.levels[wall], int(states.get(wall, BuildingTypes.State.INTACT)), stub.z)
-		ci.draw_texture(tex, Vector2(texture_origin(c, kind)))
+		out.add(tex, Vector2(texture_origin(c, kind)))
 
 
 ## Okap przybudówki (#830): na każdej kratce boku przy wale albo palisadzie dach dochodzi do lica muru,
 ## bez pasa trawy. Przy ukrytym murze okapu nie ma, bo zdradzałby jego grubość (#28).
-static func draw_eaves(ci: CanvasItem, grid: BuildGrid, textures: BuildingTextures, id: int,
-		states: Dictionary = {}, hidden: Dictionary = {}) -> void:
+static func _add_eaves(out: Drawing, grid: BuildGrid, textures: BuildingTextures, id: int,
+		states: Dictionary, hidden: Dictionary) -> void:
 	var lean := lean_of(grid, id)
 	if lean == BuildingArt.Lean.NONE:
 		return
@@ -109,7 +132,7 @@ static func draw_eaves(ci: CanvasItem, grid: BuildGrid, textures: BuildingTextur
 		var tex := textures.eave(kind, level, state, lean, cells, grid.kinds[wall], grid.levels[wall],
 				int(states.get(wall, BuildingTypes.State.INTACT)), grid.wall_mask(wall), index)
 		if tex != null:
-			ci.draw_texture(tex, Vector2(draw_origin(grid, id) + BuildingArt.eave_origin(size, lean, index)))
+			out.add(tex, Vector2(draw_origin(grid, id) + BuildingArt.eave_origin(size, lean, index)))
 
 
 static func dir_of(bit: int) -> Vector2i:

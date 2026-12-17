@@ -62,7 +62,8 @@ Właścicielka chce móc wskazać, na czym produkcja ma się skupić, i to w ekr
 - Kod: `GoodsConfig.focused_cycles_per_hour`, `Goods.focus` (zapis), `StatsPanel` (zakładka Produkcja), tempo z wagami
   w statystykach i w panelu rekrutacji. Wiki: zdanie o skupieniu w hasłach wytwórców z kilkoma wyrobami.
 - Serwer: migracja `20270125100000_production_focus.sql` (nowa kolumna, `private.focus_lines`, `private.focus_need`,
-  nowe `goods_plan` i `consumption_max`, wyzwalacz `castles_check_army_focus`). Wgrać PRZED wydaniem klienta z #981.
+  nowe `goods_plan` i `consumption_max`, wyzwalacz `castles_check_army_focus`; od `20270225120000_cheaper_castle_save.sql` to samo sprawdza
+  `check_castle_army`, ADR 0036). Wgrać PRZED wydaniem klienta z #981.
 - Bezpieczeństwo: pojedynczy towar może urosnąć szybciej niż dotąd, ale suma pracy budynku nie. Znane poluzowanie:
   budynki jednego rodzaju na różnych poziomach liczą się jak najlepszy z nich (koszt cyklu z najwyższego tempa).
   Przy budynkach na jednym poziomie limit jest dokładny.

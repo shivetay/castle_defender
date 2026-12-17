@@ -154,6 +154,8 @@ var _battle_army: Array = []
 var _bot_army: Array = []
 var _bot_ids: Array[int] = []
 var _bot_front := 0
+## Wielkości fal ataku na bota przy 3 i 4 falach (ADR 0172, AttackPick.sizes).
+var _bot_sizes: Array[int] = []
 ## Atak na zamek-cel (#17): zapisany plan, ile zamków gracz już zdobył, ekran planu i zamek-cel.
 var attack_plan := AttackPlan.new()
 var bots_beaten := 0
@@ -193,7 +195,7 @@ var defense_notice: DefenseNotice
 var _noticed_s := 0
 var _history_from_notice := false
 ## Powiadomienia push (#30, ADR 0012): wtyczka Androida, okienko zgody przy Wyprawie, token urządzenia
-## z tej sesji (tylko w pamięci) i przełącznik Ataki, który serwer już potwierdził (-1: jeszcze nic).
+## z tej sesji (tylko w pamięci) i ustawienia, które serwer już potwierdził (-1: jeszcze nic).
 var push: PushNotifications
 ## Logowanie kontem Google (#292): wtyczka Androida i nonce trwającego logowania.
 var google: GoogleSignIn
@@ -204,7 +206,7 @@ var siege_prompt: SiegePrompt
 ## Ostrzeżenie przed atakiem na gracza, dopóki trwa ochrona nowego gracza (#1124).
 var attack_warning: AttackWarning
 var _push_token := ""
-## Przełączniki znane serwerowi (push_switches: Ataki i Wóz kupca), -1: jeszcze nic nie wysłano.
+## Ustawienia pushy znane serwerowi (push_state: Ataki, Wóz kupca i język), -1: jeszcze nic nie wysłano.
 var _push_sent := -1
 var _push_sending := -1
 var planner: AttackPlanner
@@ -273,12 +275,11 @@ var _gift: LoginRewardNet.Status = null
 var _refused_notice_due := false
 var _gift_reward_due := false
 ## Chwila (Time.get_ticks_msec) próby przyłożenia czekającego przyspieszenia daru do budowy w toku; -1: brak.
-## Zapis zamku z nowym zleceniem musi najpierw dojść na serwer, więc próba idzie po GIFT_BUILD_DELAY_MS.
+## Przy nowym zleceniu próba czeka na zapis zamku z nim (`_gift_build_save`).
 var _gift_build_at := -1
 ## Serwer nie widział budowy w toku (`no_build`): kolejna próba dopiero przy nowym zleceniu, nie z każdego stanu daru.
 var _gift_build_wait := false
 const GIFT_REWARD_PREFIX := "Dar władcy: "
-const GIFT_BUILD_DELAY_MS := 20000
 ## Serwer przyjął odbiór oferty: najbliższy łup z zapisu zamku to nagroda ze sklepu (komunikat).
 var _shop_reward_due := false
 const SHOP_REWARD_PREFIX := "Ze sklepu: "
@@ -318,10 +319,11 @@ const LOSS_PREFIX := "Straty z najazdu: "
 ## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
-const GOODS_REWARD_NOTE := ", +towary"
-## Serwer nie przyjął fali po samouczku, bo dziś nagrodził już PveWaves.ENDLESS_DAILY_REWARDS (#843).
+const GOODS_REWARD_NOTE := "+towary"
+## Serwer nie przyjął fali po samouczku, bo w ostatnich 24 h nagrodził już tyle, ile pozwala limit (#843).
 const WAVE_DAILY_LIMIT_ERROR := "wave_daily_limit"
-const WAVE_DAILY_LIMIT_MESSAGE := "Fala bez nagrody: dzisiejsze nagrody fal już były"
+## Dopisek do wyniku fali bez nagrody przez limit (#1156), po wygranej i po przegranej.
+const WAVE_LIMIT_NOTE := "Limit nagród: %d/24 h"
 ## Serwer nie przyjął fali albo jej wyniku (#288): nagrody nie ma.
 const WAVE_FAILED_MESSAGE := "Fala bez gońca: bez nagrody"
 ## Czy trwająca bitwa to atak (inaczej fala PvE).
@@ -355,6 +357,9 @@ var _castle_wait := CastleWait.new()
 ## Tak samo zwiad na gracza i odbiór oferty w sklepie; każde czeka osobno, bo mogą iść naraz.
 var _scout_wait := CastleWait.new()
 var _shop_wait := CastleWait.new()
+var _mail_wait := CastleWait.new()
+var _gift_claim_wait := CastleWait.new()
+var _gift_build_save := CastleWait.new()
 var _finish_body: Dictionary = {}
 var _finish_result: BattleResult
 var _finish_fallen := 0
@@ -385,12 +390,17 @@ var _pve_resumed := false
 var _pve_sending := false
 ## Fala PvE zgłoszona serwerowi (#288): start i wynik, gdy gra jest połączona; nagrodę daje tylko serwer.
 var _wave := WaveReport.new()
+## Czy zgłoszenie `_wave` dotyczy trwającej fali. False, gdy wynik poprzedniej jeszcze czeka na serwer: trwająca idzie
+## wtedy bez serwera, więc nie daje nagrody, nie da się jej pominąć za złoto i nie rusza tamtego wyniku.
+var _wave_is_current := false
 ## Wynik fali czeka na odpowiedź `pve_wave`.
 var _wave_sending := false
 ## Serwer przyjął wygraną falę: najbliższy łup z zapisu zamku to nagroda za nią (komunikat).
 var _wave_reward_due := false
 ## Serwer odmówił startu fali po samouczku z powodu limitu dziennego nagród (#843).
 var _wave_limited := false
+## Wynik ostatniej fali zgłoszonej serwerowi z dopiskiem o limicie (#1156): odmowa serwera może przyjść dopiero po bitwie.
+var _wave_limited_message := ""
 
 var _terrain_tex: ImageTexture
 ## Epoka zamku, w której narysowano _terrain_tex (#667); -1 = jeszcze nie narysowano.
@@ -848,6 +858,7 @@ func _ready() -> void:
 	net.siege_synced.connect(_on_siege_synced)
 	net.wave_started.connect(_on_wave_started)
 	net.wave_finished.connect(_on_wave_finished)
+	net.wave_rewards_loaded.connect(_on_wave_rewards_loaded)
 	net.castle_rejected.connect(_on_castle_rejected)
 	net.push_token_saved.connect(_on_push_token_saved)
 	net.shop_loaded.connect(shop_panel.set_groups)
@@ -1158,7 +1169,8 @@ func _on_news_seen(latest_id: int) -> void:
 func _process(delta: float) -> void:
 	_tick()
 	if net != null:
-		for wait: CastleWait in [_castle_wait, _scout_wait, _shop_wait]:
+		for wait: CastleWait in [_castle_wait, _scout_wait, _shop_wait, _mail_wait, _gift_claim_wait,
+				_gift_build_save]:
 			wait.tick(net, Time.get_ticks_msec())
 	_pump_ads()
 	_wagon_check_left -= delta
@@ -1220,6 +1232,7 @@ func _notification(what: int) -> void:
 			if net != null:
 				net.refresh_tax()
 				net.refresh_login_reward()
+				net.refresh_wave_rewards()
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
@@ -1475,7 +1488,7 @@ func _sync_castle(save: Dictionary) -> void:
 	if net == null or net.state == SupabaseClient.State.DISABLED:
 		return
 	net.sync_castle(world_seed, SaveGame.FORMAT_VERSION, CastleSync.castle_data(save, identity),
-			CastleSync.defense_data(save), identity.player_name if identity != null else "", identity != null)
+			identity.player_name if identity != null else "", identity != null)
 
 
 ## Serwer ma nowszy zamek niż telefon albo telefon nie ma zapisu (reinstalacja, #23): zamek, seed
@@ -1998,14 +2011,33 @@ func _on_siege_pressed() -> void:
 	if not problem.is_empty():
 		hud.message = problem
 		return
-	# nagroda tylko za falę, którą przyjmie serwer (#288); bez niego okno mówi, że nagroda jest tylko z siecią
-	var reward: Array[int] = []
-	var goods := {}
-	if _wave_can_go_online():
-		reward = PveWaves.reward(reward_wave_of(pve_cleared, pve_reward_wave), grid.doctrine, grid.ruler_perk)
-		goods = PveWaves.goods_reward(reward_wave_of(pve_cleared, pve_reward_wave))
 	siege_prompt.hint = TutorialHints.active(tutorial_state, pve_cleared)
-	siege_prompt.open(pve_cleared, reward, goods)
+	siege_prompt.open(pve_cleared, _siege_reward(), _siege_goods(), _known_wave_rewards())
+	if net != null:
+		net.refresh_wave_rewards()
+
+
+## Nagroda w oknie Oblężenia: tylko za falę, którą przyjmie serwer (#288); bez niego pusta, a okno mówi, że nagroda
+## jest tylko z siecią.
+func _siege_reward() -> Array[int]:
+	if not _wave_can_go_online():
+		return []
+	return PveWaves.reward(reward_wave_of(pve_cleared, pve_reward_wave), grid.doctrine, grid.ruler_perk)
+
+
+func _siege_goods() -> Dictionary:
+	return PveWaves.goods_reward(reward_wave_of(pve_cleared, pve_reward_wave)) if _wave_can_go_online() else {}
+
+
+## Licznik nagród za fale z serwera (#1156) albo null, gdy gra go nie zna.
+func _known_wave_rewards() -> WaveRewards:
+	return net.wave_rewards() if net != null else null
+
+
+## Nowy licznik z serwera: otwarte okno Oblężenia od razu go pokazuje.
+func _on_wave_rewards_loaded() -> void:
+	if siege_prompt.visible:
+		siege_prompt.show_wave(pve_cleared, _siege_reward(), _siege_goods(), _known_wave_rewards())
 
 
 ## Fala, z której serwer policzy nagrodę za falę `wave`: w samouczku ta sama, po nim kolejna z licznika serwera
@@ -2083,7 +2115,7 @@ static func can_quick(online: bool, replaying: bool, tutorial: bool, running: bo
 func _battle_online() -> bool:
 	if _attacking:
 		return _player != null or _pve.state == PveReport.State.STARTED
-	return _wave.online()
+	return _wave_online()
 
 
 ## Stan przycisku Pomiń w trwającej bitwie (#260).
@@ -2148,6 +2180,27 @@ static func wave_end_message(wave: int, won: bool, reward: Array[int], fallen: i
 	return Lang.t("Fala %d przegrana: wzmocnij obronę") % (wave + 1)
 
 
+## Wynik fali po wyczerpaniu limitu nagród `limit` na 24 h (#1156): ten sam po wygranej i po przegranej, z poległymi.
+static func wave_limited_message(wave: int, won: bool, limit: int, fallen: int, healed: int = 0) -> String:
+	var result := (Lang.t("Fala %d obroniona") if won else Lang.t("Fala %d przegrana")) % (wave + 1)
+	if fallen > 0:
+		result += ", " + Hud.fallen_text(fallen, healed)
+	return result + ". " + Lang.t(WAVE_LIMIT_NOTE) % limit
+
+
+## Komunikat z dopiskiem o PD generała, gdy razem mieszczą się w pasku. Ważniejszy jest wynik
+## z poległymi i nagrodą, a doświadczenie widać też na karcie generała.
+static func with_xp_if_fits(message: String, xp: int) -> String:
+	var full := message + xp_note(xp)
+	return full if PixelFont.text_width(full) <= Hud.MESSAGE_MAX_WIDTH else message
+
+
+## Limit nagród za fale z serwera, a gdy gra go jeszcze nie zna, ten z danych gry.
+func _wave_reward_limit() -> int:
+	var rewards := _known_wave_rewards()
+	return rewards.limit if rewards != null and rewards.limit > 0 else PveWaves.ENDLESS_DAILY_REWARDS
+
+
 func _update_battle() -> void:
 	var b := battle_view.battle
 	_update_skip()
@@ -2176,21 +2229,26 @@ func _update_battle() -> void:
 	# następną, ale nic nie daje.
 	# literał `[]` w trójargumentowym `if` jest nietypowany i nie da się go przypisać do Array[int]
 	var reward: Array[int] = []
-	if won and _wave.online():
+	if won and _wave_online():
 		reward = PveWaves.reward(reward_wave_of(_battle_wave, pve_reward_wave), grid.doctrine, grid.ruler_perk)
-	_wave_send(_wave.finish(won, _quick))
+	if _wave_is_current:
+		_wave_send(_wave.finish(won, _quick))
 	if won:
 		pve_cleared = maxi(pve_cleared, _battle_wave + 1)
 	hud.message = wave_end_message(_battle_wave, won, reward, fallen, healed)
-	if won and _wave_limited:
-		hud.message = Lang.t(WAVE_DAILY_LIMIT_MESSAGE)
+	var limited_message := wave_limited_message(_battle_wave, won, _wave_reward_limit(), fallen, healed)
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
 		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
-		hud.message += xp_note(xp)
+		hud.message = with_xp_if_fits(hud.message, xp)
+		limited_message = with_xp_if_fits(limited_message, xp)
+	if _wave_is_current:
+		_wave_limited_message = limited_message
+	if _wave_limited:
+		hud.message = limited_message
 	battle_view.queue_free()
 	battle_view = null
 	_on_battle_states({})  # po bitwie zamek znów jest cały
@@ -2222,6 +2280,11 @@ func _attack_army() -> Array:
 ## Ile oddziałów armii ataku (_attack_army) idzie w 1. fali (#691, ADR 0070); reszta to rezerwy.
 func _attack_front() -> int:
 	return attack_pick.front(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
+
+
+## Wielkości fal ataku przy 3 i 4 falach (ADR 0172), inaczej pusta lista.
+func _attack_sizes() -> Array[int]:
+	return attack_pick.sizes(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
 
 
 ## Ile oddziałów armii `army` ma plan ataku (#691): 1. fala. Przy graczu `player` fale z serwera, a bez nich (starszy
@@ -2415,7 +2478,7 @@ func _on_targets_found(players: Array[TargetSearch.Target], ok: bool, limited: b
 
 
 func _refresh_scout_lines() -> void:
-	var marks := scout_marks(target_picker.targets, scouting)
+	var marks := scout_marks(target_picker.targets, scouting, _now_ms())
 	if marks != target_picker.scout_marks:
 		target_picker.scout_marks = marks
 		target_picker.queue_redraw()
@@ -2466,11 +2529,11 @@ static func scout_blocked_text(t: TargetSearch.Target, s: Scouting, check: Scout
 
 
 ## Stan zwiadu na kartach celów (#576): klucz celu → (Scouting.Mark, procent zamku z raportu).
-static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting) -> Dictionary[String, Vector2i]:
+static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting, now_ms: int) -> Dictionary[String, Vector2i]:
 	var out: Dictionary[String, Vector2i] = {}
 	for t in targets:
-		var rep := s.report_for(t.key())
-		out[t.key()] = Vector2i(s.mark_for(t.key()), rep.percent if rep != null else 0)
+		var rep := s.current_report(t.key(), now_ms)
+		out[t.key()] = Vector2i(s.mark_for(t.key(), now_ms), rep.percent if rep != null else 0)
 	return out
 
 
@@ -2479,7 +2542,7 @@ static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting) -> Dic
 static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, units: Dictionary[int, int],
 		duration: int, s3: bool, now_ms: int, online: bool = false, voucher: bool = false) -> Array[String]:
 	var out: Array[String] = []
-	var rep := s.report_for(t.key())
+	var rep := s.current_report(t.key(), now_ms)
 	if s.is_busy() and s.mission.target_key == t.key():
 		var left := s.remaining_ms(now_ms)
 		out.append(Lang.t("Zwiad w drodze: %s") % Hud.format_time(left) if left > 0 else Lang.t("Zwiad wrócił: czekam na raport"))
@@ -2684,15 +2747,15 @@ func _on_player_target(target: TargetSearch.Target, accepted: bool = false) -> v
 	hud.message = Lang.t("Łączę z zamkiem: %s") % target.castle_name
 	# serwer sprawdza armię z kopii zamku na serwerze: najpierw zapis z tą armią (#23)
 	_save()
-	_castle_wait.start(net, Time.get_ticks_msec(), _send_player_start.bind(target, _attack_front()))
+	_castle_wait.start(net, Time.get_ticks_msec(), _send_player_start.bind(target, _attack_front(), _attack_sizes()))
 
 
 ## Zamek z armią ataku jest na serwerze: start ataku na gracza. Gracz, który w tym czasie wyszedł z Wyprawy,
 ## nie zaczyna ataku.
-func _send_player_start(target: TargetSearch.Target, front: int) -> void:
+func _send_player_start(target: TargetSearch.Target, front: int, sizes: Array[int]) -> void:
 	if not target_picker.visible:
 		_starting = false
-	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of):
+	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of, sizes):
 		_starting = false
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 
@@ -2758,6 +2821,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 		_bot_army = _attack_army()
 		_bot_ids = _attack_ids()
 		_bot_front = _attack_front()
+		_bot_sizes = _attack_sizes()
 	var army := player.army if player != null else _bot_army
 	bot_picker.visible = false
 	target_picker.visible = false
@@ -2767,11 +2831,14 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	var shown := _target_showcase(player)
 	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel, shown.banner_league(), shown.pennant_league)
 	attack_panel.reserves = army.size() - front
+	attack_panel.wave_count = maxi(2, (player.wave_sizes if player != null else _bot_sizes).size())
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
-	var rep := scouting.report_for("gracz:" + player.defender_id if player != null else "bot:%d" % bot.index)
+	var rep := scouting.report_for(_target_key(bot, player))
 	if rep != null and rep.unseen:
 		rep.unseen = false  # atak na ten cel to decyzja: oko przy portrecie gaśnie
 		_save()
+	if rep != null and rep.is_stale(_now_ms()):
+		rep = null  # dane starsze niż doba: plan jest we mgle, więc napis mówi „Bez zwiadu”
 	attack_panel.scout_note = Scouting.plan_short(intel, rep)
 	_attack_scout_note = Scouting.result_note(intel, rep)
 	attack_panel.generals = generals
@@ -2787,6 +2854,11 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	else:
 		hud.message = Lang.t("W ataku %d z %d oddziałów") % [army.size(), all]
 	queue_redraw()
+
+
+## Klucz celu ataku w raportach zwiadu (jak TargetSearch.Target.key).
+static func _target_key(bot: BotCastle, player: PlayerCastle) -> String:
+	return "gracz:" + player.defender_id if player != null else "bot:%d" % bot.index
 
 
 ## Strony startu ataku: pierwszy start zawsze domyślny, z drogi u dołu mapy (gracz go nie wybiera), drugi (#834)
@@ -2937,7 +3009,7 @@ func _send_bot_start(bot: BotCastle) -> void:
 func _local_bot_battle(bot: BotCastle, army: Array) -> Battle:
 	return BotBattle.create(bot, army, BotBattle.local_seed(bot, attack_target),
 			AttackPlan.from_dict(attack_plan.to_dict()), research, generals.attack_general(), grid.ruler_perk,
-			grid.doctrine, _attack_waves(army), grid.ruler)
+			grid.doctrine, _attack_waves(army), grid.ruler, _bot_sizes)
 
 
 ## Odpowiedź startu wyprawy (#413): bitwa z danych serwera, a gdy start nie przeszedł, bez serwera. Gracz,
@@ -2969,9 +3041,10 @@ func _on_bot_start_timeout(serial: int) -> void:
 	_on_bot_started({})
 
 
-## Bitwa na mapie celu: ekran planu się chowa, a mapa celu zostaje.
+## Bitwa na mapie celu: ekran planu się chowa, a mapa celu zostaje. Raport zwiadu na ten cel jest zużyty.
 func _begin_battle(b: Battle) -> void:
 	var army := _battle_army
+	scouting.use_report(_target_key(planner.bot, _player))
 	_attacking = true
 	attack_panel.visible = false
 	planner.show_plan = false
@@ -3055,7 +3128,7 @@ func _finish_attack(b: Battle) -> void:
 	# łup unoszą ocaleli (#25), bez rezerw, które nie weszły (#691)
 	result.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
-	var online := not _pve.is_idle() and not _pve.failed()
+	var online := _battle_online()  # nie `_pve` w toku: to może być ponawiany wynik poprzedniej wyprawy (L17)
 	var got := PveReport.shown_loot(result.loot, online)
 	var pve_id := _pve.attack_id
 	_pve_send(_pve.finish(result, alive, _quick))  # ranking PvE (#242): punkty doda serwer
@@ -3417,7 +3490,8 @@ func _pve_ready() -> bool:
 ## Wynik ataku na gracza czekający na serwer albo poprzednia wyprawa w drodze mają pierwszeństwo.
 ## True: start poszedł i bitwa czeka na odpowiedź (#413).
 func _pve_begin(army: Array) -> bool:
-	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _bot_front):
+	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _bot_front,
+			_bot_sizes):
 		_pve.begin(attack_target, army)
 		return true
 	return false
@@ -3601,8 +3675,8 @@ func _on_goods_applied(delta: Dictionary) -> void:
 ## Dopisek o towarach do komunikatu o nagrodzie, np. „Nagroda za falę: +800 Dr, +towary”.
 static func goods_note(message: String) -> String:
 	if message.is_empty():
-		return GOODS_REWARD_NOTE.trim_prefix(", ")
-	return message + GOODS_REWARD_NOTE
+		return Lang.t(GOODS_REWARD_NOTE)
+	return message + ", " + Lang.t(GOODS_REWARD_NOTE)
 
 
 ## Komunikat o łupie z serwera („Łup z ataku: +50 Dr +20 Ka”, „Straty z najazdu: -50 Dr”) albo pusty.
@@ -3630,6 +3704,7 @@ static func loot_message(got: Array[int]) -> String:
 ## Wynik poprzedniej fali w drodze albo czekający na ponowienie ma pierwszeństwo (review #290): wtedy nowa
 ## fala idzie bez serwera, a zgłoszenia poprzedniej nie kasujemy.
 func _wave_begin(wave: int) -> void:
+	_wave_is_current = false
 	if _wave_sending or not _wave.is_idle():
 		return
 	_wave.clear()
@@ -3639,6 +3714,12 @@ func _wave_begin(wave: int) -> void:
 		return
 	if net.start_wave(wave):
 		_wave.begin(wave)
+		_wave_is_current = true
+
+
+## Czy trwająca fala idzie przez serwer, więc może dać nagrodę.
+func _wave_online() -> bool:
+	return _wave_is_current and _wave.online()
 
 
 ## Czy fala może teraz zacząć się na serwerze (i dać nagrodę): gra połączona, a kanał fal wolny.
@@ -3669,11 +3750,13 @@ static func wave_wait_ms(body: Dictionary, wave: int, started_ms: int, now_ms: i
 func _on_wave_started(start: Dictionary, error: String) -> void:
 	_wave_started_ms = Time.get_ticks_msec() if error.is_empty() else -1
 	_wave_limited = error == WAVE_DAILY_LIMIT_ERROR
+	if _wave_limited and net != null:
+		net.refresh_wave_rewards()
 	_wave_send(_wave.on_started(start, error))
 	if _wave.failed() and _battle_wave < 0:
 		hud.message = Lang.t(WAVE_FAILED_MESSAGE)  # fala już się skończyła z obiecaną nagrodą
 		if _wave_limited:
-			hud.message = Lang.t(WAVE_DAILY_LIMIT_MESSAGE)
+			hud.message = _wave_limited_message
 
 
 ## Wysyła wynik fali (pusta treść: nie ma czego wysyłać albo czekamy na start).
@@ -3707,6 +3790,7 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 	if error.is_empty() and reward_wave >= 0:
 		pve_reward_wave = clampi(reward_wave + 1, PveWaves.COUNT, PveWaves.MAX_WAVE)
 	if error.is_empty() and net != null:
+		net.refresh_wave_rewards()
 		_wave_reward_due = reward.any(func(v: int) -> bool: return v > 0)
 		_save()
 		net.flush()
@@ -4013,7 +4097,7 @@ func _on_queue_buy_slot() -> void:
 	if result != BuildQueue.Result.OK:
 		hud.message = queue.message(result)
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce za %d zł, kolejka %d") % [price, queue.capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce za %d Zł, kolejka %d") % [price, queue.capacity()]
 	_save()
 	queue_redraw()
 
@@ -4028,7 +4112,7 @@ func _on_build_slot_requested(kind: int) -> void:
 		hud.message = queue.message(result)
 		return
 	build_panel.building_slots = queue.building_slots
-	hud.message = Lang.t("Nowe miejsce za %d zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
+	hud.message = Lang.t("Nowe miejsce za %d Zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
 			queue.count_limit(grid, kind)]
 	_save()
 	queue_redraw()
@@ -4201,7 +4285,8 @@ func _on_general_promote(kind: int) -> void:
 	_tick()
 	var r := generals.promote(kind, economy)
 	var g := generals.get_general(kind)
-	_general_done(r, Lang.t("%s wyszkolony: poziom %d") % [Generals.full_name(kind), g.level if g != null else 1])
+	_general_done(r, Lang.t("%s wyszkolony: poziom %d") % [Generals.full_name(kind), g.level if g != null else 1],
+			GeneralsPanel.promote_message(generals, kind, r) if r != Generals.Result.OK else "")  # licznik złota z PvP (#1158)
 
 
 func _on_general_perk(kind: int, perk: int) -> void:
@@ -4224,8 +4309,12 @@ func _on_general_restore(kind: int) -> void:
 	_general_done(r, Lang.t("Wraca do służby: %s") % Generals.full_name(kind))
 
 
-func _general_done(result: int, ok_message: String) -> void:
-	hud.message = ok_message if result == Generals.Result.OK else Lang.t(Generals.MESSAGES[result])
+## Komunikat po akcji w panelu Generałowie: `ok_message` po sukcesie, a po błędzie `fail_message` albo tekst z Generals.MESSAGES.
+func _general_done(result: int, ok_message: String, fail_message: String = "") -> void:
+	if result == Generals.Result.OK:
+		hud.message = ok_message
+	else:
+		hud.message = fail_message if not fail_message.is_empty() else Lang.t(Generals.MESSAGES[result])
 	if result == Generals.Result.OK:
 		_save()
 	generals_panel.queue_redraw()
@@ -4547,29 +4636,33 @@ func _on_push_permission(granted: bool) -> void:
 func _on_push_token(token: String) -> void:
 	_push_token = token
 	_push_sent = -1
+	_push_sending = -1  # trwający zapis dotyczy starego tokenu, więc nowy pójdzie po nim
 	_push_sync()
 
 
-## Stan przełączników serwerowych jako liczba (bit 1: Ataki, bit 2: Wóz kupca), do porównania z wysłanym.
-static func push_switches(attacks: bool, merchant: bool) -> int:
-	return int(attacks) | (int(merchant) << 1)
+## Ustawienia pushy na serwerze jako liczba (bit 1: Ataki, bit 2: Wóz kupca, wyżej język), do porównania z wysłanym.
+static func push_state(attacks: bool, merchant: bool, language: int) -> int:
+	return int(attacks) | (int(merchant) << 1) | (language << 2)
 
 
-## Token i przełączniki Ataki i Wóz kupca idą na serwer, gdy serwer jeszcze nie zna bieżących wartości.
+## Token, przełączniki Ataki i Wóz kupca i język idą na serwer, gdy serwer jeszcze nie zna bieżących wartości.
 func _push_sync() -> void:
 	if _push_token.is_empty() or net == null:
 		return
-	var state := push_switches(settings_panel.push_attacks, settings_panel.push_merchant)
+	var state := push_state(settings_panel.push_attacks, settings_panel.push_merchant, settings_panel.language)
 	if state == _push_sent:
 		return
-	if net.save_push_token(_push_token, settings_panel.push_attacks, settings_panel.push_merchant):
+	if net.save_push_token(_push_token, settings_panel.push_attacks, settings_panel.push_merchant,
+			GameLanguage.CODES[settings_panel.language]):
 		_push_sending = state
 
 
 func _on_push_token_saved(ok: bool) -> void:
 	if ok:
 		_push_sent = _push_sending
-		_push_sync()  # przełącznik zmieniony w trakcie zapisu
+		_push_sync()  # token, przełącznik albo język zmieniony w trakcie zapisu
+	elif _push_sending != push_state(settings_panel.push_attacks, settings_panel.push_merchant, settings_panel.language):
+		_push_sync()  # nieudany zapis dotyczył starych ustawień; tych samych nie ponawiamy w kółko
 
 
 ## Przełączniki z Ustawień. Włączenie Ataków albo Wozu kupca bez zgody systemu prosi o nią od razu.
@@ -4612,8 +4705,10 @@ func _write_push_consent(consent: int) -> void:
 
 ## Przełącznik Dźwięk w Ustawieniach (#475): zapisany w profilu, działa od razu.
 ## Wybór języka zapisuje się od razu, a działa po restarcie gry (#64): panele i tekstury nie przerysowują się w locie.
+## Push z serwera przychodzi w nowym języku od razu (ADR 0169), bo gracz może zamknąć grę bez restartu.
 func _on_language_changed(index: int) -> void:
 	GameLanguage.save_index(index)
+	_push_sync()
 
 
 func _on_tooltips_changed(on: bool) -> void:
@@ -5019,9 +5114,19 @@ func _on_mail_read(message_id: int) -> void:
 	_update_mail_news()
 
 
-## Odbierz w poczcie: nagrodę daje dopiero serwer (`mail_claim`).
+## Odbierz w poczcie: nagrodę daje dopiero serwer (`mail_claim`). Wolne miejsce w magazynie liczy
+## z ostatniego zapisu zamku, więc odbiór czeka na ten zapis (CastleWait).
 func _on_mail_claim(message_id: int) -> void:
-	if net == null or not net.claim_mail(message_id):
+	if net == null or _mail_wait.is_waiting():
+		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
+		return
+	_tick()
+	_save()
+	_mail_wait.start(net, Time.get_ticks_msec(), _request_mail_claim.bind(message_id))
+
+
+func _request_mail_claim(message_id: int) -> void:
+	if not net.claim_mail(message_id):
 		mail_panel.claim_failed(SupabaseClient.NETWORK_ERROR)
 
 
@@ -5133,6 +5238,7 @@ func _on_merchant_pressed() -> void:
 	hud.overlay = true
 	shop_panel.generals = generals
 	shop_panel.castle_age = grid.age()
+	shop_panel.ads_on = _ads_visible()
 	shop_panel.open_merchant(economy, queue)
 	if net == null or not net.load_merchant():
 		shop_panel.show_offline()
@@ -5402,6 +5508,8 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 	if not error.is_empty():
 		if shop_panel.visible:
 			shop_panel.ad_failed(error)
+			if shop_panel.merchant and error in ["bought", "offer_unavailable"] and net != null:
+				net.load_merchant()  # stan wozu z serwera (odebrane, odjazd)
 		hud.message = AdNet.error_text(error)
 		_ads_catalog_due = _ads_visible()
 		return
@@ -5418,7 +5526,7 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 			_refresh_scout_lines()
 		return
 	if shop_panel.visible:
-		shop_panel.ad_done(claim)
+		shop_panel.ad_done(offer_id, claim)
 	_refresh_queue_ad()
 	match int(claim.get("kind", -1)):
 		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:
@@ -5513,7 +5621,14 @@ func _gift_overflow() -> bool:
 func _on_gift_claim() -> void:
 	_tick()
 	_save()
-	if net == null or not net.claim_login_reward():
+	if net == null or _gift_claim_wait.is_waiting():
+		login_reward_panel.claim_done(null, "network")
+		return
+	_gift_claim_wait.start(net, Time.get_ticks_msec(), _request_gift_claim)
+
+
+func _request_gift_claim() -> void:
+	if not net.claim_login_reward():
 		login_reward_panel.claim_done(null, "network")
 
 
@@ -5540,11 +5655,11 @@ func _on_gift_claimed(won: LoginRewardNet.Result, error: String) -> void:
 ## Zlecona budowa: czekające przyspieszenie daru idzie do niej, gdy zapis zamku dojdzie na serwer.
 func _schedule_gift_build() -> void:
 	_gift_build_wait = false
-	if _gift != null and _gift.build_pending > 0 and _gift_build_at < 0:
-		_gift_build_at = Time.get_ticks_msec() + GIFT_BUILD_DELAY_MS
+	if net != null and _gift != null and _gift.build_pending > 0 and _gift_build_at < 0:
+		_gift_build_save.start(net, Time.get_ticks_msec(), func() -> void: _gift_build_at = Time.get_ticks_msec())
 
 
-## Co klatkę: próba przyłożenia czekającego przyspieszenia, gdy minął czas na zapis zamku.
+## Co klatkę: próba przyłożenia czekającego przyspieszenia, gdy zamek ze zleceniem jest na serwerze.
 func _pump_gift() -> void:
 	if _gift_build_at < 0 or Time.get_ticks_msec() < _gift_build_at or net == null or not net.is_online():
 		return
@@ -5604,7 +5719,7 @@ func _on_research_buy_slot() -> void:
 	if result != Research.Result.OK:
 		hud.message = Lang.t(Research.MESSAGES[result])
 		return
-	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d zł, czeka %d") % [price, research.waiting_capacity()]
+	hud.message = Lang.t("Nowe miejsce w kolejce badań za %d Zł, czeka %d") % [price, research.waiting_capacity()]
 	_save()
 
 
@@ -5620,7 +5735,7 @@ func _on_doctrine_requested(target: int) -> void:
 		return
 	grid.doctrine = doctrine.active
 	if price > 0:
-		hud.message += " " + Lang.t("za %d zł") % price
+		hud.message += " " + Lang.t("za %d Zł") % price
 	_save()
 	queue_redraw()
 

@@ -146,12 +146,12 @@ static func error_text(code: String) -> String:
 ## prośba o sieć; serwer bez skrzyni (zegar rusza z zapisem zamku z gotowym Poborcą) daje stawkę i czekanie.
 static func card_info(status: Status, rate: int, ticks: int, known: bool) -> String:
 	if status == null:
-		return Lang.t("Skrzynia: +%d zł/24 h od zapisu zamku") % rate if known else Lang.t("Skrzynia czeka na gońca")
+		return Lang.t("Skrzynia: +%d Zł/24 h od zapisu zamku") % rate if known else Lang.t("Skrzynia czeka na gońca")
 	if status.is_full():
-		return Lang.t("Skrzynia pełna: %d zł, odbierz przy portrecie") % status.gold
+		return Lang.t("Skrzynia pełna: %d Zł, odbierz przy portrecie") % status.gold
 	var next := status.next_ms(ticks)
-	var wait := "" if next < 0 else Lang.t(", +%d zł za %s") % [status.rate, Hud.format_time(next)]
-	return Lang.t("W skrzyni %d zł%s") % [status.gold, wait]
+	var wait := "" if next < 0 else Lang.t(", +%d Zł za %s") % [status.rate, Hud.format_time(next)]
+	return Lang.t("W skrzyni %d Zł%s") % [status.gold, wait]
 
 
 ## Linia podatku na karcie Poborcy (#1037): stawka, kara morale załogi i, w trakcie blokady, czas do następnej zmiany.
@@ -182,12 +182,12 @@ static func mine_card_info(status: Status, level: int, ticks: int, known: bool, 
 	if not known:
 		return Lang.t("Skrzynia czeka na gońca")
 	if status == null or status.mine_rate <= 0:
-		return Lang.t("Skrzynia: +%d zł co %s od zapisu zamku") % [GoldMine.gold_per_cycle(level, bonus),
+		return Lang.t("Skrzynia: +%d Zł co %s od zapisu zamku") % [GoldMine.gold_per_cycle(level, bonus),
 				Hud.format_time(GoldMine.cycle_ms(level))]
 	var next := status.mine_next_ms(ticks)
 	if next < 0:
-		return Lang.t("Skrzynia pełna: %d zł z kopalni, odbierz przy portrecie") % status.mine_gold
-	return Lang.t("Z kopalni %d zł, +%d zł za %s") % [status.mine_gold, status.mine_rate, Hud.format_time(next)]
+		return Lang.t("Skrzynia pełna: %d Zł z kopalni, odbierz przy portrecie") % status.mine_gold
+	return Lang.t("Z kopalni %d Zł, +%d Zł za %s") % [status.mine_gold, status.mine_rate, Hud.format_time(next)]
 
 
 static func _int(v: Variant, fallback: int) -> int:

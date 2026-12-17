@@ -36,10 +36,10 @@ extends RefCounted
 ## domyślna (droga wejścia u dołu mapy). Gracz jej nie wybiera, więc plan z gry ma zawsze -1; inną stronę mają tylko
 ## stare ataki z serwera (from_server), które powtórka i weryfikacja muszą odtworzyć bez zmian.
 ##
-## Drugi start (#834, ADR 0110): `side2` to druga krawędź, z której wchodzą oddziały z rozkazem `second`, tylko na
-## stronie odsłoniętej zwiadem (na zamku-bocie go nie ma); -1: bez drugiego startu. `side2` idzie w osobnym kluczu
-## żądania `launch_attack` (put_second), a `second` w rozkazie tylko przy oddziale ze startu 2 i tylko z `side2`.
-## Rezerwy (#691) wchodzą zawsze z pierwszego startu.
+## Drugi start (#834, ADR 0110, ADR 0171): `side2` to druga krawędź, z której wchodzą parzyste fale ataku (#691),
+## tylko na stronie odsłoniętej zwiadem (na zamku-bocie go nie ma); -1: wszystkie fale z pierwszego startu. `side2`
+## idzie w osobnym kluczu żądania `launch_attack` (put_second). Rozkaz z `second` mają tylko stare ataki z serwera:
+## wtedy o starcie decyduje oddział, a rezerwy wchodzą z pierwszego, żeby powtórka odtworzyła je jak dawniej.
 ##
 ## Na machiny (#692, ADR 0087): konnica bije najbliższy oddział machin obrońcy (BattleConfig.HUNT_TARGETS), a bez
 ## machin najbliższego obrońcę, do którego dojedzie; nie burzy murów ani budynków. Gdy nie ma ani machin, ani
@@ -86,9 +86,10 @@ const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiar
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
 const MAX_WAYPOINTS := 3
-## Ile oddziałów mieści plan w epokach I–VI (Otwarte pytania, decyzja właściciela: 3 w epoce I,
-## do 8 w epoce VI). Technologia U12 i generałowie dodadzą po +1 później.
-const MAX_SQUADS_BY_AGE: Array[int] = [3, 4, 5, 6, 7, 8]
+## Ile oddziałów mieści plan (i każda fala ataku) w epokach I–VI: 5 w epoce I, 8 od epoki IV (ADR 0168, decyzja
+## właścicielki; serwer: `begin_attack`). Ósemka to najwięcej kafelków na ekranie planu. Technologia U12
+## i generałowie dodadzą po +1 później.
+const MAX_SQUADS_BY_AGE: Array[int] = [5, 6, 7, 8, 8, 8]
 const NO_TARGET := Vector2i(-1, -1)
 ## Zakresy planu z serwera (#29), te same co w `private.check_plan` (migracja *_attack_replay.sql):
 ## START_VALUE_MAX = 600, RETREAT_MAX = 100, CELL_MAX = 63.
@@ -123,7 +124,7 @@ class Order:
 	var escort := 0
 	## Ostrzał (#730): ręczny postój strzelców; NO_TARGET = postój liczy bitwa (#314).
 	var hold := Vector2i(-1, -1)
-	## Drugi start (#834): oddział wchodzi ze strony `side2` planu (bez niej z pierwszego startu).
+	## Stary atak (#834, przed ADR 0171): oddział wchodzi ze strony `side2` planu. Gra już tego nie ustawia.
 	var second := false
 
 
@@ -141,18 +142,47 @@ static func max_squads(age: int) -> int:
 ## Fale ataku z odpowiedzi serwera albo joba workera (#691, ADR 0070): Vector2i(front, limit), czyli liczba
 ## oddziałów 1. fali i limit oddziałów epoki atakującego, dla armii z `squads` oddziałów. Bez obu pól (stary serwer
 ## albo atak sprzed fal) Vector2i.ZERO: bitwa bez rezerw, jak dotąd. Vector2i(-1, -1), gdy pola są złe albo armia
-## łamie limity fal (1. fala 1..limit i nie większa niż armia, 2. fala do limitu), jak Battle.set_waves.
-static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int) -> Vector2i:
-	if front_raw == null and limit_raw == null:
-		return Vector2i.ZERO
+## łamie limity fal (1. fala 1..limit i nie większa niż armia, 2. fala do limitu), jak Battle.set_waves. Atak z 3
+## albo 4 falami ma też wielkości fal `sizes_raw` (ADR 0172, sizes_ok); bez nich fale są najwyżej dwie.
+static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int, sizes_raw: Variant = null) -> Vector2i:
 	var bad := Vector2i(-1, -1)
+	if front_raw == null and limit_raw == null:
+		return Vector2i.ZERO if sizes_raw == null else bad
 	var lim := _int_in(limit_raw, 1, MAX_SQUADS_BY_AGE[-1])
 	if lim < 1:
 		return bad
 	var front := _int_in(front_raw, 1, lim)
-	if front < 1 or squads < front or squads > front + (BattleConfig.ATTACK_WAVES - 1) * lim:
+	if front < 1 or squads < front:
 		return bad
-	return Vector2i(front, lim)
+	if sizes_raw != null:
+		return Vector2i(front, lim) if sizes_ok(sizes_from(sizes_raw), front, lim, squads) else bad
+	return Vector2i(front, lim) if squads <= front + lim else bad
+
+
+## Wielkości fal z serwera (ADR 0172): liczby oddziałów w kolejnych falach, pusta lista bez nich albo gdy są złe.
+static func sizes_from(raw: Variant) -> Array[int]:
+	var out: Array[int] = []
+	if not raw is Array or (raw as Array).size() > BattleConfig.ATTACK_WAVES:
+		return out
+	for v: Variant in raw as Array:
+		var n := _int_in(v, 1, MAX_SQUADS_BY_AGE[-1])
+		if n < 1:
+			return [] as Array[int]
+		out.append(n)
+	return out
+
+
+## Czy wielkości fal `sizes` (ADR 0172) pasują do armii z `squads` oddziałów: 3..ATTACK_WAVES fal po 1..`limit`
+## oddziałów, pierwsza ma `front`, a razem dają całą armię. Dwie fale opisuje sam `front`.
+static func sizes_ok(sizes: Array[int], front: int, limit: int, squads: int) -> bool:
+	if sizes.size() < 3 or sizes.size() > BattleConfig.ATTACK_WAVES or sizes[0] != front:
+		return false
+	var sum := 0
+	for n in sizes:
+		if n < 1 or n > limit:
+			return false
+		sum += n
+	return sum == squads
 
 
 ## Ile oddziałów armii z `squads` oddziałów ma plan ataku przy falach `waves` (waves_from): tylko 1. fala (#691),
@@ -369,7 +399,7 @@ func to_dict() -> Dictionary:
 		if o.manoeuvre == Manoeuvre.RANGED and o.hold != NO_TARGET:
 			d["hold"] = [o.hold.x, o.hold.y]  # tylko Ostrzał z ręcznym postojem (#730)
 		if o.second and side2 >= 0:
-			d[SECOND_KEY] = true  # tylko oddział ze startu 2 (#834), i tylko gdy plan ma drugi start
+			d[SECOND_KEY] = true  # tylko stary atak (#834), i tylko gdy plan ma drugi start
 		list.append(d)
 	var out := {"orders": list}
 	if side2 >= 0:
@@ -389,10 +419,21 @@ func put_second(d: Dictionary) -> void:
 		d["side2"] = side2
 
 
-## Czy oddział `squad` wchodzi z drugiego startu (#834): ma rozkaz `second`, a plan drugi start.
-func enters_second(squad: int) -> bool:
-	var o := order_for(squad)
-	return side2 >= 0 and o != null and o.second
+## Czy oddział `squad` z fali `wave` (od 1) wchodzi z drugiego startu (ADR 0171): fale 1 i 3 z pierwszego, 2 i 4
+## z drugiego. W starym ataku (rozkazy z `second`) decyduje rozkaz oddziału.
+func enters_second(squad: int, wave: int) -> bool:
+	if side2 < 0:
+		return false
+	if orders.any(func(o: Order) -> bool: return o.second):
+		var own := order_for(squad)
+		return own != null and own.second
+	return wave % 2 == 0
+
+
+## Zdejmuje przydział oddziałów do obozów ze starego zapisu planu, żeby o obozie decydowała fala (ADR 0171).
+func clear_squad_camps() -> void:
+	for o in orders:
+		o.second = false
 
 
 ## Strona startu z serwera (#601): brak pola (null) to -1 (domyślna), liczba 0..3 to strona, a coś innego -2.

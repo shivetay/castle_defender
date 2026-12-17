@@ -49,8 +49,23 @@ wojska 63 ms (było 165). Kredyty po serii zapisów są identyczne jak przed zmi
 - **Refaktor parsowania w całym łańcuchu sprawdzeń** (`castle_buildings_problem` woła `castle_levels` 8 razy):
   odłożony. Zapis z budową i tak jest szybszy niż wcześniej, a ryzyko zmiany semantyki byłoby duże.
 - **Rzadsza wysyłka z telefonu**: już jest (15 s i wysyłka od razu przy pauzie, starcie ataku, zwiadzie, końcu fali
-  i poczcie). Bez zmian.
+  i poczcie). Bez zmian. Od 16.12.2026 co 45 s: [[ADR/0173-zapis-zamku-co-45-s-bez-osobnej-obrony|ADR 0173]].
 - **Większa instancja Supabase**: droższa i nie usuwa przyczyny.
+
+## Uzupełnienie (2026-12-15)
+
+Odrzucona wyżej opcja „szybsze funkcje pomocnicze” wróciła, bo zmieniły się dane: pomiar z #483 był na zamku ze ~100
+budynkami, a największy zamek ma dziś ~520. Migracja `20270218110000_faster_castle_checks.sql` czyta siatkę bez `json_int`
+na każdy budynek i liczy epokę oraz opłacone poziomy raz na sprawdzenie. Pomijanie niezmienionych części zostaje bez zmian.
+Refaktor `castle_buildings_problem` dalej jest odłożony. Opis i strażnik: `docs/LEKCJE.md`, L13.
+
+## Uzupełnienie (2026-12-16)
+
+Pomiar na projekcie testowym (zamek z 5 budynkami, same funkcje sprawdzeń): 39 ms na rozgrzanym połączeniu, 89 ms na nowym.
+Dwa kroki liczyły się podwójnie z tymi samymi danymi, więc migracja `20270225120000_cheaper_castle_save.sql` je usuwa:
+bilans towarów (`goods_balance`, ~7 ms) dla wojska i dla skupienia liczy się raz w `check_castle_army`, a pierwsze
+sprawdzenie zapasów (`castle_stock_problem`) nie liczy budżetu złota (~6 ms), którego wynik i tak był pomijany. Reguły
+i kody odmowy się nie zmieniają. Strażnik: `faster_castle_checks_test.sql` liczy wywołania.
 
 ## Konsekwencje
 

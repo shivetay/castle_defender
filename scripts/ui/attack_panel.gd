@@ -14,7 +14,7 @@ extends Control
 ## Pierwszy start ataku jest zawsze domyślny, z drogi u dołu mapy (AttackSide.default_side): gracz go nie wybiera.
 ## Pod kartą przycisk „Obóz 2: <strona>/brak ▸” (#834) przełącza drugi start wśród stron odsłoniętych udanym zwiadem
 ## (`scouted`) innych niż pierwszy; bez takich stron (i na zamku-bocie) jest wyszarzony z notką.
-## Przy drugim starcie trzeci przycisk „Wejście: start 1/2 ▸” mówi, z którego startu wchodzi wybrany oddział.
+## Z obozu 2 wchodzą fale 2 i 4 (ADR 0171, ADR 0172), więc bez rezerw przycisk też jest wyszarzony, a wszyscy idą z obozu 1.
 
 signal attack_requested
 signal back_requested
@@ -25,8 +25,8 @@ signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
 ## GENERAL: okrąg generała na karcie, CHANGE: Zmień w dymku premii (#597).
-## SIDE2: drugi start, ENTRY: start wybranego oddziału (#834).
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE2, ENTRY, PANEL = 40,
+## SIDE2: drugi start (#834).
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE2, PANEL = 40,
 		SQUAD = 100,
 		PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
@@ -36,6 +36,11 @@ const LABELS: Array[String] = ["Manewr", "Start", "Odwrót", "Wyczyść", "Ataku
 const ARMY_ICON := 2
 const DEFENCE_ICON := 3
 const SQUAD_TILE := Vector2(44, 16)
+## Co ile px stoją kafelki oddziałów i najwęższy kafelek, w którym mieści się „8×10” ze znakiem klasy i znacznikiem.
+const SQUAD_STEP := int(SQUAD_TILE.x) + Hud.BUTTON_GAP
+const SQUAD_TILE_MIN := 32
+## Miejsce na skrót rezerwy „Rez. 8” za kafelkami.
+const RESERVE_W := 23
 ## Pasek opisu rozkazu nad oddziałami.
 const INFO_H := 10
 ## Wiersz listy manewrów: nazwa i pod nią opis albo powód, dlaczego niedostępny.
@@ -80,9 +85,15 @@ const SIDE_GAP := 3
 const SIDE_PAD := 4
 const SIDE_ARROW_GAP := 2
 const SIDE_ARROW: Array[String] = ["X..", "XX.", "XXX", "XX.", "X.."]
-## Notki wyszarzonego drugiego startu (#834): na gracza bez zwiadu innej strony i na zamku-bocie.
+## Notki wyszarzonego drugiego startu (#834): na gracza bez zwiadu innej strony, na zamku-bocie i bez fali 2
+## (ADR 0171).
 const SIDE2_NOTE_SCOUT := "Drugi obóz: zwiad innej strony"
 const SIDE2_NOTE_BOT := "Na zamku-bocie jeden obóz"
+const SIDE2_NOTE_WAVE := "Drugi obóz: dodaj falę 2 w składzie"
+## Pasek po wyborze i po wyłączeniu drugiego obozu (ADR 0171).
+const SIDE2_WAVE := "Fala 2 wejdzie z obozu 2: %s"
+const SIDE2_WAVES := "Fale 2 i 4 wejdą z obozu 2: %s"
+const SIDE2_OFF := "Wszystkie fale z obozu 1"
 
 var planner: AttackPlanner
 ## Generałowie gracza (#31) i komendant obrony (nie dowodzi też atakiem); ustawia je main.gd.
@@ -92,6 +103,8 @@ var commander := -1
 var scout_note := ""
 ## Oddziały w rezerwie za 1. falą (#691, ADR 0070): plan ich nie ma, panel pokazuje „Rezerwa: M oddz.”.
 var reserves := 0
+## Liczba fal ataku (ADR 0172): z obozu 2 wchodzą parzyste.
+var wave_count := 2
 ## Strony odsłonięte zwiadem (#834, PlayerCastle.scouted_sides; ustawia main): drugi start tylko na nich.
 var scouted: Array[int] = []
 ## Cel to zamek-bot (#834): drugiego startu nie ma.
@@ -142,8 +155,15 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
-static func squad_rect(view: Vector2, left: float, i: int) -> Rect2:
-	return Rect2(Vector2(left + i * (SQUAD_TILE.x + Hud.BUTTON_GAP), Hud.row_y(view)), SQUAD_TILE)
+static func squad_rect(view: Vector2, left: float, i: int, step: int = SQUAD_STEP) -> Rect2:
+	var w := maxi(SQUAD_TILE_MIN, step - Hud.BUTTON_GAP)
+	return Rect2(left + i * step, Hud.row_y(view), w, SQUAD_TILE.y)
+
+
+## Odstęp kafelków (początek do początku), przy którym `count` oddziałów 1. fali i skrót rezerwy mieszczą się między
+## `left` i `right`: do 5 oddziałów zwykły kafelek, od 6 (epoka II) węższy, 8 (od epoki IV) to najwięcej.
+static func squad_step(left: float, right: float, count: int) -> int:
+	return clampi(int((right - left - RESERVE_W) / maxi(1, count)), SQUAD_TILE_MIN + 2, SQUAD_STEP)
 
 
 ## Napis rezerwy za 1. falą (#691): „Rezerwa: M oddz.”.
@@ -151,10 +171,10 @@ static func reserve_text(m: int) -> String:
 	return Lang.t("Rezerwa: %d oddz.") % m
 
 
-## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.” (epoka III) albo
-## skrót „Rez. M”, gdy kafelków jest dużo (epoki IV–VI).
+## Napis rezerwy, który mieści się za kafelkami `tiles` oddziałów 1. fali: pełny, bez „oddz.”
+## (5 oddziałów, epoka I) albo skrót „Rez. M”, gdy kafelków jest dużo (od epoki II).
 static func reserve_fit(view: Vector2, left: float, right: float, tiles: int, m: int) -> String:
-	var from := squad_rect(view, left, tiles).position.x
+	var from := squad_rect(view, left, tiles, squad_step(left, right, tiles)).position.x
 	for text: String in [reserve_text(m), Lang.t("Rezerwa: %d") % m]:
 		if from + PixelFont.text_width(text) <= right:
 			return text
@@ -252,15 +272,9 @@ static func side2_label(side2: int) -> String:
 	return Lang.t("Obóz 2: %s") % (Lang.t(AttackSide.NAMES[side2]) if side2 >= 0 and side2 < AttackSide.NAMES.size() else Lang.t("brak"))
 
 
-## Napis przycisku startu wybranego oddziału (#834): „Wejście: start 1” albo „Wejście: start 2”.
-static func entry_label(second: bool) -> String:
-	return Lang.t("Wejście: obóz %d") % (2 if second else 1)
-
-
-## Przycisk drugiego startu (#834): pod kartą generała, szeroki na najdłuższy napis obu przycisków stron
-## ze strzałką, wysoki jak przyciski.
+## Przycisk drugiego startu (#834): pod kartą generała, szeroki na najdłuższy napis ze strzałką, wysoki jak przyciski.
 static func side2_rect(left: float) -> Rect2:
-	var labels: Array[String] = [side2_label(-1), entry_label(false), entry_label(true)]
+	var labels: Array[String] = [side2_label(-1)]
 	for side in AttackSide.NAMES.size():
 		labels.append(side2_label(side))
 	var w := 0
@@ -268,12 +282,6 @@ static func side2_rect(left: float) -> Rect2:
 		w = maxi(w, PixelFont.text_width(text))
 	w += 2 * SIDE_PAD + SIDE_ARROW_GAP + SIDE_ARROW[0].length()
 	return Rect2(Vector2(left, card_rect(left).end.y + SIDE_GAP), Vector2(w, Hud.BUTTON_SIZE.y))
-
-
-## Przycisk startu wybranego oddziału (#834): SIDE_GAP px pod drugim startem, tej samej wielkości.
-static func entry_rect(left: float) -> Rect2:
-	var r := side2_rect(left)
-	return Rect2(r.position + Vector2(0, r.size.y + SIDE_GAP), r.size)
 
 
 ## Przycisk `i` kolumny: Atakuj i Wróć ATTACK_GAP px niżej niż przyciski rozkazu.
@@ -424,15 +432,14 @@ func _all_picks() -> Array[int]:
 	return pick_list(planner.unit_of(o.squad) if o != null else -1)
 
 
-## Cel pod punktem: przycisk kolumny, oddział (SQUAD + numer od 0) albo NONE. `entry`: widać przycisk startu
-## oddziału (#834: plan z drugim startem i wybrany oddział).
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, squad_count: int,
-		entry: bool = false) -> int:
+## Cel pod punktem: przycisk kolumny, oddział (SQUAD + numer od 0) albo NONE.
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, squad_count: int) -> int:
 	for i in COLUMN.size():
 		if column_button_rect(right, i).has_point(p):
 			return COLUMN[i]
+	var step := squad_step(left, right, squad_count)
 	for i in squad_count:
-		if squad_rect(view, left, i).has_point(p):
+		if squad_rect(view, left, i, step).has_point(p):
 			return Target.SQUAD + i
 	if portrait_rect(left).has_point(p):
 		return Target.GENERAL
@@ -440,8 +447,6 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 		return Target.PANEL
 	if side2_rect(left).has_point(p):
 		return Target.SIDE2
-	if entry and entry_rect(left).has_point(p):
-		return Target.ENTRY
 	if panel_rect(view, left, right).has_point(p):
 		return Target.PANEL
 	return Target.NONE
@@ -493,16 +498,14 @@ func _input(event: InputEvent) -> void:
 		# poza listą: zamyka ją, a przycisk albo oddział pod palcem działa od razu; mapa i sam Manewr
 		# tylko zamykają listę (puszczenie palca nie stawia punktu trasy ani nie otwiera listy znowu)
 		picking = false
-		var under := target_at(touch.position, get_viewport_rect().size, content_left, content_right, planner.squads.size(),
-				entry_shown())
+		var under := target_at(touch.position, get_viewport_rect().size, content_left, content_right, planner.squads.size())
 		if under == Target.NONE or under == Target.MANOEUVRE:
 			get_viewport().set_input_as_handled()
 			_pressed = Target.NONE
 			_swallow_release = true
 			hint.emit(Lang.t(AttackPlanner.HINT))
 			return
-	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, planner.squads.size(),
-				entry_shown())
+	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, planner.squads.size())
 	if touch.pressed:
 		_pressed = t
 		if t != Target.NONE:
@@ -649,10 +652,6 @@ func activate(t: int) -> void:
 		Target.CLEAR:
 			AttackPlanner.clear(o)
 			changed.emit(Lang.t(CLEARED_RANGED) if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else Lang.t(CLEARED))
-		Target.ENTRY:
-			if planner.plan.side2 >= 0:
-				o.second = not o.second
-				changed.emit(Lang.t("Oddział %d: %s") % [o.squad, entry_label(o.second)])
 
 
 ## Strona pierwszego startu na mapie celu: zawsze domyślna, z drogi wejścia (AttackSide.default_side).
@@ -662,8 +661,14 @@ func current_side() -> int:
 	return AttackSide.default_side(planner.bot.grid.terrain)
 
 
-## Strony drugiego startu do wyboru (#834): odsłonięte zwiadem, z lądem, inne niż pierwszy start; na bocie żadna.
+## Strony drugiego startu do wyboru (#834): odsłonięte zwiadem, z lądem, inne niż pierwszy start; na bocie
+## i bez fali 2 (`reserves`) żadna.
 func second_options() -> Array[int]:
+	return _open_sides() if reserves > 0 else ([] as Array[int])
+
+
+## Strony drugiego startu bez względu na fale.
+func _open_sides() -> Array[int]:
 	if on_bot or planner == null or planner.plan == null or planner.bot == null:
 		return [] as Array[int]
 	return AttackSide.second_options(planner.bot.grid.terrain, scouted, current_side())
@@ -679,22 +684,33 @@ func fit_second() -> void:
 	planner.bot.spawn2 = AttackSide.second_cell(planner.bot.grid.terrain, planner.plan.side2, planner.bot.spawn)
 
 
-## Następny drugi start (#834): brak, strony z listy po kolei i znów brak. Bez stron do wyboru tylko notka.
+## Notka wyszarzonego drugiego startu: dlaczego nie ma stron do wyboru.
+func _side2_note() -> String:
+	if on_bot:
+		return Lang.t(SIDE2_NOTE_BOT)
+	return Lang.t(SIDE2_NOTE_SCOUT) if _open_sides().is_empty() else Lang.t(SIDE2_NOTE_WAVE)
+
+
+## Następny drugi start (#834): brak, strony z listy po kolei i znów brak. Bez stron do wyboru tylko notka. Pasek
+## mówi, skąd wejdzie fala 2 (ADR 0171).
 func next_second() -> void:
 	if planner == null or planner.plan == null or planner.bot == null:
 		return
 	var options := second_options()
 	if options.is_empty():
-		hint.emit(Lang.t(SIDE2_NOTE_BOT) if on_bot else Lang.t(SIDE2_NOTE_SCOUT))
+		hint.emit(_side2_note())
 		return
+	planner.plan.clear_squad_camps()
 	planner.plan.side2 = AttackSide.next_second(options, planner.plan.side2)
 	fit_second()
-	changed.emit(side2_label(planner.plan.side2))
+	changed.emit(second_message(planner.plan.side2, wave_count))
 
 
-## Czy widać przycisk startu wybranego oddziału (#834): plan z drugim startem i wybrany oddział.
-func entry_shown() -> bool:
-	return planner != null and planner.plan != null and planner.plan.side2 >= 0 and planner.order() != null
+## Pasek po zmianie drugiego startu, np. „Fala 2 wejdzie z obozu 2: Wschód”.
+static func second_message(side2: int, waves: int = 2) -> String:
+	if side2 < 0:
+		return Lang.t(SIDE2_OFF)
+	return Lang.t(SIDE2_WAVES if waves >= 4 else SIDE2_WAVE) % Lang.t(AttackSide.NAMES[side2])
 
 
 ## Czego brakuje oddziałowi wybranemu w planie do manewru `m` (pusty napis: dostępny).
@@ -769,11 +785,12 @@ func _draw() -> void:
 		PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1,
 				info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title)), Palette.THATCH[2])
 	var units := AttackPlanner.unit_list(planner.squads)
+	var step := squad_step(content_left, content_right, planner.squads.size())
 	for i in planner.squads.size():
 		var sq: Array = planner.squads[i]
 		var state := order_state(planner.plan.order_for(i + 1) if planner.plan != null else null, planner.squads.size(),
 				planner.age, planner.research, units)
-		draw_squad_tile(self, squad_rect(view, content_left, i), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
+		draw_squad_tile(self, squad_rect(view, content_left, i, step), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
 				_pressed == Target.SQUAD + i or planner.selected == i + 1, state != 0,
 				Palette.VALID if state > 0 else Palette.ACCENT)
 	if reserves > 0:
@@ -813,13 +830,10 @@ func _draw_card() -> void:
 				Palette.INK if k == 0 else Palette.THATCH[2])
 
 
-## Przyciski stron startu (#834): drugi start (bez stron odsłoniętych zwiadem wyszarzony) i, przy drugim starcie
-## z wybranym oddziałem, start tego oddziału.
+## Przycisk drugiego startu (#834), wyszarzony bez stron do wyboru.
 func _draw_side() -> void:
 	_draw_side_button(side2_rect(content_left), side2_label(planner.plan.side2 if planner.plan != null else -1),
 			second_options().is_empty(), Target.SIDE2)
-	if entry_shown():
-		_draw_side_button(entry_rect(content_left), entry_label(planner.order().second), false, Target.ENTRY)
 
 
 ## Jeden przycisk strony: napis i strzałka ▸ w ramce epoki, wyszarzony przy `locked`.

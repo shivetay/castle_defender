@@ -88,6 +88,9 @@ func test_start_entry() -> bool:
 	assert_true(text.contains("zawsze u dołu mapy"), "pierwszy obóz bez wyboru")
 	assert_true(not text.contains("Bez zwiadu też"), "bez starej reguły wyboru")
 	assert_true(text.contains("Udany zwiad daje drugi obóz"), "drugi obóz po udanym zwiadzie")
+	assert_true(text.contains("Wchodzą z niego fale 2 i 4") and text.contains("wszystkie fale wchodzą z pierwszego"),
+			"obóz zależy od fali (ADR 0171)")
+	assert_true(text.contains("bez pustej w środku"), "fale po kolei (ADR 0172)")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
@@ -152,6 +155,16 @@ func test_general_source() -> bool:
 		elif Generals.SHOP[kind]:
 			want = WikiText.GENERAL_SHOP
 		assert_true(_text(e).contains(want), "%s: źródło" % Generals.NAMES[kind])
+	return true
+
+
+## Złoto z łupów PvP na poziom 3 (#1158): skąd się bierze, że pula jest wspólna i gdzie jest licznik.
+func test_general_pvp_gold() -> bool:
+	var perks := ""
+	for e in WikiText.entries(S.GENERALS):
+		perks += _text(e)
+	assert_true(perks.contains("Poziom 3 wymaga też złota z łupów w atakach na graczy"), "wymóg złota z PvP")
+	assert_true(perks.contains("wspólna pula") and perks.contains("obrona jej nie zasila"), "pula i obrona")
 	return true
 
 
@@ -224,9 +237,10 @@ func test_building_entries() -> bool:
 	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")
 	var watch := _text(_find(buildings, BuildingTypes.name_of(K.WATCHTOWER)))
 	assert_true(watch.contains("fale bez końca") and watch.contains(WikiText.STARTING_GROUP), "Strażnica: Oblężenie bez końca (ADR 0103)")
+	assert_true(watch.contains(WikiText.WAVE_LIMIT_TEXT), "Strażnica: limit nagród za fale (#1156)")
 	var market := _text(_find(buildings, BuildingTypes.name_of(K.MARKET)))
 	assert_true(market.contains("zakładkach") and market.contains("pinezka"), "Targ: zakładki i pinezka (#860)")
-	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę"), "Targ: wóz kupca (#268)")
+	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę") and market.contains("za obejrzenie reklamy"), "Targ: wóz kupca (#268)")
 	assert_true(market.contains("przełącznik Wóz kupca"), "Targ: push o wozie i jego przełącznik (#1013)")
 	assert_true(_text(_find(buildings, BuildingTypes.name_of(K.FORGE))).contains(WikiText.FOCUS_TEXT),
 		"Kuźnia: skupienie produkcji (#981)")
@@ -246,18 +260,26 @@ func test_building_entries() -> bool:
 	assert_true(store.contains("5/6/7/8/9 w epokach od I do V") and store.contains("ruiny"), "Magazyn: limit (#1025)")
 	var hut := _text(_find(buildings, BuildingTypes.name_of(K.LUMBER_HUT)))
 	assert_true(hut.contains("4/6/8/10/12") and hut.contains("rozbiórka zwalnia"), "Chata drwala: limit (#1025)")
-	assert_true(hut.contains("najwyżej 4 miejsca") and hut.contains("300 zł, 800 zł, 1500 zł, 2500 zł") and hut.contains("do końca sezonu"),
+	assert_true(hut.contains("najwyżej 4 miejsca") and hut.contains("300 Zł, 800 Zł, 1500 Zł, 2500 Zł") and hut.contains("do końca sezonu"),
 			"Chata drwala: miejsca za złoto (#1025)")
 	assert_true(not seal.contains("Limit tych budynków"), "budynek bez limitu bez tej reguły")
 	var forge := _text(_find(buildings, BuildingTypes.name_of(K.FORGE)))
-	assert_true(forge.contains("najwyżej 4 takich budynków, w każdej epoce") and forge.contains("300 zł, 800 zł"),
+	assert_true(forge.contains("najwyżej 4 takich budynków, w każdej epoce") and forge.contains("300 Zł, 800 Zł"),
 			"Kuźnia: limit wytwórców i miejsca za złoto (ADR 0150)")
 	assert_true(not forge.contains("Limit tych budynków rośnie"), "Kuźnia: limit nie rośnie z epoką")
 	assert_true(not foundry.contains("takich budynków"), "Odlewnia dział: jedna na zamek, bez limitu wytwórców")
 	var workshop := _text(_find(buildings, BuildingTypes.name_of(K.SIEGE_WORKSHOP)))
 	assert_true(workshop.contains("limit pułapek w obronie o 1, najwyżej o 5"), "Warsztat: limit pułapek (#1120)")
+	var quarters := _text(_find(buildings, BuildingTypes.name_of(K.BARRACKS)))
+	assert_true(quarters.contains("podnosi limit armii o 4 miejsca"), "Kwatery: miejsca w armii (ADR 0168)")
+	for kind: int in [K.WARBAND_HOUSE, K.ARCHERY_RANGE, K.STABLE]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("podnosi limit armii o 2 miejsca"),
+				"%s: miejsca w armii" % BuildingTypes.name_of(kind))
+	assert_true(not workshop.contains("limit armii"), "Warsztat bez miejsc w armii")
 	var scouts := _text(_find(buildings, BuildingTypes.name_of(K.SCOUT_HOUSE)))
 	assert_true(scouts.contains("otwiera Zwiady") and scouts.contains("przy portrecie"), "Stanica zwiadu: ekran Zwiady i oko")
+	assert_true(scouts.contains("Raport starcza na jeden atak"), "Stanica zwiadu: raport zużywa się w ataku")
+	assert_true(scouts.contains("Raport o graczu jest ważny dobę"), "Stanica zwiadu: ważność raportu o graczu")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
 	assert_true(scouts.contains("Ostatnio zwiadowany gracz stoi pierwszy"), "Chata tropicieli: cel zwiadu w Wyprawie (ADR 0162)")
@@ -267,24 +289,24 @@ func test_building_entries() -> bool:
 	var gold_mine := _text(_find(buildings, BuildingTypes.name_of(K.GOLD_MINE)))
 	assert_true(gold_mine.contains("3 poziomy na epokę Dworu") and gold_mine.contains("kosztuje też złoto"),
 			"Kopalnia złota: budynek złota (#1036)")
-	assert_true(gold_mine.contains("co 24 h") and gold_mine.contains("od 3 co 8 h") and gold_mine.contains("+1 zł na cykl"),
+	assert_true(gold_mine.contains("co 24 h") and gold_mine.contains("od 3 co 8 h") and gold_mine.contains("+1 Zł na cykl"),
 			"Kopalnia złota: cykle (#1036)")
 	assert_true(gold_mine.contains("wspólnej z Poborcą") and gold_mine.contains("mieści 7 dób"), "Kopalnia złota: skrzynia")
 	assert_true(gold_mine.contains("Wymaga badania: Kopalnia złota"), "Kopalnia złota: G30")
-	assert_true(gold_mine.contains("Odlewnia złota dokłada 1 zł") and gold_mine.contains("daje 3 zł zamiast 2"),
+	assert_true(gold_mine.contains("Odlewnia złota dokłada 1 Zł") and gold_mine.contains("daje 3 Zł zamiast 2"),
 			"Kopalnia złota: premia Odlewni (#1038)")
 	var gold_foundry := _text(_find(buildings, BuildingTypes.name_of(K.GOLD_FOUNDRY)))
 	assert_true(gold_foundry.contains("Epoka II") and gold_foundry.contains("3 poziomy na epokę Dworu"),
 			"Odlewnia złota: epoka II, budynek złota (#1038)")
-	assert_true(gold_foundry.contains("daje 3 zł zamiast 2") and gold_foundry.contains("zamyka cykl Kopalni"),
+	assert_true(gold_foundry.contains("daje 3 Zł zamiast 2") and gold_foundry.contains("zamyka cykl Kopalni"),
 			"Odlewnia złota: premia i zamknięcie cyklu")
 	assert_true(gold_foundry.contains("Wymaga badania: Złotnictwo"), "Odlewnia złota: G31")
 	assert_eq(TechTree.tech_name(BuildConfig.MINT_LEVEL_TECHS[0]), BuildingTypes.MINT_NAME,
 			"hasło mówi o badaniu o tej samej nazwie co Mennica")
 	assert_true(gold_foundry.contains("Od poziomu III.1 (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie")
-			and gold_foundry.contains("Kopalnia daje 4 zł") and gold_foundry.contains("rośnie dalej z Dworem"),
-			"Odlewnia złota: Mennica z G32 i premia 2 zł (#1039)")
-	assert_true(gold_mine.contains("staje się Mennicą") and gold_mine.contains("dokłada 2 zł"), "Kopalnia złota: Mennica")
+			and gold_foundry.contains("Kopalnia daje 4 Zł") and gold_foundry.contains("rośnie dalej z Dworem"),
+			"Odlewnia złota: Mennica z G32 i premia 2 Zł (#1039)")
+	assert_true(gold_mine.contains("staje się Mennicą") and gold_mine.contains("dokłada 2 Zł"), "Kopalnia złota: Mennica")
 	assert_true(gold_mine.contains("mieści 7 dób, a z gotowym Kantorem 10"), "Kopalnia złota: skrzynia z Kantorem (#1040)")
 	var collector := _text(_find(buildings, BuildingTypes.name_of(K.TAX_COLLECTOR)))
 	var exchange := _text(_find(buildings, BuildingTypes.name_of(K.EXCHANGE)))
@@ -345,6 +367,9 @@ func test_class_entries() -> bool:
 	assert_true(sniper.contains(UnitTypes.unit_name(U.RAM)) and sniper.contains(UnitTypes.unit_name(U.BOMBARD))
 			and not sniper.contains(UnitTypes.unit_name(U.CARPENTER)) and not sniper.contains(UnitTypes.unit_name(U.MINER)),
 			"machiny Strzelca wyborowego bez Cieśli i Górnika (#964)")
+	var end := _text(_find(classes, "Koniec bitwy"))
+	assert_true(end.contains("10 s") and end.contains("3:00") and end.contains("polegną") and end.contains("ucieka"),
+			"hasło Koniec bitwy: zdobycie, czas, polegli i odwrót (#1155)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")
@@ -434,12 +459,15 @@ func test_english_wiki() -> bool:
 	Lang.load_translations()
 	Lang.locale = "en"
 	var polish := RegEx.create_from_string("[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+	var gold := RegEx.create_from_string("(?<!\\p{L})Zł(?!\\p{L})")
 	for section in WikiText.SECTION_NAMES.size():
 		assert_true(polish.search(Lang.t(WikiText.SECTION_NAMES[section])) == null, "zakładka %d" % section)
 		for e in WikiText.entries(section):
 			assert_true(polish.search(e.title) == null, "tytuł %s" % e.title)
-			var m := polish.search(_text(e))
-			assert_true(m == null, "%s: %s" % [e.title, _text(e) if m == null else _text(e).substr(maxi(0, m.get_start() - 30), 60)])
+			# „Zł” jako osobne słowo to ikona złota (PixelFont), nie polski tekst
+			var text := gold.sub(_text(e), "", true)
+			var m := polish.search(text)
+			assert_true(m == null, "%s: %s" % [e.title, text if m == null else text.substr(maxi(0, m.get_start() - 30), 60)])
 	assert_true(WikiPanel.tab_rect(0, RIGHT).position.x > LEFT, "zakładki EN w panelu")
 	Lang.locale = "pl"
 	return true

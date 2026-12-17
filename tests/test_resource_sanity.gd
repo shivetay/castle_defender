@@ -23,7 +23,6 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("WAREHOUSE = %d" % K.WAREHOUSE), "rodzaj Magazynu")
 	assert_true(sql.contains("b.kind = %d" % K.WAREHOUSE), "Magazyn w castle_capacity")
 	assert_true(sql.contains("select (%d + coalesce" % EconomyConfig.CAPACITY[R.WOOD]), "zapas Dworu w castle_capacity")
-	assert_true(sql.contains("PUSH_INTERVAL_S = %d" % int(SupabaseClient.PUSH_INTERVAL_S)), "przerwa między zapisami")
 	# PUSH_LIMIT ma zapas ponad zwykłą synchronizację (zapis co PUSH_INTERVAL_S w 10 minut)
 	@warning_ignore("integer_division")
 	var normal := 600 / int(SupabaseClient.PUSH_INTERVAL_S)

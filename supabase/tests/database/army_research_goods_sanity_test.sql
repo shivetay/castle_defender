@@ -39,7 +39,7 @@ create or replace function private.unit_goods_cost(p_unit integer) returns jsonb
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000281a1');
 update public.players set attack_rating = 62810, defense_rating = 62810, age = 0 where id = '00000000-0000-0000-0000-0000000281a1';
 
--- Zamek: Dwór 3 i Koszary 1 (limit armii 32), A1, 5 toporników, pusta zbrojownia; `p_extra` nadpisuje części.
+-- Zamek: Dwór 3 i Kwatery 1 (limit armii 34, ADR 0168), A1, 5 toporników, pusta zbrojownia; `p_extra` nadpisuje części.
 create function pg_temp.castle(p_extra jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Gród'),
@@ -162,8 +162,8 @@ select throws_ok($$select pg_temp.push('{"recruitment": {"squads": [[1, 0, 10], 
 select lives_ok($$select pg_temp.push('{"recruitment": {"squads": [[1, 0, 10]]}}')$$, '5 toporników (100 s) w tolerancji');
 select throws_ok($$select pg_temp.push('{"recruitment": {"squads": [[1, 0, 10], [2, 2, 1]]}}')$$,
   'PT422', 'unit_no_building', 'łucznik bez Strzelnicy');
-select throws_ok($$select pg_temp.push(pg_temp.army(23))$$,
-  'PT422', 'army_over_limit', '10 wyszkolonych i 23 w szkoleniu ponad limit 32');
+select throws_ok($$select pg_temp.push(pg_temp.army(25))$$,
+  'PT422', 'army_over_limit', '10 wyszkolonych i 25 w szkoleniu ponad limit 34');
 reset role;
 select set_config('request.jwt.claims', '', true);
 select pg_temp.age_castle(interval '10 minutes');
@@ -184,7 +184,7 @@ select pg_temp.push((select v from scouts) || pg_temp.army(22) || '{"scout": {"m
 set local role authenticated;
 select pg_temp.as_a();
 select lives_ok($$select pg_temp.push((select v from scouts) || pg_temp.army(22, '[[2, 5, 3]]'))$$,
-  'powrót 3 tropicieli: armia 35 ponad limit 32, ale nie urosła');
+  'powrót 3 tropicieli: armia 35 ponad limit 34, ale nie urosła');
 select lives_ok($$select pg_temp.push((select v from scouts) || pg_temp.army(22, '[[2, 5, 3]]'))$$,
   'ta sama armia ponad limit przechodzi dalej');
 

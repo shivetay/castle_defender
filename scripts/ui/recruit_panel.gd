@@ -383,6 +383,15 @@ static func detail_lines(name: String, state: String, cost: String, extra: Strin
 	return out
 
 
+## Czas szkolenia i utrzymanie jednej jednostki: żywność na godzinę, a przy machinie także złoto na dobę (#535).
+static func time_upkeep_text(unit: int, ruler: String = "") -> String:
+	var time := Hud.time_text(Rulers.train_ms(RecruitmentConfig.train_ms(unit, 1), ruler))
+	var gold := SiegeUpkeep.rate(unit)
+	if gold > 0:
+		return Lang.t("%s, utrzym. %d Ży/h, %d Zł/24 h") % [time, UnitTypes.upkeep(unit), gold]
+	return Lang.t("%s, utrzym. %d Ży/h") % [time, UnitTypes.upkeep(unit)]
+
+
 ## Oddziały do wyboru dla jednostki: NEW_SQUAD, a za nim jej oddziały w kolejności założenia.
 static func squad_options(r: Recruitment, unit: int) -> Array[int]:
 	var out: Array[int] = [Recruitment.NEW_SQUAD]
@@ -512,17 +521,17 @@ static func limit_rect(left: float, right: float) -> Rect2:
 	return Rect2(left, TITLE_Y - 2, floorf((right - left) / 2.0), 12)
 
 
-## Tytuł ekranu z licznikiem armii i utrzymaniem w żywności (#214), np. „Wojsko 180 (12/12) Ży 12/20 (?)”:
+## Tytuł ekranu z licznikiem armii i utrzymaniem w żywności (#214), np. „♞ 180 (12/12) Ży 12/20 (?)” z ikoną rycerza:
 ## ludzie wyszkoleni i w szkoleniu (#862), w nawiasie zajęte miejsca względem limitu i utrzymanie (Ży/h)
 ## względem produkcji żywności. Znak zapytania mówi, że licznik da się dotknąć.
 static func title_text(r: Recruitment, g: BuildGrid, res: Research = null) -> String:
-	return Lang.t("Wojsko %d (%d/%d) Ży %d/%d (?)") % [r.army_men() + r.training_men(), r.army_size() + r.orders.size(),
+	return PixelFont.KNIGHT_MARK + " %d (%d/%d) Ży %d/%d (?)" % [r.army_men() + r.training_men(), r.army_size() + r.orders.size(),
 			Recruitment.army_limit(g), r.upkeep_used(), Recruitment.upkeep_limit(g, res)]
 
 
-## Wskaźnik siły armii (#263), np. „Siła 145”: suma sił wyszkolonych jednostek (Strength.army).
+## Wskaźnik siły armii (#263), np. „⚔ 145” z ikoną miecza: suma sił wyszkolonych jednostek (Strength.army).
 static func strength_text(r: Recruitment) -> String:
-	return Lang.t("Siła %d") % Strength.army(r)
+	return PixelFont.SWORD_MARK + " %d" % Strength.army(r)
 
 
 ## Lewy górny róg wskaźnika siły: tuż za połową wiersza tytułu (licznik armii), albo Vector2(-1, -1),
@@ -947,8 +956,7 @@ func _draw_details() -> void:
 	var right := content_right - TEXT_IN
 	var width := int(right - left)
 	var ruler := recruitment.ruler if recruitment != null else ""
-	var cost := Lang.t("%s, utrzym. %d Ży/h") % [Hud.time_text(Rulers.train_ms(RecruitmentConfig.train_ms(selected, 1), ruler)),
-			UnitTypes.upkeep(selected)]
+	var cost := time_upkeep_text(selected, ruler)
 	var extra := missing_text(selected, goods, age)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()

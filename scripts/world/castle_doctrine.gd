@@ -157,7 +157,7 @@ static func message(r: Result, target: int, left_s: int = 0) -> String:
 		Result.COOLDOWN:
 			return Lang.t("Zmiana doktryny za %s") % Hud.format_time(left_s * 1000)
 		Result.NO_GOLD:
-			return Lang.t("Zmiana doktryny kosztuje %d zł") % CHANGE_GOLD
+			return Lang.t("Zmiana doktryny kosztuje %d Zł") % CHANGE_GOLD
 	return Lang.t("Nieznana doktryna")
 
 

@@ -63,7 +63,7 @@ func test_card_layout() -> bool:
 		assert_eq(rects[2].size.x, 0.0, "oferta ponad rząd pominięta")
 		assert_true(card.end.x <= ShopPanel.row_rect(view, 0).end.x, "karta generała w rzędzie")
 		var inner := card.grow(-PixelUi.PANEL_BORDER)
-		var button := ShopPanel.button_rect(card)
+		var button := ShopPanel.button_rect(card, true)
 		var portrait := Rect2(ShopPanel.portrait_pos(card), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
 		assert_true(inner.encloses(button), "przycisk w ramce")
 		assert_true(inner.encloses(portrait), "portret w ramce")

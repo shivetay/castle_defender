@@ -2,12 +2,12 @@ class_name SiegePrompt
 extends Node2D
 ## Okno przed falą Oblężenia (#753): kto atakuje (liczba i skład fali) i jaka jest nagroda, a fala rusza
 ## dopiero po „Zacznij”. Po samouczku tytuł mówi, z której epoki jest wróg (ADR 0103), a nagroda ma też towary
-## do produkcji (#843, ADR 0104). „Wróć” zamyka okno i niczego nie startuje, także na serwerze. W samouczku
-## ramka podpowiedzi wskazuje „Zacznij”. Okno samo obsługuje dotyk.
+## do produkcji (#843, ADR 0104) i licznik „Nagrody fal: 3/5” z serwera (#1156). „Wróć” zamyka okno i niczego nie
+## startuje, także na serwerze. W samouczku ramka podpowiedzi wskazuje „Zacznij”. Okno samo obsługuje dotyk.
 
 signal confirmed
 
-const SIZE := Vector2(232, 92)
+const SIZE := Vector2(232, 100)
 const BUTTON := Vector2(64, 16)
 const START_LABEL := "Zacznij"
 const BACK_LABEL := "Wróć"
@@ -24,6 +24,12 @@ var lines: PackedStringArray = []
 ## Ramka podpowiedzi samouczka na „Zacznij”.
 var hint := false
 var _pressed := -1
+## Pokazana fala, jej nagroda i licznik: czas do następnej nagrody odlicza się w otwartym oknie (#1156).
+var _wave := 0
+var _reward: Array[int] = []
+var _goods := {}
+var _rewards: WaveRewards = null
+var _shown_wait_s := 0
 
 
 func _init() -> void:
@@ -31,12 +37,28 @@ func _init() -> void:
 
 
 ## Otwiera okno fali `wave` (od 0). `reward`: nagroda za wygraną albo pusta, gdy fala pójdzie bez serwera
-## (wtedy nagrody nie ma); `goods`: towary z nagrody fali po samouczku {towar: liczba}.
-func open(wave: int, reward: Array[int], goods: Dictionary = {}) -> void:
-	title = title_text(wave)
-	lines = content_lines(wave, reward, goods)
+## (wtedy nagrody nie ma); `goods`: towary z nagrody fali po samouczku {towar: liczba}; `rewards`: licznik nagród
+## za fale z serwera albo null, gdy gra go nie zna.
+func open(wave: int, reward: Array[int], goods: Dictionary = {}, rewards: WaveRewards = null) -> void:
 	_pressed = -1
 	visible = true
+	show_wave(wave, reward, goods, rewards)
+
+
+## Treść okna; także odświeżenie otwartego, gdy licznik przyszedł z serwera.
+func show_wave(wave: int, reward: Array[int], goods: Dictionary, rewards: WaveRewards) -> void:
+	_wave = wave
+	_reward = reward
+	_goods = goods
+	_rewards = rewards
+	title = title_text(wave)
+	tick(Time.get_ticks_msec())
+
+
+## Linie treści w chwili `ticks`: gdy czas oczekiwania minie, wraca nagroda.
+func tick(ticks: int) -> void:
+	_shown_wait_s = _rewards.wait_s(ticks) if _rewards != null else 0
+	lines = content_lines(_wave, _reward, _goods, _rewards, ticks)
 	queue_redraw()
 
 
@@ -89,14 +111,22 @@ static func goods_text(goods: Dictionary) -> String:
 
 
 ## Linie treści zawinięte do szerokości panelu: wróg, skład (najwyżej MAX_ARMY_LINES linie), nagroda i towary
-## (najwyżej MAX_GOODS_LINES linie, tylko z nagrodą).
-static func content_lines(wave: int, reward: Array[int], goods: Dictionary = {}) -> PackedStringArray:
+## (najwyżej MAX_GOODS_LINES linie, tylko z nagrodą). Po samouczku na końcu licznik nagród `rewards` (#1156), a po
+## wyczerpaniu limitu w chwili `ticks` czas do następnej nagrody zamiast nagrody i towarów.
+static func content_lines(wave: int, reward: Array[int], goods: Dictionary = {}, rewards: WaveRewards = null,
+		ticks: int = 0) -> PackedStringArray:
 	var w := int(SIZE.x) - 2 * PixelUi.PANEL_PAD
 	var out: PackedStringArray = [enemy_text(wave)]
 	out.append_array(PixelFont.wrap(army_text(wave), w, MAX_ARMY_LINES))
-	out.append(reward_text(reward))
-	if not reward.is_empty() and not goods.is_empty():
-		out.append_array(PixelFont.wrap(goods_text(goods), w, MAX_GOODS_LINES))
+	var counted := rewards != null and not reward.is_empty() and not PveWaves.is_tutorial(wave)
+	if counted and rewards.is_exhausted(ticks):
+		out.append(rewards.limited_text(ticks))
+	else:
+		out.append(reward_text(reward))
+		if not reward.is_empty() and not goods.is_empty():
+			out.append_array(PixelFont.wrap(goods_text(goods), w, MAX_GOODS_LINES))
+	if counted and not rewards.count_text(ticks).is_empty():
+		out.append(rewards.count_text(ticks))
 	return out
 
 
@@ -124,6 +154,8 @@ static func target_at(p: Vector2, view: Vector2) -> int:
 
 
 func _process(_delta: float) -> void:
+	if visible and _rewards != null and _rewards.wait_s(Time.get_ticks_msec()) != _shown_wait_s:
+		tick(Time.get_ticks_msec())
 	if visible and hint:
 		queue_redraw()  # ramka podpowiedzi pulsuje
 

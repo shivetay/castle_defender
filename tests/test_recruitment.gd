@@ -127,8 +127,8 @@ func test_army_limit_counts_training_units() -> bool:
 	var grid: BuildGrid = c["grid"]
 	var rec := Recruitment.new()
 	var limit := Recruitment.army_limit(grid)
-	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL,
-			"Dwór 5 i Kwatery 1")
+	assert_eq(limit, RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0] * 5 + RecruitmentConfig.ARMY_PER_LEVEL[K.BARRACKS]
+			+ 2 * RecruitmentConfig.ARMY_PER_LEVEL[K.ARCHERY_RANGE], "Dwór 5, Kwatery 1 i dwa Place łucznicze 1")
 	# Rybak daje żywność na całą armię (#214), więc test sprawdza sam limit miejsc (od #105 każda jednostka je)
 	grid.place_kind(_free_cell(grid, K.FISHER), K.FISHER, 5)
 	assert_true(Recruitment.upkeep_limit(grid, c["r"]) >= limit, "żywności na całą armię")
@@ -216,7 +216,7 @@ func test_panel_modes_and_layout() -> bool:
 		assert_true(r.end.y <= RecruitPanel.GRID_Y and not r.intersects(limit), "zakładka nad kafelkami, obok licznika")
 		assert_true(PixelFont.text_width(RecruitPanel.ERA_LABELS[i]) + 2 <= r.size.x, "napis zakładki się mieści")
 		assert_eq(RecruitPanel.target_at(r.get_center(), VIEW, b.x, b.y, 3, 0, 4), RecruitPanel.Target.ERA + i, "dotyk zakładki")
-	var strength := RecruitPanel.strength_pos(b.x, eras[0].position.x - RecruitPanel.GAP, "Siła 9999")
+	var strength := RecruitPanel.strength_pos(b.x, eras[0].position.x - RecruitPanel.GAP, "⚔ 9999")
 	assert_true(strength.x >= 0, "siła mieści się przed zakładkami")
 	var tiles := RecruitPanel.tile_rects(b.x, b.y, RecruitPanel.of_era(all_units, 0).size())
 	var three := RecruitPanel.tile_rects(b.x, b.y, 3)

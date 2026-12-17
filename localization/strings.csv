@@ -667,8 +667,8 @@ Zdjąć trofeum? Wróci do kolekcji,Remove trophy? It returns to the collection
 Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą,Demolish the whole section (%d tiles)? No refund
 Rozebrać %s? Surowce nie wrócą,Demolish %s? No refund
 polegli: %d,fallen: %d
-Pominąć bitwę za %d zł? Dotknij jeszcze raz,Skip the battle for %d gold? Tap again
-Za mało złota: szybka bitwa kosztuje %d zł,Not enough gold: quick battle costs %d gold
+Pominąć bitwę za %d Zł? Dotknij jeszcze raz,Skip the battle for %d Zł? Tap again
+Za mało złota: szybka bitwa kosztuje %d Zł,Not enough gold: quick battle costs %d Zł
 %s: jednostki,%s: units
 %s: odbiorcy,%s: users
 Zapas: %d z %d (magazyn),Stock: %d of %d (storage)
@@ -694,9 +694,11 @@ Limit to suma:,The limit adds up:
 "- Dwór, %s: +%d","- Manor, %s: +%d"
 - Kwatery: brak,- Quarters: none
 - Kwatery ×%d (poziomy razem %d): +%d,- Quarters ×%d (levels total %d): +%d
+- Inne budynki wojska ×%d (poziomy razem %d): +%d,- Other army buildings ×%d (levels total %d): +%d
 Więcej miejsc: przebuduj Dwór (+%d za epokę),More room: rebuild the Manor (+%d per age)
 albo postaw i ulepszaj Kwatery (+%d za poziom),or build and upgrade Quarters (+%d per level)
 Więcej miejsc: ulepszaj Kwatery (+%d za poziom),More room: upgrade Quarters (+%d per level)
+"Drużyna, Strzelnica i Masztalnia: +%d za poziom","Retinue, Archery and Horses: +%d per level"
 Utrzymanie: %d z %d Ży/h produkcji,Upkeep: %d of %d Ży/h produced
 "Za mało żywności: nie wyszkolisz nikogo, armia","Too little food: you cannot train, the army"
 "je zapas, a gdy go zabraknie, odchodzi",eats the stock and deserts when it runs out
@@ -709,17 +711,16 @@ poz. %s→%s,lvl %s→%s
 oddz.,sqd
 Kolejka: %d/%d,Queue: %d/%d
 "Armia: %s, %d/%d","Army: %s, %d/%d"
-+%d zł,+%d gold
++%d Zł,+%d Zł
 Anulować %s? Zwrot: %s,Cancel %s? Refund: %s
 czeka %s,waits %s
-Wojsko %d (%d/%d) Ży %d/%d (?),Army %d (%d/%d) Ży %d/%d (?)
-Siła %d,Power %d
 tylko epoka I,Age I only
 brak: %s,missing: %s
 budynku,building
 1 → %s,1 → %s
 Brak:,Missing:
 "%s, utrzym. %d Ży/h","%s, upkeep %d Ży/h"
+"%s, utrzym. %d Ży/h, %d Zł/24 h","%s, upkeep %d Ży/h, %d Zł/24 h"
 W szkoleniu: %d,Training: %d
 w toku %s,running %s
 w kolejce %d,queued %d
@@ -736,8 +737,8 @@ Bez wymagań,No requirements
 Wymaga:,Needs:
 Darmowy wybór,Free choice
 za %s,in %s
-%d zł,%d gold
-"Doktryna: %s, zmiana %d zł","Doctrine: %s, change %d gold"
+%d Zł,%d Zł
+"Doktryna: %s, zmiana %d Zł","Doctrine: %s, change %d Zł"
 "Doktryna: brak, pierwszy wybór darmowy","Doctrine: none, first choice free"
 "Trwa: %s %s, %s","Now: %s %s, %s"
 %s; kolejka %d/%d%s,%s; queue %d/%d%s
@@ -767,7 +768,7 @@ Inżynieria: bez przewag klas.,Engineering: no class advantages.
 (drzewce),(polearms)
 Silny:,Strong:
 Słaby:,Weak:
-%d zł?,%d gold?
+%d Zł?,%d Zł?
 Na pewno,Sure?
 1 kratka,1 tile
 2 kratki,2 tiles
@@ -990,7 +991,7 @@ jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców,unit War wagon: mobile 
 "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności","ruler skill: +10% attack damage, excludes other skills"
 umiejętność władcy: Zdobywca i +15% łupu z PvP,ruler skill: Conqueror and +15% PvP loot
 umiejętność władcy: Łupieżca i machiny +15% HP w ataku,ruler skill: Plunderer and engines +15% HP in attack
-umiejętność władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana umiejętności za 500 zł,ruler skill: +10% attack damage and squad healing; skill swap for 500 gold
+umiejętność władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana umiejętności za 500 Zł,ruler skill: +10% attack damage and squad healing; skill swap for 500 Zł
 "budynek Gródek stożkowaty, warunek przejścia I → II","building Motte mound, needed for I → II"
 "ostrokół +20% wytrzymałości, budynek Kasztelania","stockade +20% durability, building Castellany"
 suchy rów rani wrogów,dry ditch wounds foes
@@ -998,7 +999,7 @@ strefa obrony +1 kratka na poziom,defence zone +1 tile per level
 "umiejętność władcy: budynki +10% wytrzymałości, wyklucza inne umiejętności","ruler skill: buildings +10% durability, excludes other skills"
 umiejętność władcy: budynki +15% wytrzymałości,ruler skill: buildings +15% durability
 umiejętność władcy: budynki +20% wytrzymałości,ruler skill: buildings +20% durability
-umiejętność władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana umiejętności za 500 zł,ruler skill: buildings +15% durability and +15 garrison morale; skill swap for 500 gold
+umiejętność władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana umiejętności za 500 Zł,ruler skill: buildings +15% durability and +15 garrison morale; skill swap for 500 Zł
 budynek Zasieki: rani i spowalnia konnicę,building Abatis: wounds and slows cavalry
 drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał,wooden galleries: posted defenders -10% arrow damage
 zadanie konnicy Na machiny,cavalry task Engine hunt
@@ -1080,7 +1081,6 @@ Rez. %d,Res. %d
 Łup %d,Loot %d
 Obóz 2: %s,Camp 2: %s
 brak,none
-Wejście: obóz %d,Entry: camp %d
 Start: %s  Odwrót: %d%%,Start: %s  Retreat: %d%%
 Siła ataku %d,Attack power %d
 Najpierw zwerbuj generała w Dworze,First recruit a general at the Manor
@@ -1171,8 +1171,7 @@ Specjalizacja: %s,Speciality: %s
 Werbuj %d Zł,Recruit %d Zł
 Wybierz perk,Pick a perk
 Poz. %d · PD %d,Lvl %d · XP %d
-z PvP,from PvP
-Poz. %d · PD %d/%d · %d Zł%s,Lvl %d · XP %d/%d · %d Zł%s
+Poz. %d · PD %d/%d · %d Zł,Lvl %d · XP %d/%d · %d Zł
 za %dh,in %dh
 %s  Siła %d  %s,%s  Power %d  %s
 Zniszczenia: %d%%,Damage: %d%%
@@ -1187,6 +1186,7 @@ Towary: po %d %s,Goods: %d %s each
 Skład wyprawy,Raid party
 Dotknij oddział: do fali albo z fali,Tap a squad: into or out of the wave
 Dodaj co najmniej jeden oddział do fali 1,Add at least one squad to wave 1
+Fala %d jest pusta: dodaj do niej oddział,Wave %d is empty: add a squad to it
 Manewry,Manoeuvres
 Cel i trasa wyczyszczone,Target and route cleared
 "Wyczyszczone, postój: auto","Cleared, halt: auto"
@@ -1369,7 +1369,7 @@ Powtórka jest nieczytelna,The replay cannot be read
 Powtórka: atak na twój zamek,Replay: attack on your castle
 Budowa i szkolenie,Building and training
 "Anulowano: %s, surowce wróciły","Cancelled: %s, resources refunded"
-"Nowe miejsce w kolejce za %d zł, kolejka %d","New queue slot for %d gold, queue %d"
+"Nowe miejsce w kolejce za %d Zł, kolejka %d","New queue slot for %d Zł, queue %d"
 Wybierz technologię,Pick a technology
 Wybierz jednostkę,Pick a unit
 Złoto: %d,Gold: %d
@@ -1402,8 +1402,8 @@ Premie: %s,Bonuses: %s
 Do kolejki: %s,Queued: %s
 "Badanie: %s, %s","Research: %s, %s"
 Anulowano: %s,Cancelled: %s
-"Nowe miejsce w kolejce badań za %d zł, czeka %d","New research slot for %d gold, waiting %d"
-za %d zł,for %d gold
+"Nowe miejsce w kolejce badań za %d Zł, czeka %d","New research slot for %d Zł, waiting %d"
+za %d Zł,for %d Zł
 budowa %s,building %s
 W odbudowie po ataku: zniszczony w %d%%.,Rebuilding after an attack: %d%% destroyed.
 Produkcja %d%% do końca odbudowy.,Production at %d%% until rebuilt.
@@ -1489,11 +1489,11 @@ Top 4 od Złotej trafia tu 48 h po końcu sezonu,Top 4 from Golden land here 48 
 Zamek-bot,Bot castle
 Epoka,Age
 Nie udało się odebrać podatków,Could not collect taxes
-Skrzynia: +%d zł/24 h od zapisu zamku,Chest: +%d gold/24 h from castle save
+Skrzynia: +%d Zł/24 h od zapisu zamku,Chest: +%d Zł/24 h from castle save
 Skrzynia czeka na gońca,The chest awaits a messenger
-"Skrzynia pełna: %d zł, odbierz przy portrecie","Chest full: %d gold, collect at the portrait"
-", +%d zł za %s",", +%d gold in %s"
-W skrzyni %d zł%s,%d gold in the chest%s
+"Skrzynia pełna: %d Zł, odbierz przy portrecie","Chest full: %d Zł, collect at the portrait"
+", +%d Zł za %s",", +%d Zł in %s"
+W skrzyni %d Zł%s,%d Zł in the chest%s
 Koniec za %s,Ends in %s
 Sezon %d zaraz się zacznie,Season %d is about to start
 Przerwa. Sezon %d za %s,Break. Season %d in %s
@@ -1544,7 +1544,7 @@ Doktryna %s,Doctrine %s
 Najpierw zbadaj %s Doktryna,First research %s Doctrine
 Ta doktryna już działa,This doctrine is already active
 Zmiana doktryny za %s,Doctrine change in %s
-Zmiana doktryny kosztuje %d zł,A doctrine change costs %d gold
+Zmiana doktryny kosztuje %d Zł,A doctrine change costs %d Zł
 Nieznana doktryna,Unknown doctrine
 Najpierw postaw: %s,First build: %s
 Zwiad w drodze,Scouts on the way
@@ -1660,6 +1660,10 @@ Draft zamknięty,Draft closed
 Kolejność zapisana,Order saved
 Drugi obóz: zwiad innej strony,Second camp: scout another side
 Na zamku-bocie jeden obóz,One camp on a bot castle
+Drugi obóz: dodaj falę 2 w składzie,Second camp: add wave 2 to your army
+Fala 2 wejdzie z obozu 2: %s,Wave 2 enters from camp 2: %s
+Fale 2 i 4 wejdą z obozu 2: %s,Waves 2 and 4 enter from camp 2: %s
+Wszystkie fale z obozu 1,All waves from camp 1
 Wczytuję sezon,Loading the season
 Wieści o sezonie czekają na gońca,Season news awaits a messenger
 "Kancelaria milczy, spróbuj później","The chancery is silent, try later"
@@ -1744,7 +1748,7 @@ Za mało złota na miejsce w kolejce,Not enough gold for a queue slot
 Ten budynek już stoi na zamku,This building already stands in your castle
 Wybierz Oblężenie albo Wyprawę,Pick Siege or Raid
 Donżonu nie ulepszysz ani nie rozbierzesz,The keep cannot be upgraded or demolished
-Fala pełna: limit oddziałów epoki,Wave full: the age's squad limit
+Fala %d pełna: najpierw wyjmij z niej oddział,Wave %d is full: take a squad out of it first
 Limit armii: odznacz inny oddział,Army limit: deselect another squad
 Brak żywności: odznacz inny oddział,No food: deselect another squad
 Najwyżej 1 oddział dziedzictwa,At most 1 legacy squad
@@ -1779,12 +1783,12 @@ za długie (maks. %d znaków),too long (max. %d characters)
 Brak budynku do szkolenia,No building to train in
 Wymaga późniejszej epoki,Needs a later age
 Kolejka szkolenia pełna,Training queue full
-Limit armii pełny: dotknij „Wojsko … (?)”,"Army limit full: tap ""Army … (?)"""
+Limit armii pełny: dotknij „♞ … (?)”,"Army limit full: tap ""♞ … (?)"""
 Brak towarów,Not enough goods
 Oddział pełny,Squad full
 W oddziale jest inny rodzaj jednostek,The squad holds another unit type
 Tylko w epoce I,Age I only
-Za mało żywności na utrzymanie: dotknij „Wojsko … (?)”,"Not enough food for upkeep: tap ""Army … (?)"""
+Za mało żywności na utrzymanie: dotknij „♞ … (?)”,"Not enough food for upkeep: tap ""♞ … (?)"""
 Jednostka dziedzictwa: zdobądź ją w sezonie,Legacy unit: earn it in a season
 "Szkolenie -20% czasu, żywność armii +15%","Training -20% time, army food +15%"
 "Drewno i kamień +15%, morale obrony -10","Wood and stone +15%, defence morale -10"
@@ -1933,8 +1937,10 @@ Obrona zamku,Castle defence
 "Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
 "Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.",Revenge cannot be avenged. The attacker sees in their log that it was revenge.
 "Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
-"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2.",A successful scout gives a second camp on the side it revealed. For each squad you choose camp 1 or 2.
-Rezerwy wchodzą z pierwszego obozu. Na zamku-bocie jest jeden obóz.,Reserves enter from the first camp. Against a bot castle there is one camp.
+"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu.","A successful scout gives a second camp on the side it revealed. Waves 2 and 4 enter from it, while waves 1 and 3 always come from the first camp."
+"Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają.","At first your troops stand only in wave 1, and you fill the next waves in order, with no empty one in between. When a wave loses all its squads, the next ones move up."
+"Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego.","Without a scout, a second wave or a chosen second camp, all waves enter from the first one."
+Na zamku-bocie jest jeden obóz.,A bot castle has a single camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
 "Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.","Notice board, Season tab: time left, your league, the next threshold, progress and league rewards."
 Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada.,You get league rewards after the minimum number of attacks in a season. Without attacks in the last days your league drops.
@@ -1960,6 +1966,8 @@ budynek startowy zamku,starting castle building
 "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe.","Season top 4 reward: won in the draft, for good."
 Do kupienia w Targu.,For sale in the Market.
 Werbunek w Dworze za złoto.,Recruited in the Manor for gold.
+Niedostępne,Unavailable
+Już odebrane w tej wizycie,Already claimed this visit
 Już kupione u tego kupca,Already bought from this merchant
 Zaczyna się nowy sezon,A new season is starting
 Wóz kupca,Merchant wagon
@@ -1968,7 +1976,7 @@ Odjeżdża za %s,Leaves in %s
 Wóz kupca odjechał,The merchant wagon has left
 Wóz kupca: oferty specjalne,Merchant wagon: special offers
 Od kupca:,From the merchant:
-"Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach).","Sometimes a Merchant wagon stops at the Market with special offers you will not find there. Tap the wagon to see them. You can buy each one once per visit, and the wagon leaves at the time shown in its window. A notification tells you when it arrives and an hour before it leaves (the Merchant wagon switch in Settings, under Notifications)."
+"Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Niektóre kupisz za złoto, inne odbierzesz za obejrzenie reklamy. Każdą weźmiesz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach).","Sometimes a Merchant wagon stops at the Market with special offers you will not find there. Tap the wagon to see them. Some cost gold, others you get for watching an ad. You can take each one once per visit, and the wagon leaves at the time shown in its window. A notification tells you when it arrives and an hour before it leaves (the Merchant wagon switch in Settings, under Notifications)."
 Dar władcy,Ruler's gift
 Dar władcy:,Ruler's gift:
 Zakręć,Spin
@@ -2028,7 +2036,12 @@ Tego trofeum nie ma w kolekcji,This trophy is not in your collection
 Sprawdź szczelność umocnień,Check your defences for gaps
 Zwiad wysyłasz z ekranu Wyprawy,Send scouts from the Raid screen
 Wybrana luka: Domknij ją,Gap selected: Seal it
-Fala bez nagrody: dzisiejsze nagrody fal już były,No wave reward: today's wave rewards are taken
+Limit nagród: %d/24 h,Reward limit: %d/24 h
+Fala %d obroniona,Wave %d held
+Fala %d przegrana,Wave %d lost
+Nagrody fal: %d/%d,Wave rewards: %d/%d
+"Fala bez nagrody, następna za %s","No reward this wave, next in %s"
+"Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej.","After the tutorial only some of the waves you win in a day give a reward. The Siege window shows how many rewards you have had and when the next one is back. You can keep fighting without a reward."
 Powtórka różni się od wyniku,The replay differs from the result
 Konto usunięte,Account removed
 Zaczynasz od nowa.,You start anew.
@@ -2136,11 +2149,11 @@ Ochrona %s,Guard %s
 "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować.","You can scout only a player you can attack right now. The last player you scouted comes first in the Raid list, also after Random, and is hidden while you cannot attack them."
 Ten budynek ma już wszystkie dokupione miejsca,This building already has all its extra slots
 Za mało złota na miejsce ponad limit,Not enough gold for a slot over the limit
-"Dokup miejsce, %d zł","Buy slot, %d gold"
+"Dokup miejsce, %d Zł","Buy slot, %d Zł"
 Dokupić miejsce: %s?,Buy a slot: %s?
 "Limit +1 w każdej epoce, do końca sezonu.","Limit +1 in every age, until the season ends."
 Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per building.
-"Nowe miejsce za %d zł: %s, limit %d","New slot for %d gold: %s, limit %d"
+"Nowe miejsce za %d Zł: %s, limit %d","New slot for %d Zł: %s, limit %d"
 "Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do V. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The limit of these buildings grows with the Manor's age: %s in ages I to V. Construction sites and ruins count toward it, and demolishing frees a slot."
 "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The castle holds at most %d of these buildings, in every Manor age. Construction sites and ruins count toward it, and demolishing frees a spot."
 "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu.","At the limit, the Build panel lets you buy at most %d slots over the limit with gold (%s). A bought slot counts in every age until the season ends."
@@ -2152,7 +2165,7 @@ Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per 
 "Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).","Siege engines and guns cost gold every day, also in the garrison: %d each (%s), %d each (%s)."
 "Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz i Górnik nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman and Miner do not pay."
 "Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle until the next day is paid."
-"Koszt na dobę pokazuje okienko złota na górnym pasku.","The gold window on the top bar shows the daily cost."
+"Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku.","The Army panel shows the daily cost of one machine, and the gold window on the top bar shows the total."
 "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin).","Daily gold upkeep: without gold it does not attack, but it defends (see Siege upkeep)."
 Brakuje na ulepszenie: %s,Not enough to upgrade: %s
 Produkcja,Production
@@ -2170,12 +2183,13 @@ skrót:Szyb złota,Gold mine
 "budynek Kopalnia złota: złoto do skrzyni, warunek przejścia I → II","building Gold mine: gold to the chest, needed for I → II"
 "Jedna na zamek; złoto do skrzyni Poborcy, 3 poziomy na epokę","One per castle; gold to the tax chest, 3 levels per age"
 Skrzynia złota:,Gold chest:
-Skrzynia: +%d zł co %s od zapisu zamku,Chest: +%d gold every %s from castle save
-"Skrzynia pełna: %d zł z kopalni, odbierz przy portrecie","Chest full: %d gold from the mine, collect at the portrait"
-"Z kopalni %d zł, +%d zł za %s","Mine: %d gold, +%d gold in %s"
+Skrzynia: +%d Zł co %s od zapisu zamku,Chest: +%d Zł every %s from castle save
+"Skrzynia pełna: %d Zł z kopalni, odbierz przy portrecie","Chest full: %d Zł from the mine, collect at the portrait"
+"Z kopalni %d Zł, +%d Zł za %s","Mine: %d Zł, +%d Zł in %s"
+Każdy poziom gotowego budynku podnosi limit armii o %d miejsca. Liczy się każdy taki budynek na zamku.,Each level of the finished building raises the army limit by %d slots. Every such building in the castle counts.
 "Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu.","Each level of a finished Siege Workshop raises the trap limit in defense by 1, up to %d. If you demolish the Workshop, traps over the limit disappear with no refund."
 "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto.","Gold building: %d levels per Manor age, and every level also costs gold."
-"Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d gold each, and from level 4 every level adds +%d gold per cycle. A level change closes the running cycle."
+"Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku.","The server counts gold for full cycles: every 24 h on level 1, every 16 h on 2, every 8 h from 3, %d Zł each, and from level 4 every level adds +%d Zł per cycle. A level change closes the running cycle."
 "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób, a z gotowym Kantorem %d.","Gold waits in the chest by the ruler's portrait, shared with the Tax collector: one collection takes both. The chest holds %d days, and %d with a finished Exchange."
 Podatek +%d%%,Tax +%d%%
 Podatek zmienisz raz na %d h,You can change the tax once per %d h
@@ -2191,15 +2205,15 @@ Podatek %s: morale %+d. Dotknij jeszcze raz,Tax %s: morale %+d. Tap again
 Odlewnia złota,Gold foundry
 skrót:Sztaby,Ingots
 Złotnictwo,Goldsmithing
-"budynek Odlewnia złota: Kopalnia +1 zł na cykl, warunek przejścia II → III","building Gold foundry: Mine +1 gold per cycle, needed for II → III"
+"budynek Odlewnia złota: Kopalnia +1 Zł na cykl, warunek przejścia II → III","building Gold foundry: Mine +1 Zł per cycle, needed for II → III"
 +%d/cykl kopalni,+%d/mine cycle
-"Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu.","A finished Gold foundry adds %d gold to every Gold mine cycle, so on levels 1–3 the Mine gives %d gold instead of %d. Building or demolishing the Foundry closes the Mine's running cycle, like a level change."
+"Gotowa Odlewnia złota dokłada %d Zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d Zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu.","A finished Gold foundry adds %d Zł to every Gold mine cycle, so on levels 1–3 the Mine gives %d Zł instead of %d. Building or demolishing the Foundry closes the Mine's running cycle, like a level change."
 bez Kopalni złota,no Gold mine
 Mennica,Mint
 skrót:Mennica,Mint
-"Odlewnia złota staje się Mennicą: Kopalnia +2 zł na cykl, warunek przejścia III → IV","Gold foundry becomes the Mint: Mine +2 gold per cycle, needed for III → IV"
-"Od II, jedna na zamek; Kopalnia +1 zł na cykl, od III Mennica (G32)","From II, one per castle; Mine +1 gold per cycle, from III the Mint (G32)"
-"Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem.","From level %s (age III) the Foundry becomes the Mint, and the rebuild needs the research of the same name. The Mint adds %d gold to every Mine cycle, so on levels 1–3 the Mine gives %d gold. Rebuilding into the Mint also closes the Mine's running cycle. The Mint keeps growing with the Manor."
+"Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV","Gold foundry becomes the Mint: Mine +2 Zł per cycle, needed for III → IV"
+"Od II, jedna na zamek; Kopalnia +1 Zł na cykl, od III Mennica (G32)","From II, one per castle; Mine +1 Zł per cycle, from III the Mint (G32)"
+"Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d Zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d Zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem.","From level %s (age III) the Foundry becomes the Mint, and the rebuild needs the research of the same name. The Mint adds %d Zł to every Mine cycle, so on levels 1–3 the Mine gives %d Zł. Rebuilding into the Mint also closes the Mine's running cycle. The Mint keeps growing with the Manor."
 Kantor,Exchange
 skrót:Kantor,Exchange
 Bankowość,Banking
@@ -2247,7 +2261,7 @@ bez danych,no data
 wykryty,spotted
 nieudany,failed
 wrócili %d/%d,%d/%d returned
-"Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć.","The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports. When scouts return, an eye also appears by your portrait: the report with Attack! and Dismiss."
+"Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć. Raport starcza na jeden atak: po nim zwiad na ten zamek trzeba wysłać od nowa. Raport o graczu jest ważny dobę.","The eye button on the building card opens Scouting: scouts on the way with their return time, and the latest reports. When scouts return, an eye also appears by your portrait: the report with Attack! and Dismiss. A report is good for one attack: after it, scout that castle again. A report on a player is valid for one day."
 Raport zwiadu,Scouting report
 Odrzuć,Dismiss
 Plan ataku odsłoni tę część zamku.,The attack plan will reveal this part of the castle.
@@ -2262,3 +2276,43 @@ Ochrona nowego gracza,New player protection
 Atak zakończy Twoją 24 h ochronę,Attacking ends your 24 h protection
 Atak może zakończyć Twoją 24 h ochronę,Attacking may end your 24 h protection
 i inni gracze będą mogli Cię atakować.,and other players can then attack you.
+Epoka %s,Age %s
+%s: postaw %s,%s: build %s
++towary,+goods
+nigdy,never
+zdobyty,taken
+zdobyte,taken
+zdobytych,taken
+odparty,repelled
+odparte,repelled
+odpartych,repelled
+cel,target
+zablokowany,locked
+zablokowana,locked
+ukryty,hidden
+zbadana,researched
+kratka,tile
+kratki,tiles
+kratek,tiles
+aktywna,active
+herb,crest
+odznaka,badge
+trofeum,trophy
+skrzynia %s,chest %s
+Tablica przy Dworze,Board by the Manor
+"Przy Dworze stanęła Tablica. Tu przeczytasz wieści o zmianach w grze. Gdy pojawi się nowa, przy Tablicy stanie herold i odczyta ją na głos. Poczta władcy zostaje przy portrecie.","A Notice board now stands by the Manor. Read news about game changes here. When there is a new post, a herald stands by the board and reads it aloud. The ruler's mail stays by the portrait."
+donżon zburzony,keep destroyed
+donżon zdobyty,keep captured
+wszyscy polegli,all troops fell
+koniec czasu (%s),time ran out (%s)
+wojsko w odwrocie (morale),troops routed (morale)
+wróg wybity,enemy wiped out
+wróg nie zdążył (%s),enemy ran out of time (%s)
+wróg w odwrocie,enemy routed
+Koniec bitwy,End of battle
+"Atak wygrywa, gdy Donżon padnie albo piechota atakującego stoi przy nim %d s bez obrońców w pobliżu.","The attack wins when the Keep falls, or when the attacker's infantry stands by it for %d s with no defenders nearby."
+"Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).","The attack fails when all troops fall, when the rest flee without morale, or when the time limit (%s) runs out."
+Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window shows the reason next to Victory or Defeat.
+łup PvP %d/%d,PvP loot %d/%d
+Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
+"Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."

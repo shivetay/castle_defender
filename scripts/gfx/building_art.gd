@@ -804,7 +804,7 @@ static func _gate_face(img: Image, level: int, length: int, post: int) -> void:
 ## Wieża drewniana (2×2) z góry, w ciemnych deskach wojska (#667). Poziomy: 1 pomost z desek na czterech
 ## nogach (od południa widać czoło pomostu, przednie nogi i zastrzał), 2 z balustradą, 3 z obudową z bali i wąską fasadą ze strzelnicą od południa, 4 pod dachem
 ## namiotowym z desek, 5 pod szerszym dachem z flagą. Wieża stoi w linii muru, więc nie ma obrysu z has_outline:
-## obrys rysuje sama, a wpusty palisady (CastleView.draw_wall_stubs) dochodzą do niego.
+## obrys rysuje sama, a wpusty palisady (CastleView._add_wall_stubs) dochodzą do niego.
 static func _draw_tower(img: Image, level: int) -> void:
 	var w := img.get_width()
 	if level <= 2:

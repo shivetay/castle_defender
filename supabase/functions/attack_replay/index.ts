@@ -100,6 +100,8 @@ Deno.serve(async (req) => {
     // #691: fale ataku (null bez rezerw: powtórka jak dotąd)
     front: row.front ?? null,
     squad_limit: row.squad_limit ?? null,
+    // #1147: wielkości fal przy 3 i 4 falach (null: najwyżej dwie)
+    waves: row.waves ?? null,
     // #601: strona startu ataku (null: domyślna, powtórka jak dotąd)
     side: row.side ?? null,
     // #834: drugi start ataku (null: bez drugiego startu, powtórka jak dotąd)

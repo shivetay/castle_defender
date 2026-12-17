@@ -46,7 +46,7 @@ grant select (play_product_id, weekly_limit), insert (play_product_id, weekly_li
 -- Sklep bez płatnych ofert (`create or replace` zostawia uprawnienia i komentarze)
 -- ---------------------------------------------------------------------------------------------
 
--- Jak w `*_shop_cosmetics.sql`, plus: oferta za pieniądze nie stoi w grupie wozu kupca.
+-- Jak w `*_merchant_ads.sql` (ADR 0174), plus: oferta za pieniądze nie stoi w grupie wozu kupca.
 create or replace function private.shop_offer_merchant_check()
 returns trigger
 language plpgsql
@@ -57,8 +57,11 @@ declare
   v_merchant boolean;
 begin
   select g.merchant into v_merchant from public.shop_groups g where g.id = new.group_id;
-  if coalesce(v_merchant, false) and new.ad then
-    raise exception 'merchant_no_ads' using errcode = 'P0001';
+  if coalesce(v_merchant, false) and new.ad and new.kind not in (0, 1, 2) then
+    raise exception 'merchant_ad_kind' using errcode = 'P0001';
+  end if;
+  if coalesce(v_merchant, false) and new.seal then
+    raise exception 'merchant_no_seal' using errcode = 'P0001';
   end if;
   if coalesce(v_merchant, false) and new.play_product_id is not null then
     raise exception 'merchant_no_purchases' using errcode = 'P0001';
@@ -71,7 +74,7 @@ end;
 $$;
 
 drop trigger shop_offers_merchant on public.shop_offers;
-create trigger shop_offers_merchant before insert or update of group_id, ad, kind, price_gold, play_product_id
+create trigger shop_offers_merchant before insert or update of group_id, ad, seal, kind, price_gold, play_product_id
   on public.shop_offers for each row execute function private.shop_offer_merchant_check();
 
 -- Jak w `*_shop_cosmetics.sql`, bez ofert za pieniądze: starsza gra pokazałaby przy nich „Odbierz”.

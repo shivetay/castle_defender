@@ -142,7 +142,7 @@ const ARMY_LABEL := "Wojsko"
 const CANCEL_LABEL := "Anuluj"
 ## Szybka bitwa (#260): napis przycisku i pytanie po pierwszym dotknięciu (z kosztem w złocie).
 const SKIP_LABEL := "Pomiń"
-const SKIP_CONFIRM_LABEL := "%d zł?"
+const SKIP_CONFIRM_LABEL := "%d Zł?"
 ## Rozbierz po pierwszym dotknięciu (#573), jak „Na pewno” przy anulowaniu w kolejce.
 const DEMOLISH_CONFIRM_LABEL := "Na pewno"
 ## Przyciski odcinka wału i palisady w trybie budowy (#371).
@@ -1320,12 +1320,12 @@ static func skip_label(confirm: bool) -> String:
 
 ## Pytanie na pasku po pierwszym dotknięciu Pomiń (#260).
 static func skip_confirm_text() -> String:
-	return Lang.t("Pominąć bitwę za %d zł? Dotknij jeszcze raz") % BattleConfig.QUICK_BATTLE_GOLD
+	return Lang.t("Pominąć bitwę za %d Zł? Dotknij jeszcze raz") % BattleConfig.QUICK_BATTLE_GOLD
 
 
 ## Komunikat, gdy gracza nie stać na szybką bitwę (#260).
 static func skip_denied_text() -> String:
-	return Lang.t("Za mało złota: szybka bitwa kosztuje %d zł") % BattleConfig.QUICK_BATTLE_GOLD
+	return Lang.t("Za mało złota: szybka bitwa kosztuje %d Zł") % BattleConfig.QUICK_BATTLE_GOLD
 
 
 static func column_label(t: int) -> String:

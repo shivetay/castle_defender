@@ -6,7 +6,7 @@ extends Node2D
 ## Symulacja liczy się w _physics_process w stałym kroku (BattleConfig.TICK_HZ), a rysowanie
 ## tylko czyta jej stan, więc widok nie wpływa na przebieg.
 ## Po teście na telefonie (jednostki „przechodziły przez cały mur”):
-## - mapa pod bitwą rysuje stan zniszczeń budynków (states_changed → CastleView.draw_buildings);
+## - mapa pod bitwą rysuje stan zniszczeń budynków (states_changed → CastleLayer);
 ## - odznaka oddziału stoi na jednej z jego jednostek (Battle.squads_view: najbliższej środka), a nie w średniej,
 ##   która przy oddziale rozdzielonym murem wypadała na murze;
 ## - każda jednostka ma kropkę w kolorze strony, więc widać, gdzie naprawdę stoją;
@@ -32,6 +32,8 @@ const PLATFORM_DOT_SHIFT := 1
 const MINE_HEAP_PX := 4
 ## Szerokość wieżyczki Bramy z broną (AgeIiiBuildingArt._draw_gate): brona zamyka przejazd między wieżyczkami.
 const PORTCULLIS_INSET := 6
+## Tyle mikrosekund jednej klatki obrazu może zająć symulacja (#1157); klatka przy 60 FPS ma 16 700.
+const STEP_BUDGET_US := 12000
 
 var battle: Battle
 var running := true
@@ -42,6 +44,10 @@ var effects := BattleEffects.new()
 ## doleciały, a pył opadł, zamiast zastygnąć na ostatniej klatce.
 var fx_tick := 0
 var _acc_us := 0
+## Budżet kroków (#1157): ile czasu zajęły już kroki w klatce obrazu `_budget_frame`.
+var step_budget_us := STEP_BUDGET_US
+var _budget_frame := -1
+var _spent_us := 0
 ## Ostatni wysłany stan zniszczeń (id → BuildingTypes.State).
 var states: Dictionary = {}
 ## Wiersz odznaki (klucz oddziału → przesunięcie w wierszach) i ile klatek miejsce niżej jest wolne.
@@ -57,22 +63,45 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if battle == null or not running:
 		return
+	queue_redraw()  # także bez kroku: układ odznak odlicza SETTLE_FRAMES w rysowaniach
 	_acc_us += int(delta * 1000000.0) * speed
 	var tick_us := 1000000 / BattleConfig.TICK_HZ
+	if _acc_us < tick_us:
+		return
+	var before := fx_tick
 	while _acc_us >= tick_us:
-		_acc_us -= tick_us
 		if battle.winner == Battle.Winner.NONE:
-			battle.step()
+			if not _step_in_budget():
+				_acc_us %= tick_us
+				break
 			fx_tick = battle.tick
 		else:
 			fx_tick += 1
+		_acc_us -= tick_us
+	if fx_tick == before:
+		return
 	effects.add_events(battle.take_fx())
 	effects.prune(fx_tick)
 	var now := states_of(battle)
 	if now != states:
 		states = now
 		states_changed.emit(states)
-	queue_redraw()
+
+
+## Jeden krok bitwy, jeśli klatka obrazu ma jeszcze na niego czas; pierwszy krok w klatce idzie zawsze. Godot przy
+## spóźnieniu woła _physics_process do 8 razy na klatkę, więc budżet jest wspólny dla tych wywołań. Nadmiar przepada:
+## na słabym telefonie bitwa zwalnia, zamiast zamrażać ekran. Kroki są te same, więc wynik też.
+func _step_in_budget() -> bool:
+	var frame := Engine.get_process_frames()
+	if frame != _budget_frame:
+		_budget_frame = frame
+		_spent_us = 0
+	elif _spent_us >= step_budget_us:
+		return false
+	var start := Time.get_ticks_usec()
+	battle.step()
+	_spent_us += Time.get_ticks_usec() - start
+	return true
 
 
 ## Szybka bitwa (#260): liczy resztę bitwy w tej klatce, bez efektów do pokazania. Wynik jest ten sam co po

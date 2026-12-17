@@ -689,7 +689,8 @@ w sekcji „Następny etap”.
 - `scripts/world/recruitment.gd` (`Recruitment`): armia w oddziałach i kolejki szkolenia (#89). Oddział ma
   jeden rodzaj jednostek i najwyżej 10 jednostek (tymczasowe); nowa jednostka idzie do wskazanego oddziału
   tego rodzaju albo do nowego. Globalny limit armii to tyle, ile zamek może teraz utrzymać: 10 za poziom
-  Dworu w epoce I, 8 za poziom Dworu w epoce II i 2 za poziom Koszar (tymczasowe, #262); limit i miejsca w oddziale liczą też szkolonych. Niezależnie
+  Dworu w epoce I, 8 za poziom Dworu w epoce II i w dalszych epokach mniej, 4 za poziom Kwater oraz 2 za poziom Dworu drużyny,
+  Placu łuczniczego i Masztalni (`RecruitmentConfig.ARMY_PER_LEVEL`, ADR 0168, tymczasowe); limit i miejsca w oddziale liczą też szkolonych. Niezależnie
   od miejsc działa limit utrzymania (#214): każda jednostka zajmuje `UnitTypes.UPKEEP` Ży/h (piechota 1,
   konnica 2, Taran 0, tymczasowe), a suma armii i szkolonych (także garnizonu) nie może przekroczyć
   produkcji żywności z `Economy.rates`. Wyszkolona armia je: `Economy.net_rates` odejmuje jej utrzymanie
@@ -797,7 +798,7 @@ w sekcji „Następny etap”.
     nie ma celu ani wroga; bez trasy po zburzeniu celu stoi na postoju.
   - **Parametry:** cel (kratka budynku), trasa (0–3 punkty), start (od razu, po X s, po zadaniu innego
     oddziału) i odwrót (przy X% strat).
-  - **Limit:** plan mieści 3 oddziały w epoce I, do 8 w epoce VI.
+  - **Limit:** plan mieści 5 oddziałów w epoce I, do 8 od epoki IV.
   - `Battle.set_plan()` przyjmuje plan; bez planu wszyscy idą jak dotąd, czyli Szturmem frontalnym
     na donżon. Plan to liczby całkowite z zapisem do słownika, więc przebieg jest powtarzalny.
   - Czas wspinaczki po drabinie, odsunięcie obejścia i promień osłony taranu są tymczasowe.
@@ -860,7 +861,7 @@ w sekcji „Następny etap”.
     od strony drogi, chaty, wieże i budynki rekrutacji poza pierścieniem oraz załogę. Pierścień jest
     szczelny: tam, gdzie przecina go droga, stoi odcinek muru (bez drugiej bramy).
   - **Ekran:** strefa rozstawienia przy wejściu, strzałki planu i pasek oddziałów (w ataku pierwsze
-    3 oddziały armii, limit epoki I). Przyciski: Manewr, Start (od razu, po 10/20/30 s, po oddziale),
+    5 oddziałów armii, limit epoki I). Przyciski: Manewr, Start (od razu, po 10/20/30 s, po oddziale),
     Odwrót (nigdy, 30/50/70% strat), Wyczyść, Atakuj i Wróć. Manewr otwiera listę 6 manewrów:
     dostępne z krótkim opisem, niedostępne wyszarzone z tym, czego brakuje (jednostka, epoka, badanie).
   - **Dotyk mapy:** budynek to cel, trawa to punkt trasy (do 3).
@@ -965,11 +966,12 @@ w sekcji „Następny etap”.
     tylko `save_version` i `data`. Edge Function `start_attack` zwraca `map_seed`
     obrońcy osobno od `battle_seed`; atakujący buduje teren z `AttackStart.terrain_map`.
   - **Synchronizacja zamku (#23, `CastleSync`):** zamek (budynki, ekonomia, kolejka, badania, towary,
-    armia, plan ataku, tożsamość w `profile`) idzie do `castles.data`, a układ obrony (zadania, pułapki,
-    priorytet wież) także do `defense_layouts`, z którego `start_attack` robi kopię. Przy połączeniu klient
-    raz czyta swój zamek, potem zapisuje najwyżej co 15 s (przy wyjściu z gry od razu) z filtrem
+    armia, plan ataku, tożsamość w `profile`) i układ obrony idą do `castles.data`. Obronę do
+    `defense_layouts`, z którego `start_attack` robi kopię, przepisuje serwer przy zapisie zamku (ADR 0051).
+    Przy połączeniu klient raz czyta swój zamek, potem zapisuje najwyżej co 45 s (ADR 0173; przy wyjściu
+    z gry, ataku i zakupach od razu) z filtrem
     `revision=eq.<znana rewizja>`; rewizję zna telefon z `user://sync.json`. Serwer przy zapisie gracza
-    pomija sprawdzenia części, które się nie zmieniły (#483, ADR 0036), więc zwykły zapis co 15 s kosztuje
+    pomija sprawdzenia części, które się nie zmieniły (#483, ADR 0036), więc zwykły zapis kosztuje
     bazę ~25 ms zamiast ~190 ms (benchmark `tools/bench_castle_push.sh`).
   - **Konflikty:** zapis, który nie trafił w wiersz (ktoś zapisał w międzyczasie), czyta zamek od nowa.
     Serwer wygrywa, gdy ma nowszą rewizję niż ta, od której zaczął stan na telefonie (kopia zapasowa,
@@ -1107,7 +1109,8 @@ w sekcji „Następny etap”.
   `offer.merchant_wagon` z oboma końcami okna) na Targu stoi wóz z kupcem. Dotknięcie wozu otwiera panel Targu
   w trybie wozu: do 3 ofert specjalnych z grupy `merchant`, „Odjeżdża za …”, opcjonalna cena w złocie z gry
   („Kup N Zł”), każda oferta raz na wizytę („Kupione”). Sprzedaje serwer (`merchant_catalog`, `shop_claim`,
-  migracja `merchant_wagon`). Kolejność wdrożenia: migracja `merchant_wagon`, funkcja `shop_claim`, panel admina
+  migracja `merchant_wagon`). Oferta może być zamiast złota za reklamę (ADR 0174, migracja `merchant_ads`): „Obejrzyj”,
+  raz na wizytę, poza limitem doby, a bez reklam „Niedostępne”. Kolejność wdrożenia: migracja `merchant_wagon`, funkcja `shop_claim`, panel admina
   z zakładką Wóz, dopiero potem wizyta.
 - **Tablica i Wieści** (#707, ADR 0085): Tablica (2×2) stoi od startu przy Dworze, po Targu, jedna, bez poziomów,
   rozbiórki i przenoszenia; stary zapis dostaje ją przy wczytaniu, a bez wolnego 2×2 HUD prosi „Zrób miejsce 2×2
@@ -1251,8 +1254,8 @@ w sekcji „Następny etap”.
   Ulepsz, Rozbierz lub Anuluj, Zamknij). Dotknięcie surowca na górnym pasku otwiera okienko z informacją
   (`InfoPopup`, treść z `InfoText`): zapas i magazyn, produkcja na godzinę z rozbiciem na gród, budynki
   i badania, kiedy magazyn się zapełni i jak zdobyć więcej. Na ekranie Wojsko dotknięcie licznika
-  „Wojsko 12/12 Ży 12/20 (?)” mówi, skąd jest limit armii (Dwór i każde Koszary), ile żywności zjada armia
-  względem produkcji i jak podnieść oba limity (Koszary zliczone w jednej linii); pełny licznik
+  „Wojsko 12/12 Ży 12/20 (?)” mówi, skąd jest limit armii (Dwór, Kwatery i inne budynki klas), ile żywności zjada armia
+  względem produkcji i jak podnieść oba limity (Kwatery w jednej linii, reszta w drugiej); pełny licznik
   jest czerwony. Tryb budowy: Gotowe i Zmień (wraca do panelu budowy), koszt
   wybranego budynku w komunikacie; dotknięcia mapy tylko stawiają, niczego nie zaznaczają.
 - `scripts/ui/title_screen.gd` (`TitleScreen`, #360) i `scripts/gfx/title_art.gd` (`TitleArt`): przy uruchomieniu
@@ -1459,8 +1462,8 @@ i `CHANGELOG.md`.
 |---|---|---|
 | `ci.yml` | każdy push i PR (bez budowy APK) | wersja i changelog, import, kompilacja skryptów, test dymny, testy logiki, testy bazy (pgTAP) |
 | `push-plugin.yml` | push i PR ze zmianami w `tools/android/push_plugin/`, `tools/android/google_plugin/`, `tools/android/ads_plugin/` albo `tools/android/icon_plugin/` (albo ręcznie) | budowa AAR wtyczek push, logowania Google, reklam i zimowej ikony |
-| `release.yml` | tag `vX.Y.Z` | CI, debug APK (z wtyczką zimowej ikony i sprawdzeniem scalonego manifestu, ADR 0155: bez aliasu zimy job kończy się błędem), GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji, AAB i jego wgranie na test wewnętrzny w Google Play (ADR 0138) |
-| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release; z zaznaczonym `play_internal` AAB idzie też na test wewnętrzny |
+| `release.yml` | tag `vX.Y.Z` | CI, debug APK (z wtyczką zimowej ikony i sprawdzeniem scalonego manifestu, ADR 0155: bez aliasu zimy job kończy się błędem), GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji, AAB i jego wgranie na test wewnętrzny w Google Play (ADR 0138), a po zatwierdzeniu debug APK na Dysk Google (ADR 0170) |
+| `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release; z zaznaczonym `play_internal` AAB idzie też na test wewnętrzny; z `main` po zatwierdzeniu debug APK idzie na Dysk Google |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
 | `dependabot.yml` | co miesiąc | PR z aktualizacjami akcji |
 
@@ -1566,6 +1569,7 @@ Push o ataku (#30, ADR 0012), część kliencka, jest w kodzie: własna wtyczka 
 eksport w `addons/dunhold_push`), debug APK budowany przez Gradle, uprawnienie `POST_NOTIFICATIONS`,
 okienko zgody przy pierwszym wejściu na Wyprawę (po odmowie znowu po 7 dniach), token urządzenia
 wysyłany przez Edge Function `push_token` i przełączniki Ataki / Koniec budowy w Ustawieniach → Powiadomienia.
+Push o ataku i o wozie kupca przychodzi w języku gry z tego urządzenia (ADR 0169): po polsku albo po angielsku.
 Do działania potrzebny jest projekt Firebase (`config/google-services.json` poza repo, w CI sekret
 `GOOGLE_SERVICES_JSON`) (część serwerowa jest już na `main` i na projekcie). Koniec budowy to lokalne powiadomienie z tej samej
 wtyczki (AlarmManager, kanał `build`, bez serwera): przy wyjściu do tła gra planuje po jednym na każde

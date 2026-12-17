@@ -140,20 +140,59 @@ func test_bot_battle_with_reserves_matches_worker() -> bool:
 	return true
 
 
+## 3 i 4 fale (ADR 0172): żądanie niesie wielkości, a telefon, powtórka i worker liczą tę samą bitwę.
+func test_wave_sizes_reach_battle_replay_and_worker() -> bool:
+	var sizes: Array[int] = [1, 2, 2]
+	assert_eq(AttackStart.request_player("x", ARMY, 1, "", sizes).get("waves"), sizes, "gracz: wielkości fal")
+	assert_true(not AttackStart.request_player("x", ARMY, 1).has("waves"), "dwie fale bez wielkości")
+	assert_eq(AttackStart.request_bot(1, ARMY, null, -1, 1, sizes).get("waves"), sizes, "bot: wielkości fal")
+	var plan := AttackPlan.new()
+	plan.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	var raw := _replay_fields(plan)
+	raw["front"] = 1
+	raw["squad_limit"] = 2
+	raw["waves"] = sizes
+	var replay := BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(raw)))
+	assert_true(replay != null, "powtórka z 3 falami")
+	var b := replay.create_battle()
+	assert_eq(b.wave_of(ARMY.size()), 3, "ostatni oddział w 3. fali")
+	var job := REPLAY._wire(raw) as Dictionary
+	job["sim_version"] = VerifyJob.project_sim_version()
+	var got := VerifyJob.verify(job)
+	assert_true(not got.has(VerifyJob.ERROR_KEY), "worker OK: %s" % got)
+	assert_eq(got.get("checksum"), REPLAY._trace(b)[-1], "worker jak powtórka")
+	var start := {"id": "a", "map_seed": 5, "battle_seed": 1, "bot_idx": 1, "front": 1, "squad_limit": 2, "waves": sizes}
+	assert_eq(AttackStart.parse_response(start).get("waves"), sizes, "odpowiedź startu niesie wielkości")
+	raw["waves"] = [1, 1, 1]
+	assert_true(BattleReplay.from_response(AttackReplay.parse_response(REPLAY._wire(raw))) == null, "zła suma fal")
+	return true
+
+
 ## Liczby z migracji fal i Edge Function są te same co w grze (znaczniki w komentarzach SQL).
 func test_server_constants_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261203210000_attack_waves.sql")
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("ATTACK_WAVES = %d" % BattleConfig.ATTACK_WAVES), "pułap fal")
-	assert_true(sql.contains("MAX_SQUADS_BY_AGE = %s" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok")
-	assert_true(sql.contains("(array%s)" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok w begin_attack")
+	var four_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270223100000_attack_four_waves.sql")
+	assert_true(four_sql.contains("ATTACK_WAVES = %d" % BattleConfig.ATTACK_WAVES), "pułap fal")
+	assert_true(four_sql.contains("(array%s)" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok w begin_attack z falami")
+	assert_true(four_sql.contains("not between 3 and %d" % BattleConfig.ATTACK_WAVES), "pułap fal w begin_attack")
+	assert_true(four_sql.contains("WAVE_SIZES_SIM_VERSION = 2101") and four_sql.contains("sim_version < 2101"),
+			"wersja symulacji z wielkościami fal")
+	var squads_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270222110000_attack_squads_per_wave.sql")
+	assert_true(squads_sql.contains("MAX_SQUADS_BY_AGE = %s" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok")
+	assert_true(squads_sql.contains("(array%s)" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok w begin_attack")
 	assert_true(sql.contains("between 1 and %d" % AttackPlan.MAX_SQUADS_BY_AGE[-1]), "zakres kolumn fal")
 	# wersja symulacji z rezerwami: pierwsze wydanie po 0.10.0 (starszy pack liczyłby całą armię naraz)
 	assert_true(sql.contains("WAVES_SIM_VERSION = 1001") and sql.contains("sim_version < 1001"), "wersja symulacji")
 	assert_true(VerifyJob.project_sim_version() >= 1000, "gra nie starsza niż 0.10.0")
 	var fn := FileAccess.get_file_as_string("res://supabase/functions/start_attack/index.ts")
 	assert_true(fn.contains("\"front\"") and fn.contains("p_front: front"), "start_attack przyjmuje front")
-	assert_true(fn.contains("army.length > %d" % AttackReplay.MAX_SQUADS), "Edge Function: armia do 2 × 8 oddziałów")
+	assert_true(fn.contains("MAX_WAVES = %d;" % BattleConfig.ATTACK_WAVES) and fn.contains("MAX_ORDERS = 8;")
+			and fn.contains("army.length > MAX_WAVES * MAX_ORDERS"), "Edge Function: armia do 4 × 8 oddziałów")
+	assert_true(fn.contains("p_waves: waves") and fn.contains("payload.waves = row.waves"), "start_attack: wielkości fal")
+	var finish := FileAccess.get_file_as_string("res://supabase/functions/finish_attack/index.ts")
+	assert_true(finish.contains("survivors.length > %d" % AttackReplay.MAX_SQUADS), "finish_attack: ocaleli całej armii")
 	var replay := FileAccess.get_file_as_string("res://supabase/functions/attack_replay/index.ts")
-	assert_true(replay.contains("squad_limit: row.squad_limit"), "powtórka oddaje fale")
+	assert_true(replay.contains("squad_limit: row.squad_limit") and replay.contains("waves: row.waves"),
+			"powtórka oddaje fale")
 	return true

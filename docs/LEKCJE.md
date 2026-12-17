@@ -29,17 +29,22 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
 | Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend` albo osobna funkcja jak `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
-| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; po wciągnięciu `main` sprawdź, czy nikt nie zajął go wcześniej | L3 |
+| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; pilnuje tego CI w PR-ze (`tools/check_migration_order.py`). Gdy po ostatnim CI na `main` weszła inna migracja, puść CI ponownie przed merge'em | L3, L18 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Żądanie, które serwer sprawdza w zapisie zamku (atak, zwiad, zakup) | `flush()` tylko wysyła zapis, nie czeka na niego: żądanie idzie dopiero po zapisie (`CastleWait`). Stan, który idzie do bitwy, zapamiętaj przy starcie i z nim licz straty, bo szkolenie kończy się także w trakcie planu i bitwy | L6 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
 | Czas z serwera (`expires_at`, `ends_at`) porównywany na telefonie | Nigdy wprost z zegarem telefonu: licz z czasu trwania (`expires_in`) albo z różnicy do `server_now`. Test przestawia zegar o kilka godzin w obie strony | L7 |
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
-| Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L13 |
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
-| Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleView.draw_buildings`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
+| Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleLayer`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
+| Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
+| Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
+| Edge Function, która importuje z `_shared/` | Importowana nazwa istnieje w pliku źródłowym (`tools/test_edge_imports.py`); CI nie ma Deno, więc nie sprawdzi tego nic innego. Funkcję wołaną tylko z crona uruchom raz na projekcie testowym | L15 |
+| Wysyłka, którą serwer oznacza jako zrobioną (push), albo stan „wysłano” w grze | Najpierw sprawdź, że da się wysłać (token OAuth), potem oznaczaj. Chwilową awarię ponów na miejscu, a błąd jednego odbiorcy nie przerywa reszty. Zmiana w trakcie zapisu idzie po nim, także po nieudanym | L16 |
+| Stan zgłoszenia do serwera (fala, atak), gdy gracz może zacząć następną bitwę przed odpowiedzią | Pytaj o zgłoszenie tej bitwy, a nie o „jakieś w toku”: nagroda, opłata i wysłany wynik zależą od tego, czyje ono jest. Wynik, który czeka, jest nienadpisywalny. Test zaczyna drugą bitwę przed odpowiedzią o pierwszej | L17 |
+| Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L20 |
 
 ## Wpisy
 
@@ -189,8 +194,9 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Rodzeństwo:** ta sama pętla działała przy animacji nowej epoki i ramce samouczka; obie przeniesione na
   `CastleAnimations`. `BuildGrid.draw_order` sortował wszystko przy każdym wywołaniu (także dym 8 razy na sekundę),
   teraz raz po zmianie. Dotknięcie mapy i przeciąganie strzałek w planie ataku też przerysowywały cały zamek; teren
-  i budynki leżą teraz na `CastleLayer`, która rysuje się tylko po zmianie obrazu. Znany wyjątek: jedno przerysowanie po
-  zmianie dużego zamku (postawienie, koniec budowy, zniszczenia w obronie) dalej trwa dłużej niż klatka.
+  i budynki leżą teraz na `CastleLayer`, która rysuje się tylko po zmianie obrazu. Zniszczenia
+  w bitwie przeliczają od #1157 tylko zmienione budynki i ich sąsiadów. Znany wyjątek: jedno przerysowanie po zmianie
+  zabudowy dużego zamku (postawienie, koniec budowy) dalej trwa dłużej niż klatka.
 - **Strażnik:** `tests/test_castle_animations.gd`, `tests/test_castle_layer.gd` i `test_draw_order_is_cached_until_layout_changes` w `tests/test_buildings.gd`.
   FPS na telefonie nie sprawdzają.
 
@@ -206,7 +212,95 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** `tests/test_snow_cover.gd` (`test_moat_snow_follows_open_sides`): obie fosy, 16 masek, cztery boki;
   `tests/test_water_moat.gd` (`test_mask_does_not_reveal_hidden_moat`).
 
-### L13: wydatek w Targu na początku sezonu blokował zapis nowego zamku (15.12.2026, review PR #1128)
+### L13: zapis zamku przekracza limit czasu, gdy gra kilkanaście osób (15.12.2026, logi produkcji)
+
+- **Objaw:** 24 zapisy (22 zamku, 2 układu obrony) przerwane po 8 sekundach (`57014`), prawie wszystkie między 19:04
+  a 19:53 UTC. Ośmiu graczy dostało błąd 500. Między 19:00 a 19:20 zapis trwał średnio 2,9 s i spowalniał całą bazę
+  (14 graczy w tej godzinie).
+- **Początek:** `76a783bf` (#279, od 0.7.0): `castle_levels` woła `private.json_int` trzy razy na budynek. `75450c39`
+  (#285, od 0.7.0) liczył epokę zamku przy każdej technologii. Po #483 (0.8.0, ADR 0036) zwykły zapis był szybki na
+  zamku ze ~100 budynkami. Nasiliły to: trofea sprawdzane przy każdym zapisie (`9ac14786`, #858, od 0.12.0), kolejka
+  badań (`7924c2e8`, #839, od 0.12.0) i progi Dworu, które liczyły `build_paid` od nowa w każdym warunku (`df479a53`,
+  #1042, od 0.15.0). Zamki urosły przez odcinki murów i fos; największy ma ~520 budynków.
+- **Dlaczego przeszło:** benchmark `tools/bench_castle_push.sh` uruchamia się ręcznie i ma ~100 budynków. Żaden test nie
+  pilnował kosztu zapisu ani nie robił zapisu dużego zamku.
+- **Rodzeństwo:** przejrzano wszystkie funkcje bazy, które czytają `grid.buildings` przez `json_int`. Poprawiono te od
+  zapisu zamku, także `castle_trophies` i `fixed_rect`. Znane wyjątki: `castle_buildings_problem` czyta siatkę ponad
+  20 razy przy budowie (teraz ok. 4 razy taniej), bo przepisanie go na jedno czytanie to większe ryzyko zmiany reguł;
+  `queue_head_ms` woła `json_int` raz na budynek; `castle_rects` i `scout_intel` działają tylko przy zwiadzie
+  i podglądzie ataku, nie przy zapisie. Mały zamek nie przyspieszył: jego czas to stały koszt wszystkich wyzwalaczy.
+- **Strażnik:** `supabase/tests/database/faster_castle_checks_test.sql` liczy wywołania funkcji przy zapisie, więc nie
+  zależy od szybkości maszyny. Na starym schemacie pada. Porównuje też czytanie siatki ze wzorem na zepsutych
+  zapisach i sprawdza reguły funkcji, które liczą wspólną wartość raz.
+
+### L14: zwiad i zarys celu pomijały budynki powyżej czterechsetnego (15.12.2026, review PR #1130)
+
+- **Objaw:** w zamku z ponad 400 budynkami najnowszych nie było w zarysie na karcie celu, w planie ataku ani w raporcie
+  zwiadu, a obszar zwiadu i strony zabudowy liczyły się z niepełnego prostokąta. Największy zamek ma ~520 budynków.
+  Wynik bitwy był poprawny, bo bitwa liczy się z pełnej kopii zamku.
+- **Początek:** `4916e0a2` (#236, od 0.7.0) dla karty celu i `df9e90ae` (#259, od 0.7.0) dla zwiadu i planu: limit 400 na
+  serwerze i w grze, z założeniem „zamek ma ich mniej”. Przestało być prawdą, gdy zamki urosły przez mury i fosy.
+- **Dlaczego przeszło:** limit ucina listę bez błędu i bez logu, a testy miały po kilka budynków.
+- **Rodzeństwo:** limit był w trzech funkcjach bazy (`castle_rects`, `scout_intel`, `target_card`) i dwóch stałych w grze
+  (`ScoutIntel.MAX_ENTRIES`, `TargetSearch.MAX_FOOTPRINT`); wszystkie poprawione. Samo podniesienie zepsułoby zwiad na zamek
+  z ponad ~800 budynkami, bo raport nie mieściłby się w limicie 64 KB, więc limit raportu jest teraz taki jak zamku.
+- **Strażnik:** `supabase/tests/database/scout_large_castle_test.sql` i `tests/test_scout_server.gd`
+  (`test_large_castle_is_not_cut`); oba bez poprawki padają.
+
+### L15: push o wozie kupca nie mógł się wysłać (16.12.2026, praca nad ADR 0169)
+
+- **Objaw:** `merchant_push/index.ts` importuje `notifyMerchant` z `_shared/fcm.ts`, a takiej funkcji tam nie ma. Moduł z takim
+  importem nie startuje, więc push o wozie kupca nie wychodzi. Znalezione w kodzie; logów produkcji nie sprawdzano.
+- **Początek:** `bc749056` (#1014, od 0.15.0) dodał funkcję Edge i treści pushy, ale bez `notifyMerchant`.
+- **Dlaczego przeszło:** CI nie ma Deno i nie sprawdza importów w `supabase/functions/`, a pgTAP testuje tylko bazę. Cron woła
+  funkcję w tle, więc jej błędu nie widać w grze.
+- **Rodzeństwo:** strażnik przejrzał wszystkie lokalne importy w `supabase/functions/`: brakowało tylko tego jednego.
+- **Strażnik:** `tools/test_edge_imports.py`, puszczany w CI. Pada na kodzie sprzed poprawki.
+
+### L16: push przepadał po awarii logowania do Google albo przy zmianie w trakcie zapisu (16.12.2026, review PR #1138)
+
+- **Objaw:** gdy logowanie do Google (OAuth) nie odpowiadało, atak albo wizyta wozu były już oznaczone jako powiadomione, więc
+  push nie wychodził nigdy. Błąd sieci przy jednym telefonie przerywał całą partię,
+  a chwilowej awarii FCM (5xx) nikt nie ponawiał. W grze nowy token albo język zmieniony
+  w trakcie zapisu mógł nie trafić na serwer do następnego uruchomienia. Znalezione w kodzie, bez zgłoszeń od graczy.
+- **Początek:** wysyłka i token: `2cf0cfc9` (#402, od 0.7.0); wóz: PR #1138, przed wydaniem.
+- **Dlaczego przeszło:** testy sprawdzały tylko udaną wysyłkę i jeden zapis naraz, a kod Edge Functions nie ma testów w CI.
+- **Rodzeństwo:** poprawione wszystkie trzy wysyłki w `_shared/fcm.ts` (`notifyDefender`, `notifyDue`, `notifyMerchant`).
+- **Strażnik:** `tests/test_push_notifications.gd` (`test_changes_during_save_are_sent`) dla gry. Dla `_shared/fcm.ts` nie ma testu
+  w CI (brak Deno): awarię OAuth, zerwane połączenie i ponowienia sprawdzono ręcznie w Node z podstawionym FCM.
+
+### L17: wynik następnej fali mieszał się z czekającym wynikiem poprzedniej (16.12.2026, review PR #1164)
+
+- **Objaw:** gdy gracz zaczął kolejną falę Oblężenia, zanim serwer odpowiedział o poprzedniej, gra brała jej zgłoszenie za
+  swoje. Komunikat obiecywał nagrodę, której nie było, a Pomiń brał złoto za falę nieznaną serwerowi. Przy bardzo wolnej
+  odpowiedzi na start wynik drugiej fali nadpisywał czekający wynik pierwszej, więc wygrana mogła pójść jako przegrana.
+  Znalezione w kodzie, bez zgłoszeń od graczy.
+- **Początek:** `9b250e4d` (#290, od 0.7.0). Nasiliły go fale po samouczku (#843): ich wygrana czeka z wysłaniem do 30 s
+  od startu, więc przy tempie ×4 i po Pomiń łatwo zacząć następną falę przed końcem zgłoszenia.
+- **Dlaczego przeszło:** testy sprawdzały jedną falę naraz, a review #290 zadbało tylko o to, żeby nowa fala nie kasowała
+  poprzedniego zgłoszenia.
+- **Rodzeństwo:** wszystkie miejsca, które pytały `_wave.online()` (nagroda w komunikacie, Pomiń) i wysyłały wynik, pytają teraz
+  o trwającą falę (`_wave_online`). Wyprawa na zamek bota miała to samo tylko bez sieci, gdy wynik poprzedniej był ponawiany:
+  okno wyniku pokazywało łup, którego nie będzie; pyta teraz o `_battle_online`. Przy okazji: wynik fali z dopiskiem o PD
+  generała wychodził poza pasek, bo testy mierzyły sam komunikat; dopisek pojawia się tylko, gdy się mieści.
+- **Strażnik:** `tests/test_pve_wave.gd` (`test_queued_result_is_kept`, `test_next_wave_does_not_use_previous_report`,
+  `test_next_raid_does_not_use_previous_report`, `test_result_with_xp_fits`). Pierwszy padł na kodzie sprzed poprawki.
+
+### L18: migracja nie wgrywa się, bo na `main` jest już wyższy numer (16.12.2026, wdrożenie na test)
+
+- **Objaw:** „Wdrożenie Supabase” na test padło po #1160: `supabase db push` żądał `--include-all` dla
+  `20270225100000_cheaper_castle_save.sql`, bo na projekcie była już `20270225110000`. Edge Functions też się nie wgrały.
+- **Początek:** `fbd1c028` (#1160), scalony po `ccd673cd` (#1164) z wyższym numerem. Tag `v0.24.0` ma stary numer; gry to nie
+  dotyczy, bo migracje wgrywa się z `main`.
+- **Dlaczego przeszło:** reguła z L3 była tylko w tabeli, a test z L3 szuka powtórzonych numerów, nie kolejności. CI w #1160
+  skończyło się przed merge'em #1164, a pgTAP wgrywa pliki po kolei z czystej bazy.
+- **Rodzeństwo:** pozostałe migracje na `main` są na projekcie testowym; `db push` wskazał tylko tę jedną.
+- **Strażnik:** `tools/check_migration_order.py` w CI każdego PR-a porównuje nowe migracje z aktualnym `main`
+  (`tools/test_check_migration_order.py`). Na stanie z #1160 pada. Nie złapie migracji scalonej po ostatnim CI; to zamknęłoby
+  dopiero wymaganie aktualnej gałęzi przy merge'u (ochrona `main`), czyli decyzja właścicielki.
+  Poprawka: migracja dostała numer `20270225120000`.
+
+### L20: wydatek w Targu na początku sezonu blokował zapis nowego zamku (15.12.2026, review PR #1128)
 
 - **Objaw:** gracz z atakiem w toku na starcie sezonu, który przed zerowaniem zamku wydał w Targu ponad 125 złota, nie
   zapisałby nowego zamku (`gold_unbacked` przy każdym zapisie). Znaleziony w review, bez zgłoszenia od graczy.

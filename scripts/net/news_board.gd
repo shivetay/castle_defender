@@ -39,9 +39,13 @@ class Entry:
 	var body := ""
 
 
-## Wieści z kodu (zapas), najnowsza pierwsza.
+## Wieści z kodu (zapas) w bieżącym języku, najnowsza pierwsza.
 static func entries() -> Array[Entry]:
-	return parse(ENTRIES)
+	var out := parse(ENTRIES)
+	for e in out:
+		e.title = Lang.t(e.title)
+		e.body = Lang.t(e.body)
+	return out
 
 
 ## Wieści z kopii ostatniej listy z serwera; bez pliku albo z uszkodzonym plikiem wpis z kodu. Pusta zapisana lista

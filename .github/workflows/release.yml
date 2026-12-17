@@ -3,6 +3,7 @@ name: Wydanie
 # Po wypchnięciu tagu vX.Y.Z: testy, debug APK i GitHub Release z opisem z CHANGELOG.md, a do tego
 # podpisany AAB do Google Play (com.shivetay.dunhold) jako artefakt, jeśli są sekrety klucza wysyłania,
 # wgrany od razu na test wewnętrzny (job play-internal, ADR 0138).
+# Debug APK idzie też na Dysk Google, po zatwierdzeniu (job drive-debug-apk, ADR 0170).
 # Z tagu i ręcznie także pack weryfikacji bitew verify_<sim_version>.pck dla workera na serwerze.
 # Uruchomienie ręczne (workflow_dispatch) buduje APK, AAB i pack jako artefakty, bez Release
 # (AAB do Play tylko z zaznaczonym play_internal).
@@ -195,6 +196,43 @@ jobs:
           name: logi-verify-pack
           path: build/logs/
           retention-days: 7
+
+  # Debug APK na Dysk Google właścicielki (ADR 0170), dopiero po zatwierdzeniu: środowisko `google-drive` ma
+  # Required reviewers i dopuszcza tylko `main` i tagi v*. Sekret DRIVE_OAUTH_JSON widzi tylko wybrany folder.
+  drive-debug-apk:
+    name: Debug APK na Dysk Google
+    needs: [apk, verify-pack]
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: google-drive
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Biblioteki Google
+        run: python3 -m pip install --disable-pip-version-check -r tools/requirements-play.txt
+
+      # Build ręczny dostaje skrót commita w nazwie, żeby nie podmienić pliku z wydania.
+      - name: Wersja i nazwa pliku
+        run: |
+          VERSION=$(python3 tools/version.py current)
+          SUFFIX=$([[ "$GITHUB_REF_TYPE" == tag ]] || echo "-${GITHUB_SHA::7}")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "DRIVE_NAME=castle_defender-${VERSION}${SUFFIX}-debug.apk" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: castle_defender-${{ env.VERSION }}-debug-apk
+          path: build
+
+      - name: Wysłanie na Dysk Google
+        env:
+          DRIVE_OAUTH_JSON: ${{ secrets.DRIVE_OAUTH_JSON }}
+        run: python3 tools/drive_upload.py --apk "build/castle_defender-${VERSION}-debug.apk" --name "$DRIVE_NAME"
 
   # Podpisany pakiet AAB do Google Play (test wewnętrzny / zamknięty). Tylko z tagu albo ręcznie,
   # bo potrzebuje klucza wysyłania (upload key) z sekretów repozytorium. AAB nie trafia do Release:

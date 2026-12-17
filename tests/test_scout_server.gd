@@ -37,6 +37,24 @@ func test_intel_from_server_keeps_only_region_and_valid_entries() -> bool:
 	return true
 
 
+## Zamek z ponad 400 budynkami (L14): raport i zarys mają wszystkie, a limit to liczba kratek mapy.
+func test_large_castle_is_not_cut() -> bool:
+	var buildings: Array = []
+	var outline: Array = []
+	for i in 5000:
+		@warning_ignore("integer_division")
+		var cell := Vector2i(i % 64, i / 64 % 64)
+		buildings.append([cell.x, cell.y, 1, 1, K.TOWER, 1])
+		outline.append([cell.x, cell.y, 1, 1])
+	var region := [0, 0, 64, 64]
+	var intel := ScoutIntel.from_server({"region": region, "buildings": buildings.slice(0, 560)})
+	assert_eq(intel.buildings.size(), 560, "raport z 560 budynkami")
+	assert_eq(TargetSearch.parse_footprint(outline.slice(0, 560)).size(), 560, "zarys z 560 budynkami")
+	assert_eq(ScoutIntel.from_server({"region": region, "buildings": buildings}).buildings.size(), 4096, "limit raportu")
+	assert_eq(TargetSearch.parse_footprint(outline).size(), 4096, "limit zarysu")
+	return true
+
+
 func test_scout_responses_are_parsed_and_limited() -> bool:
 	var s := ScoutNet.parse_send({"id": "m1", "remaining_s": 600, "trackers": 3, "scouts": 2})
 	assert_eq(s["units"], {U.TRACKER: 3, U.SCOUT: 2} as Dictionary[int, int], "zwiadowcy z serwera")

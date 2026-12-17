@@ -122,6 +122,19 @@ func report_for(target_key: String) -> Report:
 	return null
 
 
+## Raport na cel, z którego plan ataku coś jeszcze pokaże: bez raportu o graczu starszego niż INTEL_MS.
+func current_report(target_key: String, now_ms: int) -> Report:
+	var rep := report_for(target_key)
+	return null if rep == null or rep.is_stale(now_ms) else rep
+
+
+## Atak na cel `target_key` ruszył: raport jest zużyty, a następny atak wymaga nowego zwiadu. Misja w drodze zostaje.
+func use_report(target_key: String) -> void:
+	var rep := report_for(target_key)
+	if rep != null:
+		reports.erase(rep)
+
+
 ## Najnowszy raport bez decyzji gracza (ikona oka przy portrecie) albo null.
 func unseen_report() -> Report:
 	for i in range(reports.size() - 1, -1, -1):
@@ -130,11 +143,12 @@ func unseen_report() -> Report:
 	return null
 
 
-## Stan zwiadu na cel `target_key` (#576). Misja w drodze ma pierwszeństwo przed starszym raportem.
-func mark_for(target_key: String) -> int:
+## Stan zwiadu na cel `target_key` (#576). Misja w drodze ma pierwszeństwo przed starszym raportem,
+## a raport o graczu po INTEL_MS się nie liczy.
+func mark_for(target_key: String, now_ms: int) -> int:
 	if mission != null and mission.target_key == target_key:
 		return Mark.BUSY
-	var rep := report_for(target_key)
+	var rep := current_report(target_key, now_ms)
 	if rep == null:
 		return Mark.NONE
 	return Mark.INTEL if rep.has_intel() else Mark.NO_INTEL

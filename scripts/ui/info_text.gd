@@ -103,7 +103,7 @@ static func producers(res: int) -> Array[int]:
 	return out
 
 
-## Okienko limitu armii: ile jest, skąd bierze się limit (Dwór i każde Koszary) i jak go podnieść,
+## Okienko limitu armii: ile jest, skąd bierze się limit (Dwór, Kwatery i reszta budynków klas, ADR 0168) i jak go podnieść,
 ## a pod spodem drugi, niezależny limit: utrzymanie w żywności względem produkcji Ży (#214).
 static func army(grid: BuildGrid, recruitment: Recruitment, research: Research = null) -> PackedStringArray:
 	var out: PackedStringArray = []
@@ -117,25 +117,40 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 		out.append(Lang.t("Limit pełny: nikogo więcej nie wyszkolisz"))
 	out.append(Lang.t("Limit to suma:"))
 	out.append(Lang.t("- Dwór, %s: +%d") % [Ages.age_name(grid.age()), RecruitmentConfig.manor_army(grid.manor_level())])
-	# Koszary zliczone w jednej linii jak chaty w okienku surowca, więc okienko nie rośnie z ich liczbą
+	# Kwatery w jednej linii i reszta budynków klas w drugiej, więc okienko nie rośnie z ich liczbą
+	var per_barracks := int(RecruitmentConfig.ARMY_PER_LEVEL[BuildingTypes.Kind.BARRACKS])
 	var barracks := 0
 	var levels := 0
+	var others := 0
+	var other_levels := 0
+	var other_places := 0
 	for id: int in grid.buildings:
-		if grid.kinds[id] == BuildingTypes.Kind.BARRACKS and grid.levels[id] >= 1:
+		if grid.levels[id] < 1 or not RecruitmentConfig.ARMY_PER_LEVEL.has(grid.kinds[id]):
+			continue
+		var lv := Ages.bonus_level(grid.levels[id])
+		if grid.kinds[id] == BuildingTypes.Kind.BARRACKS:
 			barracks += 1
-			levels += Ages.bonus_level(grid.levels[id])
+			levels += lv
+		else:
+			others += 1
+			other_levels += lv
+			other_places += int(RecruitmentConfig.ARMY_PER_LEVEL[grid.kinds[id]]) * lv
 	if barracks == 0:
 		out.append(Lang.t("- Kwatery: brak"))
 	else:
-		out.append(Lang.t("- Kwatery ×%d (poziomy razem %d): +%d") % [barracks, levels, RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL * levels])
+		out.append(Lang.t("- Kwatery ×%d (poziomy razem %d): +%d") % [barracks, levels, per_barracks * levels])
+	if others > 0:
+		out.append(Lang.t("- Inne budynki wojska ×%d (poziomy razem %d): +%d") % [others, other_levels, other_places])
 	var manor := grid.manor_level()
 	var manor_gain := RecruitmentConfig.manor_army(BuildConfig.next_level(BuildingTypes.Kind.MANOR, manor)) \
 			- RecruitmentConfig.manor_army(manor)
 	if manor_gain > 0:
 		out.append(Lang.t("Więcej miejsc: przebuduj Dwór (+%d za epokę)") % manor_gain)
-		out.append(Lang.t("albo postaw i ulepszaj Kwatery (+%d za poziom)") % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
+		out.append(Lang.t("albo postaw i ulepszaj Kwatery (+%d za poziom)") % per_barracks)
 	else:
-		out.append(Lang.t("Więcej miejsc: ulepszaj Kwatery (+%d za poziom)") % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL)
+		out.append(Lang.t("Więcej miejsc: ulepszaj Kwatery (+%d za poziom)") % per_barracks)
+	out.append(Lang.t("Drużyna, Strzelnica i Masztalnia: +%d za poziom") %
+			int(RecruitmentConfig.ARMY_PER_LEVEL[BuildingTypes.Kind.WARBAND_HOUSE]))
 	out.append_array(upkeep(grid, recruitment, research))
 	return out
 

@@ -1,7 +1,8 @@
 class_name GameLanguage
 ## Język gry (#64): telefon po polsku → polski, każdy inny język telefonu → angielski. Wybór z Ustawień
-## leży w profilu gracza (PlayerProfile, pole `language`, poza zapisem zamku i serwerem) i ma pierwszeństwo
-## przed telefonem. Napisy są jeszcze po polsku; tłumaczenia przyjdą z kluczami ze słownika (#400).
+## leży w profilu gracza (PlayerProfile, pole `language`, poza zapisem zamku) i ma pierwszeństwo
+## przed telefonem. Na serwer idzie tylko z tokenem push (`push_tokens.lang`, ADR 0169).
+## Napisy są jeszcze po polsku; tłumaczenia przyjdą z kluczami ze słownika (#400).
 
 ## Indeksy jak w SettingsPanel.LANGUAGES i BugReport.LANGUAGE_CODES.
 const PL := 0

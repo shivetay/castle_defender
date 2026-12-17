@@ -1,21 +1,22 @@
 class_name AttackPick
 extends RefCounted
-## Skład wyprawy (#653, #659, ADR 0063) w dwóch falach (#691, ADR 0070): które oddziały gracz wysyła do ataku
+## Skład wyprawy (#653, #659, ADR 0063) w najwyżej 4 falach (#691, ADR 0070, ADR 0172): które oddziały gracz wysyła do ataku
 ## i w której fali. Wybiera je przed bitwą na ekranie Skład wyprawy (ArmyPicker), w limitach zamku: każda fala
-## najwyżej oddziałów epoki (AttackPlan.max_squads), a obie fale razem w miejscach armii (Recruitment.army_limit)
+## najwyżej oddziałów epoki (AttackPlan.max_squads), a wszystkie fale razem w miejscach armii (Recruitment.army_limit)
 ## i utrzymaniu (Recruitment.upkeep_limit), te same co sprawdza serwer w `begin_attack`. Kolejność w fali to
-## kolejność dotknięć. Armia do bitwy i na serwer idzie w kolejności wejścia (1. fala, potem 2.), a `front` to
+## kolejność dotknięć. Armia do bitwy i na serwer idzie w kolejności wejścia (fala po fali), a `front` to
 ## liczba oddziałów 1. fali; z oddziałów tego samego rodzaju i liczby idą najwcześniejsze (canonical), bo serwer
 ## przypisuje wpis armii pierwszemu wolnemu takiemu oddziałowi (straty po bitwie).
 ## Wybór zostaje w zapisie gry (`waves`; stary `chosen` to 1. fala). Oddział z wyboru, którego już nie ma albo
 ## stoi w garnizonie, wypada; oddział, którego gracz na ekranie jeszcze nie widział (np. świeżo wyszkolona
-## balista), dochodzi na koniec 2. fali, jeśli się mieści. Bez wyboru fale wypełniają się w kolejności zamku.
+## balista), dochodzi na koniec pierwszej fali od 2., w której się mieści. Pusta fala w środku znika. Bez wyboru
+## oddziały w kolejności zamku wypełniają tylko 1. falę, a resztę gracz przydziela sam.
 
 enum Limit { OK, AGE, ARMY, FOOD, LEGACY, UNPAID }
 
-## Komunikaty, gdy zaznaczenie kolejnego oddziału przekroczyłoby limit (pasek HUD, font 8 px).
+## Komunikaty, gdy zaznaczenie kolejnego oddziału przekroczyłoby limit (pasek HUD, font 8 px). O pełnej fali
+## (Limit.AGE) mówi ArmyPicker.FULL_HINT z jej numerem.
 const LIMIT_MESSAGES: Dictionary = {
-	Limit.AGE: "Fala pełna: limit oddziałów epoki",
 	Limit.ARMY: "Limit armii: odznacz inny oddział",
 	Limit.FOOD: "Brak żywności: odznacz inny oddział",
 	Limit.LEGACY: "Najwyżej 1 oddział dziedzictwa",
@@ -24,10 +25,26 @@ const LIMIT_MESSAGES: Dictionary = {
 ## Zabezpieczenie zapisu: więcej id (w jednej liście) nie wczytujemy.
 const MAX_IDS := 64
 
-## Fale ataku (#691): ATTACK_WAVES list id oddziałów w kolejności dotknięć; obie puste: gracz jeszcze nie wybierał.
-var waves: Array = [[] as Array[int], [] as Array[int]]
+## Fale ataku (#691): ATTACK_WAVES list id oddziałów w kolejności dotknięć; wszystkie puste: gracz jeszcze nie wybierał.
+var waves: Array = empty_waves()
 ## Id oddziałów, które gracz widział na ekranie przy wyborze.
 var offered: Array[int] = []
+
+
+## ATTACK_WAVES pustych fal.
+static func empty_waves() -> Array:
+	return filled_waves([])
+
+
+## Fale `w` uzupełnione pustymi do ATTACK_WAVES (kopie list).
+static func filled_waves(w: Array) -> Array:
+	var out: Array = []
+	for i in BattleConfig.ATTACK_WAVES:
+		var ids: Array[int] = []
+		if i < w.size():
+			ids.assign(w[i] as Array)
+		out.append(ids)
+	return out
 
 
 ## Limity ataku zamku `grid`: [oddziały epoki, miejsca w armii, żywność na godzinę].
@@ -38,10 +55,10 @@ static func caps(grid: BuildGrid, research: Research) -> Array[int]:
 
 ## Pierwszy limit z `limits` (caps), który przekraczają oddziały `ids` (jedna fala), albo Limit.OK.
 static func limit_of(recruitment: Recruitment, ids: Array[int], limits: Array[int]) -> int:
-	return waves_limit(recruitment, [ids, [] as Array[int]], limits)
+	return waves_limit(recruitment, [ids], limits)
 
 
-## Pierwszy limit z `limits` (caps), który przekraczają fale `w` (listy id): fala ponad oddziały epoki, potem obie
+## Pierwszy limit z `limits` (caps), który przekraczają fale `w` (listy id): fala ponad oddziały epoki, potem wszystkie
 ## fale razem ponad oddziały dziedzictwa (#817, UnitTypes.MAX_LEGACY_SQUADS), ponad opłacone machiny (#535,
 ## Recruitment.siege_attack_cap), miejsca albo utrzymanie; inaczej Limit.OK.
 static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) -> int:
@@ -89,46 +106,53 @@ static func squads_of(recruitment: Recruitment, ids: Array[int]) -> Array:
 
 ## Zapamiętuje wybór gracza: fale `w` (listy id w kolejności dotknięć) z `shown` pokazanych na ekranie.
 func choose(w: Array, shown: Array[int]) -> void:
-	waves = [_ids(w[0] if w.size() > 0 else []), _ids(w[1] if w.size() > 1 else [])]
+	waves = []
+	for i in BattleConfig.ATTACK_WAVES:
+		waves.append(_ids(w[i] if i < w.size() else []))
 	offered = shown.duplicate()
 
 
 ## Czy gracz już wybierał skład.
 func has_choice() -> bool:
-	return not (waves[0] as Array).is_empty() or not (waves[1] as Array).is_empty()
+	return waves.any(func(w: Array) -> bool: return not w.is_empty())
 
 
-## Fale do ataku [1. fala, 2. fala] (listy id) bez garnizonu `skip` i zwiadu, w limitach `limits`. Najpierw wybór
-## gracza (po kolei, póki się mieści), potem na koniec 2. fali oddziały, których jeszcze nie widział. Bez wyboru
-## (albo gdy z wyboru nic nie zostało) kolejne oddziały zamku idą do 1. fali do limitu epoki, a potem do 2. fali.
+## Fale do ataku (ATTACK_WAVES list id, puste na końcu) bez garnizonu `skip` i zwiadu, w limitach `limits`. Najpierw
+## wybór gracza (po kolei, póki się mieści; pusta fala znika, a następne się przesuwają), potem oddziały, których
+## jeszcze nie widział, do pierwszej fali od 2., w której się mieszczą. Bez wyboru (albo gdy z wyboru nic nie
+## zostało) kolejne oddziały zamku wypełniają tylko 1. falę: fale 2–4 układa gracz (ADR 0172).
 func resolve_waves(recruitment: Recruitment, skip: Array[int], limits: Array[int]) -> Array:
 	var avail := recruitment.attack_ids(skip)
-	var w: Array = [[] as Array[int], [] as Array[int]]
+	var w := empty_waves()
 	if has_choice():
-		for i in 2:
+		for i in waves.size():
 			for id: int in waves[i] as Array:
 				_try_add(recruitment, avail, w, i, id, limits)
-		if (w[0] as Array).is_empty():
-			w = [w[1], [] as Array[int]]  # sama 2. fala staje się 1. (mieści się w limicie epoki)
+		w = filled_waves(w.filter(func(ids: Array) -> bool: return not ids.is_empty()))
 		if not (w[0] as Array).is_empty():
 			for id in avail:
 				if not offered.has(id):
-					_try_add(recruitment, avail, w, 1, id, limits)
+					_add_reserve(recruitment, avail, w, id, limits)
 	if (w[0] as Array).is_empty():
-		w = [[] as Array[int], [] as Array[int]]
 		for id in avail:
-			if not _try_add(recruitment, avail, w, 0, id, limits):
-				_try_add(recruitment, avail, w, 1, id, limits)
+			_try_add(recruitment, avail, w, 0, id, limits)
 	return w
+
+
+## Dodaje oddział `id` do pierwszej fali od 2., w której się mieści.
+static func _add_reserve(recruitment: Recruitment, avail: Array[int], w: Array, id: int, limits: Array[int]) -> void:
+	for i in range(1, w.size()):
+		if _try_add(recruitment, avail, w, i, id, limits):
+			return
 
 
 ## Dodaje oddział `id` na koniec fali `wave` w `w`, jeśli jest w `avail`, nie ma go jeszcze w żadnej fali i fale
 ## dalej mieszczą się w limitach.
 static func _try_add(recruitment: Recruitment, avail: Array[int], w: Array, wave: int, id: int,
 		limits: Array[int]) -> bool:
-	if not avail.has(id) or (w[0] as Array).has(id) or (w[1] as Array).has(id):
+	if not avail.has(id) or w.any(func(ids: Array) -> bool: return ids.has(id)):
 		return false
-	var trial: Array = [(w[0] as Array).duplicate(), (w[1] as Array).duplicate()]
+	var trial := w.duplicate(true)
 	(trial[wave] as Array).append(id)
 	if waves_limit(recruitment, trial, limits) != Limit.OK:
 		return false
@@ -136,19 +160,28 @@ static func _try_add(recruitment: Recruitment, avail: Array[int], w: Array, wave
 	return true
 
 
-## Id oddziałów ataku w kolejności wejścia (1. fala, potem 2.): oddział bitwy i to i-te id z listy (straty,
+## Id oddziałów ataku w kolejności wejścia (fala po fali): oddział bitwy i to i-te id z listy (straty,
 ## serwer). Z oddziałów tego samego rodzaju i liczby idą najwcześniejsze (canonical).
 func resolve(recruitment: Recruitment, skip: Array[int], limits: Array[int]) -> Array[int]:
-	var w := resolve_waves(recruitment, skip, limits)
 	var ids: Array[int] = []
-	ids.append_array(w[0] as Array)
-	ids.append_array(w[1] as Array)
+	for wave: Array in resolve_waves(recruitment, skip, limits):
+		ids.append_array(wave)
 	return canonical(recruitment, recruitment.attack_ids(skip), ids)
 
 
 ## Liczba oddziałów 1. fali składu z resolve (reszta to rezerwy, #691).
 func front(recruitment: Recruitment, skip: Array[int], limits: Array[int]) -> int:
 	return (resolve_waves(recruitment, skip, limits)[0] as Array).size()
+
+
+## Wielkości fal składu z resolve przy 3 i 4 falach (ADR 0172). Najwyżej dwie fale opisuje sam `front`, więc lista
+## jest wtedy pusta.
+func sizes(recruitment: Recruitment, skip: Array[int], limits: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	for wave: Array in resolve_waves(recruitment, skip, limits):
+		if not wave.is_empty():
+			out.append(wave.size())
+	return out if out.size() > 2 else ([] as Array[int])
 
 
 ## Z oddziałów tego samego rodzaju i tej samej liczby bierze najwcześniejsze w kolejności zamku `avail`, zachowując
@@ -172,23 +205,22 @@ static func canonical(recruitment: Recruitment, avail: Array[int], ids: Array[in
 
 ## Zapis (#691): `waves` i dla starszej wersji gry `chosen` (1. fala).
 func to_dict() -> Dictionary:
-	return {"waves": [(waves[0] as Array).duplicate(), (waves[1] as Array).duplicate()],
-			"chosen": (waves[0] as Array).duplicate(), "offered": offered.duplicate()}
+	return {"waves": waves.duplicate(true), "chosen": (waves[0] as Array).duplicate(), "offered": offered.duplicate()}
 
 
 ## Wybór z zapisu: `waves`, a w starym zapisie `chosen` jako 1. fala. Oddział jest najwyżej w jednej fali.
 static func from_dict(d: Dictionary) -> AttackPick:
 	var p := AttackPick.new()
 	var raw: Variant = d.get("waves")
-	if raw is Array and (raw as Array).size() == 2:
-		var first := _ids((raw as Array)[0])
-		var second: Array[int] = []
-		for id in _ids((raw as Array)[1]):
-			if not first.has(id):
-				second.append(id)
-		p.waves = [first, second]
+	if raw is Array and not (raw as Array).is_empty() and (raw as Array).size() <= BattleConfig.ATTACK_WAVES:
+		var seen: Array[int] = []
+		for i in (raw as Array).size():
+			for id in _ids((raw as Array)[i]):
+				if not seen.has(id):
+					seen.append(id)
+					(p.waves[i] as Array).append(id)
 	else:
-		p.waves = [_ids(d.get("chosen", [])), [] as Array[int]]
+		p.waves = filled_waves([_ids(d.get("chosen", []))])
 	p.offered = _ids(d.get("offered", []))
 	return p
 

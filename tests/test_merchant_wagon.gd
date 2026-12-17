@@ -1,9 +1,10 @@
 extends TestCase
 ## Wóz kupca (#268, ADR 0120): katalog wozu w czasie wizyty (odjazd z czasu serwera, cena i „kupione”), wizyta tylko
 ## z oknem flagi o obu końcach, panel Targu w trybie wozu (bez zakładek i pinezek, „Kup N Zł”, „Kupione”, po odjeździe
-## pusto), wóz na Targu z celem dotyku i kontrakt z migracją.
+## pusto), oferta za reklamę (ADR 0174), wóz na Targu z celem dotyku i kontrakt z migracją.
 
 const MIGRATION := "res://supabase/migrations/20261228100000_merchant_wagon.sql"
+const ADS_MIGRATION := "res://supabase/migrations/20270226100000_merchant_ads.sql"
 const NOW := 1_000_000_000
 const SERVER_NOW := "2026-12-26T12:00:00+00:00"
 const ENDS := "2026-12-26T14:00:00+00:00"
@@ -126,6 +127,54 @@ func test_panel_merchant_mode() -> bool:
 	panel.set_merchant(v, true)
 	assert_true(panel.groups.is_empty(), "katalog wozu nie trafia do Targu")
 	panel.free()
+	return true
+
+
+## Oferta wozu za reklamę (ADR 0174): „Obejrzyj” bez licznika, poza limitami doby Targu, raz na wizytę, a bez reklam
+## „Niedostępne”.
+func test_ad_offer() -> bool:
+	var panel := ShopPanel.new()
+	var now := ShopPanel._now_ms()
+	var view := Vector2(320, 180)
+	panel.open_merchant(Economy.new(0))
+	var v := ShopNet.parse_merchant([_row(1, 1, {"ad": true, "price_gold": null, "resource": 3, "amount": 40}),
+			_row(2, 2, {"ad": false})], now)
+	panel.set_merchant(v, true)
+	var o := v.group.offers[0]
+	assert_true(o.ad and not v.group.offers[1].ad, "znacznik reklamy z katalogu")
+	var asked: Array = []
+	panel.ad_requested.connect(func(id: int, res: int) -> void: asked.append([id, res]))
+	panel.claim_requested.connect(func(id: int) -> void: asked.append(id))
+	assert_eq(panel.offer_state(o, now), ShopPanel.CardState.NO_ADS, "bez reklam: niedostępne")
+	panel.activate(ShopPanel.Target.CARD + 1)
+	assert_true(asked.is_empty(), "bez reklam nic nie idzie do serwera")
+	assert_eq(panel.status, AdNet.error_text("ads_disabled"), "powód pod listą")
+	panel.ads_on = true
+	var used_up := AdNet.Catalog.new()
+	used_up.total_today = used_up.total_limit
+	panel.set_ads(used_up, true)
+	assert_eq(panel.offer_state(o, now), ShopPanel.CardState.READY, "łączny limit Targu nie dotyczy wozu")
+	assert_eq(ShopPanel.button_label(ShopPanel.CardState.READY, o, now), AdNet.WATCH_LABEL, "Obejrzyj bez licznika")
+	var button := ShopPanel.button_rect(ShopPanel.card_rect(view, 0, 0))
+	assert_true(PixelFont.text_width(ShopPanel.NO_ADS_LABEL) <= int(button.size.x) - 2, "Niedostępne mieści się")
+	panel.activate(ShopPanel.Target.CARD + 1)
+	assert_eq(asked, [[1, -1]], "dotknięcie prosi o reklamę, nie o zakup")
+	panel.ad_failed("not_watched")
+	assert_eq(panel.offer_state(o, now), ShopPanel.CardState.READY, "przerwana reklama: można znowu")
+	panel.ad_done(1, {"kind": ShopNet.Kind.RESOURCE, "resource": 3, "amount": 40})
+	assert_eq(panel.offer_state(o, now), ShopPanel.CardState.BOUGHT, "po nagrodzie odebrane w tej wizycie")
+	assert_eq(ShopPanel.button_label(ShopPanel.CardState.BOUGHT, o, now), ShopPanel.TAKEN_LABEL, "Odebrane, nie Kupione")
+	assert_true(not v.group.offers[1].bought, "druga oferta nietknięta")
+	panel.free()
+	return true
+
+
+func test_ads_match_migration() -> bool:
+	var sql := FileAccess.get_file_as_string(ADS_MIGRATION)
+	assert_true(sql.contains("merchant_catalog(p_ads boolean default false)"), "argument katalogu")
+	assert_eq(ShopNet.merchant_request(), {"p_ads": true}, "gra prosi o oferty za reklamę")
+	var edge := FileAccess.get_file_as_string("res://supabase/functions/ad_reward/index.ts")
+	assert_true(edge.contains("bought: 409") and AdNet.ERROR_TEXT.has("bought"), "ad_reward i gra znają bought")
 	return true
 
 

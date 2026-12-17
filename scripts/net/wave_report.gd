@@ -100,9 +100,9 @@ func on_started(start: Dictionary, error: String) -> Dictionary:
 
 
 ## Koniec bitwy: treść końca fali do wysłania od razu albo pusta, gdy czekamy jeszcze na start
-## (albo zgłoszenia nie ma).
+## (albo zgłoszenia nie ma). Wynik, który już czeka, zostaje.
 func finish(won: bool, quick: bool = false) -> Dictionary:
-	if state == State.IDLE or state == State.FINISHING:
+	if state == State.IDLE or state == State.FINISHING or queued:
 		return {}
 	pending = finish_request(wave_id, won, quick)
 	if state == State.STARTING:

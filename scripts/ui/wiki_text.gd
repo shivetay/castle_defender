@@ -30,23 +30,27 @@ const COUNT_LIMIT_TEXT := "Limit tych budynków rośnie z epoką Dworu: %s w epo
 ## Wytwórcy (ADR 0150): ten sam limit w każdej epoce.
 const FLAT_LIMIT_TEXT := "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
 const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu."
+## Limit nagród za fale Oblężenia (#1156, ADR 0104): bez liczb, stan pokazuje okno Oblężenia.
+const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
 ## Limit pułapek z Warsztatu oblężniczego (#1120, TrapConfig.WORKSHOP_LIMIT_MAX).
 const WORKSHOP_TRAPS_TEXT := "Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu."
+## Miejsca w armii z Kwater, Dworu drużyny, Placu łuczniczego i Masztalni (ADR 0168, RecruitmentConfig.ARMY_PER_LEVEL).
+const ARMY_PLACES_TEXT := "Każdy poziom gotowego budynku podnosi limit armii o %d miejsca. Liczy się każdy taki budynek na zamku."
 ## Ekran Zwiady (ScoutPanel) z karty Stanicy zwiadu.
-const SCOUT_LIST_TEXT := "Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć."
+const SCOUT_LIST_TEXT := "Przycisk z okiem na karcie budynku otwiera Zwiady: zwiad w drodze z czasem powrotu i ostatnie raporty. Gdy zwiad wróci, oko pojawia się też przy portrecie: raport z przyciskami Atakuj i Odrzuć. Raport starcza na jeden atak: po nim zwiad na ten zamek trzeba wysłać od nowa. Raport o graczu jest ważny dobę."
 ## Budynki złota (#1036, ADR 0148): poziomy po 3 na epokę i złoto za poziom (BuildConfig.GOLD_LEVELS_PER_AGE).
 const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto."
 ## Cel zwiadu w Wyprawie (ADR 0162): zasady serwera, czego dane nie mówią.
 const SCOUT_TARGET_TEXT := "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
-const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d zł, a od poziomu 4 każdy poziom daje +%d zł na cykl. Zmiana poziomu zamyka cykl w toku."
+const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku."
 ## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
-const GOLD_FOUNDRY_TEXT := "Gotowa Odlewnia złota dokłada %d zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu."
-const MINT_TEXT := "Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem."
+const GOLD_FOUNDRY_TEXT := "Gotowa Odlewnia złota dokłada %d Zł do każdego cyklu Kopalni złota, więc na poziomach 1–3 Kopalnia daje %d Zł zamiast %d. Postawienie albo rozbiórka Odlewni zamyka cykl Kopalni w toku, jak zmiana poziomu."
+const MINT_TEXT := "Od poziomu %s (epoka III) Odlewnia staje się Mennicą, a przebudowa wymaga badania o tej samej nazwie. Mennica dokłada %d Zł do każdego cyklu Kopalni, więc na poziomach 1–3 Kopalnia daje %d Zł. Przebudowa na Mennicę też zamyka cykl Kopalni w toku. Mennica rośnie dalej z Dworem."
 const GOLD_CHEST_TEXT := "Złoto czeka w skrzyni przy portrecie władcy, wspólnej z Poborcą podatkowym: jeden odbiór zbiera oba. Skrzynia mieści %d dób, a z gotowym Kantorem %d."
 ## Kantor (#1040, ADR 0148): pojemność skrzyni (TaxCollector.cap_days) i co się dzieje przy jej zmianie, w haśle Kantora.
 const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatkowego i Kopalni złota z %d do %d dób. Postawienie albo rozbiórka Kantora zamyka dobę Poborcy i cykl Kopalni w toku (niepełne przepadają), ale złoto, które już wpadło do skrzyni, zostaje do odbioru."
@@ -57,7 +61,7 @@ const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebud
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
 const SIEGE_UNIT_TEXT := "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin)."
-const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
+const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Niektóre kupisz za złoto, inne odbierzesz za obejrzenie reklamy. Każdą weźmiesz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
 
 
 ## Hasło: tytuł, epoka (0 = I; -1: bez epoki), ikona na liście i akapity treści (panel łamie je na szerokość).
@@ -181,8 +185,8 @@ static func cost_text(res: Dictionary, goods: Dictionary) -> String:
 static func chain_lines(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var goods := UnitTypes.goods_cost(unit, UnitTypes.age(unit))
-	var label := "Koszt sztuki: %s." if RecruitmentConfig.PIECE_UNITS.has(unit) else "Koszt miejsca: %s."
-	out.append(Lang.t(label) % cost_text(UnitTypes.resource_cost(unit), goods))
+	var label := Lang.t("Koszt sztuki: %s.") if RecruitmentConfig.PIECE_UNITS.has(unit) else Lang.t("Koszt miejsca: %s.")
+	out.append(label % cost_text(UnitTypes.resource_cost(unit), goods))
 	if goods.is_empty():
 		out.append(Lang.t("Towary: brak."))
 	for good: int in goods:
@@ -294,8 +298,12 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
+	if kind == BuildingTypes.Kind.WATCHTOWER:
+		out.append(Lang.t(WAVE_LIMIT_TEXT))
 	if kind == BuildingTypes.Kind.WAREHOUSE:
 		out.append(Lang.t(GUARD_AD_TEXT) % [AdNet.GUARD_HOURS, AdNet.GUARD_PROTECTED_PERCENT, BattleResult.PROTECTED_PERCENT])
+	if RecruitmentConfig.ARMY_PER_LEVEL.has(kind):
+		out.append(Lang.t(ARMY_PLACES_TEXT) % int(RecruitmentConfig.ARMY_PER_LEVEL[kind]))
 	if kind == BuildingTypes.Kind.SIEGE_WORKSHOP:
 		out.append(Lang.t(WORKSHOP_TRAPS_TEXT) % TrapConfig.WORKSHOP_LIMIT_MAX)
 	if kind == BuildingTypes.Kind.SCOUT_HOUSE:
@@ -340,7 +348,7 @@ static func building_body(kind: int) -> PackedStringArray:
 			out.append(Lang.t(COUNT_LIMIT_TEXT) % "/".join(PackedStringArray(limits.map(func(n: int) -> String: return str(n)))))
 		var prices: PackedStringArray = []
 		for p in BuildConfig.BUILDING_SLOT_GOLD:
-			prices.append(Lang.t("%d zł") % p)
+			prices.append(Lang.t("%d Zł") % p)
 		out.append(Lang.t(BUILDING_SLOT_TEXT) % [BuildConfig.MAX_BUILDING_SLOTS, ", ".join(prices)])
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
 	if not tech.is_empty():
@@ -448,6 +456,7 @@ static func class_entries() -> Array[Entry]:
 	legacy.body.append(Lang.t("Na Donżonie powiewa wtedy proporzec w kolorze ligi wybranej w Skarbcu, domyślnie najlepszej."))
 	legacy.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
+	out.append(battle_end_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -457,6 +466,17 @@ static func class_entries() -> Array[Entry]:
 	out.append(ruler_entry())
 	out.append(gift_entry())
 	return out
+
+
+## Koniec bitwy (#1155): kiedy wygrywa atakujący, a kiedy obrońca. Przyczynę podaje też okno wyniku (ResultPanel).
+static func battle_end_entry() -> Entry:
+	var e := Entry.new(Lang.t("Koniec bitwy"), -1)
+	e.body.append(Lang.t("Atak wygrywa, gdy Donżon padnie albo piechota atakującego stoi przy nim %d s bez obrońców w pobliżu.")
+			% BattleConfig.CAPTURE_S)
+	e.body.append(Lang.t("Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).")
+			% Hud.format_time(BattleConfig.TIME_LIMIT_S * 1000))
+	e.body.append(Lang.t("Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki."))
+	return e
 
 
 ## Skala oddziału (#862, ADR 0121): miejsca w oddziale, ludzie na miejsce według klasy i co liczy limit.
@@ -545,6 +565,8 @@ static func good_entries() -> Array[Entry]:
 const GENERAL_UNIQUE := "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe."
 const GENERAL_SHOP := "Do kupienia w Targu."
 const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
+## Złoto na poziom 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
+const GENERAL_PVP_GOLD := "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
 const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit."
 
 
@@ -573,6 +595,7 @@ static func general_entries() -> Array[Entry]:
 				Lang.t(Generals.PERK_DESC[p])])
 	perks.body.append(Lang.t("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały."))
 	perks.body.append(Lang.t(GENERAL_XP))
+	perks.body.append(Lang.t(GENERAL_PVP_GOLD))
 	out.append(perks)
 	return out
 
@@ -607,7 +630,7 @@ static func siege_upkeep_entry() -> Entry:
 	e.body.append(Lang.t("Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz i Górnik nie płacą.")
 			% SiegeUpkeep.MAX_DAYS)
 	e.body.append(Lang.t("Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę."))
-	e.body.append(Lang.t("Koszt na dobę pokazuje okienko złota na górnym pasku."))
+	e.body.append(Lang.t("Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku."))
 	return e
 
 
@@ -615,8 +638,10 @@ static func siege_upkeep_entry() -> Entry:
 static func start_entry() -> Entry:
 	var start := Entry.new(Lang.t("Obóz ataku"), -1)
 	start.body.append(Lang.t("Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi."))
-	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Przy każdym oddziale wybierasz obóz 1 albo 2."))
-	start.body.append(Lang.t("Rezerwy wchodzą z pierwszego obozu. Na zamku-bocie jest jeden obóz."))
+	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu."))
+	start.body.append(Lang.t("Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają."))
+	start.body.append(Lang.t("Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego."))
+	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
 	return start
 
 

@@ -172,7 +172,7 @@ func test_status_and_card() -> bool:
 			"stawka najwyższego poziomu z Mennicą przyjęta")
 	assert_true(TaxNet.parse_status([{"gold": 0, "days": 0, "rate": 1, "mine_rate": top + 1}], 0) == null,
 			"ponad nią odrzucona")
-	assert_true(TaxNet.mine_card_info(null, 1, 0, true, 2).begins_with("Skrzynia: +4 zł co"), "karta przed zegarem")
+	assert_true(TaxNet.mine_card_info(null, 1, 0, true, 2).begins_with("Skrzynia: +4 Zł co"), "karta przed zegarem")
 	var main: GDScript = load("res://scripts/main.gd")
 	assert_eq(main.card_output(K.GOLD_FOUNDRY, 7, null, 2, 2, 1),
 			[[Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+2/cykl kopalni"]], "karta Mennicy: +2")

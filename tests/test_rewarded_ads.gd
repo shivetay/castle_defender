@@ -532,7 +532,7 @@ func test_flow_waits_for_castle_sync() -> bool:
 	net.sync_state.player_id = UID
 	net.sync_state.revision = 5
 	net.sync_state.nickname = "Mieszko"
-	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, {}, "Mieszko", true)
+	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 1}, "Mieszko", true)
 	assert_true(net.is_castle_unsent(), "zlecenie budowy jeszcze nie na serwerze")
 	plugin.consented = true
 	plugin.loaded = true
@@ -553,7 +553,7 @@ func test_flow_waits_for_castle_sync() -> bool:
 	net.handle_ads(SupabaseClient.AdCall.START, HTTPRequest.RESULT_SUCCESS, 409, "{\"error\": \"daily_limit\"}")
 	assert_eq(done[-1][2], "daily_limit", "koniec próby")
 	# zapis nie dochodzi (poprzedni w drodze): po SYNC_TIMEOUT_MS nonce idzie mimo to, decyduje serwer
-	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 2}, {}, "Mieszko", true)
+	net.sync_castle(4242, SaveGame.FORMAT_VERSION, {"n": 2}, "Mieszko", true)
 	plugin.loaded = true
 	ads.watch(5)
 	assert_eq(ads.step, RewardedAds.Step.SYNCING, "znowu czeka")
@@ -583,7 +583,6 @@ func test_shop_cards_for_ads() -> bool:
 	build.used_today = 6
 	assert_eq(ShopPanel.card_state(build, 0, amounts, caps, 0), S.LIMIT, "limit oferty")
 	assert_eq(ShopPanel.button_label(S.LIMIT, build, 0), ShopPanel.LIMIT_LABEL, "napis limitu")
-	assert_eq(ShopPanel.ad_card_state(stone, amounts, caps, true, true), S.LIMIT, "łączny limit doby")
 	for o: ShopNet.Offer in [build, AdNet.offer_from(_row(4, ShopNet.Kind.BOOST, {"boost_minutes": 60}))]:
 		assert_true(PixelFont.text_width(ShopPanel.detail_text(o)) <= ShopPanel.CARD_TEXT_W, "opis mieści się: %s" % o.kind)
 	assert_true(PixelFont.text_width("%s %d/%d" % [AdNet.WATCH_LABEL, 99, 99]) <= ShopPanel.CARD_TEXT_W - 4,
@@ -658,6 +657,27 @@ func test_hud_ad_seal_rect() -> bool:
 	return true
 
 
+func test_panel_total_limit() -> bool:
+	var panel := ShopPanel.new()
+	panel.open(_economy())
+	var cat := AdNet.parse_catalog([_row(5, ShopNet.Kind.BUILD_PERCENT, {"build_percent": 25, "build_minutes": 15})], 0)
+	var o := cat.groups[0].offers[0]
+	panel.set_ads(cat, true)
+	panel.queue = BuildQueue.new()
+	assert_eq(panel.offer_state(o, 0), ShopPanel.CardState.NO_BUILD, "bez budowy")
+	o.kind = ShopNet.Kind.BOOST
+	assert_eq(panel.offer_state(o, 0), ShopPanel.CardState.READY, "do obejrzenia")
+	cat.total_today = cat.total_limit
+	assert_eq(panel.offer_state(o, 0), ShopPanel.CardState.LIMIT, "łączny limit doby")
+	cat.total_today = 0
+	cat.note_granted(999, 0)
+	assert_eq(cat.total_today, 0, "reklama spoza katalogu (wóz kupca) nie podnosi licznika")
+	cat.note_granted(5, 0)
+	assert_eq(cat.total_today, 1, "reklama Targu podnosi licznik")
+	panel.free()
+	return true
+
+
 func test_shop_panel_boost_choice() -> bool:
 	var panel := ShopPanel.new()
 	var e := _economy()
@@ -672,7 +692,7 @@ func test_shop_panel_boost_choice() -> bool:
 	assert_eq(panel.choosing_offer, 4, "×2 bez surowca: wybór")
 	assert_true(asked.is_empty(), "reklama dopiero po wyborze")
 	var view := Vector2(320, 180)
-	var card := ShopPanel.card_rect(view, 0, 0)
+	var card := ShopPanel.offer_rects(view, 0, panel.shown_groups()[0].offers)[0]
 	assert_eq(panel.target_at(ShopPanel.choice_rect(card, R.FOOD).get_center(), view), ShopPanel.Target.CHOICE + R.FOOD,
 			"przycisk żywności")
 	assert_true(ShopPanel.choice_rect(card, 2).end.x <= ShopPanel.button_rect(card).end.x, "wybór w szerokości przycisku")
@@ -685,7 +705,7 @@ func test_shop_panel_boost_choice() -> bool:
 	panel.activate(ShopPanel.Target.CARD + 5)
 	assert_eq(asked[-1], [5, -1], "skrócenie bez wyboru")
 	cat.note_granted(5, 0)
-	panel.ad_done({"kind": ShopNet.Kind.BUILD, "build_minutes": 30})
+	panel.ad_done(5, {"kind": ShopNet.Kind.BUILD, "build_minutes": 30})
 	assert_eq(panel.status, "Odebrano: -30 min budowy", "nagroda pod listą")
 	cat.total_today = cat.total_limit
 	panel.activate(ShopPanel.Target.CARD + 5)

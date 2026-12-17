@@ -8,6 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+## Najnowszy wzór `private.army_limit`: Dwór, Kwatery i budynki klas (ADR 0168).
+const ARMY_MIGRATION := "res://supabase/migrations/20270222100000_army_limit_class_buildings.sql"
 ## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025).
 const UNITS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
 const FOOD_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
@@ -40,8 +42,6 @@ func test_server_constants_match_game() -> bool:
 	assert_true(units_sql.contains("UPKEEP = %s" % str(UnitTypes.UPKEEP)), "utrzymanie jednostek")
 	assert_true(units_sql.contains("array%s" % str(UnitTypes.UPKEEP)), "tabela w private.unit_upkeep")
 	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL = %d" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[0]), "miejsca za Dwór")
-	assert_true(sql.contains("ARMY_PER_BARRACKS_LEVEL = %d" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL),
-			"miejsca za Kwatery")
 	assert_true(sql.contains("FOOD_BASE = %d" % EconomyConfig.BASE_PER_HOUR[R.FOOD]), "żywność grodu")
 	var balance := FileAccess.get_file_as_string(BALANCE_MIGRATION)
 	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
@@ -57,13 +57,15 @@ func test_server_constants_match_game() -> bool:
 	var per_age := RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE
 	assert_eq(per_age.size(), Ages.COUNT, "miejsca za Dwór w każdej epoce")
 	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(per_age)), "Dwór w epokach I–III")
-	assert_true(balance.contains("ARMY_PER_BARRACKS_LEVEL = %d" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL), "Kwatery")
 	var n := Ages.LEVELS_PER_AGE
-	assert_true(balance.contains(("select coalesce((select %d * least(greatest(b.level, 1), %d) + %d * least(greatest(b.level - %d, 0), %d)"
+	var army_sql := FileAccess.get_file_as_string(ARMY_MIGRATION)
+	assert_true(army_sql.contains(("select coalesce((select %d * least(greatest(b.level, 1), %d) + %d * least(greatest(b.level - %d, 0), %d)"
 			+ "\n        + %d * least(greatest(b.level - %d, 0), %d)") % [per_age[0], n, per_age[1], n, n, per_age[2], 2 * n, n]),
 			"wzór Dworu w private.army_limit")
-	assert_true(balance.contains("+ %d * coalesce((select sum(b.level)" % RecruitmentConfig.ARMY_PER_BARRACKS_LEVEL),
-			"Kwatery w private.army_limit")
+	for kind: int in RecruitmentConfig.ARMY_PER_LEVEL:
+		assert_true(army_sql.contains("when %d then %d" % [kind, RecruitmentConfig.ARMY_PER_LEVEL[kind]]),
+				"%s w private.army_limit" % BuildingTypes.name_of(kind))
+	assert_eq(army_sql.count(" then "), RecruitmentConfig.ARMY_PER_LEVEL.size(), "serwer nie liczy innych budynków")
 	assert_true(balance.contains("przycina poziom do 0..%d" % Ages.MAX_TOTAL_LEVEL), "najwyższy poziom")
 	assert_true(balance.contains("least(greatest(b.lvl, 0), %d)::integer" % Ages.MAX_TOTAL_LEVEL), "poziom w castle_buildings")
 	return true
@@ -112,6 +114,24 @@ func test_save_layout_read_by_server() -> bool:
 	var research := Research.new()
 	research.done["G2"] = true
 	assert_true((research.save_data()["done"] as Array).has("G2"), "zbadane kody w research.done")
+	return true
+
+
+## ADR 0168: Kwatery dają 4 miejsca za poziom, Dwór drużyny, Plac łuczniczy i Masztalnia po 2, każdy budynek osobno,
+## a plac budowy i inne budynki nic.
+func test_class_buildings_raise_army_limit() -> bool:
+	var grid := _grid(5)
+	assert_eq(Recruitment.army_limit(grid), 50, "sam Dwór 5")
+	grid.place_kind(_free_cell(grid, K.BARRACKS), K.BARRACKS, 5)
+	assert_eq(Recruitment.army_limit(grid), 70, "Kwatery 5: +20")
+	for kind: int in [K.WARBAND_HOUSE, K.ARCHERY_RANGE, K.STABLE]:
+		grid.place_kind(_free_cell(grid, kind), kind, 5)
+	assert_eq(Recruitment.army_limit(grid), 100, "trzy budynki klas 5: po +10")
+	grid.place_kind(_free_cell(grid, K.STABLE), K.STABLE, 3)
+	assert_eq(Recruitment.army_limit(grid), 106, "druga Masztalnia też się liczy")
+	grid.place_kind(_free_cell(grid, K.BARRACKS), K.BARRACKS, 0)
+	grid.place_kind(_free_cell(grid, K.SIEGE_WORKSHOP), K.SIEGE_WORKSHOP, 5)
+	assert_eq(Recruitment.army_limit(grid), 106, "plac budowy i Warsztat machin bez miejsc")
 	return true
 
 

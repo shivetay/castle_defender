@@ -196,7 +196,7 @@ func test_card_texts_fit() -> bool:
 			"mine_next_in_s": null}], 0)
 	var texts: Array[String] = [TaxNet.mine_card_info(s, 1, 0, true), TaxNet.mine_card_info(full, 15, 0, true),
 			TaxNet.mine_card_info(null, 3, 0, true), TaxNet.mine_card_info(null, 3, 0, false)]
-	assert_true(texts[0].begins_with("Z kopalni 4 zł") and texts[0].contains("+2 zł za"), "stan i odliczanie")
+	assert_true(texts[0].begins_with("Z kopalni 4 Zł") and texts[0].contains("+2 Zł za"), "stan i odliczanie")
 	for t in texts:
 		assert_true(PixelFont.text_width(t) <= 300, "„%s” mieści się w 320 px" % t)
 	var main: GDScript = load("res://scripts/main.gd")

@@ -438,11 +438,15 @@ static var _unit_atlas: ImageTexture
 ## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
-static var _hourglass_atlas: ImageTexture
 ## Dar władcy (#49) 7×7: miecz po skosie (losowa broń: stalowa głownia, złoty jelec, drewniana rękojeść) i skrzynka
 ## z deskami (losowy towar do produkcji). Rysuje je FairWheel na kole i w oknie daru.
 const SWORD: Array = [["......f", ".....fE", "....fEe", ".T.fEe.", "..TEe..", ".mkT...", "mk..T.."]]
 const CRATE: Array = [["kkkkkkk", "klwwwlk", "kmkkkmk", "kwlwlwk", "kwwlwwk", "kmlwlmk", "kkkkkkk"]]
+## Rycerz 7×7 w tytule ekranu Wojsko: popiersie w stalowym hełmie z nosalem, szeroka czerwona tunika ze złotą klamrą.
+const KNIGHT: Array = [["..fEe..", ".fEEEe.", ".ExExe.", "..TET..", ".RaaaR.", "RaaTaar", "EaaTaae"]]
+## Ikony 7×7 rysowane w tekście, w kolejności PixelFont.MARKS.
+const TEXT_MARKS: Array = [HOURGLASS[0], SWORD[0], KNIGHT[0]]
+static var _mark_atlas: ImageTexture
 ## Dwie strzałki 7×7 w przeciwne strony (Losuj w Wyprawie): górna w prawo, dolna w lewo, w kolorze napisów (INK).
 const REFRESH: Array = [["....i..", "iiiiii.", "....i..", ".......", "..i....", ".iiiiii", "..i...."]]
 static var _refresh_atlas: ImageTexture
@@ -799,7 +803,7 @@ static func draw_ad_seal(ci: CanvasItem, r: Rect2, glow: bool, active: bool = fa
 		ci.draw_texture_rect_region(_ad_seal_atlas, dst, src, Color(Palette.SHADOW, PixelUi.DIM_TINT))
 
 
-## Rysuje klepsydrę (HOURGLASS, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
+## Rysuje ikonę `i` z TEXT_MARKS (RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.
 ## Ikona pułapki `kind` 6×6 (#673) z lewym górnym rogiem w `pos`.
 static func draw_trap(ci: CanvasItem, pos: Vector2, kind: int) -> void:
 	if kind < 0 or kind >= TRAPS.size():
@@ -810,11 +814,11 @@ static func draw_trap(ci: CanvasItem, pos: Vector2, kind: int) -> void:
 			Rect2(kind * TRAP_SIZE, 0, TRAP_SIZE, TRAP_SIZE))
 
 
-static func draw_hourglass(ci: CanvasItem, pos: Vector2) -> void:
-	if _hourglass_atlas == null:
-		_hourglass_atlas = ImageTexture.create_from_image(make_atlas(HOURGLASS, RES_SIZE))
-	ci.draw_texture_rect_region(_hourglass_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
-			Rect2(0, 0, RES_SIZE, RES_SIZE))
+static func draw_mark(ci: CanvasItem, pos: Vector2, i: int) -> void:
+	if _mark_atlas == null:
+		_mark_atlas = ImageTexture.create_from_image(make_atlas(TEXT_MARKS, RES_SIZE))
+	ci.draw_texture_rect_region(_mark_atlas, Rect2(pos.floor(), Vector2(RES_SIZE, RES_SIZE)),
+			Rect2(i * RES_SIZE, 0, RES_SIZE, RES_SIZE))
 
 
 ## Rysuje dwie strzałki Losuj (REFRESH, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.

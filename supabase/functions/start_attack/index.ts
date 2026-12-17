@@ -15,6 +15,7 @@
 // #427 (ADR 0019): z planem odpowiedź mówi też (`server_losses`), czy straty armii odejmie serwer.
 // #691 (ADR 0070): armia z rezerwami idzie w kolejności wejścia z `front` (oddziały 1. fali). Limity fal sprawdza
 // begin_attack; odpowiedź oddaje zapisane fale (`front`, `squad_limit`), z których telefon i worker liczą bitwę.
+// #1147 (ADR 0172): od 3 fal żądanie niesie też `waves` (liczby oddziałów w falach), a odpowiedź je oddaje.
 // #601 (ADR 0084): pole `side` (0..3) to pierwsza strona startu na zamek-bota. Od ADR 0127 pierwszy start jest zawsze
 // domyślny i baza odrzuca każde `side` jako `bad_side`; odpowiedź oddaje zapisaną stronę (`side`, bez klucza: domyślna).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -28,9 +29,11 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "side", "revenge_of"]);
+const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "waves", "side", "revenge_of"]);
 // jak w launch_attack: AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99 (MAX_GENERAL z _shared/generals.ts)
 const MAX_ORDERS = 8;
+// #1147: BattleConfig.ATTACK_WAVES
+const MAX_WAVES = 4;
 const MAX_SIM_VERSION = 999999;
 // #601: strona startu ataku na zamek-bota (AttackSide.Side 0..3); na bocie każda strona jest wolna
 const MAX_SIDE = 3;
@@ -139,7 +142,7 @@ Deno.serve(async (req) => {
     return json({ error: "bad_bot" }, 400);
   }
   // kształt i zakresy armii sprawdza begin_attack; tu tylko rozmiar żądania
-  if (!Array.isArray(b.army) || b.army.length < 1 || b.army.length > 16) {
+  if (!Array.isArray(b.army) || b.army.length < 1 || b.army.length > MAX_WAVES * MAX_ORDERS) {
     return json({ error: "bad_army" }, 400);
   }
   // #691: liczba oddziałów 1. fali; limity fal względem epoki sprawdza begin_attack
@@ -149,6 +152,15 @@ Deno.serve(async (req) => {
       return json({ error: "bad_army" }, 400);
     }
     front = b.front;
+  }
+  // #1147: wielkości fal tylko od 3 fal; sumę i limit epoki sprawdza begin_attack
+  let waves: number[] | null = null;
+  if (b.waves !== undefined) {
+    if (front == null || !Array.isArray(b.waves) || b.waves.length < 3 || b.waves.length > MAX_WAVES ||
+      !b.waves.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MAX_ORDERS)) {
+      return json({ error: "bad_army" }, 400);
+    }
+    waves = b.waves as number[];
   }
 
   // #413: plan tylko przy zamku-bocie; kształt i zakresy rozkazów sprawdza check_plan w bazie
@@ -203,6 +215,7 @@ Deno.serve(async (req) => {
       p_sim_version: simVersion,
       p_front: front,
       p_side: side,
+      p_waves: waves,
     })
     : await admin.rpc("begin_attack", {
       p_attacker: attackerId,
@@ -212,6 +225,7 @@ Deno.serve(async (req) => {
       p_battle_seed: battleSeed,
       p_front: front,
       p_revenge: revengeOf,
+      p_waves: waves,
     });
   if (error) {
     const code = known(error);
@@ -245,6 +259,9 @@ Deno.serve(async (req) => {
   if (row.front != null) {
     payload.front = row.front;
     payload.squad_limit = row.squad_limit;
+  }
+  if (row.waves != null) {
+    payload.waves = row.waves;
   }
   if (defenderId != null) {
     payload.defender_id = defenderId;

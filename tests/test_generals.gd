@@ -643,3 +643,44 @@ func _latest_migration_with(needle: String) -> String:
 			if text.contains(needle):
 				return text
 	return ""
+
+
+## Licznik złota z łupów PvP w wierszu generała (#1158): tylko przed poziomem 3, ucięty do wymogu, mieści się po PL i EN.
+func test_panel_pvp_gold_counter() -> bool:
+	var gs := Generals.new()
+	gs.roster.append(_general(G.CHIEF))
+	gs.roster.append(_general(G.MOUND_BUILDER, 2))
+	gs.get_general(G.MOUND_BUILDER).xp = 300
+	gs.get_general(G.CHIEF).xp = 40
+	assert_eq(gs.pvp_gold_need(G.CHIEF), 0, "awans na 2 bez złota z PvP")
+	assert_eq(GeneralsPanel.row_status(gs, G.CHIEF), "Poz. 1 · PD 40/100 · 80 Zł", "poziom 1 bez licznika")
+	assert_eq(gs.pvp_gold_need(G.MOUND_BUILDER), 150, "awans na 3: 150 złota z PvP")
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 0/150",
+			"poziom 2 z licznikiem")
+	gs.add_pvp_gold(40)
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 40/150", "40 z łupów")
+	gs.add_pvp_gold(9000)
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 150/150",
+			"licznik ucięty do wymogu")
+	var w := GeneralsPanel.text_w(Vector2(320, 180))
+	assert_true(PixelFont.text_width(GeneralsPanel.row_status(gs, G.MOUND_BUILDER)) <= w, "PL mieści się")
+	Lang.load_translations()
+	Lang.locale = "en"
+	assert_true(PixelFont.text_width(GeneralsPanel.row_status(gs, G.MOUND_BUILDER)) <= w,
+			"EN mieści się: %s" % GeneralsPanel.row_status(gs, G.MOUND_BUILDER))
+	Lang.locale = "pl"
+	gs.get_general(G.MOUND_BUILDER).level = 3
+	assert_eq(gs.pvp_gold_need(G.MOUND_BUILDER), 0, "najwyższy poziom bez wymogu")
+	return true
+
+
+## Komunikat Wyszkol bez złota z PvP podaje licznik (#1158); inne wyniki jak dotąd.
+func test_promote_message_pvp_gold() -> bool:
+	var gs := Generals.new()
+	gs.roster.append(_general(G.MOUND_BUILDER, 2))
+	gs.add_pvp_gold(40)
+	assert_eq(GeneralsPanel.promote_message(gs, G.MOUND_BUILDER, Generals.Result.NO_PVP_GOLD),
+			"Brakuje złota z łupów PvP: 40/150 Zł", "licznik w komunikacie")
+	assert_eq(GeneralsPanel.promote_message(gs, G.MOUND_BUILDER, Generals.Result.NO_XP),
+			Generals.MESSAGES[Generals.Result.NO_XP], "inne wyniki bez zmian")
+	return true

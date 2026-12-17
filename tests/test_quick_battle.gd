@@ -81,8 +81,8 @@ func test_skip_button_under_speed() -> bool:
 	assert_eq(Hud.target_rect(T.SKIP, VIEW, b.x, b.y, false, false, true), Rect2(), "ukryty bez szybkiej bitwy")
 	for label: String in [Hud.skip_label(false), Hud.skip_label(true)]:
 		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się na przycisku" % label)
-	assert_eq(Hud.skip_label(true), "%d zł?" % BattleConfig.QUICK_BATTLE_GOLD, "pytanie z kosztem")
-	assert_true(Hud.skip_confirm_text().contains("%d zł" % BattleConfig.QUICK_BATTLE_GOLD), "koszt widać przed potwierdzeniem")
+	assert_eq(Hud.skip_label(true), "%d Zł?" % BattleConfig.QUICK_BATTLE_GOLD, "pytanie z kosztem")
+	assert_true(Hud.skip_confirm_text().contains("%d Zł" % BattleConfig.QUICK_BATTLE_GOLD), "koszt widać przed potwierdzeniem")
 	return true
 
 

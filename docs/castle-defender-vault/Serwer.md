@@ -70,7 +70,7 @@ test (`test-env up`, nowy APK i poprzedni APK na serwerze testowym) → serwer n
 | `supabase/tests/database/` | pgTAP (RLS i sanity); CI job „Testy bazy” |
 
 Zapis zamku (`UPDATE castles`) pomija przy zapisie gracza sprawdzenia części `data`, które się nie zmieniły
-(zwykły zapis co 15 s zmienia tylko `economy` i `goods`), a bilans surowców, towary, rate limit i łup liczą się
+(zwykły zapis, najwyżej co 45 s według [[ADR/0173-zapis-zamku-co-45-s-bez-osobnej-obrony|ADR 0173]], zmienia tylko `economy` i `goods`), a bilans surowców, towary, rate limit i łup liczą się
 zawsze ([[ADR/0036-zapis-zamku-pomija-niezmienione-czesci|ADR 0036]]). Koszt zapisu mierzy `tools/bench_castle_push.sh`
 (lokalny klaster, porównanie wersji przez `BENCH_UNTIL`).
 
@@ -127,7 +127,7 @@ Worker Godot headless + Python (`server/verifier/`): odtwarza bitwę i woła
 | Klient w `enforce` | telefon czeka na `finish_attack` ze statusem `verifying` / `failed` i odpytuje ponownie; bot odblokowuje się po potwierdzeniu serwera. Przed włączeniem `enforce` potrzebne są EF z #417 i wyższy `min_code` ([[ADR/0023-klient-czeka-na-wynik-weryfikacji|ADR 0023]]). Raport porzuconego ataku (#431): `finish_attack` w trybie „tylko stan” (`{"attack_id"}`), wdrożenie po stronie serwera przed klientem; migracja z filtrem `defense_history` i testami pgTAP ([[ADR/0028-raport-ataku-rozstrzygnietego-przez-serwer\|ADR 0028]]) |
 | Podejrzane konta | `private.suspicious_players` (SQL Editor, 7 dni) i zakładka „Podejrzane konta” w panelu admina (7 albo 30 dni): atakujący z co najmniej 3 `mismatch` albo 20 % `mismatch` przy co najmniej 5 zweryfikowanych atakach, z wynikami według `sim_version` nad listą; bez kar, decyzja ręczna ([[ADR/0122-lista-podejrzanych-kont-z-niezgodnosci-weryfikacji\|ADR 0122]]) |
 | `army_losses_min_sim` | próg wersji, od której straty armii odejmuje serwer (`0` = wyłączone, domyślnie); włączyć po wdrożeniu migracji i Edge Functions ([[ADR/0019-straty-armii-liczy-serwer\|ADR 0019]]) |
-| Fale PvE | nie idą do workera: wynik `won` z telefonu, nagroda raz na falę i konto (`end_wave`, #288). Ryzyko przyjęte na MVP; wariant twardy, gdy fale staną się powtarzalne, nagroda przestanie być jednorazowa albo suma nagród przekroczy 2× obecną ([[ADR/0024-fale-pve-limit-ekonomiczny\|ADR 0024]]). Fale po samouczku: zasoby i towary z licznika serwera, najwyżej 5 nagród na dobę, wygrana po 30 s ([[ADR/0104-nagrody-fal-po-samouczku\|ADR 0104]]) |
+| Fale PvE | nie idą do workera: wynik `won` z telefonu, nagroda raz na falę i konto (`end_wave`, #288). Ryzyko przyjęte na MVP; wariant twardy, gdy fale staną się powtarzalne, nagroda przestanie być jednorazowa albo suma nagród przekroczy 2× obecną ([[ADR/0024-fale-pve-limit-ekonomiczny\|ADR 0024]]). Fale po samouczku: zasoby i towary z licznika serwera, najwyżej 5 nagród na dobę, wygrana po 30 s ([[ADR/0104-nagrody-fal-po-samouczku\|ADR 0104]]). Stan limitu i czas do następnej nagrody gra czyta z `wave_rewards_status` (tylko własny, #1156) |
 
 Ryzyka: testowy worker piszący do prod (blokuje to `test-env`); pack bez wiersza `sim_versions` → `unsupported_version`
 / ataki `failed`; wspólne hasło między projektami.
@@ -153,7 +153,8 @@ Ryzyka: testowy worker piszący do prod (blokuje to `test-env`); pack bez wiersz
 **Najpierw serwer, potem telefony.** Pełna lista: `docs/PO-WYDANIU.md`.
 
 1. Tag / Release w GitHubie (CI zielone, pack `verify_$SIM.pck` w Release).
-2. Staging: migracje + EF + smoke na debug APK.
+2. Staging: migracje + EF + smoke na debug APK (GitHub Release albo, po zatwierdzeniu joba `drive-debug-apk`, Dysk Google:
+   [[ADR/0170-debug-apk-na-dysku-google|ADR 0170]]).
 3. Prod (gdy istnieje): te same migracje → EF → VPS pack + `sim_versions` + restart workera.
 4. Dopiero potem AAB / Play z kluczem **prod**: zatwierdzasz job `play-internal` w przebiegu `Wydanie`,
    który wgrywa AAB na test wewnętrzny ([[ADR/0138-automatyczne-wgrywanie-aab-na-test-wewnetrzny|ADR 0138]]).

@@ -1,7 +1,8 @@
 // push_token (#30, ADR 0012): zapis albo usunięcie tokenu FCM urządzenia gracza. Id gracza idzie wyłącznie
 // z tokenu JWT, nigdy z treści. Klient nie ma uprawnień do `public.push_tokens`, więc to jedyna droga zapisu.
-// Treść: {"token": "<token FCM>", "attacks": true|false, "merchant": true|false} zapisuje token z przełącznikami
-// „Ataki” i „Wóz kupca” (#1013; starszy klient bez `merchant`: przełącznik wozu zostaje, jaki był),
+// Treść: {"token": "<token FCM>", "attacks": true|false, "merchant": true|false, "lang": "pl"|"en"} zapisuje token
+// z przełącznikami „Ataki” i „Wóz kupca” (#1013) i językiem pushy (ADR 0169); starszy klient bez `merchant` albo `lang`:
+// zapisana wartość zostaje, jaka była,
 // {"token": "<token FCM>", "remove": true} usuwa własny token (wyłączenie powiadomień na urządzeniu).
 // Odpowiedź: {"ok": true}; ponad 20 zapisów na godzinę: 429 {"error": "rate_limited"}. Token nie trafia do logów ani do odpowiedzi.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -48,10 +49,12 @@ Deno.serve(async (req) => {
     return json({ error: "invalid_body" }, 400);
   }
   const b = body as Record<string, unknown>;
-  const keys = Object.keys(b).sort().join(",");
-  const remove = keys === "remove,token" && b.remove === true;
-  const register = (keys === "attacks,token" || (keys === "attacks,merchant,token" && typeof b.merchant === "boolean"))
-    && typeof b.attacks === "boolean";
+  const keys = Object.keys(b);
+  const remove = keys.length === 2 && "token" in b && b.remove === true;
+  const register = keys.every((k) => ["token", "attacks", "merchant", "lang"].includes(k))
+    && typeof b.attacks === "boolean"
+    && (!("merchant" in b) || typeof b.merchant === "boolean")
+    && (!("lang" in b) || b.lang === "pl" || b.lang === "en");
   if (!remove && !register) {
     return json({ error: "invalid_body" }, 400);
   }
@@ -70,6 +73,7 @@ Deno.serve(async (req) => {
       p_token: b.token,
       p_attacks: b.attacks,
       p_merchant: typeof b.merchant === "boolean" ? b.merchant : null,
+      p_lang: typeof b.lang === "string" ? b.lang : null,
     });
   if (error) {
     // limit 20 zapisów na godzinę (push_token_register, review #402)

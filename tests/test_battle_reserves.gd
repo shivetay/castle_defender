@@ -277,6 +277,40 @@ func test_waves_cap_is_enforced() -> bool:
 	return true
 
 
+## 3 i 4 fale (ADR 0172): wielkości fal mówią, do której fali należy oddział, a limit pola się nie zmienia.
+func test_four_waves_with_sizes() -> bool:
+	var army: Array = []
+	for i in 7:
+		army.append([U.PEASANT, 2])
+	var b := _battle(army)
+	var sizes: Array[int] = [2, 1, 3, 1]
+	assert_true(b.set_waves(2, 3, sizes), "2 + 1 + 3 + 1 przy limicie 3")
+	assert_eq(_on_field(b), [1, 2, 3] as Array[int], "naraz walczy limit epoki")
+	assert_eq(range(1, 8).map(func(sq: int) -> int: return b.wave_of(sq)), [1, 1, 2, 3, 3, 3, 4], "fala każdego oddziału")
+	b.step()
+	for sq in [1, 2, 3]:
+		_kill_squad(b, sq)
+	for i in ENTRY_TICKS + 1:
+		b.step()
+	assert_eq(_on_field(b).filter(func(sq: int) -> bool: return sq > 3), [4, 5, 6], "wchodzi 3. fala")
+	for sq in [4, 5, 6]:
+		_kill_squad(b, sq)
+	for i in ENTRY_TICKS + 1:
+		b.step()
+	assert_true(_on_field(b).has(7), "na końcu 4. fala")
+	assert_true(not _battle(army).set_waves(2, 3), "bez wielkości najwyżej dwie fale")
+	return true
+
+
+func test_wave_sizes_are_checked() -> bool:
+	assert_eq(AttackPlan.waves_from(2, 3, 7, [2.0, 1.0, 3.0, 1.0]), Vector2i(2, 3), "4 fale z JSON")
+	assert_eq(AttackPlan.sizes_from([2.0, 1.0, 3.0]), [2, 1, 3] as Array[int], "wielkości z JSON")
+	for bad: Variant in [[2, 3, 3], [2, 1, 3], [3, 1, 2, 1], [2, 4, 1], [2, 0, 3, 2], [2, 2, 1, 1, 1], [2, 5], [], "zły", [2, "1", 4]]:
+		assert_eq(AttackPlan.waves_from(2, 3, 7, bad), Vector2i(-1, -1), "złe fale: %s" % [bad])
+	assert_eq(AttackPlan.waves_from(null, null, 7, [2, 1, 3, 1]), Vector2i(-1, -1), "wielkości bez frontu")
+	return true
+
+
 func test_reserves_are_deterministic() -> bool:
 	var a := _battle([[U.PEASANT, 3], [U.PEASANT, 3], [U.PEASANT, 3], [U.AXE_WARRIOR, 5], [U.ARCHER, 5],
 			[U.RIDER, 5]], 99)

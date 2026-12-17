@@ -112,7 +112,8 @@ class Offer:
 	var owned := false
 	## Oferta wozu kupca (#268) kupiona już w tej wizycie.
 	var bought := false
-	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia.
+	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia. `daily_limit` 0: oferta
+	## wozu kupca (ADR 0174), bez limitu doby, raz na wizytę (`bought`).
 	var ad := false
 	var daily_limit := 0
 	var used_today := 0
@@ -136,6 +137,11 @@ class Visit:
 	extends RefCounted
 	var group: Group
 	var leaves_at_ms := 0
+
+
+## Katalog wozu razem z ofertami za reklamę; bez `p_ads` serwer ich nie podaje (starsza gra, ADR 0174).
+static func merchant_request() -> Dictionary:
+	return {"p_ads": true}
 
 
 static func claim_request(offer_id: int) -> Dictionary:
@@ -209,6 +215,7 @@ static func parse_merchant(rows: Variant, now_ms: int) -> Visit:
 		var offer := offer_from(r, now_ms)
 		if offer == null or _int(r.get("group_id"), -1) <= 0:
 			continue
+		offer.ad = r.get("ad") == true
 		if v.group == null:
 			var left := visit_left_ms(r.get("visit_ends_at"), r.get("server_now"))
 			if left <= 0:

@@ -53,7 +53,7 @@ func _done(c: SupabaseClient) -> void:
 
 
 func _sync(c: SupabaseClient, n: int = 1) -> void:
-	c.sync_castle(SEED, SaveGame.FORMAT_VERSION, {"n": n}, {}, "Mieszko", true)
+	c.sync_castle(SEED, SaveGame.FORMAT_VERSION, {"n": n}, "Mieszko", true)
 
 
 ## Odpowiedź serwera na ostatnie żądanie zamku.

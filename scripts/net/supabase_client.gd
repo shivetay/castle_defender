@@ -6,7 +6,7 @@ extends Node
 ## mieć w kliencie) stoi w stanie DISABLED i nie wysyła niczego.
 ## Klient nie jest zaufany (skill `pvp-anti-cheat`): to konto służy tylko do zapisu własnych danych
 ## przez RLS, a wynik ataku, łup i ranking liczy serwer. Tokenów i odpowiedzi API nie logujemy.
-## W ONLINE synchronizuje zamek i obronę z serwerem (#23, logika w `CastleSync`): przy połączeniu czyta
+## W ONLINE synchronizuje zamek (razem z obroną) z serwerem (#23, logika w `CastleSync`): przy połączeniu czyta
 ## własny zamek, potem zapisuje zmiany najwyżej co `PUSH_INTERVAL_S` z kontrolą rewizji, a po reinstalacji
 ## przywraca zamek z serwera (`castle_restored`).
 
@@ -135,6 +135,8 @@ signal tax_claimed(claim: Dictionary, error: String)
 signal tax_percent_set(percent: int, error: String)
 ## Ochrona nowego gracza (#1124): sekundy do jej końca według serwera (0: nie ma jej albo właśnie się skończyła).
 signal newcomer_loaded(left_s: int)
+## Licznik nagród za fale Oblężenia (#1156) dotarł z serwera: `wave_rewards()`.
+signal wave_rewards_loaded
 ## Dar władcy (#49, ADR 0119): stan z serwera albo `ok` = false (brak sieci, błąd, dar niedostępny).
 signal login_reward_loaded(status: LoginRewardNet.Status, ok: bool)
 ## Odbiór Daru władcy: wynik albo kod błędu (`error`, pusty przy sukcesie).
@@ -157,7 +159,7 @@ enum State { DISABLED, CONNECTING, ONLINE, OFFLINE }
 enum Outcome { OK, REJECTED, NETWORK }
 enum Call { NONE, SIGNUP, REFRESH }
 ## Kroki synchronizacji zamku (#23): odczyt, założenie, zapis z rewizją, obrona i nick.
-enum CastleCall { NONE, GET, INSERT, PUSH, DEFENSE_PATCH, DEFENSE_INSERT, NICKNAME, SEASON }
+enum CastleCall { NONE, GET, INSERT, PUSH, NICKNAME, SEASON }
 ## Żądanie ataku na gracza w toku (#240).
 enum AttackCall { NONE, START, FINISH, LAUNCH, REPLAY, WAVE_START, WAVE_FINISH }
 ## Żądanie zwiadu w toku (#28).
@@ -189,8 +191,8 @@ const TIMEOUT_S := 15.0
 const SIGNUP_PATH := "/auth/v1/signup"
 const REFRESH_PATH := "/auth/v1/token?grant_type=refresh_token"
 ## Zamek idzie na serwer najwyżej raz na tyle sekund (zapis lokalny jest dużo częstszy);
-## przy wyjściu z gry `flush()` wysyła od razu.
-const PUSH_INTERVAL_S := 15.0
+## przy wyjściu z gry i przed akcją, która liczy się z kopii na serwerze, `flush()` wysyła od razu (ADR 0173).
+const PUSH_INTERVAL_S := 45.0
 ## Ile razy z rzędu zapis może trafić na konflikt rewizji, zanim klient poczeka na nowy zapis.
 const MAX_CONFLICTS := 3
 ## Kod Postgresa w odpowiedzi PostgREST (409) przy naruszeniu klucza obcego: wiersza gracza już nie ma.
@@ -285,6 +287,16 @@ var _newcomer_user := ""
 var _newcomer_next_ticks := 0
 ## Konto, którego ochrona już się skończyła: jej stan się nie zmieni, więc gra go nie pobiera.
 var _newcomer_ended_user := ""
+## Licznik nagród za fale (#1156) idzie osobnym połączeniem, naraz jedno żądanie.
+var _wave_rewards_http: HTTPRequest
+var _wave_rewards_busy := false
+## Ostatni licznik z serwera (null: nieznany) i konto, którego dotyczy żądanie i licznik.
+var _wave_rewards: WaveRewards = null
+var _wave_rewards_user := ""
+## Najwcześniejsze następne pobranie licznika (Time.get_ticks_msec): po połączeniu i po fali od razu, potem co REFRESH_S.
+var _wave_rewards_next_ticks := 0
+## Licznik zmienił się, gdy żądanie było w drodze: odpowiedź może być stara, więc po niej idzie następne.
+var _wave_rewards_again := false
 ## Dar władcy (#49) idzie osobnym połączeniem, naraz jedno żądanie (LoginRewardNet.Action).
 var _gift: HTTPRequest
 var _gift_call: int = LoginRewardNet.Action.NONE
@@ -363,14 +375,15 @@ var _castle_data: Dictionary = {}
 var castle_stamp := 0
 var _sent_stamp := 0
 var _saved_stamp := 0
-var _defense_data: Dictionary = {}
 var _nickname := ""
 ## Czy gracz ma tożsamość z onboardingu (bez niej zamek nie idzie na serwer, ale może z niego wrócić).
 var _can_push := false
 ## Najnowszy stan nie jest jeszcze na serwerze. Gdy żądanie trwa, nowy zapis tylko podmienia dane.
 var _castle_dirty := false
-## Zamek jest na serwerze, ale obrona albo nick nie doszły (błąd po udanym zapisie zamku): ponowić je.
-var _defense_dirty := false
+## Zamek jest na serwerze, ale nick nie doszedł (błąd po udanym zapisie zamku): ponowić go.
+var _nickname_dirty := false
+## Trwa obsługa odpowiedzi na zapis zamku (#801): zapis z niej czeka na jej koniec.
+var _castle_settling := false
 ## Rewizja zamku, który właśnie wraca na telefon; trafia do `sync.json` dopiero po `confirm_restore`.
 var _pull_revision := -1
 ## Konto, dla którego w tej sesji odczytano zamek z serwera (pusty: trzeba odczytać).
@@ -400,6 +413,8 @@ var mail_requests: Array[Dictionary] = []
 var tax_requests: Array[Dictionary] = []
 ## Testy: ścieżki żądań ochrony nowego gracza (#1124) poza `sent_requests`, bo stan pobiera się sam po połączeniu.
 var newcomer_requests: Array[String] = []
+## Testy: ile razy gra pytała o licznik nagród za fale (#1156), poza `sent_requests`, bo pobiera się sam.
+var wave_rewards_requests := 0
 ## Testy: żądania Daru władcy (#49) poza `sent_requests` (action, body).
 var gift_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
@@ -418,7 +433,6 @@ var ruler_requests: Array[Dictionary] = []
 var treasury_requests: Array[Dictionary] = []
 var _sent_save_version := 0
 var _sent_data: Dictionary = {}
-var _sent_defense: Dictionary = {}
 var _sent_nickname := ""
 
 
@@ -508,6 +522,10 @@ func _ready() -> void:
 	_newcomer.timeout = TIMEOUT_S
 	add_child(_newcomer)
 	_newcomer.request_completed.connect(_on_newcomer_completed)
+	_wave_rewards_http = HTTPRequest.new()
+	_wave_rewards_http.timeout = TIMEOUT_S
+	add_child(_wave_rewards_http)
+	_wave_rewards_http.request_completed.connect(_on_wave_rewards_completed)
 	_gift = HTTPRequest.new()
 	_gift.timeout = TIMEOUT_S
 	add_child(_gift)
@@ -582,6 +600,8 @@ func _process(delta: float) -> void:
 	if state == State.ONLINE and _newcomer_call == NewcomerCall.NONE and ticks >= _newcomer_next_ticks \
 			and _newcomer_ended_user != user_id():
 		_newcomer_send(NewcomerCall.LEFT, NewcomerNet.LEFT_PATH)
+	if state == State.ONLINE and not _wave_rewards_busy and ticks >= _wave_rewards_next_ticks:
+		_wave_rewards_send()
 	if state == State.ONLINE and _gift_call == LoginRewardNet.Action.NONE and ticks >= _gift_next_ticks:
 		load_login_reward()
 	if _push_wait > 0.0:
@@ -828,7 +848,7 @@ func clear_update_block() -> void:
 ## woła to też po wejściu w ONLINE). Zapis idzie najwyżej co `PUSH_INTERVAL_S`; w trakcie żądania
 ## nowy stan tylko podmienia poprzedni, więc częsty zapis lokalny niczego nie gubi.
 ## `nickname` pusty i `can_push` false: gracz bez tożsamości, zamek może tylko wrócić z serwera.
-func sync_castle(map_seed: int, save_version: int, data: Dictionary, defense: Dictionary = {},
+func sync_castle(map_seed: int, save_version: int, data: Dictionary,
 		nickname: String = "", can_push: bool = true) -> void:
 	if not CastleSync.is_valid_map_seed(map_seed):
 		return
@@ -836,7 +856,6 @@ func sync_castle(map_seed: int, save_version: int, data: Dictionary, defense: Di
 	_castle_save_version = save_version
 	_castle_data = data
 	castle_stamp += 1
-	_defense_data = defense
 	_nickname = nickname
 	_can_push = can_push
 	_castle_dirty = true
@@ -1244,16 +1263,16 @@ func handle_reports(result: int, code: int, body: String) -> void:
 	defense_reports_loaded.emit(DefenseLog.parse_history(SupabaseConfig.parse_json(body)), true)
 
 
-## Zapis tokenu push urządzenia z przełącznikami „Ataki” i „Wóz kupca” (#30, #1013, Edge Function `push_token`); odpowiedź
+## Zapis tokenu push urządzenia z przełącznikami „Ataki” i „Wóz kupca” i językiem (#30, #1013, ADR 0169, Edge Function `push_token`); odpowiedź
 ## w `push_token_saved`. Id gracza serwer bierze z tokenu konta. False: brak sieci, zły token albo
 ## poprzedni zapis jeszcze trwa.
-func save_push_token(token: String, attacks: bool, merchant: bool) -> bool:
+func save_push_token(token: String, attacks: bool, merchant: bool, lang: String) -> bool:
 	if _push_pending or not is_online() or user_id().is_empty() or not PushNotifications.is_valid_token(token):
 		return false
 	if not fake_transport and _push == null:
 		return false
 	_push_pending = true
-	_send_push(PushNotifications.save_request(token, attacks, merchant))
+	_send_push(PushNotifications.save_request(token, attacks, merchant, lang))
 	return true
 
 
@@ -1269,12 +1288,12 @@ func _send_push(body: Dictionary) -> void:
 
 
 ## Obsługa odpowiedzi zapisu tokenu (bez sieci, wołana też z testów). Treści nie logujemy.
-## Serwer sprzed #1013 nie zna pola `merchant` (400 `invalid_body`): wtedy raz ponawiamy zapis bez niego, żeby
-## token i Ataki zapisały się mimo to (przełącznik wozu i tak nic tam nie robi).
+## Serwer sprzed ADR 0169 nie zna pola `lang` (400 `invalid_body`): wtedy raz ponawiamy zapis bez niego, żeby
+## token i przełączniki zapisały się mimo to (pushe są tam tylko po polsku).
 func handle_push(result: int, code: int, body: String) -> void:
-	if code == 400 and _push_body.has("merchant") and edge_error(result, code, body) == "invalid_body":
+	if code == 400 and _push_body.has("lang") and edge_error(result, code, body) == "invalid_body":
 		var legacy := _push_body.duplicate()
-		legacy.erase("merchant")
+		legacy.erase("lang")
 		_send_push(legacy)
 		return
 	_push_pending = false
@@ -1289,19 +1308,22 @@ func load_replay(attack_id: String) -> bool:
 
 
 ## Start ataku na gracza `defender_id` armią `army` (oddziały [rodzaj, liczba]); odpowiedź przychodzi
-## w `attack_started`. Armia z rezerwami (#691) idzie w kolejności wejścia z `front` (oddziały 1. fali);
+## w `attack_started`. Armia z rezerwami (#691) idzie w kolejności wejścia z `front` (oddziały 1. fali),
+## a od 3 fal z ich wielkościami `sizes` (ADR 0172);
 ## `revenge_of` to id ataku przy Odwecie (#41). False: brak sieci albo inne żądanie ataku jeszcze trwa (wtedy nic nie idzie).
-func start_attack(defender_id: String, army: Array, front: int = 0, revenge_of: String = "") -> bool:
+func start_attack(defender_id: String, army: Array, front: int = 0, revenge_of: String = "",
+		sizes: Array[int] = []) -> bool:
 	return _attack_send(AttackCall.START, AttackStart.PATH,
-			AttackStart.request_player(defender_id, army, front, revenge_of))
+			AttackStart.request_player(defender_id, army, front, revenge_of, sizes))
 
 
 ## Start ataku na zamek-bota `bot_idx` (#242, ranking PvE) armią `army`, z planem `plan` i rodzajem generała
 ## `general` (#413: serwer od razu zatwierdza plan); odpowiedź w `attack_started` (z `bot_idx`, seedem bitwy
 ## i danymi bitwy z serwera). False: brak sieci albo inne żądanie ataku jeszcze trwa.
-func start_bot_attack(bot_idx: int, army: Array, plan: AttackPlan = null, general: int = -1, front: int = 0) -> bool:
+func start_bot_attack(bot_idx: int, army: Array, plan: AttackPlan = null, general: int = -1, front: int = 0,
+		sizes: Array[int] = []) -> bool:
 	return _attack_send(AttackCall.START, AttackStart.PATH,
-			AttackStart.request_bot(bot_idx, army, plan, general, front))
+			AttackStart.request_bot(bot_idx, army, plan, general, front, sizes))
 
 
 ## Wynik ataku (`AttackFinish.request` / `PlayerCastle.finish_request`); odpowiedź w `attack_finished`.
@@ -1391,7 +1413,7 @@ func load_shop() -> bool:
 ## Katalog wozu kupca (#268, `public.merchant_catalog`); odpowiedź w `merchant_loaded`. False: brak sieci albo inne
 ## żądanie sklepu jeszcze trwa.
 func load_merchant() -> bool:
-	return _shop_send(ShopCall.MERCHANT, ShopNet.MERCHANT_PATH, {})
+	return _shop_send(ShopCall.MERCHANT, ShopNet.MERCHANT_PATH, ShopNet.merchant_request())
 
 
 ## Czy wóz kupca stoi teraz przy zamku (#268, ADR 0120): flaga wizyty aktywna i z oboma końcami okna. Tylko
@@ -1719,6 +1741,52 @@ func _newcomer_send(call: int, path: String) -> bool:
 func _on_newcomer_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_newcomer(_newcomer_call, result, code, body.get_string_from_utf8())
+
+
+## Ostatni licznik nagród za fale (#1156) obecnego konta albo null, gdy gra go jeszcze nie zna.
+func wave_rewards() -> WaveRewards:
+	return _wave_rewards if _wave_rewards_user == user_id() else null
+
+
+## Świeży licznik nagród za fale przy następnej klatce (otwarcie okna Oblężenia, koniec fali, powrót do gry).
+func refresh_wave_rewards() -> void:
+	_wave_rewards_next_ticks = 0
+	_wave_rewards_again = _wave_rewards_busy
+
+
+## Obsługa odpowiedzi licznika (bez sieci, wołana też z testów). Przy błędzie zostaje poprzedni licznik.
+func handle_wave_rewards(result: int, code: int, body: String) -> void:
+	_wave_rewards_busy = false
+	var again := _wave_rewards_again or _wave_rewards_user != user_id()
+	_wave_rewards_again = false
+	_wave_rewards_next_ticks = 0 if again else Time.get_ticks_msec() + WaveRewards.REFRESH_S * 1000
+	if again or outcome_of(result, code) != Outcome.OK:
+		return
+	var loaded := WaveRewards.parse(SupabaseConfig.parse_json(body), Time.get_ticks_msec())
+	if loaded == null:
+		return
+	_wave_rewards = loaded
+	wave_rewards_loaded.emit()
+
+
+func _wave_rewards_send() -> void:
+	if not is_online() or user_id().is_empty() or (_wave_rewards_http == null and not fake_transport):
+		return
+	_wave_rewards_busy = true
+	if _wave_rewards_user != user_id():
+		_wave_rewards = null
+		_wave_rewards_user = user_id()
+	if fake_transport:
+		wave_rewards_requests += 1
+		return
+	var err := _wave_rewards_http.request(config.url + WaveRewards.STATUS_PATH, rest_headers(), HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		handle_wave_rewards(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+
+
+func _on_wave_rewards_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_wave_rewards(result, code, body.get_string_from_utf8())
 
 
 ## Stan Daru władcy (#49, akcja `status`); odpowiedź w `login_reward_loaded`. False: brak sieci albo inne żądanie
@@ -2167,7 +2235,7 @@ func _forget_castle() -> void:
 	sync_state.season = season
 	sync_state.save(sync_path)
 	_castle_dirty = false
-	_defense_dirty = false
+	_nickname_dirty = false
 	_force_pull = false
 	_base_revision = -1
 
@@ -2385,7 +2453,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 		return
 	var outcome := outcome_of(result, code)
 	if outcome != Outcome.OK:
-		if (call == CastleCall.INSERT or call == CastleCall.DEFENSE_INSERT) and player_missing(code, body):
+		if call == CastleCall.INSERT and player_missing(code, body):
 			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
 			_account_lost()
 			return
@@ -2397,12 +2465,6 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):
 			_castle_rejected(call)
-			return
-		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.DEFENSE_PATCH or call == CastleCall.DEFENSE_INSERT):
-			# obrona inna niż w zamku na serwerze (#421, `defense_mismatch`): ta sama nie przejdzie, więc jak
-			# przy konflikcie czytamy zamek od nowa i zapisujemy go razem z obroną
-			_defense_dirty = false
-			_castle_conflict()
 			return
 		_castle_failed(call, code)
 		if call == CastleCall.GET:
@@ -2423,10 +2485,9 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			_conflicts = 0
 			_castle_saved(revision)
 			_saved_stamp = _sent_stamp
-			# obrona zajmuje kanał przed sygnałami (#801): zapis zamku z ich obsługi czeka na koniec łańcucha
-			# (`_castle_pump` po nicku), zamiast iść w trakcie tej odpowiedzi i zgubić odpowiedź na siebie
-			_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
-					CastleSync.update_body(_sent_save_version, _sent_defense), true)
+			# zapis zamku z obsługi sygnałów czeka na jej koniec (#801), zamiast iść w trakcie tej odpowiedzi; układ
+			# obrony zapisuje serwer razem z zamkiem (ADR 0051)
+			_castle_settling = true
 			var delta := CastleSync.loot_from_rows(rows)
 			# utrzymanie machin (#535) idzie osobnym sygnałem z własnym komunikatem, a nie jako strata w łupie
 			var charged := CastleSync.siege_charged_from_rows(rows)
@@ -2443,13 +2504,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var doctrine := CastleSync.doctrine_from_rows(rows)
 			if not doctrine.is_empty():
 				doctrine_synced.emit(doctrine[0], doctrine[1])
-		CastleCall.DEFENSE_PATCH:
-			if CastleSync.first_row(rows).is_empty():
-				_castle_send(CastleCall.DEFENSE_INSERT, HTTPClient.METHOD_POST, CastleSync.DEFENSE_PATH,
-						CastleSync.defense_insert_body(user_id(), _sent_save_version, _sent_defense), false)
-			else:
-				_castle_send_nickname()
-		CastleCall.DEFENSE_INSERT:
+			_castle_settling = false
 			_castle_send_nickname()
 		CastleCall.SEASON:
 			_castle_on_season(CastleSync.first_row(rows))
@@ -2464,7 +2519,8 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 func _castle_pump() -> void:
 	if update_blocked:
 		return
-	if _castle_call != CastleCall.NONE or _castle_hold or not (_castle_dirty or _defense_dirty):
+	if _castle_call != CastleCall.NONE or _castle_settling or _castle_hold \
+			or not (_castle_dirty or _nickname_dirty):
 		return
 	if not is_online() or (_rest == null and not fake_transport) or user_id().is_empty():
 		return
@@ -2476,7 +2532,9 @@ func _castle_pump() -> void:
 	if _castle_dirty:
 		_castle_push()
 	else:
-		_defense_push()
+		_nickname_dirty = false
+		_sent_nickname = _nickname
+		_castle_send_nickname()
 
 
 ## Decyzja po odczycie zamku; true, gdy zamek wraca z serwera (`castle_restored`).
@@ -2516,7 +2574,7 @@ func _castle_on_get(row: Dictionary) -> bool:
 			# znacznik restore_pending nie pozwala nadpisać serwera starym zamkiem z telefonu
 			_castle_hold = true
 			_castle_dirty = false
-			_defense_dirty = false
+			_nickname_dirty = false
 			_pull_revision = int(row.get("revision", 0))
 			if sync_state.player_id != uid:
 				sync_state.player_id = uid
@@ -2549,7 +2607,7 @@ func _castle_on_season(row: Dictionary) -> void:
 	if not reset.is_empty():
 		_castle_hold = true
 		_castle_dirty = false
-		_defense_dirty = false
+		_nickname_dirty = false
 		season_reset.emit(int(reset[0]), int(reset[1]))
 		return
 	if CastleSync.reset_unseen(row, sync_state.revision_for(uid), sync_state.force_push):
@@ -2585,20 +2643,11 @@ func _castle_push() -> void:
 	if _base_revision < 0:
 		_base_revision = sync_state.revision_for(user_id())
 	_castle_dirty = false
-	_defense_dirty = false
+	_nickname_dirty = false
 	_capture_sent()
 	_push_wait = PUSH_INTERVAL_S
 	_castle_send(CastleCall.PUSH, HTTPClient.METHOD_PATCH, CastleSync.push_path(user_id(), _base_revision),
 			CastleSync.update_body(_sent_save_version, _sent_data), true)
-
-
-## Ponawia samą obronę i nick (zamek już jest na serwerze), z najnowszego stanu z gry.
-func _defense_push() -> void:
-	_defense_dirty = false
-	_capture_sent()
-	_push_wait = PUSH_INTERVAL_S
-	_castle_send(CastleCall.DEFENSE_PATCH, HTTPClient.METHOD_PATCH, CastleSync.defense_path(user_id()),
-			CastleSync.update_body(_sent_save_version, _sent_defense), true)
 
 
 ## Zamek na serwerze ma rewizję `revision` i jest zgodny z telefonem.
@@ -2665,7 +2714,7 @@ func _account_lost() -> void:
 	_checked_user = ""
 	_castle_hold = true
 	_castle_dirty = false
-	_defense_dirty = false
+	_nickname_dirty = false
 	_force_pull = false
 	_push_wait = 0.0
 	_base_revision = -1
@@ -2697,11 +2746,13 @@ func _castle_failed(call: int, code: int) -> void:
 		_castle_dirty = true
 	if call == CastleCall.GET or call == CastleCall.SEASON or call == CastleCall.INSERT:
 		_checked_user = ""
-	if call == CastleCall.DEFENSE_PATCH or call == CastleCall.DEFENSE_INSERT or call == CastleCall.NICKNAME:
-		# zamek już jest na serwerze, a start_attack kopiuje obronę z defense_layouts: ponowić obronę
-		_defense_dirty = true
 	_failures_castle += 1
-	_push_wait = float(retry_delay(_failures_castle))
+	var wait := float(retry_delay(_failures_castle))
+	if call == CastleCall.NICKNAME:
+		# zamek już doszedł: odrzucany nick nie może skracać przerwy do następnego zapisu zamku
+		_nickname_dirty = true
+		wait = maxf(wait, _push_wait)
+	_push_wait = wait
 
 
 func _castle_send_nickname() -> void:
@@ -2717,7 +2768,6 @@ func _capture_sent() -> void:
 	_sent_save_version = _castle_save_version
 	_sent_data = _castle_data
 	_sent_stamp = castle_stamp
-	_sent_defense = _defense_data
 	_sent_nickname = _nickname
 
 

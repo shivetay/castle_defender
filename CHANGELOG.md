@@ -11,6 +11,71 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.24.0] - 2026-12-16
+
+### Dodane
+
+- Panel admina: liczniki i lista aktywnych graczy (#1154)
+- Wynik bitwy: przyczyna porażki i zwycięstwa (#1155) (#1159)
+- Generałowie: licznik złota z łupów PvP przy generale (#1158) (#1163)
+- Oblężenie: licznik nagród za fale i czas do następnej (#1156) (#1164)
+
+### Zmienione
+
+- Rzadszy zapis zamku na serwerze: co 45 s i bez osobnego zapisu obrony (#1161)
+
+### Naprawione
+
+- Oblężenie dużego zamku nie zamraża obrazu przy ×4 (#1157) (#1162)
+- Szybszy zapis zamku: serwer nie liczy dwa razy tych samych sprawdzeń (#1160)
+
+## [0.23.0] - 2026-12-16
+
+### Naprawione
+
+- Skład wyprawy: na początku wypełniona tylko fala 1, a pełna fala mówi, co zrobić (#1147) (#1152)
+
+## [0.22.0] - 2026-12-16
+
+### Dodane
+
+- Atak: po zwiadzie fala 2 wchodzi z drugiego obozu (#1145) (#1146)
+
+## [0.21.0] - 2026-12-16
+
+### Dodane
+
+- Powiadomienia push w języku gracza i działający push o wozie kupca (#1138)
+- Większy limit armii z budynków wojska i większe fale ataku (#1136)
+- Atak: po zwiadzie oddziały i machiny od razu dzielą się na dwa obozy (#1140) (#1142)
+
+### Zmienione
+
+- Notatka z wdrożenia 0.20.0 (#1134)
+- Wydanie: debug APK na Dysk Google po zatwierdzeniu (#1139)
+
+### Naprawione
+
+- Brakujące tłumaczenia na angielski i ikona złota zamiast „zł” (#1137)
+- Wojsko: koszt machin w złocie na 24 h (#535) (#1141)
+
+## [0.20.0] - 2026-12-16
+
+### Dodane
+
+- Ogłoszenie wydania na Discordzie po angielsku (#1122)
+- Warsztat machin zwiększa limit pułapek, do 5 więcej (#1120) (#1121)
+- Samouczek: 24 h ochrony nowego gracza i ostrzeżenie przy wyłączaniu (#1124) (#1126)
+
+### Zmienione
+
+- Baza: usunięcie nieużywanej funkcji market_rect (#1132)
+
+### Naprawione
+
+- Duży zamek: płynna gra podczas budowy (#1123)
+- Zapis dużego zamku nie przekracza już limitu czasu serwera (#1130)
+
 ## [0.19.0] - 2026-12-15
 
 ### Dodane

@@ -68,7 +68,7 @@ func _reply_no_castle(c: SupabaseClient, season: Variant = null) -> void:
 
 
 func _sync(c: SupabaseClient, n: int = 1, can_push: bool = true) -> void:
-	c.sync_castle(SEED, SaveGame.FORMAT_VERSION, {"n": n}, {"traps": [n]}, "Mieszko" if can_push else "",
+	c.sync_castle(SEED, SaveGame.FORMAT_VERSION, {"n": n}, "Mieszko" if can_push else "",
 			can_push)
 
 
@@ -128,7 +128,6 @@ func test_castle_data_round_trip_with_profile() -> bool:
 	assert_true(CastleSync.save_from_row({"map_seed": 5, "save_version": 99, "data": {}}).is_empty(),
 			"format z nowszej gry")
 	assert_true(CastleSync.save_from_row({"map_seed": 5, "save_version": 9, "data": []}).is_empty(), "dane nie są obiektem")
-	assert_eq(CastleSync.defense_data({"defense": {"traps": [1]}}), {"traps": [1]}, "obrona do defense_layouts")
 	return true
 
 
@@ -234,50 +233,31 @@ func test_failed_restore_does_not_push_over_server() -> bool:
 	return true
 
 
-## Błąd obrony po udanym zapisie zamku: po przerwie idzie sama obrona (bez nowej rewizji zamku).
-func test_defense_failure_retries_defense() -> bool:
+## Błąd nicku po udanym zapisie zamku: po przerwie idzie sam nick (bez nowej rewizji zamku).
+func test_nickname_failure_retries_nickname() -> bool:
 	var c := _client(5)
-	c.sync_state.nickname = "Mieszko"
 	_sync(c, 1)
 	_reply(c, 200, [_row(5)])
 	_reply(c, 200, [{"revision": 6}])
-	var defense := _last(c)
-	assert_eq(int(defense["call"]), SupabaseClient.CastleCall.DEFENSE_PATCH, "obrona po zamku")
-	c.handle_castle_rest(int(defense["call"]), HTTPRequest.RESULT_CANT_CONNECT, 0, "")
-	assert_true(c._defense_dirty, "obrona czeka na ponowienie")
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.NICKNAME, "nick po zamku")
+	c.handle_castle_rest(SupabaseClient.CastleCall.NICKNAME, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	assert_true(c._nickname_dirty, "nick czeka na ponowienie")
 	assert_true(not c._castle_dirty, "zamek już na serwerze")
+	var sent := c.sent_requests.size()
 	c._process(float(SupabaseClient.retry_delay(1)) + 0.1)
-	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.DEFENSE_PATCH, "ponowiona sama obrona")
-	_reply(c, 200, [{"player_id": UID}])
-	assert_true(not c._defense_dirty, "obrona doszła")
+	assert_eq(c.sent_requests.size(), sent, "błąd nicku nie skraca przerwy między zapisami zamku")
+	c._process(SupabaseClient.PUSH_INTERVAL_S)
+	assert_eq(c.sent_requests.size(), sent + 1, "jedno żądanie")
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.NICKNAME, "ponowiony sam nick")
+	_reply(c, 204, null)
+	assert_true(not c._nickname_dirty, "nick doszedł")
+	assert_eq(c.sync_state.nickname, "Mieszko", "nick zapamiętany")
 	assert_eq(c._castle_call, SupabaseClient.CastleCall.NONE, "koniec")
 	_done(c)
 	return true
 
 
-## Serwer odrzuca obronę inną niż w zamku (#421, 422 `defense_mismatch`): telefon nie ponawia tej samej
-## obrony, tylko czyta zamek od nowa (jak konflikt) i zapisuje zamek razem z obroną.
-func test_defense_rejected_rereads_castle() -> bool:
-	for call: int in [SupabaseClient.CastleCall.DEFENSE_PATCH, SupabaseClient.CastleCall.DEFENSE_INSERT]:
-		var c := _client(5)
-		_sync(c, 1)
-		_reply(c, 200, [_row(5)])
-		_reply(c, 200, [{"revision": 6}])
-		if call == SupabaseClient.CastleCall.DEFENSE_INSERT:
-			_reply(c, 200, [])
-		assert_eq(int(_last(c)["call"]), call, "zapis obrony")
-		_reply(c, CastleSync.REJECTED_HTTP, {"code": "PT422", "message": "defense_mismatch"})
-		assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "odczyt zamku od nowa")
-		assert_true(not c._defense_dirty, "bez ponawiania samej obrony")
-		_reply(c, 200, [_row(6)])
-		assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zamek jeszcze raz")
-		_reply(c, 200, [{"revision": 7}])
-		assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.DEFENSE_PATCH, "i obrona z nim")
-		_done(c)
-	return true
-
-
-## Zwykły zapis: PATCH od znanej rewizji, potem obrona (PATCH, a bez wiersza INSERT) i nick.
+## Zwykły zapis: PATCH od znanej rewizji, potem nick. Układ obrony zapisuje serwer razem z zamkiem (ADR 0051).
 func test_push_chain_with_revision() -> bool:
 	var c := _client(5)
 	_sync(c, 1)
@@ -290,12 +270,6 @@ func test_push_chain_with_revision() -> bool:
 	_reply(c, 200, [{"revision": 6}])
 	assert_eq(c.sync_state.revision, 6, "nowa rewizja")
 	assert_eq(CastleSync.SyncState.load_from(SYNC_PATH).revision_for(UID), 6, "rewizja na telefonie")
-	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.DEFENSE_PATCH, "potem obrona")
-	assert_eq(((_last(c)["body"] as Dictionary)["data"] as Dictionary)["traps"], [1], "układ obrony")
-	_reply(c, 200, [])
-	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.DEFENSE_INSERT, "brak wiersza obrony: założenie")
-	assert_eq((_last(c)["body"] as Dictionary)["player_id"], UID, "własna obrona")
-	_reply(c, 201, null)
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.NICKNAME, "nick do players")
 	assert_eq((_last(c)["body"] as Dictionary), {"nickname": "Mieszko"}, "tylko nick")
 	_reply(c, 204, null)
@@ -312,7 +286,6 @@ func test_push_is_throttled() -> bool:
 	_sync(c, 1)
 	_reply(c, 200, [_row(5)])
 	_reply(c, 200, [{"revision": 6}])
-	_reply(c, 200, [{"player_id": UID}])
 	var sent := c.sent_requests.size()
 	_sync(c, 2)
 	_sync(c, 3)
@@ -323,7 +296,6 @@ func test_push_is_throttled() -> bool:
 	assert_true((_last(c)["path"] as String).contains("revision=eq.6"), "od nowej rewizji")
 	assert_eq(((_last(c)["body"] as Dictionary)["data"] as Dictionary)["n"], 3, "najnowszy stan")
 	_reply(c, 200, [{"revision": 7}])
-	_reply(c, 200, [{"player_id": UID}])
 	_sync(c, 4)
 	c.flush()
 	assert_eq(((_last(c)["body"] as Dictionary)["data"] as Dictionary)["n"], 4, "flush wysyła od razu")
@@ -359,7 +331,6 @@ func test_push_reports_loot_applied() -> bool:
 	_reply(c, 200, [_row(5)])
 	_reply(c, 200, [{"revision": 6, "loot_applied": [0, 0, 0, 0]}])
 	assert_eq(got.size(), 0, "bez łupu bez sygnału")
-	_reply(c, 200, [{"player_id": UID}])
 	_sync(c, 2)
 	c.flush()
 	_reply(c, 200, [{"revision": 7, "loot_applied": [-50, 0, -10, -5]}])
@@ -371,29 +342,28 @@ func test_push_reports_loot_applied() -> bool:
 
 
 ## #801: gra zapisuje zamek już w obsłudze `loot_applied` (zakup generała po `flush`). Ten zapis nie może
-## pójść w trakcie odpowiedzi, bo zaraz po nim idzie obrona tym samym żądaniem, a odpowiedź zapisu by przepadła
-## (stara rewizja, konflikt i zamek z serwera). Kanał zajmuje obrona, a zamek idzie po niej od nowej rewizji.
-func test_save_from_loot_applied_waits_for_defense() -> bool:
+## pójść w trakcie odpowiedzi, tylko po jej obsłudze, raz i od nowej rewizji.
+func test_save_from_loot_applied_waits_for_reply_end() -> bool:
 	var c := _client(5)
 	c.sync_state.nickname = "Mieszko"
-	c.loot_applied.connect(func(_delta: Array[int]) -> void: _sync(c, 4))
+	var during: Array[int] = []
+	c.loot_applied.connect(func(_delta: Array[int]) -> void:
+		_sync(c, 4)
+		c.flush()
+		during.append(c.sent_requests.size()))
 	_sync(c, 1)
 	_reply(c, 200, [_row(5)])
 	_reply(c, 200, [{"revision": 6}])
-	_reply(c, 200, [{"player_id": UID}])
 	_sync(c, 2)
 	c.flush()  # przed odbiorem w sklepie
 	_sync(c, 3)
 	c.flush()  # po odbiorze, gdy zapis jest jeszcze w drodze: przerwa między zapisami wynosi 0
 	var sent := c.sent_requests.size()
 	_reply(c, 200, [{"revision": 7, "loot_applied": [0, 0, 0, -150]}])
+	assert_eq(during, [sent] as Array[int], "w trakcie odpowiedzi nic nie idzie")
 	assert_eq(c.sent_requests.size(), sent + 1, "jedno żądanie naraz")
-	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.DEFENSE_PATCH, "najpierw obrona")
-	assert_eq(c._castle_call, SupabaseClient.CastleCall.DEFENSE_PATCH, "kanał zajęty obroną")
 	assert_eq(c.sync_state.revision, 7, "rewizja z zapisu")
-	_reply(c, 200, [{"player_id": UID}])
-	c._process(SupabaseClient.PUSH_INTERVAL_S + 0.1)
-	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zamek z obsługi łupu po obronie")
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zamek z obsługi łupu")
 	assert_true((_last(c)["path"] as String).contains("revision=eq.7"), "od nowej rewizji")
 	assert_eq(((_last(c)["body"] as Dictionary)["data"] as Dictionary)["n"], 4, "stan po łupie")
 	_done(c)
@@ -539,7 +509,7 @@ func test_insert_only_with_identity() -> bool:
 	assert_eq((insert["body"] as Dictionary)["map_seed"], SEED, "z seedem terenu")
 	_reply(c, 201, [{"revision": 0}])
 	assert_eq(c.sync_state.revision_for(UID), 0, "rewizja startowa")
-	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.DEFENSE_PATCH, "potem obrona")
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.NICKNAME, "potem nick, bez osobnej obrony")
 	_done(c)
 	return true
 

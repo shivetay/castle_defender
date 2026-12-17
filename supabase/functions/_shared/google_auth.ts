@@ -4,6 +4,7 @@
 // Moduł nie loguje i nie zależy od Deno, więc da się go sprawdzić także w Node.
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+const TIMEOUT_MS = 10_000;
 
 export type ServiceAccount = { project_id: string; client_email: string; private_key: string };
 
@@ -28,7 +29,10 @@ function b64url(bytes: Uint8Array | string): string {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** Token OAuth konta dla zakresu. Przy odmowie Google zwraca `token: null` i kod HTTP do logu. */
+/**
+ * Token OAuth konta dla zakresu. Przy odmowie Google zwraca `token: null` i kod HTTP do logu; błąd sieci i brak
+ * odpowiedzi przez `TIMEOUT_MS` rzuca.
+ */
 export async function googleAccessToken(
   sa: ServiceAccount,
   scope: string,
@@ -54,6 +58,7 @@ export async function googleAccessToken(
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion: `${unsigned}.${b64url(sig)}`,
     }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) {
     await res.body?.cancel();
