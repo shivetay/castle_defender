@@ -51,7 +51,7 @@ select is(private.build_cost(53, 4), array[320, 240, 80, 25]::bigint[], 'poziom 
 select is(private.build_cost(53, 15), array[6080, 4560, 1520, 1167]::bigint[], 'poziom 15 (V.3): 1167 zł');
 select is(private.build_time_ms(53, 1), 50000::bigint, 'Kopalnia buduje się 50 s na poziomie 1');
 select is(private.tech_tree() -> 'G30', '[0, ["G4"]]'::jsonb, 'G30 w epoce I, wymaga G4');
-select is(private.research_tech_cost('G30'), array[270, 135, 135, 20]::bigint[], 'G30 z dopłatą 20 zł');
+select is(private.research_tech_cost('G30'), array[270, 135, 135, 0]::bigint[], 'G30 bez złota (ADR 0175)');
 select ok(private.locked_new_building('{}', pg_temp.castle('[[3, 1]]', 1, '["G4"]')), 'Kopalnia bez G30 odrzucona');
 select ok(not private.locked_new_building('{}', pg_temp.castle('[[3, 1]]')), 'Kopalnia z G30 przechodzi');
 select is(private.castle_buildings_problem(pg_temp.castle('[[3, 3]]')), null::text, 'epoka I: poziom 3 przechodzi');

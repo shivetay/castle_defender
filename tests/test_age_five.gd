@@ -92,7 +92,7 @@ func test_o14_is_transition_tech() -> bool:
 	assert_true(Ages.transition_techs(4).is_empty(), "z V dalej nie ma przejścia")
 	assert_eq(TechTree.cost_factor("O14"), 1, "koszt i czas zwykłej technologii IV")
 	# koszt i czas z miejsca w drzewku (ADR 0125): ★ z d = 3 w gałęzi Obrona
-	assert_eq(ResearchConfig.tech_cost("O14"), [16200, 27000, 8100, 2700] as Array[int], "koszt z drzewka, głównie kamień")
+	assert_eq(ResearchConfig.tech_cost("O14"), [16200, 27000, 10800, 15] as Array[int], "koszt z drzewka, głównie kamień")
 	assert_eq(ResearchConfig.tech_time_ms("O14"), 66960 * 1000, "czas z drzewka: 18,6 h")
 	var r := _research(["A12", "O11", "O13"] as Array[String])
 	assert_eq(r.check("O14", 3), Research.Result.OK, "O14 do zbadania w epoce IV")

@@ -70,7 +70,7 @@ $$;
 
 -- ---- technologia i koszt ----
 select is(private.tech_tree() -> 'G15', '[4, ["G33", "G13"]]'::jsonb, 'G15 w epoce V, wymaga G33 i G13');
-select is(private.research_tech_cost('G15'), array[74880, 37440, 37440, 400]::bigint[], 'G15 z dopłatą 400 zł');
+select is(private.research_tech_cost('G15'), array[74880, 37440, 37440, 0]::bigint[], 'G15 bez złota (ADR 0175)');
 select is(private.build_cost(55, 13), array[5000, 4000, 2000, 1167]::bigint[], 'Bank poziom 13 (V.1): koszt i 1167 zł');
 select is(private.build_cost(55, 15), array[7600, 6080, 3040, 3512]::bigint[], 'Bank poziom 15 (V.3): 3512 zł');
 

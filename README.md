@@ -1161,32 +1161,32 @@ w sekcji „Następny etap”.
   `castle_defender` (4.12.2026), więc klient może wyjść po merge'u.
 - **Kopalnia złota** (#1036, spec #1035, ADR 0148): budynek Gospodarki 2×2 od epoki I z technologią G30 Kopalnia złota
   (★, wymaga G4, warunek przejścia I → II tylko dla zamków jeszcze w epoce I), jedna na zamek, 3 poziomy na epokę Dworu.
-  Każdy poziom kosztuje też złoto (10/20/30 zł w epoce I, ×2,5 na epokę), a G30 20 zł dopłaty (liczby tymczasowe).
+  Każdy poziom kosztuje też złoto (10/20/30 zł w epoce I, ×2,5 na epokę) (liczby tymczasowe); samo badanie G30 złota nie kosztuje (ADR 0175).
   Złoto za pełne cykle (24 h, 16 h, od poziomu 3 co 8 h; 2 zł, od poziomu 4 +1 zł na poziom) liczy serwer (kolumny
   `mine_*` w `castle_tax`) i wrzuca do tej samej skrzyni co Poborca na najwyżej 7 dób; jeden odbiór (`tax_claim`)
   zbiera oba. Karta Kopalni pokazuje jej złoto w skrzyni i czas do następnego cyklu. Migrację `gold_mine` wgrywa CI
   po merge'u, przed wydaniem klienta.
 - **Odlewnia złota** (#1038, spec #1035, ADR 0148): budynek Gospodarki 2×2 od epoki II (staje od razu na poziomie 4)
-  z technologią G31 Złotnictwo (★, wymaga G30 i G6, 50 zł dopłaty, warunek przejścia II → III tylko dla zamków jeszcze
+  z technologią G31 Złotnictwo (★, wymaga G30 i G6, 5 zł (ADR 0175), warunek przejścia II → III tylko dla zamków jeszcze
   w epoce II), jedna na zamek, w epoce II poziomy 4–6 (od poziomu 7 to Mennica, #1039). Gotowa podnosi złoto
   Kopalni złota o 1 zł na cykl (3 zł zamiast 2 na poziomach 1–3); premię liczy serwer (`castle_tax.mine_bonus`),
   a postawienie albo rozbiórka zamyka cykl Kopalni w toku. Każdy poziom kosztuje też złoto (50/100/150 zł, liczby
   tymczasowe). Migrację `gold_foundry` wgrywa CI po merge'u, przed wydaniem klienta.
 - **Mennica** (#1039, spec #1035, ADR 0148): Odlewnia złota od poziomu 7 (III.1) staje się Mennicą, jak Kapliczka
-  Kaplicą: przebudowa wymaga G32 Mennica (★, epoka III, wymaga G31 i G23, 100 zł dopłaty, warunek przejścia III → IV
+  Kaplicą: przebudowa wymaga G32 Mennica (★, epoka III, wymaga G31 i G23, 10 zł (ADR 0175), warunek przejścia III → IV
   tylko dla zamków jeszcze w epoce III). Gotowa Mennica podnosi złoto Kopalni złota o 2 zł na cykl (4 zł zamiast 2 na
   poziomach 1–3), a przebudowa zamyka cykl Kopalni w toku. Rośnie dalej jak każdy budynek złota (3 poziomy na epokę
   Dworu, złoto za poziom 125/250/375 zł w epoce III, liczby tymczasowe). Premię liczy serwer (`castle_tax.mine_bonus`
   0..2). Migrację `mint` wgrywa CI po merge'u, przed wydaniem klienta.
 - **Kantor** (#1040, spec #1035, ADR 0148): budynek Gospodarki 2×2 od epoki IV (staje od razu na poziomie 10)
-  z technologią G33 Bankowość (★, wymaga G32 i G12, 200 zł dopłaty, warunek przejścia IV → V tylko dla zamków jeszcze
+  z technologią G33 Bankowość (★, wymaga G32 i G12, 15 zł (ADR 0175), warunek przejścia IV → V tylko dla zamków jeszcze
   w epoce IV), jeden na zamek, w epoce IV poziomy 10–12 (od poziomu 13 to Bank, #1041). Gotowy powiększa wspólną
   skrzynię Poborcy i Kopalni złota z 7 do 10 dób; pojemność liczy serwer (`castle_tax.chest_days`), a postawienie albo
   rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
   kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
   klienta.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
-  i weksle (Gospodarka, epoka V, wymaga G33 i G13, 400 zł dopłaty). Gotowy Bank daje +20% złota Kopalni i Poborcy
+  i weksle (Gospodarka, epoka V, wymaga G33 i G13). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
   to 90% zwykłego. Premię i łup liczy serwer (`castle_tax.bank_percent`, `end_attack`, `attack_loot`), przebudowa na Bank
   i jego utrata zamykają dobę Poborcy i cykl Kopalni w toku. Liczby tymczasowe. Migrację `bank` wgrywa CI po merge'u,
