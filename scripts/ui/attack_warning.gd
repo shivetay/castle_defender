@@ -1,6 +1,6 @@
 class_name AttackWarning
 extends Node2D
-## Okno przed atakiem na gracza, dopóki trwa ochrona nowego gracza (#1124, ADR 0166): atak ją kończy, więc rusza
+## Okno przed atakiem na gracza, dopóki trwa ochrona nowego gracza (#1124, ADR 0181): atak ją kończy, więc rusza
 ## dopiero po „Atakuj”. „Wróć” zamyka okno, a ochrona zostaje. Okno samo obsługuje dotyk.
 
 signal confirmed
@@ -10,9 +10,9 @@ const BUTTON := Vector2(64, 16)
 const TITLE := "Ochrona nowego gracza"
 const ATTACK_LABEL := "Atakuj"
 const BACK_LABEL := "Wróć"
-const ENDS_LINE := "Atak zakończy Twoją 24 h ochronę"
+const ENDS_LINE := "Atak zakończy Twoją ochronę"
 ## Bez odpowiedzi serwera gra nie wie, czy ochrona jeszcze trwa.
-const MAY_END_LINE := "Atak może zakończyć Twoją 24 h ochronę"
+const MAY_END_LINE := "Atak może zakończyć Twoją ochronę"
 const AFTER_LINE := "i inni gracze będą mogli Cię atakować."
 ## Linie treści od górnej krawędzi panelu (pod wstęgą z tytułem).
 const TEXT_TOP := 20

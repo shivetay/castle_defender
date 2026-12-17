@@ -2250,7 +2250,6 @@ func _update_battle() -> void:
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
-		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
 		hud.message = with_xp_if_fits(hud.message, xp)
@@ -4759,7 +4758,7 @@ func _on_tutorial_changed(on: bool) -> void:
 		_give_up_protection()
 
 
-## Koniec ochrony nowego gracza (#1124) po wyłączeniu albo ukończeniu samouczka. Czeka w profilu, aż serwer go
+## Koniec ochrony nowego gracza (#1124) po wyłączeniu samouczka. Czeka w profilu, aż serwer go
 ## potwierdzi, także po ponownym włączeniu samouczka, i dotyczy tylko konta, które było wtedy na telefonie.
 func _give_up_protection() -> void:
 	if not NewcomerNet.warns(_newcomer_left) or net == null:
@@ -4770,11 +4769,15 @@ func _give_up_protection() -> void:
 
 ## Stan ochrony nowego gracza z serwera: od niego zależą ostrzeżenia, a niepotwierdzony koniec idzie ponownie.
 func _on_newcomer_loaded(left_s: int) -> void:
+	var ended := NewcomerNet.just_ended(_newcomer_left, left_s)
 	_newcomer_left = left_s
 	settings_panel.protection_left = left_s
 	if tutorial_prompt != null:
 		tutorial_prompt.warn_protection = NewcomerNet.warns(left_s)
 	if not NewcomerNet.is_given_up(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), net.user_id()):
+		# po własnym ataku gracz już to wie z ostrzeżenia, a plan i bitwa mają swoje komunikaty
+		if ended and not _starting and battle_view == null and not planner.visible:
+			hud.message = Lang.t(NewcomerNet.ENDED_MESSAGE)
 		return
 	if left_s > 0:
 		net.end_newcomer_protection()

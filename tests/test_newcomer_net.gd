@@ -1,5 +1,5 @@
 extends TestCase
-## Ochrona nowego gracza (#1124, ADR 0166): stan z serwera, rezygnacja przy wyłączeniu samouczka i jej ponowienie.
+## Ochrona nowego gracza (#1124, ADR 0166, ADR 0181): stan z serwera, rezygnacja przy wyłączeniu samouczka i jej ponowienie.
 
 const C := SupabaseClient.NewcomerCall
 const MAIN := preload("res://scripts/main.gd")
@@ -29,6 +29,9 @@ func test_parse_and_warning() -> bool:
 	assert_eq(NewcomerNet.parse_left(JSON.parse_string("{}")), NewcomerNet.UNKNOWN, "zły kształt")
 	assert_true(NewcomerNet.warns(1) and NewcomerNet.warns(NewcomerNet.UNKNOWN), "ostrzega także przy nieznanym stanie")
 	assert_true(not NewcomerNet.warns(0), "bez ochrony nie ma czego stracić")
+	assert_true(NewcomerNet.just_ended(NewcomerNet.FULL_S, 0), "zamek gotowy: koniec ochrony do powiedzenia")
+	assert_true(not NewcomerNet.just_ended(NewcomerNet.UNKNOWN, 0), "stary gracz przy starcie gry: cisza")
+	assert_true(not NewcomerNet.just_ended(0, 0) and not NewcomerNet.just_ended(7200, 3600), "bez zmiany cisza")
 	return true
 
 
@@ -85,7 +88,7 @@ func test_game_keeps_accepted_choice() -> bool:
 	main.net.handle_newcomer(C.END, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	PlayerProfile.write_protection_given_up(PlayerProfile.PATH, "")
 	main._give_up_protection()
-	assert_eq(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), USER, "koniec samouczka czeka na serwer z id konta")
+	assert_eq(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), USER, "rezygnacja czeka na serwer z id konta")
 	assert_eq(main.net.newcomer_requests.size(), 2, "i idzie od razu")
 	main._on_newcomer_loaded(0)
 	assert_eq(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), "", "po potwierdzeniu nic nie czeka")

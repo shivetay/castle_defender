@@ -1,12 +1,13 @@
--- Testy ochrony nowego gracza (#1124, ADR 0166, migracja `*_newcomer_protection.sql`), pgTAP.
--- Kryteria: 24 h od pierwszego zapisu zamku przez gracza, raz na konto; chroni w doborze i przy starcie ataku; kończy ją
--- atak na gracza, 5. fala samouczka i rezygnacja; atak na bota jej nie kończy; klient nie przedłuży ani nie odnowi
+-- Testy ochrony nowego gracza (#1124, ADR 0166, #1185, ADR 0181), pgTAP.
+-- Kryteria: od pierwszego zapisu zamku przez gracza, raz na konto, do gotowości zamku (osobny test
+-- `weak_castle_protection_test.sql`); chroni w doborze i przy starcie ataku; kończy ją
+-- atak na gracza i rezygnacja, a 5. fala samouczka nie; atak na bota jej nie kończy; klient nie przedłuży ani nie odnowi
 -- ochrony, nie zobaczy i nie ruszy cudzej.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(33);
+select plan(31);
 
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
@@ -44,8 +45,8 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000166b1');
 select is(public.newcomer_protection_left(), 86400, 'przed pierwszym zapisem czeka pełne 24 h');
 select pg_temp.save_castle('00000000-0000-0000-0000-0000000166b1');
-select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), now() + interval '24 hours',
-  'pierwszy zapis zamku daje 24 h');
+select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), 'infinity'::timestamptz,
+  'pierwszy zapis zamku daje ochronę do gotowości zamku');
 insert into public.castles (player_id, map_seed, save_version, data)
 values ('00000000-0000-0000-0000-0000000166a1', 166, 11, '{"profile": {"castle_name": "Gród"}}');
 select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166a1'), null, 'zamek założony przez serwer: bez ochrony');
@@ -61,7 +62,7 @@ select throws_ok($$select pg_temp.attack('00000000-0000-0000-0000-0000000166a1',
 
 -- atak na bota zostawia ochronę, na gracza kończy
 select pg_temp.attack('00000000-0000-0000-0000-0000000166b1', null, 0::smallint);
-select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), now() + interval '24 hours',
+select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), 'infinity'::timestamptz,
   'atak na zamek-bota nie kończy ochrony');
 select lives_ok($$select pg_temp.attack('00000000-0000-0000-0000-0000000166b1', '00000000-0000-0000-0000-0000000166a1')$$,
   'nowy gracz może zaatakować gracza');
@@ -79,21 +80,11 @@ select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), now(), 'nowy
 -- samouczek
 select pg_temp.protect('00000000-0000-0000-0000-0000000166b1');
 insert into public.pve_wave_runs (player_id, wave) values
-  ('00000000-0000-0000-0000-0000000166b1', 3);
-update public.pve_wave_runs set status = 'won', finished_at = now(), reward = '{0, 0, 0, 0}'
-where player_id = '00000000-0000-0000-0000-0000000166b1' and wave = 3;
-select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), now() + interval '24 hours', '4. fala: ochrona trwa');
-insert into public.pve_wave_runs (player_id, wave) values
-  ('00000000-0000-0000-0000-0000000166b1', 4);
-update public.pve_wave_runs set status = 'lost', finished_at = now(), reward = '{0, 0, 0, 0}'
-where player_id = '00000000-0000-0000-0000-0000000166b1' and wave = 4;
-select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), now() + interval '24 hours',
-  'przegrana 5. fala: ochrona trwa');
-insert into public.pve_wave_runs (player_id, wave) values
   ('00000000-0000-0000-0000-0000000166b1', 4);
 update public.pve_wave_runs set status = 'won', finished_at = now(), reward = '{0, 0, 0, 0}'
 where player_id = '00000000-0000-0000-0000-0000000166b1' and wave = 4 and status = 'started';
-select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), now(), 'wygrana 5. fala kończy ochronę');
+select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166b1'), now() + interval '24 hours',
+  'wygrana 5. fala nie kończy ochrony (ADR 0181)');
 
 -- klient: czyta tylko swoje i może tylko skończyć
 select pg_temp.save_castle('00000000-0000-0000-0000-0000000166c1');
@@ -114,7 +105,7 @@ select lives_ok($$select public.end_newcomer_protection()$$, 'rezygnacja z włas
 select is(public.newcomer_protection_left(), 0, 'po rezygnacji 0 s');
 select lives_ok($$select public.end_newcomer_protection()$$, 'druga rezygnacja nic nie psuje');
 reset role;
-select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166c1'), now() + interval '24 hours', 'cudza ochrona nietknięta');
+select is(pg_temp.until_of('00000000-0000-0000-0000-0000000166c1'), 'infinity'::timestamptz, 'cudza ochrona nietknięta');
 
 -- rezygnacja przed pierwszym zapisem zamku
 select pg_temp.act_as('00000000-0000-0000-0000-0000000166d1');

@@ -6,6 +6,7 @@ Testy bazy (pgTAP), głównie RLS.
 |---|---|
 | `database/rls_test.sql` | Właściciel może, obcy gracz nie — scenariusze na tabelach PvP |
 | `database/match_targets_test.sql` | Dobór przeciwnika (#24): filtry, limit 3, tylko serwer wywoła funkcję |
+| `database/weak_castle_protection_test.sql` | Próg siły celu i ochrona nowego gracza do gotowości zamku (#1185, ADR 0181) |
 | `database/ruins_test.sql` | Zniszczone budynki po ataku (#99): tylko serwer, gotowe budynki z kopii, limit z procentu, odczyt tylko dla obrońcy |
 | `database/replay_test.sql` | Powtórka obrony (#29): plan sprawdzony i zapisany przy zatwierdzeniu, badania z zamku na serwerze, ponowienie bez zmian, powtórka tylko dla obrońcy |
 | `database/attack_general_test.sql` | Generał ataku (#31): poziom i perk z zamku atakującego na serwerze, zły rodzaj odrzucony, ponowienie bez zmian, ten sam generał w powtórce, gracz nie czyta kolumny |

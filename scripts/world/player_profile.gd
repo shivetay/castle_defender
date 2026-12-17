@@ -171,8 +171,8 @@ static func write_tutorial(path: String, state: int) -> Error:
 	return _write(path, {"tutorial": TutorialHints.state_name(state)})
 
 
-## Konto, którego ochrona nowego gracza ma się skończyć (#1124, NewcomerNet.given_up_by: samouczek wyłączony albo
-## ukończony), dopóki serwer tego nie potwierdzi; puste: nic nie czeka.
+## Konto, którego ochrona nowego gracza ma się skończyć (#1124, NewcomerNet.given_up_by: samouczek wyłączony),
+## dopóki serwer tego nie potwierdzi; puste: nic nie czeka.
 static func read_protection_given_up(path: String) -> String:
 	return str(read(path).get("protection_given_up", ""))
 
