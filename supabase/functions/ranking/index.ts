@@ -1,8 +1,9 @@
-// ranking (#27, #242): tabela rankingu w epoce gracza: PvP osobno za atak i za obronę albo PvE (punkty
+// ranking (#27, #242): tabela rankingu jednej epoki: PvP osobno za atak i za obronę albo PvE (punkty
 // za zamki-boty). Id gracza idzie wyłącznie z tokenu, nigdy z treści żądania.
-// Treść: {"kind": "attack" | "defense" | "pve" | "hall"}.
-// Odpowiedź: {"kind", "rows": [{place, nickname, castle_name, ruler, points, is_me, showcase, league}]}: 20 najlepszych
-// z `pvp_ranking` albo `pve_ranking` i własny wiersz gracza, gdy jest niżej. Bez id innych graczy.
+// Treść: {"kind": "attack" | "defense" | "pve" | "hall", "age"?: 0..4}. `age` to epoka z zakładki (ADR 0177, 0 = epoka I),
+// bez niej epoka gracza (starsze wersje gry); z `hall` niedozwolone, bo Sala chwały jest wspólna.
+// Odpowiedź: {"kind", "age" (z żądania albo null), "rows": [{place, nickname, castle_name, ruler, points, is_me, showcase, league}]}: 20 najlepszych
+// z `pvp_ranking` albo `pve_ranking` i własny wiersz gracza, gdy jest niżej (tylko w jego epoce). Bez id innych graczy.
 // Sala chwały (#825, `hall_of_fame_list`): {"kind": "hall", "top_reward", "rows": [{season, place, nickname, league,
 // deleted, is_me}]}; po usunięciu konta nickname i league to null, a deleted true. Niczego nie zapisuje.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -16,6 +17,8 @@ const cors = {
 };
 
 const KINDS = new Set(["attack", "defense", "pve", "hall"]);
+// ostatnia epoka gry od 0 (Ages.COUNT - 1)
+const MAX_AGE = 4;
 // rodzaje nagrody głównej top 4 (`private.top_reward_kinds`)
 const TOP_REWARDS = new Set(["ruler"]);
 // `hall_of_fame_list`: najwyżej 50 sezonów po 4 miejsca (top_count do 100, więc z zapasem)
@@ -61,8 +64,12 @@ Deno.serve(async (req) => {
     return json({ error: "invalid_body" }, 400);
   }
   const b = body as Record<string, unknown>;
-  if (Object.keys(b).some((k) => k !== "kind") || typeof b.kind !== "string" || !KINDS.has(b.kind)) {
+  if (Object.keys(b).some((k) => k !== "kind" && k !== "age") || typeof b.kind !== "string" || !KINDS.has(b.kind)) {
     return json({ error: "bad_kind" }, 400);
+  }
+  const age = b.age === undefined ? null : int(b.age, 0, MAX_AGE);
+  if (b.age !== undefined && (age === null || b.kind === "hall")) {
+    return json({ error: "bad_age" }, 400);
   }
 
   const admin = createClient(supabaseUrl, serviceKey);
@@ -92,8 +99,8 @@ Deno.serve(async (req) => {
   }
 
   const { data, error } = b.kind === "pve"
-    ? await admin.rpc("pve_ranking", { p_player: userData.user.id })
-    : await admin.rpc("pvp_ranking", { p_player: userData.user.id, p_kind: b.kind });
+    ? await admin.rpc("pve_ranking", { p_player: userData.user.id, p_age: age })
+    : await admin.rpc("pvp_ranking", { p_player: userData.user.id, p_kind: b.kind, p_age: age });
   if (error || !Array.isArray(data)) {
     console.error("ranking rpc", error?.code);
     return json({ error: "ranking_failed" }, 500);
@@ -113,7 +120,7 @@ Deno.serve(async (req) => {
       ? row.league
       : null,
   }));
-  return json({ kind: b.kind, rows });
+  return json({ kind: b.kind, age, rows });
 });
 
 function int(v: unknown, min: number, max: number): number | null {

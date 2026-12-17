@@ -670,6 +670,8 @@ static func season_entry() -> Entry:
 			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
 	season.body.append(Lang.t("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada."))
 	season.body.append(Lang.t("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie."))
+	season.body.append(Lang.t("Ranking każdej epoki jest osobny. Wybierasz ją z lewej strony i widzisz też epoki przed sobą."))
+	season.body.append(Lang.t("Jesteś w rankingu epoki, w której jest teraz Twój zamek."))
 	season.body.append(Lang.t("%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł"
 			+ " i proporzec, które widzą inni, i stawiasz trofea na zamku.") % Lang.t(TreasuryPanel.TITLE))
 	season.body.append(Lang.t("Bez połączenia kolekcję widać, ale wyboru nie zmienisz."))

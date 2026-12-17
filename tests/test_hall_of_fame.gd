@@ -61,7 +61,7 @@ func test_parse_rejects_bad_rows() -> bool:
 	var wide := _board([_row(1, 6)], null)
 	assert_eq(wide.lines.size(), 7, "miejsce 6: nagłówek i miejsca 1–6")
 	assert_eq(wide.top_reward_text, "", "poza sezonem bez skrzyni")
-	assert_eq(HallOfFame.parse_response({"kind": "attack", "rows": [_row(1, 1)]}).lines.size(), 0, "inny rodzaj: pusto")
+	assert_eq(HallOfFame.parse_response({"kind": "attack", "age": 0, "rows": [_row(1, 1)]}).lines.size(), 0, "inny rodzaj: pusto")
 	assert_eq(HallOfFame.parse_response(null).lines.size(), 0, "nie słownik: pusto")
 	var many: Array = []
 	for s in HallOfFame.MAX_SEASONS + 5:
@@ -85,16 +85,16 @@ func test_client_requests_hall() -> bool:
 	var got: Array = []
 	var ranking: Array[int] = []
 	c.hall_loaded.connect(func(b: HallOfFame.Board, ok: bool) -> void: got.append([b.lines.size(), ok]))
-	c.ranking_loaded.connect(func(k: int, _rows: Array[RankingBoard.Row], _ok: bool) -> void: ranking.append(k))
+	c.ranking_loaded.connect(func(k: int, _age: int, _rows: Array[RankingBoard.Row], _ok: bool) -> void: ranking.append(k))
 	c.sent_requests.clear()
-	assert_true(c.load_ranking(RankingBoard.Kind.HALL), "żądanie idzie")
+	assert_true(c.load_ranking(RankingBoard.Kind.HALL, 0), "żądanie idzie")
 	assert_eq(c.sent_requests[0]["path"], RankingBoard.PATH, "ta sama Edge Function")
 	assert_eq(c.sent_requests[0]["body"], {"kind": "hall"}, "treść")
 	c.handle_ranking(HTTPRequest.RESULT_SUCCESS, 200, JSON.stringify({"kind": "hall", "top_reward": "ruler",
 		"rows": [_row(1, 1)]}))
 	assert_eq(got, [[1 + HallOfFame.PLACES, true]], "Sala w hall_loaded")
 	assert_true(ranking.is_empty(), "nie w ranking_loaded")
-	c.load_ranking(RankingBoard.Kind.HALL)
+	c.load_ranking(RankingBoard.Kind.HALL, 0)
 	c.handle_ranking(HTTPRequest.RESULT_SUCCESS, 500, "")
 	assert_eq(got[1], [0, false], "błąd serwera")
 	SupabaseSession.clear(SESSION_PATH)
@@ -107,13 +107,13 @@ func test_client_requests_hall() -> bool:
 func test_panel_hall_tab() -> bool:
 	var p := RankingPanel.new()
 	var asked: Array[int] = []
-	p.kind_changed.connect(func(k: int) -> void: asked.append(k))
+	p.table_changed.connect(func(k: int, _age: int) -> void: asked.append(k))
 	p.open(0, true)
 	p._activate(RankingPanel.Target.HALL)
 	assert_eq(p.kind, RankingBoard.Kind.HALL, "widok Sali")
 	assert_eq(asked, [RankingBoard.Kind.ATTACK, RankingBoard.Kind.HALL] as Array[int], "prośba o Salę")
 	assert_eq(RankingPanel.title_text(2, RankingBoard.Kind.HALL), "Sala chwały", "tytuł bez epoki")
-	p.set_rows(RankingBoard.Kind.ATTACK, [] as Array[RankingBoard.Row], true)
+	p.set_rows(RankingBoard.Kind.ATTACK, 0, [] as Array[RankingBoard.Row], true)
 	assert_eq(p.load, RankingPanel.Load.LOADING, "tabela ataku nie kończy wczytywania Sali")
 	var many: Array = []
 	for s in 6:

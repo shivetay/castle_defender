@@ -1464,6 +1464,7 @@ Ten cel jest już niedostępny,This target is gone
 Kancelaria nie przyjęła zwiadu. Spróbuj później,The chancery refused the scouting. Try later
 Gracz,Player
 "Twoje miejsce: %d., punkty: %d","Your place: %d, points: %d"
+Jesteś w rankingu epoki %s,You are in the age %s ranking
 "Zaatakuj gracza, żeby wejść do rankingu",Attack a player to enter the ranking
 "Zdobądź zamek-bota, żeby wejść do rankingu",Take a bot castle to enter the ranking
 Wejdziesz po pierwszym ataku na Twój zamek,You enter after the first attack on your castle
@@ -1951,6 +1952,8 @@ Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dni
 Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.,Your league badge shows in the ruler panel and in the Ranking. Weekly wins give a chest in the mail.
 "%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł i proporzec, które widzą inni, i stawiasz trofea na zamku.","%s next to Mail in the ruler window keeps season rewards. There you choose the crest, badge, title and pennant others see, and place trophies on your castle."
 "Bez połączenia kolekcję widać, ale wyboru nie zmienisz.",Offline you can see the collection but cannot change your choice.
+Ranking każdej epoki jest osobny. Wybierasz ją z lewej strony i widzisz też epoki przed sobą.,"Each age has its own ranking. Pick it on the left, and you can see ages ahead of you too."
+"Jesteś w rankingu epoki, w której jest teraz Twój zamek.",You are in the ranking of the age your castle is in now.
 "Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.","A new season starts your castle over on new terrain, and league rewards wait in the mail."
 "Ranking, zakładka Chwała: top 4 każdego sezonu z miejscem, nickiem i odznaką ligi, na zawsze.","Ranking, Glory tab: the top 4 of every season with place, nickname and league badge, forever."
 "Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste.","The top 4 from the %s league and up get in, 48 h after the season ends. Without such a player the place stays empty."

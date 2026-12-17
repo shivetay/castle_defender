@@ -2,7 +2,8 @@ class_name RankingPanel
 extends Node2D
 ## Rankingi z karty Strażnicy, na przyciemnionym zamku. Trzy widoki o tym samym układzie: PvP (#27)
 ## Atak (punkty za ataki na graczy) i Obrona (punkty za obronę przed nimi) oraz osobny ranking PvE
-## (#242, punkty za zdobyte zamki-boty), zawsze tylko gracze z epoki gracza. Wiersz: miejsce, portret władcy, imię gracza, nazwa zamku i punkty; własny wiersz jest
+## (#242, punkty za zdobyte zamki-boty). Każda tabela jest jednej epoki: zakładki I–IV
+## w kolumnie po lewej (ADR 0177), na start epoka gracza, a wybrana zostaje przy zmianie widoku. Wiersz: miejsce, portret władcy, imię gracza, nazwa zamku i punkty; własny wiersz jest
 ## w kolorze proporców epoki, a gdy gracz jest poza 20 najlepszymi, stoi pod nimi. Wygląd (#673): panel w ramce epoki
 ## z tytułem na wstędze, widoki na zakładkach nad panelem, wiersze w ramkach z portretem na tarczy herbowej,
 ## miejsca 1–3 w kolorach medali, strzałki przewijania przy liście i Wróć jako strzała. Punkty liczy serwer
@@ -14,13 +15,14 @@ extends Node2D
 ## dotknięcie w dowolnym miejscu (także Wróć) je zamyka. Salę daje ta sama Edge Function (HallOfFame), dla wszystkich epok naraz.
 @warning_ignore_start("integer_division")
 
-## Gracz przełączył widok: main prosi serwer o tabelę tego rodzaju (RankingBoard.Kind, także Salę chwały).
-signal kind_changed(kind: int)
+## Gracz przełączył widok albo epokę: main prosi serwer o tabelę tego rodzaju (RankingBoard.Kind, także Salę chwały)
+## i epoki.
+signal table_changed(kind: int, age: int)
 ## Nowy komunikat do dolnego paska HUD-u (miejsce gracza, wczytywanie, błąd).
 signal message_changed(text: String)
 signal closed
 
-enum Target { NONE = -1, ATTACK, DEFENSE, PVE, HALL, CLOSE, UP, DOWN, CHEST }
+enum Target { NONE = -1, ATTACK, DEFENSE, PVE, HALL, CLOSE, UP, DOWN, CHEST, ERA = 20 }
 enum Load { OFFLINE, LOADING, DONE, FAILED }
 
 ## Tytuł według RankingBoard.Kind.
@@ -51,6 +53,11 @@ const NAME_LINE := 1
 const LIST_INSET := PixelUi.PANEL_BORDER + 2
 ## Szerokość kolumny z miejscem (najwyżej „99999.” mieści się w kolumnie i nie zachodzi na portret).
 const PLACE_W := 26
+## Zakładki epok w kolumnie przy lewej ramce (ADR 0177): tylko epoki otwarte dla gracza, razem na wysokość listy.
+const ERA_W := 18
+const ERA_GAP := 2
+## Złoty znacznik epoki gracza, gdy ogląda inną.
+const ERA_MARK := 3
 ## Tarcza herbowa za portretem (#673, jak w widoku władcy).
 const CREST_SIZE := Vector2(PortraitArt.SIZE + 2, 24)
 ## Strzałki przewijania 12×12 w kolumnie przy prawej ramce, między nimi pasek przewijania.
@@ -75,7 +82,9 @@ var rows: Array[RankingBoard.Row] = []
 ## Sala chwały (widok HALL).
 var hall := HallOfFame.Board.new()
 var load: int = Load.OFFLINE
-var age := 0
+## Epoka gracza i epoka oglądanej tabeli (0 = epoka I).
+var player_age := 0
+var view_age := 0
 ## Pierwszy widoczny wiersz.
 var scroll := 0
 ## Podium z nagrodami top 4 otwarte nad Salą chwały.
@@ -85,15 +94,16 @@ var content_right := 320.0 - Hud.CORNER_INSET
 
 var _pressed: int = Target.NONE
 var _drag := 0.0
-## Tabele trzech widoków (Atak, Obrona, PvE) z tego otwarcia: przełączenie widoku nie czeka drugi raz na serwer.
-var _cache: Dictionary[int, Array] = {}
+## Tabele z tego otwarcia, klucz (rodzaj, epoka): powrót do widoku albo epoki nie czeka drugi raz na serwer.
+var _cache: Dictionary[Vector2i, Array] = {}
 ## Sala chwały z tego otwarcia; null, gdy jeszcze nie przyszła.
 var _hall_cache: HallOfFame.Board
 
 
-## Otwiera ranking `kind` dla epoki `player_age`; `online`: main poprosi serwer (kind_changed).
-func open(player_age: int, online: bool, start_kind: int = RankingBoard.Kind.ATTACK) -> void:
-	age = player_age
+## Otwiera ranking `start_kind` na epoce gracza `age`; `online`: main poprosi serwer (table_changed).
+func open(age: int, online: bool, start_kind: int = RankingBoard.Kind.ATTACK) -> void:
+	player_age = age
+	view_age = clampi(age, 0, Ages.OPEN_COUNT - 1)
 	_cache.clear()
 	_hall_cache = null
 	visible = true
@@ -102,11 +112,11 @@ func open(player_age: int, online: bool, start_kind: int = RankingBoard.Kind.ATT
 	_show(start_kind, online)
 
 
-## Odpowiedź serwera; odpowiedź na inny widok niż bieżący trafia tylko do pamięci.
-func set_rows(for_kind: int, new_rows: Array[RankingBoard.Row], ok: bool) -> void:
+## Odpowiedź serwera; odpowiedź na inny widok albo inną epokę niż bieżące trafia tylko do pamięci.
+func set_rows(for_kind: int, for_age: int, new_rows: Array[RankingBoard.Row], ok: bool) -> void:
 	if ok:
-		_cache[for_kind] = new_rows
-	if for_kind != kind or load != Load.LOADING:
+		_cache[Vector2i(for_kind, for_age)] = new_rows
+	if for_kind != kind or for_age != view_age or load != Load.LOADING:
 		return
 	load = Load.DONE if ok else Load.FAILED
 	rows = new_rows if ok else [] as Array[RankingBoard.Row]
@@ -141,7 +151,9 @@ func status_text() -> String:
 func message() -> String:
 	match load:
 		Load.DONE:
-			return HallOfFame.summary(hall) if kind == RankingBoard.Kind.HALL else RankingBoard.summary(rows, kind)
+			if kind == RankingBoard.Kind.HALL:
+				return HallOfFame.summary(hall)
+			return RankingBoard.summary(rows, kind, view_age, player_age)
 		Load.LOADING:
 			return Lang.t(LOADING_MESSAGE)
 		Load.FAILED:
@@ -151,16 +163,17 @@ func message() -> String:
 
 func _show(new_kind: int, online: bool) -> void:
 	kind = new_kind
+	var key := Vector2i(kind, view_age)
 	podium_open = false
 	scroll = 0
 	_drag = 0.0
 	if kind == RankingBoard.Kind.HALL and _hall_cache != null:
 		hall = _hall_cache
 		load = Load.DONE
-	elif _cache.has(kind):
+	elif _cache.has(key):
 		# nowa lista: `rows` bywa tą samą tablicą co tabela innego widoku w pamięci
 		var cached: Array[RankingBoard.Row] = []
-		cached.assign(_cache[kind])
+		cached.assign(_cache[key])
 		rows = cached
 		load = Load.DONE
 		scroll = start_scroll(rows, visible_rows(_view()))
@@ -169,7 +182,7 @@ func _show(new_kind: int, online: bool) -> void:
 		hall = HallOfFame.Board.new()
 		load = Load.LOADING if online else Load.OFFLINE
 		if online:
-			kind_changed.emit(kind)
+			table_changed.emit(kind, view_age)
 	message_changed.emit(message())
 	queue_redraw()
 
@@ -191,10 +204,10 @@ func _process(_delta: float) -> void:
 
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
 
-static func title_text(player_age: int, for_kind: int = RankingBoard.Kind.ATTACK) -> String:
+static func title_text(age: int, for_kind: int = RankingBoard.Kind.ATTACK) -> String:
 	if for_kind == RankingBoard.Kind.HALL:
 		return Lang.t(TITLES[for_kind])  # Sala chwały jest wspólna dla wszystkich epok
-	return "%s: %s" % [Lang.t(TITLES[clampi(for_kind, 0, TITLES.size() - 1)]), TargetSearch.age_label(player_age)]
+	return "%s: %s" % [Lang.t(TITLES[clampi(for_kind, 0, TITLES.size() - 1)]), TargetSearch.age_label(age)]
 
 
 ## Panel listy: od PANEL_TOP do 3 px nad rzędem przycisków.
@@ -250,10 +263,10 @@ static func hall_visible_rows(view: Vector2, has_reward: bool) -> int:
 	return maxi(1, int((list_bottom(view) - hall_top(has_reward) + 1) / HALL_ROW_H))
 
 
-## Wiersz `i` Sali chwały, tej samej szerokości co wiersz rankingu.
+## Wiersz `i` Sali chwały: od lewej ramki, bo Sala nie ma kolumny epok.
 static func hall_row_rect(i: int, left: float, right: float, has_reward: bool) -> Rect2:
-	var r := row_rect(0, left, right)
-	return Rect2(r.position.x, hall_top(has_reward) + i * HALL_ROW_H, r.size.x, HALL_ROW_H - 1)
+	var x := left + LIST_INSET
+	return Rect2(x, hall_top(has_reward) + i * HALL_ROW_H, rows_right(right) - x, HALL_ROW_H - 1)
 
 
 static func max_scroll(count: int, shown: int) -> int:
@@ -269,8 +282,30 @@ static func start_scroll(list: Array[RankingBoard.Row], shown: int) -> int:
 	return 0
 
 
+## Prawa krawędź wierszy: przed kolumną przewijania.
+static func rows_right(right: float) -> float:
+	return right - LIST_INSET - ARROW - 3
+
+
+## Wiersz `i` tabeli, na prawo od kolumny epok.
 static func row_rect(i: int, left: float, right: float) -> Rect2:
-	return Rect2(left + LIST_INSET, LIST_Y + i * ROW_H, right - left - 2 * LIST_INSET - ARROW - 3, ROW_H - 1)
+	var x := left + LIST_INSET + ERA_W + ERA_GAP
+	return Rect2(x, LIST_Y + i * ROW_H, rows_right(right) - x, ROW_H - 1)
+
+
+## Zakładka epoki `a` w kolumnie przy lewej ramce; wszystkie razem są tak wysokie jak widoczne wiersze.
+static func era_rect(a: int, view: Vector2, left: float) -> Rect2:
+	var room := visible_rows(view) * ROW_H - 1
+	var h := floorf(float(room - (Ages.OPEN_COUNT - 1) * ERA_GAP) / Ages.OPEN_COUNT)
+	return Rect2(left + LIST_INSET, LIST_Y + a * (h + ERA_GAP), ERA_W, h)
+
+
+## Epoka pod punktem `p` albo -1.
+static func era_at(p: Vector2, view: Vector2, left: float) -> int:
+	for a in Ages.OPEN_COUNT:
+		if era_rect(a, view, left).has_point(p):
+			return a
+	return -1
 
 
 ## Zakładki widoków (Atak, Obrona, PvE) na górnej krawędzi panelu, wyrównane do jego prawego rogu.
@@ -411,6 +446,10 @@ func _activate(t: int) -> void:
 			scroll = clampi(scroll + (1 if t == Target.DOWN else -1), 0, max_scroll(_count(), shown))
 		Target.CLOSE:
 			close()
+		_:
+			if t >= Target.ERA and t - Target.ERA != view_age:
+				view_age = t - Target.ERA
+				_show(kind, load != Load.OFFLINE)
 	queue_redraw()
 
 
@@ -446,6 +485,10 @@ func _input(event: InputEvent) -> void:
 	var t := target_at(touch.position, view, content_left, content_right)
 	if t == Target.NONE and has_chest() and chest_rect(content_left).has_point(touch.position):
 		t = Target.CHEST
+	if t == Target.NONE and kind != RankingBoard.Kind.HALL:
+		var era := era_at(touch.position, view, content_left)
+		if era >= 0:
+			t = Target.ERA + era
 	if touch.pressed:
 		_pressed = t
 		_drag = 0.0
@@ -469,9 +512,13 @@ func _draw() -> void:
 	PixelUi.panel(self, box, ta)
 	for k in TAB_LABELS.size():
 		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(TAB_LABELS[k]), ta, k == kind, _pressed == k)
-	PixelUi.ribbon(self, box, title_text(age, kind), ta)
+	PixelUi.ribbon(self, box, title_text(view_age, kind), ta)
+	if kind != RankingBoard.Kind.HALL:
+		_draw_eras(view)
 	var shown := _shown(view)
-	var list := Rect2(box.position.x, LIST_Y, box.size.x, list_bottom(view) - LIST_Y)
+	var list_x := hall_row_rect(0, content_left, content_right, false).position.x if kind == RankingBoard.Kind.HALL \
+			else row_rect(0, content_left, content_right).position.x
+	var list := Rect2(list_x, LIST_Y, box.end.x - LIST_INSET - list_x, list_bottom(view) - LIST_Y)
 	if load == Load.DONE and _count() == 0:
 		if kind == RankingBoard.Kind.HALL:
 			_draw_chest()
@@ -495,6 +542,20 @@ func _draw() -> void:
 		_draw_scroll(view, shown)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
+
+
+## Kolumna epok: wybrana w kolorze proporców, epoka gracza ze złotym znacznikiem, gdy ogląda inną.
+func _draw_eras(view: Vector2) -> void:
+	var ta := PixelUi.theme_age
+	for a in Ages.OPEN_COUNT:
+		var r := era_rect(a, view, content_left)
+		var on := a == view_age
+		PixelUi.frame(self, r, ta, on or _pressed == Target.ERA + a)
+		if on:
+			draw_rect(r.grow(-2), Palette.FLAG_ACCENTS[clampi(ta, 0, Palette.FLAG_ACCENTS.size() - 1)])
+		PixelFont.draw_centered(self, r, BotRoster.age_name(a), Palette.INK if on else Palette.WOOD[3])
+		if a == player_age and not on:
+			draw_rect(Rect2(r.end.x - 2 - ERA_MARK, r.position.y + 2, ERA_MARK, ERA_MARK), Palette.THATCH[2])
 
 
 ## Wiersz w ramce epoki: własny w kolorze proporców z tekstem w INK, portret na tarczy herbowej, odznaka ligi

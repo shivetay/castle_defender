@@ -580,7 +580,7 @@ func _ready() -> void:
 	ranking_panel.visible = false
 	layer.add_child(ranking_panel)
 	ranking_panel.closed.connect(_on_overlay_closed)
-	ranking_panel.kind_changed.connect(_on_ranking_kind)
+	ranking_panel.table_changed.connect(_on_ranking_table)
 	ranking_panel.message_changed.connect(_on_ranking_message)
 	hud.ranking_pressed.connect(_on_ranking_pressed)
 	result_panel = ResultPanel.new()
@@ -2398,7 +2398,7 @@ func _open_expedition(revenge: TargetSearch.Target) -> void:
 	queue_redraw()
 
 
-## Ranking (karta Strażnicy, #27): tabela PvP z epoki gracza. Bez tożsamości zamek nie jest na
+## Ranking (karta Strażnicy, #27): tabela PvP, na start z epoki gracza. Bez tożsamości zamek nie jest na
 ## serwerze (#23), więc gracza i tak nie ma w rankingu; tabela wymaga sieci.
 func _on_ranking_pressed() -> void:
 	_tick()
@@ -2411,14 +2411,14 @@ func _on_ranking_pressed() -> void:
 	queue_redraw()
 
 
-## Widok rankingu bez tabeli w pamięci: prośba do serwera (wynik w `ranking_loaded`, Sala chwały w `hall_loaded`).
-func _on_ranking_kind(kind: int) -> void:
-	if net != null and net.load_ranking(kind):
+## Widok rankingu (rodzaj i epoka) bez tabeli w pamięci: prośba do serwera (wynik w `ranking_loaded`, Sala chwały w `hall_loaded`).
+func _on_ranking_table(kind: int, age: int) -> void:
+	if net != null and net.load_ranking(kind, age):
 		return
 	if kind == RankingBoard.Kind.HALL:
 		ranking_panel.set_hall(HallOfFame.Board.new(), false)
 	else:
-		ranking_panel.set_rows(kind, [] as Array[RankingBoard.Row], false)
+		ranking_panel.set_rows(kind, age, [] as Array[RankingBoard.Row], false)
 
 
 func _on_ranking_message(text: String) -> void:
