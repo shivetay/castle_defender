@@ -48,6 +48,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Zmiana ceny, którą zna serwer | Serwer przyjmuje starą cenę, dopóki `min_code` wpuszcza starą grę, i jeszcze jakiś czas po jego podniesieniu. Tańszą część starej ceny uznaje tylko za zapłaconą droższą; test dodaje i anuluje w pętli | L19 |
 | Nowy rodzaj z odcinkami albo budynek od wyższej epoki | Test pgTAP liczy `build_flow` całego zlecenia (wszystkie kratki, wszystkie surowce) od poziomu startu rodzaju i robi uczciwy zapis zamku z nim; liczba kratek i dopłata w złocie nie wystarczą | L22 |
 | Stan, który przechodzi na następny cel, bitwę albo ekran (plan ataku, wybór gracza) | Czyści go jedna funkcja dla całego stanu, a test porównuje wynik ze świeżym obiektem, nie pole po polu | L20 |
+| Nowe źródło dokładane do wspólnej puli (skrzynia złota, magazyn) | Przejrzyj wszystkie napisy o tej puli: „w skrzyni” znaczy całość. Test ma przypadek, w którym starsze źródło daje 0, a nowe nie | L23 |
 
 ## Wpisy
 
@@ -341,3 +342,13 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   Wał, palisada i Fosa sucha zaczynają od 1. Następny taki rodzaj, Stok (#1085, od 26), ma już start w swojej migracji.
 - **Strażnik:** `tests/test_moat_segments.gd` (`test_server_pays_extra_cells_from_start_level`) przegląda wszystkie rodzaje
   z odcinkami i pada na migracji sprzed poprawki. Koszt i uczciwy zapis sprawdza `supabase/tests/database/moat_segments_test.sql`.
+
+### L23: karta Poborcy pokazuje „W skrzyni 0 Zł”, choć w skrzyni leży złoto (17.12.2026, zgłoszenie właścicielki)
+
+- **Objaw:** skrzynia stoi przy portrecie, a karta Poborcy podaje 0 zł. Złoto Kopalni wpada częściej niż Poborcy (od 8 h),
+  więc przy częstym odbiorze zero widać prawie zawsze. Odbiór i rachunek serwera były dobre.
+- **Początek:** `df479a53` (#1036, od 0.15.0): skrzynia stała się wspólna i portret liczy `Status.total()`, a karta Poborcy
+  dalej brała `Status.gold`.
+- **Dlaczego przeszło:** test karty Poborcy nie miał złota z Kopalni, a test Kopalni sprawdzał tylko jej własną kartę.
+- **Rodzeństwo:** pełna skrzynia na tej samej karcie (poprawiona). Karta Kopalni pisze wprost „z kopalni”, więc zostaje.
+- **Strażnik:** `tests/test_gold_mine.gd` (`test_collector_card_counts_mine_gold`), pada bez poprawki.

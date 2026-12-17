@@ -1492,6 +1492,7 @@ Skrzynia czeka na gońca,The chest awaits a messenger
 "Skrzynia pełna: %d Zł, odbierz przy portrecie","Chest full: %d Zł, collect at the portrait"
 ", +%d Zł za %s",", +%d Zł in %s"
 W skrzyni %d Zł%s,%d Zł in the chest%s
+"W skrzyni %d Zł, Poborca ma komplet: odbierz","%d Zł in the chest, the collector's share is full: collect"
 Koniec za %s,Ends in %s
 Sezon %d zaraz się zacznie,Season %d is about to start
 Przerwa. Sezon %d za %s,Break. Season %d in %s
