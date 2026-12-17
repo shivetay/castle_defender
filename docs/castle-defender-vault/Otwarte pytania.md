@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Obrona epoki VI (17.12.2026, #1085): Stok, Kazamata, Reduta i Fort zewnętrzny to nowe budynki od VI.1, a nie ulepszenia Bastionu i Rawelinu; O20 Stok, O21 Kazamata, O22 Reduta i Fort; limity 2–6, 1–3 i 1–3 z Dworu; liczby TYMCZASOWE, strojenie po #1089, przed otwarciem epoki (#1093). [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort|ADR 0180]].
 - Szkielet epoki VI (17.12.2026, #1084): kod powstaje przed otwarciem epoki V (V zamknięta do 06.01.2027), poziomy 26–30, rok 1730, przebudowa Dworu 368000/303000/303000 i 140 h, O16 i O19 ★ w drzewku, O19 i G15 po 20 zł, Dwór VI to Cytadela, donżon dalej Donżon, paleta z ciepłym wapieniem; zamkniętej epoki pilnuje też serwer (`private.open_ages`). [[ADR/0178-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0178]].
 - Ranking każdej epoki (17.12.2026): Atak, Obrona i PvE mają kolumnę epok I–IV po lewej, widoczną dla każdego, na start epoka gracza; w tabeli gracze, którzy są w epoce teraz; bez wspólnej tabeli epok. [[ADR/0177-ranking-kazdej-epoki|ADR 0177]].
 - Większy limit armii (16.12.2026): Kwatery 4 miejsca za poziom (było 2), Dwór drużyny, Plac łuczniczy i Masztalnia po 2, liczy się każdy budynek, bez limitu ich liczby; Dwór bez zmian; każda fala ataku o 2 oddziały większa, najwyżej 8 (5/6/7/8/8 w epokach I–V); liczby TYMCZASOWE. [[ADR/0168-limit-armii-z-budynkow-klas|ADR 0168]].
