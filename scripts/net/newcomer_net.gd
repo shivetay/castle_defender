@@ -12,7 +12,8 @@ const UNKNOWN := -1
 const NO_ACCOUNT := "*"
 ## Najwięcej, ile podaje serwer: także wtedy, gdy ochrona czeka na gotowość zamku i nie ma końca.
 const FULL_S := 24 * 3600
-const ENDED_MESSAGE := "Koniec ochrony: gracze mogą Cię atakować"
+const ENDED_TITLE := "Koniec ochrony"
+const ENDED_LINES: Array[String] = ["Inni gracze mogą Cię teraz atakować.", "Ustaw wojsko w trybie Obrona."]
 ## Odświeżanie stanu, dopóki ochrona trwa; po jej końcu stan się już nie zmieni.
 const REFRESH_S := 300
 
@@ -30,9 +31,10 @@ static func warns(left_s: int) -> bool:
 	return left_s != 0
 
 
-## Czy powiedzieć graczowi, że ochrona właśnie się skończyła: trwała (`was_s`), a już jej nie ma (`left_s`).
-static func just_ended(was_s: int, left_s: int) -> bool:
-	return was_s > 0 and left_s == 0
+## Czy powiedzieć graczowi, że ochrona się skończyła: telefon widział ją na koncie `user` (`seen` z profilu), a już jej nie
+## ma. Profil pamięta to także wtedy, gdy ochrona skończyła się przy zamkniętej grze.
+static func ended_unseen(seen: String, user: String, left_s: int) -> bool:
+	return left_s == 0 and not user.is_empty() and seen == user
 
 
 ## Konto, które zgodziło się stracić ochronę, w postaci do zapisu w profilu.

@@ -181,6 +181,15 @@ static func write_protection_given_up(path: String, given_up: String) -> Error:
 	return _write(path, {"protection_given_up": given_up})
 
 
+## Konto, na którym telefon widział ochronę nowego gracza, dopóki gracz nie wie o jej końcu (#1185); puste: nic nie czeka.
+static func read_protection_seen(path: String) -> String:
+	return str(read(path).get("protection_seen", ""))
+
+
+static func write_protection_seen(path: String, user: String) -> Error:
+	return _write(path, {"protection_seen": user})
+
+
 ## Koniec ostatnio obejrzanej obrony (#328, unix s): obrony po nim są nowe (okienko po połączeniu
 ## i kropka nad Obroną). Tylko na telefonie, bez serwera; bez pola wszystkie obrony są nowe.
 static func read_seen_defense(path: String) -> int:

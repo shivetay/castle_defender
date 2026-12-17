@@ -2,14 +2,15 @@
 --
 -- 1. Dobór patrzy na siłę zamku. Cel ma co najmniej 10% siły obrony atakującego, a braki do 3 celów z Elo ±100
 --    uzupełniają zamki o najbliższej sile, nie o najbliższym Elo (zmienia ADR 0154): przy Elo pierwsi szli gracze,
---    których nikt jeszcze nie atakował. Dobór, zwiad i start ataku liczą to tymi samymi funkcjami w `private`.
+--    których nikt jeszcze nie atakował. Rozbudowany zamek (15 budynków albo epoka II) liczy się do progu jak siła 50,
+--    żeby brak obrony nie chronił przed atakami. Dobór, zwiad i start ataku liczą to tymi samymi funkcjami w `private`.
 --    Odwet (#41) bez zmian.
 -- 2. Ochrona nowego gracza (zmienia ADR 0166) trwa co najmniej 24 h, a potem do gotowości zamku: siła obrony 50,
 --    15 budynków albo epoka II. Do tego czasu `until` to `infinity`, więc dobór i wyzwalacz `attacks_newcomer`
 --    działają bez zmian. Gotowość liczy się raz. Wygrana 5. fala samouczka już ochrony nie kończy.
 --
 -- Siła zamku (`private.defense_strength`, ok. 1 ms) liczy się przy zapisie zamku i czeka w `private.castle_strength`,
--- bo dobór porównuje wszystkie zamki epoki. Po migracji, która zmienia wagi siły, wiersz odświeża następny zapis.
+-- bo dobór porównuje wszystkie zamki epoki. Migracja, która zmienia wagi siły albo próg rozbudowy, musi ją przeliczyć.
 -- Nowe dane gracza: siła obrony zamku (liczba z jego zapisu) i najwcześniejszy koniec ochrony; znikają z kontem.
 -- pgTAP: `supabase/tests/database/weak_castle_protection_test.sql`, `elo_matching_test.sql`,
 -- `newcomer_protection_test.sql`.
@@ -20,18 +21,35 @@
 -- Siła zamku
 -- ---------------------------------------------------------------------------------------------
 
+create function private.castle_grown(p_castle jsonb)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  -- GROWN_BUILDINGS = 15 albo epoka II. CASE, bo długość skalara rzuca błąd, a epoka ma się liczyć dopiero na końcu.
+  select case
+    when case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
+      then jsonb_array_length(p_castle -> 'grid' -> 'buildings') >= 15 else false end then true
+    else private.castle_age(p_castle) >= 1 end
+$$;
+comment on function private.castle_grown(jsonb) is
+  'Czy zamek jest rozbudowany (ADR 0181): 15 budynków albo epoka II. Kończy ochronę nowego gracza i ogranicza próg siły w doborze.';
+revoke all on function private.castle_grown(jsonb) from public, anon, authenticated, service_role;
+
 create table private.castle_strength (
   player_id uuid primary key references public.players (id) on delete cascade,
-  strength integer not null check (strength >= 0)
+  strength integer not null check (strength >= 0),
+  grown boolean not null
 );
 comment on table private.castle_strength is
-  'Siła obrony zamku z ostatniego zapisu (private.defense_strength), do doboru (ADR 0181). Zapisuje tylko wyzwalacz castles_strength.';
+  'Siła obrony zamku (private.defense_strength) i czy jest rozbudowany (private.castle_grown), do doboru (ADR 0181). Zapisuje tylko wyzwalacz castles_strength.';
 alter table private.castle_strength enable row level security;
 revoke all on private.castle_strength from public, anon, authenticated, service_role;
 grant select on private.castle_strength to service_role;
 
-insert into private.castle_strength (player_id, strength)
-select c.player_id, private.defense_strength(c.data, null) from public.castles c;
+insert into private.castle_strength (player_id, strength, grown)
+select c.player_id, private.defense_strength(c.data, null), private.castle_grown(c.data) from public.castles c;
 
 -- ---------------------------------------------------------------------------------------------
 -- Ochrona nowego gracza
@@ -43,28 +61,12 @@ comment on column public.newcomer_protection.min_until is
 comment on table public.newcomer_protection is
   'Ochrona nowego gracza (ADR 0166, ADR 0181): do `until` nikt go nie zaatakuje; `infinity`: aż zamek będzie gotowy. Jeden wiersz na konto; klient może ją tylko skończyć.';
 
-create function private.newcomer_ready(p_castle jsonb, p_strength integer)
-returns boolean
-language sql
-immutable
-set search_path = ''
-as $$
-  -- READY_STRENGTH = 50, READY_BUILDINGS = 15, epoka II. CASE, bo długość skalara rzuca błąd.
-  select p_strength >= 50
-    or case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
-      then jsonb_array_length(p_castle -> 'grid' -> 'buildings') >= 15 else false end
-    or private.castle_age(p_castle) >= 1
-$$;
-comment on function private.newcomer_ready(jsonb, integer) is
-  'Czy zamek o sile obrony p_strength poradzi sobie bez ochrony nowego gracza (ADR 0181): siła 50, 15 budynków albo epoka II.';
-revoke all on function private.newcomer_ready(jsonb, integer) from public, anon, authenticated, service_role;
-
 -- Trwające ochrony przechodzą na nową regułę. Skończone zostają skończone.
 update public.newcomer_protection set min_until = until;
 update public.newcomer_protection n set until = 'infinity'
-from public.castles c
-join private.castle_strength s on s.player_id = c.player_id
-where c.player_id = n.player_id and n.until > now() and not private.newcomer_ready(c.data, s.strength);
+from private.castle_strength s
+-- READY_STRENGTH = 50
+where s.player_id = n.player_id and n.until > now() and s.strength < 50 and not s.grown;
 
 create or replace function private.castles_newcomer()
 returns trigger
@@ -92,12 +94,25 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_strength integer := private.defense_strength(new.data, null);
+  v_strength integer;
+  v_grown boolean;
 begin
-  insert into private.castle_strength as s (player_id, strength) values (new.player_id, v_strength)
-  on conflict (player_id) do update set strength = excluded.strength where s.strength <> excluded.strength;
-  if exists (select 1 from public.newcomer_protection n where n.player_id = new.player_id and n.until = 'infinity')
-      and private.newcomer_ready(new.data, v_strength) then
+  -- zwykły zapis zmienia tylko zapasy i czas, a siła dużego zamku liczy się ok. 24 ms
+  if tg_op = 'UPDATE'
+      and old.data -> 'grid' -> 'buildings' is not distinct from new.data -> 'grid' -> 'buildings'
+      and old.data -> 'recruitment' -> 'squads' is not distinct from new.data -> 'recruitment' -> 'squads'
+      and old.data -> 'defense' is not distinct from new.data -> 'defense'
+      and old.data -> 'research' -> 'done' is not distinct from new.data -> 'research' -> 'done'
+      and exists (select 1 from private.castle_strength s where s.player_id = new.player_id) then
+    return null;
+  end if;
+  v_strength := private.defense_strength(new.data, null);
+  v_grown := private.castle_grown(new.data);
+  insert into private.castle_strength as s (player_id, strength, grown) values (new.player_id, v_strength, v_grown)
+  on conflict (player_id) do update set strength = excluded.strength, grown = excluded.grown
+    where (s.strength, s.grown) is distinct from (excluded.strength, excluded.grown);
+  -- READY_STRENGTH = 50
+  if v_strength >= 50 or v_grown then
     update public.newcomer_protection n set until = greatest(n.min_until, now())
     where n.player_id = new.player_id and n.until = 'infinity';
   end if;
@@ -105,7 +120,7 @@ begin
 end;
 $$;
 comment on function private.castles_strength() is
-  'Po zapisie zamku: siła obrony do doboru i koniec ochrony nowego gracza, gdy zamek jest gotowy (ADR 0181).';
+  'Po zapisie, który zmienia budynki, wojsko, obronę albo badania: siła obrony do doboru i koniec ochrony nowego gracza, gdy zamek jest gotowy (ADR 0181).';
 revoke all on function private.castles_strength() from public, anon, authenticated, service_role;
 
 create trigger castles_strength
@@ -152,19 +167,19 @@ comment on function private.match_gap(integer, integer) is
 revoke all on function private.match_gap(integer, integer) from public, anon, authenticated;
 grant execute on function private.match_gap(integer, integer) to service_role;
 
-create function private.match_fair(p_attacker_strength integer, p_target_strength integer)
+create function private.match_fair(p_attacker_strength integer, p_target_strength integer, p_target_grown boolean)
 returns boolean
 language sql
 immutable
 set search_path = ''
 as $$
-  -- MIN_TARGET_PERCENT = 10
-  select p_target_strength::bigint * 100 >= p_attacker_strength::bigint * 10
+  -- MIN_TARGET_PERCENT = 10, GROWN_STRENGTH = 50
+  select greatest(p_target_strength, case when p_target_grown then 50 else 0 end)::bigint * 100 >= p_attacker_strength::bigint * 10
 $$;
-comment on function private.match_fair(integer, integer) is
-  'Czy cel nie jest za słaby dla atakującego (ADR 0181): co najmniej 10% jego siły obrony.';
-revoke all on function private.match_fair(integer, integer) from public, anon, authenticated;
-grant execute on function private.match_fair(integer, integer) to service_role;
+comment on function private.match_fair(integer, integer, boolean) is
+  'Czy cel nie jest za słaby dla atakującego (ADR 0181): co najmniej 10% jego siły obrony, a rozbudowany zamek (private.castle_grown) liczy się jak siła 50.';
+revoke all on function private.match_fair(integer, integer, boolean) from public, anon, authenticated;
+grant execute on function private.match_fair(integer, integer, boolean) to service_role;
 
 create or replace function private.match_candidates(p_attacker uuid)
 returns table (id uuid, gap integer)
@@ -179,7 +194,7 @@ as $$
   join public.castles c on c.player_id = p.id
   left join private.castle_strength ps on ps.player_id = p.id
   where me.id = p_attacker
-    and private.match_fair(coalesce(ms.strength, 0), coalesce(ps.strength, 0))
+    and private.match_fair(coalesce(ms.strength, 0), coalesce(ps.strength, 0), coalesce(ps.grown, false))
     and char_length(coalesce(c.data -> 'profile' ->> 'castle_name', '')) > 0
     and not exists (
       select 1 from public.shields s where s.player_id = p.id and s.until > now()
@@ -211,7 +226,7 @@ stable
 set search_path = ''
 as $$
   select coalesce((
-    select private.match_fair(coalesce(ms.strength, 0), coalesce(ps.strength, 0))
+    select private.match_fair(coalesce(ms.strength, 0), coalesce(ps.strength, 0), coalesce(ps.grown, false))
       and private.match_gap(p.defense_rating - me.attack_rating, coalesce(ps.strength, 0) - coalesce(ms.strength, 0))
         <= private.match_reach(p_attacker)
     from public.players me

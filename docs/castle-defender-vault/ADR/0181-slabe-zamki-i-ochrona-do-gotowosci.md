@@ -19,12 +19,14 @@ w grze: 78 ze 134 zamków epoki I ma siłę obrony 0.
 1. Cel gracza ma co najmniej 10% siły obrony atakującego. Warunek jest wspólny dla doboru, zwiadu i startu ataku.
 2. Najpierw losowo cele z Elo ±100, jak dotąd. Gdy jest ich mniej niż 3, brakujące miejsca zajmują zamki o najbliższej
    sile, a nie o najbliższym Elo. Start ataku przyjmuje dokładnie to, co dobór może pokazać. Resztę kart zajmują boty.
+   Rozbudowany zamek (15 budynków z placami budowy albo epoka II) liczy się do progu jak siła co najmniej 50, więc brak
+   obrony nie chroni przed atakami: sięgają go gracze o sile do 500.
 3. Odwet bez zmian: omija próg siły tak jak tarczę i Elo.
 4. Ochrona nowego gracza trwa co najmniej 24 h od pierwszego zapisu zamku, a potem do gotowości zamku: siła obrony 50
    albo 15 budynków (z placami budowy) albo epoka II. Gotowość liczy się raz i rozbiórka jej nie cofa.
 5. Wygrana 5. fala samouczka nie kończy już ochrony. Kończą ją dalej atak na innego gracza i wyłączenie samouczka.
 6. Trwające ochrony przechodzą na nową regułę. Skończonych nie przywracamy.
-7. Gra mówi graczowi, że ochrona się skończyła.
+7. Gra mówi graczowi raz, w okienku na mapie, że ochrona się skończyła, także gdy skończyła się przy zamkniętej grze.
 
 Zmienia punkty 2 i 3 ADR 0154 (kolejność dobierania) oraz punkty 1 i 2 ADR 0166. Liczby 10%, 50 i 15 są startowe.
 
@@ -34,6 +36,8 @@ Zmienia punkty 2 i 3 ADR 0154 (kolejność dobierania) oraz punkty 1 i 2 ADR 016
   nieobecności.
 - **Szerszy przedział Elo**: odrzucone. Prawie wszyscy w epoce mają Elo ok. 1000, więc Elo nie odróżnia siły.
 - **Próg 25%**: odrzucone. Najmocniejszy gracz nie miałby żadnego celu poza botami.
+- **Próg 10% bez wyjątku dla rozbudowanych zamków**: odrzucone w review. Zamek bez murów i wojska byłby poza zasięgiem
+  każdego, kto ma obronę; na produkcji był już aktywny zamek z 39 budynkami i siłą 0.
 - **Ochrona tylko do siły 50, bez limitu budynków i epoki**: odrzucone. Gracz mógłby nie budować obrony i rozwijać się
   bezpiecznie bez końca. Bez limitu czasu ADR 0166 odrzucił ochronę z tego samego powodu; tu limitem jest rozwój zamku.
 - **Koniec ochrony z 5. falą samouczka** (jak w ADR 0166): odrzucone, bo karał za szybkie przejście samouczka.
@@ -46,9 +50,12 @@ Zmienia punkty 2 i 3 ADR 0154 (kolejność dobierania) oraz punkty 1 i 2 ADR 016
   przy starcie, więc jej siła zawsze się liczy. Artyleria i Wóz bojowy w obronie mają siłę 0.
 - Kod: migracja `20270304100000_weak_castle_protection.sql` (`private.castle_strength` z wyzwalaczem na `castles`,
   `private.match_fair`, `match_gap`, `match_open`, kolumna `newcomer_protection.min_until`), `NewcomerNet`, `WikiText`.
-- Zmiana wag siły w późniejszej migracji: wiersz `castle_strength` odświeża następny zapis zamku.
+- Siła liczy się tylko przy zapisie, który zmienia budynki, wojsko, obronę albo badania (największy zamek: ok. 24 ms).
+  Migracja, która zmienia wagi siły albo próg rozbudowy, musi przeliczyć `castle_strength`.
+- Siła 50 dla rozbudowanych zamków wystarcza w epoce I. Gdy w epoce II i dalej przybędzie mocnych graczy, trzeba ją podnieść.
 - Starsze wersje gry po 5. fali same rezygnują z ochrony, aż gracz zaktualizuje grę.
-- Dane gracza: siła obrony zamku i najwcześniejszy koniec ochrony; znikają z kontem.
+- Dane gracza: siła obrony zamku, czy jest rozbudowany i najwcześniejszy koniec ochrony; znikają z kontem. Telefon pamięta
+  w profilu id konta, na którym widział ochronę.
 
 ## Dotknięte notatki
 

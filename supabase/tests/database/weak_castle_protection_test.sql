@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(32);
+select plan(38);
 
 -- Elo w paśmie 110 000, w którym nie ma prawdziwych graczy (jak w match_targets_test.sql).
 -- S = 85a1 (siła 1000), W = 85b1 (siła 99), G = 85b2 (siła 100), N = 85c1 (nowy gracz).
@@ -39,15 +39,14 @@ create function pg_temp.protect(p_min interval) returns void language sql as $$
   where player_id = '00000000-0000-0000-0000-0000011885c1'
 $$;
 
--- ---- gotowość zamku: granice ----
-select ok(not private.newcomer_ready(pg_temp.castle(0, 14), 49), 'siła 49 i 14 budynków: jeszcze nie');
-select ok(private.newcomer_ready(pg_temp.castle(0, 1), 50), 'siła 50');
-select ok(private.newcomer_ready(pg_temp.castle(0, 15), 0), '15 budynków bez obrony');
-select ok(private.newcomer_ready('{"grid": {"buildings": [[1, 5, 6, 30, 30, 4, 4]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}', 0)
+-- ---- rozbudowany zamek: granice ----
+select ok(not private.castle_grown(pg_temp.castle(0, 14)), '14 budynków: jeszcze nie');
+select ok(private.castle_grown(pg_temp.castle(0, 15)), '15 budynków');
+select ok(private.castle_grown('{"grid": {"buildings": [[1, 5, 6, 30, 30, 4, 4]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}')
   = (private.castle_age('{"grid": {"buildings": [[1, 5, 6, 30, 30, 4, 4]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}}') >= 1),
   'epoka zamku decyduje tak samo jak castle_age');
-select ok(not private.newcomer_ready('{"grid": {"buildings": 5}}', 0), 'zepsuta siatka nie rzuca błędu');
-select ok(not private.newcomer_ready('{}', 0), 'pusty zapis: nie gotowy');
+select ok(not private.castle_grown('{"grid": {"buildings": 5}}'), 'zepsuta siatka nie rzuca błędu');
+select ok(not private.castle_grown('{}'), 'pusty zapis: nie');
 
 -- ---- zapis zamku ----
 alter table public.castles disable trigger user;
@@ -74,16 +73,31 @@ select is(pg_temp.until_of('00000000-0000-0000-0000-0000011885c1'), now() + inte
   'spadek siły nie przedłuża ochrony');
 
 select pg_temp.protect(interval '-1 hour');
-select pg_temp.save(pg_temp.castle(1, 5));
-select is(pg_temp.until_of('00000000-0000-0000-0000-0000011885c1'), 'infinity'::timestamptz, 'po dobie słaby zamek dalej chroniony');
+select pg_temp.save(pg_temp.castle(4, 14));
+select is(pg_temp.until_of('00000000-0000-0000-0000-0000011885c1'), 'infinity'::timestamptz, 'po dobie zamek z siłą 44 i 14 budynkami dalej chroniony');
 select is((select count(*)::int from private.match_candidates('00000000-0000-0000-0000-0000011885a1')
   where id = '00000000-0000-0000-0000-0000011885c1'), 0, 'i nie jest celem');
 select pg_temp.save(pg_temp.castle(0, 15));
 select is(pg_temp.until_of('00000000-0000-0000-0000-0000011885c1'), now(), 'po dobie gotowy zamek: koniec od razu');
+select ok((select grown from private.castle_strength where player_id = '00000000-0000-0000-0000-0000011885c1'),
+  'zamek z 15 budynkami jest rozbudowany');
 select is(public.newcomer_protection_left(), 0, 'gra widzi koniec');
 select pg_temp.save(pg_temp.castle(0, 1));
 select is(pg_temp.until_of('00000000-0000-0000-0000-0000011885c1'), now(), 'rozbiórka nie przywraca ochrony');
 select set_config('request.jwt.claims', '', true);
+
+-- ---- siła liczy się tylko wtedy, gdy zmieniło się to, od czego zależy ----
+update private.castle_strength set strength = 7 where player_id = '00000000-0000-0000-0000-0000011885c1';
+select pg_temp.save(pg_temp.castle(0, 1) || '{"economy": {"amounts": [5, 0, 0, 0]}}');
+select is((select strength from private.castle_strength where player_id = '00000000-0000-0000-0000-0000011885c1'), 7,
+  'zapis samych zapasów nie liczy siły');
+select pg_temp.save(pg_temp.castle(0, 1) || '{"defense": {"traps": [[0, 12, 12, 0]]}}');
+select is((select strength from private.castle_strength where player_id = '00000000-0000-0000-0000-0000011885c1'), 6,
+  'zmiana pułapek liczy siłę od nowa');
+delete from private.castle_strength where player_id = '00000000-0000-0000-0000-0000011885c1';
+select pg_temp.save(pg_temp.castle(0, 1) || '{"defense": {"traps": [[0, 12, 12, 0]]}}');
+select is((select strength from private.castle_strength where player_id = '00000000-0000-0000-0000-0000011885c1'), 6,
+  'brak wiersza siły uzupełnia każdy zapis');
 
 -- ---- próg siły ----
 update public.players set age = 0, attack_rating = 110000, defense_rating = 110000 where id in (select id from test_ids);
@@ -107,7 +121,16 @@ select ok(pg_temp.opens('b1', 'a1'), 'słabszy może zaatakować mocniejszego');
 select ok(not private.scout_target_open('00000000-0000-0000-0000-0000011885a1', '00000000-0000-0000-0000-0000011885b1'),
   'zwiad na za słabego odpada');
 select ok(not private.match_open('00000000-0000-0000-0000-0000011885a1', gen_random_uuid()), 'nieznany cel: nie');
-select ok(private.match_fair(2147483647, 2147483647) and not private.match_fair(2147483647, 0), 'bez przepełnienia');
+select ok(private.match_fair(2147483647, 2147483647, true) and not private.match_fair(2147483647, 0, false), 'bez przepełnienia');
+-- rozbudowany zamek bez obrony liczy się jak siła 50
+update private.castle_strength set strength = 0, grown = true where player_id = '00000000-0000-0000-0000-0000011885b1';
+update private.castle_strength set strength = 500 where player_id = '00000000-0000-0000-0000-0000011885a1';
+select ok(pg_temp.sees('a1', 'b1') and pg_temp.opens('a1', 'b1'), 'rozbudowany zamek bez obrony jest celem dla siły 500');
+update private.castle_strength set strength = 501 where player_id = '00000000-0000-0000-0000-0000011885a1';
+select ok(not pg_temp.sees('a1', 'b1') and not pg_temp.opens('a1', 'b1'), 'a dla siły 501 już nie');
+update private.castle_strength set strength = 500 where player_id = '00000000-0000-0000-0000-0000011885a1';
+update private.castle_strength set grown = false where player_id = '00000000-0000-0000-0000-0000011885b1';
+select ok(not pg_temp.sees('a1', 'b1'), 'mały zamek bez obrony nie jest celem');
 select is(array[private.match_gap(-100, 5000), private.match_gap(101, 0), private.match_gap(-300, -40),
   private.match_gap(500, 2147483647)], array[100, 101, 141, 2147483646], 'odległość: Elo do 100, dalej różnica siły');
 
