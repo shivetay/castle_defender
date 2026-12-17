@@ -1,0 +1,48 @@
+# ADR 0174: Rozkazy dla oddziałów każdej fali ataku
+
+- **Status:** przyjęty
+- **Data:** 2026-12-16
+- **Issue:** brak (ustalenia z rozmowy z właścicielką)
+- **Zastępuje częściowo:** [[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]] (rezerwy tylko dziedziczą rozkaz)
+
+## Kontekst
+
+Plan ataku dotyczył tylko fali 1, a rezerwy dziedziczyły jej rozkazy ([[ADR/0070-fale-ataku-i-rezerwy|ADR 0070]]).
+Odkąd fale 2 i 4 wchodzą z obozu 2 ([[ADR/0171-oboz-ataku-wedlug-fali|ADR 0171]]), gracz widział dwa obozy, a sterował
+tylko oddziałami z pierwszego. Wyglądało to jak błąd.
+
+## Decyzja
+
+1. Każdy oddział fal 1–4 może mieć własny rozkaz: manewr, cel, trasę, start i odwrót.
+2. Ekran planu ma zakładki „Fala 1”–„Fala 4”, gdy atak ma więcej niż jedną falę. Kafelki, numery, siła i łup na karcie
+   dotyczą wybranej fali, strzałka zaczyna się w obozie tej fali, a strzałki innych fal są przygaszone.
+3. Oddział rezerwy bez własnego rozkazu walczy jak dotąd: jak podobny oddział fali 1, a bez wzoru szturmuje Donżon (Wóz
+   stoi w obozie). Ekran to pisze, np. „Jak oddział 1 z fali 1”. „Wyczyść” w dalszej fali wraca do tego stanu.
+4. „Start po X s” rezerwy liczy się od jej wejścia na pole, nie od początku bitwy.
+5. Osłona, Wieża oblężnicza i start po oddziale działają tylko w tej samej fali. Oddział nie czeka na partnera, którego
+   jeszcze nie ma na polu (np. przez limit oddziałów naraz).
+6. Serwer sprawdza to samo w `private.attacks_check_plan_front` i przyjmuje plan do 32 rozkazów i 16 384 B. Rozkaz spoza
+   fali 1 wymaga `sim_version` ≥ 2401, inaczej `unsupported_version`.
+7. Plany tylko z rozkazami fali 1 dają tę samą bitwę co przedtem.
+
+## Rozważane opcje
+
+- **Własne rozkazy z dziedziczeniem jako domyślnym** (wybrana): kto nic nie ustawi, ma to samo co dziś.
+- **Rozkazy tylko dla fali 2**: prostsze, ale fala 4 wchodzi z tego samego obozu i miałaby ten sam kłopot.
+- **Samo wyjaśnienie na ekranie**: nie daje sterowania obozem 2, o które chodziło.
+
+## Konsekwencje
+
+- Migracja `20270226100000_attack_wave_orders.sql` i Edge Functions muszą być na produkcji przed wydaniem gry.
+- Rozkazy rezerw działają online dopiero od wydania 0.24.1 albo nowszego z packiem weryfikacji. Wersja testowa 0.24.0
+  dostanie przy nich `unsupported_version`.
+- Wpływ na wygrane z botami: pomiar w toku, wynik do wpisania przed scaleniem.
+
+## Dotknięte notatki
+
+- [[Interfejs]]
+- [[Manewry i zadania]]
+- [[Balans]]
+- [[Backend PvP]]
+- [[Koncept gry]]
+- [[Otwarte pytania]]
