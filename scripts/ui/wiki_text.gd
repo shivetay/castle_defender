@@ -28,7 +28,7 @@ const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją 
 ## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
 const AGE_VI_DEFENSE_TEXTS := {
 	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
-	BuildingTypes.Kind.CASEMATE: ["Stoi w linii muru, a kurtyna łączy się z nią z każdej strony, bez obracania. Strzela z łuków, a po badaniu Otwory strzelnicze także z trzech dział. Mangonela słabo kruszy jej sklepienie, ale granaty Grenadiera biją ją mocniej.",
+	BuildingTypes.Kind.CASEMATE: ["Stoi w linii muru, a kurtyna łączy się z nią z każdej strony, bez obracania. Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z trzech dział. Mangonela słabo kruszy jej sklepienie, ale granaty Grenadiera biją ją mocniej.",
 			"Dwór epoki VI pozwala na 2 Kazamaty, każdy kolejny poziom Dworu na jedną więcej."],
 	BuildingTypes.Kind.REDOUBT: ["Stoi osobno przed murami: kurtyna się z nią nie łączy i nie ma tu stanowisk strzelców. Działo (po badaniu Otwory strzelnicze) ma własny zapas prochu, więc strzela bez Prochowni. Granaty Grenadiera biją ją mocniej.", OUTWORK_LIMIT_TEXT],
 	BuildingTypes.Kind.LUNETTE: ["Stoi osobno przed murami, a grot sam patrzy od Dworu. Strzela z łuków i z działa, które sięga dalej niż w basztach. Działo wymaga badania Otwory strzelnicze i gotowej Prochowni.", OUTWORK_LIMIT_TEXT],

@@ -264,6 +264,10 @@ func test_building_entries() -> bool:
 		var text := _text(_find(buildings, BuildingTypes.name_of(row[0] as int)))
 		assert_true(text.contains(row[1] as String) and text.contains("Wymaga badania: %s" % row[2]),
 				"%s: reguła i badanie (#1085)" % BuildingTypes.name_of(row[0] as int))
+	for kind: int in [K.CASEMATE, K.LUNETTE]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("gotow") \
+				and _text(_find(buildings, BuildingTypes.name_of(kind))).contains("Prochowni"),
+				"%s: działa potrzebują Prochowni (#1085)" % BuildingTypes.name_of(kind))
 	var store := _text(_find(buildings, BuildingTypes.name_of(K.WAREHOUSE)))
 	assert_true(store.contains("raz na dobę chroni przez 8 h 60% zapasów przed łupem zamiast 50%"),
 			"Magazyn: ochrona za reklamę (ADR 0144)")

@@ -48,6 +48,10 @@ Wszystkie liczby są TYMCZASOWE.
 
 - Trebusz i Bombarda celują dziś tylko w mury i bramy, więc na sklepienie Kazamaty działa na razie sama Mangonela.
   Haubicę dopisuje #1089.
+- Siła zamku i celu PvP (`Strength.FORTS`, serwerowe `defense_strength`) liczy Kazamatę, Redutę i Fort, a przy okazji także
+  Bastion, tym samym wzorem co baszty. Stok się nie liczy, jak fosy.
+- Plan ataku po zwiadzie, który nie odsłonił Dworu, rysuje grot Fortu od donżonu. Serwer kierunku nie podaje, bo zdradzałby
+  położenie ukrytego Dworu.
 - Siłę obrony epoki VI stroi się po #1089, przed otwarciem epoki (#1093). Boty z nowymi budynkami to #1092.
 - Nowe reguły zmieniają tylko bitwy z nowymi budynkami, ale wydanie i tak dostaje nowy `sim_version`.
 - Zakładka Umocnienia ma 16 budynków, więc w epoce VI jej kafelki stoją w czterech niższych rzędach.

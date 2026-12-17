@@ -18,8 +18,12 @@
 --   DEFENSE_LIMITS 58 = [1, 1, 2, 2, 3]
 --   DEFENSE_LIMITS 59 = [1, 1, 2, 2, 3]
 --
--- Poprawka przy okazji: `private.build_paid` liczy dodatkowe kratki nowego odcinka Fosy wodnej (39) od poziomu 11, jak klient,
--- a nie od 1. Serwer zakładał o 10 poziomów większy wydatek, niż gracz zapłacił.
+-- Siła celu PvP (`private.defense_strength`, Strength.FORTS) liczy też Bastion (52), Kazamatę, Redutę i Fort zewnętrzny:
+--   FORT_POWER = [3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 44, 48, 53, 58, 63, 68, 73, 79, 85, 91, 97, 103, 110, 117, 124, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 88, 97, 106, 116, 126, 136, 147, 158, 170, 182, 194, 207, 220, 234, 248, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 128, 139, 151, 163, 175, 188, 202, 216, 230, 245, 261, 277, 293, 310, 328, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 26, 30, 35, 43, 54, 62, 72, 82, 94, 106, 118, 132, 146, 162, 178, 194, 212, 230, 250, 270, 290, 312, 334, 358, 382, 406, 432, 458, 486, 514, 6, 9, 13, 19, 27, 33, 40, 48, 57, 66, 75, 85, 96, 108, 120, 132, 145, 159, 174, 189, 204, 220, 237, 255, 273, 291, 310, 330, 351, 372, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452]
+--
+-- `private.build_paid` liczy dodatkowe kratki nowego odcinka Fosy wodnej (39) od poziomu 11, jak klient,
+-- a nie od 1. To ta sama poprawka co w `*_water_moat_segment_cost.sql` na `main` (docs/LEKCJE.md, L22): ta migracja jest
+-- nowsza, więc musi ją powtórzyć.
 --
 -- Skutki w bitwie (rykoszet, odsłonięty wróg, ogień stromy, działa) liczy na serwerze ten sam kod GDScript, więc wydanie dostaje
 -- nowy `sim_version`.
@@ -535,3 +539,96 @@ as $$
   select '{"A1": [100, 50, 50, 0, 60000], "A2": [100, 50, 50, 0, 60000], "A3": [160, 50, 140, 0, 126000], "A4": [125, 40, 110, 0, 93000], "A7": [310, 100, 275, 0, 252000], "A21": [195, 65, 175, 0, 159000], "A38": [160, 50, 140, 0, 126000], "A39": [90, 30, 80, 0, 60000], "A40": [125, 40, 110, 0, 93000], "A41": [160, 50, 140, 0, 126000], "A42": [125, 40, 110, 0, 93000], "A43": [160, 50, 140, 0, 126000], "A44": [195, 65, 175, 0, 159000], "A45": [195, 65, 175, 0, 159000], "A35": [125, 40, 110, 0, 93000], "A5": [605, 200, 540, 0, 3060000], "A6": [565, 185, 500, 0, 2790000], "A22": [725, 240, 645, 0, 3870000], "A46": [685, 225, 610, 0, 3600000], "A47": [565, 185, 500, 0, 2790000], "A36": [605, 200, 540, 0, 3060000], "A64": [725, 240, 645, 0, 3870000], "A48": [3725, 1240, 3310, 0, 20160000], "A49": [3885, 1295, 3455, 0, 21240000], "A50": [3885, 1295, 3455, 0, 21240000], "A51": [4695, 1565, 4175, 0, 26640000], "A8": [4050, 1350, 3600, 0, 22320000], "A23": [4210, 1400, 3740, 0, 23400000], "A11": [2915, 970, 2590, 0, 15480000], "A9": [2430, 810, 2160, 0, 12240000], "A12": [4615, 1535, 4100, 10, 24264000], "A10": [2590, 860, 2300, 0, 13320000], "A30": [2430, 810, 2160, 0, 12240000], "A24": [13605, 4535, 12095, 0, 37440000], "A52": [11660, 3885, 10365, 0, 30960000], "A53": [14900, 4965, 13245, 0, 41760000], "A54": [12960, 4320, 11520, 0, 35280000], "A55": [14255, 4750, 12670, 0, 39600000], "A13": [11015, 3670, 9790, 0, 28800000], "A14": [13605, 4535, 12095, 0, 36720000], "A25": [11015, 3670, 9790, 0, 28800000], "A56": [59615, 19870, 52990, 0, 52200000], "A57": [59615, 19870, 52990, 0, 52200000], "A15": [46655, 15550, 41470, 0, 38700000], "A58": [57020, 19005, 50685, 0, 48600000], "A17": [57020, 19005, 50685, 0, 48600000], "A19": [207360, 69120, 184320, 0, 52920000], "A29": [207360, 69120, 184320, 0, 52920000], "A60": [90, 30, 80, 0, 60000], "A61": [565, 185, 500, 0, 2790000], "A62": [2430, 810, 2160, 0, 12240000], "A63": [3725, 1240, 3310, 0, 20160000], "O1": [90, 150, 60, 0, 90000], "O2": [60, 100, 40, 0, 60000], "O3": [80, 140, 55, 0, 93000], "O25": [100, 50, 50, 0, 60000], "O23": [60, 100, 40, 0, 60000], "O24": [375, 630, 250, 0, 2790000], "O28": [1620, 2700, 1080, 0, 12240000], "O29": [2480, 4140, 1655, 0, 20160000], "O4": [405, 675, 270, 0, 3060000], "O5": [375, 630, 250, 0, 2790000], "O30": [375, 630, 250, 0, 2790000], "O6": [1725, 2880, 1150, 0, 13320000], "O7": [2160, 3600, 1440, 0, 17280000], "O8": [2160, 3600, 1440, 0, 17280000], "O9": [2375, 3960, 1580, 0, 19440000], "O10": [2375, 3960, 1580, 0, 19440000], "O26": [2160, 3600, 1440, 0, 17280000], "O27": [2590, 4320, 1725, 0, 21240000], "O11": [7340, 12240, 4895, 0, 28800000], "O12": [7775, 12960, 5180, 0, 30960000], "O13": [9070, 15120, 6045, 0, 36720000], "O14": [16200, 27000, 10800, 15, 66960000], "O15": [34560, 57600, 23040, 0, 44100000], "O16": [39740, 66240, 26495, 0, 52200000], "O17": [34560, 57600, 23040, 0, 44100000], "O19": [67390, 112320, 44925, 20, 89100000], "O20": [158975, 264960, 105980, 0, 62640000], "O21": [145150, 241920, 96765, 0, 56160000], "O22": [158975, 264960, 105980, 0, 62640000], "G1": [100, 50, 50, 0, 90000], "G2": [100, 50, 50, 0, 60000], "G18": [100, 50, 50, 0, 60000], "G19": [140, 70, 70, 0, 93000], "G20": [140, 70, 70, 0, 93000], "G21": [100, 50, 50, 0, 60000], "G24": [140, 70, 70, 0, 93000], "G4": [140, 70, 70, 0, 93000], "G28": [100, 50, 50, 0, 60000], "G30": [270, 135, 135, 0, 189000], "G5": [630, 315, 315, 0, 2790000], "G6": [1010, 505, 505, 5, 4590000], "G29": [675, 335, 335, 0, 3060000], "G31": [1350, 675, 675, 5, 6480000], "G22": [2520, 1260, 1260, 0, 11160000], "G23": [3420, 1710, 1710, 0, 16200000], "G32": [7020, 3510, 3510, 10, 35064000], "G10": [12240, 6120, 6120, 0, 28800000], "G12": [10800, 5400, 5400, 0, 24480000], "G33": [27000, 13500, 13500, 15, 67968000], "G13": [63360, 31680, 31680, 0, 49500000], "G15": [112320, 56160, 56160, 20, 89100000], "G25": [100, 50, 50, 0, 60000], "G26": [630, 315, 315, 0, 2790000], "G27": [2700, 1350, 1350, 0, 12240000], "U1": [40, 30, 130, 0, 60000], "U2": [40, 30, 130, 0, 60000], "U3": [250, 185, 815, 0, 2790000], "U13": [1150, 860, 3740, 0, 13320000], "U14": [40, 30, 130, 0, 60000], "U15": [250, 185, 815, 0, 2790000], "U16": [1080, 810, 3510, 0, 12240000], "S1": [50, 30, 120, 0, 60000], "S2": [50, 30, 120, 0, 60000], "S3": [315, 185, 755, 0, 2790000], "S5": [1350, 810, 3240, 0, 12240000], "S14": [5130, 3075, 12310, 0, 48600000], "S8": [5760, 3455, 13820, 0, 26640000]}'::jsonb
 $$;
 revoke all on function private.research_tech() from public, anon, authenticated;
+
+-- Siła obrony z kopii zamku (Strength.defense): nowe umocnienia na końcu tablicy, reszta jak w `*_age_six_infantry.sql`.
+create or replace function private.defense_strength(p_castle jsonb, p_layout jsonb)
+returns integer
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  unit_power constant integer[] := array[11, 8, 7, 11, 5, 0, 15, 11, 16, 8, 25, 50, 5, 6, 4, 0, 13, 16, 12, 12, 6, 7, 0, 0, 0, 0, 0, 0, 9, 15, 16, 14, 15, 0, 0, 0, 0, 39, 14, 17, 27, 20, 27, 22, 18, 30];
+  garrison_power constant integer[] := array[12, 9, 7, 13, 6, 0, 16, 12, 18, 9, 27, 56, 5, 7, 5, 0, 15, 17, 13, 13, 6, 8, 0, 0, 0, 0, 0, 0, 10, 16, 17, 15, 16, 0, 0, 0, 0, 43, 15, 19, 30, 21, 27, 24, 19, 32];
+  trap_power constant integer[] := array[6, 4, 4, 4, 7];
+  fort_power constant integer[] := array[3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 44, 48, 53, 58, 63, 68, 73, 79, 85, 91, 97, 103, 110, 117, 124, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 88, 97, 106, 116, 126, 136, 147, 158, 170, 182, 194, 207, 220, 234, 248, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 128, 139, 151, 163, 175, 188, 202, 216, 230, 245, 261, 277, 293, 310, 328, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 26, 30, 35, 43, 54, 62, 72, 82, 94, 106, 118, 132, 146, 162, 178, 194, 212, 230, 250, 270, 290, 312, 334, 358, 382, 406, 432, 458, 486, 514, 6, 9, 13, 19, 27, 33, 40, 48, 57, 66, 75, 85, 96, 108, 120, 132, 145, 159, 174, 189, 204, 220, 237, 255, 273, 291, 310, 330, 351, 372, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452];
+  castle jsonb := case when jsonb_typeof(p_castle) = 'object' then p_castle else '{}'::jsonb end;
+  layout jsonb;
+  garrison bigint[];
+  total bigint := 0;
+begin
+  -- układ obrony z defense_layouts, a bez wiersza obrona z zapisu zamku (jak w grze)
+  layout := case
+    when jsonb_typeof(p_layout) = 'object' then p_layout
+    when jsonb_typeof(castle -> 'defense') = 'object' then castle -> 'defense'
+    else '{}'::jsonb end;
+
+  -- garnizon: ostatni poprawny rozkaz oddziału [id, zadanie, x, y, …] decyduje (DefensePlan.from_dict)
+  select coalesce(array_agg(o.id), '{}') into garrison
+  from (
+    select distinct on (private.json_trunc_int(e.v -> 0)) private.json_trunc_int(e.v -> 0) as id, private.json_trunc_int(e.v -> 1) as task
+    from jsonb_array_elements(case when jsonb_typeof(layout -> 'orders') = 'array'
+      then layout -> 'orders' else '[]'::jsonb end) with ordinality as e(v, ord)
+    where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 4 else false end
+      and private.json_trunc_int(e.v -> 0) > 0
+      and private.json_trunc_int(e.v -> 1) between 0 and 6
+    order by private.json_trunc_int(e.v -> 0), e.ord desc
+  ) o
+  where o.task = 6;
+
+  -- załoga: oddziały [id, rodzaj, liczba], pierwszy wpis danego id, liczba 0..SQUAD_SIZE (Recruitment.load_data)
+  total := total + coalesce((
+    select sum(least(greatest(s.n, 0), 10)
+      * case when s.id = any (garrison) then garrison_power[s.unit + 1] else unit_power[s.unit + 1] end)
+    from (
+      select distinct on (private.json_trunc_int(e.v -> 0)) private.json_trunc_int(e.v -> 0) as id,
+        private.json_trunc_int(e.v -> 1) as unit, private.json_trunc_int(e.v -> 2) as n
+      from jsonb_array_elements(case when jsonb_typeof(castle -> 'recruitment' -> 'squads') = 'array'
+        then castle -> 'recruitment' -> 'squads' else '[]'::jsonb end) with ordinality as e(v, ord)
+      where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 3 else false end
+        and private.json_trunc_int(e.v -> 0) > 0
+        and private.json_trunc_int(e.v -> 1) between 0 and 45
+        and private.json_trunc_int(e.v -> 2) is not null
+      order by private.json_trunc_int(e.v -> 0), e.ord
+    ) s
+  ), 0);
+
+  -- pułapki [rodzaj, x, y, …]: pierwsza na danej kratce (DefensePlan.from_dict)
+  total := total + coalesce((
+    select sum(trap_power[t.kind + 1])
+    from (
+      select distinct on (private.json_trunc_int(e.v -> 1), private.json_trunc_int(e.v -> 2)) private.json_trunc_int(e.v -> 0) as kind
+      from jsonb_array_elements(case when jsonb_typeof(layout -> 'traps') = 'array'
+        then layout -> 'traps' else '[]'::jsonb end) with ordinality as e(v, ord)
+      where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 3 else false end
+        and private.json_trunc_int(e.v -> 0) between 0 and 4
+        and private.json_trunc_int(e.v -> 1) is not null
+        and private.json_trunc_int(e.v -> 2) is not null
+      order by private.json_trunc_int(e.v -> 1), private.json_trunc_int(e.v -> 2), e.ord
+    ) t
+  ), 0);
+
+  -- umocnienia: budynki [id, rodzaj, poziom, x, y, szer., wys.], pierwszy wpis danego id; poziom
+  -- powyżej 30 liczy się jak 30 (BattleConfig.building_hp), plac budowy (poziom 0) nie liczy się;
+  -- Pomost strzelecki (PLATFORM = 40) ma w tablicy piąte miejsce (Strength.FORTS), za wieżą, a Baszta okrągła
+  -- (ROUND_TOWER = 41) szóste; za nimi Bastion (52), Kazamata (57), Reduta (58) i Fort zewnętrzny (59)
+  total := total + coalesce((
+    select sum(fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5
+      when b.kind = 52 then 6 when b.kind = 57 then 7 when b.kind = 58 then 8 when b.kind = 59 then 9 else b.kind end) * 30 + least(b.lv, 30)])
+    from (
+      select distinct on (private.json_trunc_int(e.v -> 0)) private.json_trunc_int(e.v -> 1) as kind,
+        private.json_trunc_int(e.v -> 2) as lv
+      from jsonb_array_elements(case when jsonb_typeof(castle -> 'grid' -> 'buildings') = 'array'
+        then castle -> 'grid' -> 'buildings' else '[]'::jsonb end) with ordinality as e(v, ord)
+      where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 7 else false end
+        and private.json_trunc_int(e.v -> 0) is not null
+      order by private.json_trunc_int(e.v -> 0), e.ord
+    ) b
+    where (b.kind between 0 and 3 or b.kind in (40, 41, 52, 57, 58, 59)) and b.lv >= 1
+  ), 0);
+
+  return least(total, 2147483647)::integer;
+end;
+$$;
+revoke all on function private.defense_strength(jsonb, jsonb) from public, anon, authenticated;
+grant execute on function private.defense_strength(jsonb, jsonb) to service_role;

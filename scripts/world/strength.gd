@@ -27,8 +27,11 @@ const TRAP_POWER: Array[int] = [6, 4, 4, 4, 7]
 ## a wieża dodatkowo TOWER_ATTACK_WEIGHT × BattleConfig.TOWER_ATTACK (strzela). Dwór i donżon to cele
 ## ataku, nie obrona, więc ich tu nie ma. Pomost strzelecki (#389) liczy się jak wał (ta sama wytrzymałość),
 ## dopisany na końcu, bo serwer trzyma wagi w jednej tablicy po kolei. Baszta okrągła (#444) strzela jak wieża
-## i ma swoją wytrzymałość, dopisana za Pomostem. TYMCZASOWE.
-const FORTS: Array[int] = [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM, K.ROUND_TOWER]
+## i ma swoją wytrzymałość, dopisana za Pomostem. Za nią Bastion (#959), Kazamata, Reduta i Fort zewnętrzny (#1085).
+## Premię za strzelanie ma to, co strzela strzałami (Battle.shoots_arrows), więc Reduta liczy się samą wytrzymałością.
+## TYMCZASOWE.
+const FORTS: Array[int] = [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM, K.ROUND_TOWER,
+		K.BASTION, K.CASEMATE, K.REDOUBT, K.LUNETTE]
 const FORT_HP_DIVISOR := 50
 const TOWER_ATTACK_WEIGHT := 3
 
@@ -99,7 +102,7 @@ static func fort_power(kind: int, level: int) -> int:
 		return 0
 	@warning_ignore("integer_division")
 	var power := BattleConfig.building_hp(kind, level) / FORT_HP_DIVISOR
-	if BuildingTypes.is_tower(kind):
+	if Battle.shoots_arrows(kind):
 		power += TOWER_ATTACK_WEIGHT * BattleConfig.TOWER_ATTACK
 	return power
 

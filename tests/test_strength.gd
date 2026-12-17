@@ -172,10 +172,8 @@ func test_bot_defense() -> bool:
 # --- Mgła wojny i serwer (#293, ADR 0004) --------------------------------------------------------
 
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
-## Najnowsza wersja `private.defense_strength` z umocnieniami (#389: Pomost strzelecki, ADR 0043; od #468 z Puklerznikiem,
-## od #105 z inżynierią, od #444 z Basztą okrągłą, od #622 z Pikinierem i Hakownikiem, od #623 z Drabem, od #625 z Ogniomistrzem,
-## od #626 z działami, od #627 z Wozem bojowym, od #469 z Rycerzem konnym, od #817 z Harcownikiem, od #956 do poziomu 25, od #1084 do 30).
-const FORTS_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+## Najnowsza `private.defense_strength`: Bastion i obrona epoki VI w umocnieniach (#1085).
+const DEFENSE_MIGRATION := "res://supabase/migrations/20270305100000_age_six_defense.sql"
 ## Najnowsze tabele jednostek (#1087: piechota epoki VI, ADR 0179).
 const UNITS_MIGRATION := "res://supabase/migrations/20270302120000_age_six_infantry.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
@@ -223,18 +221,23 @@ func test_server_weights_match_game() -> bool:
 	assert_true(units_sql.contains("GARRISON_UNIT_POWER = " + garrison) and units_sql.contains("array" + garrison),
 			"siła jednostek w garnizonie")
 	assert_true(sql.contains("TRAP_POWER = " + traps) and sql.contains("array" + traps), "siła pułapek")
-	var forts_sql := FileAccess.get_file_as_string(FORTS_MIGRATION)
-	assert_true(forts_sql.contains("FORT_POWER = " + forts) and forts_sql.contains("array" + forts), "siła umocnień")
-	assert_eq(Strength.FORTS, [K.RAMPART, K.PALISADE, K.GATE, K.TOWER, K.PLATFORM, K.ROUND_TOWER] as Array[int],
-			"umocnienia 0..3, Pomost 40 i Basteja 41 jak w SQL")
-	assert_true(K.RAMPART == 0 and K.TOWER == 3 and K.PLATFORM == 40 and K.ROUND_TOWER == 41
-			and forts_sql.contains("(b.kind between 0 and 3 or b.kind in (40, 41))"), "rodzaje umocnień w SQL")
-	assert_true(forts_sql.contains("fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5 else b.kind end) * %d + least(b.lv, %d)]" % [
-			BattleConfig.LEVEL_HP_PERCENT.size(), BattleConfig.LEVEL_HP_PERCENT.size()]), "poziomy w tablicy umocnień")
-	# najnowsza `private.defense_strength` jest w UNITS_MIGRATION (#1087)
-	assert_true(units_sql.contains("array" + forts) and units_sql.contains("array" + traps)
-			and units_sql.contains("(b.kind between 0 and 3 or b.kind in (40, 41))"),
-			"nowa wersja funkcji ma te same wagi jednostek, pułapek i umocnień")
+	var defense_sql := FileAccess.get_file_as_string(DEFENSE_MIGRATION)
+	assert_true(defense_sql.contains("FORT_POWER = " + forts) and defense_sql.contains("array" + forts), "siła umocnień")
+	assert_eq(Strength.FORTS.slice(0, 4), [K.RAMPART, K.PALISADE, K.GATE, K.TOWER] as Array[int],
+			"rodzaje 0..3 mają w tablicy miejsce równe swojemu numerowi")
+	assert_true(K.RAMPART == 0 and K.TOWER == 3, "numery 0..3")
+	var later := Strength.FORTS.slice(4)
+	var kinds := str(later)
+	assert_true(defense_sql.contains("(b.kind between 0 and 3 or b.kind in (%s))" % kinds.substr(1, kinds.length() - 2)),
+			"rodzaje umocnień w SQL")
+	for kind in later:
+		assert_true(defense_sql.contains("when b.kind = %d then %d" % [kind, Strength.FORTS.find(kind)]),
+				"%s: miejsce w tablicy umocnień" % BuildingTypes.name_of(kind))
+	var levels := BattleConfig.LEVEL_HP_PERCENT.size()
+	assert_true(defense_sql.contains("else b.kind end) * %d + least(b.lv, %d)]" % [levels, levels]), "poziomy w tablicy umocnień")
+	# funkcja z DEFENSE_MIGRATION ma też tabele jednostek i pułapek z poprzednich wersji
+	assert_true(defense_sql.contains("array" + unit) and defense_sql.contains("array" + garrison)
+			and defense_sql.contains("array" + traps), "nowa wersja funkcji ma te same wagi jednostek i pułapek")
 	assert_true(units_sql.contains("between 0 and %d" % (UnitTypes.count() - 1)), "rodzaje jednostek")
 	assert_true(sql.contains("between 0 and %d" % (TrapConfig.count() - 1)), "rodzaje pułapek")
 	assert_true(sql.contains("SQUAD_SIZE = %d" % RecruitmentConfig.SQUAD_SIZE), "rozmiar oddziału")

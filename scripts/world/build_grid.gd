@@ -181,12 +181,15 @@ func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int =
 
 
 ## Grot Bastionu w prostokącie `rect` przy pierwszym ustawieniu (#959): od środka Dworu w stronę środka bastionu
-## (BuildingTypes.facing_toward, na połówkach kratek), więc szyja patrzy do środka zamku. Bez Dworu na Pd.
+## (BuildingTypes.facing_toward, na połówkach kratek), więc szyja patrzy do środka zamku. Gdy Dworu nie ma
+## na siatce (plan ataku po zwiadzie, który go nie odsłonił), od donżonu, którego miejsce gracz zna; bez obu na Pd.
 func default_facing(rect: Rect2i) -> int:
-	var manor := manor_id()
-	if manor == 0:
+	var center := manor_id()
+	if center == 0:
+		center = keep_id()
+	if center == 0:
 		return BuildingTypes.Facing.S
-	var m := buildings[manor]
+	var m := buildings[center]
 	return BuildingTypes.facing_toward(m.position * 2 + m.size, rect.position * 2 + rect.size)
 
 

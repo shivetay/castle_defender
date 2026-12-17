@@ -413,6 +413,47 @@ func test_defense_panel_reach() -> bool:
 # --- Serwer ------------------------------------------------------------------------------------------------
 
 ## Migracja serwera ma te same liczby co klient (koszt, czas, technologia, poziom startowy, limit).
+## Premie generałów epoki III (#789) i doktryny Murów na dziełach zewnętrznych, nie na Stoku.
+func test_fortification_bonuses() -> bool:
+	for kind: int in [K.CASEMATE, K.REDOUBT, K.LUNETTE]:
+		assert_true(Battle.fortification(kind) and CastleDoctrine.walls_bonus(kind),
+				"%s: umocnienie dla generałów i doktryny" % BuildingTypes.NAMES[kind])
+	assert_true(not Battle.fortification(K.GLACIS) and not CastleDoctrine.walls_bonus(K.GLACIS), "Stok to nie umocnienie")
+	return true
+
+
+## Siła zamku liczy nowe umocnienia; te same liczby sprawdza na serwerze age_six_defense_test.sql.
+func test_strength_counts_new_defense() -> bool:
+	var want: Array[int] = []
+	for kind: int in [K.BASTION, K.CASEMATE, K.REDOUBT, K.LUNETTE]:
+		want.append(Strength.fort_power(kind, VI1))
+	assert_eq(want, [358, 406, 291, 358] as Array[int], "siła na VI.1")
+	assert_eq(Strength.fort_power(K.TOWER, VI1) + Strength.fort_power(K.ROUND_TOWER, VI1), 570, "baszty bez zmian")
+	assert_eq(Strength.fort_power(K.GLACIS, VI1), 0, "Stok jak fosy: 0")
+	return true
+
+
+## Podgląd budowy pokazuje grot Fortu, zanim stanie; gracz go nie obraca.
+func test_preview_shows_lunette_tip() -> bool:
+	var grid := _grid(VI5)
+	var at := _spot(grid, Vector2i(10, 0), K.LUNETTE).position
+	assert_eq(BuildPreview.new(at, K.LUNETTE, 1, false, -1, F.N).facing_on(grid), F.E, "Fort: od Dworu, wybór bez znaczenia")
+	assert_eq(BuildPreview.new(at, K.REDOUBT).facing_on(grid), -1, "Reduta bez grotu")
+	return true
+
+
+## Zarys ze zwiadu bez Dworu: grot Fortu od donżonu, który gracz zna z celu ataku.
+func test_scouted_lunette_faces_away_from_keep() -> bool:
+	var castle := _grid(VI1)
+	var free := _spot(castle, Vector2i(10, 0), K.LUNETTE)
+	var grid := BuildGrid.new(castle.terrain)
+	var alone := grid.place_outline(free, K.LUNETTE, VI1)
+	assert_eq(grid.wall_mask(alone), F.S, "bez Dworu i donżonu na południe")
+	assert_true(grid.place_outline(Rect2i(free.position - Vector2i(10, 0), Vector2i(2, 2)), K.KEEP) != 0, "donżon stoi")
+	assert_eq(grid.wall_mask(alone), F.E, "na wschód od donżonu grot na wschód")
+	return true
+
+
 func test_migration_mirrors_client() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")

@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(46);
+select plan(49);
 
 -- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0178), a ten test sprawdza ich treść: otwiera je
 -- w swojej transakcji.
@@ -32,6 +32,15 @@ select is((select count(*) from private.build_paid('{"grid": {"buildings": [[7, 
 select is(private.queue_head_ms('{"grid": {"buildings": [[7, 58, 0, 0, 0, 2, 2]]},
     "queue": {"orders": [{"building_id": 7, "level": 26}]}}'), private.build_time_ms(58, 26), 'zlecenie Reduty: czas poziomu 26');
 select is(private.build_cost(52, 21), '{35700, 28560, 19040, 2380}'::bigint[], 'Bastion bez zmian');
+
+-- ---- siła celu PvP (Strength.fort_power; te same liczby sprawdza tests/test_age_six_defense.gd) ----
+select is((select array_agg(private.defense_strength(jsonb_build_object('grid', jsonb_build_object('buildings',
+    jsonb_build_array(jsonb_build_array(7, k, 26, 0, 0, 2, 2)))), '{}') order by k) from unnest('{52, 57, 58, 59}'::integer[]) k),
+  '{358, 406, 291, 358}'::integer[], 'siła na VI.1: Bastion, Kazamata, Reduta i Fort');
+select is(private.defense_strength('{"grid": {"buildings": [[7, 56, 26, 0, 0, 1, 1], [8, 57, 0, 2, 0, 2, 2]]}}', '{}'), 0,
+  'Stok i plac budowy nie liczą się do siły');
+select is(private.defense_strength('{"grid": {"buildings": [[7, 3, 26, 0, 0, 2, 2], [8, 41, 26, 2, 0, 2, 2]]}}', '{}'), 570,
+  'Baszta i Basteja bez zmian');
 
 -- ---- technologie ----
 select is(private.tech_tree() -> 'O20', '[5, ["O19"]]'::jsonb, 'O20 Glacis: epoka VI, wymaga O19');
