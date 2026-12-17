@@ -18,7 +18,7 @@ const cors = {
 
 const KINDS = new Set(["attack", "defense", "pve", "hall"]);
 // ostatnia epoka gry od 0 (Ages.COUNT - 1)
-const MAX_AGE = 4;
+const MAX_AGE = 5;
 // rodzaje nagrody głównej top 4 (`private.top_reward_kinds`)
 const TOP_REWARDS = new Set(["ruler"]);
 // `hall_of_fame_list`: najwyżej 50 sezonów po 4 miejsca (top_count do 100, więc z zapasem)

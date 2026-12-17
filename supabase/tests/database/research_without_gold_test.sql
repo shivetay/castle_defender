@@ -1,5 +1,5 @@
 -- Testy badań bez złota (migracja `*_research_without_gold.sql`, ADR 0175), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: złoto kosztują tylko technologie przejścia (5/10/15 zł), zapis z nową ceną przechodzi, zapis starej gry ze
+-- Kryteria: złoto kosztują tylko technologie przejścia (5/10/15/20 zł), zapis z nową ceną przechodzi, zapis starej gry ze
 -- starą ceną przechodzi do 2 dni po podniesieniu `min_code` ponad 2400, zwrot po starej cenie nie dopisuje złota,
 -- a zwrot ucięty do pojemności magazynu nie jest ukrytym spadkiem.
 begin;
@@ -11,7 +11,7 @@ select plan(37);
 -- ---- cennik ----
 select results_eq($$select t.key, (t.value ->> 3)::integer from jsonb_each(private.research_tech()) t
     where (t.value ->> 3)::integer <> 0 order by t.key collate "C"$$,
-  $$values ('A12', 10), ('G31', 5), ('G32', 10), ('G33', 15), ('G6', 5), ('O14', 15)$$,
+  $$values ('A12', 10), ('G15', 20), ('G31', 5), ('G32', 10), ('G33', 15), ('G6', 5), ('O14', 15), ('O19', 20)$$,
   'złoto tylko w technologiach przejścia');
 select is(private.research_tech_cost('A6'), '{565, 185, 500, 0}'::bigint[], 'A6: udział złota przeszedł na żywność');
 select is(private.research_old_price_diff('{"research": {"done": ["A1"]}}', '{"research": {"done": ["A1"], "active": {"code": "A6"}}}'),

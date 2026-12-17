@@ -10,6 +10,10 @@ set search_path = public, extensions;
 
 select plan(26);
 
+-- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0178), a ten test sprawdza jej treść: otwiera ją
+-- w swojej transakcji.
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
+
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 43, '43 rodzaje jednostek (Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42)');
 select is(private.unit_carry(39), 5, 'Hajduk: udźwig 5 jak lekka piechota');

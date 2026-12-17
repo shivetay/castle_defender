@@ -10,6 +10,10 @@ set search_path = public, extensions;
 
 select plan(29);
 
+-- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0178), a ten test sprawdza ich progi: otwiera je
+-- w swojej transakcji.
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
+
 -- ---- 1. wzór: definicje sprzed zmiany ----
 create function pg_temp.ref_rows(p_castle jsonb) returns table(id bigint, kind bigint, lvl bigint, ord bigint)
 language sql as $$
@@ -34,7 +38,7 @@ select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_ar
     '[3, 52, 21, 5, 5, 2, 2, 4]'::jsonb)),
   'research', '{"done": ["O1", "G1", "A7", "G6", "A12", "O14"]}'::jsonb)
 from generate_series(0, 2) f,
-  unnest(array['null', 'true', '"5"', '5', '5.0', '5.5', '-1', '0', '26', '2147483647', '2147483648', '-2147483648',
+  unnest(array['null', 'true', '"5"', '5', '5.0', '5.5', '-1', '0', '31', '2147483647', '2147483648', '-2147483648',
     '-2147483649', '1e30', '1e-9', '{}', '[]', '[5]']::jsonb[]) v;
 
 select is((select count(*)::integer from cases), 64, 'zestaw zapisów do porównania');
@@ -53,14 +57,14 @@ select is_empty($$
 select is_empty($$
   select c.n, b.id, b.kind, b.level::bigint from cases c, private.castle_buildings(c.castle) b
   except all
-  select c.n, l.id, l.kind, least(greatest(l.level, 0), 25) from cases c, private.castle_levels(c.castle) l$$,
-  'castle_buildings: te same budynki z poziomem 0..25');
+  select c.n, l.id, l.kind, least(greatest(l.level, 0), 30) from cases c, private.castle_levels(c.castle) l$$,
+  'castle_buildings: te same budynki z poziomem 0..30');
 select is((select count(*) from cases c, private.castle_buildings(c.castle)),
   (select count(*) from cases c, private.castle_levels(c.castle)), 'castle_buildings: tyle samo budynków');
 select is_empty($$
   select c.n, private.castle_manor_level(c.castle)::bigint from cases c
   except all
-  select c.n, coalesce((select least(greatest(r.lvl, 0), 25) from pg_temp.ref_rows(c.castle) r
+  select c.n, coalesce((select least(greatest(r.lvl, 0), 30) from pg_temp.ref_rows(c.castle) r
     where r.kind = 5 order by r.id limit 1), 0) from cases c$$,
   'castle_manor_level: Dwór jak we wzorze');
 select is_empty($$
@@ -99,15 +103,15 @@ create function pg_temp.aged(a integer, t integer, p_queue jsonb default '[]') r
         where (k.value ->> 0)::integer <= t), 'queue', p_queue))
 $$;
 select is_empty($$
-  select a, t, private.castle_research_problem(pg_temp.aged(a, t)) from generate_series(0, 4) a, generate_series(0, 4) t
+  select a, t, private.castle_research_problem(pg_temp.aged(a, t)) from generate_series(0, 5) a, generate_series(0, 4) t
   where private.castle_research_problem(pg_temp.aged(a, t)) is distinct from case when t > a then 'research_age' end$$,
-  'castle_research_problem: technologia ponad epokę zamku odrzucona w każdej z 25 par');
+  'castle_research_problem: technologia ponad epokę zamku odrzucona w każdej z 30 par');
 select is(private.castle_research_problem('{"research": {"done": ["A4"]}}'), 'research_locked',
   'castle_research_problem: A4 bez wymaganej A1 odrzucone');
 
 -- próg poziomu i technologia: (rodzaj, poziom, technologia) z `locked_new_building`
 create temp table gates (kind integer, lvl integer, tech text);
-insert into gates values (42, 6, 'U3'), (54, 7, 'G32'), (55, 13, 'G15'), (5, 6, 'G30'), (5, 11, 'G31'), (5, 16, 'G32'), (5, 21, 'G33');
+insert into gates values (42, 6, 'U3'), (54, 7, 'G32'), (55, 13, 'G15'), (5, 6, 'G30'), (5, 11, 'G31'), (5, 16, 'G32'), (5, 21, 'G33'), (5, 26, 'G15');
 create function pg_temp.one(p_kind integer, p_lvl integer, p_done jsonb, p_order integer default null) returns jsonb
 language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(jsonb_build_array(9, p_kind, p_lvl, 30, 30, 1, 1))),
