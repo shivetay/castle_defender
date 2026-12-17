@@ -130,13 +130,15 @@ update public.players set created_at = now() - interval '600 days' where id = '0
 insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-0000000a8502', 79, 8, '{"grid": {"buildings": [[1, 5, 1, 30, 30, 2, 2]]}}');
 
--- Stan początkowy wpisany wprost (bez wyzwalaczy), z czystym kredytem.
+-- Stan początkowy wpisany wprost (bez wyzwalaczy), z czystym kredytem. Złoto zamku ma pokrycie w skrzyni Poborcy (gold_budget).
 create function pg_temp.start(p_castle jsonb) returns void language plpgsql as $$
 begin
   set local session_replication_role = replica;
   delete from public.castles where player_id = '00000000-0000-0000-0000-0000000a8501';
   insert into public.castles (player_id, map_seed, save_version, data)
     values ('00000000-0000-0000-0000-0000000a8501', 1085, 12, p_castle);
+  insert into public.castle_tax (player_id, paid) values ('00000000-0000-0000-0000-0000000a8501', 4000)
+    on conflict (player_id) do update set paid = excluded.paid;
   set local session_replication_role = origin;
 end;
 $$;
@@ -163,11 +165,14 @@ select pg_temp.start(pg_temp.castle('[]', 26, pg_temp.all_done(), '[80000, 80000
 set local role authenticated;
 select throws_ok($$select pg_temp.push(pg_temp.redoubt('[80000, 80000, 80000, 4000]'))$$, 'PT422', 'economy_too_fast',
   'Reduta bez zapłaty odrzucona');
-select throws_ok($$select pg_temp.push(pg_temp.redoubt('[2910, 26630, 44420, 442]', pg_temp.all_done() - 'O22'))$$, 'PT422',
-  null, 'Reduta bez O22 odrzucona');
 select lives_ok($$select pg_temp.push(pg_temp.redoubt('[2910, 26630, 44420, 442]'))$$, 'opłacona Reduta przechodzi');
 select is_empty($$update public.castles set data = pg_temp.redoubt('[0, 0, 0, 0]')
   where player_id = '00000000-0000-0000-0000-0000000a8502' returning player_id$$, 'cudzy zamek: 0 wierszy');
+reset role;
+select pg_temp.start(pg_temp.castle('[]', 26, pg_temp.all_done() - 'O22', '[80000, 80000, 80000, 4000]'));
+set local role authenticated;
+select throws_ok($$select pg_temp.push(pg_temp.redoubt('[2910, 26630, 44420, 442]', pg_temp.all_done() - 'O22'))$$, 'PT422',
+  'building_locked', 'opłacona Reduta bez O22 odrzucona');
 
 -- ---- gracz nie woła funkcji serwera ----
 select throws_ok($$select private.castle_buildings_problem('{}')$$, '42501', null, 'gracz nie wywoła castle_buildings_problem');
