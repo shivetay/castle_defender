@@ -27,7 +27,7 @@ const BADGE_KINDS: Array[String] = ["league_badge", "pioneer", "pve_top10"]
 
 ## Granice jak w funkcji `showcase`.
 const SEASON_MAX := 100000
-const AGE_MAX := 3
+const AGE_MAX := Ages.COUNT - 1
 const LIST_MAX := 200
 const UNIT_MAX := 255
 

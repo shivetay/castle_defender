@@ -10,6 +10,7 @@ const K := BuildingTypes.Kind
 const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14", "G33", "O19", "G15"]
 const MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 const RANKING_FUNCTION := "res://supabase/functions/ranking/index.ts"
+const SHOWCASE_FUNCTIONS: Array[String] = ["res://supabase/functions/showcase/index.ts", "res://supabase/functions/_shared/showcase.ts"]
 
 
 func _grid() -> BuildGrid:
@@ -213,6 +214,11 @@ func test_server_transition_matches_game() -> bool:
 	assert_true(sql.contains("value between 2 and %d" % Ages.MAX_TOTAL_LEVEL), "znacznik progresji Dworu")
 	assert_true(FileAccess.get_file_as_string(RANKING_FUNCTION).contains("const MAX_AGE = %d;" % (Ages.COUNT - 1)),
 			"ranking zna ostatnią epokę")
+	for path: String in SHOWCASE_FUNCTIONS:
+		assert_true(FileAccess.get_file_as_string(path).contains("const AGE_MAX = %d;" % (Ages.COUNT - 1)),
+				"odznaka top 10 PvE ostatniej epoki: %s" % path)
+	assert_eq(Showcase.parse({"badge_kind": "pve_top10", "badge_age": 5}).badge_age, 5, "odznaka epoki VI w grze")
+	assert_eq(TreasuryNet.AGE_MAX, Ages.COUNT - 1, "Skarbiec zna ostatnią epokę")
 	return true
 
 

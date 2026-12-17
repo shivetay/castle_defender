@@ -336,7 +336,8 @@ func test_manor_age_five_art() -> bool:
 	var textures := BuildingTextures.new()
 	var t1 := textures.draw_building(K.MANOR, 25)
 	assert_true(textures.draw_building(K.MANOR, 25) == t1, "tekstura z cache, rysowana raz")
-	assert_true(textures.flags(K.MANOR, 25).size() >= 1, "proporzec epoki V łopocze")
+	assert_eq([textures.flags(K.MANOR, 23).size(), textures.flags(K.MANOR, 24).size(), textures.flags(K.MANOR, 25).size()],
+			[1, 2, 2], "od V.4 łopoczą dwa proporce epoki V")
 	return true
 
 

@@ -1131,7 +1131,7 @@ static func _draw_manor_age_v(img: Image, level: int) -> void:
 	var ridge_y := body.position.y + body.size.y / 2
 	PixelCanvas.pennant(img, Vector2i(body.position.x + 1, ridge_y - 1), flag)
 	if level >= 4:
-		PixelCanvas.pennant(img, Vector2i(body.end.x - 11, ridge_y - 1), flag)
+		PixelCanvas.pennant(img, Vector2i(body.end.x - 8, ridge_y - 1), flag)
 		_bastion(img, Rect2i(body.end.x - 6, 0, 6, 5), false, stone, Palette.TURF_DARK)
 	if level >= 5:
 		_bastion(img, Rect2i(0, 0, 6, 5), true, stone, Palette.TURF_DARK)
