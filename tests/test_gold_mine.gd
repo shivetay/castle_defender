@@ -209,6 +209,11 @@ func test_collector_card_counts_mine_gold() -> bool:
 			"mine_next_in_s": null}], 0)
 	assert_true(TaxNet.card_info(s, 1, 0, true).begins_with("W skrzyni 4 Zł"), "samo złoto z Kopalni")
 	assert_true(TaxNet.card_info(full, 1, 0, true).begins_with("Skrzynia pełna: 21 Zł"), "pełna skrzynia: suma")
+	var mine_runs := TaxNet.parse_status([{"gold": 7, "days": 7, "rate": 1, "next_in_s": null, "mine_gold": 14,
+			"mine_rate": 2, "mine_next_in_s": 3600}], 0)
+	var text := TaxNet.card_info(mine_runs, 1, 0, true)
+	assert_eq(text, "W skrzyni 21 Zł, Poborca ma komplet: odbierz", "Kopalnia jeszcze dokłada: skrzynia nie jest pełna")
+	assert_true(PixelFont.text_width(text) <= 300, "mieści się w 320 px")
 	return true
 
 
