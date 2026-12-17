@@ -211,6 +211,20 @@ Decyzja z #46 i #956 ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]): pozio
 
 Przebudowa Dworu na V: 148000 / 122000 / 122000 (Dr/Ka/Ży) i 86 h (84 h przed [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]); tyle mieści gród z 5 Magazynami IV.5 (suma pięciu dalszych poziomów by się nie zmieściła). Przejście IV → V: Dwór 20 i O14 ★ Szkoła włoska (tylko ta technologia). Premie 21–25 rosną w tempie 16–20 (Magazyn 35000 … 74000, wytrzymałość 3410 … 4550%, tempo szkolenia 1310 … 1790%, Młyn +64 … +80%). Limit armii: 4 miejsca za poziom Dworu V (najwyżej 165). Baza badań epoki V: 25600 / 19200 / 12800 i 5 h (doktryny i technologie bez wymagań, reszta z miejsca w drzewku, ADR 0125). Doktryny do poziomu 5. Fale po samouczku: pułap wzrostu w epoce V, nagroda ×5, skład i towary jak w IV do czasu jednostek epoki V.
 
+#### Epoka VI (ADR 0178, tymczasowe)
+
+Decyzja z #1084 ([[ADR/0178-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0178]]): poziomy 26–30 to VI.1–VI.5. Epoka jest jeszcze zamknięta.
+
+| Poziom | Ekran | Koszt (% kosztu poz. 1) | Czas (× czas poz. 1) | Umocnienia (× czas poz. 1) |
+| --- | --- | --- | --- | --- |
+| 26 | VI.1 | 59300 | ×9000 | ×4545 |
+| 27 | VI.2 | 71200 | ×10300 | ×5195 |
+| 28 | VI.3 | 85400 | ×11700 | ×5895 |
+| 29 | VI.4 | 102500 | ×13300 | ×6695 |
+| 30 | VI.5 | 123000 | ×15000 (Wieża 250 h) | ×7545 |
+
+Przebudowa Dworu na VI: 368000 / 303000 / 303000 (Dr/Ka/Ży) i 140 h. Przejście V → VI: Dwór 25, O19 ★ i G15 ★, po 20 zł. Magazyn 88500 … 184500, wytrzymałość 4860 … 6200%, tempo szkolenia 1920 … 2500%, Młyn +84 … +100%. Limit armii: 3 miejsca za poziom Dworu VI (najwyżej 180). Baza badań epoki VI: 102400 / 76800 / 51200 i 6 h. Limity budynków: produkcja surowców 14, Magazyny 10. Budynki złota do poziomu 18.
+
 ---
 
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)

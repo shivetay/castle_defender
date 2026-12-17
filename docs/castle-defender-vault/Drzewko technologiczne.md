@@ -114,10 +114,10 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V (w drzewku od #956, na razie tylko przejście, [[ADR/0126-epoka-v-szkielet-i-przejscie\|ADR 0126]]) | O11, O13 |
 | O15 | Okładziny ziemne | V | Kurtyna ziemna z okładziną (Mur od poz. 21): kule zadają 45%, A14 bez premii (#958, [[ADR/0129-kurtyna-ziemna-w-tabeli-kul\|ADR 0129]]) | O14 |
-| O16 | Rawelin | V | budynek Rawelin | O12, O14 |
+| O16 | Rawelin | V | budynek Rawelin (sam budynek w #112) | O12, O14 |
 | O17 | Krzyżowy ogień | V | Bastion: strzały i kule +25%, najpierw bije wrogów pod murem (#959, [[ADR/0139-bastion-grot-i-szyja\|ADR 0139]]) | O14 |
 | O18 | Kontrminy | V | zadanie obrony Kontrminy | O15 |
-| O19 | ★ System fortów zewnętrznych | V | warunek przejścia V → VI | O16, O17 |
+| O19 | ★ System fortów zewnętrznych | V | warunek przejścia V → VI, 20 zł ([[ADR/0178-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0178]]) | O16, O17 |
 | O20 | Glacis | VI | budynek Stok, rykoszety kul | O19 |
 | O21 | Kazamaty sklepione | VI | budynek Kazamata, odporna na haubice | O17 |
 | O22 | Reduty | VI | budynek Reduta | O19 |
@@ -153,7 +153,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G33 | ★ Bankowość | IV | budynek Kantor: skrzynia złota Poborcy i Kopalni na 10 dób zamiast 7, warunek przejścia IV → V (tylko dla zamków jeszcze w epoce IV); kosztuje 15 zł ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1040, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G32, G12 |
 | G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt od #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]) | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
-| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); nie kosztuje złota ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13 |
+| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); 20 zł jako technologia przejścia ([[ADR/0178-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0178]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |
 | G17 | Intendentura | VI | oddziały uzupełniają się 30% szybciej | G14 |
 
