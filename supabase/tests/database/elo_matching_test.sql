@@ -19,7 +19,7 @@ select plan(19);
 -- Dla C: B +100, P 0 i Q +1 w przedziale (3 cele), R −200.
 -- Epoka II (jak po resecie zamków w 0.16.0): Z = 81a4 (atak 81 110), T1, T2 = 81d1, 81d2 (obrona 81 000),
 -- T3 = 81d3 (obrona 80 984), T4 = 81d4 (obrona 80 900): nikogo w ±100.
--- Siła: A, C, Z, P 1000, Q 950, B 700, R 600; T1 990, T2 1010, T3 800, T4 400 (najbliższe Elo T nie ma znaczenia).
+-- Siła: A, Z, P 1000, C 2000, Q 950, B 700, R 600; T1 990, T2 1010, T3 800, T4 400 (najbliższe Elo T nie ma znaczenia).
 create temp table test_ids (id uuid primary key) on commit drop;
 insert into test_ids values
   ('00000000-0000-0000-0000-0000000081a1'), ('00000000-0000-0000-0000-0000000081a2'),
@@ -70,7 +70,7 @@ where id in ('00000000-0000-0000-0000-0000000081a4', '00000000-0000-0000-0000-00
   '00000000-0000-0000-0000-0000000081d4');
 
 update private.castle_strength s set strength = v.strength
-from (values ('a1', 1000), ('a2', 700), ('a3', 1000), ('a4', 1000), ('c1', 1000), ('c2', 950), ('c3', 600),
+from (values ('a1', 1000), ('a2', 700), ('a3', 2000), ('a4', 1000), ('c1', 1000), ('c2', 950), ('c3', 600),
   ('d1', 990), ('d2', 1010), ('d3', 800), ('d4', 400)) as v(k, strength)
 where s.player_id = ('00000000-0000-0000-0000-0000000081' || v.k)::uuid;
 
