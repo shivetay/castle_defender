@@ -454,6 +454,7 @@ static func for_castle_squads(grid: BuildGrid, attackers: Array, defenders: Arra
 ## pale od razu wzmacnia palisady obrońcy. Bez wywołania strona walczy bez premii z badań.
 func apply_research(side: int, research: Research) -> void:
 	var known: Dictionary = {}
+	var had_column := has_tech(side, "A19")
 	if research != null:
 		for code: String in battle_tech_codes():
 			if research.is_done(code):
@@ -461,6 +462,23 @@ func apply_research(side: int, research: Research) -> void:
 	techs[side] = known
 	if side == Side.DEFENDER:
 		_fortify()
+	elif has_tech(side, "A19") and not had_column:
+		for squad in _assault_squads(side):
+			add_squad_morale(side, squad, BattleConfig.MORALE_A19_ASSAULT)
+
+
+## Oddziały strony `side` złożone tylko z piechoty lekkiej i ciężkiej (A19 Kolumna szturmowa, #1087).
+func _assault_squads(side: int) -> Array[int]:
+	var out: Array[int] = []
+	var mixed: Dictionary[int, bool] = {}
+	for f in fighters:
+		if f.side != side:
+			continue
+		if not _infantry(f.unit):
+			mixed[f.squad] = true
+		elif not out.has(f.squad):
+			out.append(f.squad)
+	return out.filter(func(squad: int) -> bool: return not mixed.has(squad))
 
 
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
@@ -642,7 +660,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15", "O17"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15", "O17"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -1773,28 +1791,45 @@ static func _dist2(ax: int, ay: int, bx: int, by: int) -> int:
 func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 	if f.cooldown > 0:
 		return
-	if f.side == Side.DEFENDER and not _covers.is_empty() and range_of(f) >= BattleConfig.RANGED_MIN_RANGE:
+	var bayonet := _with_bayonet(f, enemy)
+	if f.side == Side.DEFENDER and not _covers.is_empty() and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet:
 		# Osłona (#106): strzelec obrońcy bije osłonę stojącą przy celu, jeśli ją dosięgnie
 		var shield := _shield_for(enemy)
 		var st: Structure = structures.get(f.wall, null)
 		var bonus := station_range_bonus(st.kind) if st != null else 0
 		if shield != enemy and _in_range(f, shield.x, shield.y, range_of(f) + bonus):
 			enemy = shield
-	f.cooldown = reload_of(f)
+			bayonet = _with_bayonet(f, enemy)  # osłona może stać o 1 kratkę, choć cel stał dalej
+	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS if bayonet else reload_of(f)
 	if BattleConfig.AREA_UNITS.has(f.unit):
-		_area_hit(f, enemy.cell())  # Perriera i Mangonela (#105): obszar 3×3 wokół celu
+		_area_hit(f, enemy.cell(), enemy)  # Perriera i Mangonela (#105): obszar 3×3 wokół celu
 		return
 	var dmg := unit_damage(f, enemy)
-	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE \
+	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet \
 			and _fire_arrows_near(f.cell()):
 		@warning_ignore("integer_division")
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
-	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
+	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
 	_hurt(enemy, _roll(dmg))
 	f.charged = true
 	if shot:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
+
+
+## Czy `f` bije `enemy` bagnetem (A17, #1087): wróg stoi o 1 kratkę i żaden z nich nie jest na stanowisku.
+func _with_bayonet(f: Fighter, enemy: Fighter) -> bool:
+	return BattleConfig.BAYONET_UNITS.has(f.unit) and has_tech(f.side, "A17") and f.wall == 0 and enemy.wall == 0 \
+			and _in_range(f, enemy.x, enemy.y, 1)
+
+
+## Obrażenia `dmg` od artylerii albo działa w baszcie w `t`: Woltyżer w szyku rozproszonym dostaje
+## SKIRMISH_LINE_PERCENT% (#1087, ADR 0179).
+static func artillery_damage(t: Fighter, dmg: int) -> int:
+	if BattleConfig.SKIRMISH_LINE_UNITS.has(t.unit):
+		@warning_ignore("integer_division")
+		return dmg * BattleConfig.SKIRMISH_LINE_PERCENT / 100
+	return dmg
 
 
 ## Amunicja obrońcy ze zbrojowni na starcie bitwy (#504): bez strzał wieże, donżon i łucznicy, a bez
@@ -1833,7 +1868,13 @@ func reload_ticks(unit: int) -> int:
 ## Obrażenia uderzenia `f` w `enemy` przed rozrzutem: przewagi klas (#87) i cechy jednostek (#15, #92).
 func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	var dmg := UnitTypes.damage(f.unit, enemy.unit)
-	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE
+	var bayonet := _with_bayonet(f, enemy)
+	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet
+	if bayonet:
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.BAYONET_PERCENT / 100
+	if BattleConfig.ARTILLERY.has(f.unit):
+		dmg = artillery_damage(enemy, dmg)
 	if BattleConfig.CHARGE_UNITS.has(f.unit) and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
 		dmg = dmg * BattleConfig.CHARGE_PERCENT / 100
 		if general_is(f.side, Generals.Kind.CAVALRY_MASTER):
@@ -3794,16 +3835,18 @@ func impact_cell(f: Fighter, r: Rect2i) -> Vector2i:
 	return Vector2i(clampi(c.x, r.position.x, r.end.x - 1), clampi(c.y, r.position.y, r.end.y - 1))
 
 
-## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza): budynki, które zachodzą na kwadrat 3×3 wokół kratki
+## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza, granat): budynki, które zachodzą na kwadrat 3×3 wokół kratki
 ## `c`, dostają pełne obrażenia, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Garnek Ogniomistrza (#625, ADR 0077)
 ## podpala żywe drewniane budynki w obszarze, które jeszcze nie płoną. Kolejność budynków i jednostek jest stała.
-func _area_hit(f: Fighter, c: Vector2i) -> void:
+## Granat (GRENADE_UNITS, #1087) rzucony w jednostkę `target` zadaje jej całe obrażenia, a osłony murów i tarcz działają
+## na niego jak na strzał (unit_damage). Obrońca bije obszarem tylko jednostki, nie własne budynki.
+func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 	var r := BattleConfig.AREA_RADIUS
 	var area := Rect2i(c - Vector2i(r, r), Vector2i(2 * r + 1, 2 * r + 1))
 	for id: int in structures.keys():
 		var s := structures[id]
-		if s.hp <= 0 or not s.rect.intersects(area):
-			continue
+		if f.side == Side.DEFENDER or s.hp <= 0 or not s.rect.intersects(area):
+			continue  # budynki są obrońcy, więc jego Grenadier ich nie bije (#1087)
 		s.hp -= _roll(area_structure_hit(f, s))
 		if s.hp <= 0:
 			_destroy(s)
@@ -3812,8 +3855,15 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
+		if BattleConfig.GRENADE_UNITS.has(f.unit):
+			var hit := unit_damage(f, o)  # osłony murów i tarcz jak przy strzale
+			@warning_ignore("integer_division")
+			_hurt(o, _roll(hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100))
+			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
+		if BattleConfig.ARTILLERY.has(f.unit):
+			dmg = artillery_damage(o, dmg)
 		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg))))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
@@ -4443,7 +4493,7 @@ func _gun_act(s: Structure) -> void:
 		fired = true
 		var c := best.cell()
 		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
-		_hurt(best, _roll(mantlet_damage(best, hit)))
+		_hurt(best, _roll(artillery_damage(best, mantlet_damage(best, hit))))
 		@warning_ignore("integer_division")
 		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100
 		var ar := BattleConfig.AREA_RADIUS
@@ -4452,7 +4502,7 @@ func _gun_act(s: Structure) -> void:
 				continue
 			var oc := o.cell()
 			if absi(oc.x - c.x) <= ar and absi(oc.y - c.y) <= ar:
-				_hurt(o, _roll(mantlet_damage(o, splash)))
+				_hurt(o, _roll(artillery_damage(o, mantlet_damage(o, splash))))
 		var origin := structure_origin(s.rect)
 		_record(Fx.SHOT, FX_GUN, origin.x, origin.y, best.x, best.y)
 	if fired:

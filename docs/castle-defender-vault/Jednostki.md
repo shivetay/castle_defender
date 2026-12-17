@@ -61,9 +61,9 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fizylier | piechota | 75 | 30 | 6 | 3 | piechota liniowa: salwa i bagnet | A17 | Arsenał |
-| Woltyżer | strzelcy | 50 | 26 | 8 | 4 | szyk rozproszony, −30% obrażeń od artylerii | A29 | Arsenał |
-| Grenadier | piechota | 110 | 38 | 3 | 3 | szturm na kazamaty i reduty, granaty | A19 | Sztab |
+| Fizylier | strzelcy | 75 | 30 | 6 | 3 | karabin i bagnet: wroga o 1 kratkę bije +20% bez wolnego przeładowania; następca Muszkietera, na razie bez salw (#1001; w grze od #1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 | Plac łuczniczy (w notatce Arsenał) |
+| Woltyżer | piechota | 50 | 26 | 8 | 4 | szyk rozproszony, −30% obrażeń od artylerii i dział w basztach; następca Hajduka ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A29 | Kwatery (w notatce Arsenał) |
+| Grenadier | piechota | 110 | 38 | 3 | 3 | granaty w obszar 3×3: cel całe obrażenia, sąsiedzi połowę; następca Gwardzisty. Premia na kazamaty i reduty w #1085 ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A19 | Dwór drużyny (w notatce Sztab) |
 | Ułan | konnica | 140 | 30 | 2 | 6 | lanca, pościg za strzelcami | A28 | Masztalnia |
 | Kirasjer | konnica | 220 | 36 | 1 | 5 | ciężka szarża w kirysie | A28 | Masztalnia |
 

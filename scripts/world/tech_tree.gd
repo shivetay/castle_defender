@@ -54,6 +54,8 @@ extends RefCounted
 ## A58 Gwintówka (#964, ADR 0136, epoka V, wymaga A15) daje Strzelca wyborowego z Puszkarza.
 ## O16 Rawelin (wymaga O12 i O14, budynek z #112 jeszcze „wkrótce”) i O19 System fortów zewnętrznych (★ V → VI, wymaga O16
 ## i O17) zamykają Obronę epoki V (#1084, ADR 0178). Technologie epoki VI dojdą w swoich ticketach.
+## Piechota epoki VI (#1087, ADR 0179): A17 Bagnet (epoka V, wymaga A15) daje Fizyliera, A19 Kolumna szturmowa Grenadiera,
+## a A29 Strzelcy lekcy Woltyżera (epoka VI, wymagają A17).
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -109,6 +111,9 @@ const TECHS: Array = [
 	["A57", "Gwardia", Branch.ATTACK, 4, false, ["A49", "A24"], "jednostka Gwardzista z partyzaną (następca Pikiniera)"],
 	["A15", "Muszkiet", Branch.ATTACK, 4, false, ["A13"], "jednostka Muszkieter (następca Hakownika)"],
 	["A58", "Gwintówka", Branch.ATTACK, 4, false, ["A15"], "jednostka Strzelec wyborowy: celuje w machiny i strzelców"],
+	["A17", "Bagnet", Branch.ATTACK, 4, false, ["A15"], "Muszkieter i Fizylier z bliska +20% obrażeń, w epoce VI jednostka Fizylier"],
+	["A19", "Kolumna szturmowa", Branch.ATTACK, 5, false, ["A17"], "jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich"],
+	["A29", "Strzelcy lekcy", Branch.ATTACK, 5, false, ["A17"], "jednostka Woltyżer (następca Hajduka)"],
 	["A60", "Zdobywca", Branch.ATTACK, 0, false, [], "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności"],
 	["A61", "Łupieżca", Branch.ATTACK, 1, false, ["A60"], "umiejętność władcy: Zdobywca i +15% łupu z PvP"],
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "umiejętność władcy: Łupieżca i machiny +15% HP w ataku"],

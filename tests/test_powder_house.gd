@@ -116,7 +116,7 @@ func test_building() -> bool:
 	assert_eq(BuildConfig.BASE_TIME_S[K.POWDER_HOUSE], 65, "czas poziomu bazowego")
 	assert_true(not BuildingTypes.is_wooden_at(K.POWDER_HOUSE, 16), "z kamienia")
 	assert_true(not BuildingTypes.needs_water(K.POWDER_HOUSE), "bez wymagań terenu")
-	assert_eq(BuildPanel.DESCRIPTIONS[K.POWDER_HOUSE], "Od epoki IV; proch z węgla i kamienia, wybucha",
+	assert_eq(BuildPanel.DESCRIPTIONS[K.POWDER_HOUSE], "Od epoki IV; proch z węgla, od VI granaty, wybucha",
 			"opis w panelu budowy")
 	assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[K.POWDER_HOUSE]) <= 60, "napis mieści się na kafelku")
 	return true

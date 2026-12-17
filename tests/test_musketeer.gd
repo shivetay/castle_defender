@@ -124,7 +124,7 @@ func test_recruit_only_in_age_five_with_goods() -> bool:
 func test_evolution_keeps_arquebusier() -> bool:
 	assert_eq(UnitTypes.successor(U.ARQUEBUSIER), U.MUSKETEER, "Hakownik → Muszkieter")
 	assert_eq(UnitTypes.predecessor(U.MUSKETEER), U.ARQUEBUSIER, "Muszkieter po Hakowniku")
-	assert_eq(UnitTypes.successor(U.MUSKETEER), -1, "Muszkieter bez następcy")
+	assert_eq(UnitTypes.successor(U.MUSKETEER), U.FUSILIER, "Muszkieter → Fizylier (od #1087)")
 	assert_eq(UnitTypes.successor(U.CROSSBOWMAN), U.ARQUEBUSIER, "Kusznik → Hakownik bez zmian")
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, 5)

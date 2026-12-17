@@ -108,7 +108,7 @@ func test_recruit_only_in_age_five_with_goods() -> bool:
 func test_evolution_keeps_pikeman() -> bool:
 	assert_eq(UnitTypes.successor(U.PIKEMAN), U.GUARDSMAN, "Pikinier → Gwardzista")
 	assert_eq(UnitTypes.predecessor(U.GUARDSMAN), U.PIKEMAN, "Gwardzista po Pikinierze")
-	assert_eq(UnitTypes.successor(U.GUARDSMAN), -1, "Gwardzista bez następcy")
+	assert_eq(UnitTypes.successor(U.GUARDSMAN), U.GRENADIER, "Gwardzista → Grenadier (od #1087)")
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, 5)
 	grid.place_kind(_free_cell(grid, K.WARBAND_HOUSE), K.WARBAND_HOUSE, 1)

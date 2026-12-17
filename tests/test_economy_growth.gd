@@ -6,10 +6,10 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#964: Strzelec wyborowy, ADR 0136).
-const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowsza wersja `private.consumption_max` (#964: drewno gwintówki).
-const MILL_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
+## Najnowsze koszty i utrzymanie jednostek (#1087: piechota epoki VI, ADR 0179).
+const UNITS_MIGRATION := "res://supabase/migrations/20270302120000_age_six_infantry.sql"
+## Najnowsza wersja `private.consumption_max` (#1087: drewno karabinu).
+const MILL_MIGRATION := "res://supabase/migrations/20270302120000_age_six_infantry.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #1040 z Kantorem).
 const BUILD_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji

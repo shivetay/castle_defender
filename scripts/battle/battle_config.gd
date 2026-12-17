@@ -105,6 +105,9 @@ const MORALE_SQUAD_LOSS := 80
 const MORALE_GENERAL_DEATH := -20
 ## U1 Wiec grodowy: +5 morale załogi.
 const MORALE_U1_DEFENDERS := 5
+## A19 Kolumna szturmowa (#1087, ADR 0179): +15 morale oddziałów ataku złożonych tylko z piechoty lekkiej i ciężkiej.
+## TYMCZASOWE.
+const MORALE_A19_ASSAULT := 15
 ## U3 Wiara (#391, ADR 0059): +10 morale załogi.
 const MORALE_U3_DEFENDERS := 10
 ## Kapliczka / Kaplica (#391, ADR 0059): +1 morale załogi za każdy poziom narastająco (Kapliczka I.1–I.5
@@ -158,10 +161,18 @@ const SHIELD_WALL_PERCENT := 60
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
 ## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
 ## Hakownik też (#622, ADR 0072), a Muszkieter jak Hakownik (#963, ADR 0135) i Strzelec wyborowy jak Muszkieter
-## (#964, ADR 0136).
+## (#964, ADR 0136), a od #1087 (ADR 0179) Fizylier i Woltyżer.
 const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER,
-		UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER]
+		UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR]
 const SLOW_RELOAD_PERCENT := 200
+## A17 Bagnet (#1087, ADR 0179): te jednostki biją wroga o 1 kratkę wręcz, o BAYONET_PERCENT% mocniej i bez wolnego
+## przeładowania (Battle._with_bayonet). Nie ze stanowiska na murze ani w cel na stanowisku. TYMCZASOWE.
+const BAYONET_UNITS: Array[int] = [UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.FUSILIER]
+const BAYONET_PERCENT := 120
+## Szyk rozproszony (#1087, ADR 0179): Woltyżer dostaje tyle procent obrażeń od artylerii (ARTILLERY) i dział w basztach.
+## TYMCZASOWE.
+const SKIRMISH_LINE_UNITS: Array[int] = [UnitTypes.Unit.VOLTIGEUR]
+const SKIRMISH_LINE_PERCENT := 70
 ## Strzelcy obrońcy, którzy strzelają strzałami ze zbrojowni: bez strzał przeładowują 2× dłużej (#504).
 const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
 ## Strzelcy obrońcy na bełtach ze zbrojowni: bez bełtów przeładowują 2× dłużej (#504).
@@ -306,9 +317,13 @@ const ANY_TARGET_ARTILLERY: Array[int] = [UnitTypes.Unit.CULVERIN]
 const SHIELD_PIERCING: Array[int] = [UnitTypes.Unit.BALLISTA]
 ## Obszar 3×3 (promień 1 kratki wokół kratki trafienia): budynki w nim dostają pełne obrażenia, a wrogie
 ## jednostki AREA_UNIT_PERCENT%. Ogniomistrz (#625, ADR 0077) rzuca garnki z takim samym obszarem.
-const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.FIRE_MASTER]
+const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.FIRE_MASTER,
+		UnitTypes.Unit.GRENADIER]
 const AREA_RADIUS := 1
 const AREA_UNIT_PERCENT := 50
+## Granat (#1087, ADR 0179): jednostka, w którą leci, dostaje całe obrażenia, a inne w obszarze AREA_UNIT_PERCENT%.
+## Nie podpala i nie bije drewna mocniej (to garnki, FIRE_POT_UNITS).
+const GRENADE_UNITS: Array[int] = [UnitTypes.Unit.GRENADIER]
 ## Ogniomistrz (#625, ADR 0077): garnek z prochem i smołą bije drewniane budynki (BuildingTypes.is_wooden_at)
 ## FIRE_POT_VS_WOOD_PERCENT% (Battle.structure_damage), a każde żywe drewno w obszarze 3×3, które jeszcze nie płonie,
 ## zajmuje się ogniem jak od Podpalacza (FIRE_S). TYMCZASOWE.

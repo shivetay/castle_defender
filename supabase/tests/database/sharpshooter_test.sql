@@ -20,13 +20,13 @@ select plan(51);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 43, '43 rodzaje jednostek (Strzelec wyborowy 42)');
+select is(private.unit_count(), 46, '46 rodzajów jednostek (Strzelec wyborowy 42, od #1087 piechota epoki VI 43–45)');
 select is(private.unit_carry(42), 5, 'Strzelec wyborowy: udźwig 5 jak Muszkieter');
 select is(private.unit_upkeep(42), 2, 'Strzelec wyborowy: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(42), 4, 'Strzelec wyborowy to klasa specjalna');
 select is(private.unit_res_cost(42), '{0, 0, 20, 0}'::bigint[], 'Strzelec wyborowy: 20 żywności');
 select is(private.unit_goods_cost(42), '{"34": 10, "35": 2, "41": 1}'::jsonb, 'Strzelec wyborowy: gwintówka, 10 kul i 2 prochu');
-select is(private.unit_goods_cost(43), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(46), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_goods_cost(41), '{"34": 15, "35": 3, "40": 1}'::jsonb, 'Muszkieter bez zmian: muszkiet, kule i proch');
 select is(private.unit_goods_cost_at(42, 4), '{"34": 10, "35": 2, "41": 1}'::jsonb,
   'Strzelec wyborowy w epoce V: koszt z tabeli (bez AGE_GOODS_COST)');
@@ -56,13 +56,13 @@ select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 25, 30
   null, 'A58 w epoce V z A15 przechodzi');
 
 -- ---- przepis: gwintówka z Puszkarza od poziomu 21 ----
-select is(jsonb_array_length(private.goods_recipes()), 41, '41 przepisów (od #964 z gwintówką)');
+select is(jsonb_array_length(private.goods_recipes()), 43, '43 przepisy (od #1087 z karabinem i granatem)');
 select is(private.goods_recipes() -> 40, '[43, 21, 1, {"41": 1}]'::jsonb, 'Puszkarz od 21: 1 cykl po 1 gwintówce');
 select is(private.goods_recipe_inputs() -> 40, '{"23": 4}'::jsonb, 'gwintówka: 4 żelaza');
 select is(private.goods_recipes() -> 39, '[43, 21, 1, {"40": 1}]'::jsonb, 'muszkiet bez zmian');
 select is((select array[min(rate) filter (where good = 41), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}')),
-  '{54, 42}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, ×3 przy pełnym skupieniu (#981), plan wszystkich 42 towarów');
+  '{54, 44}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, ×3 przy pełnym skupieniu (#981), plan wszystkich 44 towarów (od #1087)');
 select is((select min(rate) filter (where good = 41)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 25, 0, 0, 2, 2]]}}')),
   66::bigint, 'Puszkarz V.5: 22 gwintówki na godzinę, ×3 przy pełnym skupieniu (#981)');
@@ -84,7 +84,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[43]))))), 'bad_goods', '43 towary odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[41])))))), 42, 'zapas starszego klienta: wszystkie 42 towary');
+    to_jsonb(array_fill(3, array[41])))))), 44, 'zapas starszego klienta: wszystkie 44 towary (od #1087)');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

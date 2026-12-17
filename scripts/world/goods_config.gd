@@ -15,6 +15,7 @@ extends RefCounted
 ## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
 ## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty, a Puszkarz
 ## (#963, ADR 0135) muszkiety dla Muszkietera, a od #964 (ADR 0136) gwintówki dla Strzelca wyborowego.
+## Od poziomu 26 (VI.1, #1087, ADR 0179) Puszkarz robi karabiny, a Prochownia granaty.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -38,6 +39,7 @@ enum Good {
 	CUIRASS, PARTISAN,
 	MUSKET,
 	RIFLE,
+	CARBINE, GRENADE,
 }
 
 const NAMES: Array[String] = [
@@ -58,6 +60,7 @@ const NAMES: Array[String] = [
 	"Kirys", "Partyzana",
 	"Muszkiet",
 	"Gwintówka",
+	"Karabin", "Granat",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -178,6 +181,10 @@ const RECIPES: Array = [
 	## Puszkarz od poziomu 21 (V.1, #964, ADR 0136): gwintówka z 4 żelaza i 1 drewna, w tym samym tempie co muszkiet
 	## (18–22 na godzinę na V.1–V.5). Na końcu, więc przy braku żelaza bierze je ostatni. TYMCZASOWE.
 	["gunsmith", 21, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.RIFLE: 1}, {}],
+	## Epoka VI (#1087, ADR 0179): od poziomu 26 (VI.1) Puszkarz robi karabin z 4 żelaza i 1 drewna (23–27 na godzinę na
+	## VI.1–VI.5), a Prochownia granat z żelaza i prochu. Na końcu, więc przy braku żelaza biorą je ostatnie. TYMCZASOWE.
+	["gunsmith", 26, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.CARBINE: 1}, {}],
+	["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}],
 ]
 ## Tempo poziomów 1–30 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–30 (epoki III–VI, ADR 0022, ADR 0060, ADR 0126, ADR 0178) dalej o 100 na poziom.

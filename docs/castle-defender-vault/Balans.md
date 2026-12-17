@@ -225,6 +225,16 @@ Decyzja z #1084 ([[ADR/0178-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0178]]): poz
 
 Przebudowa Dworu na VI: 368000 / 303000 / 303000 (Dr/Ka/Ży) i 140 h. Przejście V → VI: Dwór 25, O19 ★ i G15 ★, po 20 zł. Magazyn 88500 … 184500, wytrzymałość 4860 … 6200%, tempo szkolenia 1920 … 2500%, Młyn +84 … +100%. Limit armii: 3 miejsca za poziom Dworu VI (najwyżej 180). Baza badań epoki VI: 102400 / 76800 / 51200 i 6 h. Limity budynków: produkcja surowców 14, Magazyny 10. Budynki złota do poziomu 18.
 
+Piechota epoki VI (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty|ADR 0179]]), wszyscy: utrzymanie 2 Ży/h, udźwig 5, szkolenie 100 s.
+
+| Jednostka | Koszt | Siła obrony (w garnizonie) |
+| --- | --- | --- |
+| Fizylier | 24 Ży, karabin, 15 kul, 3 prochu | 22 (24) |
+| Woltyżer | 19 Ży, karabin, 10 kul, 2 prochu | 18 (19) |
+| Grenadier | 20 Ży, miecz, 3 granaty | 30 (32) |
+
+Karabin (4 żelaza i drewno) i granat (żelazo i proch): po 23–27 na godzinę na VI.1–VI.5. Bagnet (A17) +20% obrażeń o 1 kratkę, Woltyżer −30% obrażeń od artylerii, granat 50% obrażeń sąsiadom celu, A19 +15 morale.
+
 ---
 
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)
