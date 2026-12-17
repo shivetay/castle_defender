@@ -26,11 +26,14 @@ extends RefCounted
 ## Unikalni (#826, ADR 0115): BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER (UNIQUE).
 enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT,
 		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER, BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER }
-## Perki dodatkowe z puli epok I–III (poziom 3, #790: Natchniony i Mistrz pułapek z epoki III). Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
+## Perki dodatkowe (poziom 3), do wyboru według tematu generała (KIND_THEME, #1184). Numery dopisujemy na końcu. Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
-enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER }
+enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER, HARDENED, PURSUIT, STURDY_ENGINES, BREACH, SHARP_EYE,
+		FULL_QUIVERS, STRONG_HOUSES, WATCHFUL_TOWERS, SONG, COLD_BLOOD, GUNNER }
+## Temat perków dodatkowych (#1184, ADR 0178): generałowie o podobnej roli wybierają z tej samej listy.
+enum PerkTheme { INFANTRY, RAID, SIEGE, RANGED, DEFENSE, MORALE }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
-	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED, REWARD_ONLY }
+	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED, REWARD_ONLY, WRONG_THEME }
 
 const R := EconomyConfig.Res
 
@@ -72,11 +75,33 @@ const SHOP: Array[bool] = [false, false, false, true, false, false, false, true,
 const UNIQUE: Array[bool] = [false, false, false, false, false, false, false, false, false, false, false, false, true,
 		true, true, true]
 
-const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek"]
+const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek", "Zaprawieni", "Pościg",
+		"Solidne machiny", "Wyłom", "Celne oko", "Zapas strzał", "Mocne domy", "Czujne wieże", "Pieśń", "Zimna krew",
+		"Artylerzysta"]
 const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał", "+10 morale za budynek/machinę",
-		"Pułapki +30% (obrona)"]
-## Od której epoki perk da się wybrać (notatka): Ostrożny od epoki II, Natchniony i Mistrz pułapek od III (#790).
-const PERK_AGE: Array[int] = [0, 1, 2, 2]
+		"Pułapki +30% (obrona)", "Piechota +8% życia", "+15% obrażeń w strzelców", "Inżynieria +10% życia",
+		"+10% obrażeń w umocnienia", "Strzelcy +5% obrażeń", "Strzelcy strzelają 10% szybciej",
+		"Domy +10% wytrz. (obrona)", "Baszty +10% obrażeń (obrona)", "+5 morale na start", "30 s bez utraty morale",
+		"Artyleria ładuje 20% szybciej"]
+## Od której epoki zamku perk da się wybrać (0 = I).
+const PERK_AGE: Array[int] = [0, 1, 2, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 3, 3]
+const THEME_NAMES: Array[String] = ["piechota", "rajd", "oblężenie", "strzelcy", "obrona", "morale"]
+## Perki tematu, po jednym na epokę I–IV (#1184, liczby TYMCZASOWE).
+const THEME_PERKS: Array[Array] = [
+	[Perk.HARDENED, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD],
+	[Perk.FAST_MARCH, Perk.PURSUIT, Perk.INSPIRED, Perk.COLD_BLOOD],
+	[Perk.STURDY_ENGINES, Perk.BREACH, Perk.INSPIRED, Perk.GUNNER],
+	[Perk.SHARP_EYE, Perk.CAREFUL, Perk.FULL_QUIVERS, Perk.COLD_BLOOD],
+	[Perk.STRONG_HOUSES, Perk.WATCHFUL_TOWERS, Perk.TRAP_MASTER, Perk.GUNNER],
+	[Perk.SONG, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD],
+]
+## Temat każdego rodzaju (Kind). KONTRAKT z serwerem: `private.general_kind_perks()`.
+const KIND_THEME: Array[int] = [
+	PerkTheme.INFANTRY, PerkTheme.RAID, PerkTheme.DEFENSE, PerkTheme.MORALE,
+	PerkTheme.RAID, PerkTheme.SIEGE, PerkTheme.DEFENSE, PerkTheme.INFANTRY,
+	PerkTheme.SIEGE, PerkTheme.DEFENSE, PerkTheme.RANGED, PerkTheme.INFANTRY,
+	PerkTheme.RANGED, PerkTheme.SIEGE, PerkTheme.DEFENSE, PerkTheme.INFANTRY,
+]
 
 const MAX := 3
 ## MVP: poziomy 1–3 (4–5 dojdą później).
@@ -87,6 +112,8 @@ const PERK_LEVEL := 3
 const RECRUIT_GOLD := 50
 ## Przywrócenie generała ze sklepu z rezerwy na wolne miejsce (#788, TYMCZASOWE; serwer: RESTORE_GOLD).
 const RESTORE_GOLD := 50
+## Zmiana wybranego perka dodatkowego (#1184, TYMCZASOWE; pierwszy wybór jest darmowy; serwer liczy to samo).
+const PERK_CHANGE_GOLD := 50
 ## Doświadczenie zużywane na awans do poziomu 1, 2, 3 (TYMCZASOWE).
 const LEVEL_XP: Array[int] = [0, 0, 100, 300]
 ## Złoto za awans na poziom 1, 2, 3 (TYMCZASOWE).
@@ -134,6 +161,21 @@ const COMMANDER_MORALE := 10
 ## ×1,3 obrażeń pułapek obrońcy (Wilczy dół, Kolczatka, Kłody, Wrząca smoła i płonięcie po smole), tylko w obronie.
 const INSPIRED_MORALE := 10
 const TRAP_MASTER_PERCENT := 130
+## Perki tematów (#1184, ADR 0178, TYMCZASOWE). Zaprawieni: lekka i ciężka piechota; Pościg: w klasę strzelecką; Solidne
+## machiny: inżynieria i artyleria; Wyłom: wszyscy w umocnienia (Battle.fortification); Celne oko i Zapas strzał: klasa
+## strzelecka; Mocne domy: budynki poza umocnieniami i Kopcem; Czujne wieże: strzały baszt i donżonu; Zimna krew: początek
+## bitwy w sekundach; Artylerzysta: tempo artylerii, a w obronie także dział w basztach.
+const HARDENED_HP_PERCENT := 108
+const PURSUIT_PERCENT := 115
+const STURDY_ENGINES_HP_PERCENT := 110
+const BREACH_PERCENT := 110
+const SHARP_EYE_PERCENT := 105
+const FULL_QUIVERS_RATE_PERCENT := 110
+const STRONG_HOUSES_HP_PERCENT := 110
+const WATCHFUL_TOWERS_PERCENT := 110
+const SONG_MORALE := 5
+const COLD_BLOOD_S := 30
+const GUNNER_RATE_PERCENT := 120
 ## Unikalni generałowie (#826, ADR 0115, TYMCZASOWE): Łucznik, Łucznik refleksyjny i Oszczepnik ×1,15 obrażeń (jednostki
 ## i budynki); Podpalacz ×1,25 obrażeń w budynki; komendant obrony Strażnik bramy: brama ×1,25 wytrzymałości;
 ## Tarczownik dostaje od strzał ×0,8.
@@ -146,7 +188,8 @@ const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał ju
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
 		"Za mało doświadczenia", "Perk dodatkowy od poziomu 3", "Perk już wybrany",
 		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP",
-		"Tego generała kupisz w Targu", "Tego generała nie ma w rezerwie", "Tego generała zdobywa się w drafcie"]
+		"Tego generała kupisz w Targu", "Tego generała nie ma w rezerwie", "Tego generała zdobywa się w drafcie",
+		"Ten perk nie pasuje do tego generała"]
 
 
 ## Generał gracza: rodzaj, poziom 1..MAX_LEVEL, doświadczenie i perk dodatkowy (Perk.NONE do wyboru).
@@ -183,6 +226,9 @@ var reserve: Array[General] = []
 var attack_kind := -1
 ## Złoto z łupów PvP jeszcze niewydane na poziomy ponad PVE_LEVEL (część złota w zamku).
 var pvp_gold := 0
+## Ile razy gracz zapłacił za zmianę perka (#1184): tylko rośnie, serwer liczy z niego wydatek, gdy między zapisami było
+## kilka zmian.
+var perk_changes := 0
 ## Numer ostatniej obrony przed graczem, za którą komendant dostał już PD (ADR 0163, DefenseXp).
 var defense_xp_id := 0
 
@@ -253,7 +299,7 @@ static func general_from(v: Variant) -> General:
 	g.level = clampi(_int_of(d.get("level"), 1), 1, MAX_LEVEL)
 	g.xp = clampi(_int_of(d.get("xp"), 0), 0, XP_MAX)
 	var perk := _int_of(d.get("perk"), Perk.NONE)
-	g.perk = perk if perk >= 0 and perk < PERK_NAMES.size() and g.level >= PERK_LEVEL else Perk.NONE
+	g.perk = perk if fits(kind, perk) and g.level >= PERK_LEVEL else Perk.NONE  # perk spoza tematu (sprzed #1184) znika
 	return g
 
 
@@ -488,26 +534,64 @@ static func total_gold(g: General) -> int:
 	return spent
 
 
-## Perki dodatkowe do wyboru w epoce `age`.
-static func perks_for(age: int) -> Array[int]:
+## Morale, które generał `g` daje wszystkim oddziałom strony na start bitwy: Wódz, Wieszcz i perk Pieśń (#1184).
+static func start_morale(g: General) -> int:
+	var out := SONG_MORALE if g.has_perk(Perk.SONG) else 0
+	if g.kind == Kind.CHIEF:
+		out += CHIEF_MORALE
+	if g.kind == Kind.SEER:
+		out += SEER_MORALE
+	return out
+
+
+## Czy perk `perk` jest w temacie generała `kind` (bez względu na epokę).
+static func fits(kind: int, perk: int) -> bool:
+	return kind >= 0 and kind < count() and (THEME_PERKS[KIND_THEME[kind]] as Array).has(perk)
+
+
+## Perki dodatkowe generała `kind` do wyboru w zamku epoki `age`, od najstarszej epoki (#1184).
+static func perks_for(kind: int, age: int) -> Array[int]:
 	var out: Array[int] = []
-	for p in PERK_NAMES.size():
+	for p: int in THEME_PERKS[KIND_THEME[kind]]:
 		if PERK_AGE[p] <= age:
 			out.append(p)
 	return out
 
 
-## Wybór perka dodatkowego generała `kind` (raz, od poziomu PERK_LEVEL).
-func choose_perk(kind: int, perk: int, age: int) -> int:
+static func perk_change_cost() -> Array[int]:
+	var cost: Array[int] = []
+	cost.resize(EconomyConfig.count())
+	cost.fill(0)
+	cost[R.GOLD] = PERK_CHANGE_GOLD
+	return cost
+
+
+## Czy generał `kind` może zmienić perk w epoce `age`: ma już perk i jest inny do wyboru.
+func can_change_perk(kind: int, age: int) -> bool:
+	var g := get_general(kind)
+	if g == null or g.level < PERK_LEVEL or g.perk == Perk.NONE:
+		return false
+	return perks_for(kind, age).any(func(p: int) -> bool: return p != g.perk)
+
+
+## Wybór perka dodatkowego generała `kind` od poziomu PERK_LEVEL: pierwszy za darmo, zmiana za PERK_CHANGE_GOLD.
+func choose_perk(kind: int, perk: int, age: int, economy: Economy) -> int:
 	var g := get_general(kind)
 	if g == null or perk < 0 or perk >= PERK_NAMES.size():
 		return Result.UNKNOWN
 	if g.level < PERK_LEVEL:
 		return Result.NO_PERK_YET
-	if g.perk != Perk.NONE:
+	if g.perk == perk:
 		return Result.PERK_SET
+	if not fits(kind, perk):
+		return Result.WRONG_THEME
 	if PERK_AGE[perk] > age:
 		return Result.PERK_LOCKED
+	if g.perk != Perk.NONE:
+		if not economy.can_afford(perk_change_cost()):
+			return Result.NO_GOLD
+		economy.spend(perk_change_cost())
+		perk_changes += 1
 	g.perk = perk
 	return Result.OK
 
@@ -595,6 +679,8 @@ func save_data() -> Dictionary:
 		for g in reserve:
 			kept.append(g.to_dict())
 		d["reserve"] = kept
+	if perk_changes > 0:
+		d["perk_changes"] = perk_changes
 	return d
 
 
@@ -623,4 +709,5 @@ func load_data(d: Dictionary) -> int:
 			reserve.append(g)
 	set_attack(_int_of(d.get("attack"), -1))
 	pvp_gold = clampi(_int_of(d.get("pvp_gold"), 0), 0, 10000000)
+	perk_changes = clampi(_int_of(d.get("perk_changes"), 0), 0, 1000000)
 	return skipped

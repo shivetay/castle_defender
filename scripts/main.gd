@@ -4289,7 +4289,8 @@ func _on_general_promote(kind: int) -> void:
 
 
 func _on_general_perk(kind: int, perk: int) -> void:
-	var r := generals.choose_perk(kind, perk, grid.age())
+	_tick()
+	var r := generals.choose_perk(kind, perk, grid.age(), economy)
 	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Lang.t(Generals.PERK_NAMES[perk])])
 
 

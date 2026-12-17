@@ -99,7 +99,18 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 
 **Pula perków dodatkowych (poziom 3 i 5)**
 
-W MVP (#31) z puli epok I–II działają Szybki marsz (wszyscy +1 szybkości) i Ostrożny (wszyscy −15% od strzał). Weteran i Twardy nie mają sensu bez postaci na siatce, a Okrutny czeka na łup z generałem liczony na serwerze. Wódz drużyny: piechota +10% obrażeń i +10 morale całej armii. Koszty MVP (tymczasowe, obniżone 22.11.2026): rekrutacja 50 zł, poziom 2: 100 PD i 80 zł, poziom 3: 300 PD i 150 zł; 20 PD za bitwę, +20 za wygraną. Głównym źródłem złota i PD jest PvP: boty i fale PvE wystarczają najwyżej na poziom 2, poziom 3 tylko za PD i złoto z PvP. Awans robi się w Dworze (Wyszkol) i zużywa PD oraz złoto z zamku. Serwer przy zapisie zamku sprawdza, czy złoto i PD generałów mają pokrycie w łupach, nagrodach fal i bitwach zapisanych na serwerze (anti-cheat).
+Perk na poziomie 3 wybiera się z tematu generała ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]], #1184): każda epoka zamku I–IV dokłada jeden perk, działa tylko wybrany, pierwszy wybór jest darmowy, zmiana kosztuje 50 zł. Liczby TYMCZASOWE.
+
+| Temat | Generałowie | I | II | III | IV |
+| --- | --- | --- | --- | --- | --- |
+| Piechota | Aren, Hale, Lorn, Piran | Zaprawieni (piechota +8% życia) | Ostrożny | Natchniony | Zimna krew |
+| Rajd | Borr, Evar | Szybki marsz | Pościg (+15% obrażeń w strzelców) | Natchniony | Zimna krew |
+| Oblężenie | Fenn, Iven, Nolt | Solidne machiny (inżynieria i artyleria +10% życia) | Wyłom (+10% obrażeń w umocnienia) | Natchniony | Artylerzysta |
+| Strzelcy | Kael, Maren | Celne oko (strzelcy +5% obrażeń) | Ostrożny | Zapas strzał (strzelcy 10% szybciej) | Zimna krew |
+| Obrona | Cael, Garr, Joren, Osric | Mocne domy (budynki poza umocnieniami +10%) | Czujne wieże (baszty +10% obrażeń) | Mistrz pułapek | Artylerzysta |
+| Morale | Dain | Pieśń (+5 morale na start) | Ostrożny | Natchniony | Zimna krew |
+
+Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały Szybki marsz (wszyscy +1 szybkości) i Ostrożny (wszyscy −15% od strzał). Weteran i Twardy nie mają sensu bez postaci na siatce, a Okrutny czeka na łup z generałem liczony na serwerze. Wódz drużyny: piechota +10% obrażeń i +10 morale całej armii. Koszty MVP (tymczasowe, obniżone 22.11.2026): rekrutacja 50 zł, poziom 2: 100 PD i 80 zł, poziom 3: 300 PD i 150 zł; 20 PD za bitwę, +20 za wygraną. Głównym źródłem złota i PD jest PvP: boty i fale PvE wystarczają najwyżej na poziom 2, poziom 3 tylko za PD i złoto z PvP. Awans robi się w Dworze (Wyszkol) i zużywa PD oraz złoto z zamku. Serwer przy zapisie zamku sprawdza, czy złoto i PD generałów mają pokrycie w łupach, nagrodach fal i bitwach zapisanych na serwerze (anti-cheat).
 
 | Perk | Od epoki | Efekt |
 | --- | --- | --- |
@@ -110,7 +121,7 @@ W MVP (#31) z puli epok I–II działają Szybki marsz (wszyscy +1 szybkości) i
 | Okrutny | II | +10% łupu, ale −5 morale własnych oddziałów |
 | Natchniony | III | +10 morale strony za zniszczony budynek (atak) albo zniszczoną machinę wroga (obrona), [[ADR/0093-generalowie-epoki-iii-i-zwalnianie-generala\|ADR 0093]] |
 | Mistrz pułapek | III | wszystkie pułapki obrońcy +30% obrażeń, tylko u komendanta obrony |
-| Artylerzysta | IV | artyleria w aurze przeładowuje 20% szybciej |
+| Artylerzysta | IV | artyleria strony, w obronie także działa w basztach, przeładowuje 20% szybciej |
 | Zimna krew | IV | pierwsze 30 s bitwy oddziały nie tracą morale |
 | Saper | V | podkopy i miny 25% szybsze |
 | Taktyk | V | manewr z warunkiem startu rusza 5 s wcześniej |

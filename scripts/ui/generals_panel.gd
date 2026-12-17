@@ -6,7 +6,8 @@ extends Node2D
 ## W zakładce po wierszu na generała epoki (do 3 zwykłych i 1 ze sklepu na końcu, Generals.kinds_in_age)
 ## z portretem, imieniem (#595), poziomem, doświadczeniem i perkami. Niezwerbowany ma przygaszony portret
 ## i specjalizację zamiast poziomu. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
-## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3.
+## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3: pierwszy za darmo,
+## potem „Zmień perk” za Generals.PERK_CHANGE_GOLD, gdy epoka zamku daje jego tematowi więcej niż jeden (#1184).
 ## Przy pełnym składzie niezwerbowany ma przygaszone „Limit 3/3” (dotknięcie mówi czemu). Generała ze sklepu
 ## (oznaczenie „ze sklepu”) przed kupnem przycisk „Targ” prowadzi do sklepu (#599). Pod przyciskiem
 ## służącego generała jest drugi: „Zwolnij” (zwykły znika na dobre) albo „Zdejmij” (kupiony idzie do rezerwy),
@@ -28,6 +29,8 @@ enum Target { NONE = -1, ROW = 0, DISMISS = 20, PERK = 100, CLOSE = 200, CONFIRM
 
 const TITLE := "Generałowie"
 const PERK_TITLE := "Perk dodatkowy: %s"
+const PERK_CHANGE_TITLE := "Zmiana perka za %d Zł: %s"
+const PERK_CHANGE_LABEL := "Zmień perk"
 ## Zakładki epok pod tytułem, wyśrodkowane.
 const TAB_Y := 34
 const TAB_W := 18
@@ -41,7 +44,7 @@ const LEFT := 16
 const PORTRAIT_GAP := 4
 ## Dwa przyciski jeden pod drugim w wierszu (12 px to najmniejszy cel dotyku).
 const BUTTON_SIZE := Vector2(76, 12)
-const PERK_SIZE := Vector2(200, 14)
+const PERK_SIZE := Vector2(240, 14)
 const GAP := 4
 const CLOSE_LABEL := "Zamknij"
 const BACK_LABEL := "Wróć"
@@ -213,11 +216,13 @@ static func row_title(g: Generals, kind: int) -> String:
 
 
 ## Napis przycisku wiersza generała `kind`: Werbuj, Targ, Limit, Wyszkol, Perk, Najwyższy poz. albo Przywróć
-## (generał w rezerwie, #788).
-static func row_label(g: Generals, kind: int) -> String:
+## (generał w rezerwie, #788), a przy drugim perku do wyboru w epoce `castle_age` Zmień perk (#1184).
+static func row_label(g: Generals, kind: int, castle_age: int) -> String:
 	if g.reserved(kind) != null:
 		return Lang.t(FULL_LABEL) % [g.roster.size(), Generals.MAX] if g.roster.size() >= Generals.MAX \
 				else Lang.t(RESTORE_LABEL) % Generals.RESTORE_GOLD
+	if g.can_change_perk(kind, castle_age):
+		return Lang.t(PERK_CHANGE_LABEL)
 	return button_label(g.get_general(kind), Generals.is_shop(kind), g.roster.size())
 
 
@@ -263,8 +268,8 @@ static func promote_message(g: Generals, kind: int, result: int) -> String:
 
 
 ## Przycisk wiersza przygaszony: najwyższy poziom albo pełny skład.
-static func row_dimmed(g: Generals, kind: int) -> bool:
-	var label := row_label(g, kind)
+static func row_dimmed(g: Generals, kind: int, castle_age: int) -> bool:
+	var label := row_label(g, kind, castle_age)
 	return label == Lang.t(DONE_LABEL) or label.begins_with("Limit")
 
 
@@ -277,9 +282,17 @@ static func row_perks(g: Generals, kind: int) -> String:
 	return text
 
 
+## Tytuł wyboru perka: pierwszy wybór bez ceny, zmiana z ceną (#1184).
+static func perk_title(g: Generals, kind: int) -> String:
+	var gen := g.get_general(kind)
+	if gen != null and gen.perk != Generals.Perk.NONE:
+		return Lang.t(PERK_CHANGE_TITLE) % [Generals.PERK_CHANGE_GOLD, Generals.full_name(kind)]
+	return Lang.t(PERK_TITLE) % Generals.full_name(kind)
+
+
 func target_at(p: Vector2, view: Vector2) -> int:
 	if screen == Screen.PERKS:
-		var perks := Generals.perks_for(age)
+		var perks := Generals.perks_for(perk_kind, age)
 		for i in perks.size():
 			if perk_rect(view, i).has_point(p):
 				return Target.PERK + perks[i]
@@ -339,7 +352,7 @@ func activate(t: int) -> void:
 		shop_requested.emit()
 	elif gen == null:
 		recruit_requested.emit(kind)
-	elif gen.level >= Generals.PERK_LEVEL and gen.perk == Generals.Perk.NONE:
+	elif gen.level >= Generals.PERK_LEVEL and (gen.perk == Generals.Perk.NONE or generals.can_change_perk(kind, age)):
 		perk_kind = kind
 		screen = Screen.PERKS
 	elif gen.level < Generals.MAX_LEVEL:
@@ -409,8 +422,8 @@ func _draw() -> void:
 				Palette.THATCH[2])
 		PixelFont.draw_text(self, Vector2(x, y + 2 * PixelFont.LINE), PixelFont._fit(row_perks(generals, k), w),
 				Palette.WOOD[3])
-		Hud.paint_button(self, row_button(view, i), row_label(generals, k), _pressed == Target.ROW + k,
-				row_dimmed(generals, k))
+		Hud.paint_button(self, row_button(view, i), row_label(generals, k, age), _pressed == Target.ROW + k,
+				row_dimmed(generals, k, age))
 		if owned:
 			Hud.paint_button(self, dismiss_button(view, i), dismiss_label(k), _pressed == Target.DISMISS + k, false)
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
@@ -430,11 +443,11 @@ func _draw_confirm(view: Vector2) -> void:
 
 
 func _draw_perks(view: Vector2) -> void:
-	var name := Generals.full_name(perk_kind) if perk_kind >= 0 else ""
-	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), Lang.t(PERK_TITLE) % name, Palette.THATCH[2])
-	var perks := Generals.perks_for(age)
+	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), perk_title(generals, perk_kind), Palette.THATCH[2])
+	var current := generals.get_general(perk_kind).perk
+	var perks := Generals.perks_for(perk_kind, age)
 	for i in perks.size():
 		var p := perks[i]
 		Hud.paint_button(self, perk_rect(view, i), "%s: %s" % [Lang.t(Generals.PERK_NAMES[p]), Lang.t(Generals.PERK_DESC[p])],
-				_pressed == Target.PERK + p, false)
+				_pressed == Target.PERK + p, p == current)
 	Hud.paint_button(self, back_rect(view, perks.size()), Lang.t(BACK_LABEL), _pressed == Target.CLOSE, false)

@@ -47,12 +47,12 @@ func test_bubble_shows_bonuses_and_changes_general() -> bool:
 	var chief := Generals.General.new()
 	chief.kind = Generals.Kind.CHIEF
 	chief.level = 3
-	chief.perk = Generals.Perk.FAST_MARCH
+	chief.perk = Generals.Perk.HARDENED
 	gs.roster.append(chief)
 	assert_eq(GeneralCard.lines(gs, -1, AttackPanel.NO_GENERAL), [AttackPanel.NO_GENERAL] as Array[String], "bez wybranego")
 	var lines := GeneralCard.lines(gs, Generals.Kind.CHIEF, AttackPanel.NO_GENERAL)
 	assert_eq(lines, ["Aren, Wódz drużyny, poz. 3", "Specjalizacja: atak", Generals.MAIN_PERKS[0],
-			"Szybki marsz: Wszyscy +1 szybkości"] as Array[String], "premie generała")
+			"Zaprawieni: Piechota +8% życia"] as Array[String], "premie generała")
 	var panel := AttackPanel.new()
 	panel.generals = gs
 	panel.activate(AttackPanel.Target.GENERAL)
@@ -63,12 +63,14 @@ func test_bubble_shows_bonuses_and_changes_general() -> bool:
 	panel.activate(AttackPanel.Target.CHANGE)
 	assert_eq(gs.attack_kind, -1, "po ostatnim znów bez generała")
 	panel.free()
-	for k in Generals.count():
+	for j in Generals.count() * 4:  # każdy generał z każdym perkiem swojego tematu
+		@warning_ignore("integer_division")
+		var k := j / 4
 		var g := Generals.new()
 		var gen := Generals.General.new()
 		gen.kind = k
 		gen.level = Generals.MAX_LEVEL
-		gen.perk = Generals.Perk.CAREFUL
+		gen.perk = Generals.perks_for(k, 3)[j % 4]
 		g.roster.append(gen)
 		g.attack_kind = k
 		var box := AttackPanel.bubble_rect(b.x, g)
