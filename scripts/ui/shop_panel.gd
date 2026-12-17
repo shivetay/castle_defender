@@ -1,7 +1,8 @@
 class_name ShopPanel
 extends Node2D
 ## Sklep w Targu (#408) na przyciemnionym zamku, w ramkach epoki (#673): „Targ” na wstędze u góry, grupy ofert
-## jedna pod drugą, każda jako rząd do 3 kart w ramce epoki z nazwą grupy na wstędze (nazwa oferty, ikona
+## jedna pod drugą, każda jako rząd do 3 kart w ramce epoki z nazwą grupy na wstędze (jedna oferta zajmuje cały rząd,
+## dwie po połowie; nazwa oferty, ikona
 ## surowca, ilość i Odbierz jako główny przycisk w kolorze proporców). Po odbiorze karta odlicza odnowienie („2 h 15 min”), a gdy według telefonu surowiec
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
 ## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
@@ -94,6 +95,8 @@ const GROUP_GAP := 3
 const GROUP_H := PixelUi.RIBBON_RISE + CARD_H + GROUP_GAP
 const CARD_W := 94
 const CARD_GAP := 4
+## Podwójna karta generała ze sklepu (#599); węższa nigdy nie jest.
+const GENERAL_W := 2 * CARD_W + CARD_GAP
 ## Treść karty: od ramki PixelUi.PANEL_BORDER i 1 px światła; nazwa pod wstęgą grupy, ilość pod nazwą.
 const CARD_PAD := PixelUi.PANEL_BORDER + 1
 const CARD_TEXT_W := CARD_W - 2 * CARD_PAD
@@ -104,8 +107,6 @@ const PIN_HIT := 12
 const AMOUNT_Y := 15
 ## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
-## Przycisk wyboru surowca ×2 (#33): trzy po 28 px z odstępem 1 px w szerokości przycisku karty.
-const CHOICE_W := 28
 const CLOSE_SIZE := Vector2(76, 14)
 ## Przeciągnięcie o tyle pikseli przewija o jedną grupę.
 const DRAG_STEP := 22
@@ -539,24 +540,40 @@ static func offer_slots(o: ShopNet.Offer) -> int:
 	return 2 if o.kind == ShopNet.Kind.GENERAL else 1
 
 
-## Karty ofert grupy po kolei; oferta, która nie mieści się już w rzędzie (ShopNet.MAX_OFFERS miejsc), dostaje pusty
-## prostokąt i nie jest rysowana.
+## Karty ofert grupy po kolei, razem na całą szerokość rzędu: sama karta bierze cały rząd, dwie zwykłe po połowie,
+## a pełny rząd ma miejsca po CARD_W. Oferta, która nie mieści się już w rzędzie (ShopNet.MAX_OFFERS miejsc), dostaje
+## pusty prostokąt i nie jest rysowana.
 static func offer_rects(view: Vector2, row: int, offers: Array[ShopNet.Offer]) -> Array[Rect2]:
+	var slots: Array[int] = []
+	var used := 0
+	var cards := 0
+	for o in offers:
+		var n := offer_slots(o) if used + offer_slots(o) <= ShopNet.MAX_OFFERS else 0
+		slots.append(n)
+		used += n
+		cards += signi(n)
+	var full := row_rect(view, row)
+	var wide := floorf((full.size.x - (cards - 1) * CARD_GAP) / maxi(1, cards))
 	var out: Array[Rect2] = []
 	var slot := 0
-	for o in offers:
-		var n := offer_slots(o)
-		if slot + n > ShopNet.MAX_OFFERS:
+	var card := 0
+	for n in slots:
+		if n == 0:
 			out.append(Rect2())
-			continue
-		out.append(card_rect(view, row, slot, n))
+		elif used == ShopNet.MAX_OFFERS:
+			out.append(card_rect(view, row, slot, n))
+		else:
+			out.append(Rect2(full.position + Vector2(card * (wide + CARD_GAP), 0), Vector2(wide, CARD_H)))
 		slot += n
+		card += signi(n)
 	return out
 
 
-## Przycisk karty, zawsze od lewej i szerokości zwykłej karty (na podwójnej karcie generała obok portretu).
-static func button_rect(card: Rect2) -> Rect2:
-	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(CARD_TEXT_W, BUTTON_H))
+## Przycisk karty: w całej szerokości jej treści, a u generała (`general`) obok portretu, od szerokości przycisku
+## zwykłej karty na podwójnej karcie i szerszy o tyle, o ile karta jest rozciągnięta.
+static func button_rect(card: Rect2, general: bool = false) -> Rect2:
+	var w := CARD_TEXT_W + card.size.x - (GENERAL_W if general else CARD_W)
+	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(w, BUTTON_H))
 
 
 ## Portret generała ze sklepu (#599): prawy górny róg karty, od ramki.
@@ -564,9 +581,9 @@ static func portrait_pos(card: Rect2) -> Vector2:
 	return card.position + Vector2(card.size.x - CARD_PAD - PortraitArt.SIZE, CARD_PAD)
 
 
-## Szerokość tekstu karty generała (podwójnej, obok portretu); nazwa jest o PIN_W węższa, bo stoi za pinezką.
-static func general_text_w() -> int:
-	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - PortraitArt.SIZE - 2
+## Szerokość tekstu karty generała (szerokiej na `card_w`, obok portretu); nazwa jest o PIN_W węższa, bo stoi za pinezką.
+static func general_text_w(card_w: int = GENERAL_W) -> int:
+	return card_w - 2 * CARD_PAD - PortraitArt.SIZE - 2
 
 
 # --- Siatka kosmetyki (#1069) ------------------------------------------------------------------
@@ -662,12 +679,13 @@ static func shop_icon_pos(card: Rect2) -> Vector2:
 
 ## Szerokość nazwy oferty między pinezką a ikoną w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym
 ## surowcu bez ikony do prawej ramki).
-static func name_width(o: ShopNet.Offer) -> int:
+static func name_width(o: ShopNet.Offer, card_w: int = CARD_W) -> int:
+	var w := card_w - 2 * CARD_PAD - PIN_W
 	if o.icon >= 0:
-		return CARD_TEXT_W - PIN_W - PixelIcons.HUD_MENU_SIZE - 2
+		return w - PixelIcons.HUD_MENU_SIZE - 2
 	if o.kind != ShopNet.Kind.RESOURCE:
-		return CARD_TEXT_W - PIN_W - PixelIcons.MENU_SIZE - 2
-	return CARD_TEXT_W - PIN_W
+		return w - PixelIcons.MENU_SIZE - 2
+	return w
 
 
 ## Początek nazwy oferty od lewej krawędzi karty: za pinezką (#860).
@@ -711,10 +729,12 @@ static func arrow_down_rect(view: Vector2) -> Rect2:
 	return Rect2(Vector2(cards_left(view) + row_width() - 12, c.position.y + 1), Vector2(12, 12))
 
 
-## Trzy przyciski wyboru surowca ×2 (drewno, kamień, żywność) w miejscu przycisku karty; każdy 28×12.
+## Trzy przyciski wyboru surowca ×2 (drewno, kamień, żywność) w szerokości przycisku karty, z odstępem
+## 1 px; na zwykłej karcie 28×12.
 static func choice_rect(card: Rect2, res: int) -> Rect2:
 	var b := button_rect(card)
-	return Rect2(b.position + Vector2(res * (CHOICE_W + 1), 0), Vector2(CHOICE_W, BUTTON_H))
+	var w := floorf((b.size.x - (ShopNet.BOOST_RESOURCES - 1)) / ShopNet.BOOST_RESOURCES)
+	return Rect2(b.position + Vector2(res * (w + 1), 0), Vector2(w, BUTTON_H))
 
 
 ## Cel dotyku: przycisk karty (CARD + id oferty), wybór surowca ×2 (CHOICE + surowiec) albo Zamknij.
@@ -753,7 +773,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 					if choice_rect(card, res).has_point(p):
 						return Target.CHOICE + res
 				continue
-			if button_rect(card).has_point(p):
+			if button_rect(card, g.offers[i].kind == ShopNet.Kind.GENERAL).has_point(p):
 				return Target.CARD + g.offers[i].id
 	return Target.NONE
 
@@ -1075,6 +1095,8 @@ func _draw_groups(view: Vector2) -> void:
 
 
 func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
+	var card_w := int(r.size.x)
+	var text_w := card_w - 2 * CARD_PAD
 	PixelUi.panel(self, r, PixelUi.theme_age)
 	if not merchant:
 		PixelIcons.draw_pin(self, pin_icon_pos(r), pins.has(pin_key(o)))
@@ -1088,8 +1110,8 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			var owned := state == CardState.OWNED
 			draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if owned or state == CardState.READY \
 					or state == CardState.BUSY else Palette.LOCKED[1])
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w() - PIN_W), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w()), Palette.THATCH[2])
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w(card_w) - PIN_W), Palette.INK)
+			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w(card_w)), Palette.THATCH[2])
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
@@ -1097,17 +1119,17 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 				PixelIcons.draw_wagon(self, corner)
 			elif o.icon < 0:
 				PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
-			var top := name_width(o)
-			var lines := ShopNet.bundle_lines(o.bundle, CARD_TEXT_W, top) if o.kind == ShopNet.Kind.BUNDLE \
+			var top := name_width(o, card_w)
+			var lines := ShopNet.bundle_lines(o.bundle, text_w, top) if o.kind == ShopNet.Kind.BUNDLE \
 					else PackedStringArray([detail_text(o)])
 			# pakiet w dwóch wierszach zajmuje miejsce nazwy (ikona wozu zostaje)
 			if lines.size() == 2:
 				PixelFont.draw_text(self, name_at, PixelFont._fit(lines[0], top), Palette.THATCH[2])
 			else:
 				PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, top), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], CARD_TEXT_W), Palette.THATCH[2])
+			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], text_w), Palette.THATCH[2])
 		_:
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o)), Palette.INK)
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o, card_w)), Palette.INK)
 			PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
 			PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
 	if o.id == choosing_offer:
@@ -1116,7 +1138,7 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			Hud.paint_button(self, c, "", _pressed == Target.CHOICE + res, false)
 			PixelIcons.draw_resource(self, c.position + ((c.size - Vector2(PixelIcons.RES_SIZE, PixelIcons.RES_SIZE)) / 2.0).floor(), res)
 		return
-	var button := button_rect(r)
+	var button := button_rect(r, o.kind == ShopNet.Kind.GENERAL)
 	var label := button_label(state, o, now_ms)
 	var pressed := _pressed == Target.CARD + o.id
 	if state == CardState.READY:

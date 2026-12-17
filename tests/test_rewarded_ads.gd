@@ -672,7 +672,7 @@ func test_shop_panel_boost_choice() -> bool:
 	assert_eq(panel.choosing_offer, 4, "×2 bez surowca: wybór")
 	assert_true(asked.is_empty(), "reklama dopiero po wyborze")
 	var view := Vector2(320, 180)
-	var card := ShopPanel.card_rect(view, 0, 0)
+	var card := ShopPanel.offer_rects(view, 0, panel.shown_groups()[0].offers)[0]
 	assert_eq(panel.target_at(ShopPanel.choice_rect(card, R.FOOD).get_center(), view), ShopPanel.Target.CHOICE + R.FOOD,
 			"przycisk żywności")
 	assert_true(ShopPanel.choice_rect(card, 2).end.x <= ShopPanel.button_rect(card).end.x, "wybór w szerokości przycisku")
