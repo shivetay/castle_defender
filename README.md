@@ -209,6 +209,12 @@ w sekcji „Następny etap”.
   368000/303000/303000 i 140 h. Krzywa 59300–123000% kosztu i ×9000–×15000 czasu, premie w tempie 21–25, armia 3 za poziom
   Dworu (do 180), badania od 102400/76800/51200 i 6 h. Paleta `AGE_VI`: ciepły wapień, darń, łupek i granatowy proporzec.
   Inne budynki na 26–30 wyglądają jak na V.5, a fale epoki VI są jak w V do czasu #1092. Liczby są tymczasowe.
+- Piechota epoki VI (#1087, ADR 0179): Fizylier (A17, Plac łuczniczy), Woltyżer (A29, Kwatery) i Grenadier (A19, Dwór drużyny),
+  następcy Muszkietera, Hajduka i Gwardzisty, którzy zostają do szkolenia. A17 Bagnet jest w epoce V: Muszkieter i Fizylier
+  biją wroga o 1 kratkę +20% bez wolnego przeładowania. Woltyżer dostaje 30% mniej od artylerii i dział w basztach, granat
+  Grenadiera trafia obszar 3×3 (sąsiedzi celu połowę), a A19 daje +15 morale oddziałom ataku z samej lekkiej i ciężkiej
+  piechoty. Nowe towary od VI.1: karabin (Puszkarz) i granat (Prochownia, która wchodzi do skupienia produkcji). Migracja
+  `age_six_infantry` uczy serwer 46 jednostek, 44 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
 - Technologie epoki V w drzewku (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (po O14), G13 Wielki piec
   (po G10 i G23), A56 Hajducy (po A55) i A57 Gwardia (po A49 i A24), w podzakładce V każdej gałęzi. Efekty są
   „wkrótce”, dopóki nie podepną ich zadania budynków i jednostek z #46. Migracja `age_five_techs` dopisuje je

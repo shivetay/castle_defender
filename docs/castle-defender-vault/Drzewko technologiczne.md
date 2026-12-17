@@ -39,14 +39,14 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |
 | A16 | Szkoła saperów | V | jednostka Saper, manewr Podkop | A14 |
-| A17 | Bagnet | V | muszkieterzy walczą też wręcz, +20% w szturmie | A15 |
+| A17 | Bagnet | V | Muszkieter i Fizylier o 1 kratkę biją +20% bez wolnego przeładowania; w epoce VI jednostka Fizylier (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A15 |
 | A26 | Kopia husarska | V | jednostka Husarz | A22 |
 | A27 | Pistolet kołowy | V | jednostki Rajtar i Dragon | A15 |
 | A18 | Haubica | VI | jednostka Haubica, manewr Bombardowanie | A16 |
-| A19 | Kolumna szturmowa | VI | jednostka Grenadier, +15 morale oddziałów szturmowych | A17 |
+| A19 | Kolumna szturmowa | VI | jednostka Grenadier, +15 morale oddziałów ataku z samej lekkiej i ciężkiej piechoty (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
 | A20 | Artyleria konna | VI | działa rozstawiają się o 50% szybciej | A18 |
 | A28 | Kirys i lanca | VI | jednostki Kirasjer i Ułan | A26 |
-| A29 | Strzelcy lekcy | VI | jednostka Woltyżer | A17 |
+| A29 | Strzelcy lekcy | VI | jednostka Woltyżer, następca Hajduka (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
 
 ### Atak: inżynieria i artyleria (A30–A37)
 
