@@ -302,7 +302,16 @@ var _ad_catalog: AdNet.Catalog
 var _ads_catalog_due := false
 var _boosts_due := false
 var _ad_reward_due := false
+var purchases: PlayPurchases
+## Kupione złoto, które ma przyjść z najbliższym zapisem zamku (tylko do komunikatu).
+var _purchase_gold := 0
+## Paczka, dla której gracz loguje się z Targu kontem Google (#894); pusty: logowanie z Ustawień.
+var _pay_after_login := ""
+## Okienko o zakupie innego zamku czeka na wolny ekran.
+var _other_castle_due := false
 const AD_REWARD_PREFIX := "Za reklamę: "
+## Złoto kupione w Google Play (#894), które serwer dopisał przy zapisie zamku.
+const PURCHASE_PREFIX := "Zakup dotarł: "
 ## Pieczęć reklamy pod portretem (#33) bez oferty do obejrzenia (magazyn pełny, brak budowy, limity ofert).
 const AD_SEAL_EMPTY := "Teraz nic do odebrania za reklamę"
 ## Nagrody PvP za reklamę (#636, #638, ADR 0144): komunikaty po nagrodzie i przy wyczerpanym limicie doby.
@@ -764,6 +773,9 @@ func _ready() -> void:
 	shop_panel.pins = PlayerProfile.read_shop_pins(PlayerProfile.PATH)
 	shop_panel.pins_changed.connect(_on_shop_pins_changed)
 	shop_panel.look_requested.connect(_on_shop_look)
+	shop_panel.pay_requested.connect(_on_pay_requested)
+	shop_panel.login_requested.connect(_on_pay_login)
+	shop_panel.long_text.connect(_on_shop_long_text)
 	season_ruler_panel = SeasonRulerPanel.new()
 	season_ruler_panel.visible = false
 	layer.add_child(season_ruler_panel)
@@ -895,6 +907,7 @@ func _ready() -> void:
 	_add_rewarded()
 	_add_push()
 	_add_google()
+	_add_purchases()
 	_add_sync_loader()
 	_add_title_screen()
 	_add_update_panel()
@@ -1179,6 +1192,7 @@ func _process(delta: float) -> void:
 		ambient.wagon = net != null and net.is_merchant_here()
 	_pump_gift()
 	_pump_refused_notice()
+	_pump_other_castle_notice()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -1233,6 +1247,8 @@ func _notification(what: int) -> void:
 				net.refresh_tax()
 				net.refresh_login_reward()
 				net.refresh_wave_rewards()
+			if purchases != null:
+				purchases.wake(Time.get_ticks_msec())
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
@@ -1255,7 +1271,8 @@ func _apply_launcher_icon() -> void:
 	var plugin := LauncherIcon.plugin()
 	if plugin == null:
 		return
-	if not LauncherIcon.may_switch(rewarded != null and rewarded.covers_game(), google != null and google.pending(),
+	if not LauncherIcon.may_switch((rewarded != null and rewarded.covers_game()) \
+			or (purchases != null and purchases.covers_game()), google != null and google.pending(),
 			push != null and push.asking()):
 		return
 	var flags: FeatureFlags = net.flags if net != null else FeatureFlags.load_from()
@@ -3627,7 +3644,9 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_tick()
 	var got := economy.apply_delta(delta)
 	var text := loot_message(got)
-	if _wave_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+	if is_purchase_gold(got, _purchase_gold) and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(PURCHASE_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _wave_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(WAVE_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _shop_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(SHOP_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
@@ -3646,6 +3665,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	elif _merchant_due and not text.is_empty():
 		text = Lang.t(MERCHANT_PREFIX) + text.substr(text.find(": ") + 2)
 	_merchant_due = false
+	_purchase_gold = 0
 	_wave_reward_due = false
 	_shop_reward_due = false
 	_ad_reward_due = false
@@ -4515,8 +4535,10 @@ func _add_google() -> void:
 
 
 func _on_google_requested() -> void:
+	if google.pending() or net.google_busy():
+		return  # logowanie już trwa (Ustawienia albo Targ): drugie podmieniłoby nonce pierwszego, a wynik i tak przyjdzie
 	if not net.is_online():
-		settings_panel.show_google_result(GoogleAuth.Result.NETWORK, net.is_google_linked())
+		_show_google_result(GoogleAuth.Result.NETWORK)
 		return
 	_google_nonce = GoogleAuth.new_nonce()
 	google.sign_in(GoogleAuth.hashed_nonce(_google_nonce))
@@ -4526,7 +4548,7 @@ func _on_google_token(id_token: String) -> void:
 	var nonce := _google_nonce
 	_google_nonce = ""
 	if not net.link_google(id_token, nonce):
-		settings_panel.show_google_result(GoogleAuth.Result.NETWORK, net.is_google_linked())
+		_show_google_result(GoogleAuth.Result.NETWORK)
 
 
 ## Błąd z wtyczki: kod na ekranie i szczegół w raporcie błędów (#500), bo „anulowanie” zgłaszają też błędy
@@ -4535,14 +4557,34 @@ func _on_google_failed(result: int, detail: String) -> void:
 	_google_nonce = ""
 	if not detail.is_empty():
 		push_error("Logowanie Google nieudane: %s" % detail)
-	settings_panel.show_google_result(result, net.is_google_linked(), detail)
+	_show_google_result(result, detail)
 
 
 func _on_google_done(result: int) -> void:
-	settings_panel.show_google_result(result, net.is_google_linked())
+	_show_google_result(result)
+
+
+## Wynik logowania w Ustawieniach, a po logowaniu z paczki w Targu (#894) także tam: po sukcesie wraca okienko zakupu,
+## nic nie kupuje się samo.
+func _show_google_result(result: int, detail: String = "") -> void:
+	var linked := net.is_google_linked()
+	settings_panel.show_google_result(result, linked, detail)
+	var product := _pay_after_login
+	_pay_after_login = ""
+	if product.is_empty() or not shop_panel.visible or shop_panel.merchant:
+		return
+	shop_panel.google_linked = linked
+	shop_panel.pay_done("" if linked else GoogleAuth.message_with_detail(result, detail))
+	if linked:
+		shop_panel.ask_pay(product)
 
 
 func _on_google_conflict() -> void:
+	if not _pay_after_login.is_empty() and shop_panel.visible and not shop_panel.merchant:
+		# logowanie z Targu (#894): to samo pytanie o inny zamek co w Ustawieniach
+		shop_panel.visible = false
+		settings_panel.open_account()
+	_pay_after_login = ""
 	if settings_panel.visible:
 		settings_panel.ask_account_switch()
 	else:
@@ -5225,6 +5267,11 @@ func _on_shop_pressed() -> void:
 	elif _ads_visible():
 		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
 		_ads_catalog_due = true
+	if purchases != null and purchases.available():
+		shop_panel.google_linked = net.is_google_linked()
+		shop_panel.season = net.season
+		shop_panel.paying = purchases.busy_product() if _pay_after_login.is_empty() else _pay_after_login
+		purchases.refresh()
 	hud.message = Lang.t("Targ: darmowe oferty")
 
 
@@ -5342,6 +5389,72 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 	_save()
 	if net != null:
 		net.flush()
+
+
+# --- Zakupy w Google Play (#894, ADR 0167) ----------------------------------------------------------
+
+func _add_purchases() -> void:
+	purchases = PlayPurchases.new()
+	add_child(purchases)
+	purchases.setup(net)
+	purchases.catalog_changed.connect(_on_paid_catalog)
+	purchases.settled.connect(_on_purchase_settled)
+
+
+func _on_paid_catalog(catalog: BillingNet.Catalog) -> void:
+	if shop_panel.visible and not shop_panel.merchant:
+		shop_panel.season = net.season
+		shop_panel.set_paid(catalog)
+
+
+func _on_pay_requested(o: ShopNet.Offer) -> void:
+	if not purchases.buy(o, Time.get_ticks_msec()):
+		shop_panel.pay_done(BillingNet.text("google"))
+
+
+## „Kup” bez konta Google: wybór konta, a potem okienko zakupu (_show_google_result).
+func _on_pay_login(o: ShopNet.Offer) -> void:
+	_pay_after_login = o.product
+	_on_google_requested()
+
+
+## Wynik zakupu. Złota telefon nie dolicza: przychodzi z najbliższym zapisem zamku (`loot_applied`), więc zapis idzie od razu.
+func _on_purchase_settled(code: String, gold: int, own: bool) -> void:
+	var paid := code == "granted" or (code == "already" and own)
+	var text := "%s +%d %s" % [Lang.t(ShopPanel.BOUGHT_STATUS), gold, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.GOLD]] if paid \
+			else BillingNet.text(code)
+	if own:
+		shop_panel.pay_done(text)
+	if code == "wrong_account":
+		# za długie na pasek komunikatów; w otwartym Targu pokazał je już pay_done
+		_other_castle_due = not (own and shop_panel.visible and not shop_panel.merchant)
+		return
+	if paid or code != "already":
+		hud.message = text
+	if paid or code == "already":
+		if code == "granted":
+			_purchase_gold += gold
+		elif _purchase_gold == 0:
+			_purchase_gold = gold  # złoto z powiadomienia Google mogło już dotrzeć: wtedy kwota nie pasuje do łupu
+		_save()
+		net.flush()
+
+
+## Czy zmiana zapasów `got` to dokładnie kupione złoto `expected`, a nie łup, który przyszedł po nim.
+static func is_purchase_gold(got: Array[int], expected: int) -> bool:
+	return expected > 0 and got == ([0, 0, 0, expected] as Array[int])
+
+
+func _on_shop_long_text(text: String) -> void:
+	if shop_panel.visible:
+		info_popup.open(Lang.t("Targ"), PackedStringArray([text]))
+
+
+func _pump_other_castle_notice() -> void:
+	if not _other_castle_due or not _can_show_notice() or info_popup.visible or is_instance_valid(_title_layer):
+		return
+	_other_castle_due = false
+	info_popup.open("Google Play", PackedStringArray([BillingNet.text("wrong_account")]))
 
 
 # --- Reklamy z nagrodą (#33, ADR 0074) --------------------------------------------------------------

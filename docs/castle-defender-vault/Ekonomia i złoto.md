@@ -99,7 +99,7 @@ Propozycja:
 - Reklamy tylko z nagrodą, włączane przyciskiem, nigdy wymuszone ani pełnoekranowe ([[Model wydania]]). Złoto za reklamę to 2–3 obejrzenia dziennie. Nagrodę przyznaje serwer po weryfikacji AdMob SSV (`ad_reward`, [[Backend PvP]]).
 - Zakupy przez Google Play Billing ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]), za flagą `purchases`, tylko po zalogowaniu kontem Google:
   - v1: 3 paczki złota 50, 150 i 400 zł (TYMCZASOWE 4,99, 12,99 i 29,99 PLN), każda najwyżej 6 razy w tygodniu,
-    razem najwyżej 1000 kupionego złota na sezon (obie liczby z panelu admina); kupić można w każdej chwili, a karta
+    razem najwyżej 1000 kupionego złota na sezon (obie liczby z panelu admina); kupić można w każdej chwili, a okienko przed zapłatą
     ostrzega, że złoto przepadnie z końcem sezonu ([[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]]),
   - później: generałowie tylko za pieniądze (unikalni, ale równi), władcy z puli kupieckiej i kosmetyka, jako
     trwałe odblokowania przechodzące przez sezony,

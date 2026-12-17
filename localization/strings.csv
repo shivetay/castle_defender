@@ -2323,3 +2323,28 @@ Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window 
 łup PvP %d/%d,PvP loot %d/%d
 Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
 "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."
+"Zakup nieprzyjęty, Google odda pieniądze","Purchase not accepted, Google will refund you"
+Zakup anulowany,Purchase canceled
+"Płatność w toku, złoto dotrze po niej","Payment pending, gold arrives after it"
+"Zakup przyjęty, złoto dotrze wkrótce","Purchase accepted, gold arrives soon"
+Zakup zwrócony,Purchase refunded
+Ten zakup należy do innego zamku. Zaloguj się na tamto konto Google.,This purchase belongs to another castle. Sign in to that Google account.
+"Kończę poprzedni zakup, spróbuj za chwilę","Finishing the last purchase, try again soon"
+Google Play nie odpowiada,Google Play is not responding
+Zakupy wyłączone,Purchases are off
+Zaloguj się kontem Google,Sign in with Google
+Zakupy zablokowane po zwrotach,Purchases blocked after refunds
+Limit tej paczki w tym tygodniu,Weekly limit for this pack
+Limit kupionego złota w sezonie,Season limit of bought gold
+Zakup nieudany,Purchase failed
+Zakup dotarł:,Purchase arrived:
++%d Zł za %s,+%d Gd for %s
+Złoto przepadnie z końcem sezonu,Gold is lost when the season ends
+Złoto przepadnie z końcem sezonu: za %s,Gold is lost when the season ends: in %s
+Kupione w tym sezonie: %d z %d,Bought this season: %d of %d
+Limit tygodnia,Weekly limit
+Limit sezonu,Season limit
+Zablokowane,Blocked
+1 dzień,1 day
+%d dni,%d days
+"Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę.","When the Market sells gold for real money, the packs are in the Gold tab, below the free offers. You need a Google account for them. Each pack has a weekly limit and all bought gold has a season limit. Gold is lost when the season ends, bought gold too. A canceled purchase costs nothing, and a paid one reaches your castle even if you close the game."
