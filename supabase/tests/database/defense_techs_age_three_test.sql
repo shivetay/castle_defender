@@ -30,7 +30,7 @@ select is(private.research_cost(2, 0), '{1600, 1200, 800, 0}'::bigint[], 'epoka 
 select is(private.research_spend(
     '{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "G30", "G31"]}}',
     '{"research": {"done": ["O1", "G1", "A7", "G4", "G6", "O6", "G30", "G31"], "active": {"code": "O8"}}}'),
-  '{3885, 6480, 1940, 645}'::bigint[], 'O6 zbadana i O8 w toku: koszty z drzewka (ADR 0125)');
+  '{3885, 6480, 2590, 0}'::bigint[], 'O6 zbadana i O8 w toku: koszty z drzewka (ADR 0125)');
 select is(private.research_need_ms('{}', '{O6}'), 13320000::numeric, 'O6 trwa 3,7 h');
 select is(private.research_need_ms('{}', '{O5, O6, O7}'), (2790000 + 13320000 + 17280000)::numeric, 'O5 46,5 min, O6 3,7 h, O7 4,8 h');
 select is(private.research_need_ms('{}', '{A1}'), 60000::numeric, 'epoka I bez zmian');

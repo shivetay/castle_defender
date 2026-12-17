@@ -60,7 +60,7 @@ $$;
 
 -- ---- technologia, koszt i czas ----
 select is(private.tech_tree() -> 'G33', '[3, ["G32", "G12"]]'::jsonb, 'G33 w epoce IV, wymaga G32 i G12');
-select is(private.research_tech_cost('G33'), array[27000, 13500, 13500, 200]::bigint[], 'G33 z dopłatą 200 zł');
+select is(private.research_tech_cost('G33'), array[27000, 13500, 13500, 15]::bigint[], 'G33 przejścia: 15 zł (ADR 0175)');
 select is(private.build_cost(55, 10), array[2500, 2000, 1000, 467]::bigint[], 'Kantor poziom 10 (IV.1): koszt i 467 zł');
 select is(private.build_cost(55, 12), array[4000, 3200, 1600, 1405]::bigint[], 'poziom 12 (IV.3): 1405 zł');
 select is(private.new_building_ms(55, 10), 25200000::bigint, 'nowy Kantor: czas poziomu 10');

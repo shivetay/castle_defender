@@ -95,7 +95,7 @@ func test_level_three_from_research() -> bool:
 ## S14 kosztuje i trwa 3 razy więcej, niż wynika z jej miejsca w drzewku (ADR 0054, ADR 0125; liczby z #954).
 func test_chancery_costs_triple() -> bool:
 	var r := Research.new()
-	assert_eq(r.cost_of("S14"), [5130, 3075, 6155, 6155] as Array[int], "S14 ×3")
+	assert_eq(r.cost_of("S14"), [5130, 3075, 12310, 0] as Array[int], "S14 ×3")
 	assert_eq(r.time_of("S14"), 48600 * 1000, "13,5 h")
 	assert_eq(r.cost_of("S5"), ResearchConfig.tech_cost("S5"), "S5 bez mnożnika")
 	assert_eq(r.cost_of("A63"), ResearchConfig.tech_cost("A63"), "umiejętność zamiany bez umiejętności z linii: bez opłaty")
