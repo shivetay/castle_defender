@@ -58,7 +58,7 @@ class Status:
 	func is_full() -> bool:
 		return days >= cap_days
 
-	## Całe złoto w skrzyni: Poborca i Kopalnia (ikona skrzyni przy portrecie).
+	## Całe złoto w skrzyni: Poborca i Kopalnia (ikona skrzyni przy portrecie i karta Poborcy).
 	func total() -> int:
 		return gold + mine_gold
 
@@ -142,16 +142,16 @@ static func error_text(code: String) -> String:
 	return text % TaxCollector.cooldown_hours() if code == "tax_cooldown" else text
 
 
-## Linia karty Poborcy: złoto w skrzyni i odliczanie do następnej doby. Bez odpowiedzi serwera (`known` false)
+## Linia karty Poborcy: całe złoto w skrzyni (także z Kopalni złota, jak przy portrecie) i odliczanie do następnej doby. Bez odpowiedzi serwera (`known` false)
 ## prośba o sieć; serwer bez skrzyni (zegar rusza z zapisem zamku z gotowym Poborcą) daje stawkę i czekanie.
 static func card_info(status: Status, rate: int, ticks: int, known: bool) -> String:
 	if status == null:
 		return Lang.t("Skrzynia: +%d Zł/24 h od zapisu zamku") % rate if known else Lang.t("Skrzynia czeka na gońca")
 	if status.is_full():
-		return Lang.t("Skrzynia pełna: %d Zł, odbierz przy portrecie") % status.gold
+		return Lang.t("Skrzynia pełna: %d Zł, odbierz przy portrecie") % status.total()
 	var next := status.next_ms(ticks)
 	var wait := "" if next < 0 else Lang.t(", +%d Zł za %s") % [status.rate, Hud.format_time(next)]
-	return Lang.t("W skrzyni %d Zł%s") % [status.gold, wait]
+	return Lang.t("W skrzyni %d Zł%s") % [status.total(), wait]
 
 
 ## Linia podatku na karcie Poborcy (#1037): stawka, kara morale załogi i, w trakcie blokady, czas do następnej zmiany.

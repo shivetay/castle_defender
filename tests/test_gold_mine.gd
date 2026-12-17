@@ -201,6 +201,17 @@ func test_card_texts_fit() -> bool:
 	return true
 
 
+## Skrzynia jest wspólna: karta Poborcy podaje całe złoto do odebrania, także gdy leży w niej tylko złoto z Kopalni (L23).
+func test_collector_card_counts_mine_gold() -> bool:
+	var s := TaxNet.parse_status([{"gold": 0, "days": 0, "rate": 1, "next_in_s": 3600, "mine_gold": 4, "mine_rate": 2,
+			"mine_next_in_s": 3600}], 0)
+	var full := TaxNet.parse_status([{"gold": 7, "days": 7, "rate": 1, "next_in_s": null, "mine_gold": 14, "mine_rate": 2,
+			"mine_next_in_s": null}], 0)
+	assert_true(TaxNet.card_info(s, 1, 0, true).begins_with("W skrzyni 4 Zł"), "samo złoto z Kopalni")
+	assert_true(TaxNet.card_info(full, 1, 0, true).begins_with("Skrzynia pełna: 21 Zł"), "pełna skrzynia: suma")
+	return true
+
+
 ## Rysunek w kodzie: plac budowy i każdy poziom, ten sam obraz dla tych samych danych.
 func test_art_is_drawn_and_deterministic() -> bool:
 	for level in [0, 1, 3, 4, 9, 15]:
