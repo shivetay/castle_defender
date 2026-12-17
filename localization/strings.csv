@@ -2209,7 +2209,6 @@ Podatek %s: morale %+d. Dotknij jeszcze raz,Tax %s: morale %+d. Tap again
 "Podatek %s, następna zmiana za %d h","Tax %s, next change in %d h"
 "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h.","In the bottom left corner of the Tax collector card you set the tax: %s of the Tax collector's gold (not the Mine's). Each percentage point means %d less garrison morale at the start of every defence battle (%s means %d). The server keeps the rate: a player's attack uses the rate from the moment the opponent drew your castle, and a later change does not affect that battle. A change closes the running day (a partial day is lost), and you can change it again after %d h."
 Odlewnia złota,Gold foundry
-skrót:Sztaby,Ingots
 Złotnictwo,Goldsmithing
 "budynek Odlewnia złota: Kopalnia +1 Zł na cykl, warunek przejścia II → III","building Gold foundry: Mine +1 Zł per cycle, needed for II → III"
 +%d/cykl kopalni,+%d/mine cycle
