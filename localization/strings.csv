@@ -2353,3 +2353,6 @@ Zmień perk,Change perk
 Zmiana perka za %d Zł: %s,Change perk for %d Zł: %s
 Temat perków: %s.,Perk theme: %s.
 "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto.","Generals with a similar role share a perk theme. Each castle age adds one perk to the theme, and only the chosen one works. The first choice is free, changing it costs gold."
+Zmienić perk za %d Zł?,Change perk for %d Zł?
+Stracisz: %s,You lose: %s
+Dostaniesz: %s,You get: %s

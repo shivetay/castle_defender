@@ -26,14 +26,13 @@ func _first(b: Battle, side: int, unit: int) -> Battle.Fighter:
 	return null
 
 
-## Donżon z bramą i basztą.
+## Donżon z bramą.
 func _castle() -> Dictionary:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var keep := grid.place(grid.keep_spot(64), K.KEEP, 1)
 	var ring := grid.buildings[keep].grow(4)
 	var gate := grid.place(Rect2i(ring.position.x + 4, ring.end.y - 1, 3, 1), K.GATE, 1)
-	var tower := grid.place(Rect2i(ring.end.x + 2, ring.position.y, 1, 1), K.TOWER, 1)
-	return {"grid": grid, "keep": keep, "gate": gate, "tower": tower}
+	return {"grid": grid, "keep": keep, "gate": gate}
 
 
 func _battle(castle: Dictionary, side: int = -1, general: Generals.General = null) -> Battle:
@@ -109,6 +108,33 @@ func test_panel_change_perk() -> bool:
 	p.age = 1
 	p.activate(GeneralsPanel.Target.ROW + G.CHIEF)
 	assert_eq(p.screen, GeneralsPanel.Screen.PERKS, "otwiera wybór")
+	var view := Vector2(320, 180)
+	assert_eq(p.target_at(GeneralsPanel.perk_rect(view, 0).get_center(), view), GeneralsPanel.Target.NONE,
+			"obecny perk nie reaguje")
+	var careful := p.target_at(GeneralsPanel.perk_rect(view, 1).get_center(), view)
+	assert_eq(careful, GeneralsPanel.Target.PERK + P.CAREFUL, "drugi perk do wyboru")
+	var picked: Array[int] = []
+	var dismissed: Array[int] = []
+	p.perk_requested.connect(func(_k: int, perk: int) -> void: picked.append(perk))
+	p.dismiss_requested.connect(func(k: int) -> void: dismissed.append(k))
+	p.activate(careful)
+	assert_eq(p.screen, GeneralsPanel.Screen.CONFIRM, "płatna zmiana pyta o zgodę")
+	assert_true(picked.is_empty(), "bez zmiany przed zgodą")
+	p.activate(GeneralsPanel.Target.CLOSE)
+	assert_eq(p.screen, GeneralsPanel.Screen.PERKS, "Wróć do listy perków")
+	p.activate(careful)
+	p.activate(GeneralsPanel.Target.CONFIRM)
+	assert_eq(picked, [P.CAREFUL] as Array[int], "zmiana po zgodzie")
+	assert_true(dismissed.is_empty(), "zgoda na perk nie zwalnia generała")
+	p.activate(GeneralsPanel.Target.DISMISS + G.CHIEF)
+	p.activate(GeneralsPanel.Target.CONFIRM)
+	assert_eq(dismissed, [G.CHIEF] as Array[int], "zwolnienie dalej działa")
+	assert_eq(picked.size(), 1, "i nie zmienia perka")
+	gs.get_general(G.CHIEF).perk = P.NONE
+	p.activate(GeneralsPanel.Target.ROW + G.CHIEF)
+	p.activate(GeneralsPanel.Target.PERK + P.HARDENED)
+	assert_eq(picked[-1], P.HARDENED, "pierwszy, darmowy wybór bez pytania")
+	assert_eq(p.screen, GeneralsPanel.Screen.LIST, "wraca na listę")
 	p.free()
 	Lang.load_translations()
 	for loc: String in ["pl", "en"]:
@@ -118,8 +144,10 @@ func test_panel_change_perk() -> bool:
 			one.roster.append(_general(k, Generals.perks_for(k, 0)[0]))
 			assert_true(PixelFont.text_width(GeneralsPanel.perk_title(one, k)) <= 300, "tytuł %d (%s)" % [k, loc])
 		for i in Generals.PERK_NAMES.size():
-			var text := "%s: %s" % [Lang.t(Generals.PERK_NAMES[i]), Lang.t(Generals.PERK_DESC[i])]
+			var text := GeneralsPanel.perk_text(i)
 			assert_true(PixelFont.text_width(text) <= int(GeneralsPanel.PERK_SIZE.x) - 4, "„%s” mieści się" % text)
+			for line in GeneralsPanel.perk_confirm_texts(_general(G.CHIEF, i), i):
+				assert_true(PixelFont.text_width(line) <= 300, "pytanie „%s” mieści się" % line)
 	Lang.locale = "pl"
 	return true
 

@@ -4342,6 +4342,11 @@ func keep_manned(s: Structure) -> bool:
 	return false
 
 
+## Procent obrażeń strzał i kul z baszt (i strzał donżonu) z perkiem Czujne wieże komendanta (#1184); liczy go _roll.
+func _tower_percent() -> int:
+	return Generals.WATCHFUL_TOWERS_PERCENT if general_perk(Side.DEFENDER, Generals.Perk.WATCHFUL_TOWERS) else 100
+
+
 func _tower_act(s: Structure) -> void:
 	if s.cooldown > 0:
 		s.cooldown -= 1
@@ -4396,8 +4401,7 @@ func _tower_act(s: Structure) -> void:
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
 	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
 	dmg = mantlet_damage(best, dmg)  # Kot (#105): wieża strzela strzałami
-	_hurt(best, _roll(dmg, Generals.WATCHFUL_TOWERS_PERCENT
-			if general_perk(Side.DEFENDER, Generals.Perk.WATCHFUL_TOWERS) else 100))  # Czujne wieże (#1184)
+	_hurt(best, _roll(dmg, _tower_percent()))
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
 
@@ -4495,7 +4499,7 @@ func _gun_act(s: Structure) -> void:
 		fired = true
 		var c := best.cell()
 		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
-		_hurt(best, _roll(mantlet_damage(best, hit)))
+		_hurt(best, _roll(mantlet_damage(best, hit), _tower_percent()))
 		@warning_ignore("integer_division")
 		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100
 		var ar := BattleConfig.AREA_RADIUS
@@ -4504,7 +4508,7 @@ func _gun_act(s: Structure) -> void:
 				continue
 			var oc := o.cell()
 			if absi(oc.x - c.x) <= ar and absi(oc.y - c.y) <= ar:
-				_hurt(o, _roll(mantlet_damage(o, splash)))
+				_hurt(o, _roll(mantlet_damage(o, splash), _tower_percent()))
 		var origin := structure_origin(s.rect)
 		_record(Fx.SHOT, FX_GUN, origin.x, origin.y, best.x, best.y)
 	if fired:

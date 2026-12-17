@@ -163,7 +163,7 @@ const INSPIRED_MORALE := 10
 const TRAP_MASTER_PERCENT := 130
 ## Perki tematów (#1184, ADR 0178, TYMCZASOWE). Zaprawieni: lekka i ciężka piechota; Pościg: w klasę strzelecką; Solidne
 ## machiny: inżynieria i artyleria; Wyłom: wszyscy w umocnienia (Battle.fortification); Celne oko i Zapas strzał: klasa
-## strzelecka; Mocne domy: budynki poza umocnieniami i Kopcem; Czujne wieże: strzały baszt i donżonu; Zimna krew: początek
+## strzelecka; Mocne domy: budynki poza umocnieniami i Kopcem; Czujne wieże: strzały i kule baszt oraz strzały donżonu; Zimna krew: początek
 ## bitwy w sekundach; Artylerzysta: tempo artylerii, a w obronie także dział w basztach.
 const HARDENED_HP_PERCENT := 108
 const PURSUIT_PERCENT := 115

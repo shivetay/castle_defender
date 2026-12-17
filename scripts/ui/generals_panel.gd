@@ -7,7 +7,8 @@ extends Node2D
 ## z portretem, imieniem (#595), poziomem, doświadczeniem i perkami. Niezwerbowany ma przygaszony portret
 ## i specjalizację zamiast poziomu. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
 ## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3: pierwszy za darmo,
-## potem „Zmień perk” za Generals.PERK_CHANGE_GOLD, gdy epoka zamku daje jego tematowi więcej niż jeden (#1184).
+## potem „Zmień perk” za Generals.PERK_CHANGE_GOLD, gdy epoka zamku daje jego tematowi więcej niż jeden (#1184);
+## płatną zmianę potwierdza ten sam ekran co zwolnienie, z nazwą traconego perka.
 ## Przy pełnym składzie niezwerbowany ma przygaszone „Limit 3/3” (dotknięcie mówi czemu). Generała ze sklepu
 ## (oznaczenie „ze sklepu”) przed kupnem przycisk „Targ” prowadzi do sklepu (#599). Pod przyciskiem
 ## służącego generała jest drugi: „Zwolnij” (zwykły znika na dobre) albo „Zdejmij” (kupiony idzie do rezerwy),
@@ -23,7 +24,8 @@ signal dismiss_requested(kind: int)
 signal restore_requested(kind: int)
 
 enum Screen { LIST, PERKS, CONFIRM }
-## Przycisk wiersza (+ rodzaj), Zwolnij/Zdejmij (+ rodzaj), wybór perka, Zamknij/Wróć, potwierdzenie zwolnienia
+## Przycisk wiersza (+ rodzaj), Zwolnij/Zdejmij (+ rodzaj), wybór perka, Zamknij/Wróć, potwierdzenie zwolnienia albo
+## zmiany perka
 ## i zakładka epoki (+ epoka).
 enum Target { NONE = -1, ROW = 0, DISMISS = 20, PERK = 100, CLOSE = 200, CONFIRM = 250, TAB = 300 }
 
@@ -31,6 +33,8 @@ const TITLE := "Generałowie"
 const PERK_TITLE := "Perk dodatkowy: %s"
 const PERK_CHANGE_TITLE := "Zmiana perka za %d Zł: %s"
 const PERK_CHANGE_LABEL := "Zmień perk"
+## Potwierdzenie płatnej zmiany perka: pytanie z ceną, tracony i nowy perk.
+const PERK_CONFIRM_LINES: Array[String] = ["Zmienić perk za %d Zł?", "Stracisz: %s", "Dostaniesz: %s"]
 ## Zakładki epok pod tytułem, wyśrodkowane.
 const TAB_Y := 34
 const TAB_W := 18
@@ -79,8 +83,10 @@ var age := 0
 ## Wybrana zakładka (epoka 0..age albo UNIQUE_TAB).
 var tab := 0
 var screen := Screen.LIST
-## Generał, któremu gracz wybiera perk (ekran PERKS) albo którego zwalnia (ekran CONFIRM).
+## Generał, któremu gracz wybiera perk (ekran PERKS) albo którego zwalnia lub któremu zmienia perk (ekran CONFIRM).
 var perk_kind := -1
+## Nowy perk do potwierdzenia na ekranie CONFIRM (#1184); -1: ekran pyta o zwolnienie.
+var perk_pick := -1
 var _pressed: int = Target.NONE
 
 
@@ -90,6 +96,7 @@ func open(g: Generals, castle_age: int) -> void:
 	tab = start_tab(castle_age)
 	screen = Screen.LIST
 	perk_kind = -1
+	perk_pick = -1
 	visible = true
 	_pressed = Target.NONE
 	queue_redraw()
@@ -132,6 +139,17 @@ static func confirm_texts(kind: int) -> Array[String]:
 	var lines := RESERVE_LINES if shop else DISMISS_LINES
 	var cost := Generals.RESTORE_GOLD if shop else Generals.RECRUIT_GOLD
 	return [(Lang.t(RESERVE_TITLE) if shop else Lang.t(CONFIRM_TITLE)) % Generals.full_name(kind), Lang.t(lines[0]), Lang.t(lines[1]) % cost]
+
+
+## Pytanie o płatną zmianę perka generała `gen` na `perk`: cena, tracony i nowy perk (#1184).
+static func perk_confirm_texts(gen: Generals.General, perk: int) -> Array[String]:
+	return [Lang.t(PERK_CONFIRM_LINES[0]) % Generals.PERK_CHANGE_GOLD, Lang.t(PERK_CONFIRM_LINES[1]) % perk_text(gen.perk),
+			Lang.t(PERK_CONFIRM_LINES[2]) % perk_text(perk)]
+
+
+## Nazwa perka dodatkowego z opisem.
+static func perk_text(perk: int) -> String:
+	return "%s: %s" % [Lang.t(Generals.PERK_NAMES[perk]), Lang.t(Generals.PERK_DESC[perk])]
 
 
 ## Zakładka na start: epoka zamku, a gdy jej generałów jeszcze nie ma, najwyższa niższa z generałami.
@@ -295,7 +313,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		var perks := Generals.perks_for(perk_kind, age)
 		for i in perks.size():
 			if perk_rect(view, i).has_point(p):
-				return Target.PERK + perks[i]
+				# obecny perk jest przygaszony i nie reaguje
+				return Target.NONE if perks[i] == generals.get_general(perk_kind).perk else Target.PERK + perks[i]
 		return Target.CLOSE if back_rect(view, perks.size()).has_point(p) else Target.NONE
 	if screen == Screen.CONFIRM:
 		if confirm_rect(view).has_point(p):
@@ -319,7 +338,8 @@ func target_at(p: Vector2, view: Vector2) -> int:
 func activate(t: int) -> void:
 	if t == Target.CLOSE:
 		if screen != Screen.LIST:
-			screen = Screen.LIST
+			screen = Screen.PERKS if perk_pick >= 0 else Screen.LIST  # Wróć z pytania o perk: znów lista perków
+			perk_pick = -1
 			queue_redraw()
 		else:
 			close()
@@ -330,12 +350,20 @@ func activate(t: int) -> void:
 		return
 	if t == Target.CONFIRM:
 		screen = Screen.LIST
-		dismiss_requested.emit(perk_kind)
+		if perk_pick >= 0:
+			perk_requested.emit(perk_kind, perk_pick)
+			perk_pick = -1
+		else:
+			dismiss_requested.emit(perk_kind)
 		queue_redraw()
 		return
 	if t >= Target.PERK:
-		perk_requested.emit(perk_kind, t - Target.PERK)
-		screen = Screen.LIST
+		if generals.get_general(perk_kind).perk != Generals.Perk.NONE:
+			perk_pick = t - Target.PERK
+			screen = Screen.CONFIRM
+		else:
+			perk_requested.emit(perk_kind, t - Target.PERK)
+			screen = Screen.LIST
 		queue_redraw()
 		return
 	if t >= Target.DISMISS:
@@ -429,16 +457,17 @@ func _draw() -> void:
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
-## Potwierdzenie zwolnienia (#788): portret, pytanie, dwie linie skutków, przycisk zwolnienia i Wróć.
+## Potwierdzenie zwolnienia (#788) albo zmiany perka (#1184): portret, pytanie, dwie linie skutków, przycisk i Wróć.
 func _draw_confirm(view: Vector2) -> void:
-	var texts := confirm_texts(perk_kind)
+	var texts := perk_confirm_texts(generals.get_general(perk_kind), perk_pick) if perk_pick >= 0 else confirm_texts(perk_kind)
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), Lang.t(TITLE).to_upper(), Palette.THATCH[2])
 	draw_texture(PortraitArt.general_texture(perk_kind),
 			Vector2(floorf((view.x - PortraitArt.SIZE) / 2.0), CONFIRM_PORTRAIT_Y))
 	for i in texts.size():
 		PixelFont.draw_centered(self, Rect2(0, CONFIRM_Y + i * PixelFont.LINE, view.x, PixelFont.LINE), texts[i],
 				Palette.INK if i == 0 else Palette.THATCH[2])
-	Hud.paint_button(self, confirm_rect(view), dismiss_label(perk_kind), _pressed == Target.CONFIRM, false)
+	var label := Lang.t(PERK_CHANGE_LABEL) if perk_pick >= 0 else dismiss_label(perk_kind)
+	Hud.paint_button(self, confirm_rect(view), label, _pressed == Target.CONFIRM, false)
 	Hud.paint_button(self, confirm_back_rect(view), Lang.t(BACK_LABEL), _pressed == Target.CLOSE, false)
 
 
@@ -448,6 +477,6 @@ func _draw_perks(view: Vector2) -> void:
 	var perks := Generals.perks_for(perk_kind, age)
 	for i in perks.size():
 		var p := perks[i]
-		Hud.paint_button(self, perk_rect(view, i), "%s: %s" % [Lang.t(Generals.PERK_NAMES[p]), Lang.t(Generals.PERK_DESC[p])],
+		Hud.paint_button(self, perk_rect(view, i), perk_text(p),
 				_pressed == Target.PERK + p, p == current)
 	Hud.paint_button(self, back_rect(view, perks.size()), Lang.t(BACK_LABEL), _pressed == Target.CLOSE, false)
