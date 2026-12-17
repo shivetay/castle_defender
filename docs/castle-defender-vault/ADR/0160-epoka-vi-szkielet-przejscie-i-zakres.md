@@ -1,6 +1,6 @@
 # ADR 0160: Epoka VI: szkielet, przejście V → VI i zakres #51
 
-- **Status:** przyjęty (punkt 1 i złoto G15 z punktu 4 zmienia [[ADR/0178-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0178]])
+- **Status:** przyjęty (punkt 1 i złoto G15 z punktu 4 zmienia [[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0182]])
 - **Data:** 2026-12-14
 - **Issue:** #51 (epoka VI, zadanie zbiorcze), powiązane #115, #96, #116, #117, #46, #956
 

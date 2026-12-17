@@ -183,7 +183,7 @@ static func _eave_px(dir: Vector2i, t: int, j: int) -> Vector2i:
 ## w materiałach epoki IV (#667, ADR 0071): chłodny kamień, łupek i ceglane proporce; jeden rysunek na całą epokę.
 const LAST_DRAWN_LEVEL := 15
 ## Najwyższy poziom z rysunkiem budynku poza Dworem: IV.5. Budynki na poziomach epok V i VI (21–30) wyglądają jak na
-## IV.5 (#956, ADR 0126, ADR 0178), dopóki nie dostaną własnych rysunków; Dwory V i VI i Kurtyna ziemna (#958) mają własne.
+## IV.5 (#956, ADR 0126, ADR 0182), dopóki nie dostaną własnych rysunków; Dwory V i VI i Kurtyna ziemna (#958) mają własne.
 const LAST_ART_LEVEL := 20
 
 
@@ -227,7 +227,7 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 			_outline_and_light(img)
 		return img
 	if AgeVBuildingArt.draws_wall(kind, level) or AgeVBuildingArt.draws(kind, level):
-		# budowle epoki V na poziomach epoki VI wyglądają jak na V.5 (#1084, ADR 0178)
+		# budowle epoki V na poziomach epoki VI wyglądają jak na V.5 (#1084, ADR 0182)
 		level = mini(level, AgeVBuildingArt.LAST_LEVEL)
 	if AgeVBuildingArt.draws_wall(kind, level):
 		# Kurtyna ziemna z okładziną (#958): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
@@ -1145,7 +1145,7 @@ static func _draw_manor_age_v(img: Image, level: int) -> void:
 		_bastion(img, Rect2i(0, 0, 6, 5), true, stone, Palette.TURF_DARK)
 
 
-## Cytadela, Dwór epoki VI (#1084, ADR 0178): pałac komendanta pod łupkowym dachem na planie krzyża, od frontu gładka
+## Cytadela, Dwór epoki VI (#1084, ADR 0182): pałac komendanta pod łupkowym dachem na planie krzyża, od frontu gładka
 ## ściana z ciepłego wapienia z ceglanym pasem i frontonem nad wejściem. Poziomy w epoce: 1 pałac z kominem i proporcem,
 ## 2 dłuższy korpus i drugie okno, 3 darniowy stok u stóp ściany i tarcze pana przy wejściu, 4 bastion w północno-
 ## -wschodnim rogu i drugi proporzec, 5 drugi bastion od zachodu i rawelin (trójkątny szaniec) na stoku przed bramą.

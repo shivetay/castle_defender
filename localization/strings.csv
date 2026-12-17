@@ -2387,3 +2387,36 @@ Szaniec przed murami: działo z własnym zapasem prochu,Earthwork before the wal
 "Stoi osobno przed murami, a grot sam patrzy od Dworu. Strzela z łuków i z działa, które sięga dalej niż w basztach. Działo wymaga badania Otwory strzelnicze i gotowej Prochowni.","Stands on its own before the walls, and its tip always points away from the Manor. It shoots arrows and a gun that reaches farther than those in towers. The gun needs Gunports researched and a finished Powder house."
 "Dwór epoki VI pozwala na 1 taki budynek, od VI.3 na 2, a od VI.5 na 3. Reduty i Forty zewnętrzne liczą się osobno.","An Age VI Manor allows 1 such building, 2 from VI.3 and 3 from VI.5. Redoubts and Outer forts are counted separately."
 Kazamatę i Redutę granat bije mocniej niż inne budynki.,Grenades hit the Casemate and the Redoubt harder than other buildings.
+Zaprawieni,Hardened
+Pościg,Pursuit
+Solidne machiny,Sturdy engines
+Wyłom,Breach
+Celne oko,Sharp eye
+Zapas strzał,Full quivers
+Mocne domy,Strong houses
+Czujne wieże,Watchful towers
+Pieśń,War song
+Zimna krew,Cold blood
+Artylerzysta,Gunner
+Piechota +8% życia,Infantry +8% health
++15% obrażeń w strzelców,+15% damage to ranged units
+Inżynieria +10% życia,Engineering +10% health
++10% obrażeń w umocnienia,+10% damage to fortifications
+Strzelcy +5% obrażeń,Ranged units +5% damage
+Strzelcy strzelają 10% szybciej,Ranged units shoot 10% faster
+Domy +10% wytrz. (obrona),Houses +10% durability (defence)
+Baszty +10% obrażeń (obrona),Towers +10% damage (defence)
++5 morale na start,+5 morale at the start
+30 s bez utraty morale,30 s without morale loss
+Artyleria ładuje 20% szybciej,Artillery reloads 20% faster
+piechota,infantry
+rajd,raid
+oblężenie,siege
+Ten perk nie pasuje do tego generała,This perk does not suit this general
+Zmień perk,Change perk
+Zmiana perka za %d Zł: %s,Change perk for %d Zł: %s
+Temat perków: %s.,Perk theme: %s.
+"Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto.","Generals with a similar role share a perk theme. Each castle age adds one perk to the theme, and only the chosen one works. The first choice is free, changing it costs gold."
+Zmienić perk za %d Zł?,Change perk for %d Zł?
+Stracisz: %s,You lose: %s
+Dostaniesz: %s,You get: %s

@@ -10,7 +10,7 @@ const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 const VI1 := 26
 const VI5 := 30
-const MIGRATION := "res://supabase/migrations/20270305100000_age_six_defense.sql"
+const MIGRATION := "res://supabase/migrations/20270501120000_age_six_defense.sql"
 const NEW_KINDS: Array[int] = [K.GLACIS, K.CASEMATE, K.REDOUBT, K.LUNETTE]
 const BLOCKS: Array[int] = [K.CASEMATE, K.REDOUBT, K.LUNETTE]
 

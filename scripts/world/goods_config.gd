@@ -187,7 +187,7 @@ const RECIPES: Array = [
 	["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}],
 ]
 ## Tempo poziomów 1–30 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
-## decyzja właścicielki #262, poziomy 11–30 (epoki III–VI, ADR 0022, ADR 0060, ADR 0126, ADR 0178) dalej o 100 na poziom.
+## decyzja właścicielki #262, poziomy 11–30 (epoki III–VI, ADR 0022, ADR 0060, ADR 0126, ADR 0182) dalej o 100 na poziom.
 const LEVEL_PERCENT: Array[int] = [100, 150, 200, 275, 350, 425, 500, 575, 650, 750,
 		850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250,
 		2350, 2450, 2550, 2650, 2750]

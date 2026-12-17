@@ -80,7 +80,7 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 31, 3
   'bad_building', 'poziom 31 spoza gry');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
--- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0178), a ten test sprawdza jej treść: otwiera ją
+-- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
 -- w swojej transakcji.
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

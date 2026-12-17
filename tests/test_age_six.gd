@@ -1,14 +1,14 @@
 extends TestCase
-## Szkielet epoki VI (#1084, ADR 0178): poziomy 26–30 narastająco (VI.1–VI.5), przejście V → VI przy Dworze V
+## Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 narastająco (VI.1–VI.5), przejście V → VI przy Dworze V
 ## i technologiach O19 System fortów zewnętrznych i G15 Bank i weksle, krzywa kosztu i czasu do poziomu 30, premie
-## 26–30, paleta AGE_VI i Cytadela (Dwór VI) z własnym rysunkiem na każdym poziomie. Liczby TYMCZASOWE (ADR 0178).
+## 26–30, paleta AGE_VI i Cytadela (Dwór VI) z własnym rysunkiem na każdym poziomie. Liczby TYMCZASOWE (ADR 0182).
 
 const HOUR := 3600 * 1000
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 ## Technologie przejść I → II … V → VI.
 const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14", "G33", "O19", "G15"]
-const MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
+const MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const RANKING_FUNCTION := "res://supabase/functions/ranking/index.ts"
 const SHOWCASE_FUNCTIONS: Array[String] = ["res://supabase/functions/showcase/index.ts", "res://supabase/functions/_shared/showcase.ts"]
 
@@ -117,7 +117,7 @@ func test_buildings_follow_manor_into_age_six() -> bool:
 	return true
 
 
-## Krzywa 26–30 (ADR 0178), TYMCZASOWA: koszt ok. +20% na poziom, najdłuższa budowa 250 h, Dwór 140 h.
+## Krzywa 26–30 (ADR 0182), TYMCZASOWA: koszt ok. +20% na poziom, najdłuższa budowa 250 h, Dwór 140 h.
 func test_age_six_curve() -> bool:
 	assert_eq(BuildConfig.COST_PERCENT.slice(25), [59300, 71200, 85400, 102500, 123000], "koszt 26–30")
 	assert_eq(BuildConfig.TIME_MULT.slice(25), [9000, 10300, 11700, 13300, 15000], "czas 26–30")

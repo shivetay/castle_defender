@@ -6,7 +6,7 @@
 
 ## Kontekst
 
-[[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]] dał epoce VI cztery budynki obrony, a [[ADR/0178-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0178]]
+[[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]] dał epoce VI cztery budynki obrony, a [[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0182]]
 samą epokę. Notatka [[Budynki/Obrona]] mówiła, że Kazamata to ulepszenie Bastionu, a Fort zewnętrzny Rawelinu, ale Rawelin
 nie jest jeszcze zrobiony (#112), a Bastion rośnie dalej do VI.5. Otwarte były liczby, rykoszet i to, czym cztery budynki
 różnią się od siebie. Epoka VI jest jeszcze zamknięta.
@@ -33,7 +33,7 @@ Wszystkie liczby są TYMCZASOWE.
    więc w praktyce po przejściu obowiązuje 6, 3 i 3.
 9. **Koszt bazowy** (Dr/Ka/Ży/Zł, czas): Stok 10/20/5/0, 10 s; Kazamata 150/150/100/12, 70 s; Reduta 130/90/60/6, 50 s; Fort
    140/110/70/8, 60 s. Każdy poziom mieści się w zamku z jednym Magazynem.
-10. **Serwer:** migracja `20270305100000_age_six_defense.sql` liczy koszt, czas, technologię, poziom od 26, kształt, nakładanie
+10. **Serwer:** migracja `20270501120000_age_six_defense.sql` liczy koszt, czas, technologię, poziom od 26, kształt, nakładanie
     i limity. Wynik bitwy liczy weryfikator tym samym kodem.
 
 ## Rozważane opcje

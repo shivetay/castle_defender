@@ -1,4 +1,4 @@
-# ADR 0178: Epoka VI: szkielet, Cytadela, krzywa poziomów 26–30 i otwarte epoki na serwerze
+# ADR 0182: Epoka VI: szkielet, Cytadela, krzywa poziomów 26–30 i otwarte epoki na serwerze
 
 - **Status:** przyjęty
 - **Data:** 2026-12-17

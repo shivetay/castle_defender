@@ -83,7 +83,7 @@ func test_promote_needs_xp_and_gold_up_to_level_3() -> bool:
 	assert_eq(Generals.total_xp(gs.get_general(G.CHIEF)), Generals.LEVEL_XP[2], "zebrane PD liczą też zużyte")
 	assert_eq(Generals.total_gold(gs.get_general(G.CHIEF)), Generals.RECRUIT_GOLD + Generals.LEVEL_GOLD[2],
 			"złoto na generała: rekrutacja i awans")
-	assert_eq(gs.choose_perk(G.CHIEF, P.FAST_MARCH, 0), RES.NO_PERK_YET, "perk dopiero na poziomie 3")
+	assert_eq(gs.choose_perk(G.CHIEF, P.HARDENED, 0, e), RES.NO_PERK_YET, "perk dopiero na poziomie 3")
 	assert_eq(gs.add_battle_xp(G.CHIEF, true), 0, "od poziomu 2 boty nie dają PD")
 	assert_eq(gs.promote(G.CHIEF, e), RES.NO_XP, "na 3 trzeba więcej doświadczenia")
 	gs.get_general(G.CHIEF).xp = Generals.LEVEL_XP[3]
@@ -94,11 +94,11 @@ func test_promote_needs_xp_and_gold_up_to_level_3() -> bool:
 	assert_eq(gs.promote(G.CHIEF, e), RES.OK, "awans na 3")
 	assert_eq(gs.pvp_gold, 5, "złoto z PvP zeszło")
 	assert_eq(gs.promote(G.CHIEF, e), RES.MAX_LEVEL, "MVP kończy się na 3")
-	assert_eq(gs.choose_perk(G.CHIEF, P.CAREFUL, 0), RES.PERK_LOCKED, "Ostrożny od epoki II")
-	assert_eq(gs.choose_perk(G.CHIEF, P.FAST_MARCH, 0), RES.OK, "Szybki marsz")
-	assert_eq(gs.choose_perk(G.CHIEF, P.FAST_MARCH, 1), RES.PERK_SET, "perk dodatkowy tylko jeden")
-	assert_eq(Generals.perks_for(0).size(), 1, "w epoce I jeden perk")
-	assert_eq(Generals.perks_for(1).size(), 2, "w epoce II dwa")
+	assert_eq(gs.choose_perk(G.CHIEF, P.CAREFUL, 0, e), RES.PERK_LOCKED, "Ostrożny od epoki II")
+	assert_eq(gs.choose_perk(G.CHIEF, P.HARDENED, 0, e), RES.OK, "Zaprawieni")
+	assert_eq(gs.choose_perk(G.CHIEF, P.HARDENED, 1, e), RES.PERK_SET, "ten sam perk drugi raz")
+	assert_eq(Generals.perks_for(G.CHIEF, 0).size(), 1, "w epoce I jeden perk")
+	assert_eq(Generals.perks_for(G.CHIEF, 1).size(), 2, "w epoce II dwa")
 	for i in 30:
 		gs.add_battle_xp(G.CHIEF, true, true)
 	assert_eq(gs.get_general(G.CHIEF).xp, Generals.XP_MAX, "doświadczenie ma górną granicę")
@@ -126,7 +126,7 @@ func test_save_round_trip_and_bad_entries() -> bool:
 	gs.recruit(G.HUNTSMAN, 0, e)
 	gs.get_general(G.HUNTSMAN).level = 3
 	gs.get_general(G.HUNTSMAN).xp = 250
-	gs.choose_perk(G.HUNTSMAN, P.FAST_MARCH, 0)
+	gs.choose_perk(G.HUNTSMAN, P.FAST_MARCH, 0, e)
 	gs.set_attack(G.HUNTSMAN)
 	var back := Generals.new()
 	assert_eq(back.load_data(JSON.parse_string(JSON.stringify(gs.save_data())) as Dictionary), 0, "nic nie pominięto")
@@ -241,12 +241,12 @@ func test_seer_morale_and_determinism() -> bool:
 
 
 func test_extra_perks() -> bool:
-	assert_true(not _general(G.CHIEF, 2, P.FAST_MARCH).has_perk(P.FAST_MARCH), "perk działa od poziomu 3")
+	assert_true(not _general(G.HUNTSMAN, 2, P.FAST_MARCH).has_perk(P.FAST_MARCH), "perk działa od poziomu 3")
 	# Szybki marsz: +1 szybkości całej armii
 	var b := _battle([[U.AXE_WARRIOR, 1]], [[U.ARCHER, 1]])
 	var axe := _first(b, SIDE.ATTACKER)
 	var slow := b.step_of(axe)
-	b.set_general(SIDE.ATTACKER, _general(G.CHIEF, 3, P.FAST_MARCH))
+	b.set_general(SIDE.ATTACKER, _general(G.HUNTSMAN, 3, P.FAST_MARCH))
 	assert_eq(b.step_of(axe), slow + Generals.FAST_MARCH_SPEED * BattleConfig.SPEED_SUB_PER_TICK, "Szybki marsz")
 	assert_eq(b.step_of(_first(b, SIDE.DEFENDER)), UnitTypes.speed(U.ARCHER) * BattleConfig.SPEED_SUB_PER_TICK,
 			"wróg bez premii")
@@ -256,7 +256,7 @@ func test_extra_perks() -> bool:
 	var archer := _first(c, SIDE.DEFENDER)
 	var arrow := c.unit_damage(archer, target)
 	var melee := c.unit_damage(target, archer)
-	c.set_general(SIDE.ATTACKER, _general(G.HUNTSMAN, 3, P.CAREFUL))
+	c.set_general(SIDE.ATTACKER, _general(G.BOW_MASTER, 3, P.CAREFUL))
 	assert_eq(c.unit_damage(archer, target), arrow * Generals.CAREFUL_ARROW_PERCENT / 100, "Ostrożny")
 	assert_eq(c.unit_damage(target, archer), melee, "w zwarciu bez zmian")
 	return true
@@ -600,9 +600,9 @@ func test_panel_rows_shop_and_full_roster() -> bool:
 		gs.roster.append(_general(k))
 	assert_true(GeneralsPanel.tab_has_general(gs, 0), "kropka w epoce I")
 	assert_true(not GeneralsPanel.tab_has_general(gs, 1), "bez kropki w epoce II")
-	assert_eq(GeneralsPanel.row_label(gs, G.CHIEF), GeneralsPanel.TRAIN_LABEL, "zwerbowany: Wyszkol")
+	assert_eq(GeneralsPanel.row_label(gs, G.CHIEF, 0), GeneralsPanel.TRAIN_LABEL, "zwerbowany: Wyszkol")
 	for k in Generals.count():
-		assert_true(PixelFont.text_width(GeneralsPanel.row_label(gs, k)) <= int(GeneralsPanel.BUTTON_SIZE.x) - 4,
+		assert_true(PixelFont.text_width(GeneralsPanel.row_label(gs, k, 0)) <= int(GeneralsPanel.BUTTON_SIZE.x) - 4,
 				"napis przycisku %d mieści się" % k)
 	assert_true(PixelFont.text_width("Limit 3/3") <= int(GeneralsPanel.BUTTON_SIZE.x) - 4, "Limit mieści się")
 	return true
@@ -623,6 +623,12 @@ func test_generals_catalog_matches_server() -> bool:
 	var perk_sql := _latest_migration_with("function private.general_perks_catalog()")
 	assert_true(perk_sql.contains("  values %s\n" % ", ".join(perks)), "katalog perków: %s" % ", ".join(perks))
 	assert_eq(Generals.PERK_AGE.size(), Generals.PERK_NAMES.size(), "epoka dla każdego perka")
+	var fits: Array[String] = []
+	for k in Generals.count():
+		fits.append("(%d, '{%s}'::integer[])" % [k, ", ".join((Generals.THEME_PERKS[Generals.KIND_THEME[k]] as Array).map(str))])
+	var fit_sql := _latest_migration_with("function private.general_kind_perks()")
+	assert_true(fit_sql.contains("  values %s\n" % ", ".join(fits)), "perki rodzajów: %s" % ", ".join(fits))
+	assert_eq(Generals.PERK_CHANGE_GOLD, Generals.RESTORE_GOLD, "serwer liczy obie opłaty jednym licznikiem po 50 zł")
 	var ts := FileAccess.get_file_as_string("res://supabase/functions/_shared/generals.ts")
 	assert_true(ts.contains("export const MAX_GENERAL = %d;" % (Generals.count() - 1)), "MAX_GENERAL w Edge Functions")
 	for f: String in ["launch_attack", "start_attack"]:

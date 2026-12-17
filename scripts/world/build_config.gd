@@ -148,7 +148,7 @@ const FIRST_AGE := {
 	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
-## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0178). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
+## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0182). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
 const BASTION_LIMIT_FIRST := 2
 ## Limity obrony na poziomach Dworu epoki rodzaju (#959, #1085), indeks = poziom w epoce − 1; przed tą epoką 0, po niej
 ## ostatnia liczba. Kazamata jak Bastion, Reduta i Fort zewnętrzny 1, od VI.3 2, na VI.5 3. Dwór gracza przeskakuje od razu
@@ -159,7 +159,7 @@ const DEFENSE_LIMITS := {
 }
 ## Limit wytwórców (ADR 0150): 4 w każdej epoce Dworu, plus te same miejsca za złoto co w gospodarce. TYMCZASOWE.
 const CRAFT_LIMIT: Array[int] = [4, 4, 4, 4, 4, 4]
-## Limit liczby budynków na rodzaj w epokach Dworu I–VI (#1025, ADR 0145, ADR 0178), z placami budowy i ruinami. Rozbiórka zwalnia
+## Limit liczby budynków na rodzaj w epokach Dworu I–VI (#1025, ADR 0145, ADR 0182), z placami budowy i ruinami. Rozbiórka zwalnia
 ## miejsce, a zamek, który ma ich więcej z czasów przed limitem, zostaje bez zmian, tylko nie postawi kolejnego.
 ## Serwer liczy ten sam limit (`private.building_count_limit`). TYMCZASOWE.
 const COUNT_LIMITS := {
@@ -193,7 +193,7 @@ const GOLD_AGE_PERCENT := 250
 const LAST_LEVEL := {K.STAKES: 10}
 ## Koszt poziomu w procentach kosztu poziomu 1, jedna ciągła krzywa przez wszystkie poziomy narastająco
 ## (#262, ADR 0009): epoka I ×1 … ×6, epoka II dalej ×8,5 … ×25, epoka III ×32 … ×76 (ADR 0022), epoka IV ×93 … ×198
-## (ADR 0060), epoka V ×238 … ×494 (ADR 0126, +20% na poziom), epoka VI ×593 … ×1230 (ADR 0178, +20% na poziom), więc na
+## (ADR 0060), epoka V ×238 … ×494 (ADR 0126, +20% na poziom), epoka VI ×593 … ×1230 (ADR 0182, +20% na poziom), więc na
 ## żadnym przejściu epok nic nie tanieje. Poziomy 6–30 TYMCZASOWE (decyzje właścicielki #262, #104, #607, #956 i #1084).
 const COST_PERCENT: Array[int] = [100, 150, 250, 400, 600, 850, 1150, 1500, 1950, 2500,
 		3200, 4000, 5000, 6200, 7600,
@@ -217,7 +217,7 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## liczą czas jak umocnienia.
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, #104, #607, #956 i #1084). Epoka IV: 720 + (TIME_MULT − 1350) / 2, czyli
 ## ×870, 1045, 1245, 1495, 1795 (ADR 0060); epoka V: 1795 + (TIME_MULT − 3500) / 2, czyli ×2145, 2570, 3070, 3670,
-## 4395 (ADR 0126); epoka VI: 4395 + (TIME_MULT − 8700) / 2, czyli ×4545, 5195, 5895, 6695, 7545 (ADR 0178).
+## 4395 (ADR 0126); epoka VI: 4395 + (TIME_MULT − 8700) / 2, czyli ×4545, 5195, 5895, 6695, 7545 (ADR 0182).
 const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES, K.GLACIS]
 const FORT_TIME_PERCENT := 50
 
@@ -227,7 +227,7 @@ const FORT_TIME_PERCENT := 50
 ## między starym a nowym: poziomy w środku epoki są za darmo, a ostatni poziom epoki ma sumę dawnych pięciu poziomów tej
 ## epoki (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Przebudowa na epokę V (ADR 0126) kosztuje tyle,
 ## ile mieści gród z 5 Magazynami na IV.5 (1000 + 5 × 29500), bo suma dalszych poziomów (+20%) by się nie zmieściła, a na
-## epokę VI (ADR 0178) tak samo z 5 Magazynami na V.5 (1000 + 5 × 74000).
+## epokę VI (ADR 0182) tak samo z 5 Magazynami na V.5 (1000 + 5 × 74000).
 ## Czas przebudowy ma własną krzywą (#947, ADR 0145: +2 h na każdym przejściu): 10 h na epokę II, 26 h na III, 50 h na IV,
 ## 86 h na V i 140 h na VI. Liczby TYMCZASOWE (decyzje właścicielki #262, #104, #607, #947, #956, #1025 i #1084).
 const MANOR_COST: Array = [

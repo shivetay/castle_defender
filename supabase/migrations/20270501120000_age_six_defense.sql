@@ -30,7 +30,7 @@
 --
 -- Zgodność ze starszą grą: starszy klient nowych budynków nie zna i ich nie zapisuje. Migrację wgrywa się PO
 -- `*_age_six_balance.sql` i `*_age_six_infantry.sql`, a PRZED wydaniem klienta z #1085: bez niej serwer liczy nowe budynki
--- za 0 i nie wymaga technologii. Epoka VI jest zamknięta (`private.open_ages`, ADR 0178). Nowych danych o graczu nie ma.
+-- za 0 i nie wymaga technologii. Epoka VI jest zamknięta (`private.open_ages`, ADR 0182). Nowych danych o graczu nie ma.
 --
 -- Antycheat: budynek poniżej 26, o innym rozmiarze, z dodatkowym polem, na innym budynku albo ponad limit to `bad_building`,
 -- w zamku epoki V `bad_building` (limit 0) albo `building_over_manor` (Stok), bez technologii `building_locked`. O20–O22 w epoce
@@ -314,14 +314,14 @@ as $$
     and not exists (select 1 from paid_old o where o.kind = 5 and o.level >= 21)
     and not coalesce(jsonb_typeof(p_new -> 'research' -> 'done') = 'array'
       and (p_new -> 'research' -> 'done') @> '["G33"]'::jsonb, false))
-  -- Bank (#1084, ADR 0178): G15 to warunek przejścia V → VI (TRANSITION_TECHS V → VI = ["O19", "G15"]), tak samo tylko
+  -- Bank (#1084, ADR 0182): G15 to warunek przejścia V → VI (TRANSITION_TECHS V → VI = ["O19", "G15"]), tak samo tylko
   -- przejścia, którego zamek jeszcze nie zrobił: nowy poziom Dworu 26+ (w zabudowie albo w kolejce), gdy stary zapis nie
   -- miał Dworu 26+, wymaga G15. Zamek już w epoce VI nic nie traci (`age_locked` bez G15).
   or (exists (select 1 from paid_new n where n.kind = 5 and n.level >= 26)
     and not exists (select 1 from paid_old o where o.kind = 5 and o.level >= 26)
     and not coalesce(jsonb_typeof(p_new -> 'research' -> 'done') = 'array'
       and (p_new -> 'research' -> 'done') @> '["G15"]'::jsonb, false))
-  -- zamknięta epoka (ADR 0178): Dwór (w zabudowie albo w kolejce) nie wchodzi do epoki ponad `private.open_ages`. Zamek,
+  -- zamknięta epoka (ADR 0182): Dwór (w zabudowie albo w kolejce) nie wchodzi do epoki ponad `private.open_ages`. Zamek,
   -- który już w niej jest, zapisuje się dalej, ale nie przejdzie do kolejnej zamkniętej epoki
   or exists (select 1 from paid_new n where n.kind = 5 and n.level > 5 * private.open_ages()
     and not exists (select 1 from paid_old o where o.kind = 5 and o.level > (n.level - 1) / 5 * 5))
@@ -460,7 +460,7 @@ begin
   from private.castle_levels(p_castle) b where b.kind = 5 order by b.id limit 1;
   v_manor := coalesce(v_manor, 1);
   -- Limity obrony z poziomu Dworu (BuildConfig.DEFENSE_LIMITS), z placami budowy i ruinami: Bastion (#959) 2 na V.1 i o jeden
-  -- więcej na każdy poziom do V.5 (w epoce VI dalej 6, ADR 0178), Kazamata (#1085) tak samo od VI.1, a Reduta i Fort
+  -- więcej na każdy poziom do V.5 (w epoce VI dalej 6, ADR 0182), Kazamata (#1085) tak samo od VI.1, a Reduta i Fort
   -- zewnętrzny 1 na VI.1, 2 od VI.3 i 3 na VI.5; przed epoką rodzaju żadnego
   if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (52, 57, 58, 59)
       group by b.kind
@@ -498,7 +498,7 @@ begin
       and (p_castle -> 'research' -> 'done') @> '["O14"]'::jsonb) then
     return 'age_locked';
   end if;
-  -- przejście V → VI: tu tylko O19 (ADR 0178); G15 sprawdza `locked_new_building` tylko dla nowego przejścia
+  -- przejście V → VI: tu tylko O19 (ADR 0182); G15 sprawdza `locked_new_building` tylko dla nowego przejścia
   if v_manor >= 26 and not (jsonb_typeof(p_castle -> 'research' -> 'done') = 'array'
       and (p_castle -> 'research' -> 'done') @> '["O19"]'::jsonb) then
     return 'age_locked';
