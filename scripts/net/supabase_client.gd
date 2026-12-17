@@ -1413,7 +1413,7 @@ func load_shop() -> bool:
 ## Katalog wozu kupca (#268, `public.merchant_catalog`); odpowiedź w `merchant_loaded`. False: brak sieci albo inne
 ## żądanie sklepu jeszcze trwa.
 func load_merchant() -> bool:
-	return _shop_send(ShopCall.MERCHANT, ShopNet.MERCHANT_PATH, {})
+	return _shop_send(ShopCall.MERCHANT, ShopNet.MERCHANT_PATH, ShopNet.merchant_request())
 
 
 ## Czy wóz kupca stoi teraz przy zamku (#268, ADR 0120): flaga wizyty aktywna i z oboma końcami okna. Tylko
