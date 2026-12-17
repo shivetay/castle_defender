@@ -102,7 +102,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[43]))))), 'bad_goods', '43 towary odrzucone');
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(0, array[45]))))), 'bad_goods', '45 towarów odrzucone');
+    to_jsonb(array_fill(0, array[46]))))), 'bad_goods', '46 towarów odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(3, array[42])))))), 45, 'zapas starszego klienta: wszystkie 45 towarów (od #643)');
 
