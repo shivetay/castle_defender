@@ -7,12 +7,12 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 ## Nowsza wersja private.food_production z Polem i spichlerzem (#35).
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 ## Najnowszy wzór `private.army_limit`: Dwór, Kwatery i budynki klas (ADR 0168).
 const ARMY_MIGRATION := "res://supabase/migrations/20270222100000_army_limit_class_buildings.sql"
 ## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025).
 const UNITS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
-const FOOD_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+const FOOD_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
@@ -56,7 +56,7 @@ func test_server_constants_match_game() -> bool:
 			"rodzaje budynków")
 	var per_age := RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE
 	assert_eq(per_age.size(), Ages.COUNT, "miejsca za Dwór w każdej epoce")
-	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(per_age)), "Dwór w epokach I–III")
+	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(per_age)), "Dwór w epokach I–VI")
 	var n := Ages.LEVELS_PER_AGE
 	var army_sql := FileAccess.get_file_as_string(ARMY_MIGRATION)
 	assert_true(army_sql.contains(("select coalesce((select %d * least(greatest(b.level, 1), %d) + %d * least(greatest(b.level - %d, 0), %d)"
@@ -75,7 +75,7 @@ func test_server_constants_match_game() -> bool:
 func test_farm_food_on_server() -> bool:
 	var sql := FileAccess.get_file_as_string(BALANCE_MIGRATION)
 	assert_true(not sql.is_empty(), "migracja Pola jest")
-	# stawki od #1025 (ADR 0145: −10%) w nowszej wersji `private.food_production`
+	# stawki w najnowszej wersji `private.food_production`
 	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	var fisher: Array = EconomyConfig.BUILDING_PRODUCTION[K.FISHER]
 	var farm: Array = EconomyConfig.BUILDING_PRODUCTION[K.FARM]

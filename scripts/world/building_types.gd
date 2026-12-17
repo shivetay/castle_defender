@@ -125,6 +125,8 @@ const AGE_IV_SHORT_NAMES: Dictionary[int, String] = {Kind.ROUND_TOWER: "Rondel"}
 const AGE_V_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna ziemna z okładziną"}
 ## Krótkie nazwy epoki V (#958), przed AGE_IV_SHORT_NAMES.
 const AGE_V_SHORT_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna"}
+## Nazwy epoki VI (#1084, ADR 0178): od poziomu 26 Dwór to Cytadela. Donżon i Kurtyna zachowują nazwy.
+const AGE_VI_NAMES: Dictionary[int, String] = {Kind.MANOR: "Cytadela"}
 ## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
 const CHAPEL_AGE_II_NAME := "Kaplica"
 ## Odlewnia złota od poziomu MINT_LEVEL (pierwszy poziom budynku złota w epoce III, #1039, ADR 0148) to Mennica.
@@ -233,12 +235,15 @@ static func count() -> int:
 ## Nazwa budynku w UI z uwzględnieniem badań i poziomu: Chata tropicieli (#28) po S3 staje się Domem
 ## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
 ## brama i donżon mają nazwy epoki III (AGE_III_NAMES), od poziomu 16 mur i Baszta okrągła nazwy epoki IV
-## (AGE_IV_NAMES, #613, #614), a od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958). Odlewnia złota od poziomu MINT_LEVEL
+## (AGE_IV_NAMES, #613, #614), od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958), a od
+## poziomu 26 Dwór nazwę epoki VI (AGE_VI_NAMES, #1084). Odlewnia złota od poziomu MINT_LEVEL
 ## (w skali budynku złota) to Mennica (#1039), a Kantor od poziomu BANK_LEVEL to Bank (#1041).
 ## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
 		return Lang.t(SCOUT_HOUSE_S3_NAME)
+	if Ages.of_level(level) >= 5 and AGE_VI_NAMES.has(kind):
+		return Lang.t(AGE_VI_NAMES[kind])
 	if Ages.of_level(level) >= 4 and AGE_V_NAMES.has(kind):
 		return Lang.t(AGE_V_NAMES[kind])
 	if Ages.of_level(level) >= 3 and AGE_IV_NAMES.has(kind):

@@ -39,12 +39,15 @@ const ENDLESS_GOODS: Array = [
 	# epoka V (#966): surowce epok III–IV i proch
 	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON,
 			GoodsConfig.Good.POWDER],
+	# epoka VI (#1084): jak V do czasu #1092
+	[GoodsConfig.Good.FLAX, GoodsConfig.Good.RAW_HIDE, GoodsConfig.Good.CHARCOAL, GoodsConfig.Good.IRON,
+			GoodsConfig.Good.POWDER],
 ]
 ## Nagrodzone fale po samouczku na dobę (serwer, zegar serwera).
 const ENDLESS_DAILY_REWARDS := 5
 ## Najkrótsza wygrana fala po samouczku, którą przyjmuje serwer (WAVE_ENDLESS_MIN_S).
 const ENDLESS_MIN_S := 30
-## Składy bazowe fal po samouczku, po epokach (I–V): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
+## Składy bazowe fal po samouczku, po epokach (I–VI): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
 ## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0126) przesuwa
 ## pułap wzrostu fal na siebie; od #966 ma własne jednostki, a konnym zostaje Rycerz do czasu Rajtara (#965).
 ## Fale idą tylko przez epoki otwarte dla gracza (`open_ages`, Ages.OPEN_COUNT): dopóki przebudowy Dworu na V nie da się
@@ -54,6 +57,8 @@ const AGE_BASES: Array = [
 	[[U.SPEARMAN, 8], [U.REFLEX_ARCHER, 3], [U.GAMBESON_WARRIOR, 3], [U.LANCER, 1]],
 	[[U.BUCKLER_SWORDSMAN, 8], [U.CROSSBOWMAN, 3], [U.HALBERDIER, 3], [U.KNIGHT, 1]],
 	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
+	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.KNIGHT, 1]],
+	# epoka VI (#1084): jednostki epoki V do czasu #1092
 	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.KNIGHT, 1]],
 ]
 ## Obrona, którą gracz może mieć w danym momencie samouczka (wzorzec do testu balansu): na start
@@ -103,7 +108,7 @@ static func scaled(n: int, k: int) -> int:
 
 
 ## Epoki fal po samouczku: składy z AGE_BASES, ale tylko epoki otwarte dla gracza (Ages.OPEN_COUNT). Serwer ma tę samą
-## granicę (`v_ages` w `private.pve_endless_wave`).
+## granicę (`private.open_ages` w `private.pve_endless_wave`).
 static func open_ages() -> int:
 	return mini(AGE_BASES.size(), Ages.OPEN_COUNT)
 

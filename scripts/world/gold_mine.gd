@@ -21,7 +21,7 @@ const GROWTH_GOLD := 1
 ## Odlewnia od poziomu 7) +2 zł (4 zł zamiast 2). TYMCZASOWE.
 const FOUNDRY_GOLD := 1
 const MINT_GOLD := 2
-## Najwyższy poziom Kopalni: 3 poziomy w każdej z 5 epok (BuildConfig.GOLD_LEVELS_PER_AGE).
+## Najwyższy poziom Kopalni: 3 poziomy w każdej z 6 epok (BuildConfig.GOLD_LEVELS_PER_AGE).
 const MAX_LEVEL := BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT
 const DAY_MS := 24 * 3600 * 1000
 

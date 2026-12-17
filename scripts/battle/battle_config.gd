@@ -33,11 +33,12 @@ const FREE_PATH_WEIGHT := 1.0
 const REPATH_TICKS := 15
 
 ## Wytrzymałość budynku na poziomie 1; poziomy mnożą ją jak palisadę z notatki Progresja budowy
-## (100, 150, 220, 320, 450), a poziomy epok II–V dalej, przyrost o 10 większy z każdym poziomem
-## (TYMCZASOWE, decyzje właścicielki #262, #104, #607 i #956).
+## (100, 150, 220, 320, 450), a poziomy epok II–VI dalej, przyrost o 10 większy z każdym poziomem
+## (TYMCZASOWE, decyzje właścicielki #262, #104, #607, #956 i #1084).
 const BASE_HP := 100
 const LEVEL_HP_PERCENT: Array[int] = [100, 150, 220, 320, 450, 560, 680, 810, 950, 1100,
-		1260, 1430, 1610, 1800, 2000, 2210, 2430, 2660, 2900, 3150, 3410, 3680, 3960, 4250, 4550]
+		1260, 1430, 1610, 1800, 2000, 2210, 2430, 2660, 2900, 3150, 3410, 3680, 3960, 4250, 4550,
+		4860, 5180, 5510, 5850, 6200]
 ## Mnożnik wytrzymałości rodzaju w procentach (domyślnie 100). TYMCZASOWE.
 const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.RAMPART: 150,
@@ -393,19 +394,20 @@ const MOAT_SPEED_PERCENT := 50
 ## Fosa wodna (#446, ADR 0037): atakujący idzie po niej wpław z tylu procentami szybkości (4× wolniej), na każdym
 ## poziomie tak samo. Taran atakującego jej nie przejedzie. TYMCZASOWE.
 const WATER_MOAT_SPEED_PERCENT := 25
-## O3 Fosa z kolcami: co sekundę tyle HP traci atakujący na kratce fosy, według poziomu fosy 1–25
-## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0126).
+## O3 Fosa z kolcami: co sekundę tyle HP traci atakujący na kratce fosy, według poziomu fosy 1–30
+## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0126;
+## 26–30 epoka VI: ADR 0178).
 const MOAT_SPIKE_DAMAGE: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
-		17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+		17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
 ## Częstokół (#390, O4, ADR 0092): konnica atakującego na jego kratce idzie z tylu procentami szybkości (−50%)
 ## i co sekundę traci STAKES_DAMAGE HP według poziomu 6–10 (II.1–II.5). Piechoty nie rani. TYMCZASOWE.
 const STAKES_SPEED_PERCENT := 50
 const STAKES_DAMAGE: Array[int] = [6, 8, 10, 12, 14]
 ## Kopiec: wieża drewniana albo donżon, które stykają się z nim bokiem, strzelają o tyle kratek dalej
-## (Kopiec poziomu 1–2: +1, 3–8: +2, 9–13, czyli II.4–III.3: +3, 14–18: +4, 19–23: +5, 24–25: +6; #387, ADR 0013,
-## ADR 0022, ADR 0060, ADR 0126). Strzelcy na samym Kopcu mają +1 (WALL_RANGE_BONUS).
+## (Kopiec poziomu 1–2: +1, 3–8: +2, 9–13, czyli II.4–III.3: +3, 14–18: +4, 19–23: +5, 24–28: +6, 29–30: +7; #387, ADR 0013,
+## ADR 0022, ADR 0060, ADR 0126, ADR 0178). Strzelcy na samym Kopcu mają +1 (WALL_RANGE_BONUS).
 const MOUND_RANGE_BONUS: Array[int] = [1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4,
-		4, 4, 4, 5, 5, 5, 5, 5, 6, 6]
+		4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7]
 ## Gaszenie pożarów: Studnia obsługuje pożary najwyżej tyle kratek od siebie, a każdy gaszący przy
 ## płonącym budynku co sekundę skraca ogień o tyle sekund.
 const FIREFIGHT_RADIUS := 8

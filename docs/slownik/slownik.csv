@@ -8,6 +8,7 @@ age.1,epoki,Epoka II,,Age II,,OK,EN draft,35,25,,
 age.2,epoki,Epoka III,,Age III,,OK,EN draft,39,29,,
 age.3,epoki,Epoka IV,,Age IV,,OK,EN draft,37,27,,
 age.4,epoki,Epoka V,,Age V,,OK,EN draft,33,23,,
+age.5,epoki,Epoka VI,,Age VI,,OK,EN draft,37,27,,
 building.rampart,budynki,Wał grodowy,Wał,Earthen rampart,Rampart,poprawione (PL),EN draft,15,34,,
 building.palisade,budynki,Ostrokół,Ostrokół,Stockade,Stockade,poprawione (PL),EN draft,38,38,,
 building.gate,budynki,Wrota grodowe,Wrota,Fort gate,Gate,poprawione (PL),EN draft,24,18,,
@@ -259,6 +260,8 @@ tech.o11,badania,Otwory strzelnicze,,Gunports,,OK,EN draft,84,38,,
 tech.o12,badania,Barbakan,,Barbican,,OK,EN draft,39,38,,
 tech.o13,badania,Mury obniżone i pogrubione,,Low thick walls,,OK,EN draft,120,70,,
 tech.o14,badania,Szkoła włoska,,Italian school,,OK,EN draft,61,62,,
+tech.o16,badania,Rawelin,,Ravelin,,OK,EN draft,34,34,,
+tech.o19,badania,System fortów zewnętrznych,,Outer fort system,,OK,EN draft,123,77,,
 tech.g1,badania,Karczowanie lasu,,Forest clearing,,OK,EN draft,77,70,,
 tech.g2,badania,Żarna,,Quern,,OK,EN draft,24,24,,
 tech.g18,badania,Łowiectwo,,Hunting,,OK,EN draft,44,32,,
@@ -592,6 +595,7 @@ building.age.low_wall,budynki,Mur obniżony i pogrubiony,,Low thick wall,,OK,EN 
 building.age.artillery_tower,budynki,Baszta artyleryjska,,Artillery tower,,OK,EN draft,88,69,,nazwa zależna od epoki / technologii
 building.age.chapel,budynki,Kaplica,,Chapel,,OK,EN draft,33,29,,nazwa zależna od epoki / technologii
 building.age.motte_tower,budynki,Wieża na kopcu,,Motte tower,,OK,EN draft,65,51,,nazwa zależna od epoki / technologii
+building.age.citadel,budynki,Cytadela,,Citadel,,OK,EN draft,37,32,,nazwa zależna od epoki (Dwór w epoce VI; #1084)
 building.s3.scout_house,budynki,Dom zwiadowców,,Scouts' house,,OK,EN draft,70,58,,nazwa zależna od epoki / technologii
 building.age.mint,budynki,Mennica,,Mint,,OK,EN draft,34,18,,nazwa zależna od poziomu (Odlewnia złota od 7; #1039)
 building.age.wall,budynki,,Mur,,Wall,OK,EN draft,15,20,,skrót zależny od epoki

@@ -97,7 +97,7 @@ func test_card_shows_upgrade_cost() -> bool:
 			"poziom 5: wejście w epokę II (#34)")
 	assert_true((load("res://scripts/main.gd").upgrade_info(K.TOWER, 20, 20, false) as String).begins_with("Epoka V: "),
 			"poziom 5 epoki IV: wejście w epokę V (#956)")
-	assert_eq(load("res://scripts/main.gd").upgrade_info(K.TOWER, 25, 25, false), "Najwyższy poziom", "poziom 5 epoki V")
+	assert_eq(load("res://scripts/main.gd").upgrade_info(K.TOWER, 30, 30, false), "Najwyższy poziom", "poziom 5 epoki VI")
 	assert_eq(load("res://scripts/main.gd").upgrade_info(K.TOWER, 1, 3, true), "Trwa budowa", "w kolejce")
 	return true
 
@@ -139,7 +139,7 @@ func test_card_shows_requirements_in_full() -> bool:
 	r.done["G30"] = true
 	assert_eq(main.upgrade_needs(K.MANOR, 5, 5, false, r), "Wymaga: O1, G1, A7, G30 (zbadane)", "wszystkie zbadane")
 	assert_true(main.upgrade_needs_ok(K.MANOR, 5, 5, false, r), "z technologiami na zielono")
-	assert_eq(main.upgrade_needs(K.TOWER, 25, 25, false), "", "najwyższy poziom: bez linii")
+	assert_eq(main.upgrade_needs(K.TOWER, 30, 30, false), "", "najwyższy poziom: bez linii")
 	assert_eq(main.upgrade_needs(K.TOWER, 1, 3, true), "", "w budowie: bez linii")
 	assert_true(main.upgrade_needs_ok(K.TOWER, 4, 5, false), "wieża 4 przy Dworze 5: zielona")
 	assert_true(not main.upgrade_needs_ok(K.TOWER, 5, 5, false), "wieża 5 przy Dworze 5: czerwona")
@@ -203,7 +203,7 @@ func test_producer_age_tabs() -> bool:
 	var all := 0
 	for age in Ages.COUNT:
 		all += BuildPanel.shown_kinds(P, age).size()
-		assert_eq(BuildPanel.age_tab_label(age), ["I", "II", "III", "IV", "V"][age], "napis podzakładki")
+		assert_eq(BuildPanel.age_tab_label(age), ["I", "II", "III", "IV", "V", "VI"][age], "napis podzakładki")
 	assert_eq(all, BuildingTypes.in_category(P).size(), "każdy wytwórca w jednej podzakładce")
 	assert_true(BuildPanel.shown_kinds(P, 0).has(K.HUNTER), "Chata łowczego w epoce I")
 	assert_eq(BuildPanel.shown_kinds(P, 2), [K.CHARCOAL_BURNER, K.ORE_MINE, K.FORGE, K.ARMORER,

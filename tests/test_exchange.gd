@@ -94,7 +94,7 @@ func test_building() -> bool:
 ## 3 poziomy na epokę: w epoce IV 10–12, a poziom 13 (epoka V) to już Bank z G15 (#1041, test_bank).
 func test_levels() -> bool:
 	assert_eq(BuildConfig.max_level(K.EXCHANGE, Ages.total_level(3, 5)), 12, "Dwór IV: do 12")
-	assert_eq(BuildConfig.max_level(K.EXCHANGE, Ages.MAX_TOTAL_LEVEL), 15, "Dwór V: do 15 (Bank, #1041)")
+	assert_eq(BuildConfig.max_level(K.EXCHANGE, Ages.total_level(4, 5)), 15, "Dwór V: do 15 (Bank, #1041)")
 	assert_eq(BuildConfig.short_level(K.EXCHANGE, 10), "IV.1", "poziom 10 to IV.1")
 	assert_eq(BuildConfig.level_status(K.EXCHANGE, 12), "poziom 3/3, epoka IV", "karta")
 	var r := _research(["G33"])

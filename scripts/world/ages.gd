@@ -4,31 +4,33 @@ extends RefCounted
 ## czyli z rozwoju zamku.
 ##
 ## Poziomy budynków liczą się narastająco przez epoki: poziomy 1–5 to epoka I, 6–10 to epoka II,
-## 11–15 to epoka III, 16–20 to epoka IV, 21–25 to epoka V (na ekranie „poziom 1/5, epoka II”, ADR 0022, ADR 0060, ADR 0126). Budynek wchodzi do epoki II dopiero z poziomu 5, bo kolejny
+## 11–15 to epoka III, 16–20 to epoka IV, 21–25 to epoka V,
+## 26–30 to epoka VI (na ekranie „poziom 1/5, epoka II”, ADR 0022, ADR 0060, ADR 0126, ADR 0178). Budynek wchodzi do epoki II dopiero z poziomu 5, bo kolejny
 ## poziom po 5 to 6, czyli poziom 1 epoki II. Tak nic nie ginie przy przejściu: zamek, budynki i ich
 ## poziomy zostają, a premie rosną dalej z poziomem (`bonus_level`, #262).
-## Dwór ma jeden poziom na epokę (ADR 0123): stoi zawsze na ostatnim poziomie swojej epoki (5, 10, 15, 20, 25), więc
+## Dwór ma jeden poziom na epokę (ADR 0123): stoi zawsze na ostatnim poziomie swojej epoki (5, 10, 15, 20, 25, 30), więc
 ## budynki rosną w epoce do 5, a poziom następnej epoki blokuje dopiero Dwór. Epoka zamku to epoka Dworu:
 ## przebudowa Dworu z 5 na 10 jest przejściem I → II, z 10 na 15 przejściem II → III, z 15 na 20 przejściem
-## III → IV, a z 20 na 25 przejściem IV → V; każda wymaga technologii kluczowych z TRANSITION_TECHS.
+## III → IV, z 20 na 25 przejściem IV → V, a z 25 na 30 przejściem V → VI; każda wymaga technologii kluczowych z TRANSITION_TECHS.
 
-const NAMES: Array[String] = ["Epoka I", "Epoka II", "Epoka III", "Epoka IV", "Epoka V"]
-## Liczba epok w grze: I–IV, a epoka V jako szkielet (#956, ADR 0126).
-const COUNT := 5
+const NAMES: Array[String] = ["Epoka I", "Epoka II", "Epoka III", "Epoka IV", "Epoka V", "Epoka VI"]
+## Liczba epok w grze: I–IV, a epoki V (#956, ADR 0126) i VI (#1084, ADR 0178) jako szkielet.
+const COUNT := 6
 ## Poziomy budynku w jednej epoce.
 const LEVELS_PER_AGE := 5
 ## Najwyższy poziom narastająco (poziom 5 ostatniej epoki).
 const MAX_TOTAL_LEVEL := LEVELS_PER_AGE * COUNT
-## Epoki otwarte dla gracza: I–IV. Epoka V jest jeszcze w budowie (#956), więc przebudowy Dworu na V nie da się
-## zlecić, choć gracz ma już O14 (decyzja właścicielki). Gdy epoka V będzie gotowa, OPEN_COUNT = COUNT, a migracja
-## podnosi `v_ages` w `private.pve_endless_wave` (fale epoki V, PveWaves.open_ages, ADR 0141).
+## Epoki otwarte dla gracza: I–IV. Epoka V jest zamknięta do 06.01.2027 (decyzja właścicielki), a VI w budowie (#1084),
+## więc przebudowy Dworu na V nie da się zlecić, choć gracz ma już O14. Otwarcie epoki podnosi OPEN_COUNT razem z migracją,
+## która podnosi `private.open_ages`: serwer odrzuca Dwór zamkniętej epoki (ADR 0178), a fale po samouczku dochodzą do nowej
+## epoki (PveWaves.open_ages, ADR 0141).
 const OPEN_COUNT := 4
 ## Najwyższy poziom Dworu, który gracz może zbudować: koniec ostatniej otwartej epoki (20).
 const MAX_OPEN_LEVEL := LEVELS_PER_AGE * OPEN_COUNT
 ## Rok na pasku dla każdej epoki: pierwszy rok epoki (ADR 0123). Epoka II to zamek drewniano-ziemny (od 1050),
 ## epoka III zamek murowany (od 1230, ADR 0022), epoka IV zamek późnogotycki (od 1430, ADR 0060), epoka V twierdza
-## bastionowa (od 1580, ADR 0126).
-const YEARS: Array[int] = [550, 1050, 1230, 1430, 1580]
+## bastionowa (od 1580, ADR 0126), epoka VI system fortów (od 1730, ADR 0178).
+const YEARS: Array[int] = [550, 1050, 1230, 1430, 1580, 1730]
 ## Technologie kluczowe (★) wymagane do przejścia z epoki `i` do `i + 1`. I → II (decyzja właścicielki,
 ## #34): po jednej z Obrony i Ataku i dwie z Gospodarki: O1 Sypanie kopców, G1 Karczowanie lasu, A7 Strzemię
 ## i G30 Kopalnia złota (#1036, ADR 0148). G30 sprawdza się tylko przy przejściu, którego zamek jeszcze nie zrobił:
@@ -36,8 +38,9 @@ const YEARS: Array[int] = [550, 1050, 1230, 1430, 1580]
 ## i G31 Złotnictwo (#1038, ADR 0148, tak samo tylko przy przejściu, którego zamek jeszcze nie zrobił). III → IV (ADR 0060): A12 Proch
 ## strzelniczy i G32 Mennica (#1039, ADR 0148, też tylko przy przejściu, którego zamek jeszcze nie zrobił).
 ## IV → V (ADR 0126): O14 Szkoła włoska i G33 Bankowość (#1040, ADR 0148, też tylko przy przejściu, którego zamek jeszcze
-## nie zrobił).
-const TRANSITION_TECHS: Array = [["O1", "G1", "A7", "G30"], ["G6", "G31"], ["A12", "G32"], ["O14", "G33"]]
+## nie zrobił). V → VI (ADR 0178): O19 System fortów zewnętrznych i G15 Bank i weksle (też tylko przy przejściu, którego
+## zamek jeszcze nie zrobił).
+const TRANSITION_TECHS: Array = [["O1", "G1", "A7", "G30"], ["G6", "G31"], ["A12", "G32"], ["O14", "G33"], ["O19", "G15"]]
 
 
 ## Epoka poziomu narastającego (0 = epoka I). Plac budowy (poziom 0) liczy się jako epoka I.
@@ -72,7 +75,7 @@ static func is_age_step(level: int) -> bool:
 	return level > LEVELS_PER_AGE and local_level(level) == 1
 
 
-## Ostatni poziom epoki poziomu `level` (5, 10, 15, 20, 25): poziom Dworu w tej epoce (ADR 0123). Plac budowy
+## Ostatni poziom epoki poziomu `level` (5, 10, 15, 20, 25, 30): poziom Dworu w tej epoce (ADR 0123). Plac budowy
 ## (poziom 0) liczy się jako epoka I.
 static func age_end(level: int) -> int:
 	return total_level(of_level(level), LEVELS_PER_AGE)
@@ -96,7 +99,7 @@ static func transition_missing(manor_level: int, research: Research) -> PackedSt
 		out.append(Lang.t("Ostatnia epoka"))
 		return out
 	if age >= OPEN_COUNT - 1:
-		out.append(locked_text())
+		out.append(locked_text(age + 1))
 		return out
 	for code in transition_techs(age):
 		if research == null or not research.is_done(code):
@@ -104,9 +107,9 @@ static func transition_missing(manor_level: int, research: Research) -> PackedSt
 	return out
 
 
-## Napis na karcie Dworu w ostatniej otwartej epoce, np. „Epoka V wkrótce”.
-static func locked_text() -> String:
-	return Lang.t("%s wkrótce") % age_name(OPEN_COUNT)
+## Napis zamkniętej epoki `age`, np. „Epoka V wkrótce” na karcie Dworu IV.
+static func locked_text(age: int) -> String:
+	return Lang.t("%s wkrótce") % age_name(age)
 
 
 ## Czy przebudowę Dworu na następną epokę można zlecić.

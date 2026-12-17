@@ -8,6 +8,8 @@ const K := BuildingTypes.Kind
 const MIGRATION := "res://supabase/migrations/20270122100000_building_limits.sql"
 ## Limit wytwórców (ADR 0150): ostatnia wersja listy rodzajów i limitu.
 const CRAFT_MIGRATION := "res://supabase/migrations/20270203100000_producer_limits.sql"
+## Limity z epoką VI (#1084): najnowsza `private.building_count_limit`.
+const LIMIT_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 const PRODUCERS: Array[int] = [K.LUMBER_HUT, K.FARM, K.QUARRY, K.FISHER]
 
 
@@ -247,12 +249,13 @@ func test_panel_buttons_fit() -> bool:
 
 func test_server_numbers_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(sql.contains("PRODUCER_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.LUMBER_HUT])), "znacznik limitu produkcji")
-	assert_true(sql.contains("WAREHOUSE_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "znacznik limitu Magazynu")
+	var limits := FileAccess.get_file_as_string(LIMIT_MIGRATION)
+	assert_true(limits.contains("PRODUCER_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.LUMBER_HUT])), "znacznik limitu produkcji")
+	assert_true(limits.contains("WAREHOUSE_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "znacznik limitu Magazynu")
 	assert_true(sql.contains("BUILDING_SLOT_GOLD = %s" % str(BuildConfig.BUILDING_SLOT_GOLD)), "znacznik cen miejsc")
 	var craft := FileAccess.get_file_as_string(CRAFT_MIGRATION)
-	assert_true(craft.contains("CRAFT_LIMIT = %s" % str(BuildConfig.CRAFT_LIMIT)), "znacznik limitu wytwórców")
-	assert_true(craft.contains("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)), "limity wytwórców w SQL")
+	assert_true(limits.contains("CRAFT_LIMIT = %s" % str(BuildConfig.CRAFT_LIMIT)), "znacznik limitu wytwórców")
+	assert_true(limits.contains("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)), "limity wytwórców w SQL")
 	for kind: int in BuildConfig.COUNT_LIMITS:
 		assert_true(craft.contains("'%d'" % kind), "rodzaj %d w liście rodzajów z miejscami" % kind)
 	# lista rodzajów z limitem wytwórców: ostatnie `when p_kind in (...)` przed CRAFT_LIMIT w SQL
@@ -273,6 +276,6 @@ func test_server_numbers_match_game() -> bool:
 	for p in BuildConfig.BUILDING_SLOT_GOLD:
 		sums.append(sums.back() + p)
 	assert_true(sql.contains("array%s::bigint[]" % str(sums)), "sumy cen jak w grze")
-	assert_true(sql.contains("array%s::bigint[]" % str(BuildConfig.COUNT_LIMITS[K.FARM])), "limity produkcji w SQL")
-	assert_true(sql.contains("array%s::bigint[]" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "limity Magazynu w SQL")
+	assert_true(limits.contains("array%s::bigint[]" % str(BuildConfig.COUNT_LIMITS[K.FARM])), "limity produkcji w SQL")
+	assert_true(limits.contains("array%s::bigint[]" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "limity Magazynu w SQL")
 	return true

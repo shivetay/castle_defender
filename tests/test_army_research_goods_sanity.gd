@@ -5,12 +5,12 @@ extends TestCase
 ## co w grze; test składa je z klas gry i szuka w komentarzu i w funkcji migracji.
 
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
-## Czasy badań z epoką III (#442). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
+## Czasy badań do epoki VI (#1084). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
 ## (_latest_tree_migration), żeby kolejna wersja drzewka nie została przy starej migracji.
-const TIME_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 const MIGRATIONS_DIR := "res://supabase/migrations"
-## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+## Tempo wytwórców do poziomu 30 (#1084) ma najnowsza wersja `private.goods_plan`.
+const BALANCE_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#964: gwintówka).
 const GOODS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 ## Najnowsze tabele jednostek (#964: Strzelec wyborowy, ADR 0136).
@@ -116,11 +116,11 @@ func test_train_time_matches_game() -> bool:
 	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)
 	assert_true(sql.contains("TRAIN_TIME_S = " + times), "czasy w komentarzu")
 	assert_true(sql.contains("coalesce((array%s)[p_unit + 1], 0)" % times), "czasy w funkcji")
-	# tempo poziomów 1–20: najnowsze `private.train_ms` z *_age_four_balance.sql (#607)
+	# tempo poziomów 1–30: najnowsze `private.train_ms` (#1084)
 	var balance := FileAccess.get_file_as_string(BALANCE_MIGRATION)
 	assert_true(balance.contains("TRAINING_SPEED_PERCENT = " + speed), "tempo w komentarzu")
 	assert_true(balance.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, Ages.MAX_TOTAL_LEVEL]),
-			"tempo w funkcji, poziom do 20")
+			"tempo w funkcji, poziom do 30")
 	for unit in UnitTypes.count():
 		for level in range(1, Ages.MAX_TOTAL_LEVEL + 3):
 			var pct: int = RecruitmentConfig.TRAINING_SPEED_PERCENT[clampi(level, 1, Ages.MAX_TOTAL_LEVEL) - 1]

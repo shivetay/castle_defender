@@ -44,7 +44,7 @@ func _draw() -> void:
 
 
 ## Animacja przebudowy Dworu na nową epokę (#34): od Dworu rozchodzą się 3 pierścienie pyłu
-## w kolorach kamienia i sztandaru nowej epoki (II albo III), w całych pikselach. Tylko wizualia, bez wpływu na grę.
+## w kolorach kamienia i sztandaru nowej epoki, w całych pikselach. Tylko wizualia, bez wpływu na grę.
 func _draw_age_rebuild() -> void:
 	if age_start_ms < 0 or grid.manor_id() == 0:
 		return
@@ -58,7 +58,7 @@ func _draw_age_rebuild() -> void:
 			continue
 		var fade := 1.0 - float(t) / AGE_ANIM_MS
 		var age := clampi(grid.age(), 1, Palette.FLAG_ACCENTS.size() - 1)
-		var col := Palette.FLAG_ACCENTS[age] if ring == 1 else (Palette.SANDSTONE[0] if age >= 4 else Palette.GREY_STONE[1] if age >= 3 else Palette.LIMESTONE[1] if age >= 2 else Palette.STONE[1])
+		var col := Palette.FLAG_ACCENTS[age] if ring == 1 else (Palette.WARM_LIMESTONE[0] if age >= 5 else Palette.SANDSTONE[0] if age == 4 else Palette.GREY_STONE[1] if age >= 3 else Palette.LIMESTONE[1] if age >= 2 else Palette.STONE[1])
 		var g := px_rect.grow(grow)
 		var a := Color(col, fade)
 		for x in range(g.position.x, g.end.x, 3):

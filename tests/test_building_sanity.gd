@@ -5,12 +5,12 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #1038 z Odlewnią złota).
 const MILL_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
 ## czasy ADR 0145, od #1040 w migracji Kantora).
-const MANOR_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
+const MANOR_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
 ## Najnowsza wersja `private.locked_new_building` (#1041: Bank z G15, Kantor z G33, Mennica z G32, G30–G33 przy nowych
 ## przejściach I → II, II → III, III → IV i IV → V).
 const TECH_MIGRATION := "res://supabase/migrations/20270201100000_bank.sql"
@@ -58,10 +58,10 @@ func test_server_time_constants_match_game() -> bool:
 	assert_true(mill.contains("FORT_KINDS = %s" % str(BuildConfig.FORT_KINDS)), "umocnienia w komentarzu")
 	assert_true(balance.contains("FORT_TIME_PERCENT = %d" % BuildConfig.FORT_TIME_PERCENT),
 			"połowa czasu w komentarzu")
-	# epoka V (poziomy 21–25, #956), IV (16–20, #607), III (11–15), potem II (6–10): mnożnik umocnienia z ostatniego
+	# epoka VI (poziomy 26–30, #1084), V (21–25, #956), IV (16–20, #607), III (11–15), potem II (6–10): mnożnik umocnienia z ostatniego
 	# poziomu poprzedniej epoki
 	var forts_sql := FileAccess.get_file_as_string(MANOR_MIGRATION)
-	for age: int in [4, 3, 2, 1]:
+	for age: int in [5, 4, 3, 2, 1]:
 		var top_level := age * Ages.LEVELS_PER_AGE
 		assert_true(forts_sql.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
 				"umocnienia epoki %d w funkcji" % (age + 1))

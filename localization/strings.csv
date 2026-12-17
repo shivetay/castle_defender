@@ -72,6 +72,7 @@ Epoka II,Age II
 Epoka III,Age III
 Epoka IV,Age IV
 Epoka V,Age V
+Epoka VI,Age VI
 Fala bez gońca: bez nagrody,Unreported wave: no reward
 Fałszywy atak,Feint
 Fosa z kolcami,Spiked ditch
@@ -2160,7 +2161,7 @@ Dokupić miejsce: %s?,Buy a slot: %s?
 "Limit +1 w każdej epoce, do końca sezonu.","Limit +1 in every age, until the season ends."
 Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per building.
 "Nowe miejsce za %d Zł: %s, limit %d","New slot for %d Zł: %s, limit %d"
-"Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do V. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The limit of these buildings grows with the Manor's age: %s in ages I to V. Construction sites and ruins count toward it, and demolishing frees a slot."
+"Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do VI. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The limit of these buildings grows with the Manor's age: %s in ages I to VI. Construction sites and ruins count toward it, and demolishing frees a slot."
 "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The castle holds at most %d of these buildings, in every Manor age. Construction sites and ruins count toward it, and demolishing frees a spot."
 "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu.","At the limit, the Build panel lets you buy at most %d slots over the limit with gold (%s). A bought slot counts in every age until the season ends."
 "- utrzymanie machin: -%d na dobę","- siege upkeep: -%d per day"
@@ -2230,7 +2231,7 @@ skrzynia %d dób,chest %d days
 Bank,Bank
 skrót:Bank,Bank
 Bank i weksle,Bank and bills of exchange
-"Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%","Exchange becomes the Bank: +20% gold from the Mine and Tax collector, gold looted from the castle −10%"
+"Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI","Bank from the Exchange: +20% gold from Mine and Tax collector, looted gold −10%, needed for V → VI"
 +%d%% złota,+%d%% gold
 "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem.","From level %s (age V) the Exchange becomes the Bank, and the rebuild needs the Bank and bills of exchange research. The Bank adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax (%s tax and the Bank give %s). An attacker who loots your castle takes only %d%% of the gold he would take without the Bank. Rebuilding into the Bank closes the Tax collector's running day and the Mine's running cycle. The Bank keeps growing with the Manor."
 Zestaw portretu,Portrait set
@@ -2322,3 +2323,8 @@ Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window 
 łup PvP %d/%d,PvP loot %d/%d
 Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
 "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."
+Cytadela,Citadel
+Rawelin,Ravelin
+System fortów zewnętrznych,Outer fort system
+budynek Rawelin (wkrótce),building Ravelin (soon)
+warunek przejścia V → VI,needed for V → VI

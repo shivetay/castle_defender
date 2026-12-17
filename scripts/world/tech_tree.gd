@@ -11,7 +11,8 @@ extends RefCounted
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
 ## (docs/castle-defender-vault), w pięciu gałęziach, z epoką, oznaczeniem technologii kluczowej
-## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 i G31 (#1038) dla II → III, A12 i G32 (#1039) dla III → IV, O14 i G33 (#1040) dla IV → V),
+## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 i G31 (#1038) dla II → III, A12 i G32 (#1039) dla III → IV, O14 i G33 (#1040) dla IV → V,
+## O19 i G15 (#1084) dla V → VI),
 ## efektem i zależnościami.
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
@@ -34,7 +35,7 @@ extends RefCounted
 ## wymaga G31 i G23) pozwala przebudować Odlewnię złota na poziomie 7 w Mennicę: Kopalnia +2 zł na cykl (GoldMine.MINT_GOLD).
 ## G33 Bankowość (#1040, epoka IV, ★ IV → V, wymaga G32 i G12) stawia Kantor: skrzynia złota Poborcy i Kopalni mieści
 ## TaxCollector.EXCHANGE_CAP_DAYS dób zamiast CAP_DAYS.
-## G15 Bank i weksle (#1041, epoka V, bez ★, wymaga G33 i G13) pozwala przebudować Kantor na poziomie 13 w Bank:
+## G15 Bank i weksle (#1041, epoka V, ★ V → VI od #1084, wymaga G33 i G13) pozwala przebudować Kantor na poziomie 13 w Bank:
 ## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
 ## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
@@ -51,12 +52,14 @@ extends RefCounted
 ## z #46. O15 działa od Kurtyny ziemnej (#958), G13 od Odlewni dział (#960), A56 od Hajduka (#961), a A57 od Gwardzisty (#962).
 ## A15 Muszkiet (#963, ADR 0135, epoka V, wymaga A13) daje Muszkietera, następcę Hakownika.
 ## A58 Gwintówka (#964, ADR 0136, epoka V, wymaga A15) daje Strzelca wyborowego z Puszkarza.
+## O16 Rawelin (wymaga O12 i O14, budynek z #112 jeszcze „wkrótce”) i O19 System fortów zewnętrznych (★ V → VI, wymaga O16
+## i O17) zamykają Obronę epoki V (#1084, ADR 0178). Technologie epoki VI dojdą w swoich ticketach.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
 const BRANCH_NAMES: Array[String] = ["Atak", "Obrona", "Gospodarka", "Użyteczne", "Specjalne"]
 ## Numery epok na ekranie (indeks = epoka, 0 = epoka I).
-const AGE_NUMERALS: Array[String] = ["I", "II", "III", "IV", "V"]
+const AGE_NUMERALS: Array[String] = ["I", "II", "III", "IV", "V", "VI"]
 
 ## Wiersz: [kod, nazwa, gałąź, epoka (0 = I), kluczowa ★, wymagane kody, efekt].
 ## Kolejność wierszy to kolejność kafelków na ekranie drzewka.
@@ -133,7 +136,9 @@ const TECHS: Array = [
 	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "Mur obniżony (od poz. 16): -40% obrażeń od kul (efekt wkrótce)"],
 	["O14", "Szkoła włoska", Branch.DEFENSE, 3, true, ["O11", "O13"], "warunek przejścia IV → V, bastiony w epoce V"],
 	["O15", "Okładziny ziemne", Branch.DEFENSE, 4, false, ["O14"], "Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul"],
+	["O16", "Rawelin", Branch.DEFENSE, 4, false, ["O12", "O14"], "budynek Rawelin (wkrótce)"],
 	["O17", "Krzyżowy ogień", Branch.DEFENSE, 4, false, ["O14"], "Bastion: +25% obrażeń strzał i kul, najpierw bije wrogów pod murem"],
+	["O19", "System fortów zewnętrznych", Branch.DEFENSE, 4, true, ["O16", "O17"], "warunek przejścia V → VI"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata łowczego"],
@@ -155,7 +160,7 @@ const TECHS: Array = [
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],
-	["G15", "Bank i weksle", Branch.ECONOMY, 4, false, ["G33", "G13"], "Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%"],
+	["G15", "Bank i weksle", Branch.ECONOMY, 4, true, ["G33", "G13"], "Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],
@@ -184,9 +189,9 @@ const DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 const LEVELED_DOCTRINES: Array[String] = ["A1", "A2", "G1", "G2", "O25"]
 ## Premia każdego poziomu doktryny ponad pierwszy, w punktach procentowych (poziom 1 to efekt z TECHS).
 const DOCTRINE_LEVEL_PERCENT := 5
-## Najwyższy poziom doktryny w epoce zamku (indeks = epoka): w epoce I 3, w epoce II 5; epoki III, IV (#607)
-## i V (#956) też 5, jak serwer (`private.doctrine_max_level`).
-const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5, 5]
+## Najwyższy poziom doktryny w epoce zamku (indeks = epoka): w epoce I 3, w epoce II 5; epoki III, IV (#607),
+## V (#956) i VI (#1084) też 5, jak serwer (`private.doctrine_max_level`).
+const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5, 5, 5]
 
 ## Technologie droższe, niż wynika z ich miejsca w drzewku (#39, ADR 0054, ADR 0125): kod → mnożnik kosztu i czasu.
 ## S14 Kancelaria władcy kosztuje i trwa 3 razy więcej.

@@ -96,7 +96,7 @@ func test_upgrade_needs_g32_and_keeps_growing() -> bool:
 	assert_eq(grid.levels[id], 7, "Mennica gotowa")
 	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.total_level(2, 5)), 9, "Dwór III: do 9")
 	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.total_level(3, 5)), 12, "Dwór IV: do 12")
-	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.MAX_TOTAL_LEVEL), 15, "do końca epoki V jak każdy budynek złota")
+	assert_eq(BuildConfig.max_level(K.GOLD_FOUNDRY, Ages.MAX_TOTAL_LEVEL), 18, "do końca epoki VI jak każdy budynek złota")
 	assert_true(not BuildConfig.LAST_LEVEL.has(K.GOLD_FOUNDRY), "bez granicy poziomu 6")
 	assert_eq(BuildConfig.build_ages(K.GOLD_FOUNDRY, Ages.total_level(3, 5), r), [1] as Array[int],
 			"nowa stawia się dalej od epoki II (od poziomu 4)")
@@ -149,7 +149,7 @@ func test_bonus_by_level() -> bool:
 	assert_eq([GoldMine.gold_per_cycle(1), GoldMine.gold_per_cycle(1, 2)], [2, 4], "poziom 1: 4 zł zamiast 2")
 	assert_eq(GoldMine.gold_per_cycle(9, 2), 10, "poziom 9: 8 zł wzoru i 2 zł Mennicy")
 	assert_eq(GoldMine.gold_per_day(3, 2), 12, "na dobę: 3 cykle po 4 zł")
-	assert_eq(GoldMine.gold_max(), 30 * 16 * 120 / 100, "pełna skrzynia z Kantorem (#1040): poziom 15 z Mennicą i Bankiem (#1041)")
+	assert_eq(GoldMine.gold_max(), 30 * 19 * 120 / 100, "pełna skrzynia z Kantorem (#1040): poziom 18 z Mennicą i Bankiem (#1041)")
 	return true
 
 

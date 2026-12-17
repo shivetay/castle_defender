@@ -193,7 +193,7 @@ func test_order_needs_tech_age_five_and_one_per_castle() -> bool:
 
 func test_art_each_level_and_state() -> bool:
 	var seen := {}
-	for level in range(V1, Ages.MAX_TOTAL_LEVEL + 1):
+	for level in range(V1, AgeVBuildingArt.LAST_LEVEL + 1):
 		var img := BuildingArt.make_image(K.FOUNDRY, level, BuildingTypes.State.INTACT)
 		assert_eq(img.get_size(), Vector2i(3, 2) * BuildingArt.CELL, "3×2 kratki")
 		assert_true(img.get_used_rect().has_area(), "poziom %d coś rysuje" % level)

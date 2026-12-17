@@ -5955,9 +5955,9 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	if not BuildingTypes.has_levels(kind):
 		return Lang.t(WATCHTOWER_INFO)
 	if level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
-		# Dwór na końcu epoki IV: epoka V jeszcze zamknięta (Ages.OPEN_COUNT)
+		# Dwór na końcu ostatniej otwartej epoki: następna jeszcze zamknięta (Ages.OPEN_COUNT)
 		if kind == BuildingTypes.Kind.MANOR and level < Ages.MAX_TOTAL_LEVEL:
-			return Ages.locked_text()
+			return Ages.locked_text(Ages.of_level(level) + 1)
 		return Lang.t("Najwyższy poziom")
 	# poziom 5 → 1 następnej epoki (#34): Dwór się przebudowuje (to jego jedyne ulepszenie, ADR 0123), inne budynki
 	# wchodzą w epokę
@@ -5996,7 +5996,7 @@ static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool
 	if level + 1 <= BuildConfig.max_level(kind, manor_level):
 		return Lang.t("Wymaga: tylko surowców")
 	if BuildConfig.level_age(kind, level + 1) >= Ages.OPEN_COUNT:
-		return Ages.locked_text()
+		return Ages.locked_text(BuildConfig.level_age(kind, level + 1))
 	return Lang.t("Wymaga: Dwór w epoce %s") % TechTree.AGE_NUMERALS[BuildConfig.level_age(kind, level + 1)]
 
 

@@ -38,10 +38,10 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("(array%s)[k + 1]" % techs), "technologie w funkcji")
 	assert_true(sql.contains("LIMIT_PER_MANOR_LEVEL = %d" % TrapConfig.LIMIT_PER_MANOR_LEVEL), "limit w komentarzu")
 	assert_true(sql.contains("select %d * least(greatest(" % TrapConfig.LIMIT_PER_MANOR_LEVEL), "limit w funkcji")
-	# Dwór do poziomu 25 (#956) i Warsztat oblężniczy (#1120): najnowsza wersja `private.trap_limit`
-	var balance := FileAccess.get_file_as_string("res://supabase/migrations/20270217100000_workshop_trap_limit.sql")
+	# Dwór do poziomu 30 (#1084) i Warsztat oblężniczy (#1120): najnowsza wersja `private.trap_limit`
+	var balance := FileAccess.get_file_as_string("res://supabase/migrations/20270302110000_age_six_balance.sql")
 	assert_true(balance.contains("select %d * least(greatest(" % TrapConfig.LIMIT_PER_MANOR_LEVEL)
-			and balance.contains("1), %d)" % Ages.MAX_TOTAL_LEVEL), "Dwór do poziomu 25 w funkcji")
+			and balance.contains("1), %d)" % Ages.MAX_TOTAL_LEVEL), "Dwór do poziomu 30 w funkcji")
 	assert_true(balance.contains("where b.kind = %d), 0), 0), %d)" % [BuildingTypes.Kind.SIEGE_WORKSHOP,
 			TrapConfig.WORKSHOP_LIMIT_MAX]), "Warsztat w funkcji")
 	var priorities := DefensePlan.TOWER_PRIORITY_NAMES.size()

@@ -19,9 +19,11 @@ const BASE_COST: Array = [
 	[1600, 1200, 800, 0],
 	[6400, 4800, 3200, 0],
 	[25600, 19200, 12800, 0],
+	[102400, 76800, 51200, 0],
 ]
-## Czas technologii bez wymagań w sekundach (epoka III: 2 h, #442; IV: 4 h, ADR 0060; V: 5 h, ADR 0126). TYMCZASOWE.
-const BASE_TIME_S: Array[int] = [60, 30 * 60, 2 * 60 * 60, 4 * 60 * 60, 5 * 60 * 60]
+## Czas technologii bez wymagań w sekundach (epoka III: 2 h, #442; IV: 4 h, ADR 0060; V: 5 h, ADR 0126; VI: 6 h,
+## ADR 0178). TYMCZASOWE.
+const BASE_TIME_S: Array[int] = [60, 30 * 60, 2 * 60 * 60, 4 * 60 * 60, 5 * 60 * 60, 6 * 60 * 60]
 ## Wzrost kosztu doktryny na każdą wcześniej rozpoczętą doktrynę tej samej epoki, w procentach (×1,6).
 const COST_STEP_PERCENT := 160
 ## Punkty procentowe kosztu i czasu za każdy krok głębokości d i za każde wymaganie po drodze n (ADR 0125).
@@ -45,7 +47,7 @@ const BRANCH_SHARE: Array = [
 ## Koszt zaokrąglony w dół do wielokrotności.
 const COST_ROUND := 5
 ## Złoto technologii wymaganej do przejścia do następnej epoki (Ages.TRANSITION_TECHS), razy numer epoki od 0:
-## epoka I 0, II 5, III 10, IV 15 zł (ADR 0175). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
+## epoka I 0, II 5, III 10, IV 15, V 20 zł (ADR 0175, ADR 0178). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
 const GATE_GOLD_STEP := 5
 ## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).
 const RESEARCHERS := 1

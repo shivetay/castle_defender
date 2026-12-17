@@ -110,8 +110,9 @@ static func _roof_swap() -> Dictionary:
 			Palette.ROOF_TILE_DARK, Palette.ROOF_SLATE, Palette.THATCH]:
 		for i in range(1, ramp.size()):
 			out[TerrainRenderer.pixel_int(ramp[i])] = TerrainRenderer.pixel_int(to[mini(i - 1, to.size() - 1)])
-	for i in range(1, Palette.TURF_DARK.size()):
-		out[TerrainRenderer.pixel_int(Palette.TURF_DARK[i])] = TerrainRenderer.pixel_int(to[i - 1])
+	for turf: Array[Color] in [Palette.TURF_DARK, Palette.TURF_FRESH]:
+		for i in range(1, turf.size()):
+			out[TerrainRenderer.pixel_int(turf[i])] = TerrainRenderer.pixel_int(to[i - 1])
 	for i in Palette.TURF.size():
 		out[TerrainRenderer.pixel_int(Palette.TURF[i])] = TerrainRenderer.pixel_int(Palette.SNOW_GROUND[5 + i])
 	for i in Palette.TERRAIN_GRASS.size():
@@ -124,7 +125,7 @@ static func _dust() -> Dictionary:
 	var out := {}
 	for ramp: Array[Color] in [Palette.TIMBER, Palette.MASONRY, Palette.STONE_DARK, Palette.LIMESTONE_DARK,
 			Palette.STONE_COLD, Palette.SANDSTONE_DARK, Palette.BRICK_CURTAIN, Palette.LIMESTONE, Palette.GREY_STONE,
-			Palette.SANDSTONE, Palette.BRICK_RED]:
+			Palette.SANDSTONE, Palette.BRICK_RED, Palette.WARM_LIMESTONE_DARK]:
 		var n := ramp.size()
 		out[TerrainRenderer.pixel_int(ramp[n - 1])] = 1
 		if n >= 3:

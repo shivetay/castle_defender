@@ -81,7 +81,7 @@ func test_cost_and_time() -> bool:
 
 ## Podzakładka V pokazuje nowe technologie w każdej gałęzi; opisy mieszczą się w dwóch liniach szczegółów.
 func test_age_five_tabs() -> bool:
-	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 4, 4), ["O15", "O17"] as Array[String], "Obrona V")
+	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 4, 4), ["O15", "O16", "O17", "O19"] as Array[String], "Obrona V (od #1084 z O16 i O19)")
 	assert_eq(ResearchPanel.codes_in(TechTree.Branch.ECONOMY, 4, 4), ["G13", "G15"] as Array[String], "Gospodarka V (od #1041 z G15 Bank i weksle)")
 	assert_eq(ResearchPanel.codes_in(TechTree.Branch.ATTACK, 4, 4), ["A56", "A57", "A15", "A58"] as Array[String],
 			"Atak V (od #963 z A15 Muszkiet, od #964 z A58 Gwintówka)")
@@ -90,7 +90,8 @@ func test_age_five_tabs() -> bool:
 	for code: String in WANT:
 		var lines := PixelFont.wrap(TechTree.effect(code), int(b.y - b.x))
 		assert_true(lines.size() <= 2, "opis %s w dwóch liniach" % code)
-	assert_true(PixelFont.wrap(TechTree.effect("G15"), int(b.y - b.x)).size() <= 2, "opis G15 w dwóch liniach (#1041)")
+	for code: String in ["G15", "O16", "O19"]:
+		assert_true(PixelFont.wrap(TechTree.effect(code), int(b.y - b.x)).size() <= 2, "opis %s w dwóch liniach (#1041, #1084)" % code)
 	return true
 
 
