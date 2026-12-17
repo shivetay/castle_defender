@@ -103,6 +103,11 @@ signal ads_loaded(catalog: AdNet.Catalog, ok: bool)
 signal ad_started(start: Dictionary, error: String)
 signal ad_polled(result: Dictionary, ok: bool)
 signal boosts_loaded(boosts: Array[PackedInt64Array], ok: bool)
+## Zakupy w Google Play (#894): katalog paczek (`ok` = false: brak połączenia), zgoda przed zapłatą i wynik
+## potwierdzenia (BillingNet.parse_start, parse_confirm) albo kod błędu (`error`, pusty przy sukcesie).
+signal purchases_loaded(catalog: BillingNet.Catalog, ok: bool)
+signal purchase_started(start: Dictionary, error: String)
+signal purchase_confirmed(result: Dictionary, error: String)
 ## Flagi z panelu admina (#280) przyszły z serwera (`ok`) albo pobranie się nie udało (zostają stare).
 signal flags_loaded(ok: bool)
 ## Wieści na Tablicy z serwera (#761): ok false przy błędzie; lista w `news` zostaje wtedy bez zmian.
@@ -168,6 +173,7 @@ enum ScoutCall { NONE, SEND, REPORTS }
 enum ShopCall { NONE, CATALOG, CLAIM, MERCHANT }
 
 enum AdCall { NONE, CATALOG, START, POLL, BOOSTS }
+enum PurchaseCall { NONE, CATALOG, START, CONFIRM }
 ## Żądanie poczty w toku (#411).
 enum MailCall { NONE, INBOX, CLAIM, READ }
 enum RulerCall { NONE, STATE, CHOOSE, PREFS }
@@ -267,6 +273,8 @@ var _shop: HTTPRequest
 var _shop_call: int = ShopCall.NONE
 var _ads: HTTPRequest
 var _ads_call: int = AdCall.NONE
+var _purchase: HTTPRequest
+var _purchase_call: int = PurchaseCall.NONE
 ## Poczta władcy (#411) idzie osobnym połączeniem, naraz jedno żądanie; odczyty czekają w kolejce.
 var _mail: HTTPRequest
 var _mail_call: int = MailCall.NONE
@@ -512,6 +520,10 @@ func _ready() -> void:
 	_ads.timeout = TIMEOUT_S
 	add_child(_ads)
 	_ads.request_completed.connect(_on_ads_completed)
+	_purchase = HTTPRequest.new()
+	_purchase.timeout = TIMEOUT_S
+	add_child(_purchase)
+	_purchase.request_completed.connect(_on_purchase_completed)
 	_mail = HTTPRequest.new()
 	_mail.timeout = TIMEOUT_S
 	add_child(_mail)
@@ -1548,6 +1560,59 @@ func _ads_send(call: int, path: String, method: int, body: Dictionary) -> bool:
 func _on_ads_completed(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_ads(_ads_call, result, code, body.get_string_from_utf8(), FeatureFlags.date_from_headers(headers))
+
+
+## Płatne paczki złota (#894, Edge Function `purchase`); odpowiedź w `purchases_loaded`. False: brak sieci albo inne
+## żądanie zakupów jeszcze trwa (tak samo niżej).
+func load_purchases() -> bool:
+	return _purchase_send(PurchaseCall.CATALOG, BillingNet.catalog_request())
+
+
+## Zgoda serwera na zakup oferty `offer_id` przed zapłatą; odpowiedź w `purchase_started`.
+func start_purchase(offer_id: int) -> bool:
+	return _purchase_send(PurchaseCall.START, BillingNet.start_request(offer_id))
+
+
+## Token opłaconego zakupu do sprawdzenia w Google; odpowiedź w `purchase_confirmed`.
+func confirm_purchase(product: String, token: String) -> bool:
+	return _purchase_send(PurchaseCall.CONFIRM, BillingNet.confirm_request(product, token))
+
+
+## Obsługa odpowiedzi zakupów (bez sieci, wołana też z testów). Treści odpowiedzi nie logujemy.
+func handle_purchase(call: int, result: int, code: int, body: String) -> void:
+	_purchase_call = PurchaseCall.NONE
+	var data: Variant = SupabaseConfig.parse_json(body)
+	var error := edge_error(result, code, body)
+	match call:
+		PurchaseCall.CATALOG:
+			purchases_loaded.emit(BillingNet.parse_catalog(data if error.is_empty() else null), error.is_empty())
+		PurchaseCall.START:
+			var start := BillingNet.parse_start(data) if error.is_empty() else {}
+			purchase_started.emit(start, REJECTED_ERROR if error.is_empty() and start.is_empty() else error)
+		PurchaseCall.CONFIRM:
+			var done := BillingNet.parse_confirm(data) if error.is_empty() else {}
+			purchase_confirmed.emit(done, REJECTED_ERROR if error.is_empty() and done.is_empty() else error)
+
+
+func _purchase_send(call: int, body: Dictionary) -> bool:
+	if _purchase_call != PurchaseCall.NONE or not is_online() or user_id().is_empty():
+		return false
+	_purchase_call = call
+	if fake_transport:
+		sent_requests.append({"call": call, "path": BillingNet.PATH, "body": body})
+		return true
+	if _purchase == null:
+		_purchase_call = PurchaseCall.NONE
+		return false
+	var err := _purchase.request(config.url + BillingNet.PATH, rest_headers(), HTTPClient.METHOD_POST, JSON.stringify(body))
+	if err != OK:
+		handle_purchase(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_purchase_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_purchase(_purchase_call, result, code, body.get_string_from_utf8())
 
 
 ## Skrzynka poczty władcy (#411, `public.mail_inbox`); odpowiedź w `mail_loaded`. False: brak sieci albo inne
