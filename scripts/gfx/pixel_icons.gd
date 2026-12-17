@@ -641,6 +641,15 @@ static func shop_icons_export() -> Dictionary:
 	return {"size": HUD_MENU_SIZE, "keys": SHOP_ICON_KEYS.duplicate(), "colors": sorted, "icons": icons}
 
 
+## Puste wiersze pod rysunkiem ikony sklepu `i`: o tyle niżej staje na półce.
+static func shop_icon_drop(i: int) -> int:
+	var rows := SHOP_ICONS[i] as Array
+	var n := 0
+	while n < rows.size() and (rows[-1 - n] as String).count(".") == HUD_MENU_SIZE:
+		n += 1
+	return n
+
+
 ## Rysuje ikonę sklepu `i` (SHOP_ICONS, 12×12) lewym górnym rogiem w `pos`.
 static func draw_shop(ci: CanvasItem, pos: Vector2, i: int) -> void:
 	if i < 0 or i >= SHOP_ICONS.size():

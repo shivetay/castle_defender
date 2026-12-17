@@ -73,6 +73,70 @@ func test_cards_fill_row() -> bool:
 	return true
 
 
+## Stragan: półka, stos, tekst, pinezka i przycisk mieszczą się w ramce i na siebie nie wchodzą.
+func test_stall_layout() -> bool:
+	var wood := ShopNet.Offer.new()
+	for view in VIEWS:
+		for offers: Array in [[wood], [wood, wood]]:
+			var typed: Array[ShopNet.Offer] = []
+			typed.assign(offers)
+			for card in ShopPanel.offer_rects(view, 0, typed):
+				var inner := card.grow(-PixelUi.PANEL_BORDER)
+				var shelf := ShopPanel.shelf_rect(card)
+				var text := ShopPanel.stall_text_rect(card)
+				var button := ShopPanel.button_rect(card)
+				assert_true(ShopPanel.is_stall(card) and inner.encloses(shelf) and inner.encloses(text), "w ramce %s" % card)
+				assert_true(not shelf.intersects(text) and not shelf.intersects(button) and not text.intersects(button), "osobno %s" % card)
+				assert_true(button.size.x >= ShopPanel.CARD_TEXT_W and button.size.y >= 12, "przycisk nie węższy niż na wąskiej karcie")
+				assert_eq(button, Rect2(button.position.floor(), button.size.floor()), "przycisk w całych pikselach")
+				var pin := ShopPanel.pin_rect(card)
+				assert_true(card.encloses(pin) and not pin.intersects(button), "pinezka obok przycisku")
+				for n in range(1, ShopPanel.PILE_MAX + 1):
+					var at := ShopPanel.pile_positions(shelf, n)
+					assert_eq(at.size(), n, "stos %d" % n)
+					for p in at:
+						assert_true(shelf.encloses(Rect2(p, Vector2(12, 12))) and p == p.floor(), "stos %d na półce: %s" % [n, p])
+	assert_true(not ShopPanel.is_stall(ShopPanel.card_rect(Vector2(320, 180), 0, 0)), "trzy w rzędzie bez zmian")
+	return true
+
+
+func test_pile_icons() -> bool:
+	var o := ShopNet.Offer.new()
+	var last := 0
+	for amount: int in [10, 50, 100, 200, 500, 1000, 90000]:
+		o.amount = amount
+		var n := ShopPanel.pile_icons(o).size()
+		assert_true(n >= last and n <= ShopPanel.PILE_MAX, "stos rośnie z ofertą: %d" % amount)
+		last = n
+	assert_eq(last, ShopPanel.PILE_MAX, "pełny stos")
+	o.icon = 3
+	assert_eq(ShopPanel.pile_icons(o)[0], 3, "ikona z panelu admina")
+	o.icon = -1
+	o.kind = ShopNet.Kind.BUNDLE
+	o.bundle = [300, 200, 0, 50]
+	var mix := ShopPanel.pile_icons(o)
+	assert_eq(mix.size(), 6, "pakiet wypełnia półkę")
+	assert_true(mix.has(8) and mix.has(9) and mix.has(0) and not mix.has(2), "po trochu z każdego surowca pakietu")
+	for kind: int in ShopPanel.TIME_KINDS:
+		o.kind = kind
+		o.resource = -1
+		assert_eq(ShopPanel.pile_icons(o).size(), 3, "oferta czasu %d" % kind)
+	for i in PixelIcons.SHOP_ICONS.size():
+		assert_true(PixelIcons.shop_icon_drop(i) <= PixelUi.SHELF_H, "ikona %d staje na półce" % i)
+	for key in ShopPanel.PILE_KEYS:
+		assert_true(PixelIcons.shop_icon_index(key) >= 0, "ikona %s" % key)
+	return true
+
+
+## Opis skrócenia i ×2 mieści się za klepsydrą także na karcie na pół rzędu.
+func test_stall_time_text_fits() -> bool:
+	var pair := ShopPanel.offer_rects(Vector2(320, 180), 0, [ShopNet.Offer.new(), ShopNet.Offer.new()] as Array[ShopNet.Offer])
+	var room := int(ShopPanel.stall_text_rect(pair[0]).size.x) - PixelIcons.MENU_SIZE - 2
+	for text: String in [ShopNet.build_text(90), ShopNet.build_percent_text(25, 15), ShopNet.boost_text(2, 720), ShopNet.boost_text(-1, 60)]:
+		assert_true(PixelFont.text_width(text) <= room, "%s (%d z %d)" % [text, PixelFont.text_width(text), room])
+	return true
+
+
 func test_arrows_and_close_apart() -> bool:
 	for view in VIEWS:
 		var close := ShopPanel.close_rect(view)
