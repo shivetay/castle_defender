@@ -34,17 +34,17 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
 | A13 | Bombardy | IV | jednostki Taraśnica i Bombarda (#626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) | A12 |
-| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna | A13 |
+| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna, w epoce VI Działo 12-funtowe (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |
-| A16 | Szkoła saperów | V | jednostka Saper, manewr Podkop | A14 |
+| A16 | Szkoła saperów | V | jednostka Saper i szybszy Podkop (w drzewku od #1089 jako „efekt wkrótce”, działanie w #113, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A14 |
 | A17 | Bagnet | V | Muszkieter i Fizylier o 1 kratkę biją +20% bez wolnego przeładowania; w epoce VI jednostka Fizylier (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A15 |
 | A26 | Kopia husarska | V | jednostka Husarz | A22 |
 | A27 | Pistolet kołowy | V | jednostki Rajtar i Dragon | A15 |
-| A18 | Haubica | VI | jednostka Haubica, manewr Bombardowanie | A16 |
+| A18 | Haubica | VI | jednostka Haubica, manewr Bombardowanie (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A16 |
 | A19 | Kolumna szturmowa | VI | jednostka Grenadier, +15 morale oddziałów ataku z samej lekkiej i ciężkiej piechoty (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
-| A20 | Artyleria konna | VI | działa rozstawiają się o 50% szybciej | A18 |
+| A20 | Artyleria konna | VI | jednostka Artyleria konna, działa epoki VI rozstawiają się 2 s zamiast 4 s (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |
 | A28 | Kirys i lanca | VI | jednostki Kirasjer i Ułan | A26 |
 | A29 | Strzelcy lekcy | VI | jednostka Woltyżer, następca Hajduka (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
 
@@ -59,7 +59,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A32 | Petarda | V | jednostka Petardier | A16 |
 | A33 | Miny prochowe | VI | jednostka Minier | A32 |
 | A34 | Mosty pontonowe | VI | jednostka Pontonier | A16 |
-| A37 | Rakiety | VI | jednostka Rakiety | A18 |
+| A37 | Rakiety | VI | jednostka Rakiety (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |
 
 ### Atak: klasy, rekrutacja i wytwórcy (A38–A59)
 

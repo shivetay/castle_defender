@@ -237,6 +237,17 @@ Piechota epoki VI (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty|ADR 0
 
 Karabin (4 żelaza i drewno) i granat (żelazo i proch): po 23–27 na godzinę na VI.1–VI.5. Bagnet (A17) +20% obrażeń o 1 kratkę, Woltyżer −30% obrażeń od artylerii, granat 50% obrażeń sąsiadom celu, A19 +15 morale.
 
+Artyleria epoki VI (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie|ADR 0184]]), wszyscy: szkolenie 120 s, udźwig 0, siła obrony 0 (walczą tylko w ataku).
+
+| Jednostka | Koszt | Utrzymanie | Ogień |
+| --- | --- | --- | --- |
+| Działo 12-funtowe | 120 Dr, 40 żelaza, 5 prochu | 8 Ży/h, 3 zł/dobę | co 6 s; kartacze do 5 kratek: cel 100%, sąsiedzi 50% |
+| Haubica | 120 Dr, 35 żelaza, 6 prochu | 8 Ży/h, 3 zł/dobę | co 6 s, obszar 3×3, w Kazamatę 40% |
+| Artyleria konna | 100 Dr, 25 żelaza, 4 prochu, koń, uprząż | 6 Ży/h, 3 zł/dobę | co 4 s |
+| Rakiety | 60 Dr, 10 żelaza, 8 prochu | 4 Ży/h, 1 zł/dobę | co 6 s, obszar 3×3, rozrzut do 2 kratek |
+
+Rozstawianie: 4 s po każdym ruchu, z A20 2 s.
+
 Obrona epoki VI (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort|ADR 0180]]), koszt bazowy Dr/Ka/Ży/Zł i czas:
 
 | Budynek | Koszt | Czas | Wytrzymałość | Ogień |
