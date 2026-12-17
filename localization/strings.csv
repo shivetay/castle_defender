@@ -2274,14 +2274,18 @@ Odrzuć,Dismiss
 Plan ataku odsłoni tę część zamku.,The attack plan will reveal this part of the castle.
 Plan ataku pokaże zamek we mgle.,The attack plan will show the castle in fog.
 Dane starsze niż doba: plan ataku pokaże zamek we mgle.,Intel older than a day: the attack plan will show the castle in fog.
-Stracisz 24 h ochrony przed atakami,You will lose 24 h of protection
+Stracisz ochronę przed atakami,You will lose your protection
 innych graczy. Ponowne włączenie,from player attacks. Turning it back
 samouczka jej nie przywróci.,on will not restore it.
-"Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Ochrona kończy się wcześniej, gdy ukończysz albo wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca.","For the first day after founding your castle, other players cannot attack you. The protection ends early when you finish or turn off the tutorial or attack a player, and it does not come back."
-Możesz stracić 24 h ochrony,You may lose 24 h of protection
+"Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Potem ochrona trwa, aż zamek będzie gotowy: z wojskiem i umocnieniami, rozbudowany albo w epoce II. Kończy się wcześniej, gdy wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca.","For the first day after founding your castle, other players cannot attack you. After that, the protection lasts until your castle is ready: with troops and fortifications, well built up, or in Age II. It ends early when you turn off the tutorial or attack a player, and it does not come back."
+"Także później dobór nie daje mocnym graczom dużo słabszych zamków. Rozbudowany zamek bez obrony może jednak być celem. Gdy brakuje graczy o podobnej sile, karty celów zajmują zamki-boty.","Later too, strong players are not matched with much weaker castles. A well built-up castle without defences can still be a target, though. When there are not enough players of similar strength, bot castles fill the target cards."
+Możesz stracić ochronę,You may lose your protection
 Ochrona nowego gracza,New player protection
-Atak zakończy Twoją 24 h ochronę,Attacking ends your 24 h protection
-Atak może zakończyć Twoją 24 h ochronę,Attacking may end your 24 h protection
+Atak zakończy Twoją ochronę,Attacking ends your protection
+Atak może zakończyć Twoją ochronę,Attacking may end your protection
+Koniec ochrony,Protection over
+Inni gracze mogą Cię teraz atakować.,Other players can attack you now.
+Ustaw wojsko w trybie Obrona.,Place your troops in Defence mode.
 i inni gracze będą mogli Cię atakować.,and other players can then attack you.
 Epoka %s,Age %s
 %s: postaw %s,%s: build %s

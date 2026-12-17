@@ -189,7 +189,7 @@ func test_panel_texts_have_english() -> bool:
 	for v: Variant in SettingsPanel.LABELS.values():
 		texts.append(str(v))
 	texts.append_array(UnitTypes.ROLES)
-	texts.append_array([MAIN.CASTLE_REFUSED_TITLE, MAIN.AD_VOUCHER_GRANTED, LoginRewardPanel.REFUSED])
+	texts.append_array([MAIN.CASTLE_REFUSED_TITLE, NewcomerNet.ENDED_TITLE, MAIN.AD_VOUCHER_GRANTED, LoginRewardPanel.REFUSED])
 	texts.append_array(CastleDoctrine.EFFECTS)
 	texts.append_array(SettingsPanel.NET_NOTES)
 	texts.append_array(SeasonLadder.CRESTS)
@@ -201,7 +201,7 @@ func test_panel_texts_have_english() -> bool:
 	for row: Array in TechTree.TECHS:
 		texts.append(row[6] as String)
 	for list: Array[String] in [AttackPlan.MANOEUVRE_DESC, AttackPlan.UNIT_HINTS, DefensePlan.TASK_DESC, Generals.MAIN_PERKS,
-			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES, MAIN.CASTLE_REFUSED_LINES]:
+			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES, MAIN.CASTLE_REFUSED_LINES, NewcomerNet.ENDED_LINES]:
 		texts.append_array(list)
 	for list: Array[String] in [BuildQueue.MESSAGES, Research.MESSAGES, Recruitment.MESSAGES, Scouting.MESSAGES,
 			Generals.MESSAGES, RulerPerks.DESC]:
