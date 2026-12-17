@@ -3397,8 +3397,8 @@ func breach_segment(o: AttackPlan.Order, key: int) -> Structure:
 
 ## Bombardowanie (#1089, ADR 0184): Haubice biją wskazany budynek za murami z pełnego zasięgu, aż padnie (zadanie wykonane),
 ## a potem tak samo następny, najbliższy od zburzonego (_next_bombard_target). Gdy za murami nic nie zostało, wybierają cele
-## jak bez rozkazu. Bez takiego budynku na celu (mur, donżon, pusta
-## kratka) albo dla innej jednostki (zmieniony klient): Szturm frontalny.
+## jak bez rozkazu. Bez takiego budynku na celu (mur, donżon, pusta kratka) albo dla innej jednostki (zmieniony klient):
+## Szturm frontalny.
 func _order_bombardment(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var t := bombard_target(o, key) if AttackPlan.BOMBARDMENT_UNITS.has(f.unit) else null
 	if t == null:
