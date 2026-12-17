@@ -61,7 +61,7 @@ create function pg_temp.done(p_codes text[]) returns jsonb language sql security
 $$;
 -- wszystko, czego potrzebuje zamek epoki VI z Puszkarzem, Prochownią, Grotnikiem, Kopalnią rudy i piechotą
 create function pg_temp.all_done() returns jsonb language sql as
-  $$select pg_temp.done('{O1, G1, A7, G30, G6, G31, A12, G32, O14, G33, O19, G15, A55, G10, A19, A29}')$$;
+  $$select pg_temp.done('{O1, G1, A7, G30, G6, G31, A12, G32, O14, G33, O19, G15, A55, G10, A44, A45, A19, A29}')$$;
 grant execute on function pg_temp.done(text[]), pg_temp.all_done() to authenticated;
 -- wiersz z Dworem na poziomie `p_manor` i technologiami `p_done`
 create function pg_temp.study(p_manor integer, p_done jsonb) returns jsonb language sql as $$

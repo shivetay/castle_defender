@@ -280,7 +280,9 @@ static func _focus_cheat(castle: Dictionary, producers: Dictionary, out: Diction
 		return
 	for input: int in spent:
 		stock.amounts[input] = GoodsConfig.capacity(input)
-		claim.amounts[input] = maxi(0, GoodsConfig.capacity(input) - int(spent[input]))
+		# wejście, które budynek sam robi (proch na granaty), oszust zgłasza razem z jego pełną produkcją
+		claim.amounts[input] = clampi(GoodsConfig.capacity(input) - int(spent[input]) + claim.amounts[input], 0,
+				GoodsConfig.capacity(input))
 	out["focus_stock"] = _step(0, stock.amounts, stock.focus)[1]
 	out["focus_cheat"] = [_step(FOCUS_CHEAT_MS, claim.amounts, claim.focus)]
 
