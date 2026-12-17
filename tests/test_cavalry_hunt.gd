@@ -12,7 +12,7 @@ const T := DefensePlan.Task
 const C := RecruitmentConfig.UnitClass
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
+const MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 const PGTAP := "res://supabase/tests/database/cavalry_hunt_test.sql"
 
 
@@ -83,7 +83,7 @@ func _ids(b: Battle, side: int, squad: int) -> Array[int]:
 
 func test_attack_manoeuvre_data() -> bool:
 	assert_eq(AttackPlan.MANOEUVRE_NAMES.size(), M.size(), "nazwa dla każdego manewru")
-	assert_eq(M.HUNT, M.size() - 1, "Na machiny na końcu listy (zapis trzyma numer)")
+	assert_eq(M.HUNT, 12, "numer manewru w zapisie i na serwerze")
 	assert_eq(AttackPlan.MANOEUVRE_NAMES[M.HUNT], "Na machiny", "nazwa")
 	assert_eq(AttackPlan.MANOEUVRE_AGE[M.HUNT], 1, "od epoki II")
 	assert_eq(AttackPlan.MANOEUVRE_TECH[M.HUNT], "A64", "z A64")
@@ -263,7 +263,6 @@ func test_server_migration_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	var last := AttackPlan.MANOEUVRE_NAMES.size() - 1
-	assert_eq(last, M.HUNT, "Na machiny to ostatni manewr")
 	assert_true(sql.contains("private.json_int(e -> 'manoeuvre', 0, %d) is not null" % last), "zakres w check_plan")
 	assert_true(sql.contains("m := private.json_int(e -> 'manoeuvre', 0, %d);" % last), "zakres w plan_techs_problem")
 	assert_true(sql.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki w komentarzu")
@@ -272,7 +271,7 @@ func test_server_migration_matches_game() -> bool:
 			"technologie w komentarzu")
 	assert_true(sql.contains("v_tech := (array%s)[m + 1]" % str(AttackPlan.MANOEUVRE_TECH).replace("\"", "'")),
 			"technologie w funkcji")
-	assert_true(sql.contains("HUNT_MANOEUVRE = %d" % M.HUNT) and sql.contains("m = %d and" % M.HUNT),
+	assert_true(sql.contains("HUNT_MANOEUVRE = %d" % M.HUNT) and sql.contains("(m = %d and" % M.HUNT),
 			"tylko konnica w plan_techs_problem")
 	assert_true(sql.contains("private.unit_class(v_unit::integer) <> %d" % C.FAST), "klasa konnicy")
 	for key in AttackPlan.ORDER_KEYS:

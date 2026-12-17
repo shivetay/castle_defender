@@ -11,8 +11,8 @@ const M := AttackPlan.Manoeuvre
 const ST := AttackPlan.Start
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
-## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11, Wybicie wyłomu z #459 zostaje).
-const MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
+## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#1089: manewry 0..13, Wybicie wyłomu z #459 zostaje).
+const MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 
 
 ## Zamek: donżon w pierścieniu palisady z bramą w dolnym boku. Zwraca [grid, keep, gate, ring].
@@ -84,7 +84,8 @@ func test_rules() -> bool:
 	assert_eq(AttackPlan.MANOEUVRE_AGE[M.BREACH], 2, "epoka III")
 	assert_eq(AttackPlan.MANOEUVRE_TECH[M.BREACH], "A9", "A9 Machiny przeciwwagowe")
 	for u in UnitTypes.count():
-		var can := u == U.PERRIER or u == U.MANGONEL or u == U.TREBUCHET or u == U.CULVERIN or u == U.BOMBARD  # działa od #626
+		var can := u == U.PERRIER or u == U.MANGONEL or u == U.TREBUCHET or u == U.CULVERIN or u == U.BOMBARD \
+				or u == U.TWELVE_POUNDER  # działa od #626 i #1089
 		assert_eq(AttackPlan.unit_can(M.BREACH, u), can, "%s: Wybicie wyłomu" % UnitTypes.unit_name(u))
 	assert_true(AttackPanel.pick_list(U.TREBUCHET).has(M.BREACH), "Trebusz ma manewr na liście")
 	assert_true(AttackPanel.pick_list(U.PERRIER).has(M.BREACH), "Perriera ma manewr na liście")
