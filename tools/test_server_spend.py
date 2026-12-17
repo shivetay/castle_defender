@@ -28,6 +28,7 @@ COUNTED = {
     "scripts/world/build_queue.gd:order_upgrade": ("build_flow", "economy_growth_test.sql"),
     "scripts/world/castle_doctrine.gd:choose": ("check_castle_doctrine", "castle_doctrine_test.sql"),
     "scripts/world/generals.gd:recruit": ("generals_change", "generals_reserve_test.sql"),
+    "scripts/world/generals.gd:choose_perk": ("generals_change", "general_perk_themes_test.sql"),
     "scripts/world/generals.gd:restore": ("generals_change", "generals_reserve_test.sql"),
     "scripts/world/generals.gd:promote": ("generals_change", "generals_reserve_test.sql"),
     "scripts/world/goods.gd:_run": ("consumption_max", "economy_growth_test.sql"),

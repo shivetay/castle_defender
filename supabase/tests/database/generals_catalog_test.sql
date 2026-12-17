@@ -22,7 +22,7 @@ create temp table castles_596 on commit drop as select
 
 -- ---- katalog ----
 select is(private.general_max(), 15, 'rodzaje 0..15 (Wieszcz #599, epoka II #600, epoka III #789, unikalni #826)');
-select is(private.general_perk_max(), 3, 'perki 0..3 (epoka III, #790)');
+select is(private.general_perk_max(), 14, 'perki 0..14 (#1184)');
 select is(private.general_age(0), 0, 'Wódz z epoki I');
 select is(private.general_perk_age(1), 1, 'Ostrożny z epoki II');
 select is(private.general_age(16), 2147483647, 'rodzaj spoza katalogu niedostępny');

@@ -43,7 +43,7 @@ func _names() -> Array[String]:
 	for list: Array in [BuildingTypes.NAMES, BuildingTypes.CATEGORY_NAMES, BuildingTypes.AGE_III_NAMES.values(),
 			BuildingTypes.AGE_IV_NAMES.values(), GoodsConfig.NAMES, EconomyConfig.NAMES, Ages.NAMES,
 			RecruitmentConfig.CLASS_NAMES, AttackPlan.MANOEUVRE_NAMES, DefensePlan.TASK_NAMES,
-			DefensePlan.TOWER_PRIORITY_NAMES, TrapConfig.NAMES, TechTree.BRANCH_NAMES, Generals.NAMES, Generals.PERK_NAMES,
+			DefensePlan.TOWER_PRIORITY_NAMES, TrapConfig.NAMES, TechTree.BRANCH_NAMES, Generals.NAMES, Generals.PERK_NAMES, Generals.PERK_DESC, Generals.THEME_NAMES,
 			Generals.SPEC_NAMES, RulerPerks.NAMES, Rulers.NAMES.values(), CastleDoctrine.NAMES, BattleResult.STAR_NAMES,
 			AttackSide.NAMES, SeasonLadder.NAMES, SeasonLadder.NAMES_GEN, BotRoster.NAMES, PortraitSets.SHOP_NAMES]:
 
@@ -232,7 +232,7 @@ func test_english_buttons_fit() -> bool:
 		[Hud.BUTTON_SIZE.x, AttackPanel.LABELS + DefensePanel.LABELS + DefensePanel.TRAP_LABELS + [AttackPanel.MORE_LABEL,
 				DefensePanel.MORE_LABEL]],
 		[GeneralsPanel.BUTTON_SIZE.x, [GeneralsPanel.CLOSE_LABEL, GeneralsPanel.BACK_LABEL, GeneralsPanel.DONE_LABEL,
-				GeneralsPanel.TRAIN_LABEL, GeneralsPanel.SHOP_LABEL, GeneralsPanel.DISMISS_LABEL, GeneralsPanel.RESERVE_LABEL]],
+				GeneralsPanel.TRAIN_LABEL, GeneralsPanel.PERK_CHANGE_LABEL, GeneralsPanel.SHOP_LABEL, GeneralsPanel.DISMISS_LABEL, GeneralsPanel.RESERVE_LABEL]],
 		[ReplayPanel.REVENGE_W, [ReplayPanel.REVENGE_LABEL]],
 		[ReplayPanel.BUTTON.x, [ReplayPanel.CLOSE_LABEL]],
 		[ResultPanel.BUTTON.x, [ResultPanel.CLOSE_LABEL, ResultPanel.DEFENSE_LABEL]],
