@@ -606,7 +606,8 @@ static func tutorial_entry() -> Entry:
 	e.body.append(Lang.t("Pasek Cel prowadzi przez pierwsze 10 minut: wojsko z Kwater, Drzewcarz i Toporniki, zadanie obrony i pierwsza fala Oblężenia."))
 	e.body.append(Lang.t("Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć."))
 	e.body.append(Lang.t("Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach."))
-	e.body.append(Lang.t("Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Ochrona kończy się wcześniej, gdy ukończysz albo wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca."))
+	e.body.append(Lang.t("Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Potem ochrona trwa, aż zamek będzie gotowy: z wojskiem i umocnieniami, rozbudowany albo w epoce II. Kończy się wcześniej, gdy wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca."))
+	e.body.append(Lang.t("Także później dobór nie daje mocnym graczom dużo słabszych zamków. Rozbudowany zamek bez obrony może jednak być celem. Gdy brakuje graczy o podobnej sile, karty celów zajmują zamki-boty."))
 	return e
 
 
