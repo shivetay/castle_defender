@@ -105,7 +105,8 @@ func test_server_migration_matches_game() -> bool:
 	assert_true(sql.contains("FARM_FOOD = " + _list(farm)), "Pole w komentarzu")
 	assert_true(sql.contains("when %d then (array%s)" % [K.FISHER, _list(fisher)]), "Rybak w food_production")
 	assert_true(sql.contains("when %d then (array%s)" % [K.FARM, _list(farm)]), "Pole w food_production")
-	var upkeep := _list(UnitTypes.UPKEEP)
+	# 43 rodzaje jednostek w tej migracji; nowsze pilnuje test_attack_limits
+	var upkeep := _list(UnitTypes.UPKEEP.slice(0, 43))
 	assert_true(sql.contains("UPKEEP = " + upkeep), "utrzymanie w komentarzu")
 	assert_true(sql.contains("select coalesce((array%s)[unit + 1], 0)" % upkeep), "utrzymanie w unit_upkeep")
 	for f: String in ["build_time_ms(bigint, bigint)", "food_production(jsonb)", "production_max(jsonb, jsonb)",
