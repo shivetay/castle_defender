@@ -163,8 +163,8 @@ func test_server_knows_moat_segments() -> bool:
 			path = p
 	assert_true(not path.is_empty(), "migracja jest")
 	var sql := FileAccess.get_file_as_string(path)
-	assert_true(sql.contains("b.kind in (%d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT]),
-			"wał, palisada i obie fosy")
+	assert_true(sql.contains("b.kind in (%d, %d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT, K.GLACIS]),
+			"wał, palisada, obie fosy i Stok")
 	var arr := "(array[%s])" % ", ".join(BuildConfig.SEGMENT_GOLD.map(func(g: int) -> String: return str(g)))
 	assert_true(sql.contains(arr + "[cardinality(s.extra_ids) + 1]"), "te same dopłaty")
 	assert_true(sql.contains("limit %d" % (BuildConfig.SEGMENT_MAX - 1)), "najwyżej 2 dodatkowe kratki")
