@@ -10,7 +10,7 @@ const HOUR := 3600 * 1000
 const DAY := 24 * HOUR
 const MIGRATION := "res://supabase/migrations/20270126100000_gold_mine.sql"
 ## Poziomy 16–18 epoki VI (#1084): koszt i granica `castle_tax.mine_level`.
-const AGE_VI_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
+const AGE_VI_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const PGTAP := "res://supabase/tests/database/gold_mine_test.sql"
 
 

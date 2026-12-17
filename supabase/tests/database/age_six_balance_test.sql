@@ -1,4 +1,4 @@
--- Testy szkieletu epoki VI (#1084, ADR 0178), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy szkieletu epoki VI (#1084, ADR 0182), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer liczy poziomy 26–30 tymi samymi liczbami co gra (te same wartości liczą testy gry
 -- `tests/test_age_six.gd`), przejście V → VI wymaga Dworu 26+, O19 i G15, poziom ponad 30 jest odrzucany, a Dwór nie wchodzi
 -- do epoki ponad `private.open_ages`, także gdy gracz zmodyfikuje grę. Zamek, który już jest w takiej epoce, zapisuje się

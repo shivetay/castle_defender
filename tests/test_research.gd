@@ -105,7 +105,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"G33": ["G32", "G12"],
 		# G15 Bank i weksle (#1041, ADR 0148): Kantor na Bank, druga blokada G13, od #1084 ★ V → VI
 		"G15": ["G33", "G13"],
-		# O16 Rawelin i O19 System fortów zewnętrznych (#1084, ADR 0178): O19 to przejście V → VI
+		# O16 Rawelin i O19 System fortów zewnętrznych (#1084, ADR 0182): O19 to przejście V → VI
 		"O16": ["O12", "O14"], "O19": ["O16", "O17"],
 	}
 	for code in TechTree.codes():

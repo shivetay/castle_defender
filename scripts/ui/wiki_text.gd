@@ -591,6 +591,7 @@ const GENERAL_SHOP := "Do kupienia w Targu."
 const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
 ## Złoto na poziom 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
 const GENERAL_PVP_GOLD := "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
+const GENERAL_PERK_THEMES := "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto."
 const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit."
 
 
@@ -610,10 +611,17 @@ static func general_entries() -> Array[Entry]:
 			specs.append(Lang.t(Generals.SPEC_NAMES[spec]))
 		e.body.append(Lang.t("%s, najlepszy w: %s.") % [Ages.age_name(Generals.KIND_AGE[kind]), _join(specs)])
 		e.body.append(Lang.t("Perk: %s.") % Lang.t(Generals.MAIN_PERKS[kind]))
+		e.body.append(Lang.t("Temat perków: %s.") % Lang.t(Generals.THEME_NAMES[Generals.KIND_THEME[kind]]))
 		e.body.append(_general_source(kind))
 		out.append(e)
 	var perks := Entry.new(Lang.t("Perki dodatkowe"), -1)
 	perks.body.append(Lang.t("Generał wybiera jeden perk dodatkowy na poziomie %d.") % Generals.PERK_LEVEL)
+	perks.body.append(Lang.t(GENERAL_PERK_THEMES))
+	for t in Generals.THEME_NAMES.size():
+		var names: PackedStringArray = []
+		for p: int in Generals.THEME_PERKS[t]:
+			names.append(Lang.t(Generals.PERK_NAMES[p]))
+		perks.body.append("%s: %s." % [Lang.t(Generals.THEME_NAMES[t]).capitalize(), ", ".join(names)])
 	for p in Generals.PERK_NAMES.size():
 		perks.body.append("%s (%s): %s." % [Lang.t(Generals.PERK_NAMES[p]), Ages.age_name(Generals.PERK_AGE[p]),
 				Lang.t(Generals.PERK_DESC[p])])

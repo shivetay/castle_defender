@@ -47,8 +47,8 @@ w sekcji „Następny etap”.
   Generał.), doświadczenie dostają z bitew (20 PD, za wygraną +20), a kolejny poziom (2 i 3) zdobywają
   w Dworze przyciskiem Wyszkol, który zużywa PD i złoto z zamku (rekrutacja 50 zł, poziom 2: 100 PD i 80 zł,
   poziom 3: 300 PD i 150 zł). Głównym źródłem jest PvP: boty i fale PvE dają PD i złoto najwyżej na poziom 2,
-  a poziom 3 wymaga PD z bitew PvP i złota z łupów PvP (`Generals.pvp_gold`). Na poziomie 3 gracz wybiera jeden perk dodatkowy: Szybki marsz (+1 szybkości), od epoki II
-  Ostrożny (−15% od strzał). Generał nie stoi na siatce: dowodzi całym atakiem (przycisk w lewym górnym rogu
+  a poziom 3 wymaga PD z bitew PvP i złota z łupów PvP (`Generals.pvp_gold`). Na poziomie 3 gracz wybiera jeden perk dodatkowy z tematu generała
+  (`Generals.KIND_THEME`, #1184, ADR 0178): po jednym na epokę zamku I–IV, zmiana za 50 zł. Generał nie stoi na siatce: dowodzi całym atakiem (przycisk w lewym górnym rogu
   planu ataku) albo całą obroną jako komendant (przycisk Komend. na ekranie Obrona, `DefensePlan.commander`).
   Jeden generał nie może dowodzić obiema stronami. Perki działają na całą stronę (`Battle.set_general`):
   Wódz daje piechocie +10% obrażeń i oddziałom +10 morale, Łowczy przyspiesza Oskrzydlenie o 20%, a Budowniczy
@@ -202,7 +202,7 @@ w sekcji „Następny etap”.
   Od #966 (ADR 0141) fala epoki V ma Hajduków, Muszkieterów, Gwardzistów i Rycerza (do Rajtara, #965) i daje też
   proch, a Wyprawa ma 20 botów epoki V na poziomach 21–25 z Bastionami; jedno i drugie gracz zobaczy dopiero w epoce V.
   Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
-- Szkielet epoki VI (#1084, ADR 0178): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
+- Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
   rysunek na każdym poziomie. Epoki V i VI są zamknięte (`Ages.OPEN_COUNT` = 4) i od migracji `age_six_balance` pilnuje
   tego też serwer (`private.open_ages`): zapis z Dworem zamkniętej epoki to `building_locked`. Otwarcie epoki podnosi obie
   liczby razem. Przejście V → VI to Dwór 25, O19 ★ System fortów zewnętrznych (po nowej O16 Rawelin i O17) i G15 ★, po 20 zł,

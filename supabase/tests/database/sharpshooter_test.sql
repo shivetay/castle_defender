@@ -15,7 +15,7 @@ set search_path = public, extensions;
 
 select plan(51);
 
--- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0178), a ten test sprawdza jej treść: otwiera ją
+-- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
 -- w swojej transakcji.
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 

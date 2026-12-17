@@ -81,7 +81,7 @@ const TURF: Array[Color] = [AGE_V[8], AGE_V[9]]
 const BRICK_RED: Array[Color] = [AGE_V[10], AGE_V[11], AGE_V[12]]
 const SANDSTONE: Array[Color] = [AGE_V[13], AGE_V[14]]
 const AGE_V_ACCENT: Color = AGE_V[15]
-## Paleta epoki VI (system fortów XVIII wieku, #1084, ADR 0178): 16 kolorów. Trawa, ciemne brązy drewna i ziemi oraz
+## Paleta epoki VI (system fortów XVIII wieku, #1084, ADR 0182): 16 kolorów. Trawa, ciemne brązy drewna i ziemi oraz
 ## cień są wspólne z epokami I–V, cegła i piaskowiec zostają z epoki V. Dochodzi świeższa darń, ciepły wapień narożników
 ## i gzymsów, łupek z granatowym odcieniem i granat proporców.
 const AGE_VI: Array[Color] = [
@@ -108,7 +108,7 @@ const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT, AGE_I
 ## kamień epok) pod przygaszoną ciemną dachówką, a epoka IV chłodny ciemny kamień pod łupkiem. Rampy mają po 4 tony
 ## (ciemny → jasny). Proporce epoki III są przygaszone, ale jaśniejsze od dachówki, więc czytelne na dachu. Epoka V
 ## (#956, ADR 0126) ma piaskowiec narożników, ceglaną czerwień kurtyn i darń okładzin, a dach z łupku epoki IV. Epoka VI
-## (#1084, ADR 0178) ma ciepły wapień i świeższą darń, a cegłę i łupek dziedziczy.
+## (#1084, ADR 0182) ma ciepły wapień i świeższą darń, a cegłę i łupek dziedziczy.
 const BUILDING_AGES: Array[Color] = [
 	Color("3d3029"), Color("54412f"), Color("6b5540"), Color("84704f"),  # 0–3 gont epoki II
 	Color("4a4743"), Color("625e58"), Color("7b766d"), Color("968f83"),  # 4–7 kamień podmurówki epoki II
@@ -137,7 +137,7 @@ const ROOF_SLATE: Array[Color] = [BUILDING_AGES[21], BUILDING_AGES[22], BUILDING
 const SANDSTONE_DARK: Array[Color] = [BUILDING_AGES[31], BUILDING_AGES[32], BUILDING_AGES[33], BUILDING_AGES[34]]
 const BRICK_CURTAIN: Array[Color] = [BUILDING_AGES[35], BUILDING_AGES[36], BUILDING_AGES[37], BUILDING_AGES[38]]
 const TURF_DARK: Array[Color] = [BUILDING_AGES[39], BUILDING_AGES[40], BUILDING_AGES[41]]
-## Budowle epoki VI (#1084, ADR 0178): ciepły wapień i darń, rampy ciemny → jasny.
+## Budowle epoki VI (#1084, ADR 0182): ciepły wapień i darń, rampy ciemny → jasny.
 const WARM_LIMESTONE_DARK: Array[Color] = [BUILDING_AGES[42], BUILDING_AGES[43], BUILDING_AGES[44], BUILDING_AGES[45]]
 const TURF_FRESH: Array[Color] = [BUILDING_AGES[46], BUILDING_AGES[47], BUILDING_AGES[48]]
 ## Cegła epoki IV (#613, ceglany pas na koronie Muru obniżonego): przygaszona czerwień budynków i proporzec epoki IV.

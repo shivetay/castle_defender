@@ -175,9 +175,9 @@ const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_stren
 ## Najnowsza wersja `private.defense_strength` z umocnieniami (#389: Pomost strzelecki, ADR 0043; od #468 z Puklerznikiem,
 ## od #105 z inżynierią, od #444 z Basztą okrągłą, od #622 z Pikinierem i Hakownikiem, od #623 z Drabem, od #625 z Ogniomistrzem,
 ## od #626 z działami, od #627 z Wozem bojowym, od #469 z Rycerzem konnym, od #817 z Harcownikiem, od #956 do poziomu 25, od #1084 do 30).
-const FORTS_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
+const FORTS_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowsze tabele jednostek (#1087: piechota epoki VI, ADR 0179).
-const UNITS_MIGRATION := "res://supabase/migrations/20270304120000_age_six_infantry.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270501110000_age_six_infantry.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad

@@ -7,7 +7,7 @@ extends RefCounted
 ## draw_bastion) z grotem w jedną z 8 stron. Rysunek dostaje poziom w epoce (1–5); stany zniszczeń, obrys i gruz dokłada
 ## BuildingArt.
 
-## Ostatni poziom z własnym rysunkiem budowli epoki V (V.5); w epoce VI (26–30) wyglądają tak samo (ADR 0178).
+## Ostatni poziom z własnym rysunkiem budowli epoki V (V.5); w epoce VI (26–30) wyglądają tak samo (ADR 0182).
 const LAST_LEVEL := 25
 ## Kurtyna ziemna z okładziną (#958): niższa i szersza od Muru obniżonego (AgeIvBuildingArt.WALL_T, 4 px), 6 px na ziemi.
 const WALL_T := 6

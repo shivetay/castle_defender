@@ -158,6 +158,51 @@ func test_machine_first_then_nearest() -> bool:
 
 # --- Obrażenia ------------------------------------------------------------------------------------------
 
+## Strzały i kule baszty z komendantem z perkiem `perk`: [obrażenia strzał, kuli, obszaru kuli, przeładowanie działa].
+func _tower_output(perk: int) -> Array[int]:
+	var b := _battle(16, ["O11"], true, [[U.AXE_WARRIOR, 2]])
+	var g := Generals.General.new()
+	g.kind = Generals.Kind.CASTELLAN
+	g.level = Generals.PERK_LEVEL
+	g.perk = perk
+	b.set_general(SIDE.DEFENDER, g)
+	var tower := _first(b, K.ROUND_TOWER)
+	var axes := _squad(b, 1)
+	_put(axes[0], _near(tower, Vector2i(0, 5)))
+	_put(axes[1], _near(tower, Vector2i(1, 6)))
+	var out: Array[int] = []
+	for f in axes:
+		f.hp = 100000
+	for i in 50:
+		tower.cooldown = 0
+		b._tower_act(tower)
+	out.append(200000 - axes[0].hp - axes[1].hp)
+	for f in axes:
+		f.hp = 100000
+	for i in 50:
+		tower.gun_cooldown = 0
+		b._gun_act(tower)
+	out.append(100000 - mini(axes[0].hp, axes[1].hp))
+	out.append(100000 - maxi(axes[0].hp, axes[1].hp))
+	out.append(tower.gun_cooldown)
+	return out
+
+
+## Perki komendanta w baszcie (#1184): Czujne wieże wzmacniają strzały, kulę i jej obszar, Artylerzysta tylko tempo działa.
+func test_general_perks_in_tower() -> bool:
+	var plain := _tower_output(Generals.Perk.NONE)
+	var watchful := _tower_output(Generals.Perk.WATCHFUL_TOWERS)
+	for i in 3:
+		assert_true(plain[i] > 0, "baszta trafia (%d)" % i)
+		assert_true(watchful[i] * 100 > plain[i] * 105 and watchful[i] * 100 < plain[i] * 115,
+				"Czujne wieże %d: %d → %d" % [i, plain[i], watchful[i]])
+	assert_eq(watchful[3], plain[3], "bez zmiany tempa działa")
+	var gunner := _tower_output(Generals.Perk.GUNNER)
+	assert_eq(gunner.slice(0, 3), plain.slice(0, 3), "Artylerzysta bez zmiany obrażeń")
+	assert_eq(gunner[3], plain[3] * 100 / Generals.GUNNER_RATE_PERCENT, "Artylerzysta: działo ładuje szybciej")
+	return true
+
+
 func test_ball_damage_and_area() -> bool:
 	var b := _battle(16, ["O11"], true, [[U.AXE_WARRIOR, 3]])
 	var tower := _first(b, K.ROUND_TOWER)

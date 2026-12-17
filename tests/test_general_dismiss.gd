@@ -111,14 +111,14 @@ func test_panel_dismiss_confirm_and_restore() -> bool:
 	p.activate(GeneralsPanel.Target.CONFIRM)
 	assert_eq(asked, [G.CHIEF] as Array[int], "zwolnienie po potwierdzeniu")
 	assert_eq(p.screen, GeneralsPanel.Screen.LIST, "z powrotem na liście")
-	assert_eq(GeneralsPanel.row_label(gs, G.SEER), GeneralsPanel.RESTORE_LABEL % Generals.RESTORE_GOLD, "Przywróć")
+	assert_eq(GeneralsPanel.row_label(gs, G.SEER, 0), GeneralsPanel.RESTORE_LABEL % Generals.RESTORE_GOLD, "Przywróć")
 	assert_eq(GeneralsPanel.row_status(gs, G.SEER), "W rezerwie · Poz. 2 · PD 10", "stan rezerwy")
 	p.activate(GeneralsPanel.Target.ROW + G.SEER)
 	assert_eq(restored, [G.SEER] as Array[int], "przycisk wiersza przywraca")
 	for k in [G.CHIEF, G.HUNTSMAN]:
 		gs.roster.append(_general(k + 1))
-	assert_eq(GeneralsPanel.row_label(gs, G.SEER), "Limit 3/3", "przy pełnym składzie Limit")
-	assert_true(GeneralsPanel.row_dimmed(gs, G.SEER), "przygaszony")
+	assert_eq(GeneralsPanel.row_label(gs, G.SEER, 0), "Limit 3/3", "przy pełnym składzie Limit")
+	assert_true(GeneralsPanel.row_dimmed(gs, G.SEER, 0), "przygaszony")
 	p.free()
 	return true
 

@@ -125,7 +125,7 @@ const AGE_IV_SHORT_NAMES: Dictionary[int, String] = {Kind.ROUND_TOWER: "Rondel"}
 const AGE_V_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna ziemna z okładziną"}
 ## Krótkie nazwy epoki V (#958), przed AGE_IV_SHORT_NAMES.
 const AGE_V_SHORT_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna"}
-## Nazwy epoki VI (#1084, ADR 0178): od poziomu 26 Dwór to Cytadela. Donżon i Kurtyna zachowują nazwy.
+## Nazwy epoki VI (#1084, ADR 0182): od poziomu 26 Dwór to Cytadela. Donżon i Kurtyna zachowują nazwy.
 const AGE_VI_NAMES: Dictionary[int, String] = {Kind.MANOR: "Cytadela"}
 ## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
 const CHAPEL_AGE_II_NAME := "Kaplica"

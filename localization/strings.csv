@@ -2362,3 +2362,36 @@ Mury i tarcze osłaniają przed granatem jak przed strzałą.,Walls and shields 
 Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale.,"Once researched, attacking squads made only of light and heavy infantry start the battle with higher morale."
 "Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny","From Age IV; hook guns, from V muskets and rifles, from VI carbines"
 "Od epoki IV; proch z węgla, od VI granaty, wybucha","From Age IV; gunpowder from charcoal, grenades from VI, explodes"
+Zaprawieni,Hardened
+Pościg,Pursuit
+Solidne machiny,Sturdy engines
+Wyłom,Breach
+Celne oko,Sharp eye
+Zapas strzał,Full quivers
+Mocne domy,Strong houses
+Czujne wieże,Watchful towers
+Pieśń,War song
+Zimna krew,Cold blood
+Artylerzysta,Gunner
+Piechota +8% życia,Infantry +8% health
++15% obrażeń w strzelców,+15% damage to ranged units
+Inżynieria +10% życia,Engineering +10% health
++10% obrażeń w umocnienia,+10% damage to fortifications
+Strzelcy +5% obrażeń,Ranged units +5% damage
+Strzelcy strzelają 10% szybciej,Ranged units shoot 10% faster
+Domy +10% wytrz. (obrona),Houses +10% durability (defence)
+Baszty +10% obrażeń (obrona),Towers +10% damage (defence)
++5 morale na start,+5 morale at the start
+30 s bez utraty morale,30 s without morale loss
+Artyleria ładuje 20% szybciej,Artillery reloads 20% faster
+piechota,infantry
+rajd,raid
+oblężenie,siege
+Ten perk nie pasuje do tego generała,This perk does not suit this general
+Zmień perk,Change perk
+Zmiana perka za %d Zł: %s,Change perk for %d Zł: %s
+Temat perków: %s.,Perk theme: %s.
+"Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto.","Generals with a similar role share a perk theme. Each castle age adds one perk to the theme, and only the chosen one works. The first choice is free, changing it costs gold."
+Zmienić perk za %d Zł?,Change perk for %d Zł?
+Stracisz: %s,You lose: %s
+Dostaniesz: %s,You get: %s

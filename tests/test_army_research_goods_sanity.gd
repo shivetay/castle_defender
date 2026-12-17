@@ -7,16 +7,16 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
 ## Czasy badań do epoki VI (#1084). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
 ## (_latest_tree_migration), żeby kolejna wersja drzewka nie została przy starej migracji.
-const TIME_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 30 (#1084) ma najnowsza wersja `private.goods_plan`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#1087: karabin i granat).
-const GOODS_MIGRATION := "res://supabase/migrations/20270304120000_age_six_infantry.sql"
+const GOODS_MIGRATION := "res://supabase/migrations/20270501110000_age_six_infantry.sql"
 ## Najnowsze tabele jednostek (#1087: piechota epoki VI, ADR 0179).
-const UNITS_MIGRATION := "res://supabase/migrations/20270304120000_age_six_infantry.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270501110000_age_six_infantry.sql"
 ## Najnowsze `private.unit_rules` (#1087: piechota epoki VI, ADR 0179).
-const RULES_MIGRATION := "res://supabase/migrations/20270304120000_age_six_infantry.sql"
+const RULES_MIGRATION := "res://supabase/migrations/20270501110000_age_six_infantry.sql"
 
 
 func _sql() -> String:
