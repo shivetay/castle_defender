@@ -9,6 +9,7 @@ CI/CD i szablony PR.
 | `workflows/ci.yml` | Push/PR: wersja, import, kompilacja, smoke, testy logiki; osobny job z testami pgTAP bazy w 4 równoległych częściach (`PGTAP_SHARD`). Pomija push/PR zmieniające tylko `*.md` |
 | `workflows/release.yml` | APK / GitHub Release przy `main` i tagach `v*` |
 | `workflows/prepare-release.yml` | Ręczne przygotowanie PR-a wydania |
+| `workflows/deploy-verifier.yml` | Ręcznie: pack weryfikacji na workera na VPS (`server/verifier/deploy.sh`), test albo produkcja (ADR 0176) |
 | `scripts/run_checks.sh` | Lokalny odpowiednik CI |
 | `scripts/run_pgtap.sh` | Testy pgTAP: świeży klaster Postgres 16, zaślepka Supabase, migracje, `pg_prove`; `PGTAP_SHARD=k/n` liczy tylko część testów |
 | `scripts/pgtap_supabase_stub.sql` | Zaślepka platformy Supabase (role API, `auth.users`, `auth.uid()`, granty) |

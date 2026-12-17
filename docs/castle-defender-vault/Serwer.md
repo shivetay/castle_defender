@@ -115,7 +115,7 @@ Worker Godot headless + Python (`server/verifier/`): odtwarza bitwę i woła
 | --- | --- |
 | `VERIFIER_DATABASE_URL` | pooler, user `verifier.<project-ref>` — osobny `.env` / compose dla test i prod |
 | Worker testowy | `/root/castle_defender_test`, compose `verifier-test`, `test-env up [czas] [--branch B]`, sam gaśnie po 2 h (max 8 h), limit 1 vCPU i 1,5 GB, odmawia startu z adresem prod ([[ADR/0124-srodowisko-testowe-i-droga-wydania\|ADR 0124]]) |
-| Pack | `verify_$SIM.pck` z GitHub Release na dysku hosta |
+| Pack | `verify_$SIM.pck` z GitHub Release na dysku hosta; wgrywa go workflow `deploy-verifier.yml` (test albo prod po zatwierdzeniu), razem z restartem i wpisem w `sim_versions` ([[ADR/0176-wdrozenie-weryfikatora-z-github-actions\|ADR 0176]]) |
 | `private.sim_versions` | wiersz z `supported = true` **na tym samym** projekcie co worker |
 | Tryb | `shadow` (porównanie) albo `enforce` (łup/ranking z wyniku workera) |
 | `bot_verification_mode` | osobny klucz dla ataków na boty: `off` / `shadow` / `enforce`, domyślnie `shadow`; w `enforce` łup, PvE i `bots_beaten` idą z `verified_result` ([[ADR/0016-weryfikacja-atakow-na-zamki-boty\|ADR 0016]]) |
@@ -152,7 +152,8 @@ Ryzyka: testowy worker piszący do prod (blokuje to `test-env`); pack bez wiersz
 1. Tag / Release w GitHubie (CI zielone, pack `verify_$SIM.pck` w Release).
 2. Staging: migracje + EF + smoke na debug APK (GitHub Release albo, po zatwierdzeniu joba `drive-debug-apk`, Dysk Google:
    [[ADR/0170-debug-apk-na-dysku-google|ADR 0170]]).
-3. Prod (gdy istnieje): te same migracje → EF → VPS pack + `sim_versions` + restart workera.
+3. Prod (gdy istnieje): te same migracje → EF → VPS pack + restart workera + `sim_versions`
+   (workflow „Wdrożenie weryfikatora”, [[ADR/0176-wdrozenie-weryfikatora-z-github-actions|ADR 0176]]).
 4. Dopiero potem AAB / Play z kluczem **prod**: zatwierdzasz job `play-internal` w przebiegu `Wydanie`,
    który wgrywa AAB na test wewnętrzny ([[ADR/0138-automatyczne-wgrywanie-aab-na-test-wewnetrzny|ADR 0138]]).
 5. Progi `recommended_code` / `min_code` (z wyjątkiem z §5).

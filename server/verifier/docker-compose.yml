@@ -15,7 +15,7 @@ services:
     tmpfs:
       - /tmp/verifier:uid=10001,gid=10001,mode=1777,size=256m
     volumes:
-      # Optional: host packs override baked /app/packs
+      # Packs live on the host only, mounted at /app/packs
       - ./packs:/app/packs:ro
     environment:
       WORKER_ID: ${WORKER_ID:-vps-1}

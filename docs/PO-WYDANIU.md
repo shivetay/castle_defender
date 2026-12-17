@@ -13,10 +13,10 @@ Gdzie co robisz:
 
 | Krok | Gdzie |
 |---|---|
-| 0. Test przed wydaniem | telefon z debug APK, VPS (`test-env`), przeglądarka |
+| 0. Test przed wydaniem | telefon z debug APK, przeglądarka, VPS (`test-env`) |
 | 1. Wydanie w GitHubie | komputer z repo (albo VPS) i przeglądarka |
 | 2. Supabase | komputer z Supabase CLI i Dashboard |
-| 3. Worker | **VPS** (SSH) |
+| 3. Worker | przeglądarka (GitHub → Actions); ręcznie **VPS** (SSH) |
 | 3.3 i 5 (SQL) | Supabase → SQL Editor, liczby wpisujesz ręcznie |
 | 4. Google Play | przeglądarka |
 | 6. Progi wersji (SQL) | Supabase → SQL Editor, po publikacji w Play |
@@ -57,12 +57,12 @@ Migracje i Edge Functions trafiają na test same po każdym merge'u na `main`, k
 
 2. **Build testowy:** Actions → **Wydanie** → Run workflow na `main`. Debug APK z tego przebiegu wskazuje bazę
    testową i ma testowe reklamy Google; pack `verify_$SIM.pck` też jest w artefaktach.
-3. **Worker testowy** na VPS: skopiuj pack do `/root/castle_defender_test/server/verifier/packs/`, ustaw
-   `SIM_VERSION` w tamtym `.env` i dodaj wersję na teście
-   (`insert into private.sim_versions (version, supported) values ($SIM, true);` w SQL Editorze `dunholm_dev`), potem:
+3. **Worker testowy:** Actions → **Wdrożenie weryfikatora** → Run workflow na `main`, `target: test`, wersja `$V`.
+   Bierze pack z ostatniego przebiegu „Wydanie” z tą wersją, włącza workera na 2 h i dodaje wersję do
+   `private.sim_versions` na `dunholm_dev`. Gdy potrzebujesz więcej czasu, na VPS:
 
    ```bash
-   test-env up 2h
+   test-env up 4h
    ```
 
 4. **Na telefonie z debug APK:** logowanie, budowa, atak na bota, atak PvP między dwoma kontami testowymi,
@@ -195,6 +195,14 @@ osobna funkcja: wgraj wtedy wszystkie funkcje, bo każda ma ten kod w swojej pac
 ---
 
 ## 3. Worker weryfikacji na VPS
+
+**Zwykła droga:** Actions → **Wdrożenie weryfikatora** → Run workflow na `main`, `target: production`, wersja `$V`.
+Job czeka na Twoje zatwierdzenie (środowisko GitHub `production`), potem robi kroki 3.1–3.4: kod i obraz na VPS, pack
+z GitHub Release, `verify-pack`, restart i wpis w `private.sim_versions`
+([ADR 0176](castle-defender-vault/ADR/0176-wdrozenie-weryfikatora-z-github-actions.md)). Uruchom go po kroku 2,
+a **przed** publikacją w Google Play. Zielony przebieg znaczy, że worker działa na nowym packu, a wersja jest w bazie.
+Konfiguracja kluczy (raz): `server/verifier/README.md`, sekcja „Deploy from GitHub Actions”.
+Ręczne kroki niżej zostają na wypadek awarii CI. Próg `army_losses_min_sim` z kroku 3.3 zawsze ustawiasz ręcznie.
 
 Wszystko w katalogu `~/castle_defender/server/verifier` (podmień na swoją ścieżkę).
 

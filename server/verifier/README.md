@@ -5,7 +5,7 @@ verification worker.
 
 - Same editor binary / SHA-512 as `.github/scripts/install_godot.sh`
 - Non-root user `verifier` (uid 10001)
-- Packs under `/app/packs` (bake or bind-mount)
+- Packs under `/app/packs` (bind-mount; `.dockerignore` keeps them out of the image)
 - Writable only `/tmp/verifier` (compose uses `read_only` + tmpfs)
 - Wrapper: `worker.py` → `private.claim_verification` / `private.submit_verification`
 
@@ -87,6 +87,39 @@ test-env down                     # stop now
 The test project's queue, `private.sim_versions` and modes (`verification_mode`) are separate from
 production; set them in the test project's SQL editor. Configuration tables are copied from
 production by `tools/copy_test_config.py` (no player data).
+
+## Deploy from GitHub Actions (ADR 0176)
+
+Workflow „Wdrożenie weryfikatora” (`deploy-verifier.yml`, manual, target `test` or `production`) calls `deploy.sh`
+on the VPS over SSH, then adds the version to `private.sim_versions`. `deploy.sh` runs `verify-pack` on the new pack
+before it replaces anything; if a check fails before the restart, the running worker is left alone.
+
+One-time setup (owner). Two keys, one per GitHub environment; each can only run `deploy.sh` with its own target.
+
+1. On the VPS, as root, after this code is on `main`:
+
+   ```bash
+   git -C /root/castle_defender pull --ff-only origin main
+   echo >> /root/.ssh/authorized_keys   # in case the last line has no newline
+   for target in test production; do
+     ssh-keygen -q -t ed25519 -N '' -C "github-$target" -f "/root/deploy_key_$target"
+     echo "restrict,command=\"/root/castle_defender/server/verifier/deploy.sh $target\" $(cat /root/deploy_key_$target.pub)" \
+       >> /root/.ssh/authorized_keys
+   done
+   ```
+
+2. GitHub → Settings → Environments → `test` and `production`, secrets in **each** environment (not repository secrets):
+   - `VPS_HOST`: address of the VPS;
+   - `VPS_HOST_KEY`: first two fields of `/etc/ssh/ssh_host_ed25519_key.pub` (`ssh-ed25519 AAAA…`);
+   - `VPS_DEPLOY_KEY`: whole content of `/root/deploy_key_<target>`, the private key of that target.
+   `SUPABASE_DB_PASSWORD` is already there (`deploy-supabase.yml`).
+3. Delete the private keys from the VPS: `rm /root/deploy_key_*`.
+
+Revoke: delete the `github-<target>` line from `/root/.ssh/authorized_keys`.
+
+By hand as root: `deploy.sh production 0.24.0`, or `deploy.sh test 0.24.0 <sha256> < verify_2400.pck`
+(the `sim_versions` row is then yours to add). Logs never go to the public Actions log; read them on the VPS.
+Tests: `tools/test_verifier_deploy.py`.
 
 ## Image tag
 

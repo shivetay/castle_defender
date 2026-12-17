@@ -35,7 +35,7 @@ RUN set -eu; \
 	rm -f "${ZIP}" "Godot_v${GODOT_VERSION}-stable_linux.x86_64"; \
 	godot --headless --version
 
-# Non-root; packs can be baked in or bind-mounted at /app/packs.
+# Non-root; packs are bind-mounted at /app/packs.
 RUN groupadd --system --gid 10001 verifier \
 	&& useradd --system --uid 10001 --gid verifier --home-dir /app --shell /usr/sbin/nologin verifier \
 	&& mkdir -p /app/packs /tmp/verifier /app/venv \

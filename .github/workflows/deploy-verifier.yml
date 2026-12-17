@@ -1,0 +1,118 @@
+name: Wdrożenie weryfikatora
+
+# ADR 0176. Nowy pack verify_<sim_version>.pck na workera weryfikacji na VPS, restart workera i wpis wersji
+# w private.sim_versions. Tylko ręcznie (Run workflow na main):
+#  - test: pack z artefaktu ostatniego przebiegu „Wydanie” (przed tagiem), worker testowy na 2 h;
+#  - production: pack z GitHub Release vX.Y.Z, w środowisku `production` (zatwierdza właścicielka, tylko z main).
+# Całą pracę na VPS robi server/verifier/deploy.sh. Klucz SSH jest w authorized_keys ograniczony do tego
+# skryptu z jednym celem, więc nie otwiera powłoki roota. Wpis w bazie idzie na końcu: wersja bez packa na
+# VPS dałaby ataki ze statusem `failed`.
+# Sekrety środowiska `test` i `production` (osobne): VPS_HOST, VPS_HOST_KEY (publiczny klucz hosta,
+# „ssh-ed25519 AAAA…”), VPS_DEPLOY_KEY (klucz prywatny) i SUPABASE_DB_PASSWORD (jak w deploy-supabase.yml).
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Worker: test albo production (production czeka na zatwierdzenie)"
+        type: choice
+        options: [test, production]
+        default: test
+      version:
+        description: "Wersja gry, np. 0.24.0"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read # artefakt packa z przebiegu „Wydanie” (tylko test)
+
+# bez anulowania: przerwane wdrożenie mogłoby zostawić workera w połowie restartu
+concurrency:
+  group: deploy-verifier
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Weryfikator (${{ inputs.target }})
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ inputs.target }}
+    env:
+      TARGET: ${{ inputs.target }}
+      VERSION: ${{ inputs.version }}
+      SUPABASE_PROJECT_REF: ${{ inputs.target == 'production' && 'wabeqpqrllwolhsceycd' || 'zghohibhwpkqmfdiqizq' }}
+      # session pooler (IPv4), te same hosty co w deploy-supabase.yml
+      SUPABASE_POOLER_HOST: ${{ inputs.target == 'production' && 'aws-0-eu-west-1.pooler.supabase.com' || 'aws-1-eu-west-1.pooler.supabase.com' }}
+    steps:
+      - name: Wersja i sekrety
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          if ! [[ "$VERSION" =~ ^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]]; then
+            echo "::error::Wersja musi mieć postać X.Y.Z, np. 0.24.0"
+            exit 1
+          fi
+          echo "SIM=$((BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3]))" >> "$GITHUB_ENV"
+          for name in VPS_HOST VPS_HOST_KEY VPS_DEPLOY_KEY SUPABASE_DB_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Brak sekretu $name w środowisku $TARGET"
+              exit 1
+            fi
+          done
+
+      # Artefakt z przebiegu w tym repo, nigdy z forka: fork może nazwać swój artefakt tak samo.
+      - name: Pack z przebiegu „Wydanie” (test)
+        if: inputs.target == 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          run_id="$(gh api "repos/$GH_REPO/actions/artifacts?name=verify_$SIM.pck&per_page=50" --jq '
+            [.artifacts[] | select(.expired | not)
+             | select(.workflow_run.head_repository_id == .workflow_run.repository_id)]
+            | sort_by(.created_at) | last | .workflow_run.id // empty')"
+          if [ -z "$run_id" ]; then
+            echo "::error::Brak artefaktu verify_$SIM.pck. Uruchom najpierw Wydanie na gałęzi z wersją $VERSION"
+            exit 1
+          fi
+          echo "Pack z przebiegu $run_id"
+          gh run download "$run_id" --name "verify_$SIM.pck" --dir pack
+          (cd pack && sha256sum -c "verify_$SIM.pck.sha256")
+
+      - name: Pack i restart workera na VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_HOST_KEY: ${{ secrets.VPS_HOST_KEY }}
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+        run: |
+          umask 077
+          dir="$(mktemp -d)"
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$VPS_DEPLOY_KEY" | tr -d '\r' > "$dir/key"
+          printf 'castle-vps %s\n' "$VPS_HOST_KEY" > "$dir/known_hosts"
+          vps() {
+            ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 \
+              -o HostKeyAlias=castle-vps -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+              -o ServerAliveInterval=30 "root@$VPS_HOST" "$1"
+          }
+          if [ "$TARGET" = production ]; then
+            vps "$VERSION" < /dev/null
+          else
+            sha="$(sha256sum < "pack/verify_$SIM.pck" | cut -d' ' -f1)"
+            vps "$VERSION $sha" < "pack/verify_$SIM.pck"
+          fi
+
+      # on conflict do nothing: wersji wyłączonej ręcznie (supported = false) wdrożenie nie włącza z powrotem.
+      - name: Wersja symulacji w bazie
+        env:
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          psql "host=$SUPABASE_POOLER_HOST port=5432 user=postgres.$SUPABASE_PROJECT_REF dbname=postgres sslmode=require connect_timeout=20" \
+            --no-psqlrc -v ON_ERROR_STOP=1 -v sim="$SIM" <<'SQL'
+          insert into private.sim_versions (version) values (:sim) on conflict (version) do nothing;
+          select version, supported from private.sim_versions order by version desc limit 5;
+          SQL

@@ -1464,6 +1464,7 @@ i `CHANGELOG.md`.
 | `release.yml` | tag `vX.Y.Z` | CI, debug APK (z wtyczką zimowej ikony i sprawdzeniem scalonego manifestu, ADR 0155: bez aliasu zimy job kończy się błędem), GitHub Release z opisem z changelogu (APK do pobrania na telefon), pack weryfikacji, AAB i jego wgranie na test wewnętrzny w Google Play (ADR 0138), a po zatwierdzeniu debug APK na Dysk Google (ADR 0170) |
 | `release.yml` (ręcznie) | Actions → Wydanie → Run workflow | CI, debug APK, pack weryfikacji i AAB jako artefakty (przebieg → Artifacts), bez Release; z zaznaczonym `play_internal` AAB idzie też na test wewnętrzny; z `main` po zatwierdzeniu debug APK idzie na Dysk Google |
 | `prepare-release.yml` | Actions → Przygotuj wydanie → Run workflow | changelog z PR-ów, nowa wersja, PR „Wydanie X.Y.Z” |
+| `deploy-verifier.yml` | Actions → Wdrożenie weryfikatora → Run workflow | pack weryfikacji na workera na VPS, restart i wpis w `private.sim_versions`; cel `test` albo `production` (po zatwierdzeniu, ADR 0176) |
 | `dependabot.yml` | co miesiąc | PR z aktualizacjami akcji |
 
 Godot jest pobierany z oficjalnych wydań i weryfikowany przypiętą sumą SHA-512

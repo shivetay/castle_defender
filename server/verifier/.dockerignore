@@ -8,3 +8,7 @@ __pycache__/
 test_worker_unit.py
 .dockerignore
 *.service
+packs/*.pck
+packs/*.sha256
+deploy.sh
+test-env.sh
