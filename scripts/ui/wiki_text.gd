@@ -25,6 +25,15 @@ const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza 
 ## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
 const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
+## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
+const AGE_VI_DEFENSE_TEXTS := {
+	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
+	BuildingTypes.Kind.CASEMATE: ["Stoi w linii muru, a kurtyna łączy się z nią z każdej strony, bez obracania. Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z trzech dział. Mangonela słabo kruszy jej sklepienie, ale granaty Grenadiera biją ją mocniej.",
+			"Dwór epoki VI pozwala na 2 Kazamaty, każdy kolejny poziom Dworu na jedną więcej."],
+	BuildingTypes.Kind.REDOUBT: ["Stoi osobno przed murami: kurtyna się z nią nie łączy i nie ma tu stanowisk strzelców. Działo (po badaniu Otwory strzelnicze) ma własny zapas prochu, więc strzela bez Prochowni. Granaty Grenadiera biją ją mocniej.", OUTWORK_LIMIT_TEXT],
+	BuildingTypes.Kind.LUNETTE: ["Stoi osobno przed murami, a grot sam patrzy od Dworu. Strzela z łuków i z działa, które sięga dalej niż w basztach. Działo wymaga badania Otwory strzelnicze i gotowej Prochowni.", OUTWORK_LIMIT_TEXT],
+}
+const OUTWORK_LIMIT_TEXT := "Dwór epoki VI pozwala na 1 taki budynek, od VI.3 na 2, a od VI.5 na 3. Reduty i Forty zewnętrzne liczą się osobno."
 ## Limit budynków produkcji i Magazynu (#1025, ADR 0145) i wytwórców (ADR 0150): liczby z BuildConfig.COUNT_LIMITS i BUILDING_SLOT_GOLD.
 const COUNT_LIMIT_TEXT := "Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do VI. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
 ## Wytwórcy (ADR 0150): ten sam limit w każdej epoce.
@@ -346,6 +355,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.BASTION:
 		out.append(Lang.t(BASTION_TEXT))
 		out.append(Lang.t(CROSSFIRE_TEXT))
+	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
+		out.append(Lang.t(text))
 	if BuildConfig.has_building_slots(kind):
 		var limits: Array = BuildConfig.COUNT_LIMITS[kind]
 		if limits.count(limits[0]) == limits.size():
@@ -459,6 +470,7 @@ static func class_entries() -> Array[Entry]:
 	var grenade := Entry.new(Lang.t("Granaty"), -1)
 	grenade.body.append(Lang.t("Cel dostaje całe obrażenia, a inni wrogowie tuż obok połowę. W ataku granat bije też budynki w zasięgu wybuchu."))
 	grenade.body.append(Lang.t("Mury i tarcze osłaniają przed granatem jak przed strzałą."))
+	grenade.body.append(Lang.t("Kazamatę i Redutę granat bije mocniej niż inne budynki."))
 	grenade.body.append(Lang.t("Granat nie podpala drewna, to robią garnki Ogniomistrza."))
 	grenade.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.GRENADE_UNITS)))
 	out.append(grenade)

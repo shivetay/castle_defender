@@ -56,6 +56,8 @@ extends RefCounted
 ## i O17) zamykają Obronę epoki V (#1084, ADR 0182). Technologie epoki VI dojdą w swoich ticketach.
 ## Piechota epoki VI (#1087, ADR 0179): A17 Bagnet (epoka V, wymaga A15) daje Fizyliera, A19 Kolumna szturmowa Grenadiera,
 ## a A29 Strzelcy lekcy Woltyżera (epoka VI, wymagają A17).
+## Obrona epoki VI (#1085, ADR 0180): O20 Glacis stawia Stok, O21 Kazamaty sklepione Kazamatę, a O22 Reduty Redutę i Fort
+## zewnętrzny.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -144,6 +146,9 @@ const TECHS: Array = [
 	["O16", "Rawelin", Branch.DEFENSE, 4, false, ["O12", "O14"], "budynek Rawelin (wkrótce)"],
 	["O17", "Krzyżowy ogień", Branch.DEFENSE, 4, false, ["O14"], "Bastion: +25% obrażeń strzał i kul, najpierw bije wrogów pod murem"],
 	["O19", "System fortów zewnętrznych", Branch.DEFENSE, 4, true, ["O16", "O17"], "warunek przejścia V → VI"],
+	["O20", "Glacis", Branch.DEFENSE, 5, false, ["O19"], "budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty"],
+	["O21", "Kazamaty sklepione", Branch.DEFENSE, 5, false, ["O17"], "budynek Kazamata: trzy działa, odporna na ogień stromy"],
+	["O22", "Reduty", Branch.DEFENSE, 5, false, ["O19"], "budynki Reduta i Fort zewnętrzny przed murami"],
 	["G1", "Karczowanie lasu", Branch.ECONOMY, 0, true, [], "+20% drewna, warunek przejścia I → II"],
 	["G2", "Żarna", Branch.ECONOMY, 0, false, [], "+15% żywności"],
 	["G18", "Łowiectwo", Branch.ECONOMY, 0, false, [], "budynek Chata łowczego"],

@@ -58,6 +58,8 @@ static func art_level(level: int, kind: int = -1) -> int:
 	# budynek złota (#1036, ADR 0148): każdy z 18 poziomów ma własny rysunek (sztaby złota poziomów epoki)
 	if BuildConfig.is_gold_building(kind):
 		return clampi(level, 0, BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT)
+	if AgeViBuildingArt.draws(kind, lv):
+		return lv
 	if AgeVBuildingArt.draws_wall(kind, lv) or AgeVBuildingArt.draws(kind, lv):
 		return mini(lv, AgeVBuildingArt.LAST_LEVEL)
 	if kind != BuildingTypes.Kind.MANOR:
@@ -115,7 +117,7 @@ func _art_mask(kind: int, mask: int) -> int:
 	return mask
 
 
-## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady i fos (_art_mask), `vertical` tylko dla bramy.
+## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady, fos i Stoku (_art_mask), `vertical` tylko dla bramy.
 ## `lean`: przybudówka przy murze (BuildingArt.Lean, #149), tylko dla rodzajów z BuildingArt.can_lean.
 ## `cells`: obrys budynku w kratkach (BuildGrid.cells_of, #340); zero to rozmiar rodzaju.
 ## `banner`: liga proporca Kwatery weteranów na Donżonie (#817, banner_of); proporzec rysuje się na gotowym obrazie

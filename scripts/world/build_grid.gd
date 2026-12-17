@@ -181,12 +181,15 @@ func place(rect: Rect2i, kind: int = BuildingTypes.Kind.LUMBER_HUT, level: int =
 
 
 ## Grot Bastionu w prostokącie `rect` przy pierwszym ustawieniu (#959): od środka Dworu w stronę środka bastionu
-## (BuildingTypes.facing_toward, na połówkach kratek), więc szyja patrzy do środka zamku. Bez Dworu na Pd.
+## (BuildingTypes.facing_toward, na połówkach kratek), więc szyja patrzy do środka zamku. Gdy Dworu nie ma
+## na siatce (plan ataku po zwiadzie, który go nie odsłonił), od donżonu, którego miejsce gracz zna; bez obu na Pd.
 func default_facing(rect: Rect2i) -> int:
-	var manor := manor_id()
-	if manor == 0:
+	var center := manor_id()
+	if center == 0:
+		center = keep_id()
+	if center == 0:
 		return BuildingTypes.Facing.S
-	var m := buildings[manor]
+	var m := buildings[center]
 	return BuildingTypes.facing_toward(m.position * 2 + m.size, rect.position * 2 + rect.size)
 
 
@@ -614,7 +617,8 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false, rotated: 
 		return _wall_candidates(c, kind)
 	if kind != BuildingTypes.Kind.GATE:
 		# wieża łączy się z linią umocnień, więc staje w niej, a nie obok; Dwór i donżon stoją od startu
-		if stick and not BuildingTypes.is_tower(kind) and kind != BuildingTypes.Kind.PLATFORM \
+		if stick and not BuildingTypes.is_tower(kind) and not BuildingTypes.is_outwork(kind) \
+				and kind != BuildingTypes.Kind.PLATFORM and kind != BuildingTypes.Kind.GLACIS \
 				and not BuildingTypes.is_unique(kind):
 			return _stick_candidates(c, kind, size)
 		if BuildingTypes.is_tower(kind) and _is_palisade(c):
@@ -733,7 +737,7 @@ func wall_side(id: int) -> Array:
 		return none
 	var kind := kinds[id]
 	if BuildingTypes.is_wall_line(kind) or BuildingTypes.is_moat(kind) or BuildingTypes.is_tower(kind) \
-			or kind == BuildingTypes.Kind.GATE:
+			or BuildingTypes.is_outwork(kind) or kind in [BuildingTypes.Kind.GATE, BuildingTypes.Kind.GLACIS]:
 		return none
 	var r := buildings[id]
 	var best := none
@@ -1055,13 +1059,14 @@ func upgrade(id: int) -> bool:
 
 
 ## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) i sucha liczą jako
-## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask). Bastion (#959) zamiast maski ma kierunek
+## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask), a Stok (#1085) sąsiednie Stoki. Bastion (#959) i Fort
+## zewnętrzny (#1085) zamiast maski mają kierunek
 ## grotu (facing_of), od którego zależy jego rysunek. `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
 ## jako sąsiadów, bo jej brzeg zdradzałby dalszy ciąg.
 func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
 		return 0
-	if kinds[id] == BuildingTypes.Kind.BASTION:
+	if BuildingTypes.points_out(kinds[id]):
 		return facing_of(id)
 	var c := buildings[id].position
 	var mask := 0
@@ -1071,6 +1076,10 @@ func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	for i in dirs.size():
 		var other := building_at(c + dirs[i])
 		if other == 0:
+			continue
+		if kinds[id] == BuildingTypes.Kind.GLACIS:
+			if kinds[other] == BuildingTypes.Kind.GLACIS and not hidden.has(other):
+				mask |= bits[i]
 			continue
 		if moat:
 			if BuildingTypes.is_moat(kinds[other]) and not hidden.has(other):

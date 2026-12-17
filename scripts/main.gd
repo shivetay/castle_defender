@@ -37,7 +37,7 @@ const WATER_HINT := "%s musi stać tuż przy rzece"
 const PLATFORM_HINT := "Hurdycję stawiasz na gotowym wale grodowym"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
-## Krycie Bastionu w ramce podglądu (#959, _draw_facing_ghost): grot widać, a teren pod spodem też.
+## Krycie Bastionu i Fortu zewnętrznego w ramce podglądu (#959, _draw_facing_ghost): grot widać, a teren pod spodem też.
 const PREVIEW_GHOST_ALPHA := 0.6
 ## Obrót grotu Bastionu przed wskazaniem miejsca (#959): grot od Dworu zależy od miejsca, więc najpierw miejsce.
 const FACING_NEEDS_SPOT := "Najpierw dotknij miejsca na Bastion"
@@ -6193,9 +6193,9 @@ func _draw() -> void:
 		_draw_defence()
 
 
-## Półprzezroczysty Bastion w ramce podglądu (#959): widać, gdzie patrzy grot, zanim gracz dotknie Buduj.
+## Półprzezroczysty Bastion albo Fort zewnętrzny w ramce podglądu (#959, #1085): widać, gdzie patrzy grot, zanim gracz dotknie Buduj.
 func _draw_facing_ghost(frame: Rect2i) -> void:
-	if _preview == null or _selected_id != 0 or not frame.has_area() or not BuildingTypes.has_facing(_preview.kind):
+	if _preview == null or _selected_id != 0 or not frame.has_area() or not BuildingTypes.points_out(_preview.kind):
 		return
 	var level := BuildQueue.new_level(_preview.kind, _preview.age)
 	var tex := textures.draw_building(_preview.kind, level, BuildingTypes.State.INTACT, _preview.facing_on(grid))

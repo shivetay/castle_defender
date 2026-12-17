@@ -65,6 +65,10 @@ building.gold_mine,budynki,Kopalnia złota,Szyb złota,Gold mine,Gold mine,OK,EN
 building.gold_foundry,budynki,Odlewnia złota,Odlewnia,Gold foundry,Foundry,OK,EN draft,66,56,,#1038
 building.exchange,budynki,Kantor,Kantor,Exchange,Exchange,OK,EN draft,30,40,,#1040 (od poz. 13 Bank, #1041)
 building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
+building.glacis,budynki,Stok,Stok,Glacis,Glacis,OK,EN draft,18,28,,epoka VI (#1085)
+building.casemate,budynki,Kazamata,Kazamata,Casemate,Casemate,OK,EN draft,39,39,,epoka VI (#1085)
+building.redoubt,budynki,Reduta,Reduta,Redoubt,Redoubt,OK,EN draft,28,33,,epoka VI (#1085)
+building.lunette,budynki,Fort zewnętrzny,Fort,Outer fort,Fort,OK,EN draft,18,18,,epoka VI (#1085)
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
 good.bone,towary,Kość,,Bone,,OK,EN draft,19,19,,
@@ -267,6 +271,9 @@ tech.o13,badania,Mury obniżone i pogrubione,,Low thick walls,,OK,EN draft,120,7
 tech.o14,badania,Szkoła włoska,,Italian school,,OK,EN draft,61,62,,
 tech.o16,badania,Rawelin,,Ravelin,,OK,EN draft,34,34,,
 tech.o19,badania,System fortów zewnętrznych,,Outer fort system,,OK,EN draft,123,77,,
+tech.o20,badania,Glacis,,Glacis,,OK,EN draft,28,28,,#1085
+tech.o21,badania,Kazamaty sklepione,,Vaulted casemates,,OK,EN draft,85,82,,#1085
+tech.o22,badania,Reduty,,Redoubts,,OK,EN draft,27,38,,#1085
 tech.g1,badania,Karczowanie lasu,,Forest clearing,,OK,EN draft,77,70,,
 tech.g2,badania,Żarna,,Quern,,OK,EN draft,24,24,,
 tech.g18,badania,Łowiectwo,,Hunting,,OK,EN draft,44,32,,

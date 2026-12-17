@@ -29,9 +29,10 @@ func _init(c: Vector2i, building_kind: int, segment_length: int = 1, segment_ver
 	facing = build_facing if BuildingTypes.has_facing(building_kind) else -1
 
 
-## Grot, z którym stanie Bastion z podglądu (#959): wybrany albo od Dworu w obecnej ramce; -1 dla innych rodzajów.
+## Grot budynku z podglądu: Bastionu (#959) wybrany albo od Dworu w obecnej ramce, Fortu zewnętrznego (#1085) zawsze od
+## Dworu; -1 dla innych rodzajów.
 func facing_on(grid: BuildGrid) -> int:
-	if not BuildingTypes.has_facing(kind):
+	if not BuildingTypes.points_out(kind):
 		return -1
 	return facing if facing >= 0 else grid.default_facing(frame(grid))
 

@@ -215,6 +215,11 @@ w sekcji „Następny etap”.
   Grenadiera trafia obszar 3×3 (sąsiedzi celu połowę), a A19 daje +15 morale oddziałom ataku z samej lekkiej i ciężkiej
   piechoty. Nowe towary od VI.1: karabin (Puszkarz) i granat (Prochownia, która wchodzi do skupienia produkcji). Migracja
   `age_six_infantry` uczy serwer 46 jednostek, 44 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
+- Obrona epoki VI (#1085, ADR 0180): cztery nowe budynki od VI.1. Stok (O20) to odcinki 1×1 jak fosa: kule nad nim zadają
+  budynkom 75%, a atakujący na nim dostaje od strzał i kul 15–35% więcej. Kazamata (O21) stoi w linii muru, ma strzały i 3 działa,
+  a mangonela zadaje jej 40%. Reduta i Fort zewnętrzny (O22) stoją przed murami: Reduta ma działo bez Prochowni, Fort
+  strzały i działo o zasięgu 12 z grotem od Dworu. Granaty biją Kazamatę i Redutę za 150%. Limity rosną z Dworem do 6, 3 i 3.
+  Migracja `age_six_defense` uczy serwer budynków, technologii i limitów. Liczby są tymczasowe, epoka dalej zamknięta.
 - Technologie epoki V w drzewku (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (po O14), G13 Wielki piec
   (po G10 i G23), A56 Hajducy (po A55) i A57 Gwardia (po A49 i A24), w podzakładce V każdej gałęzi. Efekty są
   „wkrótce”, dopóki nie podepną ich zadania budynków i jednostek z #46. Migracja `age_five_techs` dopisuje je

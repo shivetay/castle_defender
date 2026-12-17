@@ -170,6 +170,9 @@ var water_moat: Dictionary[Vector2i, int] = {}
 ## Częstokół obrońcy (#390, O4, ADR 0092): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi,
 ## ale rani i spowalnia tylko konnicę atakującego (UnitClass.FAST).
 var stakes: Dictionary[Vector2i, int] = {}
+## Stok obrońcy (#1085, O20, ADR 0180): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi. Kula nad nim
+## rykoszetuje (ricochet), a atakujący na nim dostaje więcej od strzał i kul obrońcy (exposed_damage).
+var glacis: Dictionary[Vector2i, int] = {}
 ## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
 ## nie ranią. Postęp budowy: kratka → ile ticków już pracowano (raz na tick, ilu by Cieśli nie było) i tick
 ## ostatniej pracy. Wszystko wchodzi do skrótu stanu.
@@ -342,16 +345,19 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 					b._cells[y * grid.terrain.size + x] = 0
 			continue
 		if BuildingTypes.is_passable(grid.kinds[id]):
-			# fosa (#35, #446) to rów, a Częstokół (#390) pale: kratka jest wolna dla drogi i działa na tego,
-			# kto na niej stoi
+			# fosa (#35, #446) to rów, Częstokół (#390) pale, a Stok (#1085) nasyp: kratka jest wolna dla drogi i działa
+			# na tego, kto na niej stoi
 			var wet := grid.kinds[id] == BuildingTypes.Kind.WATER_MOAT
 			var stake := grid.kinds[id] == BuildingTypes.Kind.STAKES
+			var slope := grid.kinds[id] == BuildingTypes.Kind.GLACIS
 			for y in range(grid.buildings[id].position.y, grid.buildings[id].end.y):
 				for x in range(grid.buildings[id].position.x, grid.buildings[id].end.x):
 					if wet:
 						b.water_moat[Vector2i(x, y)] = grid.levels[id]
 					elif stake:
 						b.stakes[Vector2i(x, y)] = grid.levels[id]
+					elif slope:
+						b.glacis[Vector2i(x, y)] = grid.levels[id]
 					else:
 						b.moat[Vector2i(x, y)] = grid.levels[id]
 					b._cells[y * grid.terrain.size + x] = 0
@@ -525,9 +531,12 @@ func _fortify() -> void:
 
 # --- Generałowie (#31) ------------------------------------------------------------------------------
 
-## Czy budynek `kind` to umocnienie dla generałów epoki III (#789): wał, palisada, Pomost, brama albo baszta.
+## Czy budynek `kind` to umocnienie dla generałów epoki III (#789): wał, palisada, Pomost, brama, baszta albo dzieło
+## zewnętrzne (#1085: Reduta, Fort zewnętrzny).
 static func fortification(kind: int) -> bool:
-	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
+	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind) \
+			or BuildingTypes.is_outwork(kind)
+
 
 ## Czy budowla `st` to część motte (#600): Kopiec albo baszta, która styka się bokiem z Kopcem (_link_mounds).
 func is_motte(st: Structure) -> bool:
@@ -811,11 +820,10 @@ func step() -> void:
 		_heal_attackers()
 	for id: int in structures:
 		var s := structures[id]
-		if s.hp > 0 and (BuildingTypes.is_tower(s.kind) \
-				or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
+		if s.hp > 0 and (shoots_arrows(s.kind) or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
 			_tower_act(s)
-			if s.kind == BuildingTypes.Kind.ROUND_TOWER or s.kind == BuildingTypes.Kind.BASTION:
-				_gun_act(s)
+		if s.hp > 0 and artillery_tower(s.kind, s.level):
+			_gun_act(s)
 		if s.hp > 0 and s.burning > 0:
 			_burn(s)
 	_stepping = false
@@ -1055,6 +1063,9 @@ func checksum() -> int:
 	for c: Vector2i in stakes:  # bez Częstokołu (#390) stare sumy bez zmian
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, stakes[c] + 390)
+	for c: Vector2i in glacis:  # bez Stoku (#1085) stare sumy bez zmian
+		h = _mix(h, c.x * 256 + c.y)
+		h = _mix(h, glacis[c] + 1085)
 	for c: Vector2i in bridges:
 		h = _mix(h, c.x * 256 + c.y + 65536)
 	for c: Vector2i in _bridge_work:
@@ -1950,6 +1961,8 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged and enemy.unit == UnitTypes.Unit.SHIELDBEARER and general_is(enemy.side, Generals.Kind.SHIELD_MASTER):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.SHIELD_MASTER_ARROW_PERCENT / 100  # Mistrz tarcz (#826): Tarczownik od strzał
+	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
+		dmg = exposed_damage(enemy, dmg)  # Stok (#1085): strzały i kule, nie granaty
 	dmg = _bow_master(f, _crossbow_master(f, dmg))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
@@ -2055,7 +2068,8 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
 ## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy. Garnek
-## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT).
+## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT). Ogień stromy (STEEP_FIRE_UNITS) słabiej bije
+## Kazamatę, a granat mocniej Kazamatę i Redutę (#1085, ADR 0180).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0
@@ -2067,16 +2081,52 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if BattleConfig.FIRE_POT_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		@warning_ignore("integer_division")
 		dmg = dmg * BattleConfig.FIRE_POT_VS_WOOD_PERCENT / 100
+	if kind == BuildingTypes.Kind.CASEMATE and BattleConfig.STEEP_FIRE_UNITS.has(unit):
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.CASEMATE_STEEP_PERCENT / 100
+	if BattleConfig.GRENADE_UNITS.has(unit) and BattleConfig.GRENADE_WEAK_KINDS.has(kind):
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.GRENADE_VS_WEAK_PERCENT / 100
 	return dmg
 
 
 ## Obrażenia `dmg` strzelca `f` w budynek `s` według tabeli kul (#612, ADR 0076): działa (BattleConfig.BALL_UNITS)
-## dostają procent materiału celu, a strona z A14 Kule żeliwne więcej przeciw kamieniowi. Inne jednostki bez zmian.
+## dostają procent materiału celu, a strona z A14 Kule żeliwne więcej przeciw kamieniowi; kula znad Stoku (#1085, ricochet)
+## zadaje GLACIS_BALL_PERCENT% tego. Inne jednostki bez zmian.
 func ball_damage(f: Fighter, s: Structure, dmg: int) -> int:
 	if not BattleConfig.BALL_UNITS.has(f.unit):
 		return dmg
 	@warning_ignore("integer_division")
-	return dmg * ball_percent(f.side, s) / 100
+	var out := dmg * ball_percent(f.side, s) / 100
+	if ricochet(f.cell(), impact_cell(f, s.rect)):
+		@warning_ignore("integer_division")
+		return out * BattleConfig.GLACIS_BALL_PERCENT / 100
+	return out
+
+
+## Czy kula z kratki `from` w kratkę `hit` rykoszetuje na Stoku (#1085, ADR 0180): któraś z GLACIS_REACH ostatnich kratek
+## jej toru przed celem to Stok. Tor idzie po kratkach dłuższej osi, w liczbach całkowitych, bez kratki strzelca i celu.
+## Kilka kratek Stoku na torze liczy się raz.
+func ricochet(from: Vector2i, hit: Vector2i) -> bool:
+	if glacis.is_empty():
+		return false
+	var d := from - hit
+	var n := maxi(absi(d.x), absi(d.y))
+	for k in range(1, mini(BattleConfig.GLACIS_REACH, n - 1) + 1):
+		@warning_ignore("integer_division")
+		var c := hit + Vector2i((2 * d.x * k + signi(d.x) * n) / (2 * n), (2 * d.y * k + signi(d.y) * n) / (2 * n))
+		if glacis.has(c):
+			return true
+	return false
+
+
+## Obrażenia `dmg` od strzały albo kuli obrońcy w `t`: atakujący na Stoku (#1085) jest odsłonięty i dostaje
+## o BattleConfig.glacis_exposed_percent(poziom)% więcej.
+func exposed_damage(t: Fighter, dmg: int) -> int:
+	if t.side != Side.ATTACKER or t.aboard != 0 or not glacis.has(t.cell()):
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * (100 + BattleConfig.glacis_exposed_percent(glacis[t.cell()])) / 100
 
 
 ## Procent obrażeń kuli strony `side` w budynek `s`: materiał z O13 i O15 obrońcy (mur obniżony, Kurtyna ziemna),
@@ -2659,7 +2709,7 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	_walk_to(f, t, true)
 
 
-## Baszta (BuildingTypes.is_tower), którą atakujący piechur albo strzelec ma burzyć (#756, ADR 0094): trzymana
+## Baszta (BuildingTypes.is_tower) albo dzieło zewnętrzne (is_outwork, #1085), które atakujący piechur albo strzelec ma burzyć (#756, ADR 0094): trzymana
 ## w `Fighter.tower`, póki stoi, a bez niej najbliższa żywa baszta, w której zasięgu (tower_range) jednostka stoi;
 ## przy równej odległości niższe id. Null dla obrońcy, konnicy, jednostek specjalnych i machin albo gdy żadna
 ## baszta jednostki nie sięga.
@@ -2699,11 +2749,11 @@ static func _tower_breaker(unit: int) -> bool:
 			or cls == RecruitmentConfig.UnitClass.RANGED)
 
 
-## Id baszt bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
+## Id baszt i dzieł zewnętrznych bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
 func _tower_ids() -> Array[int]:
 	if not _towers_listed:
 		for id: int in structures:
-			if BuildingTypes.is_tower(structures[id].kind):
+			if BuildingTypes.is_tower(structures[id].kind) or BuildingTypes.is_outwork(structures[id].kind):
 				_towers.append(id)
 		_towers.sort()
 		_towers_listed = true
@@ -4450,7 +4500,7 @@ func _tower_act(s: Structure) -> void:
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
 	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
-	dmg = mantlet_damage(best, dmg)  # Kot (#105): wieża strzela strzałami
+	dmg = exposed_damage(best, mantlet_damage(best, dmg))  # Kot (#105): wieża strzela strzałami; Stok (#1085)
 	_hurt(best, _roll(dmg, _tower_percent()))
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
@@ -4469,26 +4519,30 @@ func crossfire_damage(s: Structure, dmg: int) -> int:
 
 
 ## Czy budynek `kind` na poziomie `level` ma miejsca na działa (#614): Baszta okrągła od epoki III (poziom 16, Baszta
-## artyleryjska) i Bastion (#959). Wspólne dla bitwy (gun_slots) i planu obrony (DefensePanel.gun_reach, #784).
+## artyleryjska), Bastion (#959), Kazamata i dzieła zewnętrzne (#1085). Wspólne dla bitwy (gun_slots) i planu obrony (DefensePanel.gun_reach, #784).
 static func artillery_tower(kind: int, level: int) -> bool:
-	if kind == BuildingTypes.Kind.BASTION:
+	if BattleConfig.GUN_SLOTS.has(kind):
 		return level >= 1
 	return kind == BuildingTypes.Kind.ROUND_TOWER and Ages.of_level(level) >= 3
 
 
 ## Miejsca na działa obrońcy w budynku `s` (#614): z O11 Otwory strzelnicze obrońcy Baszta artyleryjska
-## (artillery_tower) ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, Bastion (#959) BASTION_GUN_SLOTS, reszta 0. Działa
+## (artillery_tower) ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, rodzaje z BattleConfig.GUN_SLOTS swoją liczbę, reszta 0. Działa
 ## strzelają w _gun_act (#629).
 func gun_slots(s: Structure) -> int:
 	if not artillery_tower(s.kind, s.level) or not has_tech(Side.DEFENDER, "O11"):
 		return 0
-	if s.kind == BuildingTypes.Kind.BASTION:
-		return BattleConfig.BASTION_GUN_SLOTS
-	return BattleConfig.ARTILLERY_TOWER_GUN_SLOTS
+	return int(BattleConfig.GUN_SLOTS.get(s.kind, BattleConfig.ARTILLERY_TOWER_GUN_SLOTS))
+
+
+## Czy budynek `kind` strzela strzałami sam, bez załogi: baszta w linii muru (is_tower) albo Fort zewnętrzny (#1085).
+## Wspólne dla bitwy i planu obrony (DefensePanel.tower_reach).
+static func shoots_arrows(kind: int) -> bool:
+	return BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.LUNETTE
 
 
 ## Czy obrońca ma czym nabijać działa (#629, ADR 0081): stoi żywy budynek z BattleConfig.TOWER_GUN_SUPPLY_KINDS
-## (Prochownia). Prochu nie zużywa.
+## (Prochownia). Prochu nie zużywa. Reduta (#1085, OWN_POWDER_KINDS) ma własny zapas i Prochowni nie potrzebuje.
 func gun_supplied() -> bool:
 	for id: int in structures:
 		var s := structures[id]
@@ -4497,16 +4551,17 @@ func gun_supplied() -> bool:
 	return false
 
 
-## Cel działa w baszcie `s` (#629, ADR 0081) albo null: bez miejsca na działo albo bez Prochowni nikt; inaczej
-## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w pierścieniu TOWER_GUN_MIN_RANGE–TOWER_GUN_RANGE
+## Cel działa w baszcie `s` (#629, ADR 0081) albo null: bez miejsca na działo albo bez Prochowni (poza
+## OWN_POWDER_KINDS) nikt; inaczej
+## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w pierścieniu TOWER_GUN_MIN_RANGE–tower_gun_range
 ## kratek od środka baszty (#751),
 ## a bez niej najbliższy atakujący (bez jadących w Wieży oblężniczej). Przy remisie wcześniejszy na liście jednostek.
 ## Osłona (#106) przejmuje kulę jak strzałę wieży.
 func gun_target(s: Structure) -> Fighter:
-	if gun_slots(s) <= 0 or not gun_supplied():
+	if gun_slots(s) <= 0 or not (BattleConfig.OWN_POWDER_KINDS.has(s.kind) or gun_supplied()):
 		return null
 	var origin := structure_origin(s.rect)
-	var r := BattleConfig.TOWER_GUN_RANGE * BattleConfig.SUB
+	var r := BattleConfig.tower_gun_range(s.kind) * BattleConfig.SUB
 	var m := BattleConfig.TOWER_GUN_MIN_RANGE * BattleConfig.SUB
 	var best: Fighter = null
 	var best_d := 0
@@ -4536,7 +4591,7 @@ func gun_target(s: Structure) -> Fighter:
 
 ## Działa w baszcie `s` w jednym kroku (#629, ADR 0081): po przeładowaniu każde miejsce na działo (gun_slots) strzela
 ## kulą w gun_target. Cel dostaje TOWER_GUN_ATTACK, inni żywi atakujący na kwadracie 3×3 wokół jego kratki
-## AREA_UNIT_PERCENT% tego, każdy z rozrzutem i po osłonie Kota albo Wozu bojowego (mantlet_damage).
+## AREA_UNIT_PERCENT% tego, każdy z rozrzutem, po osłonie Kota albo Wozu bojowego (mantlet_damage) i Stoku (exposed_damage).
 func _gun_act(s: Structure) -> void:
 	if s.gun_cooldown > 0:
 		s.gun_cooldown -= 1
@@ -4549,7 +4604,7 @@ func _gun_act(s: Structure) -> void:
 		fired = true
 		var c := best.cell()
 		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
-		_hurt(best, _roll(artillery_damage(best, mantlet_damage(best, hit)), _tower_percent()))
+		_hurt(best, _roll(exposed_damage(best, artillery_damage(best, mantlet_damage(best, hit))), _tower_percent()))
 		@warning_ignore("integer_division")
 		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100
 		var ar := BattleConfig.AREA_RADIUS
@@ -4558,7 +4613,7 @@ func _gun_act(s: Structure) -> void:
 				continue
 			var oc := o.cell()
 			if absi(oc.x - c.x) <= ar and absi(oc.y - c.y) <= ar:
-				_hurt(o, _roll(artillery_damage(o, mantlet_damage(o, splash)), _tower_percent()))
+				_hurt(o, _roll(exposed_damage(o, artillery_damage(o, mantlet_damage(o, splash))), _tower_percent()))
 		var origin := structure_origin(s.rect)
 		_record(Fx.SHOT, FX_GUN, origin.x, origin.y, best.x, best.y)
 	if fired:
@@ -4583,7 +4638,7 @@ func under_wall(f: Fighter) -> bool:
 	return false
 
 
-## Zasięg strzału baszty (is_tower) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia
+## Zasięg strzału baszty (shoots_arrows) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia
 ## od żywego Kopca, który styka się z nią bokiem (#35). Z kilku Kopców liczy się najwyższa premia.
 func tower_range(s: Structure) -> int:
 	var bonus := 0
@@ -4605,7 +4660,7 @@ static func touches_side(a: Rect2i, b: Rect2i) -> bool:
 func _link_mounds() -> void:
 	for id: int in structures:
 		var s := structures[id]
-		if not BuildingTypes.is_tower(s.kind) and s.kind != BuildingTypes.Kind.KEEP:
+		if not shoots_arrows(s.kind) and s.kind != BuildingTypes.Kind.KEEP:
 			continue
 		var near: Array = []
 		for mid: int in structures:

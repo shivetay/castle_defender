@@ -279,10 +279,10 @@ func test_citadel_art() -> bool:
 	return true
 
 
-## Inne budynki na poziomach 26–30 wyglądają jak na V.5 i mają w cache tę samą teksturę.
+## Inne budynki (poza nową obroną epoki VI, #1085) na poziomach 26–30 wyglądają jak na V.5 i mają w cache tę samą teksturę.
 func test_other_buildings_look_like_v_5() -> bool:
 	for kind in BuildingTypes.count():
-		if kind == K.MANOR or kind == K.TROPHY or BuildConfig.is_gold_building(kind):
+		if kind == K.MANOR or kind == K.TROPHY or BuildConfig.is_gold_building(kind) or AgeViBuildingArt.KINDS.has(kind):
 			continue
 		var v := BuildingArt.make_image(kind, 25, BuildingTypes.State.INTACT, 0b1010)
 		for level in range(26, 31):

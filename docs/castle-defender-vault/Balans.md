@@ -235,6 +235,15 @@ Piechota epoki VI (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty|ADR 0
 
 Karabin (4 żelaza i drewno) i granat (żelazo i proch): po 23–27 na godzinę na VI.1–VI.5. Bagnet (A17) +20% obrażeń o 1 kratkę, Woltyżer −30% obrażeń od artylerii, granat 50% obrażeń sąsiadom celu, A19 +15 morale.
 
+Obrona epoki VI (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort|ADR 0180]]), koszt bazowy Dr/Ka/Ży/Zł i czas:
+
+| Budynek | Koszt | Czas | Wytrzymałość | Ogień |
+| --- | --- | --- | --- | --- |
+| Stok | 10/20/5/0 | 10 s | nie do zburzenia | kule nad nim 75%, wróg na nim +15 … +35% |
+| Kazamata | 150/150/100/12 | 70 s | ×400% | strzały i 3 działa |
+| Reduta | 130/90/60/6 | 50 s | ×300% | 1 działo bez Prochowni |
+| Fort zewnętrzny | 140/110/70/8 | 60 s | ×350% | strzały i 1 działo, zasięg 12 |
+
 ---
 
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)

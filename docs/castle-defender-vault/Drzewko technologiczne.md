@@ -118,9 +118,9 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O17 | Krzyżowy ogień | V | Bastion: strzały i kule +25%, najpierw bije wrogów pod murem (#959, [[ADR/0139-bastion-grot-i-szyja\|ADR 0139]]) | O14 |
 | O18 | Kontrminy | V | zadanie obrony Kontrminy | O15 |
 | O19 | ★ System fortów zewnętrznych | V | warunek przejścia V → VI, 20 zł ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) | O16, O17 |
-| O20 | Glacis | VI | budynek Stok, rykoszety kul | O19 |
-| O21 | Kazamaty sklepione | VI | budynek Kazamata, odporna na haubice | O17 |
-| O22 | Reduty | VI | budynek Reduta | O19 |
+| O20 | Glacis | VI | budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | O19 |
+| O21 | Kazamaty sklepione | VI | budynek Kazamata: trzy działa, odporna na ogień stromy (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | O17 |
+| O22 | Reduty | VI | budynki Reduta i Fort zewnętrzny (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | O19 |
 
 ## Gospodarka (G)
 
