@@ -62,6 +62,8 @@ zostanie potwierdzony w 3 dni.
 - Nowe dane gracza: zakupy, zgody (do 30 dni), blokady, konta testowe. Usuwanie opisuje pkt 7; polityka prywatności (#65)
   musi to wymienić.
 - Sekrety funkcji: `GOOGLE_PLAY_SA`, `RTDN_AUDIENCE`, `RTDN_SERVICE_ACCOUNT` (#889).
+- Panel admina (#895): zakładka „Zakupy” czyta tabele przez RLS, a nicki z `public.admin_player_names` (tylko admin,
+  najwyżej 200 id naraz). Panel nie miesza w jednej grupie ofert płatnych z darmowymi i za reklamę.
 - Dalej: klient (#894), panel admina (#895), próba na żywo po #889. Wersja testowa gry ma inny pakiet niż Play, więc
   prawdziwy zakup da się sprawdzić tylko na produkcji, z konta testowego.
 
