@@ -2182,6 +2182,8 @@ Strzelectwo,Archery
 równo,even
 Równo,Even
 skupienie: %s,focus: %s
+"Nowe wyroby: ulepsz budynek, sama epoka nie wystarczy","New goods: upgrade the building, a new age is not enough"
+Od poz. %s: %s,From lvl %s: %s
 Brak wytwórców z kilkoma wyrobami,No workshops with several products
 "Skupienie: w Statystykach Dworu (Produkcja) przelewasz moc budynku na wybrane wyroby. Więcej jednego, mniej pozostałych.","Focus: in the Manor statistics (Production) you shift a building's capacity to chosen products. More of one, less of the rest."
 Kopalnia złota,Gold mine
