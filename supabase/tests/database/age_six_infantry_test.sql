@@ -1,5 +1,5 @@
 -- Testy piechoty epoki VI (#1087, ADR 0179, migracja `*_age_six_infantry.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: serwer zna 46 rodzajów jednostek, 45 towarów i 44 przepisy (od #643 z saletrą). Fizylier (43, Plac łuczniczy, A17), Woltyżer (44,
+-- Kryteria: serwer zna 50 rodzajów jednostek (od #1089 z artylerią), 45 towarów i 44 przepisy (od #643 z saletrą). Fizylier (43, Plac łuczniczy, A17), Woltyżer (44,
 -- Kwatery, A29) i Grenadier (45, Dwór drużyny, A19) to epoka VI: w zamku epoki V dostają `unit_age`, bez technologii
 -- `unit_locked`. A17 jest w epoce V po A15, a A19 i A29 w epoce VI po A17. Karabin robi Puszkarz od 26 z 4 żelaza i drewna,
 -- granat Prochownia od 26 z żelaza i prochu, po 23 na godzinę na VI.1. Bez towarów zapis odpada (`unit_no_goods`), karabiny
@@ -17,11 +17,11 @@ select plan(66);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 46, '46 rodzajów jednostek');
+select is(private.unit_count(), 50, '50 rodzajów jednostek');
 select is((select array_agg(private.unit_class(u) order by u) from generate_series(43, 45) u), '{2, 0, 1}'::integer[],
   'Fizylier to strzelec, Woltyżer lekka, a Grenadier ciężka piechota');
-select is((select array_agg(private.unit_carry(u) order by u) from generate_series(43, 46) u), '{5, 5, 5, 0}'::integer[], 'udźwig 5');
-select is((select array_agg(private.unit_upkeep(u) order by u) from generate_series(43, 46) u), '{2, 2, 2, 0}'::integer[],
+select is((select array_agg(private.unit_carry(u) order by u) from generate_series(43, 45) u), '{5, 5, 5}'::integer[], 'udźwig 5');
+select is((select array_agg(private.unit_upkeep(u) order by u) from generate_series(43, 45) u), '{2, 2, 2}'::integer[],
   'utrzymanie 2 żywności na godzinę');
 select is((select array_agg(private.train_ms(u, 1) order by u) from generate_series(43, 45) u), '{100000, 100000, 100000}'::bigint[],
   'szkolenie 100 s na poziomie 1');
