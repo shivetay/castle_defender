@@ -11,6 +11,23 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.25.0] - 2026-12-17
+
+### Dodane
+
+- Targ: jedna albo dwie oferty wypełniają cały rząd (#1169)
+- Ranking: zakładki epok, podgląd najlepszych z każdej epoki (#1176)
+- Statystyki: podpowiedź, od którego poziomu budynku dojdą nowe wyroby (#1181)
+- Ochrona słabszych zamków w PvP i nowych graczy, aż zamek będzie gotowy (#1185) (#1186)
+- Generałowie: perki dopasowane do roli i epoki, zmiana za 50 złota (#1184) (#1187)
+
+### Naprawione
+
+- Atak: plan na nowy zamek zaczyna się od zera, bez czekania z poprzedniego ataku (#1168)
+- Odlewnia złota: krótka nazwa „Odlewnia” zamiast „Sztaby” (#1177)
+- Fosa wodna: odcinek 2 i 3 kratek nie cofa już zamku (#1189)
+- Karta Poborcy: całe złoto ze skrzyni, także z Kopalni złota (#1190)
+
 ## [0.24.1] - 2026-12-17
 
 ### Naprawione
