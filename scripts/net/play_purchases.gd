@@ -13,7 +13,8 @@ signal catalog_changed(catalog: BillingNet.Catalog)
 ## a nie dokończony z poprzedniego razu.
 signal settled(code: String, gold: int, own: bool)
 
-enum Step { IDLE, STARTING, PAYING, SETTLING }
+## RECOVERING: Google nie sprzeda paczki, póki nie skończy się jej poprzedni zakup; gra pyta o niego Google.
+enum Step { IDLE, STARTING, PAYING, RECOVERING, SETTLING }
 
 const SINGLETON := "GodotGooglePlayBilling"
 const INAPP := 0
@@ -21,7 +22,8 @@ const INAPP := 0
 const START_MS := 10000
 const SETTLE_MS := 30000
 const RETRY_MS := 4000
-## Po powrocie do gry okno Google jest już zamknięte: tyle czekamy na jego wynik, potem Targ się odblokowuje.
+## Po powrocie do gry okno Google jest już zamknięte: tyle czekamy na jego wynik (i na listę zakupów w RECOVERING),
+## potem Targ się odblokowuje.
 const PAY_RETURN_MS := 10000
 ## Odmowy, po których ten sam token nie przejdzie nigdy na tym koncie.
 const FINAL_ERRORS: Array[String] = ["wrong_account", "bad_purchase"]
@@ -33,7 +35,7 @@ class Item:
 	var product := ""
 	var token := ""
 	var own := false
-	## Koniec ponawiania (zegar monotoniczny); -1: liczy się od pierwszej próby online.
+	## Koniec ponawiania (zegar monotoniczny); -1: liczy się od pierwszej próby online, a zakup z Targu od zapłaty.
 	var until := -1
 
 
@@ -46,6 +48,8 @@ var offer: ShopNet.Offer
 var _start_sent := false
 var _start_until := 0
 var _pay_until := -1
+## Zakup z Targu to w rzeczywistości dokończenie poprzedniego (RECOVERING).
+var _recovered := false
 var _queue: Array[Item] = []
 var _confirm_sent := false
 var _next_try := 0
@@ -111,6 +115,7 @@ func buy(o: ShopNet.Offer, now_ms: int) -> bool:
 		return false
 	offer = o
 	step = Step.STARTING
+	_recovered = false
 	_start_sent = false
 	_start_until = now_ms + START_MS
 	tick(now_ms)
@@ -126,6 +131,11 @@ func tick(now_ms: int) -> void:
 			_end(SupabaseClient.NETWORK_ERROR)
 	if step == Step.PAYING and _pay_until >= 0 and now_ms >= _pay_until:
 		_end("google")
+	if step == Step.RECOVERING:
+		if _pay_until < 0:
+			_pay_until = now_ms + PAY_RETURN_MS
+		elif now_ms >= _pay_until:
+			_end("owned")
 	_settle(now_ms)
 	if _catalog_due and client.load_purchases():
 		_catalog_due = false
@@ -137,14 +147,15 @@ func _process(_delta: float) -> void:
 
 
 func _settle(now_ms: int) -> void:
+	for item: Item in _queue.duplicate():
+		if item.own and item.until < 0:
+			item.until = now_ms + SETTLE_MS  # limit także bez sieci i za innym tokenem, bo karta w Targu czeka
+		var in_flight := _confirm_sent and item == _queue[0]
+		if not in_flight and item.until >= 0 and now_ms >= item.until:
+			_drop(item, "later")  # token zostaje w Google: następna próba po powrocie do gry albo przy starcie
 	if _queue.is_empty() or _confirm_sent:
 		return
 	var item := _queue[0]
-	if item.own and item.until < 0:
-		item.until = now_ms + SETTLE_MS  # zapłata z Targu: limit czasu także bez sieci, bo karta czeka
-	if item.until >= 0 and now_ms >= item.until:
-		_drop("later")  # token zostaje w Google: następna próba po powrocie do gry albo przy starcie
-		return
 	if now_ms < _next_try or not client.confirm_purchase(item.product, item.token):
 		return
 	_confirm_sent = true
@@ -156,7 +167,8 @@ func _settle(now_ms: int) -> void:
 # --- Serwer --------------------------------------------------------------------------------------
 
 func _on_catalog(loaded: BillingNet.Catalog, ok: bool) -> void:
-	catalog = loaded if ok and not loaded.groups.is_empty() else null
+	if ok:  # bez odpowiedzi serwera zostaje ostatni katalog
+		catalog = loaded if not loaded.groups.is_empty() else null
 	if catalog != null:
 		catalog.set_prices(_prices)
 	catalog_changed.emit(catalog)
@@ -185,27 +197,33 @@ func _on_confirmed(result: Dictionary, error: String) -> void:
 	_confirm_sent = false
 	if _queue.is_empty():
 		return
+	var item := _queue[0]
 	if error.is_empty():
 		var status := str(result["status"])
 		if status != "pending":
-			_done.append(_queue[0].token)
-		_drop(status, int(result["gold"]))
+			_done.append(item.token)
+		_drop(item, status, int(result["gold"]))
 	elif error in FINAL_ERRORS:
-		_done.append(_queue[0].token)
+		_done.append(item.token)
 		var told := error == "wrong_account" and _wrong_told
 		_wrong_told = _wrong_told or error == "wrong_account"
-		_drop(error, 0, told)
+		_drop(item, error, 0, told)
 	elif error in STOP_ERRORS:
-		_drop("later")
+		_drop(item, "later")
+	elif not item.own and _queue.size() > 1 and _queue[1].own:
+		# zaległy token ustępuje zakupowi, na który gracz czeka
+		_queue.remove_at(0)
+		_queue.append(item)
+		_next_try = 0
 
 
-## Zdejmuje pierwszy zakup z kolejki. Dokończony z poprzedniego razu milczy, gdy nic się dla gracza nie zmienia.
-func _drop(code: String, gold: int = 0, silent: bool = false) -> void:
-	var item := _queue[0]
-	_queue.remove_at(0)
+## Zdejmuje zakup z kolejki. Dokończony z poprzedniego razu milczy, gdy nic się dla gracza nie zmienia.
+func _drop(item: Item, code: String, gold: int = 0, silent: bool = false) -> void:
+	_queue.erase(item)
 	_next_try = 0
 	if item.own and step == Step.SETTLING:
-		_end(code, gold)
+		# złoto dokończonego zakupu dotarło wcześniej, a teraz zwolniła się paczka: można kupić ją jeszcze raz
+		_end("owned" if _recovered and code == "already" else code, gold)
 	elif not silent and not code in ["pending", "later", "canceled", "refunded"]:
 		settled.emit(code, gold, false)
 
@@ -228,20 +246,26 @@ func _on_connect_error(code: int, _message: String) -> void:
 	_report("connect", code)
 
 
+## Druga próba w trakcie łączenia wraca jako błąd, choć pierwsza się udaje.
+func _connect() -> void:
+	if int(billing.call("get_connection_state")) == BillingClient.ConnectionState.DISCONNECTED:
+		billing.call("start_connection")
+
+
 func _query_prices() -> void:
 	if catalog == null or billing == null:
 		return
 	if bool(billing.call("is_ready")):
 		billing.call("query_product_details", catalog.product_ids(), INAPP)
 	else:
-		billing.call("start_connection")
+		_connect()
 
 
 func _query_purchases() -> void:
 	if bool(billing.call("is_ready")):
 		billing.call("query_purchases", INAPP)
 	else:
-		billing.call("start_connection")
+		_connect()
 
 
 func _on_prices(response: Dictionary) -> void:
@@ -259,12 +283,17 @@ func _on_prices(response: Dictionary) -> void:
 func _on_purchases(response: Dictionary) -> void:
 	if BillingNet.response_code(response) != BillingNet.GOOGLE_OK:
 		return
+	var waiting := false
 	for p in BillingNet.parse_purchases(response):
+		# po powrocie z okna Google ta lista bywa szybsza niż `on_purchase_updated`
+		var own: bool = step in [Step.PAYING, Step.RECOVERING] and p["product"] == offer.product
 		if p["state"] == BillingNet.STATE_PURCHASED:
-			# po powrocie z okna Google ta lista bywa szybsza niż `on_purchase_updated`
-			var own: bool = step == Step.PAYING and p["product"] == offer.product
 			if _enqueue(p, own) and own:
 				step = Step.SETTLING
+		elif p["state"] == BillingNet.STATE_PENDING:
+			waiting = waiting or own
+	if step == Step.RECOVERING:
+		_end("pending" if waiting else "owned")
 
 
 func _on_purchase_updated(response: Dictionary) -> void:
@@ -294,9 +323,11 @@ func _google_failed(code: int) -> void:
 	if code == BillingNet.GOOGLE_CANCELED:
 		_end("canceled")
 	elif code == BillingNet.GOOGLE_OWNED:
-		_done.clear()  # zakup bez consume blokuje następny: serwer ma go dokończyć
+		_done.clear()  # zakup bez consume blokuje następny: serwer ma go dokończyć, a gracz zobaczyć wynik
+		step = Step.RECOVERING
+		_recovered = true
+		_pay_until = -1
 		_query_purchases()
-		_end("owned")
 	else:
 		_report("purchase", code)
 		_end(AdNet.with_number("google", code))

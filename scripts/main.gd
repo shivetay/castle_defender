@@ -303,7 +303,8 @@ var _ads_catalog_due := false
 var _boosts_due := false
 var _ad_reward_due := false
 var purchases: PlayPurchases
-var _purchase_due := false
+## Kupione złoto, które ma przyjść z najbliższym zapisem zamku (tylko do komunikatu).
+var _purchase_gold := 0
 ## Paczka, dla której gracz loguje się z Targu kontem Google (#894); pusty: logowanie z Ustawień.
 var _pay_after_login := ""
 ## Okienko o zakupie innego zamku czeka na wolny ekran.
@@ -774,6 +775,7 @@ func _ready() -> void:
 	shop_panel.look_requested.connect(_on_shop_look)
 	shop_panel.pay_requested.connect(_on_pay_requested)
 	shop_panel.login_requested.connect(_on_pay_login)
+	shop_panel.long_text.connect(_on_shop_long_text)
 	season_ruler_panel = SeasonRulerPanel.new()
 	season_ruler_panel.visible = false
 	layer.add_child(season_ruler_panel)
@@ -3642,7 +3644,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_tick()
 	var got := economy.apply_delta(delta)
 	var text := loot_message(got)
-	if _purchase_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+	if is_purchase_gold(got, _purchase_gold) and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(PURCHASE_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _wave_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(WAVE_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
@@ -3663,7 +3665,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	elif _merchant_due and not text.is_empty():
 		text = Lang.t(MERCHANT_PREFIX) + text.substr(text.find(": ") + 2)
 	_merchant_due = false
-	_purchase_due = false
+	_purchase_gold = 0
 	_wave_reward_due = false
 	_shop_reward_due = false
 	_ad_reward_due = false
@@ -4533,6 +4535,8 @@ func _add_google() -> void:
 
 
 func _on_google_requested() -> void:
+	if google.pending() or net.google_busy():
+		return  # logowanie już trwa (Ustawienia albo Targ): drugie podmieniłoby nonce pierwszego, a wynik i tak przyjdzie
 	if not net.is_online():
 		_show_google_result(GoogleAuth.Result.NETWORK)
 		return
@@ -4567,7 +4571,7 @@ func _show_google_result(result: int, detail: String = "") -> void:
 	settings_panel.show_google_result(result, linked, detail)
 	var product := _pay_after_login
 	_pay_after_login = ""
-	if product.is_empty() or not shop_panel.visible:
+	if product.is_empty() or not shop_panel.visible or shop_panel.merchant:
 		return
 	shop_panel.google_linked = linked
 	shop_panel.pay_done("" if linked else GoogleAuth.message_with_detail(result, detail))
@@ -4576,7 +4580,7 @@ func _show_google_result(result: int, detail: String = "") -> void:
 
 
 func _on_google_conflict() -> void:
-	if not _pay_after_login.is_empty() and shop_panel.visible:
+	if not _pay_after_login.is_empty() and shop_panel.visible and not shop_panel.merchant:
 		# logowanie z Targu (#894): to samo pytanie o inny zamek co w Ustawieniach
 		shop_panel.visible = false
 		settings_panel.open_account()
@@ -5266,7 +5270,7 @@ func _on_shop_pressed() -> void:
 	if purchases != null and purchases.available():
 		shop_panel.google_linked = net.is_google_linked()
 		shop_panel.season = net.season
-		shop_panel.paying = purchases.busy_product()
+		shop_panel.paying = purchases.busy_product() if _pay_after_login.is_empty() else _pay_after_login
 		purchases.refresh()
 	hud.message = Lang.t("Targ: darmowe oferty")
 
@@ -5422,14 +5426,28 @@ func _on_purchase_settled(code: String, gold: int, own: bool) -> void:
 	if own:
 		shop_panel.pay_done(text)
 	if code == "wrong_account":
-		_other_castle_due = true  # za długie na pasek komunikatów
+		# za długie na pasek komunikatów; w otwartym Targu pokazał je już pay_done
+		_other_castle_due = not (own and shop_panel.visible and not shop_panel.merchant)
 		return
 	if paid or code != "already":
 		hud.message = text
 	if paid or code == "already":
-		_purchase_due = true
+		if code == "granted":
+			_purchase_gold += gold
+		elif _purchase_gold == 0:
+			_purchase_gold = gold  # złoto z powiadomienia Google mogło już dotrzeć: wtedy kwota nie pasuje do łupu
 		_save()
 		net.flush()
+
+
+## Czy zmiana zapasów `got` to dokładnie kupione złoto `expected`, a nie łup, który przyszedł po nim.
+static func is_purchase_gold(got: Array[int], expected: int) -> bool:
+	return expected > 0 and got == ([0, 0, 0, expected] as Array[int])
+
+
+func _on_shop_long_text(text: String) -> void:
+	if shop_panel.visible:
+		info_popup.open(Lang.t("Targ"), PackedStringArray([text]))
 
 
 func _pump_other_castle_notice() -> void:

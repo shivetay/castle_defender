@@ -27,9 +27,14 @@ class FakeBilling:
 	var ids: Array = []
 	var bought: Array = []
 	var flow_code := 0
+	## BillingClient.ConnectionState: 0 rozłączony, 1 łączy się.
+	var state := 0
 
 	func start_connection() -> void:
 		connects += 1
+
+	func get_connection_state() -> int:
+		return state
 
 	func is_ready() -> bool:
 		return ready
@@ -167,7 +172,7 @@ func test_edge_contract() -> bool:
 			assert_true(keys.contains('"%s"' % key), "%s zna pole %s" % [req["action"], key])
 	var fake := FakeBilling.new()
 	var real := BillingClient.new()
-	for m: String in ["start_connection", "is_ready", "query_product_details", "query_purchases", "purchase",
+	for m: String in ["start_connection", "get_connection_state", "is_ready", "query_product_details", "query_purchases", "purchase",
 			"set_obfuscated_account_id", "set_obfuscated_profile_id"]:
 		assert_true(real.has_method(m) and fake.has_method(m), "wtyczka ma %s" % m)
 	for s: String in ["connected", "connect_error", "query_product_details_response", "query_purchases_response", "on_purchase_updated"]:
@@ -306,8 +311,10 @@ func test_google_edge_cases() -> bool:
 	_setup()
 	_to_google()
 	_fake.on_purchase_updated.emit({"response_code": BillingNet.GOOGLE_OWNED})
-	assert_eq(_out, [["owned", 0, true]], "niedokończony poprzedni zakup")
-	assert_eq(_fake.purchase_queries, 1, "gra go dokończy")
+	assert_true(_out.is_empty() and _fake.purchase_queries == 1, "gra najpierw pyta o niedokończony zakup")
+	_fake.query_purchases_response.emit({"response_code": 0, "purchases": []})
+	_p.tick(1)
+	assert_eq(_out, [["owned", 0, true]], "Google go nie oddało: spróbuj za chwilę")
 	_free()
 	_setup()
 	_to_google()
@@ -341,6 +348,91 @@ func test_query_before_purchase_signal() -> bool:
 	_p.tick(100_000)
 	assert_eq(_out, [["granted", 150, true]], "jeden wynik")
 	assert_eq([_p.step, _confirms()], [PlayPurchases.Step.IDLE, 1], "Targ wolny, token raz")
+	_free()
+	return true
+
+
+## Niedokończony zakup blokuje następny: gracz dostaje w Targu wynik tamtego zakupu, także drugi raz (L8).
+func test_owned_shows_old_result() -> bool:
+	for c: Array in [[{"error": "wrong_account"}, 409, "wrong_account"], [{"status": "no_consent", "gold": 0}, 200, "no_consent"],
+			[{"status": "already", "gold": 150}, 200, "owned"], [{"status": "granted", "gold": 150}, 200, "granted"]]:
+		_setup()
+		_fake.query_purchases_response.emit(_bought("gold_150", "old"))
+		_p.tick(0)
+		_reply(Call.CONFIRM, {"error": "wrong_account"}, 409)
+		_out.clear()
+		_to_google()
+		_fake.on_purchase_updated.emit({"response_code": BillingNet.GOOGLE_OWNED})
+		assert_true(not _p.busy_product().is_empty(), "karta czeka na wynik")
+		_fake.query_purchases_response.emit(_bought("gold_150", "old"))
+		_reply(Call.CATALOG, _catalog())
+		_p.tick(1)
+		_reply(Call.CONFIRM, c[0] as Dictionary, c[1] as int)
+		assert_eq(_out.size(), 1, "jeden wynik %s" % c[2])
+		assert_eq([_out[0][0], _out[0][2]], [c[2], true], "wynik starego zakupu %s" % c[2])
+		_free()
+	_setup()
+	_to_google()
+	_fake.on_purchase_updated.emit({"response_code": BillingNet.GOOGLE_OWNED})
+	_p.tick(5)
+	_p.tick(5 + PlayPurchases.PAY_RETURN_MS)
+	assert_eq(_out, [["owned", 0, true]], "Google milczy: Targ się odblokowuje")
+	_free()
+	return true
+
+
+func test_failed_catalog_keeps_packs() -> bool:
+	_setup()
+	_to_google()
+	_fake.on_purchase_updated.emit({"response_code": BillingNet.GOOGLE_CANCELED})
+	_p.tick(1)
+	_net.handle_purchase(Call.CATALOG, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	assert_true(_p.catalog != null and not _p.catalog.priced_groups().is_empty(), "brak sieci nie chowa paczek")
+	_p.refresh()
+	_p.tick(2)
+	_reply(Call.CATALOG, {"open": false, "offers": []})
+	assert_true(_p.catalog == null, "serwer nie sprzedaje: paczek nie ma")
+	_free()
+	return true
+
+
+## Zaległy token z odpowiedzią w drodze nie wydłuża czekania na nowy zakup ponad SETTLE_MS.
+func test_old_token_does_not_delay_new() -> bool:
+	_setup()
+	_fake.query_purchases_response.emit(_bought("gold_50", "old"))
+	_p.refresh()
+	_p.tick(0)
+	_p.refresh()
+	_reply(Call.CONFIRM, {"error": "try_again"}, 503)
+	_p.tick(1)
+	_reply(Call.CATALOG, _catalog())
+	_fake.query_product_details_response.emit({"response_code": 0, "product_details": [_price("gold_150")]})
+	_p.buy(_p.catalog.find("gold_150"), 2)
+	_reply(Call.START, {"intent_id": INTENT, "product_id": "gold_150", "account_id": "a".repeat(64), "gold": 150})
+	_p.tick(5000)
+	assert_true(_p._confirm_sent, "stary token w drodze")
+	_fake.on_purchase_updated.emit(_bought("gold_150", "new"))
+	_p.tick(6000)
+	_reply(Call.CONFIRM, {"error": "try_again"}, 503)
+	_p.tick(6001)
+	assert_eq((_net.sent_requests[-1]["body"] as Dictionary).get("purchase_token"), "new", "po odpowiedzi idzie nowy zakup")
+	_reply(Call.CONFIRM, {"error": "try_again"}, 503)
+	_p.tick(6000 + PlayPurchases.SETTLE_MS)
+	assert_eq(_out, [["later", 0, true]], "Targ wolny po 30 s od zapłaty")
+	_free()
+	return true
+
+
+func test_no_second_connection_while_connecting() -> bool:
+	_setup()
+	_fake.ready = false
+	_fake.state = BillingClient.ConnectionState.CONNECTING
+	var before := _fake.connects
+	_p.wake(0)
+	assert_eq(_fake.connects, before, "łączy się: bez drugiej próby")
+	_fake.state = BillingClient.ConnectionState.DISCONNECTED
+	_p.wake(0)
+	assert_eq(_fake.connects, before + 1, "rozłączony: łączy od nowa")
 	_free()
 	return true
 
@@ -412,12 +504,20 @@ func test_panel_login_and_limits() -> bool:
 	p.login_requested.connect(func(o: ShopNet.Offer) -> void: logins.append(o.product))
 	p.activate(p.target_at(_pack_at(p, 0, view), view))
 	assert_true(logins == ["gold_50"] and p.confirm_pay == null, "bez konta Google: logowanie, bez okienka")
+	p.activate(p.target_at(_pack_at(p, 0, view), view))
+	assert_eq(logins.size(), 1, "drugie dotknięcie nie zaczyna drugiego logowania")
+	p.pay_done("")
+	p.google_linked = true
+	p.ask_pay("gold_50")
+	assert_true(p.confirm_pay != null, "po logowaniu wraca okienko")
 	p.free()
 	var week := [_row(4, "gold_50", 50, {"weekly_used": 6})]
 	for c: Array in [[{"blocked": true}, "purchases_blocked"], [{"season_used": 951}, "season_limit"], [{"offers": week}, "weekly_limit"]]:
 		p = _panel(c[0] as Dictionary)
+		var told: Array = []
+		p.long_text.connect(func(text: String) -> void: told.append(text))
 		p.activate(p.target_at(_pack_at(p, 0, view), view))
-		assert_eq(p.status, BillingNet.text(c[1] as String), "powód %s" % c[1])
+		assert_eq(told + [p.status], [BillingNet.text(c[1] as String), ""], "cały powód w okienku %s" % c[1])
 		p.ask_pay("gold_50")
 		assert_true(p.confirm_pay == null, "bez okienka przy %s" % c[1])
 		p.free()
@@ -427,6 +527,44 @@ func test_panel_login_and_limits() -> bool:
 	p.set_paid(null)
 	assert_true(p.confirm_pay == null and p.shown_groups().size() == 2, "katalog zniknął: okienko też")
 	p.free()
+	return true
+
+
+## Wynik zakupu: krótki w linii stanu w całości, długi w okienku. Wóz kupca nie czeka na zakup z Targu.
+func test_result_readable_and_merchant_free() -> bool:
+	var was := Lang.locale
+	Lang.load_translations()
+	for lang: String in ["pl", "en"]:
+		Lang.locale = lang
+		for code: String in BillingNet.TEXT:
+			var p := _panel()
+			var told: Array = []
+			p.long_text.connect(func(text: String) -> void: told.append(text))
+			p.pay_done(BillingNet.text(code))
+			if told.is_empty():
+				assert_true(PixelFont.text_width(p.status) <= ShopPanel.status_width(Vector2(320, 180)), "%s %s w linii" % [lang, code])
+			else:
+				assert_eq(told, [BillingNet.text(code)], "%s %s w okienku" % [lang, code])
+				assert_true(InfoPopup.wrapped(PackedStringArray([told[0]])).size() <= 4, "%s %s mieści się" % [lang, code])
+			p.free()
+	Lang.locale = was
+	var m := _panel()
+	m.paying = "gold_50"
+	m.open_merchant(Economy.new(0))
+	assert_true(m.paying.is_empty(), "wóz kupca nie jest zablokowany")
+	m.pay_done("Zakup anulowany")
+	assert_true(m.status.is_empty(), "wynik z Targu nie trafia do wozu")
+	m.free()
+	return true
+
+
+## „Zakup dotarł” tylko przy dokładnie tym złocie, na które gra czeka.
+func test_purchase_label_matches_gold() -> bool:
+	assert_true(MAIN.is_purchase_gold([0, 0, 0, 150] as Array[int], 150), "kupione złoto")
+	for c: Array in [[[200, 0, 0, 0], 150], [[200, 0, 0, 150], 150], [[0, 0, 0, 40], 150], [[0, 0, 0, 150], 0]]:
+		var got: Array[int] = []
+		got.assign(c[0] as Array)
+		assert_true(not MAIN.is_purchase_gold(got, c[1] as int), "zwykły łup %s" % str(c))
 	return true
 
 

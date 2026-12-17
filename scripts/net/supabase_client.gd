@@ -675,6 +675,11 @@ func is_google_linked() -> bool:
 	return session != null and not session.is_anonymous
 
 
+## Czy logowanie Google czeka na odpowiedź serwera.
+func google_busy() -> bool:
+	return _google_call != GoogleCall.NONE
+
+
 ## Wiąże konto z Google tokenem ID z wtyczki (`nonce` to surowy nonce, którego skrót dostał Google).
 ## False, gdy nie ma połączenia z serwerem albo poprzednie logowanie jeszcze trwa.
 func link_google(id_token: String, nonce: String) -> bool:

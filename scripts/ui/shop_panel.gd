@@ -45,6 +45,8 @@ signal look_requested
 signal pay_requested(offer: ShopNet.Offer)
 ## Paczka wymaga konta Google; po logowaniu main woła `ask_pay`.
 signal login_requested(offer: ShopNet.Offer)
+## Komunikat o zakupie, który nie mieści się w linii stanu: main pokazuje go w całości w okienku.
+signal long_text(text: String)
 
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
 ## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na kafelku kupionej kosmetyki; TILE + indeks
@@ -165,7 +167,8 @@ var pins: Array[int] = []
 var _tab_chosen := false
 ## Oferty za reklamę (#33) pod zwykłymi; null: reklamy niewidoczne (flaga `ads`, brak wtyczki albo sieci).
 var ads: AdNet.Catalog
-## Paczki za pieniądze (#894); null: niewidoczne. `google_linked`: konto Google, `paying`: produkt kupowany teraz.
+## Paczki za pieniądze (#894); null: niewidoczne. `google_linked`: konto Google, `paying`: produkt kupowany teraz
+## albo czekający na logowanie Google (karta czeka, drugie dotknięcie nic nie robi).
 var paid: BillingNet.Catalog
 var google_linked := false
 var paying := ""
@@ -206,6 +209,7 @@ func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	groups = []
 	confirm_offer = 0
 	confirm_pay = null
+	paying = ""
 	paid = null
 	ads = null
 	choosing_offer = 0
@@ -286,11 +290,25 @@ func ask_pay(product: String) -> void:
 	queue_redraw()
 
 
-## Wynik zakupu (BillingNet.TEXT): linia pod listą, a karta już nie czeka.
+## Wynik zakupu (BillingNet.TEXT) albo logowania z Targu: karta już nie czeka. Wóz kupca go nie pokazuje.
 func pay_done(text: String) -> void:
 	paying = ""
-	status = text
+	if not merchant:
+		_tell(text)
 	queue_redraw()
+
+
+## Krótki tekst w linii stanu, dłuższy w okienku (long_text).
+func _tell(text: String) -> void:
+	var fits := PixelFont.text_width(text) <= status_width(_view())
+	status = text if fits else ""
+	if not fits:
+		long_text.emit(text)
+
+
+## Miejsce na linię stanu na lewo od Zamknij.
+static func status_width(view: Vector2) -> int:
+	return int(close_rect(view).position.x) - 8
 
 
 ## Wszystkie grupy: zwykłe, pod nimi reklamy, a na końcu paczki za pieniądze.
@@ -1018,15 +1036,16 @@ func _tap_pay(i: int) -> void:
 	status = ""
 	match pay_state(o):
 		CardState.BLOCKED:
-			status = BillingNet.text("purchases_blocked")
+			_tell(BillingNet.text("purchases_blocked"))
 		CardState.WEEK_LIMIT:
-			status = BillingNet.text("weekly_limit")
+			_tell(BillingNet.text("weekly_limit"))
 		CardState.SEASON_LIMIT:
-			status = BillingNet.text("season_limit")
+			_tell(BillingNet.text("season_limit"))
 		CardState.READY:
 			if google_linked:
 				ask_pay(o.product)
 			else:
+				paying = o.product
 				login_requested.emit(o)
 	queue_redraw()
 
@@ -1141,7 +1160,7 @@ func _draw() -> void:
 		var col := Palette.VALID if claimed else Palette.INK if status == Lang.t("Wybierz surowiec") \
 				else Palette.ACCENT
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
-				PixelFont._fit(status, int(close_rect(view).position.x) - 8), col)
+				PixelFont._fit(status, status_width(view)), col)
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 	var o := find_offer(groups, confirm_offer)
 	if confirm_pay != null:
