@@ -202,6 +202,29 @@ func test_bayonet_not_on_walls_nor_for_others() -> bool:
 	return true
 
 
+## Gdy strzał przejmuje osłona stojąca o 1 kratkę, obrońca kłuje ją bagnetem: +20% i zwykłe przeładowanie.
+func test_bayonet_on_covering_unit() -> bool:
+	var b := _battle([[U.AXE_WARRIOR, 1], [U.SHIELDBEARER, 1]], [[U.FUSILIER, 1]])
+	b.apply_research(SIDE.DEFENDER, _research(["A17"]))
+	var plan := AttackPlan.new()
+	plan.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	plan.add(2, AttackPlan.Manoeuvre.COVER).escort = 1
+	b.set_plan(plan)
+	b.step()
+	var foes := _all(b, SIDE.ATTACKER)
+	var own := _all(b, SIDE.DEFENDER)[0]
+	_put(own, Vector2i(32, 50))
+	_put(foes[1], Vector2i(32, 51))
+	_put(foes[0], Vector2i(32, 52))
+	var hp := [foes[0].hp, foes[1].hp]
+	own.cooldown = 0
+	b._strike_unit(own, foes[0])
+	assert_eq(foes[0].hp, hp[0], "osłaniany cały")
+	assert_true(foes[1].hp < int(hp[1]), "cios bierze osłona")
+	assert_eq(own.cooldown, BattleConfig.ATTACK_COOLDOWN_TICKS, "bagnet bez wolnego przeładowania")
+	return true
+
+
 # ---- Woltyżer ----
 
 ## Woltyżer dostaje 70% obrażeń od artylerii i dział w basztach; od innych jednostek tyle co każdy.
@@ -269,6 +292,47 @@ func test_grenade_does_not_burn_wood() -> bool:
 	b._area_hit(_all(b, SIDE.ATTACKER)[0], cell)
 	assert_true(s.hp < hp, "palisada obrywa")
 	assert_eq(s.burning, 0, "palisada się nie pali")
+	return true
+
+
+## Grenadier w obronie bije wroga pod murem, ale nie własną palisadę.
+func test_defender_grenade_spares_own_walls() -> bool:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var keep := grid.place(grid.keep_spot(64), K.KEEP, 1)
+	var cell := _free_cell(grid, K.PALISADE)
+	var id := grid.place_kind(cell, K.PALISADE, 1)
+	var b := Battle.create_squads(grid, keep, [[U.AXE_WARRIOR, 1]], [[U.GRENADIER, 1]], SPAWN, 1087)
+	var foe := _all(b, SIDE.ATTACKER)[0]
+	var own := _all(b, SIDE.DEFENDER)[0]
+	_put(foe, cell + Vector2i(0, 1))
+	_put(own, cell + Vector2i(0, 3))
+	own.cooldown = 0
+	var s: Battle.Structure = b.structures[id]
+	var before := [s.hp, foe.hp]
+	b._strike_unit(own, foe)
+	assert_eq(s.hp, before[0], "własna palisada cała")
+	assert_true(foe.hp < int(before[1]), "wróg pod murem obrywa")
+	return true
+
+
+## Mur z O5 i O6 osłania przed granatem jak przed strzałem, także sąsiada celu.
+func test_walls_cover_from_grenade() -> bool:
+	var b := _battle([[U.GRENADIER, 1]], [[U.ARCHER, 2]])
+	b.apply_research(SIDE.DEFENDER, _research(["O5", "O6"]))
+	var a := _all(b, SIDE.ATTACKER)[0]
+	var foes := _all(b, SIDE.DEFENDER)
+	_put(a, Vector2i(32, 50))
+	for i in 2:
+		_put(foes[i], Vector2i(34 + i, 50))
+		foes[i].wall = 5
+		foes[i].hp = 10_000
+	var covered := Battle.station_arrow_damage(UnitTypes.damage(U.GRENADIER, U.ARCHER), true, true)
+	assert_eq(b.unit_damage(a, foes[0]), covered, "osłona muru przed granatem")
+	a.cooldown = 0
+	b._strike_unit(a, foes[0])
+	for row: Array in [[foes[0], covered], [foes[1], covered * BattleConfig.AREA_UNIT_PERCENT / 100]]:
+		var lost := 10_000 - (row[0] as Battle.Fighter).hp
+		assert_true(lost > 0 and lost <= int(row[1]) * BattleConfig.DAMAGE_MAX_PERCENT / 100, "%d obrażeń z %d" % [lost, row[1]])
 	return true
 
 

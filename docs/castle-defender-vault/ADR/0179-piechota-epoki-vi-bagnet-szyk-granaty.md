@@ -26,7 +26,8 @@ Wszystkie liczby są TYMCZASOWE.
 5. **A19 Kolumna szturmowa** (epoka VI, po A17): Grenadier oraz **+15 morale** na starcie dla oddziałów ataku złożonych
    tylko z lekkiej i ciężkiej piechoty. Obrona premii nie dostaje.
 6. **Granat** trafia obszar 3×3: cel dostaje całe obrażenia, inni wrogowie połowę, a budynki całe. Nie podpala
-   i nie bije drewna mocniej. Premia na Kazamaty i Reduty przyjdzie z #1085.
+   i nie bije drewna mocniej. Osłony murów, tarcz i Kota działają na niego jak na strzał. Grenadier w obronie nie bije
+   własnych budynków (inaczej niż Ogniomistrz, który przez to nie broni, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]). Premia na Kazamaty i Reduty przyjdzie z #1085.
 7. **Przeładowanie:** Fizylier i Woltyżer wolno jak Muszkieter. Salwa piechoty zostaje w #1001.
 8. **Towary od poziomu 26, bez złota** ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]): karabin z Puszkarza (4 żelaza i drewno)
    i granat z Prochowni (żelazo i proch), po 23–27 na godzinę. Prochownia ma od VI.1 dwa przepisy, więc wchodzi do skupienia produkcji.

@@ -2350,7 +2350,8 @@ Nie działa ze stanowiska na murze ani przeciw wrogom na murze.,Does not work fr
 Szyk rozproszony,Open order
 "Piechota w luźnym szyku dostaje mniej obrażeń od machin oblężniczych i dział, także tych w basztach.","Infantry in loose formation takes less damage from siege engines and guns, including those in towers."
 Granaty,Grenades
-"Cel dostaje całe obrażenia, a inni wrogowie tuż obok połowę. Budynki w zasięgu wybuchu też obrywają.","The target takes full damage, other enemies next to it take half. Buildings caught in the blast are hit too."
+"Cel dostaje całe obrażenia, a inni wrogowie tuż obok połowę. W ataku granat bije też budynki w zasięgu wybuchu.","The target takes full damage, other enemies next to it take half. When attacking, the grenade also hits buildings caught in the blast."
+Mury i tarcze osłaniają przed granatem jak przed strzałą.,Walls and shields protect from a grenade as from an arrow.
 "Granat nie podpala drewna, to robią garnki Ogniomistrza.",A grenade does not set wood on fire; the Master gunner's pots do that.
 Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale.,"Once researched, attacking squads made only of light and heavy infantry start the battle with higher morale."
 "Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny","From Age IV; hook guns, from V muskets and rifles, from VI carbines"

@@ -1799,6 +1799,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		var bonus := station_range_bonus(st.kind) if st != null else 0
 		if shield != enemy and _in_range(f, shield.x, shield.y, range_of(f) + bonus):
 			enemy = shield
+			bayonet = _with_bayonet(f, enemy)  # osłona może stać o 1 kratkę, choć cel stał dalej
 	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS if bayonet else reload_of(f)
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, enemy.cell(), enemy)  # Perriera i Mangonela (#105): obszar 3×3 wokół celu
@@ -3837,14 +3838,15 @@ func impact_cell(f: Fighter, r: Rect2i) -> Vector2i:
 ## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza, granat): budynki, które zachodzą na kwadrat 3×3 wokół kratki
 ## `c`, dostają pełne obrażenia, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Garnek Ogniomistrza (#625, ADR 0077)
 ## podpala żywe drewniane budynki w obszarze, które jeszcze nie płoną. Kolejność budynków i jednostek jest stała.
-## Granat (GRENADE_UNITS, #1087) rzucony w jednostkę `target` zadaje jej całe obrażenia.
+## Granat (GRENADE_UNITS, #1087) rzucony w jednostkę `target` zadaje jej całe obrażenia, a osłony murów i tarcz działają
+## na niego jak na strzał (unit_damage). Obrońca bije obszarem tylko jednostki, nie własne budynki.
 func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 	var r := BattleConfig.AREA_RADIUS
 	var area := Rect2i(c - Vector2i(r, r), Vector2i(2 * r + 1, 2 * r + 1))
 	for id: int in structures.keys():
 		var s := structures[id]
-		if s.hp <= 0 or not s.rect.intersects(area):
-			continue
+		if f.side == Side.DEFENDER or s.hp <= 0 or not s.rect.intersects(area):
+			continue  # budynki są obrońcy, więc jego Grenadier ich nie bije (#1087)
 		s.hp -= _roll(area_structure_hit(f, s))
 		if s.hp <= 0:
 			_destroy(s)
@@ -3853,15 +3855,15 @@ func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
-		var dmg := UnitTypes.damage(f.unit, o.unit)
-		if o != target or not BattleConfig.GRENADE_UNITS.has(f.unit):
+		if BattleConfig.GRENADE_UNITS.has(f.unit):
+			var hit := unit_damage(f, o)  # osłony murów i tarcz jak przy strzale
 			@warning_ignore("integer_division")
-			dmg = dmg * BattleConfig.AREA_UNIT_PERCENT / 100
+			_hurt(o, _roll(hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100))
+			continue
+		@warning_ignore("integer_division")
+		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
 		if BattleConfig.ARTILLERY.has(f.unit):
 			dmg = artillery_damage(o, dmg)
-		if _infantry(f.unit) and general_is(f.side, Generals.Kind.CHIEF):
-			@warning_ignore("integer_division")
-			dmg = dmg * Generals.CHIEF_DAMAGE_PERCENT / 100  # Wódz drużyny (#31): Grenadier to piechota
 		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg))))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
