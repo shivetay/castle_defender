@@ -89,6 +89,12 @@ const BASE_COST := {
 	## Kantor (#1040, ADR 0148): TYMCZASOWY koszt bazowy, więcej drewna (lada, skrzynie) i kamienia niż Odlewnia; stoi od
 	## poziomu 10 (×25), do tego złoto każdego poziomu (GOLD_LEVEL_GOLD).
 	K.EXCHANGE: [100, 80, 40, 0],
+	## Obrona epoki VI (#1085, ADR 0180): TYMCZASOWE koszty bazowe, płacone od poziomu 26 (×593). Drewno, kamień i żywność
+	## najwyżej po 150, żeby każdy poziom mieścił się w zamku z jednym Magazynem (ADR 0022), jak Bastion.
+	K.GLACIS: [10, 20, 5, 0],
+	K.CASEMATE: [150, 150, 100, 12],
+	K.REDOUBT: [130, 90, 60, 6],
+	K.LUNETTE: [140, 110, 70, 8],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -103,6 +109,7 @@ const BASE_TIME_S := {
 	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
 	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60,
+	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -119,6 +126,7 @@ const REQUIRED_TECH := {
 	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28", K.STAKES: "O4",
 	K.ROPEMAKER: "G29", K.FOUNDRY: "G13", K.BASTION: "O14", K.GOLD_MINE: "G30",
 	K.GOLD_FOUNDRY: "G31", K.EXCHANGE: "G33",
+	K.GLACIS: "O20", K.CASEMATE: "O21", K.REDOUBT: "O22", K.LUNETTE: "O22",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -137,10 +145,18 @@ const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
 	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3,
+	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0178). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
 const BASTION_LIMIT_FIRST := 2
+## Limity obrony na poziomach Dworu epoki rodzaju (#959, #1085), indeks = poziom w epoce − 1; przed tą epoką 0, po niej
+## ostatnia liczba. Kazamata jak Bastion, Reduta i Fort zewnętrzny 1, od VI.3 2, na VI.5 3. Dwór gracza przeskakuje od razu
+## na ostatni poziom epoki (ADR 0123), więc pośrednie liczby dotyczą zamków-botów. TYMCZASOWE.
+const DEFENSE_LIMITS := {
+	K.BASTION: [BASTION_LIMIT_FIRST, 3, 4, 5, 6], K.CASEMATE: [2, 3, 4, 5, 6],
+	K.REDOUBT: [1, 1, 2, 2, 3], K.LUNETTE: [1, 1, 2, 2, 3],
+}
 ## Limit wytwórców (ADR 0150): 4 w każdej epoce Dworu, plus te same miejsca za złoto co w gospodarce. TYMCZASOWE.
 const CRAFT_LIMIT: Array[int] = [4, 4, 4, 4, 4, 4]
 ## Limit liczby budynków na rodzaj w epokach Dworu I–VI (#1025, ADR 0145, ADR 0178), z placami budowy i ruinami. Rozbiórka zwalnia
@@ -202,7 +218,7 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, #104, #607, #956 i #1084). Epoka IV: 720 + (TIME_MULT − 1350) / 2, czyli
 ## ×870, 1045, 1245, 1495, 1795 (ADR 0060); epoka V: 1795 + (TIME_MULT − 3500) / 2, czyli ×2145, 2570, 3070, 3670,
 ## 4395 (ADR 0126); epoka VI: 4395 + (TIME_MULT − 8700) / 2, czyli ×4545, 5195, 5895, 6695, 7545 (ADR 0178).
-const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES]
+const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES, K.GLACIS]
 const FORT_TIME_PERCENT := 50
 
 ## Dwór (poziom zamku, ADR 0123): jeden poziom na epokę. Stoi od startu na poziomie 5 (ostatni poziom epoki I),
@@ -503,19 +519,19 @@ static func max_level(kind: int, manor_level: int) -> int:
 
 
 ## Ile budynków rodzaju `kind` (z placami budowy i ruinami) może stać przy Dworze na poziomie `manor_level`, albo -1 bez
-## limitu. Bastion (#959): 0 przed epoką V, potem BASTION_LIMIT_FIRST na V.1 i +1 na każdy kolejny poziom Dworu do V.5.
+## limitu. Bastion (#959) i obrona epoki VI (#1085): DEFENSE_LIMITS dla poziomu Dworu w epoce rodzaju, wcześniej 0.
 ## Budynki produkcji, Magazyn (#1025, ADR 0145) i wytwórcy (ADR 0150): COUNT_LIMITS dla epoki Dworu plus `slots` miejsc
 ## kupionych za złoto.
 static func count_limit(kind: int, manor_level: int, slots: int = 0) -> int:
 	if COUNT_LIMITS.has(kind):
 		var limits: Array = COUNT_LIMITS[kind]
 		return int(limits[Ages.of_level(manor_level)]) + clampi(slots, 0, MAX_BUILDING_SLOTS)
-	if kind != BuildingTypes.Kind.BASTION:
+	if not DEFENSE_LIMITS.has(kind):
 		return -1
 	if Ages.of_level(manor_level) < int(FIRST_AGE[kind]):
 		return 0
-	return BASTION_LIMIT_FIRST + mini(manor_level, Ages.total_level(int(FIRST_AGE[kind]), Ages.LEVELS_PER_AGE)) \
-			- Ages.total_level(int(FIRST_AGE[kind]), 1)
+	var steps: Array = DEFENSE_LIMITS[kind]
+	return int(steps[mini(manor_level - Ages.total_level(int(FIRST_AGE[kind]), 1), steps.size() - 1)])
 
 
 ## Czy rodzaj `kind` ma limit z epoki Dworu, ponad który można dokupić miejsca za złoto (#1025).

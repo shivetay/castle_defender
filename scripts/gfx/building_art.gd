@@ -51,9 +51,10 @@ static func can_lean(kind: int) -> bool:
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
 ## Kapliczka i Kaplica (#391) oraz Częstokół (#390) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
-## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt.
+## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt, a obrona epoki VI (#1085)
+## w AgeViBuildingArt.
 static func has_own_art(kind: int) -> bool:
-	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
+	return AgeViBuildingArt.KINDS.has(kind) or kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
 			BuildingTypes.Kind.MILL, BuildingTypes.Kind.MARKET, BuildingTypes.Kind.CHARCOAL_BURNER,
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
@@ -217,6 +218,13 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		# Trofeum sezonu (#822, ADR 0109): poziom rysunku niesie ligę i miejsce zwycięzcy (trophy_level), bez epok
 		draw_trophy(img, trophy_league(level), trophy_place(level))
 		_apply_state(img, kind, state, mask)
+		return img
+	if AgeViBuildingArt.draws(kind, level):
+		# obrona epoki VI (#1085): własny rysunek na każdym poziomie 26–30; Stoki łączą się w pas, a Kazamata z murem
+		AgeViBuildingArt.draw(img, kind, Ages.local_level(level), mask)
+		_apply_state(img, kind, state, mask, level)
+		if has_outline(kind):
+			_outline_and_light(img)
 		return img
 	if AgeVBuildingArt.draws_wall(kind, level) or AgeVBuildingArt.draws(kind, level):
 		# budowle epoki V na poziomach epoki VI wyglądają jak na V.5 (#1084, ADR 0178)
@@ -1699,10 +1707,11 @@ static func _draw_site(img: Image, kind: int, mask: int, lean: int = Lean.NONE) 
 
 ## Czy budynek dostaje obrys i światło (#150). Umocnienia, brama i baszty (is_tower) łączą się z sąsiednimi
 ## odcinkami muru, więc obrys rysowałby kreskę na styku: one go nie mają. Fosa sucha (#35) i wodna (#446) też nie,
-## bo sąsiednie odcinki fosy tworzą jeden rów. Częstokół (#390) też nie: sąsiednie kratki to jeden pas zasieków.
+## bo sąsiednie odcinki fosy tworzą jeden rów. Częstokół (#390) też nie: sąsiednie kratki to jeden pas zasieków, jak
+## Stok (#1085).
 static func has_outline(kind: int) -> bool:
 	return not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
-			or BuildingTypes.is_moat(kind) or kind == BuildingTypes.Kind.STAKES)
+			or BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.STAKES, BuildingTypes.Kind.GLACIS])
 
 
 ## Obrys i światło z lewej góry (#150): przezroczysty piksel przy sylwetce dostaje kolor `outline`
@@ -1781,11 +1790,13 @@ static func shadow_image(img: Image, offset: Vector2i) -> Image:
 ## Przesunięcie cienia na południowy wschód: im wyższa budowla, tym dłuższy cień. Niskie odcinki
 ## muru, pola, studnia i kamieniołom rzucają krótki cień, wieże i donżon najdłuższy, a fosa żadnego.
 static func shadow_offset(kind: int) -> Vector2i:
-	if BuildingTypes.is_moat(kind) or kind == BuildingTypes.Kind.STAKES:
-		return Vector2i.ZERO  # rów nie rzuca cienia (#35, #446), niskie pale Częstokołu (#390) mają własny
+	if BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.STAKES, BuildingTypes.Kind.GLACIS]:
+		# rów nie rzuca cienia (#35, #446), niskie pale Częstokołu (#390) mają własny, a Stok (#1085) schodzi do ziemi
+		return Vector2i.ZERO
 	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET,
-			BuildingTypes.Kind.NOTICE_BOARD, BuildingTypes.Kind.BASTION]:
+			BuildingTypes.Kind.NOTICE_BOARD, BuildingTypes.Kind.BASTION, BuildingTypes.Kind.REDOUBT,
+			BuildingTypes.Kind.LUNETTE]:
 		return Vector2i(1, 1)
 	if BuildingTypes.is_tower(kind) or kind in [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.WATCHTOWER,
 			BuildingTypes.Kind.SIGNAL_TOWER]:
@@ -1803,7 +1814,7 @@ static func _apply_state(img: Image, kind: int, state: int, mask: int, level: in
 	# Węglarz (#462) rysuje się w AgeIiiBuildingArt, ale jest z drewna: gruz z belek, nie z wapienia
 	var stone := AgeIiiBuildingArt.draws(kind, level) and kind != BuildingTypes.Kind.CHARCOAL_BURNER
 	# murowana Kaplica (#391) od poziomu 6
-	stone = stone or (kind == BuildingTypes.Kind.CHAPEL and Ages.of_level(level) >= 1)
+	stone = stone or (kind == BuildingTypes.Kind.CHAPEL and Ages.of_level(level) >= 1) or kind == BuildingTypes.Kind.CASEMATE
 	match state:
 		BuildingTypes.State.CRACKED:
 			_draw_cracks(img, kind)

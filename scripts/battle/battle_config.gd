@@ -50,6 +50,10 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.ROUND_TOWER: 300,
 	## Bastion (#959, ADR 0139): ziemny wał z ceglaną okładziną, mocniejszy od Baszty okrągłej. TYMCZASOWE.
 	BuildingTypes.Kind.BASTION: 350,
+	## Obrona epoki VI (#1085, ADR 0180). TYMCZASOWE.
+	BuildingTypes.Kind.CASEMATE: 400,
+	BuildingTypes.Kind.REDOUBT: 300,
+	BuildingTypes.Kind.LUNETTE: 350,
 	BuildingTypes.Kind.MANOR: 400,
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.
@@ -359,8 +363,14 @@ const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERI
 ## Baszta artyleryjska (#614, Baszta okrągła od poziomu 16) z O11 obrońcy: tyle miejsc na działo (Battle.gun_slots).
 ## Każde miejsce to jedna kula na przeładowanie. TYMCZASOWE.
 const ARTILLERY_TOWER_GUN_SLOTS := 1
-## Bastion (#959, ADR 0139) z O11 obrońcy: dwa miejsca na działa (jak Baszta artyleryjska, Battle.gun_slots).
-const BASTION_GUN_SLOTS := 2
+## Miejsca na działa z O11 obrońcy w budynkach, które mają je na każdym poziomie (Battle.gun_slots): Bastion (#959, ADR 0139),
+## Kazamata, Reduta i Fort zewnętrzny (#1085, ADR 0180). TYMCZASOWE.
+const GUN_SLOTS := {
+	BuildingTypes.Kind.BASTION: 2,
+	BuildingTypes.Kind.CASEMATE: 3,
+	BuildingTypes.Kind.REDOUBT: 1,
+	BuildingTypes.Kind.LUNETTE: 1,
+}
 ## O17 Krzyżowy ogień (#959): strzały i kule z Bastionu zadają tyle procent obrażeń, a Bastion bez celu z priorytetu
 ## bierze najpierw wroga pod murem (jak Baszta okrągła, brak martwych pól). TYMCZASOWE.
 const CROSSFIRE_PERCENT := 125
@@ -370,10 +380,28 @@ const CROSSFIRE_PERCENT := 125
 ## przeładowanie w sekundach. TYMCZASOWE.
 const TOWER_GUN_ATTACK := 40
 const TOWER_GUN_RANGE := 10
+## Działo Fortu zewnętrznego (#1085) stoi przed murem i sięga dalej (tower_gun_range). TYMCZASOWE.
+const LUNETTE_GUN_RANGE := 12
 ## Minimalny zasięg działa w baszcie w kratkach od środka baszty (#751, ADR 0088): bliżej martwa strefa. TYMCZASOWE.
 const TOWER_GUN_MIN_RANGE := 2
 const TOWER_GUN_RELOAD_S := 5
 const TOWER_GUN_SUPPLY_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
+## Budynki z własnym zapasem prochu (#1085): ich działo strzela też bez Prochowni.
+const OWN_POWDER_KINDS: Array[int] = [BuildingTypes.Kind.REDOUBT]
+## Stok (#1085, O20, ADR 0180): kula, która w ostatnich GLACIS_REACH kratkach przed celem leci nad Stokiem, zadaje budynkowi
+## tyle procent (mnoży się z materiałem), a atakujący na Stoku dostaje od strzał i kul obrońcy o GLACIS_EXPOSED_PERCENT%
+## więcej na VI.1 i o GLACIS_EXPOSED_STEP punktów procentowych więcej z każdym poziomem. TYMCZASOWE.
+const GLACIS_BALL_PERCENT := 75
+const GLACIS_REACH := 3
+const GLACIS_EXPOSED_PERCENT := 15
+const GLACIS_EXPOSED_STEP := 5
+## Ogień stromy (#1085, ADR 0180) przez sklepienie Kazamaty zadaje CASEMATE_STEEP_PERCENT%. Trebusz i Bombarda w baszty
+## i tak nie biją (WALL_ONLY), więc dziś liczy się Mangonela; Haubica dojdzie z #1089. TYMCZASOWE.
+const STEEP_FIRE_UNITS: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD]
+const CASEMATE_STEEP_PERCENT := 40
+## Granaty (GRENADE_UNITS) wrzucone w strzelnice Kazamaty i za wał Reduty zadają GRENADE_VS_WEAK_PERCENT% (#1085). TYMCZASOWE.
+const GRENADE_WEAK_KINDS: Array[int] = [BuildingTypes.Kind.CASEMATE, BuildingTypes.Kind.REDOUBT]
+const GRENADE_VS_WEAK_PERCENT := 150
 ## Machiny, które działo w baszcie bije najpierw (najbliższa w zasięgu): artyleria I–IV, Taran, Kot, Wieża oblężnicza
 ## i Wóz bojowy. Bez machiny w zasięgu bije najbliższego atakującego.
 const TOWER_GUN_PRIORITY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
@@ -445,14 +473,25 @@ static func moat_spike_damage(level: int) -> int:
 	return MOAT_SPIKE_DAMAGE[clampi(level, 1, MOAT_SPIKE_DAMAGE.size()) - 1]
 
 
+## Premia strzał i kul obrońcy w atakującego na Stoku poziomu `level` (narastająco) w procentach (#1085).
+static func glacis_exposed_percent(level: int) -> int:
+	return GLACIS_EXPOSED_PERCENT + GLACIS_EXPOSED_STEP * (Ages.local_level(level) - 1)
+
+
+## Zasięg działa w budynku `kind` w kratkach od środka: Fort zewnętrzny (#1085) LUNETTE_GUN_RANGE, reszta TOWER_GUN_RANGE.
+static func tower_gun_range(kind: int) -> int:
+	return LUNETTE_GUN_RANGE if kind == BuildingTypes.Kind.LUNETTE else TOWER_GUN_RANGE
+
+
 ## Materiał budynku `kind` na poziomie `level` (narastająco) dla tabeli kul (#612, ADR 0076): drewno według
-## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, każda fosa (sucha i wodna, w każdej epoce) oraz wał
+## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, Reduta i Fort zewnętrzny (#1085), każda fosa (sucha i wodna, w każdej epoce) oraz wał
 ## przed epoką III; mur od EARTH_CURTAIN_MIN_LEVEL z O15 obrońcy (`earth_curtain`) to Kurtyna ziemna, a mur
 ## od LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
 static func material_of(kind: int, level: int, lowered: bool, earth_curtain: bool = false) -> HitMaterial:
 	if BuildingTypes.is_wooden_at(kind, level):
 		return HitMaterial.WOOD
-	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD or BuildingTypes.is_moat(kind):
+	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD or BuildingTypes.is_moat(kind) \
+			or BuildingTypes.is_outwork(kind):
 		return HitMaterial.EARTH
 	if kind == BuildingTypes.Kind.RAMPART and Ages.of_level(level) < 2:
 		return HitMaterial.EARTH

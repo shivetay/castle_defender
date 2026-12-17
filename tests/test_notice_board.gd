@@ -20,7 +20,7 @@ func _start_grid(seed_value: int = 1337) -> BuildGrid:
 
 func test_notice_board_kind_rules() -> bool:
 	assert_eq(K.NOTICE_BOARD, 45, "Tablica za Prochownią (numery starych zapisów bez zmian)")
-	assert_eq(BuildingTypes.count(), 56, "56 rodzajów (za Tablicą Warsztat machin, #662, Poborca podatkowy, #372, Zasieki, #390, Powroźnik, #819, Trofeum sezonu, #822, Odlewnia dział, #960, Bastion, #959, Kopalnia złota, #1036, Odlewnia złota, #1038, i Kantor, #1040)")
+	assert_eq(BuildingTypes.count(), 60, "60 rodzajów (za Tablicą Warsztat machin, #662, Poborca podatkowy, #372, Zasieki, #390, Powroźnik, #819, Trofeum sezonu, #822, Odlewnia dział, #960, Bastion, #959, Kopalnia złota, #1036, Odlewnia złota, #1038, Kantor, #1040, i obrona epoki VI, #1085)")
 	assert_eq(BuildingTypes.NAMES[K.NOTICE_BOARD], "Tablica", "nazwa")
 	assert_eq(BuildingTypes.SHORT_NAMES[K.NOTICE_BOARD], "Tablica", "krótka nazwa")
 	assert_eq(BuildingTypes.name_of(K.NOTICE_BOARD, null, 16), "Tablica", "ta sama nazwa w epoce IV")
