@@ -111,13 +111,13 @@ static func my_row(rows: Array[Row]) -> Row:
 
 
 ## Komunikat pod tabelą epoki `age`: miejsce gracza albo zachęta do pierwszej bitwy, a w cudzej epoce przypomnienie,
-## w której jest gracz (`player_age`).
+## w której jest jego zamek (`player_age`).
 static func summary(rows: Array[Row], kind: int, age: int, player_age: int) -> String:
 	var me := my_row(rows)
 	if me != null:
 		return Lang.t("Twoje miejsce: %d., punkty: %d") % [me.place, me.points]
 	if age != player_age:
-		return Lang.t("Jesteś w rankingu epoki %s") % BotRoster.age_name(player_age)
+		return Lang.t("Twój zamek jest w epoce %s") % BotRoster.age_name(player_age)
 	if kind == Kind.ATTACK:
 		return Lang.t("Zaatakuj gracza, żeby wejść do rankingu")
 	if kind == Kind.PVE:

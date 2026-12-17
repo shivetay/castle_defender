@@ -76,7 +76,7 @@ func test_parse_limits() -> bool:
 func test_summary() -> bool:
 	var rows := _rows(3, 1)
 	assert_eq(RankingBoard.summary(rows, RankingBoard.Kind.ATTACK, 0, 0), "Twoje miejsce: 2., punkty: 1999", "miejsce")
-	assert_eq(RankingBoard.summary(_rows(3), RankingBoard.Kind.ATTACK, 3, 1), "Jesteś w rankingu epoki II",
+	assert_eq(RankingBoard.summary(_rows(3), RankingBoard.Kind.ATTACK, 3, 1), "Twój zamek jest w epoce II",
 			"cudza epoka: w której jest gracz")
 	var long := RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": [_row(99999, "A", "B", 99999, true)]},
 			RankingBoard.Kind.ATTACK, 0)
@@ -220,7 +220,7 @@ func test_panel_switches_eras() -> bool:
 	assert_eq(p.load, RankingPanel.Load.LOADING, "tabela innej epoki nie kończy wczytywania")
 	p.set_rows(RankingBoard.Kind.ATTACK, 3, _rows(2), true)
 	assert_eq(p.rows.size(), 2, "tabela epoki IV")
-	assert_eq(p.message(), "Jesteś w rankingu epoki II", "komunikat w cudzej epoce")
+	assert_eq(p.message(), "Twój zamek jest w epoce II", "komunikat w cudzej epoce")
 	p._activate(RankingPanel.Target.DEFENSE)
 	assert_eq(asked[2], [RankingBoard.Kind.DEFENSE, 3], "epoka zostaje przy zmianie widoku")
 	p._activate(RankingPanel.Target.ATTACK)

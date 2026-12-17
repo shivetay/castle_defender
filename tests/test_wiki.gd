@@ -59,7 +59,7 @@ func test_pvp_entries() -> bool:
 	assert_true(text.contains(TreasuryPanel.TITLE) and text.contains("okienku władcy"), "gdzie jest Skarbiec (#832)")
 	assert_true(text.contains("herb, odznakę, tytuł") and text.contains("trofea"), "co wybierasz w Skarbcu")
 	assert_true(text.contains("Bez połączenia"), "Skarbiec offline")
-	assert_true(text.contains("Ranking każdej epoki jest osobny"), "ranking z zakładkami epok (ADR 0177)")
+	assert_true(text.contains("Ranking każdej epoki jest osobny") and text.contains("Po pierwszej bitwie"), "ranking z zakładkami epok (ADR 0177)")
 	assert_true(text.contains("zestaw portretu") and text.contains(RulerLookPanel.TITLE) and text.contains("na zawsze"),
 			"zestawy portretu: co dają, gdzie się wybiera, trwałość (#60)")
 	assert_true(text.contains("ozdoba") and text.contains("w sklepie") and text.contains("od admina")

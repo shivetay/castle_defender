@@ -16,7 +16,7 @@ kto prowadzi w innych epokach.
   graczy (`Ages.OPEN_COUNT`). Epoka V dojdzie sama po otwarciu.
 - Widzi je każdy gracz, także epoki wyższe niż jego. To wyjątek od reguły z ADR 0052.
 - Na start otwiera się epoka gracza, a wybrana zostaje przy zmianie Atak / Obrona / PvE. Gdy gracz ogląda inną epokę,
-  jego własną oznacza złoty znacznik, a dolny pasek mówi „Jesteś w rankingu epoki II”.
+  jego własną oznacza złoty znacznik, a dolny pasek mówi „Twój zamek jest w epoce II”.
 - Epok się nie miesza: nie ma wspólnej tabeli wszystkich epok.
 - W tabeli epoki są gracze, którzy są w niej teraz. Po przejściu gracz przechodzi do tabeli następnej epoki.
 - Sala chwały nie ma podzakładek, bo jest wspólna.
