@@ -247,6 +247,12 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Salwa: pierwszy strzał z dystansu, potem walka wręcz."))
 	if BattleConfig.SNIPER_UNITS.has(unit):
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
+	if BattleConfig.BAYONET_UNITS.has(unit):
+		out.append(Lang.t("Bagnet (po badaniu): wroga tuż obok bije mocniej i bez przeładowania."))
+	if BattleConfig.SKIRMISH_LINE_UNITS.has(unit):
+		out.append(Lang.t("Szyk rozproszony: mniej obrażeń od machin i dział."))
+	if BattleConfig.GRENADE_UNITS.has(unit):
+		out.append(Lang.t("Granat: trafia cel i wszystko tuż obok niego."))
 	return out
 
 
@@ -441,6 +447,23 @@ static func class_entries() -> Array[Entry]:
 	sniper.body.append(Lang.t("Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie."))
 	sniper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SNIPER_UNITS)))
 	out.append(sniper)
+	var bayonet := Entry.new(Lang.t("Bagnet"), -1)
+	bayonet.body.append(Lang.t("Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie."))
+	bayonet.body.append(Lang.t("Nie działa ze stanowiska na murze ani przeciw wrogom na murze."))
+	bayonet.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.BAYONET_UNITS)))
+	out.append(bayonet)
+	var skirmish := Entry.new(Lang.t("Szyk rozproszony"), -1)
+	skirmish.body.append(Lang.t("Piechota w luźnym szyku dostaje mniej obrażeń od machin oblężniczych i dział, także tych w basztach."))
+	skirmish.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SKIRMISH_LINE_UNITS)))
+	out.append(skirmish)
+	var grenade := Entry.new(Lang.t("Granaty"), -1)
+	grenade.body.append(Lang.t("Cel dostaje całe obrażenia, a inni wrogowie tuż obok połowę. Budynki w zasięgu wybuchu też obrywają."))
+	grenade.body.append(Lang.t("Granat nie podpala drewna, to robią garnki Ogniomistrza."))
+	grenade.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.GRENADE_UNITS)))
+	out.append(grenade)
+	var column := Entry.new(Lang.t("Kolumna szturmowa"), -1)
+	column.body.append(Lang.t("Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale."))
+	out.append(column)
 	var legacy := Entry.new(Lang.t("Dziedzictwo"), -1)
 	legacy.body.append(Lang.t("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon."))
 	legacy.body.append(Lang.t("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.") %

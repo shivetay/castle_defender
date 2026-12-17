@@ -798,8 +798,6 @@ Od epoki III; żelazo dla ciężkich jednostek,From Age III; iron for heavy unit
 "Od epoki III; broń z żelaza, bez żelaza stoi","From Age III; iron weapons, idle without iron"
 Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and leather
 "Od epoki III; kusze z drewna, żelaza i cięciwy","From Age III; crossbows from wood, iron and string"
-"Od epoki IV; hakownice, od V muszkiety i gwintówki z żelaza","From Age IV; hook guns, from Age V muskets and rifles, from iron"
-"Od epoki IV; proch z węgla i kamienia, wybucha","From Age IV; powder from charcoal and stone, explodes"
 "Od epoki V; podwaja żelazo z Kopalni rudy","From Age V; doubles iron from the Ore mine"
 "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek.","A finished Cannon foundry doubles iron from every Ore mine: 2 iron from the same stone and charcoal. Only one per castle."
 "Większy limit drewna, kamienia i żywności","Higher limit for wood, stone and food"
@@ -2327,3 +2325,33 @@ Rawelin,Ravelin
 System fortów zewnętrznych,Outer fort system
 budynek Rawelin (wkrótce),building Ravelin (soon)
 warunek przejścia V → VI,needed for V → VI
+Karabin,Carbine
+Granat,Grenade
+Fizylier,Fusilier
+Woltyżer,Voltigeur
+Grenadier,Grenadier
+skrót:Fizylier,Fusilier
+skrót:Woltyżer,Voltigeur
+skrót:Grenadier,Grenadier
+"Karabin z 6 kratek, a z bliska bagnet: +20% obrażeń i szybkie ciosy. Następca Muszkietera.","Carbine from 6 tiles, bayonet up close: +20% damage and quick stabs. Succeeds the Musketeer."
+Strzela z 8 kratek w szyku rozproszonym: −30% obrażeń od dział i machin. Następca Hajduka.,Shoots from 8 tiles in open order: −30% damage from guns and engines. Succeeds the Hajduk.
+"Rzuca granaty z 3 kratek: obszar 3×3, sąsiedzi celu dostają połowę. Następca Gwardzisty.","Throws grenades from 3 tiles: 3×3 area, units next to the target take half. Succeeds the Guardsman."
+Bagnet,Bayonet
+Kolumna szturmowa,Assault column
+Strzelcy lekcy,Light infantry
+"Muszkieter i Fizylier z bliska +20% obrażeń, w epoce VI jednostka Fizylier","Musketeer and Fusilier +20% damage up close, unit Fusilier in Age VI"
+"jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich","unit Grenadier, +15 morale for attacking light and heavy squads"
+jednostka Woltyżer (następca Hajduka),unit Voltigeur (succeeds the Hajduk)
+Bagnet (po badaniu): wroga tuż obok bije mocniej i bez przeładowania.,Bayonet (once researched): hits an adjacent enemy harder and without reloading.
+Szyk rozproszony: mniej obrażeń od machin i dział.,Open order: less damage from siege engines and guns.
+Granat: trafia cel i wszystko tuż obok niego.,Grenade: hits the target and everything right next to it.
+Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie.,"Once researched, the shooter stabs an adjacent enemy: harder and without waiting to reload."
+Nie działa ze stanowiska na murze ani przeciw wrogom na murze.,Does not work from a post on the wall or against enemies on the wall.
+Szyk rozproszony,Open order
+"Piechota w luźnym szyku dostaje mniej obrażeń od machin oblężniczych i dział, także tych w basztach.","Infantry in loose formation takes less damage from siege engines and guns, including those in towers."
+Granaty,Grenades
+"Cel dostaje całe obrażenia, a inni wrogowie tuż obok połowę. Budynki w zasięgu wybuchu też obrywają.","The target takes full damage, other enemies next to it take half. Buildings caught in the blast are hit too."
+"Granat nie podpala drewna, to robią garnki Ogniomistrza.",A grenade does not set wood on fire; the Master gunner's pots do that.
+Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale.,"Once researched, attacking squads made only of light and heavy infantry start the battle with higher morale."
+"Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny","From Age IV; hook guns, from V muskets and rifles, from VI carbines"
+"Od epoki IV; proch z węgla, od VI granaty, wybucha","From Age IV; gunpowder from charcoal, grenades from VI, explodes"

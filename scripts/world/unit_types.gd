@@ -38,6 +38,7 @@ enum Unit {
 	GUARDSMAN,
 	MUSKETEER,
 	SHARPSHOOTER,
+	FUSILIER, VOLTIGEUR, GRENADIER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -169,6 +170,18 @@ const UNITS: Array = [
 	# TYMCZASOWE.
 	["Strzelec wyborowy", C.SPECIAL, 4, 45, 45, 10, 2, "A58", K.GUNSMITH, {R.FOOD: 20},
 			{G.RIFLE: 1, G.BULLET: 10, G.POWDER: 2}],
+	# Piechota epoki VI (#1087, ADR 0179): statystyki z notatki Jednostki, koszty TYMCZASOWE. Arsenału i Sztabu nie ma
+	# w grze, więc każda szkoli się w budynku swojej klasy. Fizylier: karabin, przeładowanie jak Muszkieter, z bliska
+	# bagnet (BattleConfig.BAYONET_UNITS). Ewolucja Muszkietera (EVOLUTIONS).
+	["Fizylier", C.RANGED, 5, 75, 30, 6, 3, "A17", K.ARCHERY_RANGE, {R.FOOD: 24},
+			{G.CARBINE: 1, G.BULLET: 15, G.POWDER: 3}],
+	# Woltyżer: lekka piechota w szyku rozproszonym, -30% obrażeń od artylerii (BattleConfig.SKIRMISH_LINE_UNITS).
+	# Przeładowuje wolno. Ewolucja Hajduka.
+	["Woltyżer", C.LIGHT, 5, 50, 26, 8, 4, "A29", K.BARRACKS, {R.FOOD: 19},
+			{G.CARBINE: 1, G.BULLET: 10, G.POWDER: 2}],
+	# Grenadier: granat w obszar 3×3, cel dostaje całe obrażenia, sąsiedzi połowę (BattleConfig.GRENADE_UNITS).
+	# Ewolucja Gwardzisty, ale bez drzewca.
+	["Grenadier", C.HEAVY, 5, 110, 38, 3, 3, "A19", K.WARBAND_HOUSE, {R.FOOD: 20}, {G.SWORD: 1, G.GRENADE: 3}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -182,11 +195,11 @@ const AGE_GOODS_COST := {
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
-## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_sharpshooter.sql`),
+## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_age_six_infantry.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -194,10 +207,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## konny #469, Harcownik #817) i Wóz (koń) 4, Kusznik i Hakownik 6 (#467, #622, skala armii #862, ADR 0121).
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 10, Kot 8, Cieśla, Drabiniarz i Górnik 2, Balista 6, Perriera 10,
 ## Mangonela 12, Trebusz 16, Wieża oblężnicza 20. Proch: Taraśnica 8, Kolubryna 12, Bombarda 16 (#626), Wóz bojowy 8
-## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter i Strzelec wyborowy 2 jak piechota.
-## Decyzja balansowa właścicielki, TYMCZASOWE.
+## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter i Strzelec wyborowy 2 jak piechota,
+## Fizylier, Woltyżer i Grenadier też (#1087). Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -208,6 +221,7 @@ const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 ## i Kusznik → Hakownik od A55 (#622, ADR 0072). Wojownik z toporem → Drab od A52 (#623, ADR 0075). Kopijnik → Rycerz konny
 ## od A51 (#469, ADR 0091). Puklerznik → Hajduk od A56 (#961, ADR 0131). Pikinier → Gwardzista z partyzaną od A57
 ## (#962, ADR 0134). Hakownik → Muszkieter od A15 (#963, ADR 0135), więc Kusznik → Hakownik → Muszkieter to łańcuch.
+## Epoka VI (#1087, ADR 0179): Muszkieter → Fizylier od A17, Hajduk → Woltyżer od A29, Gwardzista → Grenadier od A19.
 ## Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
@@ -220,6 +234,9 @@ const EVOLUTIONS: Dictionary = {
 	Unit.BUCKLER_SWORDSMAN: Unit.HAJDUK,
 	Unit.PIKEMAN: Unit.GUARDSMAN,
 	Unit.ARQUEBUSIER: Unit.MUSKETEER,
+	Unit.MUSKETEER: Unit.FUSILIER,
+	Unit.HAJDUK: Unit.VOLTIGEUR,
+	Unit.GUARDSMAN: Unit.GRENADIER,
 }
 
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
@@ -228,7 +245,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
-		"Muszkieter", "Strz. wyb."]
+		"Muszkieter", "Strz. wyb.", "Fizylier", "Woltyżer", "Grenadier"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -275,6 +292,9 @@ const ROLES: Array[String] = [
 	"Ciężka piechota w kirysie. Partyzana z 2 kratek, ×2 przeciw konnicy. Następca Pikiniera.",
 	"Muszkiet z 6 kratek, mocny strzał, ale wolne przeładowanie. Następca Hakownika.",
 	"Gwintówka z 10 kratek: najpierw machiny, potem strzelcy. Wolne przeładowanie.",
+	"Karabin z 6 kratek, a z bliska bagnet: +20% obrażeń i szybkie ciosy. Następca Muszkietera.",
+	"Strzela z 8 kratek w szyku rozproszonym: −30% obrażeń od dział i machin. Następca Hajduka.",
+	"Rzuca granaty z 3 kratek: obszar 3×3, sąsiedzi celu dostają połowę. Następca Gwardzisty.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.

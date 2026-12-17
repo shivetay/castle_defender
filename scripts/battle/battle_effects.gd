@@ -53,10 +53,11 @@ static func missile_for(unit: int) -> int:
 	match unit:
 		UnitTypes.Unit.JAVELINEER, UnitTypes.Unit.HARCOWNIK:
 			return Missile.JAVELIN
-		UnitTypes.Unit.FIRE_RAISER, UnitTypes.Unit.FIRE_MASTER:
+		UnitTypes.Unit.FIRE_RAISER, UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.GRENADIER:
 			return Missile.POT
 		UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.BALLISTA, UnitTypes.Unit.ARQUEBUSIER, UnitTypes.Unit.WAR_WAGON, \
-				UnitTypes.Unit.HAJDUK, UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER:
+				UnitTypes.Unit.HAJDUK, UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER, \
+				UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR:
 			return Missile.BOLT
 		UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET:
 			return Missile.STONE
