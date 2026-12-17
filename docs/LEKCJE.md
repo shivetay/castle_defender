@@ -46,6 +46,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Stan zgłoszenia do serwera (fala, atak), gdy gracz może zacząć następną bitwę przed odpowiedzią | Pytaj o zgłoszenie tej bitwy, a nie o „jakieś w toku”: nagroda, opłata i wysłany wynik zależą od tego, czyje ono jest. Wynik, który czeka, jest nienadpisywalny. Test zaczyna drugą bitwę przed odpowiedzią o pierwszej | L17 |
 | Zwrot surowców w bilansie zapisu (anulowanie) | Gra ucina zwrot do pojemności magazynu (`Economy.add`), więc serwer nie może oczekiwać całego. Test anuluje przy prawie pełnym magazynie | L19 |
 | Zmiana ceny, którą zna serwer | Serwer przyjmuje starą cenę, dopóki `min_code` wpuszcza starą grę, i jeszcze jakiś czas po jego podniesieniu. Tańszą część starej ceny uznaje tylko za zapłaconą droższą; test dodaje i anuluje w pętli | L19 |
+| Nowy rodzaj z odcinkami albo budynek od wyższej epoki | Test pgTAP liczy `build_flow` całego zlecenia (wszystkie kratki, wszystkie surowce) od poziomu startu rodzaju i robi uczciwy zapis zamku z nim; liczba kratek i dopłata w złocie nie wystarczą | L22 |
 | Stan, który przechodzi na następny cel, bitwę albo ekran (plan ataku, wybór gracza) | Czyści go jedna funkcja dla całego stanu, a test porównuje wynik ze świeżym obiektem, nie pole po polu | L20 |
 
 ## Wpisy
@@ -326,3 +327,17 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   restarcie, bo numer bota się nie zmieniał. Koniec ataku na gracza też woła `new_target` (`_leave_player`), a zapis
   gry nie trzyma planu na gracza (`plan_to_save`).
 - **Strażnik:** `tests/test_attack_screen.gd` (`test_new_target_resets_the_plan`) porównuje plan ze świeżym.
+
+### L22: odcinek Fosy wodnej liczony na serwerze od poziomu 1 (17.12.2026, review PR #1188)
+
+- **Objaw:** gracz od epoki III zleca odcinek 2 albo 3 kratek Fosy wodnej, a serwer za każdą dodatkową kratkę zakłada
+  o 945 drewna, 1890 kamienia i 1417 żywności za dużo. Gdy produkcja i kredyt tego nie pokryją, zapis dostaje
+  `economy_too_fast`, a zamek się cofa. Znalezione w review, bez sprawdzania logów produkcji.
+- **Początek:** `9767330a` (#757, od 0.12.0): fosy dostały odcinki, a `private.build_paid` dalej brał start 1, dobry dla wału
+  i palisady. Fosa wodna stoi od poziomu 11.
+- **Dlaczego przeszło:** test odcinków sprawdzał koszt i zapis tylko dla Fosy suchej (start 1). Dla wodnej liczył same kratki
+  i złoto.
+- **Rodzeństwo:** pierwsza kratka odcinka, czas budowy (`build_need_ms`) i zlecenie w toku (`queue_head_ms`) biorą start rodzaju.
+  Wał, palisada i Fosa sucha zaczynają od 1. Następny taki rodzaj, Stok (#1085, od 26), ma już start w swojej migracji.
+- **Strażnik:** `tests/test_moat_segments.gd` (`test_server_pays_extra_cells_from_start_level`) przegląda wszystkie rodzaje
+  z odcinkami i pada na migracji sprzed poprawki. Koszt i uczciwy zapis sprawdza `supabase/tests/database/moat_segments_test.sql`.
