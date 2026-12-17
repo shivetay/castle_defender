@@ -36,6 +36,8 @@ const ERRORS: Record<string, number> = {
   voucher_waiting: 409,
   protection_active: 409,
   too_many_pending: 429,
+  // oferta wozu kupca odebrana już w tej wizycie (ADR 0174)
+  bought: 409,
   offer_unavailable: 404,
   player_not_found: 404,
 };
