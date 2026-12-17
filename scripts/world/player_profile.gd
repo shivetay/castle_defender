@@ -171,14 +171,23 @@ static func write_tutorial(path: String, state: int) -> Error:
 	return _write(path, {"tutorial": TutorialHints.state_name(state)})
 
 
-## Konto, którego ochrona nowego gracza ma się skończyć (#1124, NewcomerNet.given_up_by: samouczek wyłączony albo
-## ukończony), dopóki serwer tego nie potwierdzi; puste: nic nie czeka.
+## Konto, którego ochrona nowego gracza ma się skończyć (#1124, NewcomerNet.given_up_by: samouczek wyłączony),
+## dopóki serwer tego nie potwierdzi; puste: nic nie czeka.
 static func read_protection_given_up(path: String) -> String:
 	return str(read(path).get("protection_given_up", ""))
 
 
 static func write_protection_given_up(path: String, given_up: String) -> Error:
 	return _write(path, {"protection_given_up": given_up})
+
+
+## Konto, na którym telefon widział ochronę nowego gracza, dopóki gracz nie wie o jej końcu (#1185); puste: nic nie czeka.
+static func read_protection_seen(path: String) -> String:
+	return str(read(path).get("protection_seen", ""))
+
+
+static func write_protection_seen(path: String, user: String) -> Error:
+	return _write(path, {"protection_seen": user})
 
 
 ## Koniec ostatnio obejrzanej obrony (#328, unix s): obrony po nim są nowe (okienko po połączeniu

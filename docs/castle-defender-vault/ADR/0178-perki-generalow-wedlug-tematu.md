@@ -26,12 +26,12 @@ Każdy rodzaj generała należy do jednego z sześciu tematów. Temat ma cztery 
 Nowe efekty (liczby TYMCZASOWE): Zaprawieni: piechota +8% życia; Pościg: +15% obrażeń w strzelców; Solidne machiny:
 inżynieria i artyleria +10% życia; Wyłom: +10% obrażeń w umocnienia; Celne oko: strzelcy +5% obrażeń; Zapas strzał:
 strzelcy strzelają 10% szybciej; Mocne domy: budynki poza umocnieniami i Kopcem +10% wytrzymałości (obrona); Czujne
-wieże: baszty +10% obrażeń (obrona); Pieśń: +5 morale na start; Zimna krew: 30 s bez utraty morale; Artylerzysta:
+wieże: baszty +10% obrażeń, strzały i kule (obrona); Pieśń: +5 morale na start; Zimna krew: 30 s bez utraty morale; Artylerzysta:
 artyleria, w obronie także działa w basztach, przeładowuje 20% szybciej.
 
 - Generał ma dalej jeden perk dodatkowy naraz. Nowa epoka dokłada opcję do wyboru, a nie drugi perk.
 - O dostępności decyduje epoka zamku, a nie epoka, z której pochodzi generał.
-- Pierwszy wybór jest darmowy, zmiana kosztuje 50 złota.
+- Pierwszy wybór jest darmowy, zmiana kosztuje 50 złota. Gra pyta o zgodę i pokazuje tracony i nowy perk.
 - Generał z perkiem spoza swojego tematu traci go i wybiera nowy za darmo.
 
 ## Rozważane opcje

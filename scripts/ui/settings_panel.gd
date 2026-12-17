@@ -78,9 +78,9 @@ const RESET_LIMIT := "Od nowa najwyżej raz na 10 minut"
 const RESET_UPDATE := "Zaktualizuj grę w sklepie"
 const RESET_FAILED := "Kancelaria odmówiła, spróbuj później"
 const TUTORIAL_CONFIRM_TEXT := TutorialPrompt.QUESTION
-const TUTORIAL_WARNING := "Stracisz 24 h ochrony przed atakami"
+const TUTORIAL_WARNING := "Stracisz ochronę przed atakami"
 ## Bez odpowiedzi serwera gra nie wie, czy ochrona jeszcze trwa.
-const TUTORIAL_WARNING_UNKNOWN := "Możesz stracić 24 h ochrony"
+const TUTORIAL_WARNING_UNKNOWN := "Możesz stracić ochronę"
 const TUTORIAL_ON := "Samouczek: wł."
 const TUTORIAL_OFF := "Samouczek: wył."
 const TUTORIAL_YES := "Tak, wyłącz"
