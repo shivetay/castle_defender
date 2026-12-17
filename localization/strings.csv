@@ -2356,3 +2356,28 @@ Mury i tarcze osłaniają przed granatem jak przed strzałą.,Walls and shields 
 Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale.,"Once researched, attacking squads made only of light and heavy infantry start the battle with higher morale."
 "Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny","From Age IV; hook guns, from V muskets and rifles, from VI carbines"
 "Od epoki IV; proch z węgla, od VI granaty, wybucha","From Age IV; gunpowder from charcoal, grenades from VI, explodes"
+Stok,Glacis
+Kazamata,Casemate
+Reduta,Redoubt
+Fort zewnętrzny,Outer fort
+skrót:Stok,Glacis
+skrót:Kazamata,Casemate
+skrót:Reduta,Redoubt
+skrót:Fort,Fort
+Glacis,Glacis
+Kazamaty sklepione,Vaulted casemates
+Reduty,Redoubts
+"budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty","building Glacis: cannonballs ricochet over it, foes on it are exposed"
+"budynek Kazamata: trzy działa, odporna na ogień stromy","building Casemate: three guns, resists steep fire"
+budynki Reduta i Fort zewnętrzny przed murami,buildings Redoubt and Outer fort in front of the walls
+"Łagodny nasyp przed murem: kule nad nim rykoszetują, a wróg na nim jest odsłonięty","Gentle slope before the wall: cannonballs ricochet over it, foes on it are exposed"
+Sklepiona baszta z trzema działami; mangonela słabo ją kruszy,Vaulted tower with three guns; the mangonel barely dents it
+Szaniec przed murami: działo z własnym zapasem prochu,Earthwork before the walls: a gun with its own powder store
+"Szaniec przed murami: strzały i działo o większym zasięgu, grot sam patrzy od Dworu","Earthwork before the walls: arrows and a longer-range gun, its tip points away from the Manor"
+"Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć.","Foes cross the Glacis without slowing down, but attackers on it are exposed: the defender's arrows and cannonballs hit them harder, more with each level. A cannonball flying over the Glacis just before its target loses part of its force against the building. Two Glacis tiles in a row are not stronger. It cannot be destroyed."
+"Stoi w linii muru, a kurtyna łączy się z nią z każdej strony, bez obracania. Strzela z łuków, a po badaniu Otwory strzelnicze także z trzech dział. Mangonela słabo kruszy jej sklepienie, ale granaty Grenadiera biją ją mocniej.","Stands in the wall line, and the curtain joins it on every side, with no turning. It shoots arrows and, once Gunports is researched, three guns. The mangonel barely dents its vault, but the Grenadier's grenades hit it harder."
+"Dwór epoki VI pozwala na 2 Kazamaty, każdy kolejny poziom Dworu na jedną więcej.","An Age VI Manor allows 2 Casemates, each further Manor level one more."
+"Stoi osobno przed murami: kurtyna się z nią nie łączy i nie ma tu stanowisk strzelców. Działo (po badaniu Otwory strzelnicze) ma własny zapas prochu, więc strzela bez Prochowni. Granaty Grenadiera biją ją mocniej.","Stands on its own before the walls: the curtain does not join it and it has no shooter posts. Its gun (once Gunports is researched) has its own powder store, so it fires without a Powder house. The Grenadier's grenades hit it harder."
+"Stoi osobno przed murami, a grot sam patrzy od Dworu. Strzela z łuków i z działa, które sięga dalej niż w basztach. Działo wymaga badania Otwory strzelnicze i gotowej Prochowni.","Stands on its own before the walls, and its tip always points away from the Manor. It shoots arrows and a gun that reaches farther than those in towers. The gun needs Gunports researched and a finished Powder house."
+"Dwór epoki VI pozwala na 1 taki budynek, od VI.3 na 2, a od VI.5 na 3. Reduty i Forty zewnętrzne liczą się osobno.","An Age VI Manor allows 1 such building, 2 from VI.3 and 3 from VI.5. Redoubts and Outer forts are counted separately."
+Kazamatę i Redutę granat bije mocniej niż inne budynki.,Grenades hit the Casemate and the Redoubt harder than other buildings.

@@ -77,7 +77,8 @@ const TROPHY_OWNED := "W kolekcji"
 const TROPHY_PLACED := "Na zamku"
 ## Elementy linii umocnień bez licznika zbudowanych (#672, decyzja właścicielki): stawia się ich dużo kratka po kratce.
 const UNCOUNTED_KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.GATE,
-		BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.PLATFORM, BuildingTypes.Kind.STAKES]
+		BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.PLATFORM, BuildingTypes.Kind.STAKES,
+		BuildingTypes.Kind.GLACIS]
 ## Opisy budynków, których działania nie da się wyczytać z danych produkcji i rekrutacji.
 const DESCRIPTIONS := {
 	BuildingTypes.Kind.RAMPART: "Umocnienie z ziemi, łączy się z ostrokołem",
@@ -86,6 +87,10 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.TOWER: "Strzela do atakujących (strzały ze zbrojowni)",
 	BuildingTypes.Kind.ROUND_TOWER: "Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)",
 	BuildingTypes.Kind.BASTION: "Pięciokątny wał z dwoma działami; kurtyna łączy się z nim tylko od szyi, grot obracasz przy stawianiu",
+	BuildingTypes.Kind.GLACIS: "Łagodny nasyp przed murem: kule nad nim rykoszetują, a wróg na nim jest odsłonięty",
+	BuildingTypes.Kind.CASEMATE: "Sklepiona baszta z trzema działami; mangonela słabo ją kruszy",
+	BuildingTypes.Kind.REDOUBT: "Szaniec przed murami: działo z własnym zapasem prochu",
+	BuildingTypes.Kind.LUNETTE: "Szaniec przed murami: strzały i działo o większym zasięgu, grot sam patrzy od Dworu",
 	BuildingTypes.Kind.MARKET: "Sklep z ofertami w zakładkach; pinezka przypina ofertę",
 	BuildingTypes.Kind.FISHER: "Stawiany tylko tuż przy rzece",
 	BuildingTypes.Kind.MILL: "Więcej żywności; przy rzece, od epoki II",
@@ -326,6 +331,16 @@ static func _age_tab_room() -> int:
 	return DETAIL_Y - 2 - GRID_Y
 
 
+## Wysokość i odstęp (x, y) jednego z `rows` rzędów nad szczegółami: TILE_H i GAP, a gdy się nie mieszczą, niżej
+## z odstępem 1 px, ale nie niżej niż AGE_TAB_MIN_H. Cztery rzędy ma kategoria Umocnienia od epoki VI (#1085).
+static func _row_fit(rows: int) -> Vector2i:
+	var room := _age_tab_room()
+	if rows * TILE_H + (rows - 1) * GAP <= room:
+		return Vector2i(TILE_H, GAP)
+	@warning_ignore("integer_division")
+	return Vector2i(maxi(AGE_TAB_MIN_H, (room - (rows - 1)) / rows), 1)
+
+
 ## Podzakładki osiągniętych epok: I … `player_age`, ale nie dalej niż `last_age` (epoka bez budynków nie ma pustej
 ## podzakładki, #956), jedna pod drugą nad szczegółami. Gdy nie mieszczą się w wysokości kafelka z odstępem GAP
 ## (cztery epoki, #607), są niższe, z odstępem 1 px, ale nie niższe niż AGE_TAB_MIN_H (cel dotyku 12×12). Pięć epok
@@ -335,18 +350,12 @@ static func age_tab_rects(left: float, player_age: int = Ages.COUNT - 1, last_ag
 	var cols := age_tab_columns(n)
 	@warning_ignore("integer_division")
 	var rows := (n + cols - 1) / cols
-	var h := TILE_H
-	var gap := GAP
-	var room := _age_tab_room()
-	if rows * h + (rows - 1) * gap > room:
-		gap = 1
-		@warning_ignore("integer_division")
-		h = maxi(AGE_TAB_MIN_H, (room - (rows - 1) * gap) / rows)
+	var fit := _row_fit(rows)
 	var out: Array[Rect2] = []
 	for i in n:
 		@warning_ignore("integer_division")
 		var row := i / cols
-		out.append(Rect2(left + (i % cols) * (AGE_TAB_W + 1), GRID_Y + row * (h + gap), AGE_TAB_W, h))
+		out.append(Rect2(left + (i % cols) * (AGE_TAB_W + 1), GRID_Y + row * (fit.x + fit.y), AGE_TAB_W, fit.x))
 	return out
 
 
@@ -365,13 +374,16 @@ static func age_tab_label(age: int) -> String:
 	return Ages.age_name(age).get_slice(" ", 1)
 
 
+## Kafelki budynków po TILE_COLS w rzędzie; gdy rzędów jest więcej niż trzy, są niższe (_row_fit).
 static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
 	var w := floorf((right - left - (TILE_COLS - 1) * GAP) / TILE_COLS)
+	@warning_ignore("integer_division")
+	var fit := _row_fit((count + TILE_COLS - 1) / TILE_COLS)
 	var out: Array[Rect2] = []
 	for i in count:
 		@warning_ignore("integer_division")
 		var row := i / TILE_COLS
-		out.append(Rect2(left + (i % TILE_COLS) * (w + GAP), GRID_Y + row * (TILE_H + GAP), w, TILE_H))
+		out.append(Rect2(left + (i % TILE_COLS) * (w + GAP), GRID_Y + row * (fit.x + fit.y), w, fit.x))
 	return out
 
 
