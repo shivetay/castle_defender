@@ -534,12 +534,14 @@ as $$
       else q.level end, q.level) as l
   where q.level is not null
   union
-  -- kratki odcinka wału i palisady (start rodzaju 1): na placu budowy poziomy 1..poziom zlecenia
+  -- dodatkowe kratki odcinka: na placu budowy poziomy od startu rodzaju (wał, palisada i Fosa sucha 1, Fosa wodna 11, L22)
+  -- do poziomu zlecenia
   select x.id, s.kind, l::bigint, true
   from private.segment_orders(p_castle) s
   cross join lateral unnest(s.extra_ids) as x(id)
   join private.castle_levels(p_castle) xb on xb.id = x.id
-  cross join lateral generate_series(case when xb.level <= 0 then 1 else s.level end, s.level) as l
+  cross join lateral generate_series(case when xb.level <= 0
+      then least(case s.kind when 39 then 11 else 1 end, s.level) else s.level end, s.level) as l
 $$;
 revoke all on function private.build_paid(jsonb) from public, anon, authenticated;
 

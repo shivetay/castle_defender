@@ -150,19 +150,38 @@ func test_preview_and_hud_for_moat() -> bool:
 	return true
 
 
-## Serwer przyjmuje odcinki obu fos (od `*_moat_segments.sql`): najnowsza wersja `private.segment_orders`.
-func test_server_knows_moat_segments() -> bool:
+## Tekst najnowszej migracji z funkcją `private.<name>` albo "".
+func _latest_sql(name: String) -> String:
 	var files: Array[String] = []
 	files.assign(DirAccess.get_files_at("res://supabase/migrations"))
 	files.sort()
-	var path := ""
+	files.reverse()
 	for f in files:
-		var p := "res://supabase/migrations/" + f
-		if f.ends_with(".sql") and FileAccess.get_file_as_string(p).contains(
-				"create or replace function private.segment_orders("):
-			path = p
-	assert_true(not path.is_empty(), "migracja jest")
-	var sql := FileAccess.get_file_as_string(path)
+		if f.ends_with(".sql"):
+			var sql := FileAccess.get_file_as_string("res://supabase/migrations/" + f)
+			if sql.contains("create or replace function private.%s(" % name):
+				return sql
+	return ""
+
+
+## Serwer płaci dodatkowe kratki nowego odcinka od startu rodzaju, jak gra (docs/LEKCJE.md, L22): każdy rodzaj z odcinkami,
+## który stoi od wyższego poziomu niż 1, ma go w ostatnim członie `private.build_paid`.
+func test_server_pays_extra_cells_from_start_level() -> bool:
+	var sql := _latest_sql("build_paid")
+	var at := sql.find("cross join lateral unnest(s.extra_ids)")
+	assert_true(at >= 0, "człon dodatkowych kratek jest")
+	var part := sql.substr(at, sql.find("$$;", at) - at)
+	for kind in BuildingTypes.count():
+		if BuildingTypes.has_segments(kind) and BuildConfig.start_level(kind) > 1:
+			assert_true(part.contains("when %d then %d" % [kind, BuildConfig.start_level(kind)]),
+					"%s od poziomu %d" % [BuildingTypes.name_of(kind), BuildConfig.start_level(kind)])
+	return true
+
+
+## Serwer przyjmuje odcinki obu fos (od `*_moat_segments.sql`): najnowsza wersja `private.segment_orders`.
+func test_server_knows_moat_segments() -> bool:
+	var sql := _latest_sql("segment_orders")
+	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("b.kind in (%d, %d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT, K.GLACIS]),
 			"wał, palisada, obie fosy i Stok")
 	var arr := "(array[%s])" % ", ".join(BuildConfig.SEGMENT_GOLD.map(func(g: int) -> String: return str(g)))

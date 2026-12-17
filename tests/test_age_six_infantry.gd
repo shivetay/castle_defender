@@ -13,7 +13,7 @@ const T0 := 1_000_000
 const HOUR := 3_600_000
 const SPAWN := Vector2i(32, 60)
 const NEW_UNITS: Array[int] = [U.FUSILIER, U.VOLTIGEUR, U.GRENADIER]
-const MIGRATION := "res://supabase/migrations/20270302120000_age_six_infantry.sql"
+const MIGRATION := "res://supabase/migrations/20270304120000_age_six_infantry.sql"
 const PGTAP := "res://supabase/tests/database/age_six_infantry_test.sql"
 
 

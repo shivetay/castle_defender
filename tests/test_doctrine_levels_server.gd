@@ -11,7 +11,7 @@ const LEVELED_MIGRATION := "res://supabase/migrations/20261127071313_defense_rea
 ## Najnowszy czas poziomów doktryn (`private.research_level_need_ms`, od #954 z tabeli `private.research_tech`).
 const TIME_MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
 ## Najnowszy najwyższy poziom doktryn na epokę (`private.doctrine_max_level`, #956 z epoką V).
-const MAX_LEVEL_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const MAX_LEVEL_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 
 
 func _sql() -> String:

@@ -5,7 +5,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #1085 z obroną epoki VI) i `REQUIRED_TECH`.
 const MILL_MIGRATION := "res://supabase/migrations/20270305100000_age_six_defense.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;

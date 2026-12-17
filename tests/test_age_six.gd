@@ -8,7 +8,7 @@ const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 ## Technologie przejść I → II … V → VI.
 const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14", "G33", "O19", "G15"]
-const MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 const RANKING_FUNCTION := "res://supabase/functions/ranking/index.ts"
 const SHOWCASE_FUNCTIONS: Array[String] = ["res://supabase/functions/showcase/index.ts", "res://supabase/functions/_shared/showcase.ts"]
 

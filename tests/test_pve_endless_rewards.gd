@@ -6,7 +6,7 @@ const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
 ## Najnowsze `private.pve_endless_wave` i `private.pve_wave_goods`: składy, epoki otwarte i towary po epokach
 ## (#966: proch w epoce V, fale tylko do Ages.OPEN_COUNT).
-const AGES_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const AGES_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 
 
 static func _list(a: Array) -> String:

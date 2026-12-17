@@ -5,20 +5,20 @@ extends TestCase
 ## (koszt budowy, produkcja, tempo wytwórców) ma od #262 migracja `*_age_two_balance.sql`.
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
-const BALANCE_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 ## Najnowsze koszty i utrzymanie jednostek (#1087: piechota epoki VI, ADR 0179).
-const UNITS_MIGRATION := "res://supabase/migrations/20270302120000_age_six_infantry.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270304120000_age_six_infantry.sql"
 ## Najnowsza wersja `private.consumption_max` (#1087: drewno karabinu).
-const MILL_MIGRATION := "res://supabase/migrations/20270302120000_age_six_infantry.sql"
+const MILL_MIGRATION := "res://supabase/migrations/20270304120000_age_six_infantry.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #1085 z obroną epoki VI).
 const BUILD_MIGRATION := "res://supabase/migrations/20270305100000_age_six_defense.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
 ## z liczbami ADR 0145).
-const BONUS_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const BONUS_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 ## Najnowsze stawki budynków w `private.production_max` (ADR 0145: −10%).
-const PRODUCTION_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const PRODUCTION_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
-const RESEARCH_MIGRATION := "res://supabase/migrations/20270302110000_age_six_balance.sql"
+const RESEARCH_MIGRATION := "res://supabase/migrations/20270304110000_age_six_balance.sql"
 ## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #1085 w migracji obrony epoki VI).
 const MANOR_MIGRATION := "res://supabase/migrations/20270305100000_age_six_defense.sql"
 const R := EconomyConfig.Res
