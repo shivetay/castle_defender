@@ -282,8 +282,10 @@ var _queue: Array[int] = []
 var _field: Dictionary[int, bool] = {}
 ## Ticki wejścia następnej rezerwy, rosnąco (jedno na każde zwolnione miejsce).
 var _entries: Array[int] = []
-## Rozkazy rezerw wyprowadzone z planu 1. fali (oddział → rozkaz); plan ich nie trzyma.
+## Rozkazy rezerw, które weszły (oddział → rozkaz, _reserve_order): własne z planu albo wyprowadzone z 1. fali.
 var _reserve_orders: Dictionary[int, AttackPlan.Order] = {}
+## Tick wejścia oddziału rezerwy (ADR 0176); oddziałów, które stoją na polu od początku, tu nie ma.
+var _entered: Dictionary[int, int] = {}
 var _waves_ready := false
 ## Zdarzenie: [tick, Fx, jednostka albo FX_TOWER, x0, y0, x1, y1]. SHOT i HIT w podjednostkach
 ## (HIT: x1, y1 to punkt trafienia), COLLAPSE w kratkach (pozycja i rozmiar budynku).
@@ -2200,7 +2202,7 @@ func wave_of(squad: int) -> int:
 ## 1. fali, a reszta to rezerwa w kolejności armii. Naraz walczy najwyżej `limit` oddziałów (limit epoki,
 ## AttackPlan.max_squads); gdy 1. fala jest krótsza, rezerwa od razu zajmuje wolne miejsca. Oddział, który
 ## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w starcie swojej fali
-## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa dostaje rozkaz wyprowadzony z planu 1. fali (_derive_order).
+## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa ma swój rozkaz z planu albo wyprowadzony z 1. fali (_reserve_order).
 ## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd.
 ## `sizes`: wielkości fal przy 3 i 4 falach (ADR 0172); bez nich fale są najwyżej dwie.
 ## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, `sizes` niezgodne z armią):
@@ -2252,15 +2254,9 @@ func _reserves_coming() -> bool:
 func _waves_enter() -> void:
 	if not _waves_ready:
 		_waves_ready = true
-		for escort: int in _covers:
-			var kept: Array = []
-			for c: int in _covers[escort]:
-				if c <= front:
-					kept.append(c)  # Osłona rezerwy z planu się nie liczy: rezerwa ma własny rozkaz
-			_covers[escort] = kept
 		for sq: int in _field:
 			if sq > front:
-				_derive_order(sq)
+				_reserve_order(sq)
 	while not _entries.is_empty() and _entries[0] <= tick:
 		_entries.pop_front()
 		if not _queue.is_empty():
@@ -2301,60 +2297,39 @@ func _enter(squad: int) -> void:
 		fighters.append(f)
 	_waiting.erase(squad)
 	_field[squad] = true
-	_derive_order(squad)
+	_entered[squad] = tick
+	_reserve_order(squad)
 
 
-## Rozkaz rezerwy `squad` z planu 1. fali (ADR 0070): rozkaz pierwszego oddziału 1. fali tego samego rodzaju
-## jednostek (z kratką celu), inaczej pierwszego tej samej klasy, którego manewr rezerwa umie wykonać
-## (AttackPlan.unit_can), a w ostateczności AttackPlan.default_manoeuvre. Start zawsze od razu. Osłona
-## i Wieża oblężnicza idą przy oddziale z rozkazu, jeśli on jeszcze walczy, a inaczej bez niego. Bez planu
-## rezerwa walczy jak 1. fala bez planu. Rezerwa z drugiego startu (ADR 0171) nie bierze trasy, postoju ani partnera
-## z pierwszego obozu, bo prowadziłyby ją dookoła zamku; Wóz zachowuje ostatni punkt trasy, na którym staje.
-func _derive_order(squad: int) -> void:
+## Rozkaz rezerwy `squad` w chwili wejścia na pole: własny z planu (ADR 0176), a bez niego wyprowadzony z 1. fali
+## (AttackPlan.derived_order, ADR 0070); wtedy Osłona i Wieża oblężnicza idą przy oddziale z rozkazu tylko, jeśli on
+## jeszcze walczy. Bez planu rezerwa walczy jak 1. fala bez planu.
+func _reserve_order(squad: int) -> void:
 	if plan == null:
 		return
-	var unit := _sq_first[_squad_key(Side.ATTACKER, squad)].unit
-	var src: AttackPlan.Order = null
-	for sq in range(1, front + 1):
-		var o := plan.order_for(sq)
-		if o != null and _sq_first[_squad_key(Side.ATTACKER, sq)].unit == unit:
-			src = o
-			break
-	if src == null:
-		var cls := UnitTypes.unit_class(unit)
-		for sq in range(1, front + 1):
-			var o := plan.order_for(sq)
-			if o != null and UnitTypes.unit_class(_sq_first[_squad_key(Side.ATTACKER, sq)].unit) == cls \
-					and AttackPlan.unit_can(o.manoeuvre, unit):
-				src = o
-				break
-	var r := AttackPlan.Order.new()
-	r.squad = squad
-	if src == null:
-		r.manoeuvre = AttackPlan.default_manoeuvre(unit)
-	else:
-		r.manoeuvre = src.manoeuvre
-		r.target = src.target
-		r.waypoints = src.waypoints.duplicate()
-		r.retreat_percent = src.retreat_percent
-		r.flank_left = src.flank_left
-		r.escort = src.escort
-		r.hold = src.hold  # ręczny postój Ostrzału (#730) jak u oddziału, od którego rezerwa bierze rozkaz
-	if _from_second(squad):
-		r.escort = 0
-		r.hold = AttackPlan.NO_TARGET
-		r.waypoints = r.waypoints.slice(-1) if r.manoeuvre == AttackPlan.Manoeuvre.CONVOY else ([] as Array[Vector2i])
-	r.start = AttackPlan.Start.NOW
-	r.start_value = 0
-	if r.escort != 0 and (not AttackPlan.uses_escort(r.manoeuvre) or r.escort == squad \
-			or not _squad_fighting(r.escort)):
-		r.escort = 0
+	var r := plan.order_for(squad)
+	if r == null:
+		r = plan.derived_order(squad, _attacker_units(), front, _from_second(squad))
+		if r.escort != 0 and (r.escort == squad or not _squad_fighting(r.escort)):
+			r.escort = 0
+		if r.manoeuvre == AttackPlan.Manoeuvre.COVER and r.escort > 0:
+			if not _covers.has(r.escort):
+				_covers[r.escort] = []
+			_covers[r.escort].append(squad)
 	_reserve_orders[squad] = r
-	if r.manoeuvre == AttackPlan.Manoeuvre.COVER and r.escort > 0:
-		if not _covers.has(r.escort):
-			_covers[r.escort] = []
-		_covers[r.escort].append(squad)
 	_sq_route[_squad_key(Side.ATTACKER, squad)] = _route_of(r)
+
+
+## Rodzaj jednostek każdego oddziału atakującego, od oddziału 1 (oddział bez jednostek: -1).
+func _attacker_units() -> Array[int]:
+	var out: Array[int] = []
+	for key: int in _sq_first:
+		var f := _sq_first[key]
+		if f.side == Side.ATTACKER:
+			while out.size() < f.squad:
+				out.append(-1)
+			out[f.squad - 1] = f.unit
+	return out
 
 
 ## Trasa rozkazu na wolnych kratkach (Oskrzydlenie bez punktów dostaje punkt obejścia).
@@ -2375,8 +2350,8 @@ func _order(f: Fighter) -> AttackPlan.Order:
 	return order_of(f.squad)
 
 
-## Rozkaz oddziału atakującego `squad` albo null: z planu dla 1. fali, a dla rezerwy wyprowadzony z planu
-## (#691, _derive_order), gdy oddział jest już na polu.
+## Rozkaz oddziału atakującego `squad` albo null: z planu dla 1. fali, a dla rezerwy własny albo wyprowadzony
+## (_reserve_order), gdy oddział jest już na polu.
 func order_of(squad: int) -> AttackPlan.Order:
 	if plan == null:
 		return null
@@ -2513,7 +2488,8 @@ func _order_convoy(f: Fighter, key: int) -> void:
 func _start_ready(o: AttackPlan.Order) -> bool:
 	match o.start:
 		AttackPlan.Start.AFTER_SECONDS:
-			return tick >= o.start_value * BattleConfig.TICK_HZ
+			# rezerwa (ADR 0176) liczy sekundy od swojego wejścia na pole, 1. fala od początku bitwy
+			return tick - int(_entered.get(o.squad, 0)) >= o.start_value * BattleConfig.TICK_HZ
 		AttackPlan.Start.AFTER_SQUAD:
 			var other := _squad_key(Side.ATTACKER, o.start_value)
 			if _sq_done.has(other):

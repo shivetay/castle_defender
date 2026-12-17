@@ -63,7 +63,7 @@ var defender_goods: Goods
 ## bo serwer sprawdza ocalałych względem armii zapisanej przy starcie.
 var army: Array = []
 ## Fale ataku z serwera (#691, ADR 0070, AttackPlan.waves_from): Vector2i(oddziały 1. fali, limit oddziałów epoki
-## atakującego), a Vector2i.ZERO bez rezerw (stary atak). Plan dotyczy tylko 1. fali, a bitwa wpuszcza rezerwy.
+## atakującego), a Vector2i.ZERO bez rezerw (stary atak). Bitwa wpuszcza rezerwy za 1. falą.
 var waves := Vector2i.ZERO
 ## Wielkości fal przy 3 i 4 falach (ADR 0172, AttackPlan.sizes_from); puste: najwyżej dwie fale.
 var wave_sizes: Array[int] = []
@@ -142,6 +142,11 @@ func is_launched() -> bool:
 	return defense != null
 
 
+## Wielkości wszystkich fal armii ataku (AttackPlan.wave_list).
+func wave_list() -> Array[int]:
+	return AttackPlan.wave_list(army.size(), waves.x, wave_sizes)
+
+
 ## Pełne kopie zamku i obrony z `launch_attack` (#28, AttackLaunch.parse_response): siatka planu
 ## zmienia się na prawdziwy zamek (ten sam teren, więc cele i trasy planu zostają), a bitwa ma
 ## załogę, zadania, pułapki i badania obrońcy oraz plan i badania atakującego zapisane na serwerze (#29), a armia
@@ -151,8 +156,8 @@ func apply_launch(launch: Dictionary) -> bool:
 	var castle: Variant = launch.get("castle")
 	if not castle is Dictionary or str(launch.get("id", attack_id)) != attack_id:
 		return false
-	var server_plan := AttackPlan.from_server(launch.get("plan"), AttackPlan.plan_squads(army.size(), waves),
-			launch.get("side"), launch.get("side2"))
+	var server_plan := AttackPlan.from_server(launch.get("plan"), army.size(), launch.get("side"), launch.get("side2"),
+			wave_list())
 	if server_plan == null:
 		return false
 	var techs := AttackLaunch.parse_techs(launch.get("techs"))

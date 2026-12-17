@@ -31,8 +31,10 @@ const cors = {
 };
 
 const ALLOWED_KEYS = new Set(["attack_id", "plan", "general", "sim_version", "side", "side2"]);
-// AttackPlan.MAX_SQUADS_BY_AGE[-1] w grze; dokładny limit (liczba oddziałów armii) sprawdza check_plan
+// AttackPlan.MAX_SQUADS_BY_AGE[-1] na falę i BattleConfig.ATTACK_WAVES fal (ADR 0176); dokładny limit (liczba oddziałów
+// armii) sprawdza check_plan
 const MAX_ORDERS = 8;
+const MAX_WAVES = 4;
 // kod wersji do 99.99.99; czy wersja ma pack, sprawdza private.checked_sim_version
 const MAX_SIM_VERSION = 999999;
 // AttackSide.Side w grze: 0 północ .. 3 zachód; czy drugi start jest odsłonięty, sprawdza launch_attack
@@ -92,7 +94,7 @@ Deno.serve(async (req) => {
     return json({ error: "bad_attack" }, 400);
   }
   // kształt i zakresy rozkazów sprawdza check_plan w bazie; tu tylko typ i rozmiar żądania
-  if (!Array.isArray(b.plan) || b.plan.length < 1 || b.plan.length > MAX_ORDERS) {
+  if (!Array.isArray(b.plan) || b.plan.length < 1 || b.plan.length > MAX_WAVES * MAX_ORDERS) {
     return json({ error: "bad_plan" }, 400);
   }
 

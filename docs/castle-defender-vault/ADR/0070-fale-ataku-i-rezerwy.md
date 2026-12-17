@@ -1,6 +1,6 @@
 # ADR 0070: Fale ataku i rezerwy ponad limit epoki
 
-- **Status:** przyjęty, pułap 2 fal zmieniony przez [[ADR/0172-cztery-fale-ataku|ADR 0172]]
+- **Status:** przyjęty, pułap 2 fal zmieniony przez [[ADR/0172-cztery-fale-ataku|ADR 0172]], rozkazy rezerw przez [[ADR/0176-rozkazy-kazdej-fali|ADR 0176]]
 - **Data:** 2026-12-03
 - **Issue:** #691
 

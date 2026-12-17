@@ -640,6 +640,8 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi."))
 	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu."))
 	start.body.append(Lang.t("Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają."))
+	start.body.append(Lang.t("Każda fala ma swoją zakładkę w planie i własne rozkazy. Oddział dalszej fali bez rozkazu robi to, co podobny oddział fali 1, albo szturmuje Donżon."))
+	start.body.append(Lang.t("Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali."))
 	start.body.append(Lang.t("Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
 	return start
