@@ -46,7 +46,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Stan zgłoszenia do serwera (fala, atak), gdy gracz może zacząć następną bitwę przed odpowiedzią | Pytaj o zgłoszenie tej bitwy, a nie o „jakieś w toku”: nagroda, opłata i wysłany wynik zależą od tego, czyje ono jest. Wynik, który czeka, jest nienadpisywalny. Test zaczyna drugą bitwę przed odpowiedzią o pierwszej | L17 |
 | Zwrot surowców w bilansie zapisu (anulowanie) | Gra ucina zwrot do pojemności magazynu (`Economy.add`), więc serwer nie może oczekiwać całego. Test anuluje przy prawie pełnym magazynie | L19 |
 | Zmiana ceny, którą zna serwer | Serwer przyjmuje starą cenę, dopóki `min_code` wpuszcza starą grę, i jeszcze jakiś czas po jego podniesieniu. Tańszą część starej ceny uznaje tylko za zapłaconą droższą; test dodaje i anuluje w pętli | L19 |
-| Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L20 |
+| Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L21 |
 
 ## Wpisy
 
@@ -314,7 +314,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** `supabase/tests/database/research_without_gold_test.sql` (zwrot przy pełnym magazynie, ciąg zapisów, 2 dni
   ulgi). Na kodzie sprzed poprawki go nie puszczono (brak Postgresa lokalnie); błąd potwierdza odczyt kodu.
 
-### L20: wydatek w Targu na początku sezonu blokował zapis nowego zamku (15.12.2026, review PR #1128)
+### L21: wydatek w Targu na początku sezonu blokował zapis nowego zamku (15.12.2026, review PR #1128)
 
 - **Objaw:** gracz z atakiem w toku na starcie sezonu, który przed zerowaniem zamku wydał w Targu ponad 125 złota, nie
   zapisałby nowego zamku (`gold_unbacked` przy każdym zapisie). Znaleziony w review, bez zgłoszenia od graczy.
