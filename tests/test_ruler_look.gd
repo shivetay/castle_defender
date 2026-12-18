@@ -14,12 +14,12 @@ static func _rgba(colors: Array) -> Array[int]:
 	return out
 
 
-## Stan Skarbca: zestawy Drewnianej, Żelaznej i zestaw, którego klient nie zna (16); ozdoby flagi i nieznana
+## Stan Skarbca: zestawy Drewnianej, Żelaznej i zestaw, którego klient nie zna (200); ozdoby flagi i nieznana
 ## (9); na pokazie najwyższy zestaw ligowy i flagi.
 func _response() -> Dictionary:
 	return {
 		"crests": [], "badges": [], "title": null, "legacy": [],
-		"portrait_sets": [2, 0, 16],
+		"portrait_sets": [2, 0, 200],
 		"portrait_ornaments": [9, 1],
 		"picks": {"title_hidden": false, "portrait_hidden": false, "portrait_ornament": 1},
 		"legacy_picks": {},
@@ -84,7 +84,7 @@ func test_shown_ornament() -> bool:
 
 func test_has_look() -> bool:
 	assert_true(_state().has_look(), "zestaw i ozdoba")
-	assert_true(not _state({"portrait_sets": [16], "portrait_ornaments": [9]}).has_look(), "tylko nieznane id: nic")
+	assert_true(not _state({"portrait_sets": [200], "portrait_ornaments": [9]}).has_look(), "tylko nieznane id: nic")
 	assert_true(_state({"portrait_sets": [6], "portrait_ornaments": []}).has_look(), "sam zestaw ze sklepu")
 	assert_true(_state({"portrait_sets": [], "portrait_ornaments": [2]}).has_look(), "sama ozdoba")
 	assert_true(_state({"portrait_sets": [5], "portrait_ornaments": []}).has_look(), "sam zestaw")
@@ -116,7 +116,7 @@ func test_ornament_images() -> bool:
 					var cloth := PortraitOrnaments.cloth(set_id, age)
 					var allowed := _rgba([Palette.SHADOW, Palette.GOLD[0], Palette.GOLD[1], Palette.WOOD[0], Palette.WOOD[1],
 							Palette.WOOD[2], Palette.WOOD[3], Palette.THATCH[0], Palette.THATCH[1], Palette.THATCH[2],
-							cloth[0], cloth[1]])
+							cloth[0], cloth[1]] + Palette.GREY_STONE)
 					var opaque := 0
 					for y in size.y:
 						for x in size.x:
@@ -133,7 +133,7 @@ func test_ornament_images() -> bool:
 	var flag_a := PortraitOrnaments.image(PortraitOrnaments.Kind.FLAGS, PortraitOrnaments.TILE, 1, 1).get_data()
 	var flag_b := PortraitOrnaments.image(PortraitOrnaments.Kind.FLAGS, PortraitOrnaments.TILE, 4, 1).get_data()
 	assert_true(flag_a != flag_b, "płat flag w kolorze ligi zestawu")
-	for bad: int in [-1, 3, 200]:
+	for bad: int in [-1, PortraitOrnaments.COUNT, 200]:
 		var img := PortraitOrnaments.image(bad, PortraitOrnaments.TILE, 0, 0)
 		assert_true(img.is_invisible(), "nieznane id %d: nic" % bad)
 	assert_true(PortraitOrnaments.texture(0, PortraitOrnaments.TILE, 2, 1)
@@ -233,7 +233,7 @@ func test_items_and_tap() -> bool:
 	assert_eq(look.notice, TreasuryPanel.ERROR_TEXTS["reward_not_owned"], "nagroda spoza kolekcji")
 	assert_eq(look.tap(RulerLook.Target.SET + 9), {}, "poza kafelkami nic")
 	var empty := RulerLook.new()
-	empty.open(_state({"portrait_sets": [16], "portrait_ornaments": []}), true)
+	empty.open(_state({"portrait_sets": [200], "portrait_ornaments": []}), true)
 	assert_true(not empty.has_items() and empty.set_items().is_empty() and empty.ornament_items().is_empty(),
 			"bez kolekcji bez kafelków")
 	empty.open(null, false)
@@ -241,7 +241,7 @@ func test_items_and_tap() -> bool:
 	return true
 
 
-## Układ: treść w panelu i w ekranie, kafelki (rząd SET_ROW zestawów i 4 ozdoby) w treści, bez nakładania,
+## Układ: treść w panelu i w ekranie, kafelki (rząd SET_ROW zestawów i ORNAMENT_ROW ozdób) w treści, bez nakładania,
 ## cele ≥ 12×12, podglądy z ozdobami w treści, napisy PL i EN mieszczą się.
 func test_layout() -> bool:
 	var areas: Array[Rect2] = []
@@ -269,7 +269,7 @@ func test_layout() -> bool:
 		var tiles: Array[Rect2] = []
 		for i in RulerLook.SET_ROW:
 			tiles.append(RulerLook.set_tile_rect(area, i))
-		for i in 1 + PortraitOrnaments.COUNT:
+		for i in RulerLook.ORNAMENT_ROW:
 			var r := RulerLook.ornament_tile_rect(area, i)
 			assert_true(Vector2(PortraitOrnaments.TILE) <= r.grow(-PixelUi.PANEL_BORDER).size, "ozdoba w kafelku")
 			tiles.append(r)
@@ -287,7 +287,7 @@ func test_layout() -> bool:
 		for locale: String in ["pl", "en"]:
 			if locale == "en":
 				_en()
-			for id in range(-1, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
+			for id in range(-1, PortraitSets.TOTAL):
 				var lines := PixelFont.wrap(RulerLook.set_title(id), int(detail.size.x))
 				assert_true(lines.size() <= RulerLook.DETAIL_LINES[0] and not lines[lines.size() - 1].ends_with("..."),
 						"%s: „%s” mieści się" % [locale, RulerLook.set_title(id)])

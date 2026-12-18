@@ -295,7 +295,8 @@ static func _reward_into(o: Offer, r: Dictionary, ad: bool = false) -> bool:
 
 
 ## Element kosmetyki z wiersza katalogu (#1069): znany rodzaj, id 0..COSMETIC_ITEM_MAX, który klient umie narysować,
-## i `owned`. False: zły albo nieznany element (wiersz jest pomijany).
+## i `owned`. Dekoracje wikingów przychodzą tylko z władcą (#1212), więc jako towar odpadają. False: zły albo nieznany
+## element (wiersz jest pomijany).
 static func cosmetic_into(o: Offer, r: Dictionary) -> bool:
 	var kind: Variant = r.get("cosmetic_kind")
 	var item := _int(r.get("cosmetic_item"), -1)
@@ -303,10 +304,10 @@ static func cosmetic_into(o: Offer, r: Dictionary) -> bool:
 		return false
 	match kind as String:
 		COSMETIC_SET:
-			if not PortraitSets.valid(item):
+			if not PortraitSets.valid(item) or PortraitSets.is_viking(item):
 				return false
 		COSMETIC_ORNAMENT:
-			if not PortraitOrnaments.valid(item):
+			if not PortraitOrnaments.valid(item) or PortraitOrnaments.VIKING.has(item):
 				return false
 		_:
 			return false

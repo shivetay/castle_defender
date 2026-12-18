@@ -6,13 +6,14 @@ extends RefCounted
 ## właściciel daje prostokąt treści (AREA), przekazuje dotyk (target_at, tap) i rysuje (draw).
 ## Kafelki: wygląd bez zestawu i posiadane zestawy, które klient umie narysować; „bez ozdoby” i posiadane ozdoby.
 ## Zestawów (ligowe i ze sklepu, #1069) może być więcej niż mieści rząd: wtedy rząd ma strony po SET_ROW - 1 kafelków,
-## a ostatni kafelek ze strzałką przełącza na następną stronę (po ostatniej wraca do pierwszej).
+## a ostatni kafelek ze strzałką przełącza na następną stronę (po ostatniej wraca do pierwszej). Rząd ozdób działa
+## tak samo (ORNAMENT_ROW, od ozdób wikingów #1212).
 ## Jasny kafelek to podgląd, zielony znak to wybór na serwerze. Dotknięcie kafelka online wysyła wybór od razu
 ## (jedno żądanie na zmianę, TreasuryNet.portrait_request albo ornament_request) i do odpowiedzi blokuje kafelki;
 ## offline zmienia tylko podgląd, a linia pod opisem mówi, że zmiana wymaga gońca. Bez zestawu i ozdoby w kolekcji
 ## zamiast kafelków krótkie wyjaśnienie, skąd się biorą.
 
-enum Target { NONE = -1, SET = 0, MORE = 99, ORNAMENT = 100 }
+enum Target { NONE = -1, SET = 0, MORE = 99, ORNAMENT = 100, MORE_ORNAMENTS = 199 }
 
 ## Prostokąt treści: tyle px zajmuje komponent.
 const AREA := Vector2(246, 102)
@@ -39,6 +40,8 @@ const SET_TILE := Vector2(20, 24)
 ## Ile kafelków zestawów mieści rząd obok podglądu.
 const SET_ROW := int((AREA.x - COLUMN + TILE_GAP) / (SET_TILE.x + TILE_GAP))
 const ORNAMENT_TILE := Vector2(38, 22)
+## Ile kafelków ozdób mieści rząd obok podglądu.
+const ORNAMENT_ROW := int((AREA.x - COLUMN + TILE_GAP) / (ORNAMENT_TILE.x + TILE_GAP))
 const TILE_GAP := 2
 ## Najwięcej linii opisu podglądu: nazwa zestawu i nazwa ozdoby.
 const DETAIL_LINES: Array[int] = [2, 1]
@@ -59,6 +62,8 @@ var focus_set := PortraitSets.NONE
 var focus_ornament := PortraitOrnaments.NONE
 ## Strona rzędu zestawów (0: pierwsza), gdy zestawów jest więcej niż SET_ROW.
 var set_page := 0
+## Strona rzędu ozdób, gdy ozdób jest więcej niż ORNAMENT_ROW.
+var ornament_page := 0
 
 
 func open(s: TreasuryNet.State, is_online: bool) -> void:
@@ -89,10 +94,8 @@ func set_state(s: TreasuryNet.State, error: String) -> void:
 func reset_focus() -> void:
 	focus_set = shown_set()
 	focus_ornament = shown_ornament()
-	set_page = 0
-	if set_pages() > 1:
-		@warning_ignore("integer_division")
-		set_page = maxi(0, set_items().find(focus_set)) / (SET_ROW - 1)
+	set_page = page_of(set_items(), focus_set, SET_ROW)
+	ornament_page = page_of(ornament_items(), focus_ornament, ORNAMENT_ROW)
 
 
 ## Zestaw na pokazie (-1: bez), tylko taki, który klient umie narysować.
@@ -124,10 +127,26 @@ func set_items() -> Array[int]:
 	return out
 
 
-## Ile stron ma rząd zestawów: jedna, gdy wszystkie mieszczą się w SET_ROW kafelkach.
+## Ile stron ma rząd `row` kafelków z `count` elementami: jedna, gdy wszystkie się mieszczą; inaczej ostatni kafelek
+## to strzałka.
+static func pages_for(count: int, row: int) -> int:
+	return 1 if count <= row else ceili(count / float(row - 1))
+
+
+## Strona rzędu `row`, na której leży `item` z listy `items`.
+static func page_of(items: Array[int], item: int, row: int) -> int:
+	if pages_for(items.size(), row) == 1:
+		return 0
+	@warning_ignore("integer_division")
+	return maxi(0, items.find(item)) / (row - 1)
+
+
 func set_pages() -> int:
-	var n := set_items().size()
-	return 1 if n <= SET_ROW else ceili(n / float(SET_ROW - 1))
+	return pages_for(set_items().size(), SET_ROW)
+
+
+func ornament_pages() -> int:
+	return pages_for(ornament_items().size(), ORNAMENT_ROW)
 
 
 ## Zestawy na bieżącej stronie rzędu (wszystkie, gdy rząd ma jedną stronę).
@@ -150,11 +169,21 @@ func ornament_items() -> Array[int]:
 	return out
 
 
+## Ozdoby na bieżącej stronie rzędu (wszystkie, gdy rząd ma jedną stronę).
+func page_ornaments() -> Array[int]:
+	var items := ornament_items()
+	if ornament_pages() == 1:
+		return items
+	return items.slice(ornament_page * (ORNAMENT_ROW - 1), (ornament_page + 1) * (ORNAMENT_ROW - 1))
+
+
 static func set_title(set_id: int) -> String:
 	if not PortraitSets.valid(set_id):
 		return Lang.t(PLAIN_SET_NAME)
 	if PortraitSets.is_shop(set_id):
 		return Lang.t(PortraitSets.SHOP_NAMES[set_id - PortraitSets.SHOP_FIRST])
+	if PortraitSets.is_viking(set_id):
+		return Lang.t(PortraitSets.VIKING_NAMES[set_id - PortraitSets.VIKING_FIRST])
 	return Lang.t(SET_NAME) % Lang.t(SeasonLadder.NAMES_GEN[set_id])
 
 
@@ -179,16 +208,19 @@ func status_line() -> String:
 
 
 ## Dotknięcie celu `t`: podgląd kafelka, a online i gdy to zmiana, treść żądania wyboru (pusta: bez żądania).
-## Strzałka rzędu zestawów tylko zmienia stronę.
+## Strzałka rzędu tylko zmienia stronę.
 func tap(t: int) -> Dictionary:
 	if t == Target.MORE:
 		set_page = (set_page + 1) % set_pages()
+		return {}
+	if t == Target.MORE_ORNAMENTS:
+		ornament_page = (ornament_page + 1) % ornament_pages()
 		return {}
 	if busy:
 		return {}
 	var body := {}
 	if t >= Target.ORNAMENT:
-		var items := ornament_items()
+		var items := page_ornaments()
 		if t - Target.ORNAMENT >= items.size():
 			return {}
 		focus_ornament = items[t - Target.ORNAMENT]
@@ -260,9 +292,11 @@ func target_at(p: Vector2, area: Rect2) -> int:
 			return Target.SET + i
 	if set_pages() > 1 and set_tile_rect(area, SET_ROW - 1).has_point(p):
 		return Target.MORE
-	for i in ornament_items().size():
+	for i in page_ornaments().size():
 		if ornament_tile_rect(area, i).has_point(p):
 			return Target.ORNAMENT + i
+	if ornament_pages() > 1 and ornament_tile_rect(area, ORNAMENT_ROW - 1).has_point(p):
+		return Target.MORE_ORNAMENTS
 	return Target.NONE
 
 
@@ -310,12 +344,10 @@ func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 		if sets[i] == shown_set():
 			_mark(ci, Vector2(r.end.x - MARK - 2, r.end.y - MARK - 2))
 	if set_pages() > 1:
-		var more := set_tile_rect(area, SET_ROW - 1)
-		PixelUi.panel(ci, more, age, pressed == Target.MORE)
-		PixelUi.arrow(ci, more, Vector2i.RIGHT, Palette.INK)
+		_more_tile(ci, set_tile_rect(area, SET_ROW - 1), age, pressed == Target.MORE)
 
 	PixelFont.draw_text(ci, Vector2(column.position.x, ornament_label_y(area)), Lang.t(ORNAMENT_LABEL), Palette.THATCH[2])
-	var ornaments := ornament_items()
+	var ornaments := page_ornaments()
 	for i in ornaments.size():
 		var r := ornament_tile_rect(area, i)
 		var active := ornaments[i] == focus_ornament or pressed == Target.ORNAMENT + i
@@ -326,6 +358,8 @@ func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 			PixelFont.draw_centered(ci, r, Lang.t(NO_ORNAMENT_TILE), Palette.INK if active else Palette.WOOD[3])
 		if ornaments[i] == shown_ornament():
 			_mark(ci, Vector2(floorf(r.get_center().x - MARK / 2.0), r.position.y + 2))
+	if ornament_pages() > 1:
+		_more_tile(ci, ornament_tile_rect(area, ORNAMENT_ROW - 1), age, pressed == Target.MORE_ORNAMENTS)
 	draw_card_crest(ci, card_crest_rect(area), ruler, focus_set, focus_ornament, age)
 	var detail := detail_rect(area)
 	var y := detail.position.y
@@ -340,6 +374,12 @@ func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 		for part in PixelFont.wrap(status, int(detail.size.x), mini(2, room)):
 			PixelFont.draw_text(ci, Vector2(detail.position.x, y), part, Palette.ACCENT)
 			y += LINE_H
+
+
+## Kafelek ze strzałką na następną stronę rzędu.
+static func _more_tile(ci: CanvasItem, r: Rect2, age: int, is_pressed: bool) -> void:
+	PixelUi.panel(ci, r, age, is_pressed)
+	PixelUi.arrow(ci, r, Vector2i.RIGHT, Palette.INK)
 
 
 static func _mark(ci: CanvasItem, at: Vector2) -> void:

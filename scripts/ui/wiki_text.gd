@@ -103,15 +103,19 @@ class Entry:
 		icon_id = id
 
 
-## Hasła działu `section` w kolejności listy.
-static func entries(section: int) -> Array[Entry]:
+## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
+## (`vikings`); dla wszystkich pokaże je sprzedaż (#1217).
+static func entries(section: int, vikings: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
 			return unit_entries()
 		Section.BUILDINGS:
 			return building_entries()
 		Section.CLASSES:
-			return class_entries()
+			var out := class_entries()
+			if not vikings.is_empty():
+				out.append(viking_entry(vikings))
+			return out
 		Section.GOODS:
 			return good_entries()
 		Section.GENERALS:
@@ -835,6 +839,20 @@ static func gift_entry() -> Entry:
 	e.body.append(Lang.t("Nagroda trafia do magazynu i zbrojowni. Nadmiar ponad pojemność przepada."))
 	e.body.append(Lang.t("Przyspieszenie skraca budowę w toku. Bez budowy czeka na nią do 7 dni."))
 	e.body.append(Lang.t("Okno otwiera się samo przy pierwszym wejściu w dobie; potem dar jest przy portrecie władcy."))
+	return e
+
+
+## Wikingowie (#1212, ADR 0192): zasady wyboru i dekoracje posiadanych władców `vikings`.
+static func viking_entry(vikings: Array[String]) -> Entry:
+	var e := Entry.new(Lang.t("Wikingowie"), -1)
+	e.body.append(Lang.t("Wikinga wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
+	e.body.append(Lang.t("Rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	for id in vikings:
+		e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	e.body.append(Lang.t("Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portretem: topory Jarla albo"
+			+ " włócznie Konunga."))
+	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
+			% Lang.t(RulerLookPanel.TITLE))
 	return e
 
 

@@ -34,6 +34,8 @@ var open_index := -1
 ## Pierwszy widoczny wiersz listy albo pierwsza widoczna linia treści.
 var scroll := 0
 ## Epoka gracza: hasła późniejszych epok są przygaszone.
+## Wikingowie gracza (Rulers.VIKINGS): hasło o nich widzi tylko posiadacz (#1212).
+var vikings: Array[String] = []
 var player_age := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
@@ -44,9 +46,10 @@ var _drag := 0.0
 var _dragged := false
 
 
-## Otwiera Wiki na dziale Jednostki dla gracza w epoce `age`.
-func open(age: int) -> void:
+## Otwiera Wiki na dziale Jednostki dla gracza w epoce `age`, który ma wikingów `owned_vikings`.
+func open(age: int, owned_vikings: Array[String] = []) -> void:
 	player_age = age
+	vikings = owned_vikings
 	_pressed = Target.NONE
 	select_tab(WikiText.Section.UNITS)
 	visible = true
@@ -60,7 +63,7 @@ func close() -> void:
 
 func select_tab(section: int) -> void:
 	tab = section
-	entries = WikiText.entries(section)
+	entries = WikiText.entries(section, vikings)
 	open_index = -1
 	scroll = 0
 	_lines = PackedStringArray()

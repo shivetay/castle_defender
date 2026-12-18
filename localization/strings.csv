@@ -2540,3 +2540,16 @@ Kodeks rycerski,Code of chivalry
 Morale,Morale
 "Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.","Every fallen soldier lowers the morale of their squad. Below %d the squad retreats, and above %d it deals more damage."
 "Badanie Kodeks rycerski (epoka III) trzyma morale załogi twojego zamku na co najmniej %d, dopóki oddział nie straci %d%% ludzi. Potem resztka może się wycofać. W ataku nie działa.","The Code of chivalry research (age III) keeps the morale of your castle's garrison at %d or more until a squad loses %d%% of its men. After that the survivors may retreat. It does not work in attack."
+Jarl,Jarl
+Konung,Konung
+Okrągła tarcza Jarla,Jarl's round shield
+Okrągła tarcza Konunga,Konung's round shield
+Skrzyżowane topory,Crossed axes
+Skrzyżowane włócznie,Crossed spears
+Wybór zostaje do końca tego zamku,The choice stays until this castle ends
+Władcę zmienisz przy nowym zamku,You can change the ruler with a new castle
+Wikingowie,Vikings
+"Wikinga wybierasz tylko do nowego zamku, po „Zacznij od nowa”.","You choose a viking only for a new castle, after “Start over”."
+Rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon.,A viking rules until this castle ends and does not use up your ruler choice for the season.
+Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portretem: topory Jarla albo włócznie Konunga.,With a viking you get a round shield with a braided frame and an ornament under the portrait: Jarl's axes or Konung's spears.
+"Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.","Nothing is put on by itself. You put decorations on in the %s screen, also with another ruler."

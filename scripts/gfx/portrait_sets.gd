@@ -2,6 +2,7 @@ class_name PortraitSets
 extends RefCounted
 ## Zestawy portretu władcy (#60, ADR 0157): gotowa całość z kształtu i koloru tarczy za portretem oraz ramki
 ## portretu. Id 0..5 to zestawy ligowe (0 Drewniana..5 Cesarska), id 6..15 zestawy ze sklepu (#1069, ADR 0159).
+## Id 16 i 17 to zestawy wikingów (#1212, ADR 0192): okrągła tarcza z umbem przy dolnym brzegu i ramka z plecionki.
 ## Inne id (przyszłe) i -1 rysują się jak bez zestawu: tarcza PixelUi.crest w kolorach epoki i zwykły portret.
 ## Tarcza ma obrys SHADOW i listwę materiału epoki (PixelUi.frame_ramp), pole w kolorach ligi (Palette.LEAGUES
 ## i LEAGUE_SHADES). Ramka zastępuje złoty pierścień portretu tonami ligi, z sękami, blokami, nitami, rombami
@@ -22,6 +23,18 @@ const SHOP_NAMES: Array[String] = ["Jaskółczy ogon, czerwień", "Trzy szpice, 
 		"Rozdarta płachta, czerń", "Trzy języki, piaskowa", "Jaskółczy ogon, czerwień i biel",
 		"Trzy szpice, błękit i biel", "Drobne zęby, zieleń i biel", "Rozdarta płachta, czerń i biel",
 		"Trzy języki, piaskowa i biel"]
+## Zestawy wikingów: id VIKING_FIRST + pozycja w Rulers.VIKINGS, gracz dostaje je razem z władcą.
+const VIKING_FIRST := SHOP_FIRST + SHOP_COUNT
+const VIKING_NAMES: Array[String] = ["Okrągła tarcza Jarla", "Okrągła tarcza Konunga"]
+## Ile zestawów umie narysować klient.
+const TOTAL := VIKING_FIRST + 2
+## Ramka z plecionki: liczba odcinków pierścienia (trzy tony na zmianę).
+const BRAID := 24
+## Klinów na okrągłej tarczy i nitów na jej obręczy.
+const WEDGES := 8
+const RIVETS := 12
+## Od tej szerokości okrągła tarcza ma nity, deski i grubszą obręcz.
+const ROUND_BIG := 40
 ## Rozdarta płachta: głębokość 13 strzępów od lewej jako część wysokości tarczy.
 const RAGS: Array[float] = [0.04, 0.14, 0.08, 0.22, 0.12, 0.02, 0.18, 0.10, 0.26, 0.06, 0.16, 0.05, 0.20]
 ## Bez zestawu: dzisiejszy wygląd.
@@ -33,12 +46,17 @@ static var _portraits: Dictionary[String, ImageTexture] = {}
 
 ## Czy `set_id` to zestaw, który klient umie narysować.
 static func valid(set_id: int) -> bool:
-	return set_id >= 0 and set_id < SHOP_FIRST + SHOP_COUNT
+	return set_id >= 0 and set_id < TOTAL
 
 
 ## Czy `set_id` to zestaw ze sklepu.
 static func is_shop(set_id: int) -> bool:
 	return set_id >= SHOP_FIRST and set_id < SHOP_FIRST + SHOP_COUNT
+
+
+## Czy `set_id` to zestaw wikinga.
+static func is_viking(set_id: int) -> bool:
+	return set_id >= VIKING_FIRST and set_id < TOTAL
 
 
 ## Kształt zestawu ze sklepu: 0 Jaskółczy ogon, 1 Trzy szpice, 2 Drobne zęby, 3 Rozdarta płachta, 4 Trzy języki.
@@ -51,8 +69,12 @@ static func split_field(set_id: int) -> bool:
 	return is_shop(set_id) and set_id >= SHOP_FIRST + SHOP_SHAPES
 
 
-## Kolory zestawu `set_id` (valid) [jasny, ciemny]: tony ligi albo barwa zestawu ze sklepu.
+## Kolory zestawu `set_id` (valid) [jasny, ciemny]: tony ligi, barwa zestawu ze sklepu albo barwy wikinga.
 static func colors(set_id: int) -> Array[Color]:
+	if set_id == VIKING_FIRST:
+		return [Palette.ACCENT, Palette.SHADOW]
+	if is_viking(set_id):
+		return [Palette.THATCH[2], Palette.AGE_II_ACCENT]
 	if is_shop(set_id):
 		var shape := shop_shape(set_id)
 		return [Palette.SHOP_SET_TINCTURES[shape], Palette.SHOP_SET_TINCTURE_SHADES[shape]]
@@ -82,6 +104,8 @@ static func inside(set_id: int, x: int, y: int, w: int, h: int) -> bool:
 		return false
 	if is_shop(set_id):
 		return y + 0.5 <= h * (1.0 - shop_cut(shop_shape(set_id), (x + 0.5) / w))
+	if is_viking(set_id):
+		return Vector2(x, y).distance_to(_round_center(w, h)) <= w / 2.0
 	var fx := (x + 0.5) / w * 2.0 - 1.0
 	var fy := (y + 0.5) / h
 	var ax := absf(fx)
@@ -119,6 +143,8 @@ static func _depth(set_id: int, x: int, y: int, w: int, h: int) -> int:
 ## Tarcza zestawu `set_id` (valid) w rozmiarze `size` z listwą epoki `age`: obrys SHADOW, listwa frame_ramp
 ## i pole (field_color).
 static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
+	if is_viking(set_id):
+		return _round_shield(set_id, size)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var c := PixelUi.frame_ramp(age)
 	for y in size.y:
@@ -137,6 +163,69 @@ static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
 				col = field_color(set_id, x, size.x)
 			img.set_pixel(x, y, col)
 	return img
+
+
+## Środek okrągłej tarczy w prostokącie w×h: tarcza na całą szerokość stoi przy dolnym brzegu.
+static func _round_center(w: int, h: int) -> Vector2:
+	return Vector2(w / 2.0 - 0.5, h - w / 2.0 - 0.5)
+
+
+## Okrągła tarcza wikinga: obrys, stalowa obręcz (duża ma nity), kliny w dwóch barwach, u dużej z deskami, i umbo
+## przy dolnym brzegu, widoczne pod portretem. Obręcz jest stalowa w każdej epoce.
+static func _round_shield(set_id: int, size: Vector2i) -> Image:
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var jarl := set_id == VIKING_FIRST
+	# [pole, deska] jasnego i ciemnego klina
+	var light: Array[Color] = [Palette.ACCENT, Palette.ROOF_TILE_RED[1]]
+	var dark: Array[Color] = [Palette.TIMBER[0], Palette.SHADOW]
+	if not jarl:
+		light = [Palette.THATCH[1], Palette.THATCH[0]]
+		dark = [Palette.AGE_II_ACCENT, Palette.WATER[0]]
+	var big := size.x >= ROUND_BIG
+	var r := size.x / 2.0
+	var c := _round_center(size.x, size.y)
+	var boss_r := 5.0 if big else 3.0
+	var boss := Vector2(c.x, size.y - (8.5 if big else 4.5))
+	for y in size.y:
+		for x in size.x:
+			var p := Vector2(x, y) - c
+			var d := p.length()
+			if d > r:
+				continue
+			var b := Vector2(x, y) - boss
+			var col: Color
+			if b.length() <= boss_r:
+				col = _boss_color(b, boss_r)
+			elif d > r - 1.0:
+				col = Palette.SHADOW
+			elif d > r - 2.0:
+				col = Palette.GREY_STONE[3] if p.x + p.y < 0.0 else Palette.GREY_STONE[1]
+			elif big and d > r - 3.0:
+				col = Palette.GREY_STONE[0]
+			else:
+				var wedge: Array[Color] = light if _arc_part(p, WEDGES) % 2 == 0 else dark
+				col = wedge[1] if big and x % 6 == 2 else wedge[0]
+			img.set_pixel(x, y, col)
+	if big:
+		for i in RIVETS:
+			var at := Vector2i((c + Vector2.from_angle(TAU * i / RIVETS) * (r - 2.5)).round())
+			if Vector2(at).distance_to(boss) > boss_r:
+				img.set_pixelv(at, Palette.INK)
+	return img
+
+
+## Kolor umba w punkcie `p` od jego środka: obrys i stal ze światłem z lewej góry.
+static func _boss_color(p: Vector2, r: float) -> Color:
+	if p.length() > r - 1.0:
+		return Palette.SHADOW
+	if p.x + p.y < -1.0:
+		return Palette.GREY_STONE[3]
+	return Palette.GREY_STONE[2] if p.x + p.y < 2.0 else Palette.GREY_STONE[0]
+
+
+## Który z `parts` równych wycinków koła zawiera kierunek `p` (od środka).
+static func _arc_part(p: Vector2, parts: int) -> int:
+	return mini(int((p.angle() + PI) / TAU * parts), parts - 1)
 
 
 ## Kolor pola tarczy w kolumnie `x` przy szerokości `w`. Liga: jasny ton przy lewym brzegu, ciemny w środku. Sklep A:
@@ -170,6 +259,9 @@ static func draw_shield(ci: CanvasItem, r: Rect2, set_id: int, age: int) -> void
 ## Ramka zestawu `set_id` na portrecie PortraitArt.SIZE: obrys SHADOW, pierścień w tonach zestawu i ozdoby ligi.
 ## Zestaw ze sklepu nie ma ozdób: A ma pierścień ze światłem z lewej góry, B z 8 odcinków bieli i barwy.
 static func frame(img: Image, set_id: int) -> void:
+	if is_viking(set_id):
+		_braid_frame(img, set_id)
+		return
 	var tones := colors(set_id)
 	var light := tones[0]
 	var shade := tones[1]
@@ -211,6 +303,26 @@ static func frame(img: Image, set_id: int) -> void:
 				studs.append_array([Vector2i(0, 10), Vector2i(0, 11), Vector2i(21, 10), Vector2i(21, 11),
 						Vector2i(3, 18), Vector2i(18, 18)])
 	for s in studs:
+		img.set_pixelv(s, stud)
+
+
+## Ramka wikinga: obrys, pierścień z trzech tonów na zmianę jak plecionka i guz na każdym skosie.
+static func _braid_frame(img: Image, set_id: int) -> void:
+	var strands: Array[Color] = [Palette.ACCENT, Palette.STONE[2], Palette.ROOF_TILE_RED[0]]
+	var stud := Palette.STONE[2]
+	if set_id != VIKING_FIRST:
+		strands = [Palette.THATCH[2], Palette.INK, Palette.AGE_II_ACCENT]
+		stud = Palette.THATCH[2]
+	var c := (PortraitArt.SIZE - 1) / 2.0
+	for y in PortraitArt.SIZE:
+		for x in PortraitArt.SIZE:
+			var v := Vector2(x - c, y - c)
+			var d := v.length()
+			if d > c - 0.5 and d <= c + 0.5:
+				img.set_pixel(x, y, Palette.SHADOW)
+			elif d > c - 1.5 and d <= c - 0.5:
+				img.set_pixel(x, y, strands[_arc_part(v, BRAID) % strands.size()])
+	for s: Vector2i in [Vector2i(3, 3), Vector2i(18, 3), Vector2i(3, 18), Vector2i(18, 18)]:
 		img.set_pixelv(s, stud)
 
 
