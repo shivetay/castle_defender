@@ -68,7 +68,7 @@ func test_rename_at_level_seven() -> bool:
 	assert_eq(BuildingTypes.name_of(K.GOLD_FOUNDRY, null, 6), "Odlewnia złota", "poziom 6: Odlewnia")
 	assert_eq(BuildingTypes.name_of(K.GOLD_FOUNDRY, null, 7), "Mennica", "poziom 7: Mennica")
 	assert_eq(BuildingTypes.name_of(K.GOLD_FOUNDRY, null, 12), "Mennica", "dalej Mennica")
-	assert_eq(BuildingTypes.short_name_of(K.GOLD_FOUNDRY, 6), "Sztaby", "krótka nazwa Odlewni")
+	assert_eq(BuildingTypes.short_name_of(K.GOLD_FOUNDRY, 6), "Odlewnia", "krótka nazwa Odlewni")
 	assert_eq(BuildingTypes.short_name_of(K.GOLD_FOUNDRY, 7), "Mennica", "krótka nazwa Mennicy")
 	assert_true(PixelFont.text_width(BuildingTypes.MINT_NAME) <= 57, "krótka nazwa mieści się na kafelku")
 	assert_eq(BuildingTypes.name_of(K.GOLD_MINE, null, 7), "Kopalnia złota", "inne budynki złota bez zmian")

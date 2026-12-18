@@ -43,7 +43,7 @@ func _names() -> Array[String]:
 	for list: Array in [BuildingTypes.NAMES, BuildingTypes.CATEGORY_NAMES, BuildingTypes.AGE_III_NAMES.values(),
 			BuildingTypes.AGE_IV_NAMES.values(), GoodsConfig.NAMES, EconomyConfig.NAMES, Ages.NAMES,
 			RecruitmentConfig.CLASS_NAMES, AttackPlan.MANOEUVRE_NAMES, DefensePlan.TASK_NAMES,
-			DefensePlan.TOWER_PRIORITY_NAMES, TrapConfig.NAMES, TechTree.BRANCH_NAMES, Generals.NAMES, Generals.PERK_NAMES,
+			DefensePlan.TOWER_PRIORITY_NAMES, TrapConfig.NAMES, TechTree.BRANCH_NAMES, Generals.NAMES, Generals.PERK_NAMES, Generals.PERK_DESC, Generals.THEME_NAMES,
 			Generals.SPEC_NAMES, RulerPerks.NAMES, Rulers.NAMES.values(), CastleDoctrine.NAMES, BattleResult.STAR_NAMES,
 			AttackSide.NAMES, SeasonLadder.NAMES, SeasonLadder.NAMES_GEN, BotRoster.NAMES, PortraitSets.SHOP_NAMES]:
 
@@ -189,7 +189,7 @@ func test_panel_texts_have_english() -> bool:
 	for v: Variant in SettingsPanel.LABELS.values():
 		texts.append(str(v))
 	texts.append_array(UnitTypes.ROLES)
-	texts.append_array([MAIN.CASTLE_REFUSED_TITLE, MAIN.AD_VOUCHER_GRANTED, LoginRewardPanel.REFUSED])
+	texts.append_array([MAIN.CASTLE_REFUSED_TITLE, NewcomerNet.ENDED_TITLE, MAIN.AD_VOUCHER_GRANTED, LoginRewardPanel.REFUSED])
 	texts.append_array(CastleDoctrine.EFFECTS)
 	texts.append_array(SettingsPanel.NET_NOTES)
 	texts.append_array(SeasonLadder.CRESTS)
@@ -201,7 +201,7 @@ func test_panel_texts_have_english() -> bool:
 	for row: Array in TechTree.TECHS:
 		texts.append(row[6] as String)
 	for list: Array[String] in [AttackPlan.MANOEUVRE_DESC, AttackPlan.UNIT_HINTS, DefensePlan.TASK_DESC, Generals.MAIN_PERKS,
-			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES, MAIN.CASTLE_REFUSED_LINES]:
+			Generals.PERK_DESC, ResultPanel.UNLOCK_PREFIXES, MAIN.CASTLE_REFUSED_LINES, NewcomerNet.ENDED_LINES]:
 		texts.append_array(list)
 	for list: Array[String] in [BuildQueue.MESSAGES, Research.MESSAGES, Recruitment.MESSAGES, Scouting.MESSAGES,
 			Generals.MESSAGES, RulerPerks.DESC]:
@@ -232,7 +232,7 @@ func test_english_buttons_fit() -> bool:
 		[Hud.BUTTON_SIZE.x, AttackPanel.LABELS + DefensePanel.LABELS + DefensePanel.TRAP_LABELS + [AttackPanel.MORE_LABEL,
 				DefensePanel.MORE_LABEL]],
 		[GeneralsPanel.BUTTON_SIZE.x, [GeneralsPanel.CLOSE_LABEL, GeneralsPanel.BACK_LABEL, GeneralsPanel.DONE_LABEL,
-				GeneralsPanel.TRAIN_LABEL, GeneralsPanel.SHOP_LABEL, GeneralsPanel.DISMISS_LABEL, GeneralsPanel.RESERVE_LABEL]],
+				GeneralsPanel.TRAIN_LABEL, GeneralsPanel.PERK_CHANGE_LABEL, GeneralsPanel.SHOP_LABEL, GeneralsPanel.DISMISS_LABEL, GeneralsPanel.RESERVE_LABEL]],
 		[ReplayPanel.REVENGE_W, [ReplayPanel.REVENGE_LABEL]],
 		[ReplayPanel.BUTTON.x, [ReplayPanel.CLOSE_LABEL]],
 		[ResultPanel.BUTTON.x, [ResultPanel.CLOSE_LABEL, ResultPanel.DEFENSE_LABEL]],

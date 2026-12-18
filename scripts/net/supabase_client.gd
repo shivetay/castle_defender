@@ -1773,7 +1773,7 @@ func _on_tax_completed(result: int, code: int, _headers: PackedStringArray, body
 	handle_tax(_tax_call, result, code, body.get_string_from_utf8())
 
 
-## Koniec ochrony nowego gracza (#1124) po wyłączeniu albo ukończeniu samouczka; po sukcesie `newcomer_loaded(0)`. False: brak
+## Koniec ochrony nowego gracza (#1124) po wyłączeniu samouczka; po sukcesie `newcomer_loaded(0)`. False: brak
 ## sieci albo stan ochrony jest w drodze. Wtedy gra ponawia rezygnację po następnym `newcomer_loaded`.
 func end_newcomer_protection() -> bool:
 	return _newcomer_send(NewcomerCall.END, NewcomerNet.END_PATH)

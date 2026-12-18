@@ -160,6 +160,18 @@ func test_general_source() -> bool:
 	return true
 
 
+## Tematy perków generałów (#1184): każdy generał podaje swój temat, a dział mówi o wyborze i opłacie za zmianę.
+func test_general_perk_themes() -> bool:
+	var entries := WikiText.entries(S.GENERALS)
+	for e in entries.slice(0, Generals.count()):
+		assert_true(_text(e).contains("Temat perków: "), "temat przy generale")
+	var perks := _text(entries[-1])
+	assert_true(perks.contains("Pierwszy wybór jest darmowy"), "opłata za zmianę")
+	for t in Generals.THEME_NAMES.size():
+		assert_true(perks.contains("%s: " % Generals.THEME_NAMES[t].capitalize()), "temat %s" % Generals.THEME_NAMES[t])
+	return true
+
+
 ## Złoto z łupów PvP na poziom 3 (#1158): skąd się bierze, że pula jest wspólna i gdzie jest licznik.
 func test_general_pvp_gold() -> bool:
 	var perks := ""
@@ -486,6 +498,7 @@ func test_tutorial_entry() -> bool:
 	assert_true(text.contains("zadanie obrony"), "obrona")
 	assert_true(text.contains("Wyprawę na pierwszy zamek"), "pierwsza Wyprawa")
 	assert_true(text.contains("wyłączysz w Ustawieniach"), "wyłączanie")
-	assert_true(text.contains("pierwszą dobę"), "ochrona nowego gracza (#1124)")
+	assert_true(text.contains("pierwszą dobę") and text.contains("aż zamek będzie gotowy"), "ochrona nowego gracza (#1124, #1185)")
+	assert_true(text.contains("dużo słabszych zamków"), "próg siły w doborze (#1185)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true

@@ -465,22 +465,28 @@ func apply_research(side: int, research: Research) -> void:
 
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
 ## palisada i Kopiec z komendantem Budowniczym kopców (#31), a baszta przy Kopcu i Kopiec ze Strażnikiem motte
-## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789), a brama ze Strażnikiem bramy (#826). Zawsze od
+## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789), a brama ze Strażnikiem bramy (#826), a budynki
+## poza umocnieniami i Kopcem z perkiem Mocne domy (#1184). Zawsze od
 ## bazowej wytrzymałości, więc ponowne wywołanie nie mnoży premii drugi raz (review #187).
 func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
 	var motte := general_is(Side.DEFENDER, Generals.Kind.MOTTE_WARDEN)
 	var castellan := general_is(Side.DEFENDER, Generals.Kind.CASTELLAN)
 	var warden := general_is(Side.DEFENDER, Generals.Kind.GATE_WARDEN)
+	var houses := general_perk(Side.DEFENDER, Generals.Perk.STRONG_HOUSES)
 	for id: int in structures:
 		var st := structures[id]
 		var motte_part := motte and is_motte(st)
 		var castellan_part := castellan and fortification(st.kind)
 		var gate_part := warden and st.kind == BuildingTypes.Kind.GATE
+		var house_part := houses and not fortification(st.kind) and st.kind != BuildingTypes.Kind.MOUND
 		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part or castellan_part
-				or gate_part):
+				or gate_part or house_part):
 			continue
 		st.max_hp = st.base_hp
+		if house_part:
+			@warning_ignore("integer_division")
+			st.max_hp = st.max_hp * Generals.STRONG_HOUSES_HP_PERCENT / 100
 		if gate_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.GATE_WARDEN_HP_PERCENT / 100
@@ -516,15 +522,13 @@ func is_motte(st: Structure) -> bool:
 ## Wieszcz (#599) +15 morale i mniejszą utratę morale za poległych (loss_morale), Rycerz najemny (#600) ciężkiej
 ## piechocie +10% życia (max_hp_of), Komtur (#789) ciężkiej piechocie +10% życia i jej oddziałom +10 morale, a Budowniczy
 ## kopców, Strażnik motte i Kasztelan (#789) jako komendant wzmacniają umocnienia (_fortify). Resztę perków liczą
-## obrażenia, morale (add_squad_morale) i ruch (unit_damage, step_of). Bez wywołania bitwa jest taka jak bez generałów.
+## obrażenia, morale (add_squad_morale) i ruch (unit_damage, step_of). Z perków dodatkowych (#1184) od razu działają Pieśń,
+## Zaprawieni, Solidne machiny i Mocne domy. Bez wywołania bitwa jest taka jak bez generałów.
 func set_general(side: int, g: Generals.General) -> void:
 	if g == null or generals.has(side):
 		return
 	generals[side] = g.duplicate_general()
-	if g.kind == Generals.Kind.CHIEF:
-		add_side_morale(side, Generals.CHIEF_MORALE)
-	if g.kind == Generals.Kind.SEER:
-		add_side_morale(side, Generals.SEER_MORALE)
+	add_side_morale(side, Generals.start_morale(generals[side]))
 	if g.kind == Generals.Kind.MERCENARY_KNIGHT or g.kind == Generals.Kind.COMMANDER:
 		# ciężka piechota stoi już na polu, więc dostaje nową pełną wytrzymałość (jak Oblegający)
 		var heavy_squads: Array[int] = []
@@ -536,6 +540,9 @@ func set_general(side: int, g: Generals.General) -> void:
 		if g.kind == Generals.Kind.COMMANDER:
 			for squad in heavy_squads:
 				add_squad_morale(side, squad, Generals.COMMANDER_MORALE)
+	for f in fighters:
+		if f.side == side and f.alive() and _perk_hp_percent(f) != 100:
+			f.hp = max_hp_of(f)
 	if side == Side.DEFENDER:
 		_fortify()
 
@@ -633,6 +640,39 @@ func general_is(side: int, kind: int) -> bool:
 ## Czy generał strony `side` ma perk dodatkowy `perk`.
 func general_perk(side: int, perk: int) -> bool:
 	return generals.has(side) and generals[side].has_perk(perk)
+
+
+## Wytrzymałość jednostki `f` z perka dodatkowego (#1184): Zaprawieni (piechota) i Solidne machiny (inżynieria, artyleria).
+func _perk_hp_percent(f: Fighter) -> int:
+	if _infantry(f.unit) and general_perk(f.side, Generals.Perk.HARDENED):
+		return Generals.HARDENED_HP_PERCENT
+	if UnitTypes.unit_class(f.unit) == UnitTypes.ENGINEERING and general_perk(f.side, Generals.Perk.STURDY_ENGINES):
+		return Generals.STURDY_ENGINES_HP_PERCENT
+	return 100
+
+
+static func _shooter(unit: int) -> bool:
+	return UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED
+
+
+## Obrażenia strzelca `f` z perkiem Celne oko (#1184) w procentach.
+func _sharp_eye_percent(f: Fighter) -> int:
+	return Generals.SHARP_EYE_PERCENT if _shooter(f.unit) and general_perk(f.side, Generals.Perk.SHARP_EYE) else 100
+
+
+## Procent obrażeń `f` w jednostkę `enemy` z perka dodatkowego: Celne oko albo Pościg (#1184). Liczy go _roll razem
+## z rozrzutem, bo przy małych obrażeniach (łucznik 7) kilka procent znikałoby w zaokrągleniu.
+func perk_unit_percent(f: Fighter, enemy: Fighter) -> int:
+	if _shooter(enemy.unit) and general_perk(f.side, Generals.Perk.PURSUIT):
+		return Generals.PURSUIT_PERCENT
+	return _sharp_eye_percent(f)
+
+
+## Procent obrażeń `f` w budynek `s` z perka dodatkowego: Celne oko albo Wyłom (#1184), jak perk_unit_percent.
+func perk_structure_percent(f: Fighter, s: Structure) -> int:
+	if fortification(s.kind) and general_perk(f.side, Generals.Perk.BREACH):
+		return Generals.BREACH_PERCENT
+	return _sharp_eye_percent(f)
 
 
 static func _infantry(unit: int) -> bool:
@@ -852,7 +892,9 @@ func _hurt(f: Fighter, dmg: int) -> void:
 		return
 	f.hp -= dmg
 	if not f.alive():
-		add_squad_morale(f.side, f.squad, -loss_morale(f.side, f.squad))
+		# Zimna krew (#1184): na początku bitwy polegli nie zabierają morale
+		if tick >= Generals.COLD_BLOOD_S * BattleConfig.TICK_HZ or not general_perk(f.side, Generals.Perk.COLD_BLOOD):
+			add_squad_morale(f.side, f.squad, -loss_morale(f.side, f.squad))
 		_count_loss(f)
 		if f.side == Side.ATTACKER and BattleConfig.TOWER_GUN_PRIORITY.has(f.unit) \
 				and general_perk(Side.DEFENDER, Generals.Perk.INSPIRED):
@@ -1092,7 +1134,8 @@ func max_hp_of(f: Fighter) -> int:
 	if general_is(f.side, Generals.Kind.COMMANDER) and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.HEAVY:
 		@warning_ignore("integer_division")
 		hp = hp * Generals.COMMANDER_HP_PERCENT / 100  # Komtur (#789)
-	return hp
+	@warning_ignore("integer_division")
+	return hp * _perk_hp_percent(f) / 100
 
 
 func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector2i] = []) -> void:
@@ -1791,7 +1834,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
-	_hurt(enemy, _roll(dmg))
+	_hurt(enemy, _roll(dmg, perk_unit_percent(f, enemy)))
 	f.charged = true
 	if shot:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
@@ -1808,6 +1851,13 @@ func set_ammo(goods: Goods) -> void:
 ## odpowiednio dłużej (arrow_fire_percent / bolt_fire_percent, #504). Atakujący płaci amunicję przy rekrutacji.
 func reload_of(f: Fighter) -> int:
 	var ticks := reload_ticks(f.unit)
+	# perki (#1184): Zapas strzał i Artylerzysta
+	if _shooter(f.unit) and general_perk(f.side, Generals.Perk.FULL_QUIVERS):
+		@warning_ignore("integer_division")
+		ticks = ticks * 100 / Generals.FULL_QUIVERS_RATE_PERCENT
+	if BattleConfig.ARTILLERY.has(f.unit) and general_perk(f.side, Generals.Perk.GUNNER):
+		@warning_ignore("integer_division")
+		ticks = ticks * 100 / Generals.GUNNER_RATE_PERCENT
 	if f.side != Side.DEFENDER:
 		return ticks
 	var percent := 100
@@ -1933,7 +1983,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
-	s.hp -= _roll(structure_hit(f, s))
+	s.hp -= _roll(structure_hit(f, s), perk_structure_percent(f, s))
 	f.charged = true  # szarża to pierwsze uderzenie w ogóle, także w umocnienie
 	if record_fx:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
@@ -2060,12 +2110,13 @@ func _nearest_gate(f: Fighter) -> Structure:
 	return best
 
 
-## Obrażenia z rozrzutem z RNG bitwy (90–110%), co najmniej 1 przy niezerowym ataku.
-func _roll(base: int) -> int:
+## Obrażenia z rozrzutem z RNG bitwy (90–110%) razy `percent` (perk dodatkowy, #1184), co najmniej 1 przy niezerowym
+## ataku. Oba procenty w jednym dzieleniu, więc mała premia nie znika w zaokrągleniu.
+func _roll(base: int, percent: int = 100) -> int:
 	if base <= 0:
 		return 0
 	@warning_ignore("integer_division")
-	return maxi(1, base * _rng.range_int(BattleConfig.DAMAGE_MIN_PERCENT, BattleConfig.DAMAGE_MAX_PERCENT) / 100)
+	return maxi(1, base * _rng.range_int(BattleConfig.DAMAGE_MIN_PERCENT, BattleConfig.DAMAGE_MAX_PERCENT) * percent / 10000)
 
 
 func _destroy(s: Structure) -> void:
@@ -3804,7 +3855,7 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		var s := structures[id]
 		if s.hp <= 0 or not s.rect.intersects(area):
 			continue
-		s.hp -= _roll(area_structure_hit(f, s))
+		s.hp -= _roll(area_structure_hit(f, s), perk_structure_percent(f, s))
 		if s.hp <= 0:
 			_destroy(s)
 		elif BattleConfig.FIRE_POT_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
@@ -3814,7 +3865,7 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
-		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg))))
+		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg)), perk_unit_percent(f, o)))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
 
@@ -4291,6 +4342,11 @@ func keep_manned(s: Structure) -> bool:
 	return false
 
 
+## Procent obrażeń strzał i kul z baszt (i strzał donżonu) z perkiem Czujne wieże komendanta (#1184); liczy go _roll.
+func _tower_percent() -> int:
+	return Generals.WATCHFUL_TOWERS_PERCENT if general_perk(Side.DEFENDER, Generals.Perk.WATCHFUL_TOWERS) else 100
+
+
 func _tower_act(s: Structure) -> void:
 	if s.cooldown > 0:
 		s.cooldown -= 1
@@ -4345,7 +4401,7 @@ func _tower_act(s: Structure) -> void:
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
 	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
 	dmg = mantlet_damage(best, dmg)  # Kot (#105): wieża strzela strzałami
-	_hurt(best, _roll(dmg))
+	_hurt(best, _roll(dmg, _tower_percent()))
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
 
@@ -4443,7 +4499,7 @@ func _gun_act(s: Structure) -> void:
 		fired = true
 		var c := best.cell()
 		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
-		_hurt(best, _roll(mantlet_damage(best, hit)))
+		_hurt(best, _roll(mantlet_damage(best, hit), _tower_percent()))
 		@warning_ignore("integer_division")
 		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100
 		var ar := BattleConfig.AREA_RADIUS
@@ -4452,11 +4508,14 @@ func _gun_act(s: Structure) -> void:
 				continue
 			var oc := o.cell()
 			if absi(oc.x - c.x) <= ar and absi(oc.y - c.y) <= ar:
-				_hurt(o, _roll(mantlet_damage(o, splash)))
+				_hurt(o, _roll(mantlet_damage(o, splash), _tower_percent()))
 		var origin := structure_origin(s.rect)
 		_record(Fx.SHOT, FX_GUN, origin.x, origin.y, best.x, best.y)
 	if fired:
 		s.gun_cooldown = BattleConfig.TOWER_GUN_RELOAD_S * BattleConfig.TICK_HZ
+		if general_perk(Side.DEFENDER, Generals.Perk.GUNNER):
+			@warning_ignore("integer_division")
+			s.gun_cooldown = s.gun_cooldown * 100 / Generals.GUNNER_RATE_PERCENT  # Artylerzysta (#1184)
 
 
 ## Czy atakujący `f` stoi pod murem (#444): jego kratka styka się bokiem albo po skosie z żywym odcinkiem muru,

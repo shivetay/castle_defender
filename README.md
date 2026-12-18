@@ -47,8 +47,8 @@ w sekcji „Następny etap”.
   Generał.), doświadczenie dostają z bitew (20 PD, za wygraną +20), a kolejny poziom (2 i 3) zdobywają
   w Dworze przyciskiem Wyszkol, który zużywa PD i złoto z zamku (rekrutacja 50 zł, poziom 2: 100 PD i 80 zł,
   poziom 3: 300 PD i 150 zł). Głównym źródłem jest PvP: boty i fale PvE dają PD i złoto najwyżej na poziom 2,
-  a poziom 3 wymaga PD z bitew PvP i złota z łupów PvP (`Generals.pvp_gold`). Na poziomie 3 gracz wybiera jeden perk dodatkowy: Szybki marsz (+1 szybkości), od epoki II
-  Ostrożny (−15% od strzał). Generał nie stoi na siatce: dowodzi całym atakiem (przycisk w lewym górnym rogu
+  a poziom 3 wymaga PD z bitew PvP i złota z łupów PvP (`Generals.pvp_gold`). Na poziomie 3 gracz wybiera jeden perk dodatkowy z tematu generała
+  (`Generals.KIND_THEME`, #1184, ADR 0178): po jednym na epokę zamku I–IV, zmiana za 50 zł. Generał nie stoi na siatce: dowodzi całym atakiem (przycisk w lewym górnym rogu
   planu ataku) albo całą obroną jako komendant (przycisk Komend. na ekranie Obrona, `DefensePlan.commander`).
   Jeden generał nie może dowodzić obiema stronami. Perki działają na całą stronę (`Battle.set_general`):
   Wódz daje piechocie +10% obrażeń i oddziałom +10 morale, Łowczy przyspiesza Oskrzydlenie o 20%, a Budowniczy
@@ -981,7 +981,8 @@ w sekcji „Następny etap”.
     zapisanego nowszą wersją gry (`save_version` wyższa niż nasza) klient nie rusza.
   - **Dobór przeciwnika (#24, `TargetSearch`):** Edge Function `find_targets` bierze id gracza z tokenu
     i woła `match_targets`: do 3 graczy bez aktywnej tarczy, z tej samej epoki (#383, ADR 0010) i z Elo obrony ±100 od Elo ataku gracza (#811), a gdy takich jest
-    mniej niż 3, resztę o najbliższym Elo (ADR 0154; start ataku przyjmuje tylko takie cele), z zamkiem
+    mniej niż 3, resztę o najbliższej sile (start ataku przyjmuje tylko takie cele), z co najmniej 10% siły obrony
+    atakującego i bez ochrony nowego gracza (ADR 0181), z zamkiem
     po onboardingu, których gracz nie atakował w ostatnich 24 h, w losowej kolejności. Funkcję SQL
     może wykonać tylko serwer (`service_role`), najwyżej 20 razy na 10 minut na gracza (potem 429
     i same boty z napisem „Za często”). Odpowiedź ma nick, nazwę zamku, władcę, epokę, ranking,

@@ -46,7 +46,7 @@ w `user://news_cache.json`, pierwsze ogłoszenie w kodzie jako zapas, obejrzane 
 Poczta władcy (#411): `scripts/net/mail_net.gd` (skrzynka `mail_inbox`, odczyt `mail_mark_read`, odbiór `mail_claim`), `SupabaseClient.load_mail` / `claim_mail` / `mark_mail_read`; skrzynka odświeża się po połączeniu i co 15 minut.
 Skrzynia Poborcy podatkowego (#372, ADR 0090): `scripts/net/tax_net.gd` (stan `tax_status`, odbiór Edge Function `tax_claim`, granice liczb z migracji), `SupabaseClient.load_tax` / `refresh_tax` / `claim_tax`; stan odświeża się po połączeniu, co 5 minut, po odbiorze i po powrocie do gry, a złoto przychodzi z zapisem zamku (`loot_applied`). Podatek Poborcy (#1037): `SupabaseClient.set_tax_percent` (Edge Function `tax_set`, odpowiedź w `tax_percent_set`), stawka i blokada 24 h w `tax_status` (`TaxNet.Status.percent`, `change_in_s`).
 
-Ochrona nowego gracza (#1124, ADR 0166): `scripts/net/newcomer_net.gd` (stan `newcomer_protection_left`, rezygnacja `end_newcomer_protection`), `SupabaseClient.end_newcomer_protection`, sygnał `newcomer_loaded`; stan pobiera się po połączeniu i co 5 minut, dopóki ochrona trwa.
+Ochrona nowego gracza (#1124, ADR 0166, ADR 0181): `scripts/net/newcomer_net.gd` (stan `newcomer_protection_left`, rezygnacja `end_newcomer_protection`), `SupabaseClient.end_newcomer_protection`, sygnał `newcomer_loaded`; stan pobiera się po połączeniu i co 5 minut, dopóki ochrona trwa.
 
 Licznik nagród za fale Oblężenia (#1156, ADR 0104): `scripts/net/wave_rewards.gd` (stan `wave_rewards_status`), `SupabaseClient.wave_rewards` / `refresh_wave_rewards`, sygnał `wave_rewards_loaded`; stan pobiera się po połączeniu, co 15 minut, przy otwarciu okna Oblężenia, po fali i po powrocie do gry.
 

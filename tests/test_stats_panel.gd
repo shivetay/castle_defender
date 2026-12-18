@@ -162,6 +162,14 @@ func test_morale_parts_follow_battle() -> bool:
 	var expected := BattleConfig.MORALE_START + BattleConfig.defender_morale_bonus(research, grid) \
 		+ RulerPerks.beloved_morale(grid.ruler_perk) + Generals.CHIEF_MORALE
 	assert_eq(StatsPanel.morale(parts), mini(expected, BattleConfig.MORALE_MAX), "suma źródeł z limitem")
+	var seer := Generals.General.new()
+	seer.kind = Generals.Kind.SEER
+	seer.level = Generals.PERK_LEVEL
+	seer.perk = Generals.Perk.SONG
+	gens.roster.append(seer)
+	plan.commander = Generals.Kind.SEER
+	parts = StatsPanel.morale_parts(grid, research, plan, gens)
+	assert_eq(int((parts[-1] as Array)[1]), Generals.SEER_MORALE + Generals.SONG_MORALE, "Wieszcz z Pieśnią")
 	assert_eq(StatsPanel.morale([["Start", 70], ["x", 50]]), BattleConfig.MORALE_MAX, "najwyżej 100")
 	return true
 

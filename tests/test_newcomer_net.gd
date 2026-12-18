@@ -1,5 +1,5 @@
 extends TestCase
-## Ochrona nowego gracza (#1124, ADR 0166): stan z serwera, rezygnacja przy wyłączeniu samouczka i jej ponowienie.
+## Ochrona nowego gracza (#1124, ADR 0166, ADR 0181): stan z serwera, rezygnacja przy wyłączeniu samouczka i jej ponowienie.
 
 const C := SupabaseClient.NewcomerCall
 const MAIN := preload("res://scripts/main.gd")
@@ -70,9 +70,7 @@ func test_given_up_belongs_to_account() -> bool:
 ## Gra (main.gd): zgoda czeka w profilu do potwierdzenia z serwera, a ponowne włączenie samouczka jej nie cofa.
 func test_game_keeps_accepted_choice() -> bool:
 	var before := PlayerProfile.read(PlayerProfile.PATH)
-	var main: Node2D = MAIN.new()
-	main.net = _client()
-	main.settings_panel = SettingsPanel.new()
+	var main := _main()
 	PlayerProfile.write_tutorial(PlayerProfile.PATH, TutorialHints.State.OFF)
 	PlayerProfile.write_protection_given_up(PlayerProfile.PATH, "inne-konto")
 	main.tutorial_state = TutorialHints.State.OFF
@@ -85,21 +83,83 @@ func test_game_keeps_accepted_choice() -> bool:
 	main.net.handle_newcomer(C.END, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	PlayerProfile.write_protection_given_up(PlayerProfile.PATH, "")
 	main._give_up_protection()
-	assert_eq(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), USER, "koniec samouczka czeka na serwer z id konta")
+	assert_eq(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), USER, "rezygnacja czeka na serwer z id konta")
 	assert_eq(main.net.newcomer_requests.size(), 2, "i idzie od razu")
 	main._on_newcomer_loaded(0)
 	assert_eq(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), "", "po potwierdzeniu nic nie czeka")
 	assert_eq(main.settings_panel.protection_left, 0, "Ustawienia bez ostrzeżenia")
 	main._give_up_protection()
 	assert_eq(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), "", "bez ochrony nie ma czego kończyć")
+	_free_main(main)
+	_restore(before)
+	return true
+
+
+## Koniec ochrony (#1185): gra mówi o nim raz, także gdy ochrona skończyła się przy zamkniętej grze.
+func test_end_notice() -> bool:
+	var before := PlayerProfile.read(PlayerProfile.PATH)
+	PlayerProfile.write_protection_given_up(PlayerProfile.PATH, "")
+	PlayerProfile.write_protection_seen(PlayerProfile.PATH, "")
+	var main := _main()
+	main._on_newcomer_loaded(0)
+	assert_true(not main._protection_notice_due, "stary gracz bez ochrony: cisza")
+	main._on_newcomer_loaded(7200)
+	assert_true(not main._protection_notice_due, "ochrona trwa: cisza")
+	assert_eq(PlayerProfile.read_protection_seen(PlayerProfile.PATH), USER, "telefon pamięta ochronę konta")
+	_free_main(main)
+	main = _main()  # nowe uruchomienie gry, ochrona minęła w nocy
+	main._on_newcomer_loaded(0)
+	assert_true(main._protection_notice_due, "koniec przy zamkniętej grze też do powiedzenia")
+	assert_eq(PlayerProfile.read_protection_seen(PlayerProfile.PATH), USER, "czeka, aż okienko się pokaże")
+	main.hud = Hud.new()
+	main.info_popup = InfoPopup.new()
+	main.info_popup.visible = false
+	main.hud.battle = true
+	main._pump_protection_notice()
+	assert_true(main._protection_notice_due and not main.info_popup.visible, "w bitwie czeka")
+	main.hud.battle = false
+	main._pump_protection_notice()
+	assert_true(main.info_popup.visible and main.info_popup.title == NewcomerNet.ENDED_TITLE, "okienko na mapie")
+	assert_eq(PlayerProfile.read_protection_seen(PlayerProfile.PATH), "", "tylko raz")
+	main.info_popup.free()
+	main.hud.free()
+	PlayerProfile.write_protection_seen(PlayerProfile.PATH, "inne-konto")
+	main._on_newcomer_loaded(0)
+	assert_true(not main._protection_notice_due, "ochrona innego konta: cisza")
+	main._on_newcomer_loaded(7200)
+	PlayerProfile.write_protection_given_up(PlayerProfile.PATH, USER)
+	main._on_newcomer_loaded(0)
+	assert_true(not main._protection_notice_due, "własna rezygnacja: cisza")
+	assert_eq(PlayerProfile.read_protection_seen(PlayerProfile.PATH), "", "i nic nie czeka")
+	_free_main(main)
+	_restore(before)
+	return true
+
+
+func test_end_notice_fits() -> bool:
+	var lines := PackedStringArray(NewcomerNet.ENDED_LINES)
+	assert_eq(InfoPopup.wrapped(lines).size(), lines.size(), "bez zawijania")
+	return true
+
+
+func _main() -> Node2D:
+	var main: Node2D = MAIN.new()
+	main.net = _client()
+	main.settings_panel = SettingsPanel.new()
+	return main
+
+
+func _free_main(main: Node2D) -> void:
 	main.settings_panel.free()
 	main.net.free()
 	main.free()
+
+
+func _restore(before: Dictionary) -> void:
 	if before.is_empty():
 		PlayerProfile.delete(PlayerProfile.PATH)
 	else:
 		SaveGame.write(PlayerProfile.PATH, before)
-	return true
 
 
 func test_refresh_after_attack_and_account_change() -> bool:
