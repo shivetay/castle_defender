@@ -38,7 +38,7 @@ Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopa
 | Patrol | krąży między punktami | I |
 | Priorytet celów wież | np. najpierw taran, artyleria albo najbliższy wróg | I |
 | Gaszenie pożarów | robotnicy gaszą ogień wodą ze studni (piechota lekka przy Studni, do 8 kratek, −3 s ognia na sekundę na gaszącego, #35) | I |
-| Wypad konnicy | gdy taran dojdzie do bramy, konnica wychodzi i atakuje | II |
+| Wypad konnicy | gdy taran dojdzie do bramy, konnica wychodzi i atakuje; przy kilku bramach gracz wskazuje bramę na mapie, jedyną oddział bierze sam (#1205) | II |
 | Na machiny | konnica stoi na kratce jak Przed murami, jedzie przez własne bramy na najbliższą machinę atakującego (bez Wieży oblężniczej), a bez machin na najbliższego atakującego; bez wrogów wraca (O30, #692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | II |
 | Rezerwa | czeka przy donżonie i idzie do najbliższego zagrożenia: wyłomu (pierwszeństwo), wroga na murze albo pod murem; potem wraca (O26, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Odwrót do donżonu | broni posterunku, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu i broni go przed zdobyciem (O27, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
