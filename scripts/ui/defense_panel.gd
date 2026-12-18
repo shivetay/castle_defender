@@ -9,7 +9,9 @@ extends Control
 ## i powodem, strony z „Więcej”; dotknięcie poza listą ją zamyka. Miejsce: przy Obronie odcinka
 ## trawę albo odcinek wału, palisady, bramy czy wieży, przy Patrolu kolejne punkty trasy (do 3).
 ## Dotknięcie miejsca innego oddziału na mapie wybiera ten oddział. Strzelec przy Obronie odcinka
-## może stanąć na samym wale albo palisadzie (dotknięcie muru), a Wypad konnicy wskazuje się bramą.
+## może stanąć na samym wale albo palisadzie (dotknięcie muru), a Wypad konnicy wskazuje się bramą:
+## mapa oznacza bramy do wyboru (#1205), jedyną bramę Wypad bierze od razu, a dotknięcie bramy przenosi
+## też Wypad domyślny.
 ## Konnica może też stanąć Przed murami (dotknięcie trawy, także na zewnątrz).
 ## Oddział bez ustawionego zadania ma zadanie domyślne swojej klasy (DefensePlan.default_order), opis
 ## to podaje. Wieże zmieniają priorytet celów wież, Zdejmij wraca do zadania domyślnego. Mapę i zadania
@@ -448,15 +450,15 @@ func _tap_cell(grid: BuildGrid, cell: Vector2i) -> String:
 			return Lang.t("Studnia: brak miejsca obok")
 		o.post = beside
 		return Lang.t("Oddział %d: gasi pożary przy Studni") % (selected + 1)
-	if o != null and o.task == DefensePlan.Task.SORTIE:
-		# Wypad konnicy wskazuje się bramą: oddział czeka tuż za nią, od strony donżonu
-		if id == 0 or grid.kinds[id] != BuildingTypes.Kind.GATE or not DefensePlan.zone(grid).has_point(cell):
-			return Lang.t("Wypad: dotknij bramy")
-		var behind := DefensePlan.section_post(grid, id)
-		if behind == DefensePlan.NO_POST:
-			return Lang.t("Wrota: brak miejsca od środka")
-		o.post = behind
-		return Lang.t("Oddział %d: wypad przez bramę") % (selected + 1)
+	var on_gate := id != 0 and grid.kinds[id] == BuildingTypes.Kind.GATE
+	if o != null and o.task == DefensePlan.Task.SORTIE and not on_gate:
+		return Lang.t("Wypad: dotknij bramy")
+	if on_gate and current_task() == DefensePlan.Task.SORTIE:
+		# Wypad konnicy, także domyślny (#1205), wskazuje się bramą: oddział czeka tuż za nią, od strony donżonu
+		var why := DefensePlan.sortie_problem(grid, id)
+		if not why.is_empty():
+			return why
+		return _sortie_through(grid, id)
 	if o != null and o.task == DefensePlan.Task.WALL:
 		# Obrona murów (#399): strzelcy na mur, wieżę albo Kopiec, piechota tylko na wał i palisadę
 		var cls := unit_class_of(selected)
@@ -492,6 +494,12 @@ func _tap_cell(grid: BuildGrid, cell: Vector2i) -> String:
 	if not section.is_empty():
 		return Lang.t("Oddział %d: obrona odcinka, %s") % [selected + 1, section]
 	return Lang.t("Oddział %d: obrona odcinka") % (selected + 1)
+
+
+## Wypad wybranego oddziału przez bramę `gate` zamku `grid` (#1205). Zwraca komunikat.
+func _sortie_through(grid: BuildGrid, gate: int) -> String:
+	plan.set_task(selected_id(), DefensePlan.Task.SORTIE).post = DefensePlan.gate_post(grid, gate)
+	return Lang.t("Oddział %d: wypad przez bramę") % (selected + 1)
 
 
 ## Dotknięcie kratki po przycisku Ślad (#448): fałszywy ślad wybranego oddziału staje na `cell` (zamek ma jeden ślad,
@@ -659,7 +667,8 @@ func next_page() -> void:
 
 ## Wybór zadania `task` z listy (też z testów): dostępne staje się zadaniem wybranego oddziału i zamyka listę,
 ## a pasek mówi, co dotknąć na mapie (place_hint); niedostępne zostawia listę otwartą i mówi, czego brakuje.
-## Wypad i Gaszenie biorą miejsce dopiero z dotknięcia bramy albo Studni; miejsce, którego nowe zadanie nie
+## Wypad i Gaszenie biorą miejsce dopiero z dotknięcia bramy albo Studni (jedyną bramę Wypad
+## bierze od razu, #1205); miejsce, którego nowe zadanie nie
 ## dopuszcza (np. kratka muru po zmianie Obrony murów na Patrol, #399), znika.
 func choose(task: int) -> void:
 	if selected_id() == 0 or not pick_list(unit_class_of(selected)).has(task):
@@ -675,6 +684,10 @@ func choose(task: int) -> void:
 		return
 	if o.task == DefensePlan.Task.SORTIE or o.task == DefensePlan.Task.FIREFIGHT:
 		o.post = DefensePlan.NO_POST  # brama albo Studnia do wskazania
+		var gates := DefensePlan.sortie_gates(castle) if o.task == DefensePlan.Task.SORTIE and castle != null else [] as Array[int]
+		if gates.size() == 1:
+			changed.emit(_sortie_through(castle, gates[0]))
+			return
 	elif castle != null and o.post != DefensePlan.NO_POST \
 			and not DefensePlan.order_allowed(castle, o, unit_class_of(selected), age, research):
 		o.post = DefensePlan.NO_POST

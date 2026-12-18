@@ -249,6 +249,19 @@ static func post(ci: CanvasItem, cell: Vector2i, unit: int, squad: int, frame: C
 	badge(ci, at, str(squad), number_col)
 
 
+## Bramy do wyboru przy Wypadzie (#1205): `chosen` w pełnej ramce, pozostałe z `gates` w przerywanej.
+static func sortie_gates(ci: CanvasItem, grid: BuildGrid, gates: Array[int], chosen: int) -> void:
+	for id in gates:
+		var cells := grid.buildings[id]
+		var r := Rect2i(cells.position * TerrainMap.CELL, cells.size * TerrainMap.CELL)
+		CastleView.draw_frame(ci, r.grow(1), OUTLINE)
+		CastleView.draw_frame(ci, r.grow(-1), OUTLINE)
+		if id == chosen:
+			CastleView.draw_frame(ci, r, Palette.INK)
+		else:
+			dashed_frame(ci, r, Palette.INK)
+
+
 ## Pułapka `kind` na kratce `cell`: ikona 6×6 na ciemnym polu w pomarańczowej ramce.
 static func trap(ci: CanvasItem, cell: Vector2i, kind: int) -> void:
 	var at := cell * TerrainMap.CELL
@@ -284,6 +297,7 @@ static func trace(ci: CanvasItem, from: Vector2i, cell: Vector2i, unit: int, squ
 ## `squads` to [rodzaj, liczba] oddziałów, `ids` ich id w planie, `selected` indeks wybranego.
 ## Zasięg (#730): wybranego oddziału strzelców z jego posterunku (badania obrońcy `research`) i, przy
 ## `tower_reach`, wszystkich wież oraz pierścień dział w Basztach artyleryjskich (#784); pod znacznikami.
+## Przy Wypadzie wybranego oddziału (ustawionym albo domyślnym) bramy do wyboru (#1205).
 static func defence(ci: CanvasItem, grid: BuildGrid, plan: DefensePlan, squads: Array, ids: Array[int],
 		selected: int, research: Research = null, tower_reach: bool = false) -> void:
 	zone(ci, DefensePlan.zone(grid), Palette.VALID, 0.1)
@@ -301,6 +315,10 @@ static func defence(ci: CanvasItem, grid: BuildGrid, plan: DefensePlan, squads: 
 		var so := plan.order_for(ids[selected])
 		if so != null and so.task == DefensePlan.Task.PATROL and so.post != DefensePlan.NO_POST:
 			patrol(ci, so.patrol_points(), Palette.INK)
+		if so == null:
+			so = DefensePlan.default_order(grid, UnitTypes.unit_class(int((squads[selected] as Array)[0])), grid.age())
+		if so != null and so.task == DefensePlan.Task.SORTIE:
+			sortie_gates(ci, grid, DefensePlan.sortie_gates(grid), DefensePlan.sortie_gate(grid, so))
 	# wybrany oddział na końcu, żeby jego znacznik był na wierzchu (domyślne miejsca bywają wspólne)
 	var order: Array[int] = []
 	for i in ids.size():
