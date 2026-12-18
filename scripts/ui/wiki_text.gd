@@ -59,6 +59,8 @@ const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatk
 ## Bank (#1041, ADR 0148): premia złota (TaxCollector.BANK_PERCENT, dodawana do podatku) i łup złota z zamku
 ## (BattleResult.BANK_GOLD_LOOT_PERCENT), w hasłach Kantora, Poborcy i Kopalni.
 const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem."
+## Prawo targowe (#449, G7): premia złota (TaxCollector.MARKET_PERCENT), w hasłach Poborcy i Kopalni.
+const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
@@ -333,6 +335,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(BANK_TEXT) % [BuildConfig.short_level(BuildingTypes.Kind.EXCHANGE, BuildingTypes.BANK_LEVEL),
 				TaxCollector.BANK_PERCENT, Hud.tax_label(TaxCollector.MAX_PERCENT),
 				Hud.tax_label(TaxCollector.MAX_PERCENT + TaxCollector.BANK_PERCENT), BattleResult.BANK_GOLD_LOOT_PERCENT])
+	if kind == BuildingTypes.Kind.TAX_COLLECTOR or kind == BuildingTypes.Kind.GOLD_MINE:
+		out.append(Lang.t(MARKET_LAW_TEXT) % TaxCollector.MARKET_PERCENT)
 	if kind == BuildingTypes.Kind.GOLD_MINE or kind == BuildingTypes.Kind.GOLD_FOUNDRY:
 		out.append(Lang.t(GOLD_FOUNDRY_TEXT) % [GoldMine.FOUNDRY_GOLD, GoldMine.gold_per_cycle(1, GoldMine.FOUNDRY_GOLD),
 				GoldMine.gold_per_cycle(1)])

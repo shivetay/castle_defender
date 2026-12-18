@@ -34,7 +34,8 @@ extends RefCounted
 ## wymaga G31 i G23) pozwala przebudować Odlewnię złota na poziomie 7 w Mennicę: Kopalnia +2 zł na cykl (GoldMine.MINT_GOLD).
 ## G33 Bankowość (#1040, epoka IV, ★ IV → V, wymaga G32 i G12) stawia Kantor: skrzynia złota Poborcy i Kopalni mieści
 ## TaxCollector.EXCHANGE_CAP_DAYS dób zamiast CAP_DAYS.
-## G15 Bank i weksle (#1041, epoka V, bez ★, wymaga G33 i G13) pozwala przebudować Kantor na poziomie 13 w Bank:
+## G7 Prawo targowe (#449, epoka III, bez ★, wymaga G5): +2% złota Kopalni i Poborcy (TaxCollector.MARKET_PERCENT).
+## G15 Bank i weksle (#1041, epoka V, bez ★, wymaga G33, G13 i G7) pozwala przebudować Kantor na poziomie 13 w Bank:
 ## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
 ## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
@@ -151,11 +152,12 @@ const TECHS: Array = [
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Mielerz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV"],
+	["G7", "Prawo targowe", Branch.ECONOMY, 2, false, ["G5"], "+2% złota Kopalni i Poborcy"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynek Prochownia: proch z węgla drzewnego i kamienia"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],
-	["G15", "Bank i weksle", Branch.ECONOMY, 4, false, ["G33", "G13"], "Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%"],
+	["G15", "Bank i weksle", Branch.ECONOMY, 4, false, ["G33", "G13", "G7"], "Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],

@@ -276,6 +276,7 @@ tech.g31,badania,Złotnictwo,,Goldsmithing,,OK,EN draft,47,57,,#1038
 tech.g22,badania,Węglarstwo,,Charcoal burning,,OK,EN draft,50,76,,
 tech.g23,badania,Górnictwo rudy,,Ore mining,,OK,EN draft,65,46,,
 tech.g32,badania,Mennica,,Mint,,OK,EN draft,34,18,,#1039
+tech.g7,badania,Prawo targowe,,Market law,,OK,EN draft,63,48,,#449
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
 tech.g33,badania,Bankowość,,Banking,,OK,EN draft,50,40,,#1040

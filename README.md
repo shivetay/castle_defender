@@ -1188,8 +1188,10 @@ w sekcji „Następny etap”.
   rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
   kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
   klienta.
+- **Prawo targowe** (#449, ADR 0148): technologia G7 (epoka III, po G5) daje +2% złota Poborcy i Kopalni, dodawane do
+  podatku i Banku, a G15 jej wymaga. Migracja `market_law` idzie przed wydaniem gry, a gra przed otwarciem epoki V.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
-  i weksle (Gospodarka, epoka V, wymaga G33 i G13). Gotowy Bank daje +20% złota Kopalni i Poborcy
+  i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
   to 90% zwykłego. Premię i łup liczy serwer (`castle_tax.bank_percent`, `end_attack`, `attack_loot`), przebudowa na Bank
   i jego utrata zamykają dobę Poborcy i cykl Kopalni w toku. Liczby tymczasowe. Migrację `bank` wgrywa CI po merge'u,
@@ -1623,7 +1625,7 @@ technologie Obrony O5–O10 (#442), też (niżej).
 Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
-`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
+`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O9 Machikuły, Pałac kasztelana, i S6 Fałszywe stanowiska (O10 Fosa wodna, #446, i O8 Baszta
 okrągła, #444, niżej).
 O7 Brona (#443, ADR 0057) jest w kodzie: bez migracji, zmiana bitwy wchodzi z nowym `sim_version` i packiem weryfikacji
 przed APK.

@@ -1,6 +1,6 @@
 extends TestCase
-## Bank (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (epoka V) z technologią G15 Bank i weksle (bez ★, wymaga G33
-## i G13, dopłata 400 zł). Gotowy Bank daje +20% złota Poborcy i Kopalni złota (z podatkiem dodawanie: 100 + podatek + 20)
+## Bank (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (epoka V) z technologią G15 Bank i weksle (bez ★, wymaga G33,
+## G13 i od #449 G7). Gotowy Bank daje +20% złota Poborcy i Kopalni złota (z podatkiem dodawanie: 100 + podatek + 20)
 ## i obcina łup złota z zamku do 90%. Złoto i łup liczy serwer (`*_bank.sql`: `private.bank_percent`,
 ## `castle_tax.bank_percent`, `castle_tax.mine_cents`, `public.end_attack`, `private.attack_loot`). Te same liczby pilnuje
 ## pgTAP `bank_test.sql`.
@@ -10,6 +10,8 @@ const T0 := 1_700_000_000_000
 const HOUR := 3600 * 1000
 const DAY := 24 * HOUR
 const MIGRATION := "res://supabase/migrations/20270201100000_bank.sql"
+## Najnowsze `private.tech_tree` (od #449 G15 wymaga G7).
+const TREE_MIGRATION := "res://supabase/migrations/20270307100000_market_law.sql"
 const PGTAP := "res://supabase/tests/database/bank_test.sql"
 
 
@@ -59,13 +61,13 @@ func test_tech_g15() -> bool:
 	assert_eq(TechTree.branch("G15"), TechTree.Branch.ECONOMY, "Gospodarka")
 	assert_true(not TechTree.is_key("G15"), "bez ★ (nie ma jeszcze przejścia V → VI)")
 	assert_eq(TechTree.tech_name("G15"), "Bank i weksle", "nazwa")
-	assert_eq(TechTree.requires("G15"), ["G33", "G13"] as Array[String], "wymaga G33 i G13")
+	assert_eq(TechTree.requires("G15"), ["G33", "G13", "G7"] as Array[String], "wymaga G33, G13 i G7")
 	assert_eq(Ages.transition_techs(3), ["O14", "G33"] as Array[String], "przejście IV → V bez zmian")
 	assert_eq(ResearchConfig.gate_gold("G15"), 0, "złoto technologii przejścia (ADR 0175)")
 	assert_eq(ResearchConfig.tech_cost("G15"), [74880, 37440, 37440, 0] as Array[int], "koszt G15")
-	assert_eq(_research(["G33", "G13"]).check("G15", 4), Research.Result.OK, "do zbadania w epoce V")
-	assert_eq(_research(["G33"]).check("G15", 4), Research.Result.MISSING_REQUIREMENTS, "bez G13 nie")
-	assert_eq(_research(["G33", "G13"]).check("G15", 3), Research.Result.WRONG_AGE, "w epoce IV nie")
+	assert_eq(_research(["G33", "G13", "G7"]).check("G15", 4), Research.Result.OK, "do zbadania w epoce V")
+	assert_eq(_research(["G33", "G7"]).check("G15", 4), Research.Result.MISSING_REQUIREMENTS, "bez G13 nie")
+	assert_eq(_research(["G33", "G13", "G7"]).check("G15", 3), Research.Result.WRONG_AGE, "w epoce IV nie")
 	# stałe tabele (efekt G15) nie formatują liczby: test łapie rozjazd ze stałymi
 	assert_true(TechTree.effect("G15").contains("+%d%%" % TaxCollector.BANK_PERCENT), "efekt G15: premia złota")
 	assert_true(TechTree.effect("G15").contains("−%d%%" % (100 - BattleResult.BANK_GOLD_LOOT_PERCENT)), "efekt G15: łup")
@@ -117,7 +119,7 @@ func test_has_bank() -> bool:
 	assert_true(GoldMine.has_exchange(grid), "ale skrzynia na 10 dób")
 	grid.levels[id] = 13
 	assert_true(GoldMine.has_bank(grid), "Bank")
-	assert_eq([TaxCollector.bank_percent(false), TaxCollector.bank_percent(true)], [0, 20], "premia 0 albo 20")
+	assert_eq([TaxCollector.bonus_percent(false), TaxCollector.bonus_percent(true)], [0, 20], "premia 0 albo 20")
 	return true
 
 
@@ -244,7 +246,7 @@ func test_server_knows_bank() -> bool:
 			and sql.contains("if i = 3 and v_bank then\n      v_loot[i + 1] := v_loot[i + 1] * %d / 100;"
 				% BattleResult.BANK_GOLD_LOOT_PERCENT), "łup w `end_attack` i `private.attack_loot`")
 	# drzewko
-	assert_true(sql.contains("\"G15\": [%d, %s]" % [TechTree.age("G15"), JSON.stringify(TechTree.requires("G15")).replace(",", ", ")]),
+	assert_true(FileAccess.get_file_as_string(TREE_MIGRATION).contains("\"G15\": [%d, %s]" % [TechTree.age("G15"), JSON.stringify(TechTree.requires("G15")).replace(",", ", ")]),
 			"`private.tech_tree`: G15")
 	var pgtap := FileAccess.get_file_as_string(PGTAP)
 	assert_true(pgtap.contains("'obcy gracz nie widzi cudzej skrzyni z Bankiem'") and pgtap.contains("'gracz nie ustawia premii Banku'"),
