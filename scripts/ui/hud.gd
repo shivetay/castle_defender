@@ -376,7 +376,7 @@ static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 ## Medalion generała strony gracza w bitwie (#597, GeneralCard): w lewym górnym rogu treści, na wysokości Tempa,
 ## żeby po prawej zostały tylko Tempo i Pomiń. Bez dotyku.
 static func battle_portrait_rect(left: float) -> Rect2:
-	return Rect2(Vector2(left, mode_column_rect(left, 0).position.y), GeneralCard.MEDAL)
+	return Rect2(Vector2(left, mode_column_top(0)), GeneralCard.MEDAL)
 
 
 ## Rodzaj generała strony `side` w bitwie `b` albo -1 (#597).
@@ -396,8 +396,14 @@ static func mode_column_rect(right: float, i: int, icons: bool = false) -> Rect2
 	if not icons and i >= ICON_ROWS:
 		var prev := mode_column_rect(right, i - 1)
 		return Rect2(Vector2(right - sz.x, prev.end.y + BUTTON_GAP), sz)
-	var top := BAR_H + 4 + i * (ICON_BUTTON_SIZE.y + BUTTON_GAP) + floorf((ICON_BUTTON_SIZE.y - sz.y) / 2.0)
-	return Rect2(Vector2(right - sz.x, top), sz)
+	return Rect2(Vector2(right - sz.x, mode_column_top(i, icons)), sz)
+
+
+## Górna krawędź wiersza `i` kolumny trybów (wiersze ikon, ICON_ROWS), niezależna od strony ekranu: z niej
+## mode_column_rect i medalion generała po lewej (battle_portrait_rect).
+static func mode_column_top(i: int, icons: bool = false) -> float:
+	var sz := ICON_BUTTON_SIZE if icons else BUTTON_SIZE
+	return BAR_H + 4 + i * (ICON_BUTTON_SIZE.y + BUTTON_GAP) + floorf((ICON_BUTTON_SIZE.y - sz.y) / 2.0)
 
 
 ## Czy kolumna w tym trybie ma przyciski z ikonami (oglądanie zamku) zamiast napisów.
