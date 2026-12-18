@@ -11,7 +11,9 @@ const TIME_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balanc
 const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 30 (#1084) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
-## Najnowsze przepisy i liczba towarów (#1087: karabin i granat).
+## Najnowsze przepisy (#643: proch z saletry).
+const RECIPES_MIGRATION := "res://supabase/migrations/20270501150000_powder_from_saltpetre.sql"
+## Najnowsza liczba towarów (#643: saletra).
 const GOODS_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
 ## Najnowsze tabele jednostek (#1089: artyleria epoki VI, ADR 0184).
 const UNITS_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
@@ -133,8 +135,9 @@ func test_train_time_matches_game() -> bool:
 func test_goods_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(GOODS_MIGRATION)
 	var recipes := _recipes()
-	assert_true(sql.contains("GOODS_RECIPES = " + recipes), "przepisy w komentarzu")
-	assert_true(sql.contains("select '" + recipes + "'::jsonb"), "przepisy w funkcji")
+	var recipes_sql := FileAccess.get_file_as_string(RECIPES_MIGRATION)
+	assert_true(recipes_sql.contains("GOODS_RECIPES = " + recipes), "przepisy w komentarzu")
+	assert_true(recipes_sql.contains("select '" + recipes + "'::jsonb"), "przepisy w funkcji")
 	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
 	# zapis starszego klienta (22 towary przed #462, 24 przed #463, 26 przed #464, 28 przed #465, 30 przed #620,
 	# 31 przed #621, 35 przed #616, 36 przed #534, 37 przed #819, 38 przed #962, 40 przed #963, 41 przed #964, 42 przed #1087) dalej przechodzi

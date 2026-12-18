@@ -221,10 +221,12 @@ w sekcji „Następny etap”.
   i Rakiety nie celują. A16 Szkoła saperów jest w drzewku epoki V jako „efekt wkrótce” (Saper w #113). Okienko odbiorców
   wytwórcy z ponad 12 wierszami ma dwie kolumny. Migracja `age_six_artillery` uczy serwer 50 jednostek, czterech technologii
   i manewru 13. Liczby są tymczasowe, epoka dalej zamknięta.
-- Saletra i Saletrzarnia (#643, ADR 0183), krok 1: kamienny wytwórca 2×2 od IV.1 po G10, koszt bazowy 100/60/30, z własnym
-  rysunkiem IV.1–IV.5. Robi saletrę (45. towar) z 2 żywności i 1 drewna, 27–35 na godzinę. Proch robi się po staremu, a saletra to
-  na razie zapas: z otwarciem epoki V proch przejdzie na 1 węgiel drzewny i 2 saletry, osobnym PR-em. Migracja
-  `saltpetre_works` uczy serwer budynku, towaru i przepisu. Liczby są tymczasowe.
+- Saletra i Saletrzarnia (#643, ADR 0183): kamienny wytwórca 2×2 od IV.1 po G10, koszt bazowy 100/60/30, z własnym
+  rysunkiem IV.1–IV.5. Robi saletrę (45. towar) z 2 żywności i 1 drewna, 27–35 na godzinę. Prochownia robi z niej
+  proch: 1 węgiel drzewny i 2 saletry zamiast 2 węgla i kamienia, w tym samym tempie; bez saletry stoi, a zapas prochu zostaje.
+  Gra przenosi postęp i wagi produkcji ze starych zapisów na nowe pozycje przepisów. Migracja `saltpetre_works` uczy serwer
+  budynku i towaru, a `powder_from_saltpetre` nowego przepisu; dawny serwer przyjmuje do 2 dni po `min_code` 2600. Liczby są
+  tymczasowe.
 - Obrona epoki VI (#1085, ADR 0180): cztery nowe budynki od VI.1. Stok (O20) to odcinki 1×1 jak fosa: kule nad nim zadają
   budynkom 75%, a atakujący na nim dostaje od strzał i kul 15–35% więcej. Kazamata (O21) stoi w linii muru, ma strzały i 3 działa,
   a mangonela zadaje jej 40%. Reduta i Fort zewnętrzny (O22) stoją przed murami: Reduta ma działo bez Prochowni, Fort
@@ -304,7 +306,7 @@ w sekcji „Następny etap”.
   a obok Drabiniarza 1,4 s) i bije drewno toporem jak Topornik (×1,5, premia A1). Liczby tymczasowe. Migracja
   `mercenary` uczy serwer 32 rodzajów jednostek (wgrana na projekt 4.12.2026).
 - Prochownia (#616, ADR 0077, G10 Saletra po A12): wytwórca epoki IV, 2×2 z kamienia, od poziomu 16 (IV.1). Robi proch
-  (towar 36. w zbrojowni, ikona 5×5) z 2 węgla drzewnego i 1 kamienia, 13–17 na godzinę na IV.1–IV.5; bez węgla stoi.
+  (towar 36. w zbrojowni, ikona 5×5) z węgla drzewnego i saletry (od #643), 13–17 na godzinę na IV.1–IV.5; bez nich stoi.
   Koszt bazowy 120/80/30 i 65 s. Hakownik zużywa teraz 2 prochu. Zburzona w bitwie Prochownia wybucha raz: 60 obrażeń
   każdemu budynkowi i każdej jednostce obu stron o kratkę wokół; sąsiednia Prochownia wybucha łańcuchem, każda raz.
   Rysunek w `age_iv_building_art.gd` (kamienna komora, beczki, znak ostrzegawczy) jest inny na każdym poziomie.

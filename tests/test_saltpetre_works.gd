@@ -1,7 +1,7 @@
 extends TestCase
 ## Saletrzarnia (#643, ADR 0183): wytwórca epoki IV po G10 Saletra. Robi saletrę z 2 żywności i 1 drewna, od razu od
-## poziomu 16, z własnym rysunkiem na IV.1–IV.5. Saletra to towar zbrojowni i do otwarcia epoki V tylko zapas: proch robi się
-## dalej z 2 węgla drzewnego i kamienia. Serwer zna te same liczby (migracja `*_saltpetre_works.sql`).
+## poziomu 16, z własnym rysunkiem na IV.1–IV.5. Saletra to towar zbrojowni, z którego Prochownia robi proch
+## (krok 2). Serwer zna te same liczby (migracje `*_saltpetre_works.sql` i `*_powder_from_saltpetre.sql`).
 
 const K := BuildingTypes.Kind
 const R := EconomyConfig.Res
@@ -78,14 +78,12 @@ func test_good_and_recipe() -> bool:
 	assert_eq(GoodsConfig.capacity(G.SALTPETRE), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
 	assert_eq(GoodsConfig.producer_name(G.SALTPETRE), "Saletrzarnia", "z Saletrzarni")
 	var i := _recipe("saltpetre_works")
-	assert_eq([i, GoodsConfig.RECIPES.size()], [43, 44], "przepis na końcu (ułamki cykli w zapisie są indeksowane pozycją)")
+	assert_eq([i, GoodsConfig.RECIPES.size()], [34, 44], "przepis przed prochem (42) i granatem (43)")
 	assert_eq(GoodsConfig.RECIPES[i], ["saltpetre_works", 1, 2, {R.FOOD: 2, R.WOOD: 1}, {}, {G.SALTPETRE: 1}, {}], "saletra")
 	var rates: Array[int] = []
 	for level in range(16, 21):
 		rates.append(GoodsConfig.cycles_per_hour(i, level))
 	assert_eq(rates, [27, 29, 31, 33, 35] as Array[int], "saletra na godzinę na IV.1–IV.5")
-	assert_eq(GoodsConfig.RECIPES[_recipe("powder_house")], ["powder_house", 1, 1, {R.STONE: 1}, {G.CHARCOAL: 2}, {G.POWDER: 1}, {}],
-			"proch po staremu do otwarcia epoki V")
 	return true
 
 
@@ -142,16 +140,49 @@ func test_art_each_level_and_state() -> bool:
 	return true
 
 
-## Gracz widzi zapas saletry i wie, że proch jej będzie potrzebował.
+## Gracz widzi zapas saletry i wie, że proch jej potrzebuje.
 func test_panels_and_wiki() -> bool:
 	var g := Goods.new()
 	g.amounts[G.SALTPETRE] = 6
 	assert_true(RecruitPanel.stock_texts(g).has("6 Saletra"), "saletra w zapasie zbrojowni")
 	assert_true(BuildPanel.describe(K.SALTPETRE_WORKS, 3).contains("Robi: Saletra"), "opis: co robi")
-	assert_true(BuildPanel.DESCRIPTIONS[K.SALTPETRE_WORKS].contains("Prochownia weźmie"), "opis uprzedza o zmianie przepisu")
+	assert_true(BuildPanel.DESCRIPTIONS[K.SALTPETRE_WORKS].contains("na proch"), "opis mówi, do czego jest")
 	assert_true(WikiText.building_body(K.SALTPETRE_WORKS).has(WikiText.SALTPETRE_TEXT), "Wiki: hasło budynku")
-	assert_true(WikiText.good_entries()[G.SALTPETRE].body.has(WikiText.SALTPETRE_TEXT), "Wiki: hasło towaru")
+	assert_true(WikiText.building_body(K.POWDER_HOUSE).has(WikiText.SALTPETRE_TEXT), "Wiki: hasło Prochowni")
+	for good: int in [G.SALTPETRE, G.POWDER]:
+		assert_true(WikiText.good_entries()[good].body.has(WikiText.SALTPETRE_TEXT), "Wiki: hasło towaru %d" % good)
 	assert_true(TechLinks.outputs("G10").has(G.SALTPETRE) and TechLinks.outputs("G10").has(G.POWDER), "G10: proch i saletra")
+	return true
+
+
+## Zapis z dawną kolejnością przepisów (proch 34, granat 42, saletra 43): ułamki i wagi idą za swoim przepisem, reszta zostaje.
+## Nowy zapis wczytuje się bez przenoszenia.
+func test_old_recipe_order_moves_progress_and_focus() -> bool:
+	var progress: Array = []
+	var focus: Array = []
+	for i in 44:
+		progress.append(1000 + i)
+		focus.append(2)
+	focus[34] = 4
+	focus[42] = 1
+	focus[43] = 3
+	var g := Goods.new()
+	g.load_data({"amounts": [], "progress": progress, "focus": focus, "last_update_ms": 0})
+	var saved := g.save_data()
+	assert_eq([saved["progress"][34], saved["progress"][42], saved["progress"][43]], [1043, 1034, 1042], "ułamki: saletra, proch, granat")
+	assert_eq([g.focus[34], g.focus[42], g.focus[43]], [3, 4, 1], "wagi: saletra, proch, granat")
+	for i in 44:
+		if not GoodsConfig.OLD_RECIPE_SLOTS.has(i):
+			assert_eq(saved["progress"][i], 1000 + i, "przepis %d bez zmian" % i)
+	var again := Goods.new()
+	again.load_data(saved)
+	assert_eq(again.save_data(), saved, "nowy zapis bez przenoszenia")
+	# zapis sprzed #643 (36 przepisów): proch na swoje miejsce, saletra i granat od zera
+	var short := Goods.new()
+	short.load_data({"amounts": [], "progress": progress.slice(0, 36), "focus": focus.slice(0, 36), "last_update_ms": 0})
+	var moved := short.save_data()
+	assert_eq([moved["progress"][34], moved["progress"][42], moved["progress"][43]], [0, 1034, 0], "krótszy zapis: ułamki")
+	assert_eq([short.focus[34], short.focus[42], short.focus[43]], [2, 4, 2], "krótszy zapis: wagi")
 	return true
 
 

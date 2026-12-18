@@ -1,6 +1,6 @@
 extends TestCase
-## Prochownia (#616, ADR 0077): wytwórca epoki IV po G10 Saletra. Robi proch z 2 węgla drzewnego i 1 kamienia;
-## bez węgla stoi. Proch leży w zbrojowni, a zużywają go Hakownik (2 na żołnierza) i Ogniomistrz (#625). Budynek
+## Prochownia (#616, ADR 0077): wytwórca epoki IV po G10 Saletra. Robi proch z 1 węgla drzewnego i 2 saletr (#643,
+## ADR 0183); bez węgla albo saletry stoi. Proch leży w zbrojowni, a zużywają go Hakownik (2 na żołnierza) i Ogniomistrz (#625). Budynek
 ## stawia się od razu na poziomie 1 epoki IV (narastająco 16) i ma własny rysunek na każdym poziomie IV.1–IV.5.
 ## Zburzona w bitwie wybucha raz: 60 obrażeń budynkom i jednostkom obu stron obok siebie. Serwer zna te same liczby
 ## (migracja `*_powder_house.sql`).
@@ -116,7 +116,7 @@ func test_building() -> bool:
 	assert_eq(BuildConfig.BASE_TIME_S[K.POWDER_HOUSE], 65, "czas poziomu bazowego")
 	assert_true(not BuildingTypes.is_wooden_at(K.POWDER_HOUSE, 16), "z kamienia")
 	assert_true(not BuildingTypes.needs_water(K.POWDER_HOUSE), "bez wymagań terenu")
-	assert_eq(BuildPanel.DESCRIPTIONS[K.POWDER_HOUSE], "Od epoki IV; proch z węgla, od VI granaty, wybucha",
+	assert_eq(BuildPanel.DESCRIPTIONS[K.POWDER_HOUSE], "Od epoki IV; proch z węgla i saletry, wybucha",
 			"opis w panelu budowy")
 	assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[K.POWDER_HOUSE]) <= 60, "napis mieści się na kafelku")
 	return true
@@ -161,11 +161,11 @@ func test_goods() -> bool:
 	return true
 
 
-## Przepis na końcu (ułamki cykli w zapisie są indeksowane pozycją): 2 węgla drzewnego i 1 kamień, bez złota.
+## Przepis między saletrą a granatem (#643): 1 węgiel drzewny i 2 saletry, bez surowców i złota.
 func test_recipe() -> bool:
 	var i := _recipe()
-	assert_eq(i, 34, "przepis za kulami (od #534 dalej puklerz żelazny)")
-	assert_eq(GoodsConfig.RECIPES[i], ["powder_house", 1, 1, {R.STONE: 1}, {G.CHARCOAL: 2}, {G.POWDER: 1}, {}], "proch")
+	assert_eq(i, 42, "przepis za saletrą (34), przed granatem (43)")
+	assert_eq(GoodsConfig.RECIPES[i], ["powder_house", 1, 1, {}, {G.CHARCOAL: 1, G.SALTPETRE: 2}, {G.POWDER: 1}, {}], "proch")
 	var rates: Array[int] = []
 	for level in range(16, 21):
 		rates.append(GoodsConfig.cycles_per_hour(i, level))
@@ -173,17 +173,19 @@ func test_recipe() -> bool:
 	return true
 
 
-func test_no_charcoal_stops_powder_house() -> bool:
+func test_missing_input_stops_powder_house() -> bool:
 	var g := Goods.new()
 	var e := _rich()
 	g.advance(HOUR, {"powder_house": [16] as Array[int]}, e)
-	assert_eq(g.amounts[G.POWDER], 0, "bez węgla nie ma prochu")
-	assert_eq(e.amounts[R.STONE], 100000, "kamień nietknięty")
+	assert_eq(g.amounts[G.POWDER], 0, "bez wejść nie ma prochu")
 	g.amounts[G.CHARCOAL] = 9
 	g.advance(HOUR, {"powder_house": [16] as Array[int]}, e)
-	assert_eq(g.amounts[G.POWDER], 4, "9 węgla starczy na 4 prochu")
-	assert_eq(g.amounts[G.CHARCOAL], 1, "2 węgla na proch")
-	assert_eq(e.amounts[R.STONE], 100000 - 4, "1 kamień na proch")
+	assert_eq([g.amounts[G.POWDER], g.amounts[G.CHARCOAL]], [0, 9], "bez saletry stoi i nie bierze węgla")
+	g.amounts[G.SALTPETRE] = 9
+	g.advance(HOUR, {"powder_house": [16] as Array[int]}, e)
+	assert_eq(g.amounts[G.POWDER], 4, "9 saletry starczy na 4 prochu")
+	assert_eq([g.amounts[G.CHARCOAL], g.amounts[G.SALTPETRE]], [5, 1], "1 węgiel i 2 saletry na proch")
+	assert_eq(e.amounts[R.STONE], 100000, "kamień nietknięty (#643)")
 	assert_eq(e.amounts[R.GOLD], 100000, "złoto nietknięte (ADR 0033)")
 	return true
 
@@ -193,9 +195,11 @@ func test_deterministic_production() -> bool:
 	for i in 2:
 		var g := Goods.new()
 		var e := _rich()
-		var producers := {"powder_house": [16, 19] as Array[int], "charcoal_burner": [16, 18] as Array[int]}
+		var producers := {"powder_house": [16, 19] as Array[int], "charcoal_burner": [16, 18] as Array[int],
+				"saltpetre_works": [16, 18] as Array[int]}
 		for step in 7:
 			g.advance(5_400_000 + step * 777, producers, e)
+		assert_true(g.amounts[G.POWDER] > 0, "cały łańcuch robi proch")
 		results.append(str(g.amounts) + str(e.amounts) + str(g.save_data()))
 	assert_eq(results[0], results[1], "ten sam przebieg, ten sam wynik")
 	return true
@@ -278,7 +282,7 @@ func test_icon_and_tech_links() -> bool:
 	for other: int in [G.CHARCOAL, G.BULLET, G.PITCH, G.IRON]:
 		assert_true(PixelIcons.GOODS[G.POWDER] != PixelIcons.GOODS[other], "proch inny niż %s" % GoodsConfig.NAMES[other])
 	assert_true(TechLinks.outputs("G10").has(G.POWDER), "G10: Prochownia robi proch")
-	assert_true(TechLinks.inputs("G10").has(G.CHARCOAL), "G10: Prochownia bierze węgiel")
+	assert_true(TechLinks.inputs("G10").has(G.CHARCOAL) and TechLinks.inputs("G10").has(G.SALTPETRE), "G10: Prochownia bierze węgiel i saletrę")
 	return true
 
 

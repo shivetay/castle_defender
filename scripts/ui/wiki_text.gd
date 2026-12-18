@@ -20,8 +20,8 @@ const NONE := "brak"
 const STARTING_GROUP := "budynek startowy zamku"
 ## Reguła Odlewni dział (#960, ADR 0130), której dane nie mówią: hasło Odlewni i Kopalni rudy.
 const FOUNDRY_IRON_TEXT := "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek."
-## Saletra (#643, ADR 0183): do otwarcia epoki V tylko zapas, czego dane nie mówią. Hasło Saletrzarni i saletry.
-const SALTPETRE_TEXT := "Saletra jest na razie tylko zapasem: proch robi się z węgla drzewnego i kamienia. Gdy otworzy się epoka V, proch będzie potrzebował saletry."
+## Saletra (#643, ADR 0183): Prochownia bez Saletrzarni stoi. Hasło obu budynków, saletry i prochu.
+const SALTPETRE_TEXT := "Proch robi się z węgla drzewnego i saletry. Bez saletry z Saletrzarni Prochownia stoi."
 ## Budynek 3×2 obraca się przy stawianiu (#368, BuildingTypes.can_rotate).
 const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie."
 ## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
@@ -337,7 +337,7 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(SCOUT_TARGET_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
-	if kind == BuildingTypes.Kind.SALTPETRE_WORKS:
+	if kind == BuildingTypes.Kind.SALTPETRE_WORKS or kind == BuildingTypes.Kind.POWDER_HOUSE:
 		out.append(Lang.t(SALTPETRE_TEXT))
 	if BuildConfig.is_gold_building(kind):
 		out.append(Lang.t(GOLD_BUILDING_TEXT) % BuildConfig.GOLD_LEVELS_PER_AGE)
@@ -623,7 +623,7 @@ static func good_entries() -> Array[Entry]:
 			e.body.append(Lang.t("Biorą jednostki: %s.") % ", ".join(units))
 		if not makers.is_empty():
 			e.body.append(Lang.t("Biorą wytwórcy: %s.") % ", ".join(makers))
-		if good == GoodsConfig.Good.SALTPETRE:
+		if good == GoodsConfig.Good.SALTPETRE or good == GoodsConfig.Good.POWDER:
 			e.body.append(Lang.t(SALTPETRE_TEXT))
 		out.append(e)
 	return out

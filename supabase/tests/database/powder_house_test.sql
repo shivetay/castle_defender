@@ -2,7 +2,8 @@
 -- Kryteria: Prochownia (rodzaj 44, G10 Saletra) kosztuje i buduje się od poziomu 16 z krzywej gry, poziomów 1–15 nie
 -- ma, wymaga G10 i nie stoi w zamku epoki III; G10 jest w drzewku serwera (epoka IV, wymaga A12); proch (35) jest
 -- towarem zbrojowni (36 towarów, zapis starszego klienta z 35 dalej przechodzi), jego przyrost ogranicza tempo
--- przepisu, a bilans zużycia (#493) liczy 2 węgla drzewnego (22) na sztukę i 1 kamień na cykl. Hakownik zużywa 2 prochu.
+-- przepisu, a bilans zużycia (#493) bez saletry liczy dawny przepis (2 węgla drzewnego (22) i 1 kamień), dopóki serwer
+-- go przyjmuje (#643; nowy przepis i koniec ulgi sprawdza `powder_from_saltpetre_test.sql`). Hakownik zużywa 2 prochu.
 -- Te same liczby liczy `tests/test_powder_house.gd`. Właściciel zamku epoki IV zapisuje Prochownię i proch, zamek
 -- epoki III i zamek bez G10 jej nie postawią, obcy gracz cudzego zamku nie zmieni, a gracz nie woła funkcji serwera.
 -- Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
@@ -43,8 +44,8 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 0
 
 -- ---- towary ----
 select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy (od #643 z saletrą)');
-select is(private.goods_recipes() -> 34, '[44, 1, 1, {"35": 1}]'::jsonb, 'Prochownia: 1 cykl po 1 prochu');
-select is(private.goods_recipe_inputs() -> 34, '{"22": 2}'::jsonb, 'proch: 2 węgla drzewnego');
+select is(private.goods_recipes() -> 42, '[44, 1, 1, {"35": 1}]'::jsonb, 'Prochownia: 1 cykl po 1 prochu');
+select is(private.goods_recipe_inputs() -> 42, '{"22": 1, "44": 2}'::jsonb, 'proch: węgiel drzewny i 2 saletry (#643)');
 select is(private.goods_recipes() -> 29, '[43, 1, 1, {"30": 1}]'::jsonb, 'hakownica bez zmian');
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[36]))))), null::text, '36 towarów przechodzi');
@@ -63,11 +64,11 @@ select is((select min(rate) filter (where good = 35)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 44, 20, 0, 0, 2, 2]]}}')),
   17::bigint, 'tempo Prochowni IV.5: 17 prochu na godzinę');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 44, 20, 0, 0, 2, 2]]}}'),
-  '{0, 17, 0, 0}'::bigint[], 'Prochownia IV.5: 17 cykli × 1 kamień, bez złota (ADR 0033)');
+  '{0, 17, 0, 0}'::bigint[], 'Prochownia IV.5: najwyżej 17 kamienia z dawnego przepisu, bez złota (ADR 0033)');
 select is((select b.need_all from private.goods_balance('{"grid": {"buildings": [[6, 44, 16, 0, 0, 2, 2]]}}',
       jsonb_build_object('grid', '{"buildings": [[6, 44, 16, 0, 0, 2, 2]]}'::jsonb, 'goods',
         jsonb_build_object('amounts', to_jsonb(array_fill(0, array[35]) || 8))), '[]', 3600000) b where b.good = 22),
-  16::bigint, '8 prochu: zużyte 16 węgla drzewnego');
+  16::bigint, '8 prochu bez saletry: dawny przepis, zużyte 16 węgla drzewnego');
 
 -- ---- Hakownik zużywa proch ----
 select is(private.unit_goods_cost(30), '{"30": 1, "34": 15, "35": 3}'::jsonb, 'Hakownik: hakownica, 15 kul i 3 prochu (#862)');

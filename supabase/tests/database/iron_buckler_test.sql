@@ -15,7 +15,7 @@ select plan(30);
 select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy (od #643 z saletrą)');
 select is(private.goods_recipes() -> 35, '[36, 16, 1, {"36": 1}]'::jsonb, 'Kuźnia od 16: 1 cykl po 1 puklerzu żelaznym');
 select is(private.goods_recipe_inputs() -> 35, '{"23": 2}'::jsonb, 'puklerz żelazny: 2 żelaza');
-select is(private.goods_recipes() -> 34, '[44, 1, 1, {"35": 1}]'::jsonb, 'proch bez zmian');
+select is(private.goods_recipes() -> 42, '[44, 1, 1, {"35": 1}]'::jsonb, 'proch w tym samym tempie (#643)');
 select is((select array[min(rate) filter (where good = 36), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}')),
   '{65, 45}'::bigint[], 'Kuźnia IV.1: 13 puklerzy na godzinę, ×5 przy pełnym skupieniu (#981), plan wszystkich 45 towarów (od #643)');

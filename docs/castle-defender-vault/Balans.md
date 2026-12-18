@@ -225,7 +225,7 @@ Decyzja z #1084 ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0182]]): poz
 
 Przebudowa Dworu na VI: 368000 / 303000 / 303000 (Dr/Ka/Ży) i 140 h. Przejście V → VI: Dwór 25, O19 ★ i G15 ★, po 20 zł. Magazyn 88500 … 184500, wytrzymałość 4860 … 6200%, tempo szkolenia 1920 … 2500%, Młyn +84 … +100%. Limit armii: 3 miejsca za poziom Dworu VI (najwyżej 180). Baza badań epoki VI: 102400 / 76800 / 51200 i 6 h. Limity budynków: produkcja surowców 14, Magazyny 10. Budynki złota do poziomu 18.
 
-Saletrzarnia (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]]): koszt bazowy 100/60/30 (IV.1: 9300/5580/2790), czas bazowy 45 s (IV.1: 20 h 37 min); 2 Ży + 1 Dr → 1 saletra, 27–35 na godzinę na IV.1–IV.5. Od otwarcia epoki V proch z 1 węgla drzewnego i 2 saletr.
+Saletrzarnia (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]]): koszt bazowy 100/60/30 (IV.1: 9300/5580/2790), czas bazowy 45 s (IV.1: 20 h 37 min); 2 Ży + 1 Dr → 1 saletra, 27–35 na godzinę na IV.1–IV.5. Proch z 1 węgla drzewnego i 2 saletr, 13–17 na godzinę na IV.1–IV.5 (26–34 saletry).
 
 Piechota epoki VI (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty|ADR 0179]]), wszyscy: utrzymanie 2 Ży/h, udźwig 5, szkolenie 100 s.
 
