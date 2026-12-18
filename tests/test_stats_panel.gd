@@ -134,6 +134,26 @@ func test_missing_input_marks_stalled_goods() -> bool:
 	return true
 
 
+## Pełny towar: zapas/pojemność i „pełny” jak w Gospodarce, także gdy wejścia brakuje; sztukę niżej bez dopisku.
+func test_full_good_is_marked() -> bool:
+	var G := GoodsConfig.Good
+	var grid := _castle_with(BuildingTypes.Kind.TANNERY)
+	var e := Economy.new(T0)
+	var goods := Goods.new(T0)
+	var cap := GoodsConfig.capacity(G.LEATHER)
+	goods.add(G.LEATHER, cap)
+	var line: Array = StatsPanel.armory_rows(grid, null, e, goods, Recruitment.new(), T0)[1]
+	assert_eq(line[4], "%d/%d" % [cap, cap], "zapas i pojemność")
+	assert_true((line[5] as String).ends_with(" " + StatsPanel.FULL_NOTE), "dopisek: pełny")
+	assert_true(not (line[5] as String).contains(StatsPanel.MISSING_PREFIX), "pełny towar bez dopisku o braku")
+	assert_true(line[6] != Palette.ACCENT, "pełny to nie brak")
+	goods.amounts[G.LEATHER] = cap - 1
+	line = StatsPanel.armory_rows(grid, null, e, goods, Recruitment.new(), T0)[1]
+	assert_eq(line[4], str(cap - 1), "niepełny: sam zapas")
+	assert_true(not (line[5] as String).contains(StatsPanel.FULL_NOTE), "niepełny bez dopisku")
+	return true
+
+
 func _castle_with(kind: int) -> BuildGrid:
 	var grid := _castle()
 	_put(grid, kind)
