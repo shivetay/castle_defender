@@ -43,6 +43,9 @@ test (`test-env up`, nowy APK i poprzedni APK na serwerze testowym) → serwer n
   AAB → prod (zmienne repozytorium). Job kończy się błędem, gdy adres wskazuje zły projekt
   ([[ADR/0124-srodowisko-testowe-i-droga-wydania|ADR 0124]]).
 - Auth: anonimowe na start; konto Google przez token ID z Credential Manager, powiązane z kontem gościa (`link_identity`), a na nowym telefonie logowanie tym kontem przywraca zamek ([[ADR/0032-logowanie-google-przez-credential-manager|ADR 0032]]). Dostawca Google **per projekt** Supabase. Gdy konto zniknie z serwera (409 `23503` przy zakładaniu zamku albo martwy token odświeżania), telefon kasuje zamek i profil i zaczyna od zera na nowym koncie gościa ([[ADR/0034-usuniete-konto-od-zera|ADR 0034]]).
+- Płatności Google Play: sekrety funkcji `GOOGLE_PLAY_SA` (konto serwisowe z dostępem do zamówień), `RTDN_AUDIENCE`
+  i `RTDN_SERVICE_ACCOUNT` (Pub/Sub push do `play_rtdn`), tylko na prod, bo debug APK nie kupuje
+  ([[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]]).
 - Flagi z panelu admina (`public.feature_flags`): klient tylko czyta, okno czasu na czasie serwera, bez wiersza
   `feature.*` włączone, reszta wyłączona; flaga nie przyznaje nagród ([[ADR/0021-flagi-z-panelu-admina|ADR 0021]]).
 - Wieści na Tablicy (`public.news`): pisze je admin w panelu tokenem admina pod RLS, gracz czyta tylko opublikowane

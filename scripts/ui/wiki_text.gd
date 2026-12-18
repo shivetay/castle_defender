@@ -32,6 +32,8 @@ const FLAT_LIMIT_TEXT := "Na zamku stanie najwyżej %d takich budynków, w każd
 const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu."
 ## Limit nagród za fale Oblężenia (#1156, ADR 0104): bez liczb, stan pokazuje okno Oblężenia.
 const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej."
+## Paczki złota za pieniądze (#894, ADR 0167) w haśle Targu.
+const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
@@ -298,6 +300,7 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
+		out.append(Lang.t(PURCHASE_TEXT))
 	if kind == BuildingTypes.Kind.WATCHTOWER:
 		out.append(Lang.t(WAVE_LIMIT_TEXT))
 	if kind == BuildingTypes.Kind.WAREHOUSE:

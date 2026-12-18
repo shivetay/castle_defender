@@ -48,6 +48,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Zmiana ceny, którą zna serwer | Serwer przyjmuje starą cenę, dopóki `min_code` wpuszcza starą grę, i jeszcze jakiś czas po jego podniesieniu. Tańszą część starej ceny uznaje tylko za zapłaconą droższą; test dodaje i anuluje w pętli | L19 |
 | Nowy rodzaj z odcinkami albo budynek od wyższej epoki | Test pgTAP liczy `build_flow` całego zlecenia (wszystkie kratki, wszystkie surowce) od poziomu startu rodzaju i robi uczciwy zapis zamku z nim; liczba kratek i dopłata w złocie nie wystarczą | L22 |
 | Stan, który przechodzi na następny cel, bitwę albo ekran (plan ataku, wybór gracza) | Czyści go jedna funkcja dla całego stanu, a test porównuje wynik ze świeżym obiektem, nie pole po polu | L20 |
+| Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L21 |
 | Nowe źródło dokładane do wspólnej puli (skrzynia złota, magazyn) | Przejrzyj wszystkie napisy o tej puli: „w skrzyni” znaczy całość. Test ma przypadek, w którym starsze źródło daje 0, a nowe nie | L23 |
 
 ## Wpisy
@@ -328,6 +329,18 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   restarcie, bo numer bota się nie zmieniał. Koniec ataku na gracza też woła `new_target` (`_leave_player`), a zapis
   gry nie trzyma planu na gracza (`plan_to_save`).
 - **Strażnik:** `tests/test_attack_screen.gd` (`test_new_target_resets_the_plan`) porównuje plan ze świeżym.
+
+### L21: wydatek w Targu na początku sezonu blokował zapis nowego zamku (15.12.2026, review PR #1128)
+
+- **Objaw:** gracz z atakiem w toku na starcie sezonu, który przed zerowaniem zamku wydał w Targu ponad 125 złota, nie
+  zapisałby nowego zamku (`gold_unbacked` przy każdym zapisie). Znaleziony w review, bez zgłoszenia od graczy.
+- **Początek:** budżet złota odejmuje ceny z Targu od `castle_reset_at`, a zerowanie odłożone z powodu ataku (#813)
+  ustawia tę datę wstecz, na start sezonu. Ataki dostały wtedy odmowę `season_reset_pending`, Targ nie.
+- **Dlaczego przeszło:** testy sezonu zerowały zamek od razu po starcie albo bez wydatków w Targu pomiędzy.
+- **Rodzeństwo:** ataki już były zablokowane. Znany wyjątek: szybkie fale PvE (5 złota za falę) mieszczą się w 125 złota
+  zapasu budżetu, jeśli gracz nie rozegra w tym czasie ponad 25 fal.
+- **Strażnik:** `supabase/tests/database/purchases_test.sql` (odmowa przed zerowaniem, potem zapis nowego zamku). Przed
+  poprawką testu nie puszczono; błąd potwierdza analiza kodu.
 
 ### L22: odcinek Fosy wodnej liczony na serwerze od poziomu 1 (17.12.2026, review PR #1188)
 
