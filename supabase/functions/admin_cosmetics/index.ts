@@ -27,9 +27,9 @@ const KEYS: Record<string, Set<string>> = {
   audit: new Set(["action"]),
 };
 
-// Granice z migracji `*_cosmetics_admin.sql` i `*_portrait_ornaments.sql` (CHECK-i i funkcje i tak rozstrzygają):
+// Granice z migracji `*_cosmetics_admin.sql` i `*_viking_rulers.sql` (CHECK-i i funkcje i tak rozstrzygają):
 // rodzaje odblokowań, id 0..255, powód 1..120 znaków bez znaków sterujących.
-const KINDS = new Set(["portrait_set", "portrait_ornament"]);
+const KINDS = new Set(["portrait_set", "portrait_ornament", "ruler"]);
 const ITEM_MAX = 255;
 const REASON_MAX = 120;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
