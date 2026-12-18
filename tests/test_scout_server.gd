@@ -10,8 +10,8 @@ const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
 ## Zasięg z poziomu budynku i jeden budynek zwiadu na zamek (#392).
 const LEVEL_MIGRATION := "res://supabase/migrations/20270306100000_scout_range_by_level.sql"
-## Najnowsze tabele jednostek (#964: Strzelec wyborowy, ADR 0136).
-const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
+## Najnowsze tabele jednostek (#470: Cyrulik, ADR 0190).
+const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
 const DEFENDER := "00000000-0000-0000-0000-00000000000b"
 const SESSION_PATH := "user://test_scout_server_session.json"
@@ -244,4 +244,27 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("DefensePlan.MAX_ROUTE = %d" % DefensePlan.MAX_ROUTE), "długość trasy patrolu")
 	assert_true(sql.contains("w.ord <= %d" % DefensePlan.MAX_ROUTE), "trasa w scout_intel")
 	assert_eq(DefensePlan.Task.PATROL, 1, "patrol to zadanie 1 (scout_intel)")
+	return true
+
+
+## Najnowsza `private.scout_intel` przyjmuje każdy rodzaj jednostki (L24). Czyta ostatnią migrację z tą funkcją, więc
+## pilnuje też jej następnych kopii.
+func test_server_report_knows_every_unit() -> bool:
+	const DIR := "res://supabase/migrations"
+	var files: Array[String] = []
+	files.assign(DirAccess.get_files_at(DIR))
+	files.sort()
+	files.reverse()
+	for file in files:
+		var sql := FileAccess.get_file_as_string(DIR.path_join(file))
+		var start := sql.find("create or replace function private.scout_intel(")
+		if not file.ends_with(".sql") or start < 0:
+			continue
+		var bound := RegEx.create_from_string("json_int\\(q\\.v -> 1, 0, (\\d+)\\)::integer as unit").search(sql, start)
+		assert_true(bound != null, "%s: zakres rodzaju jednostki" % file)
+		if bound != null:
+			assert_true(bound.get_string(1).to_int() >= UnitTypes.count() - 1,
+					"%s: raport zwiadu gubi jednostki od rodzaju %d" % [file, bound.get_string(1).to_int() + 1])
+		return true
+	assert_true(false, "brak migracji z private.scout_intel")
 	return true

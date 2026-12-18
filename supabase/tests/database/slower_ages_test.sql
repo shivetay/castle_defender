@@ -24,7 +24,7 @@ select is(private.production_max('{}', '{"grid": {"buildings": [[1, 4, 25, 0, 0,
 -- ---- utrzymanie ×2 ----
 select is(array[private.unit_upkeep(0), private.unit_upkeep(6), private.unit_upkeep(11), private.unit_upkeep(27)],
   array[2, 4, 10, 20], 'Topornik 2, Jeździec 4, Taran 10, Wieża oblężnicza 20');
-select ok((select bool_and(private.unit_upkeep(u) >= 2 and private.unit_upkeep(u) % 2 = 0) from generate_series(0, 42) u),
+select ok((select bool_and(private.unit_upkeep(u) >= 2 and private.unit_upkeep(u) % 2 = 0) from generate_series(0, 43) u),
   'każda jednostka je parzystą liczbę żywności, co najmniej 2');
 
 -- ---- uprawnienia ----

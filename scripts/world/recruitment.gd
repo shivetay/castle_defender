@@ -596,12 +596,12 @@ func in_training(unit: int) -> int:
 	return n
 
 
-## Gotowe budynki, w których szkoli się jednostka `unit` (rosnąco po id).
+## Gotowe budynki, w których szkoli się jednostka `unit` (rosnąco po id), od poziomu UnitTypes.min_building_level.
 static func buildings_for(unit: int, grid: BuildGrid) -> Array[int]:
 	var out: Array[int] = []
 	var kind := UnitTypes.building(unit)
 	for id: int in grid.buildings:
-		if grid.kinds[id] == kind and grid.levels[id] >= 1:
+		if grid.kinds[id] == kind and grid.levels[id] >= UnitTypes.min_building_level(unit):
 			out.append(id)
 	out.sort()
 	return out

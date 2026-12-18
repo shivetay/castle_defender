@@ -15,6 +15,7 @@ extends RefCounted
 ## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
 ## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty, a Puszkarz
 ## (#963, ADR 0135) muszkiety dla Muszkietera, a od #964 (ADR 0136) gwintówki dla Strzelca wyborowego.
+## Zielarnia (#470, ADR 0190, epoka III) robi zioła z żywności i opatrunki z lnu dla Cyrulika.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -38,6 +39,7 @@ enum Good {
 	CUIRASS, PARTISAN,
 	MUSKET,
 	RIFLE,
+	HERBS, DRESSING,
 }
 
 const NAMES: Array[String] = [
@@ -58,6 +60,7 @@ const NAMES: Array[String] = [
 	"Kirys", "Partyzana",
 	"Muszkiet",
 	"Gwintówka",
+	"Zioła", "Opatrunki",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -67,7 +70,8 @@ const ARMORY_CAPACITY := 1000
 ## Goods.advance liczy w kolejności przepisów RECIPES, nie tej listy (#508).
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
-		"armorer", "crossbow_workshop", "gunsmith", "powder_house", "ropemaker"]
+		"armorer", "crossbow_workshop", "gunsmith", "powder_house", "ropemaker",
+		"herbalist"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata łowczego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
 	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Grotnik",
@@ -75,6 +79,7 @@ const PRODUCER_NAMES := {
 	"stable": "Masztalnia", "charcoal_burner": "Mielerz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
 	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat samostrzałów",
 	"gunsmith": "Puszkarz", "powder_house": "Prochownia", "ropemaker": "Powroźnik",
+	"herbalist": "Zielarnia",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -87,7 +92,7 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.ORE_MINE: "ore_mine", BuildingTypes.Kind.FORGE: "forge",
 	BuildingTypes.Kind.ARMORER: "armorer", BuildingTypes.Kind.CROSSBOW_WORKSHOP: "crossbow_workshop",
 	BuildingTypes.Kind.GUNSMITH: "gunsmith", BuildingTypes.Kind.POWDER_HOUSE: "powder_house",
-	BuildingTypes.Kind.ROPEMAKER: "ropemaker",
+	BuildingTypes.Kind.ROPEMAKER: "ropemaker", BuildingTypes.Kind.HERBALIST: "herbalist",
 }
 
 ## Klucz gotowej Odlewni dział w słowniku wytwórców (Goods.producers): nie jest wytwórcą (nie ma przepisów),
@@ -178,6 +183,10 @@ const RECIPES: Array = [
 	## Puszkarz od poziomu 21 (V.1, #964, ADR 0136): gwintówka z 4 żelaza i 1 drewna, w tym samym tempie co muszkiet
 	## (18–22 na godzinę na V.1–V.5). Na końcu, więc przy braku żelaza bierze je ostatni. TYMCZASOWE.
 	["gunsmith", 21, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.RIFLE: 1}, {}],
+	## Zielarnia (#470, ADR 0190, epoka III): zioła z 2 żywności i opatrunek z 2 lnu od pierwszego poziomu (11), po 8–12
+	## na godzinę na III.1–III.5. Bez złota (ADR 0033). TYMCZASOWE.
+	["herbalist", 1, 1, {R.FOOD: 2}, {}, {G.HERBS: 1}, {}],
+	["herbalist", 1, 1, {}, {G.FLAX: 2}, {G.DRESSING: 1}, {}],
 ]
 ## Tempo poziomów 1–25 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–25 (epoki III–V, ADR 0022, ADR 0060, ADR 0126) dalej o 100 na poziom.

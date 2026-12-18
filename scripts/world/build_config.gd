@@ -91,6 +91,8 @@ const BASE_COST := {
 	K.EXCHANGE: [100, 80, 40, 0],
 	# Fałszywe stanowisko (#448, ADR 0188): połowa kosztu i czasu Wieży, bez złota (TYMCZASOWE)
 	K.DECOY_TOWER: [60, 20, 20, 0],
+	## Zielarnia (#470, ADR 0190): TYMCZASOWY koszt bazowy, od poziomu 11, czyli III.1 = 2560/1280/640.
+	K.HERBALIST: [80, 40, 20, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -104,7 +106,7 @@ const BASE_TIME_S := {
 	K.CROSSBOW_WORKSHOP: 55, K.WATER_MOAT: 10, K.PLATFORM: 20, K.ROUND_TOWER: 60,
 	K.CHAPEL: 40, K.GUNSMITH: 65, K.POWDER_HOUSE: 65, K.SIEGE_WORKSHOP: 60,
 	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
-	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30,
+	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30, K.HERBALIST: 50,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -121,6 +123,7 @@ const REQUIRED_TECH := {
 	K.GUNSMITH: "A55", K.POWDER_HOUSE: "G10", K.TAX_COLLECTOR: "G28", K.STAKES: "O4",
 	K.ROPEMAKER: "G29", K.FOUNDRY: "G13", K.BASTION: "O14", K.GOLD_MINE: "G30",
 	K.GOLD_FOUNDRY: "G31", K.EXCHANGE: "G33", K.DECOY_TOWER: "S6",
+	K.HERBALIST: "U13",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -138,7 +141,7 @@ const BANK_LEVEL_TECHS: Array[String] = ["G15"]
 const FIRST_AGE := {
 	K.MILL: 1, K.CHARCOAL_BURNER: 2, K.ORE_MINE: 2, K.FORGE: 2, K.ARMORER: 2, K.CROSSBOW_WORKSHOP: 2,
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
-	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3, K.DECOY_TOWER: 2,
+	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3, K.DECOY_TOWER: 2, K.HERBALIST: 2,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
@@ -159,7 +162,7 @@ const COUNT_LIMITS := {
 	K.BOWSTRING: CRAFT_LIMIT, K.ROPEMAKER: CRAFT_LIMIT, K.BOWYER: CRAFT_LIMIT, K.FLETCHER: CRAFT_LIMIT,
 	K.SADDLER: CRAFT_LIMIT, K.TAR_KILN: CRAFT_LIMIT, K.CHARCOAL_BURNER: CRAFT_LIMIT, K.ORE_MINE: CRAFT_LIMIT,
 	K.FORGE: CRAFT_LIMIT, K.ARMORER: CRAFT_LIMIT, K.CROSSBOW_WORKSHOP: CRAFT_LIMIT, K.GUNSMITH: CRAFT_LIMIT,
-	K.POWDER_HOUSE: CRAFT_LIMIT,
+	K.POWDER_HOUSE: CRAFT_LIMIT, K.HERBALIST: CRAFT_LIMIT,
 }
 ## Miejsca ponad limit za złoto (#1025): najwyżej MAX_BUILDING_SLOTS na rodzaj, na stałe do końca sezonu, po cenach
 ## BUILDING_SLOT_GOLD (pierwsze, drugie). Zakup przyjmuje serwer (`castles.building_slots`). TYMCZASOWE.

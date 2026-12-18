@@ -6,20 +6,20 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#964: Strzelec wyborowy, ADR 0136).
-const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowsza wersja `private.consumption_max` (#964: drewno gwintówki).
-const MILL_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #448 z Fałszywym stanowiskiem).
-const BUILD_MIGRATION := "res://supabase/migrations/20270308100000_false_positions.sql"
+## Najnowsze koszty i utrzymanie jednostek (#470: Cyrulik, ADR 0190).
+const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Najnowsza wersja `private.consumption_max` (#470: żywność na zioła).
+const MILL_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #470 z Zielarnią).
+const BUILD_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 ## Najnowsze premie technologii w `private.production_max` (#606: G8 Trójpolówka, +25% żywności).
 const BONUS_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
 ## Najnowsze stawki budynków w `private.production_max` (ADR 0145: −10%).
 const PRODUCTION_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #448 w migracji Fałszywych stanowisk).
-const MANOR_MIGRATION := "res://supabase/migrations/20270308100000_false_positions.sql"
+## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #470 w migracji Cyrulika).
+const MANOR_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 const R := EconomyConfig.Res
 
 

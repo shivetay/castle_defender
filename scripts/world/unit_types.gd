@@ -38,6 +38,7 @@ enum Unit {
 	GUARDSMAN,
 	MUSKETEER,
 	SHARPSHOOTER,
+	BARBER_SURGEON,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -169,6 +170,10 @@ const UNITS: Array = [
 	# TYMCZASOWE.
 	["Strzelec wyborowy", C.SPECIAL, 4, 45, 45, 10, 2, "A58", K.GUNSMITH, {R.FOOD: 20},
 			{G.RIFLE: 1, G.BULLET: 10, G.POWDER: 2}],
+	# Specjalna epoki III (#470, ADR 0190): statystyki z notatki Jednostki. Nie ma ataku, zasięg to promień leczenia
+	# (BattleConfig.HEALERS). Szkoli go Kaplica (MIN_BUILDING_LEVEL), zioła i opatrunek robi Zielarnia. W ataku i w obronie.
+	# Żywność i towary TYMCZASOWE.
+	["Cyrulik", C.SPECIAL, 2, 40, 0, 2, 3, "U13", K.CHAPEL, {R.FOOD: 15}, {G.HERBS: 2, G.DRESSING: 1}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -182,11 +187,11 @@ const AGE_GOODS_COST := {
 ## Capacity łupu (#25): ile surowców (suma rodzajów) unosi jedna ocalała jednostka. Piechota 5,
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
-## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_sharpshooter.sql`),
+## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), Cyrulik 5 (#470, TYMCZASOWE).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_barber_surgeon.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -194,13 +199,18 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## konny #469, Harcownik #817) i Wóz (koń) 4, Kusznik i Hakownik 6 (#467, #622, skala armii #862, ADR 0121).
 ## Machiny potrzebują obsługi (#105, ADR 0046): Taran 10, Kot 8, Cieśla, Drabiniarz i Górnik 2, Balista 6, Perriera 10,
 ## Mangonela 12, Trebusz 16, Wieża oblężnicza 20. Proch: Taraśnica 8, Kolubryna 12, Bombarda 16 (#626), Wóz bojowy 8
-## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter i Strzelec wyborowy 2 jak piechota.
+## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter, Strzelec wyborowy i Cyrulik (#470)
+## 2 jak piechota.
 ## Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
+
+## Najniższy poziom budynku (narastająco), który szkoli jednostkę; bez wpisu 1. Cyrulika (#470, ADR 0190) szkoli Kaplica,
+## czyli Kapliczka od poziomu 6 (ADR 0059). Serwer sprawdza to samo (`private.train_plan`).
+const MIN_BUILDING_LEVEL := {Unit.BARBER_SURGEON: 6}
 
 ## Ewolucje (#466, ADR 0038): stara jednostka → następca. Następca stoi na liście budynku zaraz
 ## za starą jednostką, a starą da się dalej szkolić, także po odblokowaniu następcy (#663, ADR 0062).
@@ -228,7 +238,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Pawężnik", "Halabard.", "Kusznik", "Puklerznik", "Cieśla", "Drabiniarz", "Kot", "Balista", "Perriera",
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
-		"Muszkieter", "Strz. wyb."]
+		"Muszkieter", "Strz. wyb.", "Cyrulik"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -275,6 +285,7 @@ const ROLES: Array[String] = [
 	"Ciężka piechota w kirysie. Partyzana z 2 kratek, ×2 przeciw konnicy. Następca Pikiniera.",
 	"Muszkiet z 6 kratek, mocny strzał, ale wolne przeładowanie. Następca Hakownika.",
 	"Gwintówka z 10 kratek: najpierw machiny, potem strzelcy. Wolne przeładowanie.",
+	"Nie walczy. Idzie za swoimi i leczy najciężej rannego do 2 kratek od siebie.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
@@ -449,6 +460,11 @@ static func required_tech(unit: int) -> String:
 
 static func building(unit: int) -> int:
 	return int(UNITS[unit][8])
+
+
+## Najniższy poziom budynku building(unit), który szkoli jednostkę `unit` (MIN_BUILDING_LEVEL).
+static func min_building_level(unit: int) -> int:
+	return int(MIN_BUILDING_LEVEL.get(unit, 1))
 
 
 static func resource_cost(unit: int) -> Dictionary:

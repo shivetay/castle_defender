@@ -47,7 +47,7 @@ Pogrubione = nowa jednostka. Statystyki nowych jednostek są w [[Jednostki]].
 | Żagwiarz | I | smoła, pochodnie | Smolarnia |
 | Tropiciel | I | skóry (płaszcz, buty), prowiant | Chata łowczego, Pole i spichlerz |
 | Zwiadowca | II | koń, siodło | Masztalnia, Rymarz |
-| Cyrulik | III | zioła i opatrunki | Zielarnia (nowa) |
+| Cyrulik | III | 2 zioła i opatrunek | Zielarnia (#470, [[ADR/0190-cyrulik-i-zielarnia-leczenie-w-bitwie\|ADR 0190]]); szkoli go Kaplica od poziomu 6 |
 | Ogniomistrz | IV | proch, smoła | Prochownia, Smolarnia |
 | Strzelec wyborowy | V | gwintówka (żelazo), kule, proch | Puszkarz (szkoli go i robi gwintówki, #964), Grotnik, Prochownia |
 | Dobosz | VI | bęben (skóra + drewno) | Rymarz |
@@ -85,7 +85,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Kuźnia (kowal) | III | broń z żelaza: od III miecze i halabardy (#463), od IV topory żelazne, piki i puklerze żelazne (od poziomu 16, #621, #534), od V partyzany (od poziomu 21, #962) | żelazo + drewno | lekkie od III (Puklerznik, Drab, Hajduk), Halabardnik, Pikinier, Gwardzista, Warsztat samostrzałów |
 | Płatnerz | III | kolczugi, zbroje płytowe; od IV napierśniki (od poziomu 16, #621); od V kirysy (od poziomu 21, #962) | żelazo + skóra (bez złota, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | ciężkie od III: Halabardnik, Pikinier, Gwardzista, Grenadier; ciężka konnica: Rycerz, Husarz, Kirasjer |
 | Warsztat samostrzałów | III | kusze (#465, A8) | drewno + żelazo + cięciwa | Kusznik, Strzelec konny |
-| Zielarnia | III | zioła, opatrunki | żywność | Cyrulik |
+| Zielarnia | III | zioła, opatrunki | 2 żywności → zioła; 2 lnu → opatrunek, bez złota (#470, [[ADR/0190-cyrulik-i-zielarnia-leczenie-w-bitwie\|ADR 0190]]) | Cyrulik |
 | Prochownia | IV | proch | 2 węgla drzewnego + 1 kamień → 1 proch, bez złota (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | broń palna, artyleria IV+, Ogniomistrz, Grenadier |
 | Puszkarz | IV | broń palna ręczna: od IV hakownice (#620), od V muszkiety (od poziomu 21, 3 żelaza i drewno, #963) i gwintówki (od poziomu 21, 4 żelaza i drewno, #964) | żelazo + drewno | Hakownik, Muszkieter, Hajduk, Rajtar, Dragon, Strzelec wyborowy, Fizylier, Woltyżer |
 | Odlewnia dział | V | podwaja wydobycie żelaza (od #960: 2 żelaza z cyklu Kopalni rudy, jedna na zamek, [[ADR/0130-odlewnia-podwaja-zelazo|ADR 0130]]); działa później | przy działach: żelazo + kamień + złoto (złoto do zmiany przy tickecie, [[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]) | artyleria V–VI |

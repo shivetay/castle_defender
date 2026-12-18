@@ -809,7 +809,7 @@ Na wale: 2 łuczników z premią zasięgu,On the rampart: 2 archers with a range
 "Stołp przy nim strzela dalej, strzelcy +1","A tower next to it shoots further, shooters +1"
 Woda do gaszenia pożarów (zadanie obrony),Water to put out fires (defence task)
 Bada Specjalne (wykrywanie zwiadu wkrótce),Researches Special (scout detection soon)
-Morale załogi +1 za poziom; od II Kaplica (U3),Garrison morale +1 per level; Chapel from II (U3)
+"Morale załogi +1 za poziom; od II Kaplica (U3), szkoli Cyrulika","Garrison morale +1 per level; Chapel from II (U3), trains the Barber-surgeon"
 Tropiciele: zwiad z ekranu Wyprawy,Trackers: scouting from the Raid screen
 Jeden na zamek; machiny i większy limit pułapek,One per castle; engines and a higher trap limit
 "Jeden na zamek; złoto co dobę, podatek kosztem morale","One per castle; daily gold, tax at a morale cost"
@@ -1035,7 +1035,7 @@ umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE,ruler skill:
 "+5 morale załogi, budynek Kapliczka","+5 garrison morale, building Shrine"
 10% rannych wraca do służby po bitwie,10% of the wounded return after battle
 "+10 morale załogi, Kapliczka staje się Kaplicą","+10 garrison morale, the Shrine becomes a Chapel"
-"budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)","building Herb garden, unit Barber-surgeon (effect soon)"
+"budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie","building Herb garden, unit Barber-surgeon: heals the wounded in battle"
 "umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności","ruler skill: +10 garrison morale, excludes other skills"
 umiejętność władcy: +15 morale załogi,ruler skill: +15 garrison morale
 umiejętność władcy: +20 morale załogi,ruler skill: +20 garrison morale
@@ -2183,6 +2183,7 @@ Ogólne,General
 Broń,Weapons
 Pancerze,Armour
 Strzelectwo,Archery
+Leki,Medicine
 równo,even
 Równo,Even
 skupienie: %s,focus: %s
@@ -2418,6 +2419,19 @@ Tu stoi inny oddział,Another squad stands here
 "W raporcie zwiadu i w trakcie ataku przeciwnik widzi zwykłą basztę, ty widzisz drewnianą makietę. Makieta nie strzela, nie potrzebuje załogi i jest dużo słabsza od baszty. Nie da się jej ulepszyć.","In the scout report and during the attack the enemy sees an ordinary tower, you see a wooden mock-up. The mock-up does not shoot, needs no crew and is much weaker than a tower. It cannot be upgraded."
 "Każda gotowa makieta daje %d fałszywe pułapki ponad limit, za darmo. Stawiasz je na ekranie Obrona: Pułapki, potem Fałszywe. Zwiad widzi je jak prawdziwe, w bitwie nie działają. Najwyżej %d makiety na zamek.","Each finished mock-up gives %d decoy traps above the limit, for free. Place them on the Defence screen: Traps, then Decoys. Scouts see them as real ones, they do nothing in battle. At most %d mock-ups per castle."
 "Po badaniu Fałszywe ślady przycisk Ślad na ekranie Obrona wskazuje miejsce, w którym zwiad zobaczy wybrany oddział. Prawdziwego miejsca i trasy patrolu raport nie pokaże, a w bitwie oddział stoi tam, gdzie go postawisz. Zamek ma jeden ślad.","After the False trails research the Trail button on the Defence screen marks the place where scouts will see the selected squad. The report does not show its real place or patrol route, and in battle the squad stands where you put it. A castle has one trail."
+skrót:Zielarnia,Herbs
+Cyrulik,Barber-surgeon
+skrót:Cyrulik,Barber
+Zioła,Herbs
+Opatrunki,Dressings
+Nie walczy. Idzie za swoimi i leczy najciężej rannego do 2 kratek od siebie.,Does not fight. Follows your men and heals the worst wounded within 2 tiles.
+Od epoki III; zioła z żywności i opatrunki z lnu dla Cyrulika,From Age III; herbs from food and dressings from flax for the Barber-surgeon
+Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie.,Healing in battle: follows your men and heals the worst wounded nearby.
+Leczenie w bitwie,Healing in battle
+Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie.,The Barber-surgeon does not fight. It follows the nearest fighting squad and heals the worst wounded nearby.
+"Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów.","One Barber-surgeon at a time heals a wounded man. It does not heal Barber-surgeons, engines, guns or wagons."
+"Poległych nie podnosi. Gdy zostaną sami Cyrulicy, bitwa się kończy.","It does not revive the fallen. When only Barber-surgeons remain, the battle ends."
+W ataku umie tylko Szturm frontalny. Działa też w obronie.,In attack it knows only the Frontal assault. It also works in defence.
 Trójpolówka,Three-field system
 +25% żywności,+25% food
 Kodeks rycerski,Code of chivalry

@@ -360,7 +360,7 @@ w sekcji „Następny etap”.
   (III, po G4 i G22), A48 Kowalstwo (III, po G23), A49 Płatnerstwo i A50 Szermierka z puklerzem (III, po A48),
   A51 Rycerstwo (III, po A49 i A22), A8 Kusza z korbą (III, po A2 i A48) i U13 Zielarnia (III, po U2 i U3),
   a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, morale) wejdą
-  w osobnych ticketach. U2 działa od #108 (niżej). Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
+  w osobnych ticketach. U2 działa od #108 (niżej), U13 od #470. Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
   Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
 - **Ranni po bitwie** (#108, ADR 0058): z U2 Zielarstwo po ataku (bot, PvP) i obronie przed falą 10% poległych
   wraca do swojego oddziału, zaokrąglone w dół osobno w każdym oddziale (4 polegli → 0, 10 → 1). Zwiad nie leczy.
@@ -1189,6 +1189,11 @@ w sekcji „Następny etap”.
   rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
   kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
   klienta.
+- **Cyrulik i Zielarnia** (#470, ADR 0190, liczby tymczasowe): po U13 (epoka III) stawia się Zielarnię, która robi zioła
+  z żywności i opatrunki z lnu. Kaplica (od poziomu 6) szkoli za nie Cyrulika. W ataku i w obronie idzie on za najbliższym
+  walczącym oddziałem i co sekundę leczy o 3 najciężej ranną jednostkę w promieniu 2 kratek. Nie leczy Cyrulików, machin
+  ani wozów. Migracja `barber_surgeon` idzie przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji
+  przed APK.
 - **Fałszywe ślady i Fałszywe stanowiska** (#448, ADR 0188): po S4 (epoka II) gracz wskazuje na ekranie Obrona kratkę,
   na której zwiad wroga zobaczy wybrany oddział. Po S6 (epoka III) stawia do 2 makiet, które zwiad i atakujący widzą jak
   Baszty, a każda daje 2 fałszywe pułapki. Raport zwiadu ma prawdziwy poziom budynku. Migracja `false_positions` idzie

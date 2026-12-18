@@ -23,7 +23,7 @@ signal focus_reset(producer: String)
 enum Tab { ECONOMY, ARMORY, ARMY, PRODUCTION }
 enum Target { NONE = -1, ECONOMY, ARMORY, ARMY, PRODUCTION, CLOSE, UP, DOWN }
 ## Podzakładki Produkcji: Ogólne i kategorie wytwórców (SUB_PRODUCERS).
-enum Sub { GENERAL, WEAPONS, ARMOR, ARCHERY }
+enum Sub { GENERAL, WEAPONS, ARMOR, ARCHERY, MEDICINE }
 ## Ikona przed napisem wiersza.
 enum Icon { NONE, RES, GOOD, UNIT, MENU }
 ## Przycisk w wierszu Produkcji (pole 7 wiersza, RowControl): waga przepisu albo „Równo” wytwórcy.
@@ -35,10 +35,10 @@ const CLOSE_LABEL := "Wróć"
 const MESSAGE := "Statystyki zamku: stan na teraz"
 const EMPTY_TEXTS: Array[String] = ["", "Zbrojownia pusta, żaden wytwórca nie pracuje", "",
 	"Brak wytwórców z kilkoma wyrobami"]
-const SUB_LABELS: Array[String] = ["Ogólne", "Broń", "Pancerze", "Strzelectwo"]
+const SUB_LABELS: Array[String] = ["Ogólne", "Broń", "Pancerze", "Strzelectwo", "Leki"]
 ## Wytwórcy z kilkoma przepisami w kategoriach (GoodsConfig.has_focus); Ogólne pokazuje wszystkich.
 const SUB_PRODUCERS: Array = [[], ["polearm", "forge"], ["leatherworker", "armorer", "saddler"],
-	["bowstring", "bowyer", "fletcher", "gunsmith"]]
+	["bowstring", "bowyer", "fletcher", "gunsmith"], ["herbalist"]]
 const EVEN_NOTE := "równo"
 const FOCUS_NOTE := "skupienie: %s"
 const RESET_LABEL := "Równo"
