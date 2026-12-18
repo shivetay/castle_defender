@@ -11,6 +11,17 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.26.0] - 2026-12-18
+
+### Dodane
+
+- Zakupy: serwer sprawdza płatności Google Play, limity i zwroty (#893) (#1128)
+- Atakujący burzy Gospodarkę i Wytwórców w polu widzenia (#1195) (#1196)
+
+### Zmienione
+
+- Ekran bitwy: generał w lewym górnym rogu, po prawej Tempo i Pomiń (#1197)
+
 ## [0.25.0] - 2026-12-17
 
 ### Dodane
