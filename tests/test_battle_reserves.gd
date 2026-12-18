@@ -467,3 +467,22 @@ func test_own_reserve_orders_are_deterministic() -> bool:
 	assert_eq(sums[0], sums[1], "ten sam plan i seed: ten sam przebieg")
 	assert_true(sums[0] != sums[2], "rozkazy 2. fali zmieniają przebieg")
 	return true
+
+
+## Licznik oddziałów obok generała (Battle.squad_tally): kolejność armii, rodzaj, żywi i stan; rezerwa, która nie
+## weszła, liczy cały oddział, a oddział bez żywych jest rozbity.
+func test_squad_tally_field_reserve_broken() -> bool:
+	var b := _battle(_six())
+	assert_true(b.set_waves(3, 3), "3 + 3 przy limicie 3")
+	var tally := b.squad_tally(Battle.Side.ATTACKER)
+	assert_eq(tally.size(), 6, "sześć oddziałów")
+	assert_eq(tally[0], Vector3i(U.AXE_WARRIOR, 5, Battle.SquadState.FIELD), "1. oddział na polu")
+	assert_eq(tally[3], Vector3i(U.ARCHER, 5, Battle.SquadState.RESERVE), "4. oddział w rezerwie")
+	for f in b.fighters:
+		if f.side == Battle.Side.ATTACKER and f.squad == 2:
+			f.hp = 0
+	assert_eq(b.squad_tally(Battle.Side.ATTACKER)[1], Vector3i(U.ARCHER, 0, Battle.SquadState.BROKEN), "2. oddział rozbity")
+	var defenders := b.squad_tally(Battle.Side.DEFENDER)
+	assert_eq(defenders, [Vector3i(U.SHIELDBEARER, 4, Battle.SquadState.FIELD),
+			Vector3i(U.ARCHER, 3, Battle.SquadState.FIELD)] as Array[Vector3i], "obrońcy bez rezerw")
+	return true

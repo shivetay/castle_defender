@@ -18,6 +18,8 @@ enum Winner { NONE = -1, ATTACKER, DEFENDER }
 enum EndReason { NONE, DESTROYED, CAPTURED, ATTACKERS_DEAD, TIME_LIMIT, ATTACKERS_ROUTED }
 ## Zdarzenia dla efektów bitwy (#101): strzał (od strzelca do celu), uderzenie w budynek, zawalenie.
 enum Fx { SHOT, HIT, COLLAPSE }
+## Stan oddziału w liczniku obok generała (squad_tally): na polu, w rezerwie, która jeszcze nie weszła, albo rozbity.
+enum SquadState { FIELD, RESERVE, BROKEN }
 ## Strzelec „wieża” w zdarzeniu SHOT (wieża nie jest jednostką).
 const FX_TOWER := -1
 ## Strzelec w zdarzeniu SHOT: działo w Baszcie artyleryjskiej (#629), kula zamiast strzały.
@@ -980,6 +982,24 @@ func survivors(side: int) -> Array[int]:
 			out.append(0)
 		if f.alive():
 			out[f.squad - 1] += 1
+	return out
+
+
+## Oddziały strony `side` do licznika obok generała, w kolejności armii: Vector3i(rodzaj jednostki, żywi, SquadState).
+## Rezerwa, która jeszcze nie weszła, liczy cały oddział; oddział bez żywych jest rozbity. Tylko do wyświetlania.
+func squad_tally(side: int) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	var alive := survivors(side)
+	for i in alive.size():
+		var first: Fighter = _sq_first.get(_squad_key(side, i + 1), null)
+		if first == null:
+			continue
+		var state := SquadState.FIELD
+		if side == Side.ATTACKER and _waiting.has(i + 1):
+			state = SquadState.RESERVE
+		elif alive[i] == 0:
+			state = SquadState.BROKEN
+		out.append(Vector3i(first.unit, alive[i], state))
 	return out
 
 
