@@ -42,6 +42,10 @@ const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Mag
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
 ## Limit pułapek z Warsztatu oblężniczego (#1120, TrapConfig.WORKSHOP_LIMIT_MAX).
 const WORKSHOP_TRAPS_TEXT := "Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu."
+## Fałszywe stanowisko (S6) i fałszywy ślad (S4, #448, ADR 0188).
+const DECOY_TOWER_TEXT := "W raporcie zwiadu i w trakcie ataku przeciwnik widzi zwykłą basztę, ty widzisz drewnianą makietę. Makieta nie strzela, nie potrzebuje załogi i jest dużo słabsza od baszty. Nie da się jej ulepszyć."
+const DECOY_TRAPS_TEXT := "Każda gotowa makieta daje %d fałszywe pułapki ponad limit, za darmo. Stawiasz je na ekranie Obrona: Pułapki, potem Fałszywe. Zwiad widzi je jak prawdziwe, w bitwie nie działają. Najwyżej %d makiety na zamek."
+const TRACE_TEXT := "Po badaniu Fałszywe ślady przycisk Ślad na ekranie Obrona wskazuje miejsce, w którym zwiad zobaczy wybrany oddział. Prawdziwego miejsca i trasy patrolu raport nie pokaże, a w bitwie oddział stoi tam, gdzie go postawisz. Zamek ma jeden ślad."
 ## Miejsca w armii z Kwater, Dworu drużyny, Placu łuczniczego i Masztalni (ADR 0168, RecruitmentConfig.ARMY_PER_LEVEL).
 const ARMY_PLACES_TEXT := "Każdy poziom gotowego budynku podnosi limit armii o %d miejsca. Liczy się każdy taki budynek na zamku."
 ## Ekran Zwiady (ScoutPanel) z karty Stanicy zwiadu.
@@ -323,6 +327,11 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(SCOUT_RANGE_TEXT) % [ScoutConfig.LEVEL_PERCENT, ScoutConfig.MAX_PERCENT])
 	if kind == BuildingTypes.Kind.SCOUT_HOUSE or kind == BuildingTypes.Kind.SIGNAL_TOWER:
 		out.append(Lang.t(ONE_SCOUT_BUILDING_TEXT))
+	if kind == BuildingTypes.Kind.DECOY_TOWER:
+		out.append(Lang.t(DECOY_TOWER_TEXT))
+		out.append(Lang.t(DECOY_TRAPS_TEXT) % [DefensePlan.DECOY_TRAPS_PER_TOWER, BuildConfig.DECOY_LIMIT])
+	if kind == BuildingTypes.Kind.DECOY_TOWER or kind == BuildingTypes.Kind.SIGNAL_TOWER:
+		out.append(Lang.t(TRACE_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	if BuildConfig.is_gold_building(kind):

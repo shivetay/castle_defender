@@ -10,8 +10,8 @@ const T0 := 1_700_000_000_000
 const HOUR := 3600 * 1000
 const DAY := 24 * HOUR
 const MIGRATION := "res://supabase/migrations/20270201100000_bank.sql"
-## Najnowsze `private.tech_tree` (od #449 G15 wymaga G7).
-const TREE_MIGRATION := "res://supabase/migrations/20270307100000_market_law.sql"
+## Najnowsze `private.tech_tree` (od #449 G15 wymaga G7, od #448 z S4 i S6).
+const TREE_MIGRATION := "res://supabase/migrations/20270308100000_false_positions.sql"
 const PGTAP := "res://supabase/tests/database/bank_test.sql"
 
 

@@ -49,6 +49,8 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.ROUND_TOWER: 300,
 	## Bastion (#959, ADR 0139): ziemny wał z ceglaną okładziną, mocniejszy od Baszty okrągłej. TYMCZASOWE.
 	BuildingTypes.Kind.BASTION: 350,
+	## Fałszywe stanowisko (#448, ADR 0188): makieta z desek, 20% wytrzymałości baszty na tym samym poziomie. TYMCZASOWE.
+	BuildingTypes.Kind.DECOY_TOWER: 50,
 	BuildingTypes.Kind.MANOR: 400,
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.

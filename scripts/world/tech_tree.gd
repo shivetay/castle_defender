@@ -37,6 +37,8 @@ extends RefCounted
 ## G7 Prawo targowe (#449, epoka III, bez ★, wymaga G5): +2% złota Kopalni i Poborcy (TaxCollector.MARKET_PERCENT).
 ## G15 Bank i weksle (#1041, epoka V, bez ★, wymaga G33, G13 i G7) pozwala przebudować Kantor na poziomie 13 w Bank:
 ## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
+## S4 Fałszywe ślady (#448, ADR 0188, epoka II, bez ★, wymaga S2): jeden ślad oddziału dla zwiadu (DefensePlan.trace_squad).
+## S6 Fałszywe stanowiska (#448, ADR 0188, epoka III, bez ★, wymaga S4): budynek Fałszywe stanowisko i fałszywe pułapki.
 ## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
@@ -171,6 +173,8 @@ const TECHS: Array = [
 	["S1", "Tropiciele", Branch.SPECIAL, 0, false, [], "budynek Stanica zwiadu, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika"],
 	["S2", "Ogniska sygnałowe", Branch.SPECIAL, 0, false, [], "budynek Wieża ogniowa"],
 	["S3", "Dom zwiadowców", Branch.SPECIAL, 1, false, ["S1"], "Stanica zwiadu staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy"],
+	["S4", "Fałszywe ślady", Branch.SPECIAL, 1, false, ["S2"], "jeden oddział załogi zostawia zwiadowcom fałszywy ślad w innym miejscu"],
+	["S6", "Fałszywe stanowiska", Branch.SPECIAL, 2, false, ["S4"], "budynek Fałszywe stanowisko: w zwiadzie wygląda jak baszta i daje 2 fałszywe pułapki"],
 	["S5", "Doktryna", Branch.SPECIAL, 2, false, ["S3"], "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka"],
 	["S14", "Kancelaria władcy", Branch.SPECIAL, 2, false, ["S5"], "pozwala zamienić umiejętność władcy na silniejszą: A63 albo O29"],
 	["S8", "Sieć szpiegów", Branch.SPECIAL, 3, false, ["S5"], "1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce)"],
