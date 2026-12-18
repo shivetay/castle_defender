@@ -225,7 +225,7 @@ w sekcji „Następny etap”.
   rysunkiem IV.1–IV.5. Robi saletrę (45. towar) z 2 żywności i 1 drewna, 27–35 na godzinę. Prochownia robi z niej
   proch: 1 węgiel drzewny i 2 saletry zamiast 2 węgla i kamienia, w tym samym tempie; bez saletry stoi, a zapas prochu zostaje.
   Gra przenosi postęp i wagi produkcji ze starych zapisów na nowe pozycje przepisów. Migracja `saltpetre_works` uczy serwer
-  budynku i towaru, a `powder_from_saltpetre` nowego przepisu; dawny serwer przyjmuje do 2 dni po `min_code` 2600. Liczby są
+  budynku i towaru, a `powder_from_saltpetre` nowego przepisu; dawny serwer przyjmuje do 2 dni po `min_code` 2700. Liczby są
   tymczasowe.
 - Obrona epoki VI (#1085, ADR 0180): cztery nowe budynki od VI.1. Stok (O20) to odcinki 1×1 jak fosa: kule nad nim zadają
   budynkom 75%, a atakujący na nim dostaje od strzał i kul 15–35% więcej. Kazamata (O21) stoi w linii muru, ma strzały i 3 działa,
@@ -354,7 +354,8 @@ w sekcji „Następny etap”.
   (III, po O5 i O6) i O10 Fosa wodna (III, po O3 i O6); bada je Dwór. Działają O5 i O6: obrońca na stanowisku
   (mur, wieża, Kopiec, donżon) dostaje od strzał 60% obrażeń, z O5 54%, z O6 45%, z obiema 40%
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
-  Efekt O9 wejdzie w jego tickecie (O7, O8 i O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
+  O9 (#445, ADR 0187): Mur, baszty i Brama od poziomu 11 co 2 s zadają 12 HP każdemu atakującemu pod murem
+  (`Battle._machicolations`, tymczasowe). O7, O8 i O10 niżej. Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
 - **Brona** (#443, #103 PR 3 z 9, ADR 0057, liczby tymczasowe): Brama z broną (Brama od poziomu 11) obrońcy z O7 przy
   pierwszym wyłamaniu w bitwie (cios, ogień, machina) nie pada, tylko opada brona i brama wraca z 50% max HP
@@ -1218,8 +1219,14 @@ w sekcji „Następny etap”.
   rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
   kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
   klienta.
+- **Fałszywe ślady i Fałszywe stanowiska** (#448, ADR 0188): po S4 (epoka II) gracz wskazuje na ekranie Obrona kratkę,
+  na której zwiad wroga zobaczy wybrany oddział. Po S6 (epoka III) stawia do 2 makiet, które zwiad i atakujący widzą jak
+  Baszty, a każda daje 2 fałszywe pułapki. Raport zwiadu ma prawdziwy poziom budynku. Migracja `false_positions` idzie
+  przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
+- **Prawo targowe** (#449, ADR 0148): technologia G7 (epoka III, po G5) daje +2% złota Poborcy i Kopalni, dodawane do
+  podatku i Banku, a G15 jej wymaga. Migracja `market_law` idzie przed wydaniem gry, a gra przed otwarciem epoki V.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
-  i weksle (Gospodarka, epoka V, wymaga G33 i G13). Gotowy Bank daje +20% złota Kopalni i Poborcy
+  i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
   to 90% zwykłego. Premię i łup liczy serwer (`castle_tax.bank_percent`, `end_attack`, `attack_loot`), przebudowa na Bank
   i jego utrata zamykają dobę Poborcy i cykl Kopalni w toku. Liczby tymczasowe. Migrację `bank` wgrywa CI po merge'u,
@@ -1518,7 +1525,8 @@ scripts/net/     klient Supabase: konto anonimowe, sesja, tryb offline
 config/          wzór konfiguracji Supabase (właściwy plik poza repo)
 tests/           testy headless (run_tests.gd, check_compile.gd, test_*.gd)
 tools/           narzędzia (version.py, changelog.py i ich testy) i wtyczki Androida (android/push_plugin, google_plugin, ads_plugin, icon_plugin)
-addons/          wtyczki edytora dunhold_*: AAR wtyczek Androida w eksporcie (push z Firebase, logowanie Google, reklamy, zimowa ikona)
+addons/          wtyczki edytora dunhold_*: AAR wtyczek Androida w eksporcie (push z Firebase, logowanie Google, reklamy, zimowa ikona);
+                 GodotGooglePlayBilling: oficjalna wtyczka płatności Google Play 3.3.0 (MIT), gotowe AAR-y bez zmian (#892, ADR 0116)
 supabase/        backend PvP: config.toml, migracje SQL i testy RLS (pgTAP)
 .github/         workflowy CI/CD i skrypty instalacji Godota
 .claude/skills/  skille dla agenta AI, także bezpieczeństwa i review (zob. CLAUDE.md)
@@ -1626,7 +1634,7 @@ zamku z serwera; dlatego przy wydaniu klienta z #262 `min_code` podnosi się od 
 Życie w zamku (#36) jest w kodzie; płynność na słabszym telefonie (próg 30 FPS) i czytelność nocy
 zostają do ręcznego testu. Pozostałe budynki MVP z #35 są w kodzie (Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom,
 Wieża sygnałowa); migracja `farm_food` jest na projekcie. Sklep w Targu z darmowymi ofertami (#408, część #174)
-jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` są na projekcie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy zostają w #174. Reklamy z nagrodą (#33, ADR 0074) mają część serwerową w kodzie: migracja `ad_rewards` (oferty za reklamę w sklepie, nonce, okna ×2 produkcji w bilansie zapisu, bez górnych granic ofert) i Edge Function `ad_reward` (nonce i SSV) są na projekcie `castle_defender`; wtyczka Androida DunholdAds (AdMob rewarded i zgody UMP, `tools/android/ads_plugin`, AAR przez `.github/scripts/build_ads_plugin.sh`, identyfikatory z `config/admob.cfg` albo zmiennych `ADMOB_APP_ID` i `ADMOB_REWARDED_UNIT`, bez nich testowe id Google) jest w kodzie, klient też (sekcja reklam w Targu z licznikiem doby i wyborem surowca ×2, przycisk Reklama w Kolejce przy budowie w toku, okna ×2 w ekonomii z zielonymi liczbami na pasku surowców, nagroda dopiero po potwierdzeniu serwera; `scripts/net/ad_net.gd`, `scripts/net/rewarded_ads.gd`), a formularz w panelu idzie kolejnym PR-em. Flaga `ads` zostaje wyłączona do wydania klienta. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, a migracja `mill` jest na projekcie `castle_defender`; Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
+jest w kodzie, razem z pakietami „wóz” i skróceniem budowy (#577; migracja `shop_bundles_speedup` i nowa `shop_claim` są na projekcie); panel admina do ofert idzie osobnym PR-em w `castle_defender_admin`, a zakupy za pieniądze mają część serwerową w kodzie (#893, ADR 0167: migracja `purchases`, funkcje `purchase` i `play_rtdn`, flaga `purchases` wyłączona) i klienta (#894: paczki złota w zakładce Złoto, okienko zgody, dokończenie zakupu po powrocie); panel to #895, a próba na żywo czeka na konto w Play (#889). Reklamy z nagrodą (#33, ADR 0074) mają część serwerową w kodzie: migracja `ad_rewards` (oferty za reklamę w sklepie, nonce, okna ×2 produkcji w bilansie zapisu, bez górnych granic ofert) i Edge Function `ad_reward` (nonce i SSV) są na projekcie `castle_defender`; wtyczka Androida DunholdAds (AdMob rewarded i zgody UMP, `tools/android/ads_plugin`, AAR przez `.github/scripts/build_ads_plugin.sh`, identyfikatory z `config/admob.cfg` albo zmiennych `ADMOB_APP_ID` i `ADMOB_REWARDED_UNIT`, bez nich testowe id Google) jest w kodzie, klient też (sekcja reklam w Targu z licznikiem doby i wyborem surowca ×2, przycisk Reklama w Kolejce przy budowie w toku, okna ×2 w ekonomii z zielonymi liczbami na pasku surowców, nagroda dopiero po potwierdzeniu serwera; `scripts/net/ad_net.gd`, `scripts/net/rewarded_ads.gd`), a formularz w panelu idzie kolejnym PR-em. Flaga `ads` zostaje wyłączona do wydania klienta. Poczta władcy z nagrodami (#411, serwerowa część #422) jest w kodzie; migracja `mail` i funkcje `mail_claim` oraz `admin_mail` są na projekcie, a formularz wysyłki idzie osobnym PR-em w `castle_defender_admin`. Budynki epoki II spoza MVP (#102) idą po kolei: Młyn (#388) jest w kodzie, a migracja `mill` jest na projekcie `castle_defender`; Pomost strzelecki (#389) jest w kodzie, a migracja `archer_platform` jest na projekcie `castle_defender`
 (01.12.2026, za zgodą właścicielki, numer w historii jak w pliku); Kaplica (#391) i Częstokół (#390, migracja `stakes` wgrana 04.12.2026) są w kodzie, a Powroźnik z liną (#819) jest pierwszym wytwórcą epoki II (migracja `ropemaker` wgrana 05.12.2026); dalej zasięg
 Domu zwiadowców (#392). Donżon strzela jak wieża,
 gdy stoją na nim strzelcy obrońcy, i nie ma już ulepszeń; z wieży i donżonu strzelcy sięgają dalej (#232).
@@ -1652,7 +1660,7 @@ technologie Obrony O5–O10 (#442), też (niżej).
 Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
-`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
+`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. O9 Machikuły (#445, ADR 0187) są w kodzie bez migracji, też z nowym `sim_version`. Dalej w #103: Pałac kasztelana (O10 Fosa wodna, #446, i O8 Baszta
 okrągła, #444, niżej).
 O7 Brona (#443, ADR 0057) jest w kodzie: bez migracji, zmiana bitwy wchodzi z nowym `sim_version` i packiem weryfikacji
 przed APK.

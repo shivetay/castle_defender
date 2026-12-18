@@ -1004,7 +1004,7 @@ zadanie konnicy Na machiny,cavalry task Engine hunt
 obrońcy na stanowisku -25% obrażeń od strzał,posted defenders -25% arrow damage
 "Brama z broną: po wyłamaniu opada brona (+50% HP), raz","Portcullis gate: when broken the portcullis drops (+50% HP), once"
 "budynek Basteja: odporniejsza, najpierw bije wroga pod murem","building Round bastion: tougher, hits foes at the wall first"
-smoła i kamienie pod murem (efekt wkrótce),pitch and stones at the wall (effect soon)
+"Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem","Wall, towers and Gate from lvl 11: stones hurt foes at the wall"
 "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław","building Flooded moat: rams cannot cross, infantry swims"
 zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
@@ -1490,6 +1490,7 @@ Skrzynia czeka na gońca,The chest awaits a messenger
 "Skrzynia pełna: %d Zł, odbierz przy portrecie","Chest full: %d Zł, collect at the portrait"
 ", +%d Zł za %s",", +%d Zł in %s"
 W skrzyni %d Zł%s,%d Zł in the chest%s
+"W skrzyni %d Zł, Poborca ma komplet: odbierz","%d Zł in the chest, the collector's share is full: collect"
 Koniec za %s,Ends in %s
 Sezon %d zaraz się zacznie,Season %d is about to start
 Przerwa. Sezon %d za %s,Break. Season %d in %s
@@ -1974,6 +1975,7 @@ Werbunek w Dworze za złoto.,Recruited in the Manor for gold.
 Niedostępne,Unavailable
 Już odebrane w tej wizycie,Already claimed this visit
 Już kupione u tego kupca,Already bought from this merchant
+Zaczyna się nowy sezon,A new season is starting
 Wóz kupca,Merchant wagon
 Kupione,Bought
 Odjeżdża za %s,Leaves in %s
@@ -2108,6 +2110,7 @@ Pn-Zach,NW
 Limit tych budynków przy tym Dworze,Limit of these buildings for this Manor reached
 "Pięciokątny wał z dwoma działami; kurtyna łączy się z nim tylko od szyi, grot obracasz przy stawianiu","Five-sided rampart with two cannons; the curtain joins it only at the gorge, turn the tip when placing"
 "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej.","When placing, the orientation button turns the tip by 45° (8 directions); at first the tip points away from the Manor. The curtain joins a Bastion only at its gorge, on the castle side. Manor V.1 allows 2 Bastions, each further Manor level one more."
+"Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami.","Machicolations (O9): from age III, stones from this structure keep hurting anyone standing at the wall. They use no pitch. The Mantlet and the War wagon cover those they shield from arrows."
 "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem.","Crossfire (O17): Bastion arrows and cannonballs hit 25% harder, and the Bastion hits foes at the wall first."
 Ziemny Szaniec,Earthen Sconce
 Reduta Graniczna,Border Redoubt
@@ -2232,6 +2235,9 @@ Bank i weksle,Bank and bills of exchange
 "Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI","Bank from the Exchange: +20% gold from Mine and Tax collector, looted gold −10%, needed for V → VI"
 +%d%% złota,+%d%% gold
 "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem.","From level %s (age V) the Exchange becomes the Bank, and the rebuild needs the Bank and bills of exchange research. The Bank adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax (%s tax and the Bank give %s). An attacker who loots your castle takes only %d%% of the gold he would take without the Bank. Rebuilding into the Bank closes the Tax collector's running day and the Mine's running cycle. The Bank keeps growing with the Manor."
+Prawo targowe,Market law
++2% złota Kopalni i Poborcy,+2% gold from the Mine and Tax collector
+"Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej.","The Market law research (age III) adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax and the Bank. The Tax collector's running day and the Mine's running cycle keep counting."
 Zestaw portretu,Portrait set
 Ozdoba pod portretem,Portrait ornament
 Załóż,Wear
@@ -2385,6 +2391,31 @@ Szaniec przed murami: działo z własnym zapasem prochu,Earthwork before the wal
 "Stoi osobno przed murami, a grot sam patrzy od Dworu. Strzela z łuków i z działa, które sięga dalej niż w basztach. Działo wymaga badania Otwory strzelnicze i gotowej Prochowni.","Stands on its own before the walls, and its tip always points away from the Manor. It shoots arrows and a gun that reaches farther than those in towers. The gun needs Gunports researched and a finished Powder house."
 "Dwór epoki VI pozwala na 1 taki budynek, od VI.3 na 2, a od VI.5 na 3. Reduty i Forty zewnętrzne liczą się osobno.","An Age VI Manor allows 1 such building, 2 from VI.3 and 3 from VI.5. Redoubts and Outer forts are counted separately."
 Kazamatę i Redutę granat bije mocniej niż inne budynki.,Grenades hit the Casemate and the Redoubt harder than other buildings.
+"Zakup nieprzyjęty, Google odda pieniądze","Purchase not accepted, Google will refund you"
+Zakup anulowany,Purchase canceled
+"Płatność w toku, złoto dotrze po niej","Payment pending, gold arrives after it"
+"Zakup przyjęty, złoto dotrze wkrótce","Purchase accepted, gold arrives soon"
+Zakup zwrócony,Purchase refunded
+Ten zakup należy do innego zamku. Zaloguj się na tamto konto Google.,This purchase belongs to another castle. Sign in to that Google account.
+"Kończę poprzedni zakup, spróbuj za chwilę","Finishing the last purchase, try again soon"
+Google Play nie odpowiada,Google Play is not responding
+Zakupy wyłączone,Purchases are off
+Zaloguj się kontem Google,Sign in with Google
+Zakupy zablokowane po zwrotach,Purchases blocked after refunds
+Limit tej paczki w tym tygodniu,Weekly limit for this pack
+Limit kupionego złota w sezonie,Season limit of bought gold
+Zakup nieudany,Purchase failed
+Zakup dotarł:,Purchase arrived:
++%d Zł za %s,+%d Gd for %s
+Złoto przepadnie z końcem sezonu,Gold is lost when the season ends
+Złoto przepadnie z końcem sezonu: za %s,Gold is lost when the season ends: in %s
+Kupione w tym sezonie: %d z %d,Bought this season: %d of %d
+Limit tygodnia,Weekly limit
+Limit sezonu,Season limit
+Zablokowane,Blocked
+1 dzień,1 day
+%d dni,%d days
+"Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę.","When the Market sells gold for real money, the packs are in the Gold tab, below the free offers. You need a Google account for them. Each pack has a weekly limit and all bought gold has a season limit. Gold is lost when the season ends, bought gold too. A canceled purchase costs nothing, and a paid one reaches your castle even if you close the game."
 Zaprawieni,Hardened
 Pościg,Pursuit
 Solidne machiny,Sturdy engines
@@ -2461,3 +2492,29 @@ Donżonu nie można wskazać. Haubica i Rakiety nigdy w niego nie celują.,The K
 "Granaty Haubicy lecą nad Stokiem bez strat, ale sklepienie Kazamaty je osłabia.","Howitzer shells fly over the Glacis unharmed, but the Casemate's vault weakens them."
 "Lecą najdalej, ale spadają do %d kratek od celu w każdą stronę i biją obszar wokół.","They fly the farthest, but land up to %d tiles off the target each way and hit the area around."
 "Podpalają drewno jak garnki Ogniomistrza, ale nie biją go mocniej.","They set wood on fire like the Master gunner's pots, but do not hit it harder."
+Cele w ataku,Targets in attack
+"Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje.","Infantry and ranged units first hit an enemy in range, then a tower that shoots at them."
+"Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców.","Then they chase an enemy in sight; with none, they wreck a nearby Economy or Crafts building."
+Na końcu idą na donżon. Konnica i machiny mają własne cele.,"Last, they march on the keep. Cavalry and machines have their own targets."
+"Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu.","Each level of the Scouts' outpost above the first reveals %d%% more of the castle, up to %d%% in total. The level at the moment you send the scouts counts."
+W zamku stoi tylko jeden taki budynek.,A castle holds only one building of this kind.
+Fałszywe stanowisko,Decoy tower
+skrót:Makieta,Decoy
+Fałszywe ślady,False trails
+Fałszywe stanowiska,Decoy towers
+jeden oddział załogi zostawia zwiadowcom fałszywy ślad w innym miejscu,one garrison squad leaves scouts a false trail elsewhere
+budynek Fałszywe stanowisko: w zwiadzie wygląda jak baszta i daje 2 fałszywe pułapki,Decoy tower building: looks like a tower to scouts and gives 2 decoy traps
+"Makieta: w zwiadzie wygląda jak baszta, nie strzela; daje 2 fałszywe pułapki","Mock-up: looks like a tower to scouts, does not shoot; gives 2 decoy traps"
+Ślad,Trail
+Fałszywe,Decoys
+"Fałszywy ślad: dotknij kratki, gdzie zwiad ma go widzieć",False trail: tap the tile where scouts should see it
+"Fałszywe pułapki: zwiad je widzi, w bitwie nie działają","Decoy traps: scouts see them, no effect in battle"
+Fałszywa pułapka: %s (%d/%d),Decoy trap: %s (%d/%d)
+Limit fałszywych pułapek: %d,Decoy trap limit: %d
+Oddział %d: bez fałszywego śladu,Squad %d: no false trail
+Oddział %d: fałszywy ślad dla zwiadu,Squad %d: false trail for scouts
+"fałszywa, za darmo","decoy, free"
+Tu stoi inny oddział,Another squad stands here
+"W raporcie zwiadu i w trakcie ataku przeciwnik widzi zwykłą basztę, ty widzisz drewnianą makietę. Makieta nie strzela, nie potrzebuje załogi i jest dużo słabsza od baszty. Nie da się jej ulepszyć.","In the scout report and during the attack the enemy sees an ordinary tower, you see a wooden mock-up. The mock-up does not shoot, needs no crew and is much weaker than a tower. It cannot be upgraded."
+"Każda gotowa makieta daje %d fałszywe pułapki ponad limit, za darmo. Stawiasz je na ekranie Obrona: Pułapki, potem Fałszywe. Zwiad widzi je jak prawdziwe, w bitwie nie działają. Najwyżej %d makiety na zamek.","Each finished mock-up gives %d decoy traps above the limit, for free. Place them on the Defence screen: Traps, then Decoys. Scouts see them as real ones, they do nothing in battle. At most %d mock-ups per castle."
+"Po badaniu Fałszywe ślady przycisk Ślad na ekranie Obrona wskazuje miejsce, w którym zwiad zobaczy wybrany oddział. Prawdziwego miejsca i trasy patrolu raport nie pokaże, a w bitwie oddział stoi tam, gdzie go postawisz. Zamek ma jeden ślad.","After the False trails research the Trail button on the Defence screen marks the place where scouts will see the selected squad. The report does not show its real place or patrol route, and in battle the squad stands where you put it. A castle has one trail."

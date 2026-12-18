@@ -37,7 +37,7 @@ func _recipe(producer: String) -> int:
 
 
 func test_building() -> bool:
-	assert_eq(K.SALTPETRE_WORKS, 60, "rodzaj 60 na końcu (stare zapisy bez zmian), jak na serwerze")
+	assert_eq(K.SALTPETRE_WORKS, 61, "rodzaj 61 na końcu (stare zapisy bez zmian), jak na serwerze")
 	assert_eq(BuildingTypes.NAMES[K.SALTPETRE_WORKS], "Saletrzarnia", "nazwa")
 	assert_eq(BuildingTypes.size_of(K.SALTPETRE_WORKS), Vector2i(2, 2), "2×2")
 	assert_eq(BuildingTypes.category(K.SALTPETRE_WORKS), BuildingTypes.Category.PRODUCERS, "w Wytwórcach")

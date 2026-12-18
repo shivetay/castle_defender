@@ -33,7 +33,7 @@ class Drawing:
 static func drawing_of(grid: BuildGrid, textures: BuildingTextures, id: int, states: Dictionary = {},
 		hidden: Dictionary = {}, banner: int = -1) -> Drawing:
 	var out := Drawing.new()
-	var kind := grid.kinds[id]
+	var kind := display_kind(grid, id)
 	var level := display_level(grid, id)
 	var state := int(states.get(id, BuildingTypes.State.INTACT))
 	var mask := grid.wall_mask(id, hidden)
@@ -62,15 +62,26 @@ static func draw_all(ci: CanvasItem, drawings: Array[Drawing]) -> void:
 			ci.draw_texture(d.body[i], d.points[i])
 
 
+## Rodzaj, z którym budynek `id` się rysuje: Fałszywe stanowisko (#448) w oczach atakującego (BuildGrid.decoy_level > 0)
+## to Baszta czworoboczna, także jako plac budowy. Reszta to swój rodzaj.
+static func display_kind(grid: BuildGrid, id: int) -> int:
+	if grid.decoy_level > 0 and grid.kinds[id] == BuildingTypes.Kind.DECOY_TOWER:
+		return BuildingTypes.Kind.TOWER
+	return grid.kinds[id]
+
+
 ## Poziom, z którym budynek `id` się rysuje. Tablica (#707, ADR 0085) stoi zawsze na poziomie 1, ale wygląda jak
 ## w epoce zamku (pierwszy poziom epoki Dworu). Trofeum sezonu (#822) rysuje się na poziomie z ligą i miejscem
-## zwycięzcy (BuildingArt.trophy_level, #877); reszta na swoim poziomie.
+## zwycięzcy (BuildingArt.trophy_level, #877), a Fałszywe stanowisko udające basztę (#448) na BuildGrid.decoy_level;
+## reszta na swoim poziomie.
 static func display_level(grid: BuildGrid, id: int) -> int:
 	if grid.kinds[id] == BuildingTypes.Kind.TROPHY:
 		var t := grid.trophies.get(id, Vector3i.ZERO) as Vector3i
 		return BuildingArt.trophy_level(t.y, t.z)
 	if grid.kinds[id] == BuildingTypes.Kind.NOTICE_BOARD and grid.levels[id] > 0:
 		return Ages.total_level(grid.age(), 1)
+	if grid.kinds[id] == BuildingTypes.Kind.DECOY_TOWER and grid.decoy_level > 0 and grid.levels[id] > 0:
+		return grid.decoy_level
 	return grid.levels[id]
 
 
@@ -83,7 +94,7 @@ static func draw_origin(grid: BuildGrid, id: int) -> Vector2i:
 
 ## Strona przybudówki budynku `id` (BuildingArt.Lean): od muru, do którego przylega (#149).
 static func lean_of(grid: BuildGrid, id: int) -> int:
-	if not BuildingArt.can_lean(grid.kinds[id]):
+	if not BuildingArt.can_lean(display_kind(grid, id)):
 		return BuildingArt.Lean.NONE
 	return BuildingArt.lean_from((grid.wall_side(id)[0]) as Vector2i)
 

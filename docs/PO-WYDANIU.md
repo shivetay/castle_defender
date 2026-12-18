@@ -406,8 +406,8 @@ Dopóki `min_code` jest najwyżej 2400, i 2 dni po jego podniesieniu, serwer prz
 gdy wersja dojdzie do 100%.
 
 Proch z saletry (ADR 0183): migracja `powder_from_saltpetre` musi być na produkcji przed wydaniem gry z tą zmianą. Dopóki
-`min_code` jest niższe niż 2600, i 2 dni po jego podniesieniu, serwer przyjmuje też dawny przepis prochu. Gdyby zmiana wyszła
-dopiero w wersji 0.26.0 albo nowszej, najpierw podnieś próg 2600 nową migracją.
+`min_code` jest niższe niż 2700, i 2 dni po jego podniesieniu, serwer przyjmuje też dawny przepis prochu. Gdyby zmiana wyszła
+dopiero po wersji 0.27.0, najpierw podnieś próg 2700 nową migracją.
 
 Gra pyta o progi przy starcie i po powrocie z tła (najwyżej co godzinę), a Edge Functions trzymają
 minimum w pamięci do minuty.

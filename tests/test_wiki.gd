@@ -258,6 +258,7 @@ func test_building_entries() -> bool:
 	var market := _text(_find(buildings, BuildingTypes.name_of(K.MARKET)))
 	assert_true(market.contains("zakładkach") and market.contains("pinezka"), "Targ: zakładki i pinezka (#860)")
 	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę") and market.contains("za obejrzenie reklamy"), "Targ: wóz kupca (#268)")
+	assert_true(market.contains("złoto za pieniądze") and market.contains("z końcem sezonu") and market.contains("konta Google"), "Targ: paczki za pieniądze (#894)")
 	assert_true(market.contains("przełącznik Wóz kupca"), "Targ: push o wozie i jego przełącznik (#1013)")
 	assert_true(_text(_find(buildings, BuildingTypes.name_of(K.FORGE))).contains(WikiText.FOCUS_TEXT),
 		"Kuźnia: skupienie produkcji (#981)")
@@ -270,6 +271,10 @@ func test_building_entries() -> bool:
 	assert_true(bastion.contains("obraca grot") and bastion.contains("od szyi"), "Bastion: grot i szyja (#959)")
 	assert_true(bastion.contains("Krzyżowy ogień (O17)") and bastion.contains("pod murem"), "Bastion: O17 (#959)")
 	assert_true(bastion.contains("Wymaga badania: Szkoła włoska"), "Bastion: O14")
+	for k: int in [K.PALISADE, K.GATE, K.TOWER, K.ROUND_TOWER, K.BASTION]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(k))).contains("Machikuły (O9)"), "machikuły w haśle (#445)")
+	assert_true(bastion.contains("Kot i Wóz wojenny osłaniają"), "osłony przed machikułami (ADR 0187)")
+	assert_true(not _text(_find(buildings, BuildingTypes.name_of(K.RAMPART))).contains("Machikuły"), "Wał bez machikuł")
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
 	# obrona epoki VI (#1085, ADR 0180)
 	for row: Array in [[K.GLACIS, "odsłonięty", "Glacis"], [K.CASEMATE, "z każdej strony", "Kazamaty sklepione"],
@@ -309,6 +314,10 @@ func test_building_entries() -> bool:
 	assert_true(scouts.contains("Raport o graczu jest ważny dobę"), "Stanica zwiadu: ważność raportu o graczu")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
+	assert_true(scouts.contains("o 1% zamku więcej") and scouts.contains("najwyżej 80%"), "Stanica zwiadu: zasięg z poziomem (#392)")
+	for kind: int in [K.SCOUT_HOUSE, K.SIGNAL_TOWER]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("W zamku stoi tylko jeden taki budynek"),
+				"%d: jeden na zamek (#392)" % kind)
 	assert_true(scouts.contains("Ostatnio zwiadowany gracz stoi pierwszy"), "Chata tropicieli: cel zwiadu w Wyprawie (ADR 0162)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
@@ -347,6 +356,8 @@ func test_building_entries() -> bool:
 		assert_true(entry.contains("Od poziomu V.1 (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle")
 				and entry.contains("Bank dokłada 20% złota") and entry.contains("(+10% podatku i Bank to +30%)")
 				and entry.contains("bierze tylko 90% złota"), "Bank w hasłach Kantora, Kopalni i Poborcy (#1041)")
+	for entry: String in [gold_mine, collector]:
+		assert_true(entry.contains("Prawo targowe (epoka III) dokłada 2% złota"), "Prawo targowe w hasłach Kopalni i Poborcy (#449)")
 	assert_true(collector.contains("0% / +5% / +10%") and collector.contains("(+10% to -10)")
 			and collector.contains("po 24 h"), "Poborca: podatek z danych (#1037)")
 	assert_true(collector.contains("przeciwnik wylosował twój zamek"), "Poborca: stawka z chwili losowania przeciwnika")
@@ -402,6 +413,9 @@ func test_class_entries() -> bool:
 	assert_true(sniper.contains(UnitTypes.unit_name(U.RAM)) and sniper.contains(UnitTypes.unit_name(U.BOMBARD))
 			and not sniper.contains(UnitTypes.unit_name(U.CARPENTER)) and not sniper.contains(UnitTypes.unit_name(U.MINER)),
 			"machiny Strzelca wyborowego bez Cieśli i Górnika (#964)")
+	var targets := _text(_find(classes, "Cele w ataku"))
+	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców") and targets.contains("donżon"),
+			"hasło Cele w ataku: baszta, Gospodarka i Wytwórcy, donżon (ADR 0185)")
 	var end := _text(_find(classes, "Koniec bitwy"))
 	assert_true(end.contains("10 s") and end.contains("3:00") and end.contains("polegną") and end.contains("ucieka"),
 			"hasło Koniec bitwy: zdobycie, czas, polegli i odwrót (#1155)")

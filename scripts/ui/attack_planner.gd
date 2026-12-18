@@ -415,7 +415,7 @@ static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout:
 static func target_text(grid: BuildGrid, id: int, scout: ScoutIntel = null) -> String:
 	if scout != null and not scout.shows(grid.buildings[id]):
 		return Lang.t(HIDDEN_TARGET)
-	return Lang.t("Cel: %s") % Lang.t(BuildingTypes.NAMES[grid.kinds[id]])
+	return Lang.t("Cel: %s") % Lang.t(BuildingTypes.NAMES[CastleView.display_kind(grid, id)])
 
 
 static func clear(o: AttackPlan.Order) -> void:

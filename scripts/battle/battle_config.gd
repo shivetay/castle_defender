@@ -50,6 +50,8 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.ROUND_TOWER: 300,
 	## Bastion (#959, ADR 0139): ziemny wał z ceglaną okładziną, mocniejszy od Baszty okrągłej. TYMCZASOWE.
 	BuildingTypes.Kind.BASTION: 350,
+	## Fałszywe stanowisko (#448, ADR 0188): makieta z desek, 20% wytrzymałości baszty na tym samym poziomie. TYMCZASOWE.
+	BuildingTypes.Kind.DECOY_TOWER: 50,
 	## Obrona epoki VI (#1085, ADR 0180). TYMCZASOWE.
 	BuildingTypes.Kind.CASEMATE: 400,
 	BuildingTypes.Kind.REDOUBT: 300,
@@ -86,6 +88,11 @@ const O6_WALL_ARROW_PERCENT := 75
 ## spada do 0 HP, nie pada, tylko opada brona i brama wraca z tylu procent swojego max HP. Raz na bitwę. TYMCZASOWE.
 const O7_MIN_GATE_LEVEL := 11
 const O7_PORTCULLIS_HP_PERCENT := 50
+## O9 Machikuły (#445, ADR 0187): co tyle sekund atakujący pod Murem, basztą albo bramą obrońcy od tego poziomu traci
+## tyle HP od kamieni, raz niezależnie od liczby umocnień obok. Bez zużycia towarów i bez podpalania. TYMCZASOWE.
+const MACHICOLATION_MIN_LEVEL := 11
+const MACHICOLATION_EVERY_S := 2
+const MACHICOLATION_DAMAGE := 12
 ## Wypad konnicy (#20): rusza, gdy atakujący podejdzie na tyle kratek do bramy, i bije wrogów najwyżej
 ## tyle kratek od niej (potem wraca za bramę). TYMCZASOWE.
 const SORTIE_TRIGGER := 2

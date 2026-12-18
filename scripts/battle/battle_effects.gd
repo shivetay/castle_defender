@@ -46,10 +46,13 @@ const FLAMES_PER_CELL := 3
 var items: Array[PackedInt32Array] = []
 
 
-## Rodzaj pocisku strzelca (jednostka, Battle.FX_TOWER albo Battle.FX_GUN: kula działa w baszcie, #629).
+## Rodzaj pocisku strzelca (jednostka, Battle.FX_TOWER, Battle.FX_GUN: kula działa w baszcie, #629, albo
+## Battle.FX_STONES: kamień z machikuł, #445).
 static func missile_for(unit: int) -> int:
 	if unit == Battle.FX_GUN:
 		return Missile.BALL
+	if unit == Battle.FX_STONES:
+		return Missile.STONE
 	match unit:
 		UnitTypes.Unit.JAVELINEER, UnitTypes.Unit.HARCOWNIK:
 			return Missile.JAVELIN
@@ -279,7 +282,7 @@ static func _draw_missile(ci: CanvasItem, it: PackedInt32Array, tick: int) -> vo
 			for p in streak(g - lift, from, to, JAVELIN_LEN):
 				ci.draw_rect(Rect2(p.x, p.y, 1, 1), Palette.WOOD[3])
 		Missile.STONE:
-			# kamień z machiny (#105): szara bryła 2×2 łukiem, cień na ziemi
+			# kamień z machiny (#105) albo z machikuł (#445): szara bryła 2×2 łukiem, cień na ziemi
 			ci.draw_rect(Rect2(g.x, g.y, 2, 1), Color(Palette.SHADOW, 0.6))
 			var rock := g - lift - Vector2i(0, 1)
 			ci.draw_rect(Rect2(rock.x, rock.y, 2, 2), Palette.STONE[1])

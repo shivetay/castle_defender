@@ -206,7 +206,7 @@ func test_panel_texts_have_english() -> bool:
 	for list: Array[String] in [BuildQueue.MESSAGES, Research.MESSAGES, Recruitment.MESSAGES, Scouting.MESSAGES,
 			Generals.MESSAGES, RulerPerks.DESC]:
 		texts.append_array(list)
-	for d: Dictionary in [Rulers.INNATE, AdNet.ERROR_TEXT, MailNet.ERROR_TEXT, TaxNet.ERROR_TEXT, LoginRewardNet.ERROR_TEXT, ShopNet.ERROR_TEXT,
+	for d: Dictionary in [Rulers.INNATE, AdNet.ERROR_TEXT, BillingNet.TEXT, MailNet.ERROR_TEXT, TaxNet.ERROR_TEXT, LoginRewardNet.ERROR_TEXT, ShopNet.ERROR_TEXT,
 			RulerNet.ERRORS, GoogleAuth.MESSAGES, BugReport.MESSAGES, BugReport.CATEGORY_LABELS, PlayerProfile.NAME_ERRORS,
 			AttackPick.LIMIT_MESSAGES]:
 		for v: Variant in d.values():

@@ -43,6 +43,8 @@ class Mission:
 	## Czy przy wysłaniu było S3 i ile Wież sygnałowych ma cel.
 	var s3 := false
 	var towers := 0
+	## Poziom budynku zwiadu przy wysłaniu (#392): ulepszenie w trakcie misji nie zmienia jej wyniku.
+	var level := 1
 	## Id misji na serwerze (zwiad na gracza); pusty: misję rozstrzyga klient (zamek-bot).
 	var remote_id := ""
 	## Zwiad z karty Odwetu (#41): id ataku, który mści; pusty przy zwykłym celu.
@@ -186,12 +188,13 @@ static func result_note(intel: ScoutIntel, rep: Report) -> String:
 	return Lang.t("Atak ze zwiadem")
 
 
-## Gotowa Chata tropicieli (poziom ≥ 1).
-static func has_building(grid: BuildGrid) -> bool:
+## Najwyższy poziom Stanicy zwiadu (Domu zwiadowców) na zamku; 0: nie ma jej albo dopiero powstaje.
+static func building_level(grid: BuildGrid) -> int:
+	var level := 0
 	for id: int in grid.buildings:
-		if grid.kinds[id] == BuildingTypes.Kind.SCOUT_HOUSE and grid.levels[id] >= 1:
-			return true
-	return false
+		if grid.kinds[id] == BuildingTypes.Kind.SCOUT_HOUSE:
+			level = maxi(level, grid.levels[id])
+	return level
 
 
 ## Zwiadowcy gotowi do misji (rodzaj → liczba), najwyżej ScoutConfig.MAX_SCOUTS, najpierw Tropiciele.
@@ -215,7 +218,7 @@ static func count_of(units: Dictionary[int, int]) -> int:
 
 ## Czemu nie da się teraz wysłać zwiadu (Result.OK: da się). Bez sprawdzania celu.
 func check(grid: BuildGrid, research: Research, recruitment: Recruitment, economy: Economy) -> Result:
-	if not has_building(grid):
+	if building_level(grid) < 1:
 		return Result.NO_BUILDING
 	if research == null or not research.is_done(BASE_TECH):
 		return Result.NO_TECH
@@ -251,6 +254,7 @@ func send(target_key: String, target_name: String, duration: int, world_seed: in
 	m.start_ms = now_ms
 	m.s3 = research.is_done(BETTER_TECH)
 	m.towers = maxi(0, towers)
+	m.level = building_level(grid)
 	missions_sent += 1
 	m.seed_value = mission_seed(world_seed, missions_sent, target_key)
 	mission = m
@@ -339,7 +343,7 @@ static func resolve(m: Mission) -> Report:
 	rep.outcome = outcome
 	rep.sent = m.sent()
 	rep.returned = ScoutConfig.survivors(outcome, rep.sent)
-	rep.percent = ScoutConfig.report_percent(outcome, ScoutConfig.reveal_percent(m.duration, rep.sent, m.s3))
+	rep.percent = ScoutConfig.report_percent(outcome, ScoutConfig.reveal_percent(m.duration, rep.sent, m.s3, m.level))
 	rep.finished_ms = m.finish_ms()
 	rep.region_seed = rng.randi() & 0x7fffffff
 	return rep
@@ -437,7 +441,7 @@ func save_data() -> Dictionary:
 			units.append([u, mission.units[u]])
 		d["mission"] = {"key": mission.target_key, "name": mission.target_name, "units": units,
 				"duration": mission.duration, "start_ms": mission.start_ms, "seed": mission.seed_value,
-				"s3": mission.s3, "towers": mission.towers, "remote": mission.remote_id,
+				"s3": mission.s3, "towers": mission.towers, "level": mission.level, "remote": mission.remote_id,
 				"revenge": mission.revenge_of}
 	return d
 
@@ -514,6 +518,7 @@ static func _mission_from(d: Dictionary, now_ms: int) -> Mission:
 	m.seed_value = int(d.get("seed", 0)) & 0x7fffffff
 	m.s3 = bool(d.get("s3", false))
 	m.towers = maxi(0, int(d.get("towers", 0)))
+	m.level = clampi(int(d.get("level", 1)), 1, Ages.MAX_TOTAL_LEVEL)
 	m.remote_id = str(d.get("remote", ""))
 	m.revenge_of = str(d.get("revenge", ""))
 	return m

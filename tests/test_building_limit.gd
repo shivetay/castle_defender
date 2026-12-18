@@ -62,6 +62,23 @@ func test_count_limit_per_age() -> bool:
 	return true
 
 
+## Budynki zwiadu (#392): jedna Stanica zwiadu (Dom zwiadowców) i jedna Wieża ogniowa na zamek, w każdej epoce.
+func test_scout_buildings_one_per_castle() -> bool:
+	for kind: int in [K.SCOUT_HOUSE, K.SIGNAL_TOWER]:
+		assert_true(BuildingTypes.one_per_castle(kind), "%d: jeden na zamek" % kind)
+		assert_true(not BuildConfig.has_building_slots(kind), "%d: bez miejsc za złoto" % kind)
+		var grid := BuildGrid.new(TerrainMap.generate(1337))
+		var first := grid.spot_near(grid.terrain.center(), kind, 30).position
+		grid.place_kind(first, kind, 0)
+		var research := Research.new()
+		research.done["S1"] = true
+		research.done["S2"] = true
+		var queue := BuildQueue.new()
+		assert_eq(queue.check_build(grid, _gold(5000), grid.spot_near(grid.terrain.center(), kind, 30).position, kind, research),
+				BuildQueue.Result.ONE_PER_CASTLE, "%d: drugi nie, nawet gdy pierwszy w budowie" % kind)
+	return true
+
+
 func test_craft_limit_every_age() -> bool:
 	for kind in BuildingTypes.in_category(BuildingTypes.Category.PRODUCERS):
 		if BuildingTypes.one_per_castle(kind):
@@ -259,7 +276,7 @@ func test_server_numbers_match_game() -> bool:
 	for kind: int in BuildConfig.COUNT_LIMITS:
 		assert_true(craft.contains("'%d'" % kind), "rodzaj %d w liście rodzajów z miejscami" % kind)
 	# lista rodzajów z limitem wytwórców: ostatnie `when p_kind in (...)` przed CRAFT_LIMIT w SQL
-	var head := craft.rfind("when p_kind in (")
+	var head := craft.rfind("when p_kind in (", craft.rfind("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)))
 	var tail := craft.find(")", head)
 	var sql_kinds: Array[int] = []
 	for part in craft.substr(head + 16, tail - head - 16).split(","):

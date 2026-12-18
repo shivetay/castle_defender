@@ -427,6 +427,10 @@ verify_jwt = false
 [functions.ad_reward]
 verify_jwt = false
 
+# #893 (ADR 0167): woła ją Google Pub/Sub; podpis Google (OIDC), adres i konto sprawdza funkcja
+[functions.play_rtdn]
+verify_jwt = false
+
 [analytics]
 enabled = true
 port = 54327

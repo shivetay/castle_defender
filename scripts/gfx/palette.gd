@@ -309,6 +309,8 @@ const TRAP: Color = UI[6]
 ## (LEAGUE_SHADES). Drewno, kamień, ciemne żelazo, stal z błękitem, złoto z rampy strzechy i purpura Cesarskiej,
 ## jedyna nowa barwa (IMPERIAL: ciemna, jasna).
 const IMPERIAL: Array[Color] = [Color("5a2a6e"), Color("a46ac4")]
+## Fałszywe pułapki i fałszywy ślad w planie obrony (#448): purpura, żeby nie myliły się z prawdziwymi (TRAP, INK).
+const DECOY: Color = IMPERIAL[1]
 const LEAGUES: Array[Color] = [WOOD[3], STONE[2], PORTRAIT[2], UI[2], THATCH[2], IMPERIAL[1]]
 const LEAGUE_SHADES: Array[Color] = [WOOD[1], STONE[0], PORTRAIT[0], AWNING[4], THATCH[1], IMPERIAL[0]]
 ## Barwy zestawów portretu ze sklepu (#1069, ADR 0159; indeks = kształt PortraitSets.shop_shape): jasny ton

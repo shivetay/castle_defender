@@ -37,7 +37,8 @@ extends RefCounted
 ## plan zatwierdzony przez właściciela): strzelcy na mur przy bramie (Obrona murów), piechota przy bramie, konnica
 ## na wypad, specjalni przy donżonie. Bez bramy i murów wszyscy stoją przy donżonie. Priorytet celów
 ## wież to jedno ustawienie na cały zamek. Pułapki (#100, TrapConfig) stoją na kratkach strefy obrony
-## i są częścią tego samego układu. Komendant obrony (#31) to generał gracza (Generals): nie stoi na
+## i są częścią tego samego układu, razem z fałszywym śladem (S4) i fałszywymi pułapkami (S6, #448), które widzi tylko
+## zwiad przeciwnika. Komendant obrony (#31) to generał gracza (Generals): nie stoi na
 ## siatce, dowodzi całą obroną; gracz wybiera go na ekranie Obrona.
 ##
 ## Zadania są przypisane do id oddziału z rekrutacji (nie do jego miejsca w armii), więc nowy oddział
@@ -77,6 +78,10 @@ const RADIUS_PER_TECH_LEVEL := 1
 const REACH_TECH := "O25"
 ## Patrol: najwięcej punktów trasy poza miejscem startu (razem 2–3 punkty).
 const MAX_ROUTE := 2
+## S4 Fałszywe ślady (#448, ADR 0188): technologia śladu oddziału (trace_squad).
+const TRACE_TECH := "S4"
+## S6 Fałszywe stanowiska (#448, ADR 0188): tyle fałszywych pułapek daje każde gotowe Fałszywe stanowisko.
+const DECOY_TRAPS_PER_TOWER := 2
 
 
 class Order:
@@ -106,6 +111,13 @@ class Trap:
 var orders: Dictionary[int, Order] = {}
 ## Pułapki (#100) w kolejności postawienia (ta kolejność to kolejność sprawdzania w bitwie).
 var traps: Array[Trap] = []
+## Fałszywe pułapki (#448, S6): zwiadowca widzi je jak prawdziwe, w bitwie ich nie ma. Darmowe, ponad limit pułapek,
+## najwyżej decoy_limit.
+var decoy_traps: Array[Trap] = []
+## Fałszywy ślad (#448, S4): oddział `trace_squad` (0: brak śladu) raport zwiadu pokazuje tylko na kratce `trace_cell`.
+## W bitwie oddział stoi na swoim prawdziwym miejscu.
+var trace_squad := 0
+var trace_cell := NO_POST
 var tower_priority := 0
 ## Komendant obrony (#31): rodzaj generała (Generals.Kind) albo -1.
 var commander := -1
@@ -235,12 +247,15 @@ func next_commander(generals: Generals, attack_kind: int = -1) -> int:
 
 ## Usuwa zadania oddziałów, których nie ma już w armii (rozwiązane po stratach, #164), i oddziałów,
 ## które nie bronią zamku (#648, UnitTypes.in_defense): dawny Garnizon Dworu Tarana trzymałby go w domu
-## przy ataku, a na ekranie Obrona nie da się go już zmienić.
+## przy ataku, a na ekranie Obrona nie da się go już zmienić. Ślad (#448) znika razem ze swoim oddziałem.
 func prune(recruitment: Recruitment) -> void:
 	for id: int in orders.keys():
 		var s := recruitment.squad(id)
 		if s == null or not UnitTypes.in_defense(s.unit):
 			orders.erase(id)
+	var traced := recruitment.squad(trace_squad)
+	if trace_squad != 0 and (traced == null or not UnitTypes.in_defense(traced.unit)):
+		clear_trace()
 
 
 ## Zadania oddziałów bitwy w kolejności `ids` (Recruitment.defense_ids()); null to oddział przy
@@ -583,20 +598,71 @@ static func beside_id(grid: BuildGrid, cell: Vector2i, kind: int) -> int:
 	return best
 
 
+# --- Fałszywy ślad (#448, S4) ----------------------------------------------------------------------------
+
+func set_trace(squad_id: int, cell: Vector2i) -> void:
+	trace_squad = squad_id
+	trace_cell = cell
+
+
+func clear_trace() -> void:
+	trace_squad = 0
+	trace_cell = NO_POST
+
+
+## Pusty napis, gdy oddział `squad_id` klasy `unit_class` może zostawić ślad na kratce `cell`: miejsce jak zwykły
+## posterunek tej klasy (wolna kratka strefy albo stanowisko na murze), nie zajęte przez inny oddział; inaczej powód.
+func trace_problem(grid: BuildGrid, squad_id: int, unit_class: int, cell: Vector2i) -> String:
+	var problem := post_problem(grid, cell)
+	if not problem.is_empty() and not wall_task_post(grid, cell, unit_class):
+		return problem
+	return Lang.t("Tu stoi inny oddział") if _other_squad_at(squad_id, cell) else ""
+
+
+## Zdejmuje ślad, na którego kratce stanął inny oddział.
+func clear_crowded_trace() -> void:
+	if trace_squad != 0 and _other_squad_at(trace_squad, trace_cell):
+		clear_trace()
+
+
+func _other_squad_at(squad_id: int, cell: Vector2i) -> bool:
+	for id: int in orders:
+		if id != squad_id and orders[id].post == cell:
+			return true
+	return false
+
+
 # --- Pułapki (#100) -----------------------------------------------------------------------------------
 
 func trap_at(cell: Vector2i) -> Trap:
-	for t in traps:
+	return _trap_in(traps, cell)
+
+
+## Fałszywa pułapka (#448) na kratce `cell` albo null.
+func decoy_trap_at(cell: Vector2i) -> Trap:
+	return _trap_in(decoy_traps, cell)
+
+
+static func _trap_in(list: Array[Trap], cell: Vector2i) -> Trap:
+	for t in list:
 		if t.cell == cell:
 			return t
 	return null
 
 
 func add_trap(kind: int, cell: Vector2i) -> Trap:
+	return _add_to(traps, kind, cell)
+
+
+func add_decoy_trap(kind: int, cell: Vector2i) -> Trap:
+	return _add_to(decoy_traps, kind, cell)
+
+
+static func _add_to(list: Array[Trap], kind: int, cell: Vector2i) -> Trap:
 	var t := Trap.new()
 	t.kind = kind
 	t.cell = cell
-	traps.append(t)
+	list.append(t)
 	return t
 
 
@@ -608,26 +674,52 @@ func remove_trap(cell: Vector2i) -> bool:
 	return true
 
 
-## Usuwa ostatnio postawione pułapki ponad limit zamku `grid` (#1120: po rozbiórce Warsztatu oblężniczego), bo serwer
-## odrzuca zapis z układem ponad limit. Zwraca, ile usunięto.
+func remove_decoy_trap(cell: Vector2i) -> bool:
+	var t := decoy_trap_at(cell)
+	if t == null:
+		return false
+	decoy_traps.erase(t)
+	return true
+
+
+## Ile fałszywych pułapek mieści zamek `grid` (#448): DECOY_TRAPS_PER_TOWER za każde gotowe Fałszywe stanowisko.
+## Tak samo liczy `private.defense_problem`.
+static func decoy_limit(grid: BuildGrid) -> int:
+	var n := 0
+	for id: int in grid.kinds:
+		if grid.kinds[id] == BuildingTypes.Kind.DECOY_TOWER and grid.levels[id] >= 1:
+			n += 1
+	return n * DECOY_TRAPS_PER_TOWER
+
+
+## Usuwa ostatnio postawione pułapki ponad limit zamku `grid` (#1120: po rozbiórce Warsztatu oblężniczego; #448: fałszywe
+## po rozbiórce Fałszywego stanowiska), bo serwer odrzuca zapis z układem ponad limit. Zwraca, ile usunięto.
 func trim_traps(grid: BuildGrid) -> int:
 	var extra := maxi(0, traps.size() - TrapConfig.limit_for(grid))
 	if extra > 0:
 		traps.resize(traps.size() - extra)
-	return extra
+	var decoys := maxi(0, decoy_traps.size() - decoy_limit(grid))
+	if decoys > 0:
+		decoy_traps.resize(decoy_traps.size() - decoys)
+	return extra + decoys
 
 
-## Ile pułapek zniknie po rozbiórce budynku rodzaju `kind` (#1120): tylko Warsztat oblężniczy podnosi ich limit.
+## Ile pułapek zniknie po rozbiórce budynku rodzaju `kind` (#1120): Warsztat oblężniczy podnosi limit pułapek,
+## a Fałszywe stanowisko (#448) daje fałszywe.
 func traps_lost_with(grid: BuildGrid, kind: int) -> int:
+	if kind == BuildingTypes.Kind.DECOY_TOWER:
+		return clampi(decoy_traps.size() - decoy_limit(grid) + DECOY_TRAPS_PER_TOWER, 0, decoy_traps.size())
 	if kind != BuildingTypes.Kind.SIEGE_WORKSHOP:
 		return 0
 	return maxi(0, traps.size() - TrapConfig.limit(grid.manor_level()))
 
 
-## Przepisuje kratki pułapek do `grid.trap_cells` (#341): budynek nie stanie na pułapce.
+## Przepisuje kratki pułapek, także fałszywych (#448), do `grid.trap_cells` (#341): budynek nie stanie na pułapce.
 func mark_traps(grid: BuildGrid) -> void:
 	grid.trap_cells.clear()
 	for t in traps:
+		grid.trap_cells[t.cell] = t.kind
+	for t in decoy_traps:
 		grid.trap_cells[t.cell] = t.kind
 
 
@@ -637,7 +729,7 @@ func trap_place_problem(grid: BuildGrid, kind: int, cell: Vector2i) -> String:
 	var problem := post_problem(grid, cell)
 	if not problem.is_empty():
 		return problem
-	if trap_at(cell) != null:
+	if trap_at(cell) != null or decoy_trap_at(cell) != null:
 		return Lang.t("Tu już jest pułapka")
 	var keep := keep_center(grid)
 	var here := (cell - keep).length_squared()
@@ -699,7 +791,12 @@ func to_dict() -> Dictionary:
 	var trap_list: Array = []
 	for t in traps:
 		trap_list.append([t.kind, t.cell.x, t.cell.y, 1 if t.revealed else 0])
-	return {"orders": list, "tower_priority": tower_priority, "traps": trap_list, "commander": commander}
+	var out := {"orders": list, "tower_priority": tower_priority, "traps": trap_list, "commander": commander}
+	if not decoy_traps.is_empty():
+		out["decoy_traps"] = decoy_traps.map(func(t: Trap) -> Array: return [t.kind, t.cell.x, t.cell.y])
+	if trace_squad != 0:
+		out["trace"] = [trace_squad, trace_cell.x, trace_cell.y]
+	return out
 
 
 ## Układ z danych zapisu (JSON daje liczby jako float, więc wszystko idzie przez int()). Złe wpisy
@@ -715,6 +812,14 @@ static func from_dict(d: Dictionary) -> DefensePlan:
 		if kind < 0 or kind >= TrapConfig.count() or p.trap_at(cell) != null:
 			continue
 		p.add_trap(kind, cell).revealed = a.size() > 3 and int(a[3]) != 0
+	for e: Variant in _entries(d.get("decoy_traps")):
+		var cell := Vector2i(int(e[1]), int(e[2]))
+		if int(e[0]) >= 0 and int(e[0]) < TrapConfig.count() and p.trap_at(cell) == null and p.decoy_trap_at(cell) == null:
+			p.add_decoy_trap(int(e[0]), cell)
+	for e: Variant in _entries([d.get("trace")]):
+		if int(e[0]) > 0 and int(e[1]) >= 0 and int(e[2]) >= 0:
+			p.trace_squad = int(e[0])
+			p.trace_cell = Vector2i(int(e[1]), int(e[2]))
 	p.tower_priority = clampi(int(d.get("tower_priority", 0)), 0, TOWER_PRIORITY_NAMES.size() - 1)
 	var cmd := Generals._int_of(d.get("commander"), -1)
 	p.commander = cmd if cmd >= 0 and cmd < Generals.count() else -1
@@ -731,6 +836,15 @@ static func from_dict(d: Dictionary) -> DefensePlan:
 				if w is Array and (w as Array).size() >= 2 and o.route.size() < MAX_ROUTE:
 					o.route.append(Vector2i(int((w as Array)[0]), int((w as Array)[1])))
 	return p
+
+
+## Trójki liczb z listy `raw` zapisu (fałszywe pułapki i ślad, #448); reszta odpada.
+static func _entries(raw: Variant) -> Array:
+	if not raw is Array:
+		return []
+	return (raw as Array).filter(func(e: Variant) -> bool:
+		return e is Array and (e as Array).size() == 3 \
+				and (e as Array).all(func(n: Variant) -> bool: return n is int or n is float))
 
 
 ## Wersja 7 zapisu (#19): same posterunki [id, x, y] → Obrona odcinka.

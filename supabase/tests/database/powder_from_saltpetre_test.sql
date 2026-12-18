@@ -1,6 +1,6 @@
 -- Testy prochu z saletry (#643, ADR 0183, krok 2, migracja `*_powder_from_saltpetre.sql`), uruchamiane przez `supabase test db`.
 -- Kryteria: proch (35) to 1 węgiel drzewny (22) i 2 saletry (44) w tym samym tempie, bez kamienia. Dopóki `min_code` wpuszcza
--- starą grę (poniżej 2600), i 2 dni dłużej, przechodzą też ciągi zapisów z dawnym przepisem (2 węgla) i z aktualizacją w środku.
+-- starą grę (poniżej 2700), i 2 dni dłużej, przechodzą też ciągi zapisów z dawnym przepisem (2 węgla) i z aktualizacją w środku.
 -- Proch bez zużytych wejść nie przechodzi nigdy, a po uldze dawny przepis też nie. Właściciel tak, obcy nie, a gracz nie woła
 -- funkcji serwera. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
@@ -13,7 +13,7 @@ update public.client_versions set min_code = 0, recommended_code = 0;
 delete from private.settings where key = 'old_powder_recipe_until';
 
 -- ---- przepisy ----
-select is(private.goods_recipes() -> 34, '[60, 1, 2, {"44": 1}]'::jsonb, 'saletra przed prochem');
+select is(private.goods_recipes() -> 34, '[61, 1, 2, {"44": 1}]'::jsonb, 'saletra przed prochem');
 select is(private.goods_recipes() -> 42, '[44, 1, 1, {"35": 1}]'::jsonb, 'proch w tym samym tempie');
 select is(private.goods_recipes() -> 43, '[44, 26, 1, {"43": 1}]'::jsonb, 'granat za prochem');
 select is(private.goods_recipe_inputs() -> 42, '{"22": 1, "44": 2}'::jsonb, 'proch: węgiel drzewny i 2 saletry');
@@ -36,7 +36,7 @@ alter table public.castles disable trigger castles_resources;
 -- Zamek IV.1 z Prochownią, Węglarzem i Saletrzarnią (po 13, 27 i 27 na godzinę).
 create function pg_temp.castle(p_charcoal integer, p_powder integer, p_saltpetre integer) returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', '[[1, 5, 16, 30, 30, 2, 2], [2, 44, 16, 10, 10, 2, 2],
-      [3, 34, 16, 14, 10, 2, 2], [4, 60, 16, 18, 10, 2, 2]]'::jsonb),
+      [3, 34, 16, 14, 10, 2, 2], [4, 61, 16, 18, 10, 2, 2]]'::jsonb),
     'research', '{"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G22", "G23", "A48", "G10", "G30", "G31", "G32"]}'::jsonb,
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', '{"squads": [], "orders": []}'::jsonb,
@@ -119,7 +119,7 @@ select set_config('request.headers', '{"x-client-version": "9999"}', true);
 update public.client_versions set min_code = 2500, recommended_code = 2500;
 select ok(private.old_powder_recipe_ok(), 'min_code 2500 nie kończy ulgi');
 select is((select count(*) from private.settings where key = 'old_powder_recipe_until'), 0::bigint, 'i nie zaczyna odliczania');
-update public.client_versions set min_code = 2600, recommended_code = 2600;
+update public.client_versions set min_code = 2700, recommended_code = 2700;
 select ok(private.old_powder_recipe_ok(), 'po podniesieniu min_code jeszcze 2 dni ulgi');
 select is((select value::timestamptz from private.settings where key = 'old_powder_recipe_until'), now() + interval '2 days', 'koniec za 2 dni');
 update private.settings set value = (now() - interval '1 minute')::text where key = 'old_powder_recipe_until';

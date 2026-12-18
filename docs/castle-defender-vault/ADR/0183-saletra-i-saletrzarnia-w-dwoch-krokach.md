@@ -20,7 +20,7 @@ Wszystkie liczby są TYMCZASOWE.
 3. **Przepis:** 2 żywności i 1 drewno → 1 saletra, 2 cykle na godzinę na poziomie 1 (27/29/31/33/35 na IV.1–IV.5), bez złota.
 4. **Krok 1:** budynek i towar, proch po staremu.
 5. **Krok 2:** proch z 1 węgla drzewnego i 2 saletr, w tym samym tempie. Zapas prochu zostaje. Serwer przyjmuje oba przepisy,
-   dopóki dopuszcza wersję gry ze starym (`min_code` poniżej 2600), i 2 dni dłużej.
+   dopóki dopuszcza wersję gry ze starym (`min_code` poniżej 2700), i 2 dni dłużej.
    **Zmiana z 18.12.2026 (decyzja właścicielki):** krok 2 nie czeka na otwarcie epoki V (06.01.2027, #1082), tylko idzie zaraz
    za krokiem 1 na tej samej gałęzi.
 6. **Serwer:** migracja `20270501130000_saltpetre_works.sql` zna 61 budynków, 45 towarów i 44 przepisy. Zapis starszej gry

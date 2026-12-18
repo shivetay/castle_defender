@@ -1,5 +1,5 @@
 -- Testy Banku (#1041, ADR 0148, migracja `*_bank.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: G15 Bank i weksle jest w drzewku w epoce V z wymaganiem G33 i G13 i kosztuje 20 zł jako technologia przejścia V → VI; Kantor (55) od
+-- Kryteria: G15 Bank i weksle jest w drzewku w epoce V z wymaganiem G33, G13 i G7 (#449) i kosztuje 20 zł jako technologia przejścia V → VI; Kantor (55) od
 -- poziomu 13 to Bank: poziomy 13–15 przechodzą w epoce V Dworu, a nowy poziom 13+ bez G15 jest zablokowany (także zlecenie
 -- w kolejce i pierwszy zapis zamku). Gotowy Bank daje +20% złota Poborcy i Kopalni (z podatkiem dodawanie: 100 + podatek
 -- + 20, reszty setnych dalej), a jego pojawienie się i zniknięcie zamyka okresy. Łup złota z zamku z Bankiem to 90%
@@ -33,16 +33,20 @@ create function pg_temp.as_b() returns void language sql as $$
   select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000010c1", "role": "authenticated"}', true)
 $$;
 
--- Badania zamku epoki V z G15 i wszystkimi wymaganiami: G15 ← G33, G13; G33 ← G32, G12; G32 ← G31, G23; G31 ← G30, G6;
+-- Badania zamku epoki V z G15 i wszystkimi wymaganiami: G15 ← G33, G13, G7; G7 ← G5 ← G2; G33 ← G32, G12; G32 ← G31, G23; G31 ← G30, G6;
 -- G23 ← G4, G22; G13 ← G10, G23; G10 ← A12; A12 ← A9 ← A6 ← A1; G12 ← G4; G4, G22 ← G1; przejścia O1, G1, A7, G30, G6,
 -- G31, A12, G32, O14 i G33; O14 ← O11, O13; O13 ← O11; O11 ← A12.
 create function pg_temp.all_done() returns jsonb language sql as $$
   select '["O1", "G1", "A7", "A1", "A6", "A9", "G4", "G22", "G30", "G6", "G31", "G23", "A12", "G32", "G10", "G12", "G13",
-    "O11", "O13", "O14", "G33", "G15"]'::jsonb
+    "O11", "O13", "O14", "G33", "G15", "G2", "G5", "G7"]'::jsonb
 $$;
 -- Te same badania bez G15.
 create function pg_temp.no_g15() returns jsonb language sql as $$
   select pg_temp.all_done() - 'G15'
+$$;
+-- Bez G7 Prawo targowe (#449, +2% złota skrzyni, osobny test `market_law_test.sql`): skrzynia z samą premią Banku.
+create function pg_temp.no_g7() returns jsonb language sql as $$
+  select pg_temp.all_done() - 'G7'
 $$;
 
 -- Zamek: Dwór na poziomie `p_manor`, donżon, Poborca (gotowy, gdy `p_collector`), Kopalnia na poziomie `p_mine` (null:
@@ -73,7 +77,7 @@ create function pg_temp.rewind(p_ago interval) returns void language sql as $$
 $$;
 
 -- ---- technologia i koszt ----
-select is(private.tech_tree() -> 'G15', '[4, ["G33", "G13"]]'::jsonb, 'G15 w epoce V, wymaga G33 i G13');
+select is(private.tech_tree() -> 'G15', '[4, ["G33", "G13", "G7"]]'::jsonb, 'G15 w epoce V, wymaga G33, G13 i G7');
 select is(private.research_tech_cost('G15'), array[112320, 56160, 56160, 20]::bigint[], 'G15: warunek przejścia V → VI, 20 zł (#1084, ADR 0175)');
 select is(private.build_cost(55, 13), array[5000, 4000, 2000, 1167]::bigint[], 'Bank poziom 13 (V.1): koszt i 1167 zł');
 select is(private.build_cost(55, 15), array[7600, 6080, 3040, 3512]::bigint[], 'Bank poziom 15 (V.3): 3512 zł');
@@ -112,14 +116,14 @@ select ok(not has_function_privilege('authenticated', 'private.bank_percent(json
 alter table public.castles disable trigger user;
 alter table public.castles enable trigger castles_tax;
 insert into public.castles (player_id, map_seed, save_version, data)
-values ('00000000-0000-0000-0000-000000001041', 1, 12, pg_temp.castle(12, 21, 3, true)),
-  ('00000000-0000-0000-0000-0000000010c1', 2, 12, pg_temp.castle(null, 21, null, true));
+values ('00000000-0000-0000-0000-000000001041', 1, 12, pg_temp.castle(12, 21, 3, true, pg_temp.no_g7())),
+  ('00000000-0000-0000-0000-0000000010c1', 2, 12, pg_temp.castle(null, 21, null, true, pg_temp.no_g7()));
 select is((pg_temp.chest()).bank_percent, 0::smallint, 'Kantor 12: skrzynia bez premii');
 
 -- 2 doby: Poborca 2 × 5 = 10 zł, Kopalnia 6 cykli × 2 = 12 zł
 select pg_temp.rewind('2 days 1 hour');
 -- przebudowa na Bank zamyka oba okresy po starej premii i uruchamia zegary od nowa
-update public.castles set data = pg_temp.castle(13, 21, 3, true)
+update public.castles set data = pg_temp.castle(13, 21, 3, true, pg_temp.no_g7())
 where player_id = '00000000-0000-0000-0000-000000001041';
 select results_eq($$select t.bank_percent, t.banked_days, t.banked_gold, t.mine_banked_gold, t.mine_cents, t.since,
     t.mine_since from public.castle_tax t where t.player_id = '00000000-0000-0000-0000-000000001041'$$,
@@ -164,7 +168,7 @@ select results_eq($$select t.tax_cents, t.mine_cents from public.castle_tax t
 
 -- utrata Banku zamyka okresy po premii 20: Poborca 6,50 + 0,50 = 7 zł, Kopalnia 7,20 + 0,80 = 8 zł
 select pg_temp.rewind('1 day 1 hour');
-update public.castles set data = pg_temp.castle(12, 21, 3, true)
+update public.castles set data = pg_temp.castle(12, 21, 3, true, pg_temp.no_g7())
 where player_id = '00000000-0000-0000-0000-000000001041';
 select results_eq($$select t.bank_percent, t.banked_gold, t.tax_cents, t.mine_banked_gold, t.mine_cents
     from public.castle_tax t where t.player_id = '00000000-0000-0000-0000-000000001041'$$,
@@ -179,7 +183,7 @@ select throws_ok($$update public.castle_tax set mine_cents = 100 where player_id
 -- zapis z telefonu (rola authenticated) z Bankiem: wyzwalacz (SECURITY DEFINER) liczy premię gracza
 select pg_temp.as_b();
 set local role authenticated;
-update public.castles set data = pg_temp.castle(13, 21, null, true)
+update public.castles set data = pg_temp.castle(13, 21, null, true, pg_temp.no_g7())
 where player_id = '00000000-0000-0000-0000-0000000010c1';
 select is((select bank_percent from public.castle_tax), 20::smallint, 'zapis gracza z Bankiem: premia 20');
 reset role;

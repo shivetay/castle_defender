@@ -56,4 +56,4 @@ Wszystkie liczby są TYMCZASOWE.
 - Nowe reguły zmieniają tylko bitwy z nowymi budynkami, ale wydanie i tak dostaje nowy `sim_version`.
 - Zakładka Umocnienia ma 16 budynków, więc w epoce VI jej kafelki stoją w czterech niższych rzędach.
 - Liczby pilnują `tests/test_age_six_defense.gd` i `supabase/tests/database/age_six_defense_test.sql`.
-- Jeśli cofniemy: usuwamy rodzaje 56–59 z końca list, bo zapis indeksuje je pozycją, i trzy technologie z drzewka.
+- Jeśli cofniemy: usuwamy rodzaje 57–60 z list, bo zapis indeksuje je pozycją, i trzy technologie z drzewka.

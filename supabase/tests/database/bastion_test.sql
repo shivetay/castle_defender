@@ -72,9 +72,9 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 3
 -- ---- zwiad: Bastion z grotem jako siódmym polem, inne budynki po staremu ----
 select is(private.scout_intel('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [7, 52, 21, 0, 0, 2, 2, 3],
     [8, 3, 5, 3, 0, 1, 1]]}}', '{}', array[0, 0, 4, 4]) -> 'buildings',
-  '[[0, 0, 2, 2, 52, 5, 3], [3, 0, 1, 1, 3, 5]]'::jsonb, 'zwiad: grot Bastionu w raporcie');
+  '[[0, 0, 2, 2, 52, 21, 3], [3, 0, 1, 1, 3, 5]]'::jsonb, 'zwiad: grot Bastionu w raporcie');
 select is(private.scout_intel('{"grid": {"buildings": [[7, 52, 21, 0, 0, 2, 2]]}}', '{}', array[0, 0, 4, 4]) -> 'buildings',
-  '[[0, 0, 2, 2, 52, 5]]'::jsonb, 'zwiad: Bastion bez grotu w zapisie bez siódmego pola');
+  '[[0, 0, 2, 2, 52, 21]]'::jsonb, 'zwiad: Bastion bez grotu w zapisie bez siódmego pola');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

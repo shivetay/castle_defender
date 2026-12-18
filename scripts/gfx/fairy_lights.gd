@@ -164,12 +164,12 @@ static func spots_of(g: BuildGrid, textures: BuildingTextures, states: Dictionar
 	if not textures.festive:
 		return out
 	for id in g.draw_order():
-		var kind := g.kinds[id]
+		var kind := CastleView.display_kind(g, id)
 		if hidden.has(id) or g.levels[id] < 1 or not has_lights(kind):
 			continue
 		var origin := CastleView.draw_origin(g, id)
 		var state := int(states.get(id, BuildingTypes.State.INTACT))
-		for s in textures.lights(kind, g.levels[id], state, g.wall_mask(id), g.is_vertical(id),
+		for s in textures.lights(kind, CastleView.display_level(g, id), state, g.wall_mask(id), g.is_vertical(id),
 				CastleView.lean_of(g, id), g.cells_of(id)):
 			out.append(Vector3i(origin.x + s.x, origin.y + s.y, s.z))
 	return out

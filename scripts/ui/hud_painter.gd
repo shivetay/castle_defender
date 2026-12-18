@@ -94,18 +94,19 @@ static func _portrait(hud: Hud, active: bool) -> void:
 
 
 ## Kolumna przycisków trybu przy prawej krawędzi: z ikonami przy oglądaniu zamku, z napisami w budowie
-## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie. W bitwie pod Tempem medalion
-## generała strony gracza (#597).
+## i w bitwie; plakietka zleceń przy Kolejce i kropka nowych ataków przy Obronie. W bitwie medalion generała strony
+## gracza stoi w lewym górnym rogu (#597).
 static func _column(hud: Hud, pressed: int) -> void:
 	var targets := Hud.column_targets(hud.building, hud.battle, hud.shows_segment(), hud.shows_age_switch(), hud.skip_shown,
 			hud.shows_rotate())
 	var icons := Hud.uses_icons(hud.building, hud.battle)
-	var portrait := hud.shows_battle_portrait()
-	if portrait:
-		GeneralCard.draw_medal(hud, Hud.battle_portrait_rect(hud.content_right), hud.battle_general)
+	if hud.shows_battle_portrait():
+		GeneralCard.draw_medal(hud, Hud.battle_portrait_rect(hud.content_left), hud.battle_general)
+	if hud.shows_battle_squads():
+		_battle_squads(hud)
 	for i in targets.size():
 		var t := targets[i]
-		var r := Hud.column_row_rect(hud.content_right, i, icons, portrait)
+		var r := Hud.mode_column_rect(hud.content_right, i, icons)
 		var label := hud.speed_label if t == Hud.Target.SPEED else Hud.column_label(t)
 		if t == Hud.Target.LENGTH:
 			label = Hud.segment_label(t, hud.segment_length, hud.segment_vertical)
@@ -124,6 +125,29 @@ static func _column(hud: Hud, pressed: int) -> void:
 			PixelUi.framed_button(hud, r, label, hud.age, pressed == t, t == Hud.Target.SKIP and not hud.skip_enabled)
 		if t == Hud.Target.DEFENCE and hud.defence_alert:
 			PixelUi.alert_dot(hud, r)
+
+
+## Rząd oddziałów strony gracza obok generała: na polu ramka w kolorze strony i jasna liczba żywych, rezerwa,
+## która nie weszła, szara z plusem, a rozbity oddział szary z zerem.
+static func _battle_squads(hud: Hud) -> void:
+	var rects := Hud.squad_rects(hud.content_left, hud.content_right, hud.shows_battle_portrait(), hud.battle_squads)
+	for i in rects.size():
+		var sq := hud.battle_squads[i]
+		var r := rects[i]
+		var field := sq.z == Battle.SquadState.FIELD
+		var text_col := Palette.INK if field else Palette.LOCKED[1]
+		if sq.z == Battle.SquadState.BROKEN:
+			text_col = Palette.LOCKED[0]
+		hud.draw_rect(r, Color(Palette.SHADOW, 0.75))
+		var badge := Rect2(r.position + Vector2.ONE, Vector2(Hud.SQUAD_BADGE, Hud.SQUAD_BADGE))
+		hud.draw_rect(badge, BattleView.side_color(hud.battle_side) if field else Palette.LOCKED[0])
+		hud.draw_rect(badge.grow(-1), Palette.SHADOW)
+		if PixelIcons.unit_region(sq.x).has_area():
+			PixelIcons.draw_unit(hud, badge.position + Vector2.ONE, sq.x)
+		else:
+			# jednostka bez ikony: pierwsza litera nazwy, jak plakietka oddziału na polu (BattleView)
+			PixelFont.draw_centered(hud, badge, Lang.short(UnitTypes.SHORT_NAMES[sq.x]).left(1), Palette.INK)
+		PixelFont.draw_text(hud, Vector2(badge.end.x + 2, r.position.y + 1), Hud.squad_text(sq), text_col)
 
 
 ## Strzałki wokół ramki podglądu oraz Buduj i Anuluj (#509) przy lewej krawędzi (#661).
@@ -259,7 +283,7 @@ static func _output(hud: Hud, at: Vector2, rows: Array) -> void:
 static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
 			hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.shows_segment(),
-			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish, hud.shows_battle_portrait(),
+			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish,
 			hud.card_veterans, hud.shows_rotate(), hud.card_scouts)
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)

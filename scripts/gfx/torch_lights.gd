@@ -95,7 +95,7 @@ static func spots_of(g: BuildGrid, textures: BuildingTextures, states: Dictionar
 	var inside := (g.buildings[manor].get_center() if manor != 0 else Vector2i.ONE * (g.terrain.size / 2)) \
 			* TerrainMap.CELL
 	for id in g.draw_order():
-		var kind := g.kinds[id]
+		var kind := CastleView.display_kind(g, id)
 		if g.levels[id] < 1 or int(states.get(id, BuildingTypes.State.INTACT)) != BuildingTypes.State.INTACT \
 				or not lit(kind):
 			continue
@@ -127,9 +127,11 @@ static func lit(kind: int) -> bool:
 			BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FLAX_FIELD])
 
 
-## Baszty, dzieła zewnętrzne (#1085), brama, strażnica i wieża sygnałowa: światło na wieży, nie przy drzwiach.
+## Baszty (z Fałszywym stanowiskiem, #448), dzieła zewnętrzne (#1085), brama, strażnica i wieża sygnałowa: światło na
+## wieży, nie przy drzwiach.
 static func is_lookout(kind: int) -> bool:
-	return BuildingTypes.is_tower(kind) or BuildingTypes.is_outwork(kind) or kind in [BuildingTypes.Kind.GATE, BuildingTypes.Kind.WATCHTOWER,
+	return BuildingTypes.is_tower(kind) or BuildingTypes.is_outwork(kind) or kind in [BuildingTypes.Kind.DECOY_TOWER,
+			BuildingTypes.Kind.GATE, BuildingTypes.Kind.WATCHTOWER,
 			BuildingTypes.Kind.SIGNAL_TOWER]
 
 
