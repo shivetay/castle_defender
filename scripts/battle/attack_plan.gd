@@ -328,10 +328,12 @@ func order_for(squad: int) -> Order:
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran, Wybicie wyłomu Perriera, Mangonela
 ## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458),
 ## Podkop tylko Górnik (#460), Na machiny tylko konnica (#692).
-## Wóz umie tylko Tabor i tylko on go umie.
+## Wóz umie tylko Tabor i tylko on go umie. Cyrulik (#470) umie tylko Szturm frontalny: idzie za swoimi.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
 		return unit == UnitTypes.Unit.WAGON and m == Manoeuvre.CONVOY
+	if BattleConfig.HEALERS.has(unit):
+		return m == Manoeuvre.FRONTAL
 	var cls := UnitTypes.unit_class(unit)
 	var infantry := cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY
 	match m:

@@ -6,8 +6,10 @@ extends TestCase
 
 const K := BuildingTypes.Kind
 const MIGRATION := "res://supabase/migrations/20270122100000_building_limits.sql"
-## Limit wytwórców (ADR 0150): ostatnia wersja listy rodzajów i limitu.
+## Limit wytwórców (ADR 0150).
 const CRAFT_MIGRATION := "res://supabase/migrations/20270203100000_producer_limits.sql"
+## Ostatnia wersja listy rodzajów i limitu (#470: Zielarnia).
+const KINDS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 const PRODUCERS: Array[int] = [K.LUMBER_HUT, K.FARM, K.QUARRY, K.FISHER]
 
 
@@ -270,10 +272,12 @@ func test_server_numbers_match_game() -> bool:
 	var craft := FileAccess.get_file_as_string(CRAFT_MIGRATION)
 	assert_true(craft.contains("CRAFT_LIMIT = %s" % str(BuildConfig.CRAFT_LIMIT)), "znacznik limitu wytwórców")
 	assert_true(craft.contains("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)), "limity wytwórców w SQL")
+	craft = FileAccess.get_file_as_string(KINDS_MIGRATION)
+	assert_true(craft.contains("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)), "limity wytwórców w najnowszej wersji")
 	for kind: int in BuildConfig.COUNT_LIMITS:
 		assert_true(craft.contains("'%d'" % kind), "rodzaj %d w liście rodzajów z miejscami" % kind)
 	# lista rodzajów z limitem wytwórców: ostatnie `when p_kind in (...)` przed CRAFT_LIMIT w SQL
-	var head := craft.rfind("when p_kind in (")
+	var head := craft.rfind("when p_kind in (", craft.find("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)))
 	var tail := craft.find(")", head)
 	var sql_kinds: Array[int] = []
 	for part in craft.substr(head + 16, tail - head - 16).split(","):
@@ -285,7 +289,8 @@ func test_server_numbers_match_game() -> bool:
 			game_kinds.append(kind)
 	game_kinds.sort()
 	assert_eq(sql_kinds, game_kinds, "wytwórcy w limicie SQL jak w grze")
-	assert_true(not craft.contains("'%d'" % K.FOUNDRY), "Odlewnia dział bez miejsc")
+	var slots := craft.substr(craft.find("function private.building_slot_kinds()"), 400)
+	assert_true(slots.contains("'%d'" % K.HERBALIST) and not slots.contains("'%d'" % K.FOUNDRY), "Odlewnia dział bez miejsc")
 	var sums: Array[int] = [0]
 	for p in BuildConfig.BUILDING_SLOT_GOLD:
 		sums.append(sums.back() + p)

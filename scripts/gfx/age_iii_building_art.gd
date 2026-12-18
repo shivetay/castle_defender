@@ -6,8 +6,8 @@ extends RefCounted
 ## się tu: Wał (kamienna okładzina), Mur kurtynowy (Palisada), Brama z broną, Baszta czworoboczna (Wieża), Donżon
 ## (Wieża grodowa) i Fosa sucha z kamiennym dnem.
 ## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią, Kuźnia z paleniskiem
-## i kowadłem (#463), Płatnerz ze zbroją na stojaku (#464) oraz Warsztat kuszniczy z kuszami (#465); stoją na podwórzu
-## z ubitej ziemi (BuildingArt.has_yard). Fosa wodna (#446) i Baszta okrągła (#444) stoją od poziomu 11 i rysują się tu
+## i kowadłem (#463), Płatnerz ze zbroją na stojaku (#464), Warsztat kuszniczy z kuszami (#465) oraz Zielarnia z grządkami
+## ziół i opatrunkami na sznurze (#470); stoją na podwórzu z ubitej ziemi (BuildingArt.has_yard). Fosa wodna (#446) i Baszta okrągła (#444) stoją od poziomu 11 i rysują się tu
 ## na każdym poziomie.
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15) i epokę materiału `age` (2 epoka III, 3 epoka IV:
 ## w epoce IV te same budowle mają rysunek III.5 w chłodnym kamieniu pod łupkiem). Stany zniszczeń dokłada
@@ -21,10 +21,11 @@ const KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISA
 		BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.DRY_MOAT]
 
 
-## Wytwórcy epoki III (#462–#465): Węglarz, Kopalnia rudy, Kuźnia, Płatnerz i Warsztat kuszniczy. Stoją tylko od poziomu 11, więc rysują się tu na każdym
+## Wytwórcy epoki III (#462–#465, #470): Węglarz, Kopalnia rudy, Kuźnia, Płatnerz, Warsztat kuszniczy i Zielarnia. Stoją tylko od poziomu 11, więc rysują się tu na każdym
 ## poziomie (poziom w epoce 1–5).
 const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, BuildingTypes.Kind.ORE_MINE,
-		BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER, BuildingTypes.Kind.CROSSBOW_WORKSHOP]
+		BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER, BuildingTypes.Kind.CROSSBOW_WORKSHOP,
+		BuildingTypes.Kind.HERBALIST]
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
@@ -63,6 +64,8 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_armorer(img, level, a)
 		BuildingTypes.Kind.CROSSBOW_WORKSHOP:
 			_draw_crossbow_workshop(img, level, a)
+		BuildingTypes.Kind.HERBALIST:
+			_draw_herbalist(img, level, a)
 
 
 ## Wyrwa w kamiennym odcinku: połowa pikseli bloku znika, reszta to ciemne kamienie.
@@ -629,3 +632,24 @@ static func _draw_crossbow_workshop(img: Image, level: int, age: int) -> void:
 		_crossbow(img, Vector2i(8, 7))
 	if level == 5:
 		PixelCanvas.pennant(img, Vector2i(9, 0), BuildingArt.age_flag(age))
+
+
+## Zielarnia (#470): chata zielarza pod dachem epoki, przed nią grządki ziół. Poziomy: 1 mała chata i grządka, 2 druga
+## grządka, 3 większa chata z moździerzem przed drzwiami, 4 opatrunki schną na sznurze, 5 proporzec i pęki ziół pod dachem.
+static func _draw_herbalist(img: Image, level: int, age: int) -> void:
+	var w := img.get_width()
+	var herbs: Array[Color] = [Palette.TERRAIN_GRASS[1], Palette.TERRAIN_GRASS[3], Palette.TERRAIN_GRASS[5], Palette.ACCENT]
+	var body := Rect2i(1, 1, 9 if level < 3 else 13, 5)
+	_shop(img, body, level, age, HouseKit.Roof.HIP, 587)
+	var bed: Array[String] = ["6768676", "5657565", "aaaaaaa"]
+	HouseKit.stamp(img, Vector2i(1, 12), bed, Palette.ACCENT, herbs)
+	if level >= 2:
+		HouseKit.stamp(img, Vector2i(w - 6, 12), ["67867", "56565", "aaaaa"] as Array[String], Palette.ACCENT, herbs)
+	if level >= 3:
+		HouseKit.stamp(img, Vector2i(1, 8), ["..d", "nmc", "lk."] as Array[String])  # kamienny moździerz z tłuczkiem
+	if level >= 4:
+		HouseKit.stamp(img, Vector2i(w - 8, 8), ["bcccccb", "bq.q.qb", "bp.q.pb"] as Array[String])  # opatrunki z lnu na sznurze
+	if level == 5:
+		for x: int in [3, 11]:
+			HouseKit.stamp(img, Vector2i(x, 5), ["7", "6"] as Array[String], Palette.ACCENT, herbs)
+		PixelCanvas.pennant(img, Vector2i(7, 0), BuildingArt.age_flag(age))

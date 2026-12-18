@@ -5,12 +5,12 @@ extends TestCase
 ## rachunku serwera (jedno wyjście przepisu z wejściami, wejścia od wcześniejszych wytwórców).
 
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
-## Najnowsza wersja `private.goods_recipe_inputs` (#964: gwintówka).
-const RECIPES_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowsze towary jednostek `private.unit_goods_cost` (#964: gwintówka, kule i proch Strzelca wyborowego).
-const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowsza wersja `private.goods_balance` (ADR 0156: towar z dwóch przepisów).
-const BALANCE_MIGRATION := "res://supabase/migrations/20270208100000_goods_recipe_share.sql"
+## Najnowsza wersja `private.goods_recipe_inputs` (#470: opatrunki).
+const RECIPES_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Najnowsze towary jednostek `private.unit_goods_cost` (#470: zioła i opatrunek Cyrulika).
+const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Najnowsza wersja `private.goods_balance` (ADR 0156: towar z dwóch przepisów; od #470 z 44 towarami).
+const BALANCE_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 
 
 ## {towar: ilość} jak w migracji: klucze rosnąco, np. {"6": 1, "8": 1}, pusty słownik to {}.
