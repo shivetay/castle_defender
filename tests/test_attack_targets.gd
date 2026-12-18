@@ -155,3 +155,155 @@ func test_same_seed_same_result_with_tower() -> bool:
 	assert_eq(a.checksum(), b.checksum(), "ten sam seed, ten sam przebieg")
 	assert_eq(a.tick, b.tick, "ta sama długość bitwy")
 	return true
+
+
+# --- Gospodarka i Wytwórcy w polu widzenia (#1195) ---------------------------------------------------------------
+
+## Dwór (cel) i Chata rębacza na południe od niego, od strony wejścia: [siatka, id celu, id chaty].
+func _economy_castle(kind: int = K.LUMBER_HUT) -> Array:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var objective := grid.place(grid.manor_spot(64), K.MANOR, 3)
+	var r: Rect2i = grid.buildings[objective]
+	var hut := 0
+	for dy in range(1, 12):
+		hut = grid.place_kind(Vector2i(r.position.x, r.end.y - 1 + dy), kind, 3)
+		if hut != 0:
+			break
+	assert_true(hut != 0, "budynek %d stoi" % kind)
+	return [grid, objective, hut]
+
+
+## Kratka `cells` kratek pod dolną krawędzią budynku `id`.
+func _under(b: Battle, id: int, cells: int) -> Vector2i:
+	var r: Rect2i = b.structures[id].rect
+	return Vector2i(r.position.x, r.end.y - 1 + cells)
+
+
+func test_infantry_targets_economy_in_sight() -> bool:
+	var c := _economy_castle()
+	assert_true(c[2] != 0, "chata stoi")
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	var sight := maxi(1, b.range_of(f)) + BattleConfig.AGGRO_EXTRA
+	_put(f, _under(b, c[2], sight))
+	var t := b.economy_target(f)
+	assert_true(t != null and t.id == c[2], "chata w polu widzenia jest celem")
+	return true
+
+
+func test_economy_out_of_sight_is_ignored() -> bool:
+	var c := _economy_castle()
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	var sight := maxi(1, b.range_of(f)) + BattleConfig.AGGRO_EXTRA
+	_put(f, _under(b, c[2], sight + 2))
+	assert_true(b.economy_target(f) == null, "chata poza polem widzenia nie jest celem")
+	return true
+
+
+func test_producer_is_economy_target() -> bool:
+	var c := _economy_castle(K.TANNERY)
+	assert_true(c[2] != 0, "garbarnia stoi")
+	var b := Battle.create(c[0], c[1], {U.ARCHER: 1}, {}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	_put(f, _under(b, c[2], 2))
+	var t := b.economy_target(f)
+	assert_true(t != null and t.id == c[2], "wytwórca (Garbarnia) jest celem")
+	return true
+
+
+## Dwór, umocnienia i baszty nie są celem z tej zasady.
+func test_manor_and_defenses_are_not_economy_targets() -> bool:
+	var c := _castle()
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	_put(f, _below(b, c[2], 1))
+	assert_true(b.economy_target(f) == null, "Dwór i baszta nie są celem Gospodarki")
+	return true
+
+
+func test_rider_special_machine_and_defender_ignore_economy() -> bool:
+	var c := _economy_castle()
+	var b := Battle.create(c[0], c[1], {U.RIDER: 1, U.FIRE_RAISER: 1, U.DIGGER: 1, U.PERRIER: 1}, {U.ARCHER: 1},
+			SPAWN, 1)
+	for f in b.fighters:
+		_put(f, _under(b, c[2], 1))
+		assert_true(b.economy_target(f) == null, "bez celu Gospodarki: jednostka %d strony %d" % [f.unit, f.side])
+	return true
+
+
+func test_economy_target_sticks_until_destroyed() -> bool:
+	var c := _economy_castle()
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	_put(f, _under(b, c[2], 2))
+	b.economy_target(f)
+	_put(f, _under(b, c[2], 20))
+	var held := b.economy_target(f)
+	assert_true(held != null and held.id == c[2], "cel trzyma się także poza polem widzenia")
+	b.structures[c[2]].hp = 0
+	assert_true(b.economy_target(f) == null, "zburzona chata przestaje być celem")
+	assert_eq(f.economy, 0, "cel wyczyszczony")
+	return true
+
+
+## Bez rozkazu: piechota, która mija chatę, najpierw ją burzy, a dopiero potem cel bitwy.
+func test_infantry_destroys_economy_before_objective() -> bool:
+	var c := _economy_castle()
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 10}, {}, SPAWN, 3)
+	var hut: Battle.Structure = b.structures[c[2]]
+	var objective: Battle.Structure = b.structures[c[1]]
+	var hut_fell := -1
+	var objective_fell := -1
+	while b.winner == Battle.Winner.NONE:
+		b.step()
+		if hut_fell < 0 and hut.hp <= 0:
+			hut_fell = b.tick
+		if objective_fell < 0 and objective.hp <= 0:
+			objective_fell = b.tick
+	assert_true(hut_fell > 0, "chata padła")
+	assert_true(objective_fell < 0 or hut_fell < objective_fell,
+			"chata padła przed celem (%d, %d)" % [hut_fell, objective_fell])
+	return true
+
+
+## Wróg w polu widzenia ma pierwszeństwo przed chatą.
+func test_enemy_in_sight_before_economy() -> bool:
+	var c := _economy_castle()
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	var d := _first(b, Battle.Side.DEFENDER)
+	_put(f, _under(b, c[2], 2))
+	_put(d, _under(b, c[2], 5))
+	b.step()
+	assert_eq(f.target, d.id, "atakujący goni wroga, a nie burzy chaty")
+	return true
+
+
+## Szturm frontalny bez wskazanego budynku bierze chatę; ze wskazanym budynkiem i w Ostrzale zostaje przy planie.
+func test_orders_and_economy_target() -> bool:
+	var c := _economy_castle()
+	var grid: BuildGrid = c[0]
+	for row: Array in [[M.FRONTAL, false, true], [M.FLANK, false, true], [M.FRONTAL, true, false], [M.RANGED, false, false]]:
+		var p := AttackPlan.new()
+		var explicit: bool = row[1]
+		p.add(1, row[0] as int, grid.buildings[c[1]].position if explicit else AttackPlan.NO_TARGET)
+		var b := Battle.create(grid, c[1], {U.ARCHER: 1}, {}, SPAWN, 1)
+		b.set_plan(p)
+		var f := _first(b, Battle.Side.ATTACKER)
+		f.wp = 99  # po obejściu Oskrzydlenia
+		_put(f, _under(b, c[2], 2))
+		b.step()
+		assert_eq(f.economy != 0, row[2] as bool, "manewr %d, wskazany cel: %s" % [row[0], explicit])
+	return true
+
+
+func test_same_seed_same_result_with_economy() -> bool:
+	var c := _economy_castle()
+	var a := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 6, U.ARCHER: 3}, {U.SHIELDBEARER: 2}, SPAWN, 7)
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 6, U.ARCHER: 3}, {U.SHIELDBEARER: 2}, SPAWN, 7)
+	a.run()
+	b.run()
+	assert_eq(a.checksum(), b.checksum(), "ten sam seed, ten sam przebieg")
+	assert_eq(a.tick, b.tick, "ta sama długość bitwy")
+	return true

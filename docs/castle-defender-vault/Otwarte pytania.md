@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Atakujący a zabudowa gospodarcza (18.12.2026, #1195): piechota i strzelcy bez wroga w polu widzenia burzą najbliższy budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (zasięg + 3 kratki), zanim pójdą na donżon; konnica, jednostki specjalne i machiny nie ([[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]).
 - Ochrona słabszych zamków (17.12.2026, #1185): cel ma co najmniej 10% siły obrony atakującego (zamek z 15 budynkami albo w epoce II liczy się jak siła 50), braki do 3 celów z Elo ±100 uzupełnia najbliższa siła, potem boty; ochrona nowego gracza co najmniej 24 h i do gotowości zamku (siła 50, 15 budynków albo epoka II), 5. fala jej nie kończy. [[ADR/0181-slabe-zamki-i-ochrona-do-gotowosci|ADR 0181]].
 - Ranking każdej epoki (17.12.2026): Atak, Obrona i PvE mają kolumnę epok I–IV po lewej, widoczną dla każdego, na start epoka gracza; w tabeli gracze, którzy są w epoce teraz; bez wspólnej tabeli epok. [[ADR/0177-ranking-kazdej-epoki|ADR 0177]].
 - Płatności na serwerze (15.12.2026, #893): kupować można w każdej chwili, limit 1000 kupionego złota na sezon i 6 razy w tygodniu na paczkę, zgoda serwera przed zapłatą (opłacony zakup ze zgodą zawsze daje złoto), konta testowe przy wyłączonej fladze, po usunięciu konta zakup zostaje bez danych gracza 5 lat po końcu roku (okres do potwierdzenia z księgową). Zmienia część ADR 0116. [[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]].
