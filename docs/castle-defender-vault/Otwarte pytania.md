@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Kodeks rycerski i Trójpolówka (18.12.2026, #606): U5 trzyma morale załogi na co najmniej 40, ale oddział zachowuje moment odwrotu (po stracie 75% ludzi, liczba tymczasowa), żeby całe oddziały nie ginęły często; G8 daje +25% żywności. [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu|ADR 0189]].
 - Prawo targowe (18.12.2026, #449): G7 daje +2% złota Poborcy i Kopalni i jest wymaganiem G15; rozpoczęta doba i cykl nie przepadają. [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]].
 - Atakujący a zabudowa gospodarcza (18.12.2026, #1195): piechota i strzelcy bez wroga w polu widzenia burzą najbliższy budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (zasięg + 3 kratki), zanim pójdą na donżon; konnica, jednostki specjalne i machiny nie ([[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]).
 - Ochrona słabszych zamków (17.12.2026, #1185): cel ma co najmniej 10% siły obrony atakującego (zamek z 15 budynkami albo w epoce II liczy się jak siła 50), braki do 3 celów z Elo ±100 uzupełnia najbliższa siła, potem boty; ochrona nowego gracza co najmniej 24 h i do gotowości zamku (siła 50, 15 budynków albo epoka II), 5. fala jej nie kończy. [[ADR/0181-slabe-zamki-i-ochrona-do-gotowosci|ADR 0181]].
