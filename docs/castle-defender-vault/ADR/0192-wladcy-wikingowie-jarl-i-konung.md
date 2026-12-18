@@ -63,7 +63,8 @@ Karta pokazuje obie nazwy, np. „Huskarl (Drużynnik)”, a Wiki ma listę odpo
 Wrota i baszty. Mury wchodzą normalnie od epoki III, od poziomu 11. Samouczek prosi o 4 odcinki wału. Serwer odrzuca
 zapis zamku wikinga z ostrokołem na poziomie 1–10. Rekompensaty na razie nie ma.
 
-**8. Budynki.** Epoki I–II: długie domy, dachy z darnią, smocze głowy na szczytach, tarcze na wale i bramie. Epoka III:
+**8. Budynki.** Epoki I–II: długie domy, smocze głowy na szczytach, tarcze na wale i bramie. Dachy z darnią
+w epoce I, z drewnianego gontu w epoce II (darń zostaje na chatach gospodarczych), a Długi dom ma złoty dach. Epoka III:
 kamienne mury jak dziś, domy z dachami jak w kościołach klepkowych. Epoki IV–VI: zwykłe budynki z akcentami (smocze
 szczyty, tarcze, chorągwie). Własny rysunek mają Dwór, Donżon, brama, Kwatery, Dwór drużyny i Kaplica; reszta domów ma
 wspólny dach i szczyt, a kopalnie, pola i działa zostają bez zmian. Jarl i Konung różnią się tylko kolorem tarcz i chorągwi.
@@ -92,6 +93,7 @@ szykiem muru tarcz; w razie potrzeby wchodzi limit. Po wydaniu liczby zmieniają
 
 **15. Makiety przed kodem:** portrety (po 2 warianty na władcę, obok Kasztelana i Wodza), dekoracje, 7 ikon (także na
 odznace w bitwie) i osada w epokach I, II, III i V, dziś i w wersji wikińskiej.
+Właścicielka przyjęła je 18.12.2026 z portretami w wariancie A (#1210).
 
 ## Rozważane opcje
 
