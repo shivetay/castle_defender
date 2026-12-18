@@ -51,7 +51,7 @@ static func can_lean(kind: int) -> bool:
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
 ## Kapliczka i Kaplica (#391) oraz Częstokół (#390) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
-## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt.
+## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt. Fałszywe stanowisko (#448): _draw_decoy.
 static func has_own_art(kind: int) -> bool:
 	return kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
@@ -59,7 +59,8 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER,
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
 			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.NOTICE_BOARD,
-			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION]
+			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION,
+			BuildingTypes.Kind.DECOY_TOWER]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -217,6 +218,12 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		# Trofeum sezonu (#822, ADR 0109): poziom rysunku niesie ligę i miejsce zwycięzcy (trophy_level), bez epok
 		draw_trophy(img, trophy_league(level), trophy_place(level))
 		_apply_state(img, kind, state, mask)
+		return img
+	if kind == BuildingTypes.Kind.DECOY_TOWER:
+		# Fałszywe stanowisko (#448): makieta z desek, ten sam rysunek w każdej epoce
+		_draw_decoy(img)
+		_apply_state(img, kind, state, mask)
+		_outline_and_light(img)
 		return img
 	if AgeVBuildingArt.draws_wall(kind, level):
 		# Kurtyna ziemna z okładziną (#958): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
@@ -1554,6 +1561,28 @@ static func _draw_keep(img: Image, level: int) -> void:
 	if level == 5:
 		PixelCanvas.pennant(img, Vector2i(w / 2, w / 2 - 2), Palette.ACCENT)
 		PixelCanvas.rect(img, Rect2i(2, w / 2, 1, 3), Palette.ACCENT)
+
+
+## Fałszywe stanowisko (2×2, #448) dla właściciela: fasada baszty zbita z desek, z zębami krenelażu i namalowanymi
+## strzelnicami, z tyłu podparta zastrzałami i pusta w środku. Atakujący widzi zamiast niej basztę (CastleView.display_kind).
+static func _draw_decoy(img: Image) -> void:
+	var w := img.get_width()
+	# rama na ziemi i zastrzały, które od tyłu trzymają fasadę
+	PixelCanvas.rect(img, Rect2i(2, 2, w - 4, 1), Palette.TIMBER[1])
+	for x: int in [3, w - 5]:
+		PixelCanvas.rect(img, Rect2i(x, 2, 2, 6), Palette.TIMBER[2])
+	for i in 4:
+		PixelCanvas.px(img, 6 + i, 3 + i, Palette.TIMBER[3])
+		PixelCanvas.px(img, w - 7 - i, 3 + i, Palette.TIMBER[1])
+	# fasada: pionowe deski z zębami u góry
+	PixelCanvas.deck(img, Rect2i(1, 7, w - 2, w - 8), true, Palette.TIMBER, 31)
+	for x in range(1, w - 1, 4):
+		PixelCanvas.rect(img, Rect2i(x, 5, 2, 2), Palette.TIMBER[3])
+	# poprzeczne listwy i strzelnice namalowane na deskach
+	PixelCanvas.rect(img, Rect2i(1, 8, w - 2, 1), Palette.TIMBER[1])
+	PixelCanvas.rect(img, Rect2i(1, w - 3, w - 2, 1), Palette.TIMBER[1])
+	for x: int in [4, w - 6]:
+		PixelCanvas.rect(img, Rect2i(x, 10, 2, 2), Palette.BUILDING_OUTLINE)
 
 
 ## Strażnica (2×2, #177) z góry: pomost z desek z balustradą, czatownia pod daszkiem namiotowym

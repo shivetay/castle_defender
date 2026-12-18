@@ -214,9 +214,9 @@ Technologia spoza notatki ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 00
 | S1 | Tropiciele | I | zwiad odsłania 20% zamku przeciwnika | — |
 | S2 | Ogniska sygnałowe | I | budynek Wieża ogniowa | — |
 | S3 | Dom zwiadowców | II | budynek Dom zwiadowców, zwiad +10% zasięgu | S1 |
-| S4 | Fałszywe ślady | II | zwiad wroga widzi 1 Twój oddział w złym miejscu | S2 |
+| S4 | Fałszywe ślady | II | zwiad wroga widzi 1 Twój oddział w miejscu, które wskażesz (#448, [[ADR/0188-falszywe-slady-i-falszywe-stanowiska\|ADR 0188]]) | S2 |
 | S5 | Doktryna | III | wybór 1 z 3 doktryn (poniżej), zmiana za opłatą | S3 |
-| S6 | Fałszywe stanowiska | III | budynek Fałszywe stanowiska (atrapy) | S4 |
+| S6 | Fałszywe stanowiska | III | budynek Fałszywe stanowisko: w zwiadzie jak Baszta, daje 2 fałszywe pułapki (#448, [[ADR/0188-falszywe-slady-i-falszywe-stanowiska\|ADR 0188]]) | S4 |
 | S7 | Gołębie pocztowe | IV | budynek Gołębnik, drugi zwiad przed atakiem | S3 |
 | S8 | Sieć szpiegów | IV | 1 darmowy sabotaż dziennie (bez reklamy); w drzewku od #609, efekt z sabotażem w #44 | S5 |
 | S9 | Kartografia wojskowa | V | budynek Biuro kartografów | S7 |

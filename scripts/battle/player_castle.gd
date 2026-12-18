@@ -178,6 +178,8 @@ func apply_launch(launch: Dictionary) -> bool:
 	state.grid.ruler = Rulers.innate_id(launch.get("defender_ruler"))
 	# podatek obrońcy (#1037): serwer wpisuje go do kopii zamku przy starcie ataku (`private.attacks_tax`)
 	state.grid.tax_percent = TaxCollector.percent_from((castle as Dictionary).get("tax_percent"))
+	# atakujący widzi Fałszywe stanowiska jako baszty (#448), jak w raporcie zwiadu
+	state.grid.decoy_level = state.grid.disguise_level()
 	defense = state.defense
 	research = state.research
 	plan = server_plan

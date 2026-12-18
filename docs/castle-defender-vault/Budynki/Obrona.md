@@ -54,6 +54,7 @@ w strefie obrony (10 kratek od donżonu, +2 na każdy poziom Dworu i +1 na pozio
 zwiad ([[Zwiad i kontrwywiad]], #28) albo reklama Wywiad. Działa raz na bitwę, a po bitwie odnawia się za darmo. Pułapka zajmuje kratkę: nie stanie na niej
 budynek (#341), a luka w murze z pułapką nadal liczy się jako luka.
 Limit: 2 pułapki na poziom Dworu i 1 na poziom Warsztatu oblężniczego, najwyżej 5 ([[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego|ADR 0165]], #1120). Liczby są tymczasowe.
+Gotowe Fałszywe stanowisko (S6) dokłada ponad limit 2 darmowe fałszywe pułapki: zwiad widzi je jak prawdziwe, w bitwie nie działają ([[ADR/0188-falszywe-slady-i-falszywe-stanowiska|ADR 0188]]).
 
 | Pułapka | Epoka | Wymaga | Gdzie | Działanie | Koszt |
 | --- | --- | --- | --- | --- | --- |

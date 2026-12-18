@@ -21,6 +21,9 @@ extends Control
 ## brak, a potem każdy generał gracza poza generałem ataku. Komendant dowodzi całą obroną, nie stoi na mapie.
 ## Zadanie Garnizon Dworu (#81) daje się wybrać tylko, gdy oddział mieści się w pojemności Dworu
 ## (inaczej wiersz listy jest zablokowany); opis pokazuje zajęte miejsca garnizonu.
+## Ślad (#448, S4, pod Zasięgiem): następne dotknięcie kratki zostawia tam fałszywy ślad wybranego oddziału, drugie
+## dotknięcie przycisku go zdejmuje. W trybie pułapek Fałszywe (S6, przy gotowym Fałszywym stanowisku) przełącza stawianie
+## na darmowe fałszywe pułapki.
 ## Dotknięcia poza przyciskami idą do mapy (kamera i tap()).
 
 ## Układ albo wybór zmienił się (mapa ma się przerysować, a gra zapisać).
@@ -33,7 +36,7 @@ signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
 ## COMMANDER: okrąg komendanta na karcie, CHANGE: Zmień w dymku premii (#597).
-enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, REACH, CHANGE, PANEL = 40, MORE = 50,
+enum Target { NONE = -1, CLEAR, BACK, TASK, TOWERS, TRAPS, CREW, REPLAYS, COMMANDER, REACH, CHANGE, TRACE, DECOYS, PANEL = 40, MORE = 50,
 		SQUAD = 100, PICK = 200 }
 const COLUMN: Array[int] = [Target.TASK, Target.TOWERS, Target.TRAPS, Target.CLEAR, Target.REPLAYS, Target.BACK]
 const LABELS: Array[String] = ["Zadanie", "Wieże", "Pułapki", "Zdejmij", "Historia", "Gotowe"]
@@ -41,6 +44,11 @@ const LABELS: Array[String] = ["Zadanie", "Wieże", "Pułapki", "Zdejmij", "Hist
 const NO_COMMANDER := "Obrona bez komendanta"
 ## Przełącznik zasięgu wież na mapie (#730), pod kartą komendanta.
 const REACH_LABEL := "Zasięg"
+## Fałszywy ślad oddziału i fałszywe pułapki (#448).
+const TRACE_LABEL := "Ślad"
+const TRACE_HINT := "Fałszywy ślad: dotknij kratki, gdzie zwiad ma go widzieć"
+const DECOY_LABEL := "Fałszywe"
+const DECOY_HINT := "Fałszywe pułapki: zwiad je widzi, w bitwie nie działają"
 ## Kolumna w trybie pułapek (#100).
 const TRAP_COLUMN: Array[int] = [Target.CREW, Target.BACK]
 const TRAP_LABELS: Array[String] = ["Załoga", "Gotowe"]
@@ -72,6 +80,9 @@ var age := 0
 ## Tryb pułapek (#100): wybrany rodzaj, a do wymagań i kosztu badania, surowce i zbrojownia gracza.
 var trap_mode := false
 var trap_kind := 0
+## Stawianie fałszywych pułapek (#448) w trybie pułapek i czekanie na kratkę fałszywego śladu w trybie załogi.
+var decoy_mode := false
+var trace_mode := false
 ## Zasięg wszystkich wież na mapie (#730); przełącza go przycisk Zasięg, domyślnie wyłączony.
 var show_tower_reach := false
 var research: Research
@@ -124,6 +135,8 @@ func open(p: DefensePlan, army: Array, squad_ids: Array[int], castle_grid: Build
 	# zawsze od załogi, nawet gdy ostatnio zamknięto ekran w trybie pułapek (review #186)
 	trap_mode = false
 	trap_kind = 0
+	decoy_mode = false
+	trace_mode = false
 	picking = false
 	pick_page = 0
 	visible = true
@@ -177,9 +190,10 @@ static func column_labels(traps_shown: bool) -> Array[String]:
 	return out
 
 
-## Cel pod punktem; `count` to liczba kafelków (oddziałów albo rodzajów pułapek w trybie pułapek).
+## Cel pod punktem; `count` to liczba kafelków (oddziałów albo rodzajów pułapek w trybie pułapek), `decoys`: widać
+## przycisk Ślad, a w trybie pułapek Fałszywe (#448, has_decoy_button).
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, count: int, start: int,
-		traps_shown: bool = false) -> int:
+		traps_shown: bool = false, decoys: bool = false) -> int:
 	var col := column(traps_shown)
 	for i in col.size():
 		if Hud.column_rect(right, i).has_point(p):
@@ -190,6 +204,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 		return Target.PANEL
 	if not traps_shown and reach_rect(left).has_point(p):
 		return Target.REACH
+	if decoys and (decoys_rect(left) if traps_shown else trace_rect(left)).has_point(p):
+		return Target.DECOYS if traps_shown else Target.TRACE
 	var fit := tiles_fit(left, right)
 	var shown := visible_squads(count, fit, start)
 	for slot in shown.size():
@@ -207,6 +223,24 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 ## Przycisk Zasięg (#730): lewa kolumna pod kartą komendanta (#597).
 static func reach_rect(left: float) -> Rect2:
 	return Rect2(Vector2(left, AttackPanel.card_rect(left).end.y + Hud.BUTTON_GAP), Hud.BUTTON_SIZE)
+
+
+## Przycisk Ślad (#448): pod Zasięgiem.
+static func trace_rect(left: float) -> Rect2:
+	var r := reach_rect(left)
+	return Rect2(Vector2(left, r.end.y + Hud.BUTTON_GAP), r.size)
+
+
+## Przycisk Fałszywe (#448) w trybie pułapek: lewa kolumna na wysokości pierwszego przycisku prawej.
+static func decoys_rect(left: float) -> Rect2:
+	return Rect2(Vector2(left, Hud.column_rect(0.0, 0).position.y), Hud.BUTTON_SIZE)
+
+
+## Czy widać przycisk Ślad (S4), a w trybie pułapek Fałszywe (gotowe Fałszywe stanowisko).
+func has_decoy_button() -> bool:
+	if trap_mode:
+		return castle != null and DefensePlan.decoy_limit(castle) > 0
+	return research != null and research.is_done(DefensePlan.TRACE_TECH)
 
 
 # --- Zasięg (#730) ---------------------------------------------------------------------------------
@@ -375,12 +409,20 @@ static func station_where(grid: BuildGrid, cell: Vector2i) -> String:
 ## (wał, palisada, brama, wieża) w strefie daje miejsce tuż przy nim od strony donżonu, a strzelcom
 ## stanowisko na murze albo na wieży (#232). Przy Patrolu kolejne dotknięcia dodają punkty trasy
 ## (czwarte zaczyna trasę od nowa), inaczej kratka staje się miejscem Obrony odcinka. Zwraca komunikat
-## dla paska.
+## dla paska. Fałszywy ślad (#448) znika, gdy na jego kratce stanie inny oddział.
 func tap(grid: BuildGrid, cell: Vector2i) -> String:
+	var message := _tap_cell(grid, cell)
+	plan.clear_crowded_trace()
+	return message
+
+
+func _tap_cell(grid: BuildGrid, cell: Vector2i) -> String:
 	if trap_mode:
 		return tap_trap(grid, cell)
 	if squads.is_empty():
 		return Lang.t("Najpierw wyszkol wojsko: Kwatery i Wojsko")
+	if trace_mode:
+		return tap_trace(grid, cell)
 	var holder := plan.squad_at(cell)
 	if holder != 0 and holder != selected_id() and ids.has(holder):
 		select(ids.find(holder))
@@ -452,9 +494,27 @@ func tap(grid: BuildGrid, cell: Vector2i) -> String:
 	return Lang.t("Oddział %d: obrona odcinka") % (selected + 1)
 
 
+## Dotknięcie kratki po przycisku Ślad (#448): fałszywy ślad wybranego oddziału staje na `cell` (zamek ma jeden ślad,
+## więc poprzedni znika). Złe miejsce zostawia tryb śladu włączony.
+func tap_trace(grid: BuildGrid, cell: Vector2i) -> String:
+	var problem := plan.trace_problem(grid, selected_id(), unit_class_of(selected), cell)
+	if not problem.is_empty():
+		return problem
+	plan.set_trace(selected_id(), cell)
+	trace_mode = false
+	return Lang.t("Oddział %d: fałszywy ślad dla zwiadu") % (selected + 1)
+
+
 ## Dotknięcie kratki w trybie pułapek (#100): pułapka na kratce znika (bez zwrotu kosztu), inaczej
 ## staje wybrana, gdy spełnia wymagania (epoka, technologia, budynki), limit zamku, miejsce i koszt.
+## Fałszywa pułapka (#448) znika od dotknięcia w obu trybach, a przy `decoy_mode` staje nowa, bez kosztu.
 func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
+	var decoy := plan.decoy_trap_at(cell)
+	if decoy != null:
+		plan.remove_decoy_trap(cell)
+		return Lang.t("Usunięto: %s") % Lang.t(TrapConfig.NAMES[decoy.kind])
+	if decoy_mode:
+		return _tap_decoy_trap(grid, cell)
 	var existing := plan.trap_at(cell)
 	if existing != null:
 		plan.remove_trap(cell)
@@ -487,12 +547,28 @@ func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 	return Lang.t("Postawiono: %s (%d/%d)") % [Lang.t(TrapConfig.NAMES[trap_kind]), plan.traps.size(), limit]
 
 
+func _tap_decoy_trap(grid: BuildGrid, cell: Vector2i) -> String:
+	var problem := TrapConfig.requirement_problem(trap_kind, grid, research, age)
+	if not problem.is_empty():
+		return problem
+	var limit := DefensePlan.decoy_limit(grid)
+	if plan.decoy_traps.size() >= limit:
+		return Lang.t("Limit fałszywych pułapek: %d") % limit
+	problem = plan.trap_place_problem(grid, trap_kind, cell)
+	if not problem.is_empty():
+		return problem
+	plan.add_decoy_trap(trap_kind, cell)
+	return Lang.t("Fałszywa pułapka: %s (%d/%d)") % [Lang.t(TrapConfig.NAMES[trap_kind]), plan.decoy_traps.size(), limit]
+
+
 ## Opis wybranej pułapki na pasku nad kafelkami: [nazwa; zajęte miejsca albo „zablokowana”]. Koszt rysuje
 ## _draw_traps_bar jako rząd „masz/trzeba”.
 func trap_describe() -> Array[String]:
 	var left: String = Lang.t(TrapConfig.NAMES[trap_kind])
 	var problem := TrapConfig.requirement_problem(trap_kind, castle, research, age) if castle != null else ""
 	var right := "%d/%d" % [plan.traps.size(), TrapConfig.limit_for(castle) if castle != null else TrapConfig.limit(1)]
+	if decoy_mode and castle != null:
+		right = "%d/%d" % [plan.decoy_traps.size(), DefensePlan.decoy_limit(castle)]
 	return [left, Lang.t("zablokowana") if not problem.is_empty() else right]
 
 
@@ -643,7 +719,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var count := TrapConfig.count() if trap_mode else squads.size()
 	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, count, first if not trap_mode else 0,
-			trap_mode)
+			trap_mode, has_decoy_button())
 	if touch.pressed:
 		_pressed = t
 		if t != Target.NONE:
@@ -710,7 +786,8 @@ func _picker_input(touch: InputEventScreenTouch) -> bool:
 		return true
 	if picking and touch.pressed:
 		picking = false
-		var under := target_at(touch.position, get_viewport_rect().size, content_left, content_right, squads.size(), first)
+		var under := target_at(touch.position, get_viewport_rect().size, content_left, content_right, squads.size(), first, false,
+				has_decoy_button())
 		if under == Target.NONE or under == Target.TASK:
 			get_viewport().set_input_as_handled()
 			_pressed = Target.NONE
@@ -724,6 +801,8 @@ func _picker_input(touch: InputEventScreenTouch) -> bool:
 func activate(t: int) -> void:
 	if t != Target.TASK and t != Target.PANEL:
 		picking = false
+	if t < Target.SQUAD and t != Target.TRACE:
+		trace_mode = false  # inny przycisk niż oddział odwołuje czekający ślad (#448)
 	if trap_mode and t >= Target.SQUAD:
 		trap_kind = clampi(t - Target.SQUAD, 0, TrapConfig.count() - 1)
 		var problem := TrapConfig.requirement_problem(trap_kind, castle, research, age) if castle != null else ""
@@ -735,6 +814,7 @@ func activate(t: int) -> void:
 		return
 	if t == Target.CREW:
 		trap_mode = false
+		decoy_mode = false
 		changed.emit(Lang.t(HINT))
 		return
 	if t >= Target.SQUAD:
@@ -756,6 +836,16 @@ func activate(t: int) -> void:
 		Target.REACH:
 			show_tower_reach = not show_tower_reach
 			changed.emit(Lang.t("Zasięg wież: %s") % (Lang.t("widać") if show_tower_reach else Lang.t("ukryty")))
+		Target.TRACE:
+			if plan.trace_squad == selected_id() and not trace_mode:
+				plan.clear_trace()
+				changed.emit(Lang.t("Oddział %d: bez fałszywego śladu") % (selected + 1))
+			else:
+				trace_mode = not trace_mode
+				hint.emit(Lang.t(TRACE_HINT) if trace_mode else Lang.t(HINT))
+		Target.DECOYS:
+			decoy_mode = not decoy_mode
+			hint.emit(Lang.t(DECOY_HINT) if decoy_mode else Lang.t(TRAP_HINT))
 		Target.TOWERS:
 			plan.tower_priority = (plan.tower_priority + 1) % DefensePlan.TOWER_PRIORITY_NAMES.size()
 			changed.emit(tower_text(plan.tower_priority))
@@ -803,6 +893,12 @@ func _draw_screen() -> void:
 		_draw_card()
 		# włączony zasięg wież: przycisk wciśnięty
 		Hud.paint_button(self, reach_rect(content_left), Lang.t(REACH_LABEL), _pressed == Target.REACH or show_tower_reach, false)
+		if has_decoy_button():
+			# wciśnięty: czeka na kratkę albo wybrany oddział ma już ślad (#448)
+			Hud.paint_button(self, trace_rect(content_left), Lang.t(TRACE_LABEL), _pressed == Target.TRACE or trace_mode
+					or (plan.trace_squad != 0 and plan.trace_squad == selected_id()), false)
+	if trap_mode and has_decoy_button():
+		Hud.paint_button(self, decoys_rect(content_left), Lang.t(DECOY_LABEL), _pressed == Target.DECOYS or decoy_mode, false)
 	if not trap_mode and squads.is_empty():
 		return
 	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
@@ -872,8 +968,11 @@ func _draw_traps_bar(view: Vector2) -> void:
 	PixelFont.draw_text(self, at, text[0], Palette.INK)
 	PixelFont.draw_right(self, right, at.y, text[1], Palette.THATCH[2])
 	var cost_at := Vector2(at.x + PixelFont.text_width(text[0]) + TRAP_GAP, at.y)
-	RecruitPanel.draw_requirements(self, cost_at, right - PixelFont.text_width(text[1]) - TRAP_GAP,
-			trap_items(trap_kind, economy, goods))
+	if decoy_mode:
+		PixelFont.draw_text(self, cost_at, Lang.t("fałszywa, za darmo"), Palette.THATCH[2])
+	else:
+		RecruitPanel.draw_requirements(self, cost_at, right - PixelFont.text_width(text[1]) - TRAP_GAP,
+				trap_items(trap_kind, economy, goods))
 	for k in TrapConfig.count():
 		var r := tile_rect(view, content_left, k)
 		var active := _pressed == Target.SQUAD + k or trap_kind == k

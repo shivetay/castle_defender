@@ -63,6 +63,7 @@ building.bastion,budynki,Bastion,Bastion,Bastion,Bastion,OK,EN draft,32,32,,epok
 building.gold_mine,budynki,Kopalnia złota,Szyb złota,Gold mine,Gold mine,OK,EN draft,65,42,,#1036
 building.gold_foundry,budynki,Odlewnia złota,Odlewnia,Gold foundry,Foundry,OK,EN draft,66,56,,#1038
 building.exchange,budynki,Kantor,Kantor,Exchange,Exchange,OK,EN draft,30,40,,#1040 (od poz. 13 Bank, #1041)
+building.decoy_tower,budynki,Fałszywe stanowisko,Makieta,Decoy tower,Decoy,OK,EN draft,91,51,,#448
 building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
@@ -294,6 +295,8 @@ tech.u16,badania,Ukochany władca III,,Beloved ruler III,,OK,EN draft,87,78,,
 tech.s1,badania,Tropiciele,,Trackers,,OK,EN draft,46,38,,
 tech.s2,badania,Ogniska sygnałowe,,Signal fires,,OK,EN draft,81,55,,
 tech.s3,badania,Dom zwiadowców,,Scouts' house,,OK,EN draft,70,58,,
+tech.s4,badania,Fałszywe ślady,,False trails,,OK,EN draft,66,55,,#448
+tech.s6,badania,Fałszywe stanowiska,,Decoy towers,,OK,EN draft,91,56,,#448
 tech.s5,badania,Doktryna,,Doctrine,,OK,EN draft,37,37,,
 tech.s14,badania,Kancelaria władcy,,Ruler's chancery,,OK,EN draft,81,73,,
 tech.s8,badania,Sieć szpiegów,,Spy network,,OK,EN draft,61,51,,

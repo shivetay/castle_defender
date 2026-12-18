@@ -185,7 +185,7 @@ func _draw_glints() -> void:
 ## Dym: kłęby z komina (prawa trzecia część dachu) unoszą się, dryfują na boki i bledną.
 func _draw_smoke() -> void:
 	for id in grid.draw_order():
-		var kind := grid.kinds[id]
+		var kind := CastleView.display_kind(grid, id)
 		if grid.levels[id] < 1 or not smokes(kind, grid.buildings[id].position):
 			continue
 		var top := chimney(id)
@@ -295,7 +295,7 @@ static func villager_routes(g: BuildGrid) -> Array[Vector4i]:
 	for id in g.draw_order():
 		if routes.size() >= MAX_VILLAGERS:
 			break
-		var kind := g.kinds[id]
+		var kind := CastleView.display_kind(g, id)
 		if g.levels[id] < 1 or not _has_folk(kind):
 			continue
 		var r := g.buildings[id]
@@ -424,11 +424,11 @@ static func _walk(start: Vector2i, walls: Dictionary[Vector2i, bool]) -> Array[V
 func _flag_spots() -> Array[Vector4i]:
 	var spots: Array[Vector4i] = []
 	for id in grid.draw_order():
-		var kind := grid.kinds[id]
+		var kind := CastleView.display_kind(grid, id)
 		if grid.levels[id] < 1:
 			continue
 		var lean := CastleView.lean_of(grid, id)
-		var fl := textures.flags(kind, grid.levels[id], int(states.get(id, BuildingTypes.State.INTACT)),
+		var fl := textures.flags(kind, CastleView.display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
 				grid.wall_mask(id), grid.is_vertical(id), lean, grid.cells_of(id))
 		if fl.is_empty():
 			continue

@@ -2696,10 +2696,12 @@ static func _tower_breaker(unit: int) -> bool:
 
 
 ## Id baszt bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
+## Fałszywe stanowisko (#448) też: nie strzela, ale atakujący biorą je za basztę i ściąga ich na siebie.
 func _tower_ids() -> Array[int]:
 	if not _towers_listed:
 		for id: int in structures:
-			if BuildingTypes.is_tower(structures[id].kind):
+			var kind := structures[id].kind
+			if BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.DECOY_TOWER:
 				_towers.append(id)
 		_towers.sort()
 		_towers_listed = true

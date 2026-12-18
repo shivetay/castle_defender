@@ -2397,3 +2397,23 @@ Cele w ataku,Targets in attack
 Na końcu idą na donżon. Konnica i machiny mają własne cele.,"Last, they march on the keep. Cavalry and machines have their own targets."
 "Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu.","Each level of the Scouts' outpost above the first reveals %d%% more of the castle, up to %d%% in total. The level at the moment you send the scouts counts."
 W zamku stoi tylko jeden taki budynek.,A castle holds only one building of this kind.
+Fałszywe stanowisko,Decoy tower
+skrót:Makieta,Decoy
+Fałszywe ślady,False trails
+Fałszywe stanowiska,Decoy towers
+jeden oddział załogi zostawia zwiadowcom fałszywy ślad w innym miejscu,one garrison squad leaves scouts a false trail elsewhere
+budynek Fałszywe stanowisko: w zwiadzie wygląda jak baszta i daje 2 fałszywe pułapki,Decoy tower building: looks like a tower to scouts and gives 2 decoy traps
+"Makieta: w zwiadzie wygląda jak baszta, nie strzela; daje 2 fałszywe pułapki","Mock-up: looks like a tower to scouts, does not shoot; gives 2 decoy traps"
+Ślad,Trail
+Fałszywe,Decoys
+"Fałszywy ślad: dotknij kratki, gdzie zwiad ma go widzieć",False trail: tap the tile where scouts should see it
+"Fałszywe pułapki: zwiad je widzi, w bitwie nie działają","Decoy traps: scouts see them, no effect in battle"
+Fałszywa pułapka: %s (%d/%d),Decoy trap: %s (%d/%d)
+Limit fałszywych pułapek: %d,Decoy trap limit: %d
+Oddział %d: bez fałszywego śladu,Squad %d: no false trail
+Oddział %d: fałszywy ślad dla zwiadu,Squad %d: false trail for scouts
+"fałszywa, za darmo","decoy, free"
+Tu stoi inny oddział,Another squad stands here
+"W raporcie zwiadu i w trakcie ataku przeciwnik widzi zwykłą basztę, ty widzisz drewnianą makietę. Makieta nie strzela, nie potrzebuje załogi i jest dużo słabsza od baszty. Nie da się jej ulepszyć.","In the scout report and during the attack the enemy sees an ordinary tower, you see a wooden mock-up. The mock-up does not shoot, needs no crew and is much weaker than a tower. It cannot be upgraded."
+"Każda gotowa makieta daje %d fałszywe pułapki ponad limit, za darmo. Stawiasz je na ekranie Obrona: Pułapki, potem Fałszywe. Zwiad widzi je jak prawdziwe, w bitwie nie działają. Najwyżej %d makiety na zamek.","Each finished mock-up gives %d decoy traps above the limit, for free. Place them on the Defence screen: Traps, then Decoys. Scouts see them as real ones, they do nothing in battle. At most %d mock-ups per castle."
+"Po badaniu Fałszywe ślady przycisk Ślad na ekranie Obrona wskazuje miejsce, w którym zwiad zobaczy wybrany oddział. Prawdziwego miejsca i trasy patrolu raport nie pokaże, a w bitwie oddział stoi tam, gdzie go postawisz. Zamek ma jeden ślad.","After the False trails research the Trail button on the Defence screen marks the place where scouts will see the selected squad. The report does not show its real place or patrol route, and in battle the squad stands where you put it. A castle has one trail."
