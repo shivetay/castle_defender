@@ -2361,3 +2361,7 @@ Temat perków: %s.,Perk theme: %s.
 Zmienić perk za %d Zł?,Change perk for %d Zł?
 Stracisz: %s,You lose: %s
 Dostaniesz: %s,You get: %s
+Cele w ataku,Targets in attack
+"Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje.","Infantry and ranged units first hit an enemy in range, then a tower that shoots at them."
+"Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców.","Then they chase an enemy in sight; with none, they wreck a nearby Economy or Crafts building."
+Na końcu idą na donżon. Konnica i machiny mają własne cele.,"Last, they march on the keep. Cavalry and machines have their own targets."

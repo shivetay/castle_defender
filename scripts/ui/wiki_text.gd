@@ -441,6 +441,11 @@ static func class_entries() -> Array[Entry]:
 	sniper.body.append(Lang.t("Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie."))
 	sniper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SNIPER_UNITS)))
 	out.append(sniper)
+	var targets := Entry.new(Lang.t("Cele w ataku"), -1)
+	targets.body.append(Lang.t("Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje."))
+	targets.body.append(Lang.t("Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców."))
+	targets.body.append(Lang.t("Na końcu idą na donżon. Konnica i machiny mają własne cele."))
+	out.append(targets)
 	var legacy := Entry.new(Lang.t("Dziedzictwo"), -1)
 	legacy.body.append(Lang.t("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon."))
 	legacy.body.append(Lang.t("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.") %
