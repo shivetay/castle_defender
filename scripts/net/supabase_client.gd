@@ -37,9 +37,9 @@ signal attack_launched(launch: Dictionary, error: String)
 signal scout_sent(send: Dictionary, error: String)
 ## Raporty zwiadu (#28, ScoutNet.parse_reports); `ok` = serwer odpowiedział.
 signal scout_reports_loaded(rows: Array[Dictionary], ok: bool)
-## Odpowiedź `ranking` (#27): wiersze tabeli rodzaju `kind` (RankingBoard.Kind). `ok` false: błąd sieci
+## Odpowiedź `ranking` (#27): wiersze tabeli rodzaju `kind` (RankingBoard.Kind) epoki `age`. `ok` false: błąd sieci
 ## albo serwera.
-signal ranking_loaded(kind: int, rows: Array[RankingBoard.Row], ok: bool)
+signal ranking_loaded(kind: int, age: int, rows: Array[RankingBoard.Row], ok: bool)
 ## Odpowiedź `ranking` z Salą chwały (#877, RankingBoard.Kind.HALL). `ok` false: błąd sieci albo serwera.
 signal hall_loaded(board: HallOfFame.Board, ok: bool)
 ## Odpowiedź `season` (#640, SeasonState.parse_response); `state` null, gdy `ok` false (błąd sieci albo serwera)
@@ -103,6 +103,11 @@ signal ads_loaded(catalog: AdNet.Catalog, ok: bool)
 signal ad_started(start: Dictionary, error: String)
 signal ad_polled(result: Dictionary, ok: bool)
 signal boosts_loaded(boosts: Array[PackedInt64Array], ok: bool)
+## Zakupy w Google Play (#894): katalog paczek (`ok` = false: brak połączenia), zgoda przed zapłatą i wynik
+## potwierdzenia (BillingNet.parse_start, parse_confirm) albo kod błędu (`error`, pusty przy sukcesie).
+signal purchases_loaded(catalog: BillingNet.Catalog, ok: bool)
+signal purchase_started(start: Dictionary, error: String)
+signal purchase_confirmed(result: Dictionary, error: String)
 ## Flagi z panelu admina (#280) przyszły z serwera (`ok`) albo pobranie się nie udało (zostają stare).
 signal flags_loaded(ok: bool)
 ## Wieści na Tablicy z serwera (#761): ok false przy błędzie; lista w `news` zostaje wtedy bez zmian.
@@ -168,6 +173,7 @@ enum ScoutCall { NONE, SEND, REPORTS }
 enum ShopCall { NONE, CATALOG, CLAIM, MERCHANT }
 
 enum AdCall { NONE, CATALOG, START, POLL, BOOSTS }
+enum PurchaseCall { NONE, CATALOG, START, CONFIRM }
 ## Żądanie poczty w toku (#411).
 enum MailCall { NONE, INBOX, CLAIM, READ }
 enum RulerCall { NONE, STATE, CHOOSE, PREFS }
@@ -225,11 +231,13 @@ var _revenge_of := ""
 ## Start i koniec ataku na gracza (#240) idą osobnym połączeniem, po jednym naraz.
 var _attack: HTTPRequest
 var _attack_call: int = AttackCall.NONE
-## Tabela rankingu (#27) idzie osobnym połączeniem; naraz jedno żądanie, a prośba o inny rodzaj
-## w trakcie czeka w `_ranking_next`.
+## Tabela rankingu (#27) idzie osobnym połączeniem; naraz jedno żądanie, a prośba o inną tabelę
+## (rodzaj albo epokę) w trakcie czeka w `_ranking_next` i `_ranking_next_age`.
 var _ranking: HTTPRequest
 var _ranking_kind := -1
+var _ranking_age := 0
 var _ranking_next := -1
+var _ranking_next_age := 0
 ## Stan sezonu (#640) idzie osobnym połączeniem, naraz jedno żądanie; odświeżany co SeasonState.REFRESH_S.
 var _season: HTTPRequest
 var _season_busy := false
@@ -265,6 +273,8 @@ var _shop: HTTPRequest
 var _shop_call: int = ShopCall.NONE
 var _ads: HTTPRequest
 var _ads_call: int = AdCall.NONE
+var _purchase: HTTPRequest
+var _purchase_call: int = PurchaseCall.NONE
 ## Poczta władcy (#411) idzie osobnym połączeniem, naraz jedno żądanie; odczyty czekają w kolejce.
 var _mail: HTTPRequest
 var _mail_call: int = MailCall.NONE
@@ -510,6 +520,10 @@ func _ready() -> void:
 	_ads.timeout = TIMEOUT_S
 	add_child(_ads)
 	_ads.request_completed.connect(_on_ads_completed)
+	_purchase = HTTPRequest.new()
+	_purchase.timeout = TIMEOUT_S
+	add_child(_purchase)
+	_purchase.request_completed.connect(_on_purchase_completed)
 	_mail = HTTPRequest.new()
 	_mail.timeout = TIMEOUT_S
 	add_child(_mail)
@@ -659,6 +673,11 @@ static func is_test_renderer(adapter: String) -> bool:
 ## Czy konto gracza jest powiązane z logowaniem (Google), czyli nie jest już kontem gościa.
 func is_google_linked() -> bool:
 	return session != null and not session.is_anonymous
+
+
+## Czy logowanie Google czeka na odpowiedź serwera.
+func google_busy() -> bool:
+	return _google_call != GoogleCall.NONE
 
 
 ## Wiąże konto z Google tokenem ID z wtyczki (`nonce` to surowy nonce, którego skrót dostał Google).
@@ -943,25 +962,27 @@ func handle_targets(result: int, code: int, body: String) -> void:
 	targets_found.emit(TargetSearch.parse_response(SupabaseConfig.parse_json(body)), true, false)
 
 
-## Tabela rankingu `kind` (RankingBoard.Kind, #27); wynik przychodzi w `ranking_loaded`, a Sala chwały (#877)
-## w `hall_loaded`. False, gdy nie ma sieci. Gdy trwa żądanie innego rodzaju, ten idzie zaraz po nim.
-func load_ranking(kind: int) -> bool:
+## Tabela rankingu `kind` (RankingBoard.Kind, #27) epoki `age`; wynik przychodzi w `ranking_loaded`, a Sala chwały (#877)
+## w `hall_loaded`. False, gdy nie ma sieci. Gdy trwa żądanie innej tabeli, ta idzie zaraz po nim.
+func load_ranking(kind: int, age: int) -> bool:
 	if not is_online() or user_id().is_empty():
 		return false
 	if _ranking_kind >= 0:
-		# ten sam rodzaj już idzie; inny czeka (prośba o bieżący nie kasuje czekającego)
-		if kind != _ranking_kind:
+		# ta sama tabela już idzie; inna czeka (prośba o bieżącą nie kasuje czekającej)
+		if kind != _ranking_kind or age != _ranking_age:
 			_ranking_next = kind
+			_ranking_next_age = age
 		return true
 	_ranking_kind = kind
+	_ranking_age = age
 	if fake_transport:
-		sent_requests.append({"path": RankingBoard.PATH, "body": RankingBoard.request(kind)})
+		sent_requests.append({"path": RankingBoard.PATH, "body": RankingBoard.request(kind, age)})
 		return true
 	if _ranking == null:
 		_ranking_kind = -1
 		return false
 	var err := _ranking.request(config.url + RankingBoard.PATH, rest_headers(), HTTPClient.METHOD_POST,
-			JSON.stringify(RankingBoard.request(kind)))
+			JSON.stringify(RankingBoard.request(kind, age)))
 	if err != OK:
 		handle_ranking(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	return true
@@ -970,6 +991,7 @@ func load_ranking(kind: int) -> bool:
 ## Obsługa odpowiedzi `ranking` (bez sieci, wołana też z testów).
 func handle_ranking(result: int, code: int, body: String) -> void:
 	var kind := _ranking_kind
+	var age := _ranking_age
 	_ranking_kind = -1
 	if kind < 0:
 		return
@@ -977,13 +999,13 @@ func handle_ranking(result: int, code: int, body: String) -> void:
 	if kind == RankingBoard.Kind.HALL:
 		hall_loaded.emit(HallOfFame.parse_response(SupabaseConfig.parse_json(body)) if ok else HallOfFame.Board.new(), ok)
 	elif not ok:
-		ranking_loaded.emit(kind, [] as Array[RankingBoard.Row], false)
+		ranking_loaded.emit(kind, age, [] as Array[RankingBoard.Row], false)
 	else:
-		ranking_loaded.emit(kind, RankingBoard.parse_response(SupabaseConfig.parse_json(body), kind), true)
+		ranking_loaded.emit(kind, age, RankingBoard.parse_response(SupabaseConfig.parse_json(body), kind, age), true)
 	var next := _ranking_next
 	_ranking_next = -1
 	if next >= 0:
-		load_ranking(next)
+		load_ranking(next, _ranking_next_age)
 
 
 ## Stan sezonu gracza (#640); wynik przychodzi w `season_loaded`. False, gdy nie ma sieci. Prośba w trakcie
@@ -1413,7 +1435,7 @@ func load_shop() -> bool:
 ## Katalog wozu kupca (#268, `public.merchant_catalog`); odpowiedź w `merchant_loaded`. False: brak sieci albo inne
 ## żądanie sklepu jeszcze trwa.
 func load_merchant() -> bool:
-	return _shop_send(ShopCall.MERCHANT, ShopNet.MERCHANT_PATH, {})
+	return _shop_send(ShopCall.MERCHANT, ShopNet.MERCHANT_PATH, ShopNet.merchant_request())
 
 
 ## Czy wóz kupca stoi teraz przy zamku (#268, ADR 0120): flaga wizyty aktywna i z oboma końcami okna. Tylko
@@ -1543,6 +1565,59 @@ func _ads_send(call: int, path: String, method: int, body: Dictionary) -> bool:
 func _on_ads_completed(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_ads(_ads_call, result, code, body.get_string_from_utf8(), FeatureFlags.date_from_headers(headers))
+
+
+## Płatne paczki złota (#894, Edge Function `purchase`); odpowiedź w `purchases_loaded`. False: brak sieci albo inne
+## żądanie zakupów jeszcze trwa (tak samo niżej).
+func load_purchases() -> bool:
+	return _purchase_send(PurchaseCall.CATALOG, BillingNet.catalog_request())
+
+
+## Zgoda serwera na zakup oferty `offer_id` przed zapłatą; odpowiedź w `purchase_started`.
+func start_purchase(offer_id: int) -> bool:
+	return _purchase_send(PurchaseCall.START, BillingNet.start_request(offer_id))
+
+
+## Token opłaconego zakupu do sprawdzenia w Google; odpowiedź w `purchase_confirmed`.
+func confirm_purchase(product: String, token: String) -> bool:
+	return _purchase_send(PurchaseCall.CONFIRM, BillingNet.confirm_request(product, token))
+
+
+## Obsługa odpowiedzi zakupów (bez sieci, wołana też z testów). Treści odpowiedzi nie logujemy.
+func handle_purchase(call: int, result: int, code: int, body: String) -> void:
+	_purchase_call = PurchaseCall.NONE
+	var data: Variant = SupabaseConfig.parse_json(body)
+	var error := edge_error(result, code, body)
+	match call:
+		PurchaseCall.CATALOG:
+			purchases_loaded.emit(BillingNet.parse_catalog(data if error.is_empty() else null), error.is_empty())
+		PurchaseCall.START:
+			var start := BillingNet.parse_start(data) if error.is_empty() else {}
+			purchase_started.emit(start, REJECTED_ERROR if error.is_empty() and start.is_empty() else error)
+		PurchaseCall.CONFIRM:
+			var done := BillingNet.parse_confirm(data) if error.is_empty() else {}
+			purchase_confirmed.emit(done, REJECTED_ERROR if error.is_empty() and done.is_empty() else error)
+
+
+func _purchase_send(call: int, body: Dictionary) -> bool:
+	if _purchase_call != PurchaseCall.NONE or not is_online() or user_id().is_empty():
+		return false
+	_purchase_call = call
+	if fake_transport:
+		sent_requests.append({"call": call, "path": BillingNet.PATH, "body": body})
+		return true
+	if _purchase == null:
+		_purchase_call = PurchaseCall.NONE
+		return false
+	var err := _purchase.request(config.url + BillingNet.PATH, rest_headers(), HTTPClient.METHOD_POST, JSON.stringify(body))
+	if err != OK:
+		handle_purchase(call, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_purchase_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_purchase(_purchase_call, result, code, body.get_string_from_utf8())
 
 
 ## Skrzynka poczty władcy (#411, `public.mail_inbox`); odpowiedź w `mail_loaded`. False: brak sieci albo inne
@@ -1698,7 +1773,7 @@ func _on_tax_completed(result: int, code: int, _headers: PackedStringArray, body
 	handle_tax(_tax_call, result, code, body.get_string_from_utf8())
 
 
-## Koniec ochrony nowego gracza (#1124) po wyłączeniu albo ukończeniu samouczka; po sukcesie `newcomer_loaded(0)`. False: brak
+## Koniec ochrony nowego gracza (#1124) po wyłączeniu samouczka; po sukcesie `newcomer_loaded(0)`. False: brak
 ## sieci albo stan ochrony jest w drodze. Wtedy gra ponawia rezygnację po następnym `newcomer_loaded`.
 func end_newcomer_protection() -> bool:
 	return _newcomer_send(NewcomerCall.END, NewcomerNet.END_PATH)

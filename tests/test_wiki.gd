@@ -59,6 +59,7 @@ func test_pvp_entries() -> bool:
 	assert_true(text.contains(TreasuryPanel.TITLE) and text.contains("okienku władcy"), "gdzie jest Skarbiec (#832)")
 	assert_true(text.contains("herb, odznakę, tytuł") and text.contains("trofea"), "co wybierasz w Skarbcu")
 	assert_true(text.contains("Bez połączenia"), "Skarbiec offline")
+	assert_true(text.contains("Ranking każdej epoki jest osobny") and text.contains("Po pierwszej bitwie"), "ranking z zakładkami epok (ADR 0177)")
 	assert_true(text.contains("zestaw portretu") and text.contains(RulerLookPanel.TITLE) and text.contains("na zawsze"),
 			"zestawy portretu: co dają, gdzie się wybiera, trwałość (#60)")
 	assert_true(text.contains("ozdoba") and text.contains("w sklepie") and text.contains("od admina")
@@ -91,6 +92,7 @@ func test_start_entry() -> bool:
 	assert_true(text.contains("Wchodzą z niego fale 2 i 4") and text.contains("wszystkie fale wchodzą z pierwszego"),
 			"obóz zależy od fali (ADR 0171)")
 	assert_true(text.contains("bez pustej w środku"), "fale po kolei (ADR 0172)")
+	assert_true(text.contains("własne rozkazy") and text.contains("tylko w tej samej fali"), "rozkazy każdej fali (ADR 0176)")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
@@ -155,6 +157,18 @@ func test_general_source() -> bool:
 		elif Generals.SHOP[kind]:
 			want = WikiText.GENERAL_SHOP
 		assert_true(_text(e).contains(want), "%s: źródło" % Generals.NAMES[kind])
+	return true
+
+
+## Tematy perków generałów (#1184): każdy generał podaje swój temat, a dział mówi o wyborze i opłacie za zmianę.
+func test_general_perk_themes() -> bool:
+	var entries := WikiText.entries(S.GENERALS)
+	for e in entries.slice(0, Generals.count()):
+		assert_true(_text(e).contains("Temat perków: "), "temat przy generale")
+	var perks := _text(entries[-1])
+	assert_true(perks.contains("Pierwszy wybór jest darmowy"), "opłata za zmianę")
+	for t in Generals.THEME_NAMES.size():
+		assert_true(perks.contains("%s: " % Generals.THEME_NAMES[t].capitalize()), "temat %s" % Generals.THEME_NAMES[t])
 	return true
 
 
@@ -240,7 +254,8 @@ func test_building_entries() -> bool:
 	assert_true(watch.contains(WikiText.WAVE_LIMIT_TEXT), "Strażnica: limit nagród za fale (#1156)")
 	var market := _text(_find(buildings, BuildingTypes.name_of(K.MARKET)))
 	assert_true(market.contains("zakładkach") and market.contains("pinezka"), "Targ: zakładki i pinezka (#860)")
-	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę"), "Targ: wóz kupca (#268)")
+	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę") and market.contains("za obejrzenie reklamy"), "Targ: wóz kupca (#268)")
+	assert_true(market.contains("złoto za pieniądze") and market.contains("z końcem sezonu") and market.contains("konta Google"), "Targ: paczki za pieniądze (#894)")
 	assert_true(market.contains("przełącznik Wóz kupca"), "Targ: push o wozie i jego przełącznik (#1013)")
 	assert_true(_text(_find(buildings, BuildingTypes.name_of(K.FORGE))).contains(WikiText.FOCUS_TEXT),
 		"Kuźnia: skupienie produkcji (#981)")
@@ -253,6 +268,10 @@ func test_building_entries() -> bool:
 	assert_true(bastion.contains("obraca grot") and bastion.contains("od szyi"), "Bastion: grot i szyja (#959)")
 	assert_true(bastion.contains("Krzyżowy ogień (O17)") and bastion.contains("pod murem"), "Bastion: O17 (#959)")
 	assert_true(bastion.contains("Wymaga badania: Szkoła włoska"), "Bastion: O14")
+	for k: int in [K.PALISADE, K.GATE, K.TOWER, K.ROUND_TOWER, K.BASTION]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(k))).contains("Machikuły (O9)"), "machikuły w haśle (#445)")
+	assert_true(bastion.contains("Kot i Wóz wojenny osłaniają"), "osłony przed machikułami (ADR 0187)")
+	assert_true(not _text(_find(buildings, BuildingTypes.name_of(K.RAMPART))).contains("Machikuły"), "Wał bez machikuł")
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
 	var store := _text(_find(buildings, BuildingTypes.name_of(K.WAREHOUSE)))
 	assert_true(store.contains("raz na dobę chroni przez 8 h 60% zapasów przed łupem zamiast 50%"),
@@ -282,6 +301,10 @@ func test_building_entries() -> bool:
 	assert_true(scouts.contains("Raport o graczu jest ważny dobę"), "Stanica zwiadu: ważność raportu o graczu")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
+	assert_true(scouts.contains("o 1% zamku więcej") and scouts.contains("najwyżej 80%"), "Stanica zwiadu: zasięg z poziomem (#392)")
+	for kind: int in [K.SCOUT_HOUSE, K.SIGNAL_TOWER]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("W zamku stoi tylko jeden taki budynek"),
+				"%d: jeden na zamek (#392)" % kind)
 	assert_true(scouts.contains("Ostatnio zwiadowany gracz stoi pierwszy"), "Chata tropicieli: cel zwiadu w Wyprawie (ADR 0162)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")
@@ -320,6 +343,8 @@ func test_building_entries() -> bool:
 		assert_true(entry.contains("Od poziomu V.1 (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle")
 				and entry.contains("Bank dokłada 20% złota") and entry.contains("(+10% podatku i Bank to +30%)")
 				and entry.contains("bierze tylko 90% złota"), "Bank w hasłach Kantora, Kopalni i Poborcy (#1041)")
+	for entry: String in [gold_mine, collector]:
+		assert_true(entry.contains("Prawo targowe (epoka III) dokłada 2% złota"), "Prawo targowe w hasłach Kopalni i Poborcy (#449)")
 	assert_true(collector.contains("0% / +5% / +10%") and collector.contains("(+10% to -10)")
 			and collector.contains("po 24 h"), "Poborca: podatek z danych (#1037)")
 	assert_true(collector.contains("przeciwnik wylosował twój zamek"), "Poborca: stawka z chwili losowania przeciwnika")
@@ -367,9 +392,15 @@ func test_class_entries() -> bool:
 	assert_true(sniper.contains(UnitTypes.unit_name(U.RAM)) and sniper.contains(UnitTypes.unit_name(U.BOMBARD))
 			and not sniper.contains(UnitTypes.unit_name(U.CARPENTER)) and not sniper.contains(UnitTypes.unit_name(U.MINER)),
 			"machiny Strzelca wyborowego bez Cieśli i Górnika (#964)")
+	var targets := _text(_find(classes, "Cele w ataku"))
+	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców") and targets.contains("donżon"),
+			"hasło Cele w ataku: baszta, Gospodarka i Wytwórcy, donżon (ADR 0185)")
 	var end := _text(_find(classes, "Koniec bitwy"))
 	assert_true(end.contains("10 s") and end.contains("3:00") and end.contains("polegną") and end.contains("ucieka"),
 			"hasło Koniec bitwy: zdobycie, czas, polegli i odwrót (#1155)")
+	var morale := _text(_find(classes, "Morale"))
+	assert_true(morale.contains("Poniżej 30") and morale.contains("Kodeks rycerski") and morale.contains("co najmniej 40")
+			and morale.contains("75%"), "hasło Morale z Kodeksem rycerskim (#606)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")
@@ -483,6 +514,7 @@ func test_tutorial_entry() -> bool:
 	assert_true(text.contains("zadanie obrony"), "obrona")
 	assert_true(text.contains("Wyprawę na pierwszy zamek"), "pierwsza Wyprawa")
 	assert_true(text.contains("wyłączysz w Ustawieniach"), "wyłączanie")
-	assert_true(text.contains("pierwszą dobę"), "ochrona nowego gracza (#1124)")
+	assert_true(text.contains("pierwszą dobę") and text.contains("aż zamek będzie gotowy"), "ochrona nowego gracza (#1124, #1185)")
+	assert_true(text.contains("dużo słabszych zamków"), "próg siły w doborze (#1185)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true

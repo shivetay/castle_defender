@@ -14,7 +14,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 ## Jak jest dziś w kodzie
 
 - Złoto to czwarty surowiec: 50 na start, łup z PvP, nagrody za boty (`20 + 10 × bot_idx`, [[ADR/0015-postep-kampanii-botow-na-serwerze|ADR 0015]]), fale PvE (razem 125, raz na zamek: od resetu albo startu sezonu, [[ADR/0152-reset-zamku-zeruje-fale|ADR 0152]], [[ADR/0024-fale-pve-limit-ekonomiczny|ADR 0024]]), darmowe oferty w Targu (do 100 na ofertę, [[ADR/0014-sklep-darmowe-oferty-z-odnowieniem|ADR 0014]]) i poczta władcy (do 500, [[ADR/0025-poczta-wladcy|ADR 0025]]).
-- Złoto nie ma limitu magazynu. Dają je budynki: Poborca podatkowy (G28, 1 zł na dobę × numer epoki zamku, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni|ADR 0090]]) i Kopalnia złota (G30, 2 zł za cykl 24/16/8 h, od poziomu 4 +1 zł, #1036, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]]). Złoto obu wpada do jednej skrzyni na najwyżej 7 dób (z gotowym Kantorem 10, G33, epoka IV, #1040), jeden odbiór zbiera oba, a liczy i wypłaca serwer. Budynki złota mają 3 poziomy na epokę, a każdy ich poziom kosztuje też złoto; badania kosztują złoto tylko przy technologiach przejścia epoki (5/10/15 zł w II/III/IV, [[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki|ADR 0175]]). Podatek Poborcy (#1037): stawka 0 / +5 / +10% złota Poborcy (nie Kopalni) za −1 morale załogi na start obrony za każdy punkt; stawkę trzyma serwer, zmiana raz na 24 h zamyka bieżącą dobę, a reszta setnych złotego przechodzi do następnego odbioru. Odlewnia złota (G31, epoka II, #1038) podnosi złoto Kopalni o 1 zł na cykl, a od poziomu 7 jako Mennica (G32, epoka III, #1039) o 2 zł. Ostatnie ogniwo łańcucha to Bank (G15 Bank i weksle, epoka V, #1041): Kantor od poziomu 13 daje +20% złota Kopalni i Poborcy (z podatkiem dodawanie: +10% podatku i Bank to +30%), a łup złota z zamku z Bankiem to 90% zwykłego; liczy serwer. Wytwórcy (łańcuch towarów) go nie zużywają ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]).
+- Złoto nie ma limitu magazynu. Dają je budynki: Poborca podatkowy (G28, 1 zł na dobę × numer epoki zamku, [[ADR/0090-poborca-podatkowy-zloto-ze-skrzyni|ADR 0090]]) i Kopalnia złota (G30, 2 zł za cykl 24/16/8 h, od poziomu 4 +1 zł, #1036, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]]). Złoto obu wpada do jednej skrzyni na najwyżej 7 dób (z gotowym Kantorem 10, G33, epoka IV, #1040), jeden odbiór zbiera oba, a liczy i wypłaca serwer. Budynki złota mają 3 poziomy na epokę, a każdy ich poziom kosztuje też złoto; badania kosztują złoto tylko przy technologiach przejścia epoki (5/10/15 zł w II/III/IV, [[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki|ADR 0175]]). Podatek Poborcy (#1037): stawka 0 / +5 / +10% złota Poborcy (nie Kopalni) za −1 morale załogi na start obrony za każdy punkt; stawkę trzyma serwer, zmiana raz na 24 h zamyka bieżącą dobę, a reszta setnych złotego przechodzi do następnego odbioru. Odlewnia złota (G31, epoka II, #1038) podnosi złoto Kopalni o 1 zł na cykl, a od poziomu 7 jako Mennica (G32, epoka III, #1039) o 2 zł. Prawo targowe (G7, epoka III, #449) dodaje 2% złota Poborcy i Kopalni. Ostatnie ogniwo łańcucha to Bank (G15 Bank i weksle, epoka V, #1041): Kantor od poziomu 13 daje +20% złota Kopalni i Poborcy (z podatkiem dodawanie: +10% podatku i Bank to +30%), a łup złota z zamku z Bankiem to 90% zwykłego; liczy serwer. Wytwórcy (łańcuch towarów) go nie zużywają ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]).
 - Zmiana doktryny zamku S5 kosztuje 100 zł, pierwszy wybór jest darmowy ([[ADR/0047-doktryny-zamku-s5|ADR 0047]]).
 - Zamiana perka władcy z linii na perk z S14 (A63 albo O29) kosztuje 500 zł raz; bez perka z linii jest darmowa ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]]).
 - Jedyny wydatek to rekrutacja i awans generałów (50 / 80 / 150, tymczasowe, [[Władca i generałowie]]). Żołnierze nie kosztują złota ([[Balans]]).
@@ -54,7 +54,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Zadania dzienne i tygodniowe | 3 × 10 dziennie, 50 tygodniowo | dzienne, tygodniowe | propozycja (0.4) |
 | Osiągnięcia | 10–100 | raz | propozycja (0.4) |
 | Reklama z nagrodą | ustawia panel admina (sztywna ilość) | limit doby oferty, łącznie tyle, ile ustawi panel (na start 30, [[ADR/0151-laczny-limit-reklam-z-panelu|ADR 0151]]) | [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]] |
-| Zakup w grze | paczki (niżej) | bez limitu ilości | propozycja |
+| Zakup w grze | paczki (niżej) | 1000 zł na sezon, paczka 6 razy w tygodniu | [[ADR/0167-platnosci-serwer-zgoda-limity-retencja\|ADR 0167]] |
 
 ## Na co idzie złoto
 
@@ -62,7 +62,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | --- | --- | --- |
 | Szkolenie generałów | rekrutacja 50, poziom 2: 80, poziom 3: 150, poziomy 4 i 5: np. 300 i 500 | do awansu potrzebne też PD z bitew; złoto bez PD nic nie daje |
 | Generał ze sklepu | 1 na epokę, cena w złocie z panelu admina | działa jak zwykły generał i zajmuje miejsce w limicie 3 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu\|ADR 0055]]) |
-| Wóz kupca | opcjonalna cena w złocie przy każdej ofercie z panelu admina | tylko w czasie wizyty, każda oferta raz na wizytę; sprzedaje serwer ([[ADR/0120-woz-kupca-wizyta-z-panelu-admina\|ADR 0120]]) |
+| Wóz kupca | opcjonalna cena w złocie przy każdej ofercie z panelu admina | tylko w czasie wizyty, każda oferta raz na wizytę; zamiast ceny oferta może być za reklamę ([[ADR/0174-oferty-wozu-kupca-za-reklame\|ADR 0174]]); sprzedaje serwer ([[ADR/0120-woz-kupca-wizyta-z-panelu-admina\|ADR 0120]]) |
 | Szybka bitwa (pominięcie oglądania) | 5 zł za bitwę: PvP, wyprawa, fala PvE (TYMCZASOWE) | wynik ten sam co po obejrzeniu; serwer liczy opłatę w granicy złota ([[ADR/0082-szybka-bitwa-za-zloto\|ADR 0082]]) |
 | Skrócenie budowy, badania, szkolenia | 1 zł za każde rozpoczęte 5 min do 1 h, potem 1 zł za 10 min; dokończenie od razu po cenie pozostałego czasu | dzienny limit, np. 24 h skróconego czasu; wymagań nie omija |
 | Ukryte technologie | badanie: złoto (np. 100–300 w epokach I–II) plus surowce | sidegrade, bez ★, nie liczy się do przejścia epoki |
@@ -98,8 +98,9 @@ Propozycja:
 
 - Reklamy tylko z nagrodą, włączane przyciskiem, nigdy wymuszone ani pełnoekranowe ([[Model wydania]]). Złoto za reklamę to 2–3 obejrzenia dziennie. Nagrodę przyznaje serwer po weryfikacji AdMob SSV (`ad_reward`, [[Backend PvP]]).
 - Zakupy przez Google Play Billing ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]), za flagą `purchases`, tylko po zalogowaniu kontem Google:
-  - v1: 3 paczki złota 50, 150 i 400 zł (TYMCZASOWE 4,99, 12,99 i 29,99 PLN), każda najwyżej 3 razy w tygodniu,
-    razem najwyżej 500 kupionego złota na sezon; 48 h przed końcem sezonu sprzedaż stoi,
+  - v1: 3 paczki złota 50, 150 i 400 zł (TYMCZASOWE 4,99, 12,99 i 29,99 PLN), każda najwyżej 6 razy w tygodniu,
+    razem najwyżej 1000 kupionego złota na sezon (obie liczby z panelu admina); kupić można w każdej chwili, a okienko przed zapłatą
+    ostrzega, że złoto przepadnie z końcem sezonu ([[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]]),
   - później: generałowie tylko za pieniądze (unikalni, ale równi), władcy z puli kupieckiej i kosmetyka, jako
     trwałe odblokowania przechodzące przez sezony,
   - poza planem: karta miesięczna, bonus za pierwszy zakup, przepustka, „bez reklam”.
@@ -109,7 +110,7 @@ Propozycja:
 
 - Saldo złota trzyma serwer. Propozycja: księga transakcji `gold_ledger` (konto, zmiana ±, źródło, id źródła, czas). Zapis tylko przez funkcje z `service_role`, gracz czyta wyłącznie własne wiersze (RLS), a saldo wynika z sumy. Do decyzji, czy księga zastępuje `private.ruler_gold_left`, czy go zasila.
 - Każdy wydatek złota idzie przez Edge Function albo RPC (np. `gold_spend`) z kluczem idempotencji. Klient nie odejmuje złota sam.
-- Zakupy: Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie. Zwrot za złoto niczego nie zabiera, zwrot za trwałe odblokowanie zabiera odblokowanie, po 3 zwrotach w sezonie blokada zakupów ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
+- Zakupy: serwer daje zgodę przed zapłatą, a opłacony zakup ze zgodą zawsze daje złoto ([[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]]). Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie. Zwrot za złoto niczego nie zabiera, zwrot za trwałe odblokowanie zabiera odblokowanie, po 3 zwrotach w sezonie blokada zakupów ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
 - Reklamy: `ad_reward` z AdMob SSV, nonce i nagrody w `ad_rewards`, oferty w `shop_offers` z limitem doby [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]].
 - Limity dzienne liczy serwer na swoim zegarze: złoto z PvP, z reklam i skracanie czasu.
 - Analityka bilansu: dzienne sumy źródeł i wydatków złota (agregaty, bez danych osobowych) oraz alarm na konta z nienaturalnym przyrostem złota.

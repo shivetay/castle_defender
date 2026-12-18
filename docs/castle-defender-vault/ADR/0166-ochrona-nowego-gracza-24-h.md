@@ -1,6 +1,7 @@
 # ADR 0166: Ochrona nowego gracza przez 24 h
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0181-slabe-zamki-i-ochrona-do-gotowosci|ADR 0181]] (ochrona do gotowości zamku, 5. fala jej nie kończy)
 - **Data:** 2026-12-15
 - **Issue:** #1124, #329
 

@@ -18,10 +18,14 @@ enum Winner { NONE = -1, ATTACKER, DEFENDER }
 enum EndReason { NONE, DESTROYED, CAPTURED, ATTACKERS_DEAD, TIME_LIMIT, ATTACKERS_ROUTED }
 ## Zdarzenia dla efektów bitwy (#101): strzał (od strzelca do celu), uderzenie w budynek, zawalenie.
 enum Fx { SHOT, HIT, COLLAPSE }
+## Stan oddziału w liczniku obok generała (squad_tally): na polu, w rezerwie, która jeszcze nie weszła, albo rozbity.
+enum SquadState { FIELD, RESERVE, BROKEN }
 ## Strzelec „wieża” w zdarzeniu SHOT (wieża nie jest jednostką).
 const FX_TOWER := -1
 ## Strzelec w zdarzeniu SHOT: działo w Baszcie artyleryjskiej (#629), kula zamiast strzały.
 const FX_GUN := -2
+## Strzelec w zdarzeniu SHOT: machikuły (#445), kamień z korony muru.
+const FX_STONES := -3
 ## Brak zagrożenia dla Rezerwy (#106).
 const NO_THREAT := Vector2i(-1, -1)
 
@@ -77,6 +81,9 @@ class Fighter:
 	## Priorytety celów (#756, ADR 0094): id baszty, którą atakujący burzy, bo stanął w jej zasięgu, albo 0.
 	## Trzyma się, aż baszta padnie albo jednostka się wycofa.
 	var tower := 0
+	## Gospodarka i Wytwórcy w polu widzenia (#1195): id budynku, który atakujący burzy, gdy nie ma już wroga
+	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie albo jednostka się wycofa.
+	var economy := 0
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -223,6 +230,9 @@ var _sq_goal: Dictionary[int, int] = {}
 ## Id baszt bitwy rosnąco (_tower_ids, #756).
 var _towers: Array[int] = []
 var _towers_listed := false
+## Id budynków Gospodarki i Wytwórców rosnąco (_economy_ids, #1195).
+var _economy: Array[int] = []
+var _economy_listed := false
 ## Ostrzał: jedna kratka postoju na oddział (ustalana raz); stąd oddział strzela, bez dalszego marszu.
 var _sq_fire: Dictionary[int, Vector2i] = {}
 ## Fałszywy atak (#106): tick, w którym oddział doszedł pod swój odcinek (od niego liczy się FEINT_S).
@@ -282,8 +292,10 @@ var _queue: Array[int] = []
 var _field: Dictionary[int, bool] = {}
 ## Ticki wejścia następnej rezerwy, rosnąco (jedno na każde zwolnione miejsce).
 var _entries: Array[int] = []
-## Rozkazy rezerw wyprowadzone z planu 1. fali (oddział → rozkaz); plan ich nie trzyma.
+## Rozkazy rezerw, które weszły (oddział → rozkaz, _reserve_order): własne z planu albo wyprowadzone z 1. fali.
 var _reserve_orders: Dictionary[int, AttackPlan.Order] = {}
+## Tick wejścia oddziału rezerwy (ADR 0176); oddziałów, które stoją na polu od początku, tu nie ma.
+var _entered: Dictionary[int, int] = {}
 var _waves_ready := false
 ## Zdarzenie: [tick, Fx, jednostka albo FX_TOWER, x0, y0, x1, y1]. SHOT i HIT w podjednostkach
 ## (HIT: x1, y1 to punkt trafienia), COLLAPSE w kratkach (pozycja i rozmiar budynku).
@@ -463,22 +475,28 @@ func apply_research(side: int, research: Research) -> void:
 
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
 ## palisada i Kopiec z komendantem Budowniczym kopców (#31), a baszta przy Kopcu i Kopiec ze Strażnikiem motte
-## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789), a brama ze Strażnikiem bramy (#826). Zawsze od
+## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789), a brama ze Strażnikiem bramy (#826), a budynki
+## poza umocnieniami i Kopcem z perkiem Mocne domy (#1184). Zawsze od
 ## bazowej wytrzymałości, więc ponowne wywołanie nie mnoży premii drugi raz (review #187).
 func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
 	var motte := general_is(Side.DEFENDER, Generals.Kind.MOTTE_WARDEN)
 	var castellan := general_is(Side.DEFENDER, Generals.Kind.CASTELLAN)
 	var warden := general_is(Side.DEFENDER, Generals.Kind.GATE_WARDEN)
+	var houses := general_perk(Side.DEFENDER, Generals.Perk.STRONG_HOUSES)
 	for id: int in structures:
 		var st := structures[id]
 		var motte_part := motte and is_motte(st)
 		var castellan_part := castellan and fortification(st.kind)
 		var gate_part := warden and st.kind == BuildingTypes.Kind.GATE
+		var house_part := houses and not fortification(st.kind) and st.kind != BuildingTypes.Kind.MOUND
 		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part or castellan_part
-				or gate_part):
+				or gate_part or house_part):
 			continue
 		st.max_hp = st.base_hp
+		if house_part:
+			@warning_ignore("integer_division")
+			st.max_hp = st.max_hp * Generals.STRONG_HOUSES_HP_PERCENT / 100
 		if gate_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.GATE_WARDEN_HP_PERCENT / 100
@@ -514,15 +532,13 @@ func is_motte(st: Structure) -> bool:
 ## Wieszcz (#599) +15 morale i mniejszą utratę morale za poległych (loss_morale), Rycerz najemny (#600) ciężkiej
 ## piechocie +10% życia (max_hp_of), Komtur (#789) ciężkiej piechocie +10% życia i jej oddziałom +10 morale, a Budowniczy
 ## kopców, Strażnik motte i Kasztelan (#789) jako komendant wzmacniają umocnienia (_fortify). Resztę perków liczą
-## obrażenia, morale (add_squad_morale) i ruch (unit_damage, step_of). Bez wywołania bitwa jest taka jak bez generałów.
+## obrażenia, morale (add_squad_morale) i ruch (unit_damage, step_of). Z perków dodatkowych (#1184) od razu działają Pieśń,
+## Zaprawieni, Solidne machiny i Mocne domy. Bez wywołania bitwa jest taka jak bez generałów.
 func set_general(side: int, g: Generals.General) -> void:
 	if g == null or generals.has(side):
 		return
 	generals[side] = g.duplicate_general()
-	if g.kind == Generals.Kind.CHIEF:
-		add_side_morale(side, Generals.CHIEF_MORALE)
-	if g.kind == Generals.Kind.SEER:
-		add_side_morale(side, Generals.SEER_MORALE)
+	add_side_morale(side, Generals.start_morale(generals[side]))
 	if g.kind == Generals.Kind.MERCENARY_KNIGHT or g.kind == Generals.Kind.COMMANDER:
 		# ciężka piechota stoi już na polu, więc dostaje nową pełną wytrzymałość (jak Oblegający)
 		var heavy_squads: Array[int] = []
@@ -534,6 +550,9 @@ func set_general(side: int, g: Generals.General) -> void:
 		if g.kind == Generals.Kind.COMMANDER:
 			for squad in heavy_squads:
 				add_squad_morale(side, squad, Generals.COMMANDER_MORALE)
+	for f in fighters:
+		if f.side == side and f.alive() and _perk_hp_percent(f) != 100:
+			f.hp = max_hp_of(f)
 	if side == Side.DEFENDER:
 		_fortify()
 
@@ -633,6 +652,39 @@ func general_perk(side: int, perk: int) -> bool:
 	return generals.has(side) and generals[side].has_perk(perk)
 
 
+## Wytrzymałość jednostki `f` z perka dodatkowego (#1184): Zaprawieni (piechota) i Solidne machiny (inżynieria, artyleria).
+func _perk_hp_percent(f: Fighter) -> int:
+	if _infantry(f.unit) and general_perk(f.side, Generals.Perk.HARDENED):
+		return Generals.HARDENED_HP_PERCENT
+	if UnitTypes.unit_class(f.unit) == UnitTypes.ENGINEERING and general_perk(f.side, Generals.Perk.STURDY_ENGINES):
+		return Generals.STURDY_ENGINES_HP_PERCENT
+	return 100
+
+
+static func _shooter(unit: int) -> bool:
+	return UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED
+
+
+## Obrażenia strzelca `f` z perkiem Celne oko (#1184) w procentach.
+func _sharp_eye_percent(f: Fighter) -> int:
+	return Generals.SHARP_EYE_PERCENT if _shooter(f.unit) and general_perk(f.side, Generals.Perk.SHARP_EYE) else 100
+
+
+## Procent obrażeń `f` w jednostkę `enemy` z perka dodatkowego: Celne oko albo Pościg (#1184). Liczy go _roll razem
+## z rozrzutem, bo przy małych obrażeniach (łucznik 7) kilka procent znikałoby w zaokrągleniu.
+func perk_unit_percent(f: Fighter, enemy: Fighter) -> int:
+	if _shooter(enemy.unit) and general_perk(f.side, Generals.Perk.PURSUIT):
+		return Generals.PURSUIT_PERCENT
+	return _sharp_eye_percent(f)
+
+
+## Procent obrażeń `f` w budynek `s` z perka dodatkowego: Celne oko albo Wyłom (#1184), jak perk_unit_percent.
+func perk_structure_percent(f: Fighter, s: Structure) -> int:
+	if fortification(s.kind) and general_perk(f.side, Generals.Perk.BREACH):
+		return Generals.BREACH_PERCENT
+	return _sharp_eye_percent(f)
+
+
 static func _infantry(unit: int) -> bool:
 	var c := UnitTypes.unit_class(unit)
 	return c == RecruitmentConfig.UnitClass.LIGHT or c == RecruitmentConfig.UnitClass.HEAVY
@@ -640,7 +692,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15", "O17"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "U5"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -747,6 +799,8 @@ func step() -> void:
 		_moat_spikes()
 	if not stakes.is_empty() and tick % BattleConfig.TICK_HZ == 0:
 		_stakes_wound()
+	if tick % (BattleConfig.MACHICOLATION_EVERY_S * BattleConfig.TICK_HZ) == 0 and has_tech(Side.DEFENDER, "O9"):
+		_machicolations()
 	if tick % (RulerPerks.HEALER_EVERY_S * BattleConfig.TICK_HZ) == 0 and RulerPerks.heals(ruler_perk(Side.ATTACKER)):
 		_heal_attackers()
 	for id: int in structures:
@@ -805,8 +859,21 @@ static func _squad_key(side: int, squad: int) -> int:
 	return side * 10000 + squad
 
 
+## Morale oddziału, które widzi bitwa i gracz: prawdziwe (`morale`) albo próg Kodeksu rycerskiego (U5, #606), gdy
+## jest wyższy i jeszcze trzyma.
 func squad_morale(side: int, squad: int) -> int:
-	return int(morale.get(_squad_key(side, squad), BattleConfig.MORALE_START))
+	var key := _squad_key(side, squad)
+	var value := int(morale.get(key, BattleConfig.MORALE_START))
+	if value < BattleConfig.MORALE_U5_MIN and _code_holds(side, key):
+		return BattleConfig.MORALE_U5_MIN
+	return value
+
+
+## Czy Kodeks rycerski (U5, ADR 0189) trzyma morale oddziału `key`: załoga zamku z U5, która nie straciła jeszcze
+## MORALE_U5_LOSS_PERCENT składu.
+func _code_holds(side: int, key: int) -> bool:
+	return side == Side.DEFENDER and has_tech(side, "U5") \
+			and int(_sq_dead.get(key, 0)) * 100 < BattleConfig.MORALE_U5_LOSS_PERCENT * int(squad_size.get(key, 1))
 
 
 ## Zmienia morale oddziału o `amount` (np. śmierć generała, MORALE_GENERAL_DEATH), w granicach morale_floor..100.
@@ -850,7 +917,9 @@ func _hurt(f: Fighter, dmg: int) -> void:
 		return
 	f.hp -= dmg
 	if not f.alive():
-		add_squad_morale(f.side, f.squad, -loss_morale(f.side, f.squad))
+		# Zimna krew (#1184): na początku bitwy polegli nie zabierają morale
+		if tick >= Generals.COLD_BLOOD_S * BattleConfig.TICK_HZ or not general_perk(f.side, Generals.Perk.COLD_BLOOD):
+			add_squad_morale(f.side, f.squad, -loss_morale(f.side, f.squad))
 		_count_loss(f)
 		if f.side == Side.ATTACKER and BattleConfig.TOWER_GUN_PRIORITY.has(f.unit) \
 				and general_perk(Side.DEFENDER, Generals.Perk.INSPIRED):
@@ -936,6 +1005,24 @@ func survivors(side: int) -> Array[int]:
 			out.append(0)
 		if f.alive():
 			out[f.squad - 1] += 1
+	return out
+
+
+## Oddziały strony `side` do licznika obok generała, w kolejności armii: Vector3i(rodzaj jednostki, żywi, SquadState).
+## Rezerwa, która jeszcze nie weszła, liczy cały oddział; oddział bez żywych jest rozbity. Tylko do wyświetlania.
+func squad_tally(side: int) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	var alive := survivors(side)
+	for i in alive.size():
+		var first: Fighter = _sq_first.get(_squad_key(side, i + 1), null)
+		if first == null:
+			continue
+		var state := SquadState.FIELD
+		if side == Side.ATTACKER and _waiting.has(i + 1):
+			state = SquadState.RESERVE
+		elif alive[i] == 0:
+			state = SquadState.BROKEN
+		out.append(Vector3i(first.unit, alive[i], state))
 	return out
 
 
@@ -1090,7 +1177,8 @@ func max_hp_of(f: Fighter) -> int:
 	if general_is(f.side, Generals.Kind.COMMANDER) and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.HEAVY:
 		@warning_ignore("integer_division")
 		hp = hp * Generals.COMMANDER_HP_PERCENT / 100  # Komtur (#789)
-	return hp
+	@warning_ignore("integer_division")
+	return hp * _perk_hp_percent(f) / 100
 
 
 func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector2i] = []) -> void:
@@ -1281,6 +1369,7 @@ func _act(f: Fighter) -> void:
 		# wycofanie (#98): bez walki na swoją kratkę wycofania, drogą omijającą żywe budynki
 		f.target = 0
 		f.tower = 0
+		f.economy = 0
 		if not f.retreating:
 			f.retreating = true
 			f.path.clear()
@@ -1460,7 +1549,8 @@ func _default_act(f: Fighter) -> void:
 		_siege_tower_act(f, null)
 		return
 	# kolejność celów atakującego (#756, ADR 0094): wróg w zasięgu ciosu → baszta, która go ostrzeliwuje →
-	# wróg w polu widzenia → marsz na cel bitwy (umocnienie na ścieżce burzy po drodze)
+	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia (#1195) → marsz na cel bitwy (umocnienie na ścieżce
+	# burzy po drodze)
 	var enemy := _enemy_for(f)
 	if _strike_near(f, enemy) or _attack_tower(f):
 		return
@@ -1471,6 +1561,8 @@ func _default_act(f: Fighter) -> void:
 		return
 	if f.side == Side.DEFENDER:
 		_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+		return
+	if _attack_economy(f):
 		return
 	_advance(f)
 
@@ -1789,7 +1881,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
-	_hurt(enemy, _roll(dmg))
+	_hurt(enemy, _roll(dmg, perk_unit_percent(f, enemy)))
 	f.charged = true
 	if shot:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
@@ -1806,6 +1898,13 @@ func set_ammo(goods: Goods) -> void:
 ## odpowiednio dłużej (arrow_fire_percent / bolt_fire_percent, #504). Atakujący płaci amunicję przy rekrutacji.
 func reload_of(f: Fighter) -> int:
 	var ticks := reload_ticks(f.unit)
+	# perki (#1184): Zapas strzał i Artylerzysta
+	if _shooter(f.unit) and general_perk(f.side, Generals.Perk.FULL_QUIVERS):
+		@warning_ignore("integer_division")
+		ticks = ticks * 100 / Generals.FULL_QUIVERS_RATE_PERCENT
+	if BattleConfig.ARTILLERY.has(f.unit) and general_perk(f.side, Generals.Perk.GUNNER):
+		@warning_ignore("integer_division")
+		ticks = ticks * 100 / Generals.GUNNER_RATE_PERCENT
 	if f.side != Side.DEFENDER:
 		return ticks
 	var percent := 100
@@ -1931,7 +2030,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
-	s.hp -= _roll(structure_hit(f, s))
+	s.hp -= _roll(structure_hit(f, s), perk_structure_percent(f, s))
 	f.charged = true  # szarża to pierwsze uderzenie w ogóle, także w umocnienie
 	if record_fx:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
@@ -2058,12 +2157,13 @@ func _nearest_gate(f: Fighter) -> Structure:
 	return best
 
 
-## Obrażenia z rozrzutem z RNG bitwy (90–110%), co najmniej 1 przy niezerowym ataku.
-func _roll(base: int) -> int:
+## Obrażenia z rozrzutem z RNG bitwy (90–110%) razy `percent` (perk dodatkowy, #1184), co najmniej 1 przy niezerowym
+## ataku. Oba procenty w jednym dzieleniu, więc mała premia nie znika w zaokrągleniu.
+func _roll(base: int, percent: int = 100) -> int:
 	if base <= 0:
 		return 0
 	@warning_ignore("integer_division")
-	return maxi(1, base * _rng.range_int(BattleConfig.DAMAGE_MIN_PERCENT, BattleConfig.DAMAGE_MAX_PERCENT) / 100)
+	return maxi(1, base * _rng.range_int(BattleConfig.DAMAGE_MIN_PERCENT, BattleConfig.DAMAGE_MAX_PERCENT) * percent / 10000)
 
 
 func _destroy(s: Structure) -> void:
@@ -2200,7 +2300,7 @@ func wave_of(squad: int) -> int:
 ## 1. fali, a reszta to rezerwa w kolejności armii. Naraz walczy najwyżej `limit` oddziałów (limit epoki,
 ## AttackPlan.max_squads); gdy 1. fala jest krótsza, rezerwa od razu zajmuje wolne miejsca. Oddział, który
 ## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w starcie swojej fali
-## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa dostaje rozkaz wyprowadzony z planu 1. fali (_derive_order).
+## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa ma swój rozkaz z planu albo wyprowadzony z 1. fali (_reserve_order).
 ## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd.
 ## `sizes`: wielkości fal przy 3 i 4 falach (ADR 0172); bez nich fale są najwyżej dwie.
 ## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, `sizes` niezgodne z armią):
@@ -2252,15 +2352,9 @@ func _reserves_coming() -> bool:
 func _waves_enter() -> void:
 	if not _waves_ready:
 		_waves_ready = true
-		for escort: int in _covers:
-			var kept: Array = []
-			for c: int in _covers[escort]:
-				if c <= front:
-					kept.append(c)  # Osłona rezerwy z planu się nie liczy: rezerwa ma własny rozkaz
-			_covers[escort] = kept
 		for sq: int in _field:
 			if sq > front:
-				_derive_order(sq)
+				_reserve_order(sq)
 	while not _entries.is_empty() and _entries[0] <= tick:
 		_entries.pop_front()
 		if not _queue.is_empty():
@@ -2301,60 +2395,39 @@ func _enter(squad: int) -> void:
 		fighters.append(f)
 	_waiting.erase(squad)
 	_field[squad] = true
-	_derive_order(squad)
+	_entered[squad] = tick
+	_reserve_order(squad)
 
 
-## Rozkaz rezerwy `squad` z planu 1. fali (ADR 0070): rozkaz pierwszego oddziału 1. fali tego samego rodzaju
-## jednostek (z kratką celu), inaczej pierwszego tej samej klasy, którego manewr rezerwa umie wykonać
-## (AttackPlan.unit_can), a w ostateczności AttackPlan.default_manoeuvre. Start zawsze od razu. Osłona
-## i Wieża oblężnicza idą przy oddziale z rozkazu, jeśli on jeszcze walczy, a inaczej bez niego. Bez planu
-## rezerwa walczy jak 1. fala bez planu. Rezerwa z drugiego startu (ADR 0171) nie bierze trasy, postoju ani partnera
-## z pierwszego obozu, bo prowadziłyby ją dookoła zamku; Wóz zachowuje ostatni punkt trasy, na którym staje.
-func _derive_order(squad: int) -> void:
+## Rozkaz rezerwy `squad` w chwili wejścia na pole: własny z planu (ADR 0176), a bez niego wyprowadzony z 1. fali
+## (AttackPlan.derived_order, ADR 0070); wtedy Osłona i Wieża oblężnicza idą przy oddziale z rozkazu tylko, jeśli on
+## jeszcze walczy. Bez planu rezerwa walczy jak 1. fala bez planu.
+func _reserve_order(squad: int) -> void:
 	if plan == null:
 		return
-	var unit := _sq_first[_squad_key(Side.ATTACKER, squad)].unit
-	var src: AttackPlan.Order = null
-	for sq in range(1, front + 1):
-		var o := plan.order_for(sq)
-		if o != null and _sq_first[_squad_key(Side.ATTACKER, sq)].unit == unit:
-			src = o
-			break
-	if src == null:
-		var cls := UnitTypes.unit_class(unit)
-		for sq in range(1, front + 1):
-			var o := plan.order_for(sq)
-			if o != null and UnitTypes.unit_class(_sq_first[_squad_key(Side.ATTACKER, sq)].unit) == cls \
-					and AttackPlan.unit_can(o.manoeuvre, unit):
-				src = o
-				break
-	var r := AttackPlan.Order.new()
-	r.squad = squad
-	if src == null:
-		r.manoeuvre = AttackPlan.default_manoeuvre(unit)
-	else:
-		r.manoeuvre = src.manoeuvre
-		r.target = src.target
-		r.waypoints = src.waypoints.duplicate()
-		r.retreat_percent = src.retreat_percent
-		r.flank_left = src.flank_left
-		r.escort = src.escort
-		r.hold = src.hold  # ręczny postój Ostrzału (#730) jak u oddziału, od którego rezerwa bierze rozkaz
-	if _from_second(squad):
-		r.escort = 0
-		r.hold = AttackPlan.NO_TARGET
-		r.waypoints = r.waypoints.slice(-1) if r.manoeuvre == AttackPlan.Manoeuvre.CONVOY else ([] as Array[Vector2i])
-	r.start = AttackPlan.Start.NOW
-	r.start_value = 0
-	if r.escort != 0 and (not AttackPlan.uses_escort(r.manoeuvre) or r.escort == squad \
-			or not _squad_fighting(r.escort)):
-		r.escort = 0
+	var r := plan.order_for(squad)
+	if r == null:
+		r = plan.derived_order(squad, _attacker_units(), front, _from_second(squad))
+		if r.escort != 0 and (r.escort == squad or not _squad_fighting(r.escort)):
+			r.escort = 0
+		if r.manoeuvre == AttackPlan.Manoeuvre.COVER and r.escort > 0:
+			if not _covers.has(r.escort):
+				_covers[r.escort] = []
+			_covers[r.escort].append(squad)
 	_reserve_orders[squad] = r
-	if r.manoeuvre == AttackPlan.Manoeuvre.COVER and r.escort > 0:
-		if not _covers.has(r.escort):
-			_covers[r.escort] = []
-		_covers[r.escort].append(squad)
 	_sq_route[_squad_key(Side.ATTACKER, squad)] = _route_of(r)
+
+
+## Rodzaj jednostek każdego oddziału atakującego, od oddziału 1 (oddział bez jednostek: -1).
+func _attacker_units() -> Array[int]:
+	var out: Array[int] = []
+	for key: int in _sq_first:
+		var f := _sq_first[key]
+		if f.side == Side.ATTACKER:
+			while out.size() < f.squad:
+				out.append(-1)
+			out[f.squad - 1] = f.unit
+	return out
 
 
 ## Trasa rozkazu na wolnych kratkach (Oskrzydlenie bez punktów dostaje punkt obejścia).
@@ -2375,8 +2448,8 @@ func _order(f: Fighter) -> AttackPlan.Order:
 	return order_of(f.squad)
 
 
-## Rozkaz oddziału atakującego `squad` albo null: z planu dla 1. fali, a dla rezerwy wyprowadzony z planu
-## (#691, _derive_order), gdy oddział jest już na polu.
+## Rozkaz oddziału atakującego `squad` albo null: z planu dla 1. fali, a dla rezerwy własny albo wyprowadzony
+## (_reserve_order), gdy oddział jest już na polu.
 func order_of(squad: int) -> AttackPlan.Order:
 	if plan == null:
 		return null
@@ -2513,7 +2586,8 @@ func _order_convoy(f: Fighter, key: int) -> void:
 func _start_ready(o: AttackPlan.Order) -> bool:
 	match o.start:
 		AttackPlan.Start.AFTER_SECONDS:
-			return tick >= o.start_value * BattleConfig.TICK_HZ
+			# rezerwa (ADR 0176) liczy sekundy od swojego wejścia na pole, 1. fala od początku bitwy
+			return tick - int(_entered.get(o.squad, 0)) >= o.start_value * BattleConfig.TICK_HZ
 		AttackPlan.Start.AFTER_SQUAD:
 			var other := _squad_key(Side.ATTACKER, o.start_value)
 			if _sq_done.has(other):
@@ -2588,6 +2662,9 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		f.target = enemy.id
 		_walk(f, enemy.cell(), enemy.x, enemy.y, true)
 		return
+	if o.target == AttackPlan.NO_TARGET and (o.manoeuvre == AttackPlan.Manoeuvre.FRONTAL \
+			or o.manoeuvre == AttackPlan.Manoeuvre.FLANK) and _attack_economy(f):
+		return
 	_walk_to(f, t, true)
 
 
@@ -2632,10 +2709,12 @@ static func _tower_breaker(unit: int) -> bool:
 
 
 ## Id baszt bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
+## Fałszywe stanowisko (#448) też: nie strzela, ale atakujący biorą je za basztę i ściąga ich na siebie.
 func _tower_ids() -> Array[int]:
 	if not _towers_listed:
 		for id: int in structures:
-			if BuildingTypes.is_tower(structures[id].kind):
+			var kind := structures[id].kind
+			if BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.DECOY_TOWER:
 				_towers.append(id)
 		_towers.sort()
 		_towers_listed = true
@@ -2646,6 +2725,67 @@ func _tower_ids() -> Array[int]:
 ## (umocnienie na drodze też). False, gdy celu nie ma.
 func _attack_tower(f: Fighter) -> bool:
 	var t := tower_target(f)
+	if t == null:
+		return false
+	f.target = 0
+	var r := range_of(f)
+	if r >= BattleConfig.RANGED_MIN_RANGE and _rect_in_range(f, t.rect, r):
+		_strike_structure(f, t)
+		return true
+	_walk_to(f, t, true)
+	return true
+
+
+## Budynek z zakładki Gospodarka albo Wytwórcy (_economy_kind), który atakujący piechur albo strzelec burzy, gdy nie ma
+## już wroga w polu widzenia (#1195): trzymany w `Fighter.economy`, póki stoi, a bez niego najbliższy żywy w polu
+## widzenia (zasięg + AGGRO_EXTRA, do najbliższej kratki budynku); przy równej odległości niższe id. Null dla obrońcy,
+## konnicy, jednostek specjalnych, machin i jednostek, które nie biją budynków, albo gdy żadnego nie widać.
+func economy_target(f: Fighter) -> Structure:
+	if f.side != Side.ATTACKER or not _tower_breaker(f.unit) or BattleConfig.NO_BUILDING_UNITS.has(f.unit):
+		return null
+	if f.economy != 0:
+		var held: Structure = structures.get(f.economy, null)
+		if held != null and held.hp > 0:
+			return held
+		f.economy = 0
+	var best: Structure = null
+	var best_d := 0
+	var sight := (maxi(1, range_of(f)) + BattleConfig.AGGRO_EXTRA) * BattleConfig.SUB
+	for id in _economy_ids():
+		var s := structures[id]
+		if s.hp <= 0:
+			continue
+		var d := _rect_dist2(f, s.rect)
+		if d > sight * sight:
+			continue
+		if best == null or d < best_d:
+			best = s
+			best_d = d
+	if best != null:
+		f.economy = best.id
+	return best
+
+
+## Czy rodzaj budynku stoi w zakładce Gospodarka albo Wytwórcy panelu budowy (#1195). Dwór nie stoi w żadnej.
+static func _economy_kind(kind: int) -> bool:
+	var cat := BuildingTypes.category(kind)
+	return cat == BuildingTypes.Category.ECONOMY or cat == BuildingTypes.Category.PRODUCERS
+
+
+## Id budynków Gospodarki i Wytwórców rosnąco (stała kolejność, determinizm); liczone raz, bo budynków nie przybywa.
+func _economy_ids() -> Array[int]:
+	if not _economy_listed:
+		for id: int in structures:
+			if _economy_kind(structures[id].kind):
+				_economy.append(id)
+		_economy.sort()
+		_economy_listed = true
+	return _economy
+
+
+## Burzy budynek z economy_target jak basztę (_attack_tower). False, gdy celu nie ma.
+func _attack_economy(f: Fighter) -> bool:
+	var t := economy_target(f)
 	if t == null:
 		return false
 	f.target = 0
@@ -3828,7 +3968,7 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 		var s := structures[id]
 		if s.hp <= 0 or not s.rect.intersects(area):
 			continue
-		s.hp -= _roll(area_structure_hit(f, s))
+		s.hp -= _roll(area_structure_hit(f, s), perk_structure_percent(f, s))
 		if s.hp <= 0:
 			_destroy(s)
 		elif BattleConfig.FIRE_POT_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
@@ -3838,7 +3978,7 @@ func _area_hit(f: Fighter, c: Vector2i) -> void:
 			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
-		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg))))
+		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg)), perk_unit_percent(f, o)))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
 
@@ -4315,6 +4455,11 @@ func keep_manned(s: Structure) -> bool:
 	return false
 
 
+## Procent obrażeń strzał i kul z baszt (i strzał donżonu) z perkiem Czujne wieże komendanta (#1184); liczy go _roll.
+func _tower_percent() -> int:
+	return Generals.WATCHFUL_TOWERS_PERCENT if general_perk(Side.DEFENDER, Generals.Perk.WATCHFUL_TOWERS) else 100
+
+
 func _tower_act(s: Structure) -> void:
 	if s.cooldown > 0:
 		s.cooldown -= 1
@@ -4369,7 +4514,7 @@ func _tower_act(s: Structure) -> void:
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
 	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
 	dmg = mantlet_damage(best, dmg)  # Kot (#105): wieża strzela strzałami
-	_hurt(best, _roll(dmg))
+	_hurt(best, _roll(dmg, _tower_percent()))
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
 
@@ -4467,7 +4612,7 @@ func _gun_act(s: Structure) -> void:
 		fired = true
 		var c := best.cell()
 		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
-		_hurt(best, _roll(mantlet_damage(best, hit)))
+		_hurt(best, _roll(mantlet_damage(best, hit), _tower_percent()))
 		@warning_ignore("integer_division")
 		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100
 		var ar := BattleConfig.AREA_RADIUS
@@ -4476,11 +4621,14 @@ func _gun_act(s: Structure) -> void:
 				continue
 			var oc := o.cell()
 			if absi(oc.x - c.x) <= ar and absi(oc.y - c.y) <= ar:
-				_hurt(o, _roll(mantlet_damage(o, splash)))
+				_hurt(o, _roll(mantlet_damage(o, splash), _tower_percent()))
 		var origin := structure_origin(s.rect)
 		_record(Fx.SHOT, FX_GUN, origin.x, origin.y, best.x, best.y)
 	if fired:
 		s.gun_cooldown = BattleConfig.TOWER_GUN_RELOAD_S * BattleConfig.TICK_HZ
+		if general_perk(Side.DEFENDER, Generals.Perk.GUNNER):
+			@warning_ignore("integer_division")
+			s.gun_cooldown = s.gun_cooldown * 100 / Generals.GUNNER_RATE_PERCENT  # Artylerzysta (#1184)
 
 
 ## Czy atakujący `f` stoi pod murem (#444): jego kratka styka się bokiem albo po skosie z żywym odcinkiem muru,
@@ -4496,6 +4644,32 @@ func under_wall(f: Fighter) -> bool:
 			if st != null and (_breach_kind(st.kind) or BuildingTypes.is_tower(st.kind)):
 				return true
 	return false
+
+
+## O9 Machikuły (#445, ADR 0187): kamienie spadają na każdego atakującego pod umocnieniem z machikułami, raz niezależnie
+## od liczby umocnień obok. Jadący w Wieży oblężniczej i ci, którzy weszli na mur, są bezpieczni; Kot i Wóz wojenny
+## osłaniają jak przed Wrzącą smołą (mantlet_damage). To nie pułapka, więc trap_damage tu nie działa.
+func _machicolations() -> void:
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0 or f.climbed:
+			continue
+		var s := _machicolated_fort(f.cell())
+		if s == null:
+			continue
+		_hurt(f, mantlet_damage(f, BattleConfig.MACHICOLATION_DAMAGE))
+		var origin := structure_origin(s.rect)
+		_record(Fx.SHOT, FX_STONES, origin.x, origin.y, f.x, f.y)
+
+
+## Stojące umocnienie z machikułami, które styka się z kratką `c` bokiem albo po skosie (pierwsze w stałej kolejności),
+## albo null: Mur, baszta albo brama od MACHICOLATION_MIN_LEVEL.
+func _machicolated_fort(c: Vector2i) -> Structure:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var s := _structure_at(c + Vector2i(dx, dy))
+			if s != null and s.level >= BattleConfig.MACHICOLATION_MIN_LEVEL and BuildingTypes.has_machicolations(s.kind):
+				return s
+	return null
 
 
 ## Zasięg strzału baszty (is_tower) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia

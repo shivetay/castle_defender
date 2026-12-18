@@ -36,7 +36,7 @@ func test_general_claim_response() -> bool:
 	assert_eq(int(c["price_gold"]), 150, "cena w odpowiedzi")
 	assert_eq(int(c["wait_ms"]), 0, "bez odnowienia")
 	assert_true(ShopNet.reward_text(c).contains("Dain"), "tekst nagrody z imieniem")
-	for code in ["age_locked", "already_owned", "roster_full", "no_gold"]:
+	for code in ["age_locked", "already_owned", "roster_full", "no_gold", "season_reset_pending"]:
 		assert_true(ShopNet.error_text(code) != ShopNet.error_text("nieznany"), "tekst błędu %s" % code)
 	return true
 
@@ -63,7 +63,7 @@ func test_card_layout() -> bool:
 		assert_eq(rects[2].size.x, 0.0, "oferta ponad rząd pominięta")
 		assert_true(card.end.x <= ShopPanel.row_rect(view, 0).end.x, "karta generała w rzędzie")
 		var inner := card.grow(-PixelUi.PANEL_BORDER)
-		var button := ShopPanel.button_rect(card)
+		var button := ShopPanel.button_rect(card, true)
 		var portrait := Rect2(ShopPanel.portrait_pos(card), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
 		assert_true(inner.encloses(button), "przycisk w ramce")
 		assert_true(inner.encloses(portrait), "portret w ramce")

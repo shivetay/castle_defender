@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(45);
+select plan(51);
 
 -- Gracze testu są w epoce 9 (bez prawdziwych graczy), z rankingiem doboru w paśmie 70 000, bo testy
 -- biegną też na projekcie w chmurze, w transakcji, która się cofa.
@@ -176,6 +176,26 @@ select is((select count(*)::int from public.pvp_ranking(gen_random_uuid(), 'atta
 select throws_ok(
   $$select * from public.pvp_ranking('00000000-0000-0000-0000-0000000000e1', 'gold')$$,
   'P0001', 'bad_kind', 'zły rodzaj rankingu odrzucony');
+
+-- ---- epoka z zakładki (ADR 0177) ----
+select results_eq(
+  $$select nickname, points, is_me
+    from public.pvp_ranking('00000000-0000-0000-0000-0000000000e1', 'attack', 8::smallint)$$,
+  $$select nickname, 5000, false from public.players where id = '00000000-0000-0000-0000-0000000000f3'$$,
+  'A ogląda epokę 8: jest O, nie ma wiersza A');
+select results_eq(
+  $$select * from public.pvp_ranking('00000000-0000-0000-0000-0000000000e1', 'attack', 9::smallint)$$,
+  $$select * from public.pvp_ranking('00000000-0000-0000-0000-0000000000e1', 'attack')$$,
+  'własna epoka podana wprost: ta sama tabela co bez epoki');
+select is((select count(*)::int from public.pvp_ranking('00000000-0000-0000-0000-0000000000e1', 'attack', 7::smallint)),
+  0, 'epoka bez graczy: pusta tabela');
+select throws_ok(
+  $$select * from public.pvp_ranking('00000000-0000-0000-0000-0000000000e1', 'attack', 10::smallint)$$,
+  'P0001', 'bad_age', 'epoka spoza zakresu odrzucona');
+select ok(not has_function_privilege('authenticated', 'public.pvp_ranking(uuid, text, smallint)', 'execute'),
+  'gracz nie wywoła pvp_ranking z epoką');
+select ok(not has_function_privilege('anon', 'public.pvp_ranking(uuid, text, smallint)', 'execute'),
+  'anon nie wywoła pvp_ranking z epoką');
 
 -- remis: to samo miejsce
 update public.players set attack_rating = 999 where id = '00000000-0000-0000-0000-0000000000e2';

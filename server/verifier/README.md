@@ -88,7 +88,7 @@ The test project's queue, `private.sim_versions` and modes (`verification_mode`)
 production; set them in the test project's SQL editor. Configuration tables are copied from
 production by `tools/copy_test_config.py` (no player data).
 
-## Deploy from GitHub Actions (ADR 0176)
+## Deploy from GitHub Actions (ADR 0191)
 
 Workflow „Wdrożenie weryfikatora” (`deploy-verifier.yml`, manual, target `test` or `production`) calls `deploy.sh`
 on the VPS over SSH, then adds the version to `private.sim_versions`. `deploy.sh` runs `verify-pack` on the new pack

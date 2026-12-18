@@ -199,7 +199,7 @@ osobna funkcja: wgraj wtedy wszystkie funkcje, bo każda ma ten kod w swojej pac
 **Zwykła droga:** Actions → **Wdrożenie weryfikatora** → Run workflow na `main`, `target: production`, wersja `$V`.
 Job czeka na Twoje zatwierdzenie (środowisko GitHub `production`), potem robi kroki 3.1–3.4: kod i obraz na VPS, pack
 z GitHub Release, `verify-pack`, restart i wpis w `private.sim_versions`
-([ADR 0176](castle-defender-vault/ADR/0176-wdrozenie-weryfikatora-z-github-actions.md)). Uruchom go po kroku 2,
+([ADR 0191](castle-defender-vault/ADR/0191-wdrozenie-weryfikatora-z-github-actions.md)). Uruchom go po kroku 2,
 a **przed** publikacją w Google Play. Zielony przebieg znaczy, że worker działa na nowym packu, a wersja jest w bazie.
 Konfiguracja kluczy (raz): `server/verifier/README.md`, sekcja „Deploy from GitHub Actions”.
 Ręczne kroki niżej zostają na wypadek awarii CI. Próg `army_losses_min_sim` z kroku 3.3 zawsze ustawiasz ręcznie.

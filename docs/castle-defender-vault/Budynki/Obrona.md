@@ -23,7 +23,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Donżon / stołp | III | ostatnia linia obrony, przegrana po jego zniszczeniu lub zdobyciu; rośnie z epoką (poziom 1 / 6 / 11, [[ADR/0027-donzon-rosnie-z-epoka\|ADR 0027]]) | Donżon / Wieża na kopcu (ta sama budowla) |
 | Brama z broną i mostem zwodzonym | III | z O7 po wyłamaniu opada brona: brama wraca z 50% HP, raz na bitwę ([[ADR/0057-brona-opada-po-wylamaniu-bramy\|ADR 0057]]) | Wrota grodowe (ta sama budowla) |
 | Fosa zalewowa | III | odcinek 1×1 od III.1, wymaga O10; Taran (a później wieże oblężnicze) jej nie przejedzie, reszta atakujących idzie wpław 4× wolniej, obrońca bez spowolnienia; stoi wszędzie, nie rani i nie da się jej zburzyć ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | — (nowa, #446) |
-| Machikuły / hurdycje | III | smoła i kamienie pod murem | — (nowe, #103) |
+| Machikuły | III | efekt O9, nie osobny budynek: Mur, baszty i Brama od poz. 11 co 2 s zadają 12 HP każdemu atakującemu na stykającej się kratce, raz niezależnie od liczby murów; bez smoły i bez strzelców ([[ADR/0187-machikuly-kamienie-pod-murem\|ADR 0187]], #445) | — |
 | Barbakan | IV | przedbramie, pułapka dla wroga | — |
 | Mur obniżony i pogrubiony | IV | +odporność na kule: z O13 kule zadają 60% (Mur od poz. 16, #613, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]); niski mur ze skarpą, IV.2 nasyp, IV.3 otwory strzelnicze, IV.4 ceglany pas, IV.5 ganek pod łupkiem | mur kurtynowy |
 | Baszta artyleryjska (rondel) | IV | pierwsze działa obronne: Basteja od poz. 16 (#614), z O11 jedno działo, które przy żywej Prochowni strzela obok strzał: najpierw machiny, kula 40, zasięg 2–10 ([[ADR/0088-minimalny-zasieg-artylerii|ADR 0088]]), co 5 s, obszar 3×3 ([[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]]); gruby obwód z otworami, IV.2 działo na platformie, IV.3 ceglany pas, IV.4 łupkowy daszek, IV.5 proporzec | basteja |
@@ -54,6 +54,7 @@ w strefie obrony (10 kratek od donżonu, +2 na każdy poziom Dworu i +1 na pozio
 zwiad ([[Zwiad i kontrwywiad]], #28) albo reklama Wywiad. Działa raz na bitwę, a po bitwie odnawia się za darmo. Pułapka zajmuje kratkę: nie stanie na niej
 budynek (#341), a luka w murze z pułapką nadal liczy się jako luka.
 Limit: 2 pułapki na poziom Dworu i 1 na poziom Warsztatu oblężniczego, najwyżej 5 ([[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego|ADR 0165]], #1120). Liczby są tymczasowe.
+Gotowe Fałszywe stanowisko (S6) dokłada ponad limit 2 darmowe fałszywe pułapki: zwiad widzi je jak prawdziwe, w bitwie nie działają ([[ADR/0188-falszywe-slady-i-falszywe-stanowiska|ADR 0188]]).
 
 | Pułapka | Epoka | Wymaga | Gdzie | Działanie | Koszt |
 | --- | --- | --- | --- | --- | --- |

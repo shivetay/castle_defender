@@ -1006,7 +1006,7 @@ zadanie konnicy Na machiny,cavalry task Engine hunt
 obrońcy na stanowisku -25% obrażeń od strzał,posted defenders -25% arrow damage
 "Brama z broną: po wyłamaniu opada brona (+50% HP), raz","Portcullis gate: when broken the portcullis drops (+50% HP), once"
 "budynek Basteja: odporniejsza, najpierw bije wroga pod murem","building Round bastion: tougher, hits foes at the wall first"
-smoła i kamienie pod murem (efekt wkrótce),pitch and stones at the wall (effect soon)
+"Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem","Wall, towers and Gate from lvl 11: stones hurt foes at the wall"
 "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław","building Flooded moat: rams cannot cross, infantry swims"
 zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
@@ -1075,9 +1075,6 @@ Tu już jest pułapka,There is a trap here already
 Wszystkie zamki zdobyte!,All castles taken!
 Fala %d %d/%d,Wave %d %d/%d
 "Razem: %s, miejsca %d/%d, Ży %d/%d","Total: %s, slots %d/%d, Ży %d/%d"
-Rezerwa: %d oddz.,Reserve: %d sqd
-Rezerwa: %d,Reserve: %d
-Rez. %d,Res. %d
 Łup %d,Loot %d
 Obóz 2: %s,Camp 2: %s
 brak,none
@@ -1467,6 +1464,7 @@ Ten cel jest już niedostępny,This target is gone
 Kancelaria nie przyjęła zwiadu. Spróbuj później,The chancery refused the scouting. Try later
 Gracz,Player
 "Twoje miejsce: %d., punkty: %d","Your place: %d, points: %d"
+Twój zamek jest w epoce %s,Your castle is in age %s
 "Zaatakuj gracza, żeby wejść do rankingu",Attack a player to enter the ranking
 "Zdobądź zamek-bota, żeby wejść do rankingu",Take a bot castle to enter the ranking
 Wejdziesz po pierwszym ataku na Twój zamek,You enter after the first attack on your castle
@@ -1494,6 +1492,7 @@ Skrzynia czeka na gońca,The chest awaits a messenger
 "Skrzynia pełna: %d Zł, odbierz przy portrecie","Chest full: %d Zł, collect at the portrait"
 ", +%d Zł za %s",", +%d Zł in %s"
 W skrzyni %d Zł%s,%d Zł in the chest%s
+"W skrzyni %d Zł, Poborca ma komplet: odbierz","%d Zł in the chest, the collector's share is full: collect"
 Koniec za %s,Ends in %s
 Sezon %d zaraz się zacznie,Season %d is about to start
 Przerwa. Sezon %d za %s,Break. Season %d in %s
@@ -1939,6 +1938,13 @@ Obrona zamku,Castle defence
 "Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
 "Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu.","A successful scout gives a second camp on the side it revealed. Waves 2 and 4 enter from it, while waves 1 and 3 always come from the first camp."
 "Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają.","At first your troops stand only in wave 1, and you fill the next waves in order, with no empty one in between. When a wave loses all its squads, the next ones move up."
+Jak oddział %d z fali 1,Like squad %d of wave 1
+Bez trasy: stoi w obozie,No route: stays in camp
+Bez rozkazu: szturm Donżonu,No order: assaults the Keep
+Fala %d: %s,Wave %d: %s
+Fala %d wchodzi z obozu %d,Wave %d enters from camp %d
+"Każda fala ma swoją zakładkę w planie i własne rozkazy. Oddział dalszej fali bez rozkazu robi to, co podobny oddział fali 1, albo szturmuje Donżon.","Each wave has its own tab in the plan and its own orders. A later-wave squad without an order does what a similar wave 1 squad does, or assaults the Keep."
+"Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali.","A timed start counts from when the squad enters the field. Cover and starting after another squad work only within the same wave."
 "Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego.","Without a scout, a second wave or a chosen second camp, all waves enter from the first one."
 Na zamku-bocie jest jeden obóz.,A bot castle has a single camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
@@ -1947,6 +1953,8 @@ Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dni
 Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie.,Your league badge shows in the ruler panel and in the Ranking. Weekly wins give a chest in the mail.
 "%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł i proporzec, które widzą inni, i stawiasz trofea na zamku.","%s next to Mail in the ruler window keeps season rewards. There you choose the crest, badge, title and pennant others see, and place trophies on your castle."
 "Bez połączenia kolekcję widać, ale wyboru nie zmienisz.",Offline you can see the collection but cannot change your choice.
+Ranking każdej epoki jest osobny. Wybierasz ją z lewej strony i widzisz też epoki przed sobą.,"Each age has its own ranking. Pick it on the left, and you can see ages ahead of you too."
+"Po pierwszej bitwie trafiasz do rankingu epoki, w której jest teraz Twój zamek.",After your first battle you enter the ranking of the age your castle is in now.
 "Nowy sezon zaczyna zamek od nowa na nowym terenie, a nagrody za ligę czekają w poczcie.","A new season starts your castle over on new terrain, and league rewards wait in the mail."
 "Ranking, zakładka Chwała: top 4 każdego sezonu z miejscem, nickiem i odznaką ligi, na zawsze.","Ranking, Glory tab: the top 4 of every season with place, nickname and league badge, forever."
 "Trafia tu top 4 z ligi od %s wzwyż, 48 h po końcu sezonu. Bez takiego gracza miejsce jest puste.","The top 4 from the %s league and up get in, 48 h after the season ends. Without such a player the place stays empty."
@@ -1966,14 +1974,17 @@ budynek startowy zamku,starting castle building
 "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe.","Season top 4 reward: won in the draft, for good."
 Do kupienia w Targu.,For sale in the Market.
 Werbunek w Dworze za złoto.,Recruited in the Manor for gold.
+Niedostępne,Unavailable
+Już odebrane w tej wizycie,Already claimed this visit
 Już kupione u tego kupca,Already bought from this merchant
+Zaczyna się nowy sezon,A new season is starting
 Wóz kupca,Merchant wagon
 Kupione,Bought
 Odjeżdża za %s,Leaves in %s
 Wóz kupca odjechał,The merchant wagon has left
 Wóz kupca: oferty specjalne,Merchant wagon: special offers
 Od kupca:,From the merchant:
-"Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach).","Sometimes a Merchant wagon stops at the Market with special offers you will not find there. Tap the wagon to see them. You can buy each one once per visit, and the wagon leaves at the time shown in its window. A notification tells you when it arrives and an hour before it leaves (the Merchant wagon switch in Settings, under Notifications)."
+"Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Niektóre kupisz za złoto, inne odbierzesz za obejrzenie reklamy. Każdą weźmiesz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach).","Sometimes a Merchant wagon stops at the Market with special offers you will not find there. Tap the wagon to see them. Some cost gold, others you get for watching an ad. You can take each one once per visit, and the wagon leaves at the time shown in its window. A notification tells you when it arrives and an hour before it leaves (the Merchant wagon switch in Settings, under Notifications)."
 Dar władcy,Ruler's gift
 Dar władcy:,Ruler's gift:
 Zakręć,Spin
@@ -2101,6 +2112,7 @@ Pn-Zach,NW
 Limit tych budynków przy tym Dworze,Limit of these buildings for this Manor reached
 "Pięciokątny wał z dwoma działami; kurtyna łączy się z nim tylko od szyi, grot obracasz przy stawianiu","Five-sided rampart with two cannons; the curtain joins it only at the gorge, turn the tip when placing"
 "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej.","When placing, the orientation button turns the tip by 45° (8 directions); at first the tip points away from the Manor. The curtain joins a Bastion only at its gorge, on the castle side. Manor V.1 allows 2 Bastions, each further Manor level one more."
+"Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami.","Machicolations (O9): from age III, stones from this structure keep hurting anyone standing at the wall. They use no pitch. The Mantlet and the War wagon cover those they shield from arrows."
 "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem.","Crossfire (O17): Bastion arrows and cannonballs hit 25% harder, and the Bastion hits foes at the wall first."
 Ziemny Szaniec,Earthen Sconce
 Reduta Graniczna,Border Redoubt
@@ -2173,6 +2185,8 @@ Strzelectwo,Archery
 równo,even
 Równo,Even
 skupienie: %s,focus: %s
+"Nowe wyroby: ulepsz budynek, sama epoka nie wystarczy","New goods: upgrade the building, a new age is not enough"
+Od poz. %s: %s,From lvl %s: %s
 Brak wytwórców z kilkoma wyrobami,No workshops with several products
 "Skupienie: w Statystykach Dworu (Produkcja) przelewasz moc budynku na wybrane wyroby. Więcej jednego, mniej pozostałych.","Focus: in the Manor statistics (Production) you shift a building's capacity to chosen products. More of one, less of the rest."
 Kopalnia złota,Gold mine
@@ -2200,7 +2214,6 @@ Podatek %s: morale %+d. Dotknij jeszcze raz,Tax %s: morale %+d. Tap again
 "Podatek %s, następna zmiana za %d h","Tax %s, next change in %d h"
 "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h.","In the bottom left corner of the Tax collector card you set the tax: %s of the Tax collector's gold (not the Mine's). Each percentage point means %d less garrison morale at the start of every defence battle (%s means %d). The server keeps the rate: a player's attack uses the rate from the moment the opponent drew your castle, and a later change does not affect that battle. A change closes the running day (a partial day is lost), and you can change it again after %d h."
 Odlewnia złota,Gold foundry
-skrót:Sztaby,Ingots
 Złotnictwo,Goldsmithing
 "budynek Odlewnia złota: Kopalnia +1 Zł na cykl, warunek przejścia II → III","building Gold foundry: Mine +1 Zł per cycle, needed for II → III"
 +%d/cykl kopalni,+%d/mine cycle
@@ -2224,6 +2237,9 @@ Bank i weksle,Bank and bills of exchange
 "Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%","Exchange becomes the Bank: +20% gold from the Mine and Tax collector, gold looted from the castle −10%"
 +%d%% złota,+%d%% gold
 "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem.","From level %s (age V) the Exchange becomes the Bank, and the rebuild needs the Bank and bills of exchange research. The Bank adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax (%s tax and the Bank give %s). An attacker who loots your castle takes only %d%% of the gold he would take without the Bank. Rebuilding into the Bank closes the Tax collector's running day and the Mine's running cycle. The Bank keeps growing with the Manor."
+Prawo targowe,Market law
++2% złota Kopalni i Poborcy,+2% gold from the Mine and Tax collector
+"Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej.","The Market law research (age III) adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax and the Bank. The Tax collector's running day and the Mine's running cycle keep counting."
 Zestaw portretu,Portrait set
 Ozdoba pod portretem,Portrait ornament
 Załóż,Wear
@@ -2264,14 +2280,18 @@ Odrzuć,Dismiss
 Plan ataku odsłoni tę część zamku.,The attack plan will reveal this part of the castle.
 Plan ataku pokaże zamek we mgle.,The attack plan will show the castle in fog.
 Dane starsze niż doba: plan ataku pokaże zamek we mgle.,Intel older than a day: the attack plan will show the castle in fog.
-Stracisz 24 h ochrony przed atakami,You will lose 24 h of protection
+Stracisz ochronę przed atakami,You will lose your protection
 innych graczy. Ponowne włączenie,from player attacks. Turning it back
 samouczka jej nie przywróci.,on will not restore it.
-"Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Ochrona kończy się wcześniej, gdy ukończysz albo wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca.","For the first day after founding your castle, other players cannot attack you. The protection ends early when you finish or turn off the tutorial or attack a player, and it does not come back."
-Możesz stracić 24 h ochrony,You may lose 24 h of protection
+"Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Potem ochrona trwa, aż zamek będzie gotowy: z wojskiem i umocnieniami, rozbudowany albo w epoce II. Kończy się wcześniej, gdy wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca.","For the first day after founding your castle, other players cannot attack you. After that, the protection lasts until your castle is ready: with troops and fortifications, well built up, or in Age II. It ends early when you turn off the tutorial or attack a player, and it does not come back."
+"Także później dobór nie daje mocnym graczom dużo słabszych zamków. Rozbudowany zamek bez obrony może jednak być celem. Gdy brakuje graczy o podobnej sile, karty celów zajmują zamki-boty.","Later too, strong players are not matched with much weaker castles. A well built-up castle without defences can still be a target, though. When there are not enough players of similar strength, bot castles fill the target cards."
+Możesz stracić ochronę,You may lose your protection
 Ochrona nowego gracza,New player protection
-Atak zakończy Twoją 24 h ochronę,Attacking ends your 24 h protection
-Atak może zakończyć Twoją 24 h ochronę,Attacking may end your 24 h protection
+Atak zakończy Twoją ochronę,Attacking ends your protection
+Atak może zakończyć Twoją ochronę,Attacking may end your protection
+Koniec ochrony,Protection over
+Inni gracze mogą Cię teraz atakować.,Other players can attack you now.
+Ustaw wojsko w trybie Obrona.,Place your troops in Defence mode.
 i inni gracze będą mogli Cię atakować.,and other players can then attack you.
 Epoka %s,Age %s
 %s: postaw %s,%s: build %s
@@ -2313,3 +2333,94 @@ Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window 
 łup PvP %d/%d,PvP loot %d/%d
 Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
 "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."
+"Zakup nieprzyjęty, Google odda pieniądze","Purchase not accepted, Google will refund you"
+Zakup anulowany,Purchase canceled
+"Płatność w toku, złoto dotrze po niej","Payment pending, gold arrives after it"
+"Zakup przyjęty, złoto dotrze wkrótce","Purchase accepted, gold arrives soon"
+Zakup zwrócony,Purchase refunded
+Ten zakup należy do innego zamku. Zaloguj się na tamto konto Google.,This purchase belongs to another castle. Sign in to that Google account.
+"Kończę poprzedni zakup, spróbuj za chwilę","Finishing the last purchase, try again soon"
+Google Play nie odpowiada,Google Play is not responding
+Zakupy wyłączone,Purchases are off
+Zaloguj się kontem Google,Sign in with Google
+Zakupy zablokowane po zwrotach,Purchases blocked after refunds
+Limit tej paczki w tym tygodniu,Weekly limit for this pack
+Limit kupionego złota w sezonie,Season limit of bought gold
+Zakup nieudany,Purchase failed
+Zakup dotarł:,Purchase arrived:
++%d Zł za %s,+%d Gd for %s
+Złoto przepadnie z końcem sezonu,Gold is lost when the season ends
+Złoto przepadnie z końcem sezonu: za %s,Gold is lost when the season ends: in %s
+Kupione w tym sezonie: %d z %d,Bought this season: %d of %d
+Limit tygodnia,Weekly limit
+Limit sezonu,Season limit
+Zablokowane,Blocked
+1 dzień,1 day
+%d dni,%d days
+"Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę.","When the Market sells gold for real money, the packs are in the Gold tab, below the free offers. You need a Google account for them. Each pack has a weekly limit and all bought gold has a season limit. Gold is lost when the season ends, bought gold too. A canceled purchase costs nothing, and a paid one reaches your castle even if you close the game."
+Zaprawieni,Hardened
+Pościg,Pursuit
+Solidne machiny,Sturdy engines
+Wyłom,Breach
+Celne oko,Sharp eye
+Zapas strzał,Full quivers
+Mocne domy,Strong houses
+Czujne wieże,Watchful towers
+Pieśń,War song
+Zimna krew,Cold blood
+Artylerzysta,Gunner
+Piechota +8% życia,Infantry +8% health
++15% obrażeń w strzelców,+15% damage to ranged units
+Inżynieria +10% życia,Engineering +10% health
++10% obrażeń w umocnienia,+10% damage to fortifications
+Strzelcy +5% obrażeń,Ranged units +5% damage
+Strzelcy strzelają 10% szybciej,Ranged units shoot 10% faster
+Domy +10% wytrz. (obrona),Houses +10% durability (defence)
+Baszty +10% obrażeń (obrona),Towers +10% damage (defence)
++5 morale na start,+5 morale at the start
+30 s bez utraty morale,30 s without morale loss
+Artyleria ładuje 20% szybciej,Artillery reloads 20% faster
+piechota,infantry
+rajd,raid
+oblężenie,siege
+Ten perk nie pasuje do tego generała,This perk does not suit this general
+Zmień perk,Change perk
+Zmiana perka za %d Zł: %s,Change perk for %d Zł: %s
+Temat perków: %s.,Perk theme: %s.
+"Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto.","Generals with a similar role share a perk theme. Each castle age adds one perk to the theme, and only the chosen one works. The first choice is free, changing it costs gold."
+Zmienić perk za %d Zł?,Change perk for %d Zł?
+Stracisz: %s,You lose: %s
+Dostaniesz: %s,You get: %s
+Cele w ataku,Targets in attack
+"Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje.","Infantry and ranged units first hit an enemy in range, then a tower that shoots at them."
+"Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców.","Then they chase an enemy in sight; with none, they wreck a nearby Economy or Crafts building."
+Na końcu idą na donżon. Konnica i machiny mają własne cele.,"Last, they march on the keep. Cavalry and machines have their own targets."
+"Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu.","Each level of the Scouts' outpost above the first reveals %d%% more of the castle, up to %d%% in total. The level at the moment you send the scouts counts."
+W zamku stoi tylko jeden taki budynek.,A castle holds only one building of this kind.
+Fałszywe stanowisko,Decoy tower
+skrót:Makieta,Decoy
+Fałszywe ślady,False trails
+Fałszywe stanowiska,Decoy towers
+jeden oddział załogi zostawia zwiadowcom fałszywy ślad w innym miejscu,one garrison squad leaves scouts a false trail elsewhere
+budynek Fałszywe stanowisko: w zwiadzie wygląda jak baszta i daje 2 fałszywe pułapki,Decoy tower building: looks like a tower to scouts and gives 2 decoy traps
+"Makieta: w zwiadzie wygląda jak baszta, nie strzela; daje 2 fałszywe pułapki","Mock-up: looks like a tower to scouts, does not shoot; gives 2 decoy traps"
+Ślad,Trail
+Fałszywe,Decoys
+"Fałszywy ślad: dotknij kratki, gdzie zwiad ma go widzieć",False trail: tap the tile where scouts should see it
+"Fałszywe pułapki: zwiad je widzi, w bitwie nie działają","Decoy traps: scouts see them, no effect in battle"
+Fałszywa pułapka: %s (%d/%d),Decoy trap: %s (%d/%d)
+Limit fałszywych pułapek: %d,Decoy trap limit: %d
+Oddział %d: bez fałszywego śladu,Squad %d: no false trail
+Oddział %d: fałszywy ślad dla zwiadu,Squad %d: false trail for scouts
+"fałszywa, za darmo","decoy, free"
+Tu stoi inny oddział,Another squad stands here
+"W raporcie zwiadu i w trakcie ataku przeciwnik widzi zwykłą basztę, ty widzisz drewnianą makietę. Makieta nie strzela, nie potrzebuje załogi i jest dużo słabsza od baszty. Nie da się jej ulepszyć.","In the scout report and during the attack the enemy sees an ordinary tower, you see a wooden mock-up. The mock-up does not shoot, needs no crew and is much weaker than a tower. It cannot be upgraded."
+"Każda gotowa makieta daje %d fałszywe pułapki ponad limit, za darmo. Stawiasz je na ekranie Obrona: Pułapki, potem Fałszywe. Zwiad widzi je jak prawdziwe, w bitwie nie działają. Najwyżej %d makiety na zamek.","Each finished mock-up gives %d decoy traps above the limit, for free. Place them on the Defence screen: Traps, then Decoys. Scouts see them as real ones, they do nothing in battle. At most %d mock-ups per castle."
+"Po badaniu Fałszywe ślady przycisk Ślad na ekranie Obrona wskazuje miejsce, w którym zwiad zobaczy wybrany oddział. Prawdziwego miejsca i trasy patrolu raport nie pokaże, a w bitwie oddział stoi tam, gdzie go postawisz. Zamek ma jeden ślad.","After the False trails research the Trail button on the Defence screen marks the place where scouts will see the selected squad. The report does not show its real place or patrol route, and in battle the squad stands where you put it. A castle has one trail."
+Trójpolówka,Three-field system
++25% żywności,+25% food
+Kodeks rycerski,Code of chivalry
+"morale załogi nie spada poniżej 40, aż oddział straci 75% ludzi","garrison morale does not drop below 40 until a squad loses 75% of its men"
+Morale,Morale
+"Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.","Every fallen soldier lowers the morale of their squad. Below %d the squad retreats, and above %d it deals more damage."
+"Badanie Kodeks rycerski (epoka III) trzyma morale załogi twojego zamku na co najmniej %d, dopóki oddział nie straci %d%% ludzi. Potem resztka może się wycofać. W ataku nie działa.","The Code of chivalry research (age III) keeps the morale of your castle's garrison at %d or more until a squad loses %d%% of its men. After that the survivors may retreat. It does not work in attack."

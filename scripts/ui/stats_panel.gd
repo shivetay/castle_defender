@@ -42,6 +42,10 @@ const SUB_PRODUCERS: Array = [[], ["polearm", "forge"], ["leatherworker", "armor
 const EVEN_NOTE := "równo"
 const FOCUS_NOTE := "skupienie: %s"
 const RESET_LABEL := "Równo"
+## Wskazówki Produkcji: o nowych wyrobach decyduje poziom budynku, a nie epoka zamku. Ogólne mają jedno zdanie na końcu
+## listy, kategorie pod wytwórcą najbliższy próg z wyrobami, np. „Od poz. IV.1: Topór żelazny, Pika”.
+const UNLOCK_TIP := "Nowe wyroby: ulepsz budynek, sama epoka nie wystarczy"
+const UNLOCK_NOTE := "Od poz. %s: %s"
 ## Wiersz Produkcji mieści przycisk 12×12 (cel dotyku) i 1 px odstępu; podzakładki nad listą.
 const FOCUS_ROW_H := 13
 const SUB_H := 12
@@ -286,7 +290,7 @@ static func missing_inputs(grid: BuildGrid, economy: Economy, goods: Goods, res_
 
 
 ## Źródła morale załogi na start obrony: [napis, wartość], od startu BattleConfig.MORALE_START. Jak w bitwie:
-## Kapliczka albo Kaplica, U1, U3, perk władcy i komendant Wódz drużyny (+10 całej załodze).
+## Kapliczka albo Kaplica, U1, U3, perk władcy i komendant (Generals.start_morale).
 static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan, gens: Generals) -> Array:
 	var out: Array = [[Lang.t("Start"), BattleConfig.MORALE_START]]
 	var chapel := BattleConfig.chapel_morale(grid)
@@ -306,8 +310,9 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 	if tax != 0:
 		out.append([Lang.t("Podatek +%d%%") % grid.tax_percent, tax])  # Poborca (#1037)
 	var commander := plan.commander_general(gens) if plan != null else null
-	if commander != null and commander.kind == Generals.Kind.CHIEF:
-		out.append([Lang.t("Komendant: %s") % Lang.short(Generals.SHORT_NAMES[Generals.Kind.CHIEF]), Generals.CHIEF_MORALE])
+	var general_morale := Generals.start_morale(commander) if commander != null else 0
+	if general_morale > 0:
+		out.append([Lang.t("Komendant: %s") % Lang.short(Generals.SHORT_NAMES[commander.kind]), general_morale])
 	return out
 
 
@@ -463,18 +468,6 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 	return out
 
 
-## Wytwórcy z kilkoma czynnymi przepisami w zamku (w kolejności GoodsConfig.PRODUCERS) z listy `among` (pusta:
-## wszyscy): czynne są przepisy najwyższego gotowego budynku wytwórcy.
-static func focus_producers(producers: Dictionary, among: Array) -> Array[String]:
-	var out: Array[String] = []
-	for producer: String in GoodsConfig.PRODUCERS:
-		if not among.is_empty() and not among.has(producer):
-			continue
-		if active_recipes(producers, producer).size() >= 2:
-			out.append(producer)
-	return out
-
-
 ## Przepisy wytwórcy czynne w jego najwyższym gotowym budynku (pusta lista bez budynku).
 static func active_recipes(producers: Dictionary, producer: String) -> Array[int]:
 	var top := 0
@@ -483,6 +476,35 @@ static func active_recipes(producers: Dictionary, producer: String) -> Array[int
 	if top <= 0:
 		return [] as Array[int]
 	return GoodsConfig.recipes_at(producer, top)
+
+
+## Najbliższy próg poziomu, od którego najwyższy gotowy budynek wytwórcy dostanie nowy przepis, w epokach otwartych
+## dla gracza (Ages.OPEN_COUNT); 0 bez budynku albo gdy ma już wszystkie.
+static func next_unlock_level(producers: Dictionary, producer: String) -> int:
+	var active := active_recipes(producers, producer)
+	if active.is_empty():
+		return 0
+	var best := 0
+	for recipe in GoodsConfig.recipes_of(producer):
+		var level := int(GoodsConfig.RECIPES[recipe][1])
+		if not active.has(recipe) and Ages.of_level(level) < Ages.OPEN_COUNT and (best == 0 or level < best):
+			best = level
+	return best
+
+
+## Wskazówka pod wytwórcą: poziom budynku `level` i wyroby, które na nim dochodzą.
+static func unlock_text(producer: String, level: int) -> String:
+	var names: Array[String] = []
+	for recipe in GoodsConfig.recipes_of(producer):
+		if int(GoodsConfig.RECIPES[recipe][1]) == level:
+			for good: int in GoodsConfig.RECIPES[recipe][5] as Dictionary:
+				names.append(Lang.t(GoodsConfig.NAMES[good]))
+	return Lang.t(UNLOCK_NOTE) % [Ages.short_level(level), ", ".join(names)]
+
+
+## Wiersz wskazówki: sam napis w kolorze dopisków, bez wartości i przycisków.
+static func tip_row(text: String) -> Array:
+	return row(Icon.NONE, 0, text, "", "", Palette.WOOD[3], Palette.WOOD[3])
 
 
 ## Napis przepisu: towar wyjścia, a gdy ten sam towar robi inny czynny przepis wytwórcy, także pierwsze wejście
@@ -519,14 +541,23 @@ static func share_percent(goods: Goods, recipe: int, active: Array[int]) -> int:
 
 
 ## Produkcja (#981): wiersze podzakładki `which` (Sub). Ogólne: wytwórca z podziałem i przyciskiem „Równo”;
-## kategoria: nagłówek wytwórcy, a pod nim przepisy z tempem wyjścia na godzinę, wagą i udziałem w mocy.
+## kategoria: nagłówek wytwórcy, a pod nim przepisy z tempem wyjścia na godzinę, wagą i udziałem w mocy oraz wskazówka,
+## od którego poziomu budynku dojdą nowe wyroby. Wytwórca z jednym czynnym przepisem jest w kategorii tylko wtedy, gdy
+## ma taki próg przed sobą, i nie ma przycisków −/+.
 static func production_rows(grid: BuildGrid, goods: Goods, which: int) -> Array:
 	var producers := Goods.producers(grid)
 	var out: Array = []
-	for producer in focus_producers(producers, SUB_PRODUCERS[which] as Array):
+	var has_unlock := false
+	for producer: String in GoodsConfig.PRODUCERS:
+		if which != Sub.GENERAL and not (SUB_PRODUCERS[which] as Array).has(producer):
+			continue
 		var name := Lang.t(GoodsConfig.PRODUCER_NAMES[producer] as String)
 		var active := active_recipes(producers, producer)
+		var unlock := next_unlock_level(producers, producer)
+		has_unlock = has_unlock or unlock > 0
 		if which == Sub.GENERAL:
+			if active.size() < 2:
+				continue
 			var line := row(Icon.NONE, 0, name, "", Lang.t(EVEN_NOTE))
 			if not is_even(goods, active):
 				var top := active[0]
@@ -539,6 +570,8 @@ static func production_rows(grid: BuildGrid, goods: Goods, which: int) -> Array:
 				line[8] = producer
 			out.append(line)
 			continue
+		if active.size() < 2 and unlock == 0:
+			continue
 		out.append(header(name))
 		for recipe in active:
 			var row_def: Array = GoodsConfig.RECIPES[recipe]
@@ -546,11 +579,16 @@ static func production_rows(grid: BuildGrid, goods: Goods, which: int) -> Array:
 			var per_hour := goods.cycles_per_hour(recipe, producers) * int((row_def[5] as Dictionary)[out_good]) \
 					* GoodsConfig.output_factor(recipe, producers)
 			var line := row(Icon.GOOD, out_good, recipe_label(recipe, active), "%d%s" % [per_hour, SUFFIX_RATE],
-					"%d%%" % share_percent(goods, recipe, active))
-			line[7] = RowControl.FOCUS
-			line[8] = recipe
-			line[9] = goods.focus[recipe]
+					"%d%%" % share_percent(goods, recipe, active) if active.size() >= 2 else "")
+			if active.size() >= 2:
+				line[7] = RowControl.FOCUS
+				line[8] = recipe
+				line[9] = goods.focus[recipe]
 			out.append(line)
+		if unlock > 0:
+			out.append(tip_row(unlock_text(producer, unlock)))
+	if which == Sub.GENERAL and has_unlock:
+		out.append(tip_row(Lang.t(UNLOCK_TIP)))
 	return out
 
 

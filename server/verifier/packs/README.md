@@ -61,7 +61,7 @@ docker run --rm -e SIM_VERSION=501 \
 
 Workflow „Wydanie” (`release.yml`, job `verify-pack`) buduje i sprawdza pack przy tagu `v*`
 i przy uruchomieniu ręcznym. Wynik to artefakt `verify_<n>.pck` z plikiem `.sha256`, a przy tagu
-także asset GitHub Release. Na VPS wgrywa go workflow „Wdrożenie weryfikatora” (ADR 0176). Ręcznie: pobierz oba pliki, sprawdź `sha256sum -c verify_<n>.pck.sha256`
+także asset GitHub Release. Na VPS wgrywa go workflow „Wdrożenie weryfikatora” (ADR 0191). Ręcznie: pobierz oba pliki, sprawdź `sha256sum -c verify_<n>.pck.sha256`
 i włóż pack tutaj (albo zamontuj katalog).
 
 ## Zasady

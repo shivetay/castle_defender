@@ -1,5 +1,5 @@
 -- Testy wozu kupca (#268, ADR 0120, migracja `*_merchant_wagon.sql`), uruchamiane przez `supabase test db`.
--- Kryteria: grupa wozu (`merchant`) najwyżej jedna, bez ofert za reklamę, nie zmienia się w zwykłą grupę; Targ jej
+-- Kryteria: grupa wozu (`merchant`) najwyżej jedna, nie zmienia się w zwykłą grupę; Targ jej
 -- nie pokazuje; katalog wozu tylko w czasie wizyty (flaga `offer.merchant_wagon` z oboma końcami okna); zakup tylko
 -- w wizycie, raz na wizytę, z ceną w złocie zdjętą przez łup czekający i sprawdzeniem złota; cena w złocie poza
 -- generałem tylko przy zwykłej ofercie; gracz nie zmienia grupy wozu.
@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(27);
+select plan(26);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000000268a1'),  -- gracz A: 170 złota (górna granica złota startowego to 175)
@@ -46,9 +46,6 @@ with x as (insert into public.shop_offers (group_id, slot, name, resource, amoun
 
 select throws_ok($$insert into public.shop_groups (name, sort_order, active, merchant) values ('Drugi wóz', 3, true, true)$$,
   '23505', null, 'najwyżej jedna grupa wozu');
-select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, resource, amount, cooldown_minutes, active, ad, daily_limit)
-  values ((select id from ids where name = 'wagon'), 3, 'Reklama', 0, 0, 10, 60, true, true, 3)$$,
-  'P0001', 'merchant_no_ads', 'wóz nie ma ofert za reklamę');
 select throws_ok($$update public.shop_offers set group_id = (select id from ids where name = 'market'), slot = 3
   where id = (select id from ids where name = 'wood')$$,
   'P0001', 'price_merchant_only', 'oferta z ceną nie przechodzi z wozu do Targu');

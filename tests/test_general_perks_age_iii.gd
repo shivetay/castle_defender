@@ -52,16 +52,15 @@ func _trap(kind: int, cell: Vector2i) -> Array[DefensePlan.Trap]:
 func test_perks_from_age_iii() -> bool:
 	assert_eq(Generals.PERK_AGE[P.INSPIRED], 2, "Natchniony z epoki III")
 	assert_eq(Generals.PERK_AGE[P.TRAP_MASTER], 2, "Mistrz pułapek z epoki III")
-	assert_true(not Generals.perks_for(1).has(P.INSPIRED), "w epoce II go nie ma")
-	assert_eq(Generals.perks_for(2), [P.FAST_MARCH, P.CAREFUL, P.INSPIRED, P.TRAP_MASTER] as Array[int], "w epoce III cztery")
+	assert_true(not Generals.perks_for(G.CHIEF, 1).has(P.INSPIRED), "w epoce II go nie ma")
 	var gs := Generals.new()
 	var e := Economy.new(0)
 	e.amounts[EconomyConfig.Res.GOLD] = 100000
-	gs.recruit(G.CHIEF, 0, e)
-	gs.get_general(G.CHIEF).level = Generals.PERK_LEVEL
-	assert_eq(gs.choose_perk(G.CHIEF, P.TRAP_MASTER, 1), Generals.Result.PERK_LOCKED, "w epoce II zablokowany")
-	assert_eq(gs.choose_perk(G.CHIEF, P.TRAP_MASTER, 2), Generals.Result.OK, "w epoce III do wyboru")
-	var back := Generals.general_from(gs.get_general(G.CHIEF).to_dict())
+	gs.recruit(G.MOUND_BUILDER, 0, e)
+	gs.get_general(G.MOUND_BUILDER).level = Generals.PERK_LEVEL
+	assert_eq(gs.choose_perk(G.MOUND_BUILDER, P.TRAP_MASTER, 1, e), Generals.Result.PERK_LOCKED, "w epoce II zablokowany")
+	assert_eq(gs.choose_perk(G.MOUND_BUILDER, P.TRAP_MASTER, 2, e), Generals.Result.OK, "w epoce III do wyboru")
+	var back := Generals.general_from(gs.get_general(G.MOUND_BUILDER).to_dict())
 	assert_eq(back.perk, P.TRAP_MASTER, "perk przeżywa zapis")
 	return true
 
@@ -72,7 +71,7 @@ func test_inspired_attack_buildings() -> bool:
 	var b := Battle.create_squads(grid, castle["keep"], [[U.AXE_WARRIOR, 2]], [[U.ARCHER, 2]], SPAWN, 1)
 	var plain := Battle.create_squads(grid, castle["keep"], [[U.AXE_WARRIOR, 2]], [[U.ARCHER, 2]], SPAWN, 1)
 	b.set_general(SIDE.ATTACKER, _general(G.CHIEF, P.INSPIRED))
-	plain.set_general(SIDE.ATTACKER, _general(G.CHIEF, P.FAST_MARCH))
+	plain.set_general(SIDE.ATTACKER, _general(G.CHIEF, P.HARDENED))
 	var axe := _first(b, SIDE.ATTACKER)
 	var crew := _first(b, SIDE.DEFENDER)
 	var start := b.squad_morale(SIDE.ATTACKER, axe.squad)
@@ -93,7 +92,7 @@ func test_inspired_defense_machines() -> bool:
 	var grid: BuildGrid = castle["grid"]
 	var b := Battle.create_squads(grid, castle["keep"], [[U.RAM, 1], [U.AXE_WARRIOR, 1], [U.MANGONEL, 1]],
 			[[U.ARCHER, 2]], SPAWN, 1)
-	b.set_general(SIDE.DEFENDER, _general(G.MOUND_BUILDER, P.INSPIRED))
+	b.set_general(SIDE.DEFENDER, _general(G.CHIEF, P.INSPIRED))
 	var crew := _first(b, SIDE.DEFENDER)
 	var start := b.squad_morale(SIDE.DEFENDER, crew.squad)
 	b._hurt(_first(b, SIDE.ATTACKER, U.AXE_WARRIOR), 100000)
@@ -121,7 +120,7 @@ func test_trap_master_traps() -> bool:
 		for side: int in [SIDE.DEFENDER, SIDE.ATTACKER]:
 			var b := Battle.create_squads(grid, objective, [[U.SHIELDBEARER, 1], [U.RAM, 1]], [[U.ARCHER, 1]], SPAWN, 1)
 			if perk >= 0:
-				b.set_general(side, _general(G.CHIEF if side == SIDE.ATTACKER else G.MOUND_BUILDER, perk))
+				b.set_general(side, _general(G.CHIEF if perk == P.INSPIRED else G.MOUND_BUILDER, perk))
 			var heavy := _first(b, SIDE.ATTACKER, U.SHIELDBEARER)
 			var ram := _first(b, SIDE.ATTACKER, U.RAM)
 			var before := heavy.hp
@@ -157,7 +156,7 @@ func test_perks_change_battle_deterministically() -> bool:
 	var grid: BuildGrid = castle["grid"]
 	var army := [[U.AXE_WARRIOR, 4], [U.TREBUCHET, 1], [U.RAM, 1]]
 	var crew := [[U.ARCHER, 3], [U.AXE_WARRIOR, 2]]
-	for c: Array in [[SIDE.ATTACKER, G.CHIEF, P.INSPIRED], [SIDE.DEFENDER, G.MOUND_BUILDER, P.INSPIRED]]:
+	for c: Array in [[SIDE.ATTACKER, G.CHIEF, P.INSPIRED], [SIDE.DEFENDER, G.CHIEF, P.INSPIRED]]:
 		var led := Battle.create_squads(grid, castle["keep"], army, crew, SPAWN, 7)
 		var again := Battle.create_squads(grid, castle["keep"], army, crew, SPAWN, 7)
 		led.set_general(int(c[0]), _general(int(c[1]), int(c[2])))

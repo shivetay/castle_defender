@@ -126,7 +126,7 @@ func test_cycle_and_gold() -> bool:
 	assert_eq([GoldMine.gold_per_day(1), GoldMine.gold_per_day(2), GoldMine.gold_per_day(3)], [2, 3, 6], "na dobę")
 	assert_eq([GoldMine.cycle_ms(0), GoldMine.gold_per_cycle(0)], [0, 0], "plac budowy nic")
 	assert_eq(GoldMine.MAX_LEVEL, 15, "najwyższy poziom")
-	assert_eq(GoldMine.gold_max(), 30 * 16 * 120 / 100,
+	assert_eq(GoldMine.gold_max(), (30 * 16 * 122 + 99) / 100,
 			"pełna skrzynia z Kantorem (#1040) na poziomie 15 z Mennicą (#1039): 30 cykli po 16 zł, z Bankiem (#1041) +20%")
 	return true
 
@@ -198,6 +198,22 @@ func test_card_texts_fit() -> bool:
 	assert_eq(main.card_output(K.GOLD_MINE, 3, null, 0), [[Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, "+6/24 h"]],
 			"karta: złoto na dobę poziomu 3")
 	assert_eq(main.card_output(K.GOLD_MINE, 0, null, 0), [], "plac budowy nic")
+	return true
+
+
+## Skrzynia jest wspólna: karta Poborcy podaje całe złoto do odebrania, także gdy leży w niej tylko złoto z Kopalni (L23).
+func test_collector_card_counts_mine_gold() -> bool:
+	var s := TaxNet.parse_status([{"gold": 0, "days": 0, "rate": 1, "next_in_s": 3600, "mine_gold": 4, "mine_rate": 2,
+			"mine_next_in_s": 3600}], 0)
+	var full := TaxNet.parse_status([{"gold": 7, "days": 7, "rate": 1, "next_in_s": null, "mine_gold": 14, "mine_rate": 2,
+			"mine_next_in_s": null}], 0)
+	assert_true(TaxNet.card_info(s, 1, 0, true).begins_with("W skrzyni 4 Zł"), "samo złoto z Kopalni")
+	assert_true(TaxNet.card_info(full, 1, 0, true).begins_with("Skrzynia pełna: 21 Zł"), "pełna skrzynia: suma")
+	var mine_runs := TaxNet.parse_status([{"gold": 7, "days": 7, "rate": 1, "next_in_s": null, "mine_gold": 14,
+			"mine_rate": 2, "mine_next_in_s": 3600}], 0)
+	var text := TaxNet.card_info(mine_runs, 1, 0, true)
+	assert_eq(text, "W skrzyni 21 Zł, Poborca ma komplet: odbierz", "Kopalnia jeszcze dokłada: skrzynia nie jest pełna")
+	assert_true(PixelFont.text_width(text) <= 300, "mieści się w 320 px")
 	return true
 
 

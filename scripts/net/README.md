@@ -35,6 +35,8 @@ Backend: `supabase/` (migracje, RLS, Edge Functions). Skille: `supabase-security
 Atak na gracza (#240): `SupabaseClient.start_attack` / `finish_attack`, cel z kopii w `scripts/battle/player_castle.gd`.
 Sklep w Targu (#408, #577): `scripts/net/shop_net.gd` (katalog `shop_catalog`, odbiór `shop_claim`; typy ofert: surowiec, pakiet, skrócenie budowy; ikony grup i ofert `group_icon`, `icon`, ADR 0066), `SupabaseClient.load_shop` / `claim_offer`.
 
+Zakupy w Google Play (#894, ADR 0167): `scripts/net/billing_net.gd` (kontrakt Edge Function `purchase` i odpowiedzi wtyczki: ceny, zakupy) i `scripts/net/play_purchases.gd` (zgoda serwera, okno Google, potwierdzenie ponawiane 30 s, dokończenie zakupów przy starcie i powrocie), `SupabaseClient.load_purchases` / `start_purchase` / `confirm_purchase`. Złoto przyznaje tylko serwer.
+
 Reklamy z nagrodą (#33, ADR 0074): `scripts/net/ad_net.gd` (katalog `ad_catalog`, nonce z Edge Function `ad_reward`, odczyt własnego wiersza `ad_rewards` po nonce, okna ×2 z `castle_boosts`) i `scripts/net/rewarded_ads.gd` (przebieg zgoda UMP → wczytanie → nonce → reklama → odczyt wyniku, nad wtyczką `DunholdAds`; co uruchomienie `refresh_privacy` odświeża sam stan zgód UMP bez formularza, a przycisk Prywatność reklam w Ustawieniach jest tylko przy `privacy_required`, ADR 0153; numery błędów UMP i AdMob w komunikacie i w raportach błędów, ADR 0164); `SupabaseClient.load_ads` / `start_ad` / `poll_ad` / `load_boosts`. Bez górnych granic ofert: `ShopNet` niczego nie przycina.
 
 Wieści na Tablicy (#707, ADR 0085; #761, ADR 0086): `scripts/net/news_board.gd` (parser z granicami poczty, kopia listy
@@ -44,7 +46,7 @@ w `user://news_cache.json`, pierwsze ogłoszenie w kodzie jako zapas, obejrzane 
 Poczta władcy (#411): `scripts/net/mail_net.gd` (skrzynka `mail_inbox`, odczyt `mail_mark_read`, odbiór `mail_claim`), `SupabaseClient.load_mail` / `claim_mail` / `mark_mail_read`; skrzynka odświeża się po połączeniu i co 15 minut.
 Skrzynia Poborcy podatkowego (#372, ADR 0090): `scripts/net/tax_net.gd` (stan `tax_status`, odbiór Edge Function `tax_claim`, granice liczb z migracji), `SupabaseClient.load_tax` / `refresh_tax` / `claim_tax`; stan odświeża się po połączeniu, co 5 minut, po odbiorze i po powrocie do gry, a złoto przychodzi z zapisem zamku (`loot_applied`). Podatek Poborcy (#1037): `SupabaseClient.set_tax_percent` (Edge Function `tax_set`, odpowiedź w `tax_percent_set`), stawka i blokada 24 h w `tax_status` (`TaxNet.Status.percent`, `change_in_s`).
 
-Ochrona nowego gracza (#1124, ADR 0166): `scripts/net/newcomer_net.gd` (stan `newcomer_protection_left`, rezygnacja `end_newcomer_protection`), `SupabaseClient.end_newcomer_protection`, sygnał `newcomer_loaded`; stan pobiera się po połączeniu i co 5 minut, dopóki ochrona trwa.
+Ochrona nowego gracza (#1124, ADR 0166, ADR 0181): `scripts/net/newcomer_net.gd` (stan `newcomer_protection_left`, rezygnacja `end_newcomer_protection`), `SupabaseClient.end_newcomer_protection`, sygnał `newcomer_loaded`; stan pobiera się po połączeniu i co 5 minut, dopóki ochrona trwa.
 
 Licznik nagród za fale Oblężenia (#1156, ADR 0104): `scripts/net/wave_rewards.gd` (stan `wave_rewards_status`), `SupabaseClient.wave_rewards` / `refresh_wave_rewards`, sygnał `wave_rewards_loaded`; stan pobiera się po połączeniu, co 15 minut, przy otwarciu okna Oblężenia, po fali i po powrocie do gry.
 

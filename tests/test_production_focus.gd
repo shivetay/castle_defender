@@ -195,8 +195,52 @@ func test_production_rows() -> bool:
 	# przepisy z wyższego progu poziomu pojawiają się dopiero z poziomem
 	var grid2 := _castle()
 	_put(grid2, K.BOWYER, 1)
-	assert_true(StatsPanel.production_rows(grid2, goods, StatsPanel.Sub.GENERAL).is_empty(),
-		"Łukmistrz 1 ma jeden czynny przepis")
+	var tips := StatsPanel.production_rows(grid2, goods, StatsPanel.Sub.GENERAL)
+	assert_eq(tips.size(), 1, "Łukmistrz 1 ma jeden czynny przepis: w Ogólnych sama wskazówka")
+	assert_eq(tips[0][2], StatsPanel.UNLOCK_TIP, "wskazówka o poziomie budynku")
+	return true
+
+
+func test_unlock_tip_shows_building_level() -> bool:
+	var goods := Goods.new(T0)
+	# Łukmistrz 1: jeden przepis bez przycisków i próg łuku refleksyjnego
+	var grid := _castle()
+	_put(grid, K.BOWYER, 1)
+	var rows := StatsPanel.production_rows(grid, goods, StatsPanel.Sub.ARCHERY)
+	assert_eq(rows.size(), 3, "nagłówek, łuk i wskazówka")
+	assert_eq(int(rows[1][7]), StatsPanel.RowControl.NONE, "jeden przepis bez −/+")
+	assert_eq(rows[2][2], "Od poz. 3: %s" % GoodsConfig.NAMES[G.REFLEX_BOW], "próg Łukmistrza")
+	assert_eq(int(rows[2][7]), StatsPanel.RowControl.NONE, "wskazówka bez przycisków")
+	# Kuźnia: próg epoki IV do poziomu 15, od 16 nic, bo epoka V jest zamknięta; liczy się najwyższy budynek
+	assert_eq(StatsPanel.next_unlock_level({"forge": [11, 15] as Array[int]}, "forge"), 16, "Kuźnia III.5")
+	assert_eq(StatsPanel.next_unlock_level({"forge": [11, 16] as Array[int]}, "forge"),
+		21 if Ages.OPEN_COUNT > 4 else 0, "Kuźnia IV.1")
+	assert_eq(StatsPanel.next_unlock_level({"fletcher": [10] as Array[int]}, "fletcher"), 11, "najbliższy próg")
+	assert_eq(StatsPanel.next_unlock_level({}, "forge"), 0, "bez budynku bez wskazówki")
+	assert_eq(StatsPanel.unlock_text("forge", 16), "Od poz. IV.1: %s, %s, %s" % [GoodsConfig.NAMES[G.IRON_AXE],
+		GoodsConfig.NAMES[G.PIKE], GoodsConfig.NAMES[G.IRON_BUCKLER]], "wszystkie wyroby progu")
+	return true
+
+
+## Wskazówki mieszczą się w wierszu po polsku i po angielsku.
+func test_unlock_tips_fit_row() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2(Vector2.ZERO, VIEW))
+	var room := StatsPanel.row_rect(0, b.x, b.y, StatsPanel.Tab.PRODUCTION).size.x - StatsPanel.LABEL_X
+	Lang.load_translations()
+	var server_locale := TranslationServer.get_locale()
+	for locale: String in ["pl", "en"]:
+		Lang.locale = locale
+		TranslationServer.set_locale(locale)
+		var texts: Array[String] = [Lang.t(StatsPanel.UNLOCK_TIP)]
+		for row: Array in GoodsConfig.RECIPES:
+			if int(row[1]) > 1:
+				texts.append(StatsPanel.unlock_text(row[0] as String, int(row[1])))
+		for text in texts:
+			assert_true(Lang.has_en(StatsPanel.UNLOCK_TIP) and Lang.has_en(StatsPanel.UNLOCK_NOTE), "EN wskazówek")
+			assert_true(PixelFont.text_width(text) <= room, "%s: „%s” %d w %d px" % [locale, text,
+				PixelFont.text_width(text), int(room)])
+	Lang.locale = "pl"
+	TranslationServer.set_locale(server_locale)
 	return true
 
 

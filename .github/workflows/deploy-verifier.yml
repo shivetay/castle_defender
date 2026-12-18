@@ -1,6 +1,6 @@
 name: Wdrożenie weryfikatora
 
-# ADR 0176. Nowy pack verify_<sim_version>.pck na workera weryfikacji na VPS, restart workera i wpis wersji
+# ADR 0191. Nowy pack verify_<sim_version>.pck na workera weryfikacji na VPS, restart workera i wpis wersji
 # w private.sim_versions. Tylko ręcznie (Run workflow na main):
 #  - test: pack z artefaktu ostatniego przebiegu „Wydanie” (przed tagiem), worker testowy na 2 h;
 #  - production: pack z GitHub Release vX.Y.Z, w środowisku `production` (zatwierdza właścicielka, tylko z main).

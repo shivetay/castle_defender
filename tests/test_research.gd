@@ -26,10 +26,11 @@ func _finish(r: Research, code: String, economy: Economy) -> bool:
 ## technologie Obrony O5–O10 (#442), technologie żelaza epoki III z U2 i U3 (#461), A11, O26 i O27 (#106), A23 (#466)
 ## A12 Proch strzelniczy (#607), technologie jednostek epoki IV A24, A52–A55 (#619) i Obrony epoki IV O11–O13 (#611), G10 Saletra (#616), A13–A14 (#626), A25 (#627), A64 i O30 (#692), G28 (#372), O4 (#390), G12 i S8 (#609)
 ## oraz O14 Szkoła włoska (#956), technologie epoki V O15, O17, G13, A56 i A57 (#957), A15 Muszkiet (#963), A58 Gwintówka (#964)
-## i G30 Kopalnia złota (#1036), G31 Złotnictwo (#1038), G32 Mennica (#1039), G33 Bankowość (#1040) i G15 Bank i weksle (#1041).
-func test_tree_has_111_unique_technologies() -> bool:
-	assert_eq(TechTree.count(), 111,
-			"34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), 10 z #461, 3 z #106, A23 (#466), A35, A36, A9, A10 i A30 (#105), S5 (#107), 7 perków epoki III z S14 (#39), A12 (#607), A24, A52–A55 (#619) O11–O13 (#611), G10 (#616), A13 i A14 (#626), A25 (#627), A64 i O30 (#692), G28 (#372), O4 (#390), G12 i S8 (#609), G29 (#819), O14 (#956), O15, O17, G13, A56 i A57 (#957), A15 (#963), A58 (#964), G30 (#1036), G31 (#1038), G32 (#1039), G33 (#1040) oraz G15 (#1041)")
+## i G30 Kopalnia złota (#1036), G31 Złotnictwo (#1038), G32 Mennica (#1039), G33 Bankowość (#1040) i G15 Bank i weksle (#1041)
+## i G7 Prawo targowe (#449), S4 i S6 (#448), G8 Trójpolówka i U5 Kodeks rycerski (#606).
+func test_tree_has_116_unique_technologies() -> bool:
+	assert_eq(TechTree.count(), 116,
+			"34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), 10 z #461, 3 z #106, A23 (#466), A35, A36, A9, A10 i A30 (#105), S5 (#107), 7 perków epoki III z S14 (#39), A12 (#607), A24, A52–A55 (#619) O11–O13 (#611), G10 (#616), A13 i A14 (#626), A25 (#627), A64 i O30 (#692), G28 (#372), O4 (#390), G12 i S8 (#609), G29 (#819), O14 (#956), O15, O17, G13, A56 i A57 (#957), A15 (#963), A58 (#964), G30 (#1036), G31 (#1038), G32 (#1039), G33 (#1040), G15 (#1041), S4 i S6 (#448) oraz G8 i U5 (#606)")
 	var seen := {}
 	for code in TechTree.codes():
 		assert_true(not seen.has(code), "kod %s jest unikalny" % code)
@@ -38,7 +39,7 @@ func test_tree_has_111_unique_technologies() -> bool:
 	var sizes: Array[int] = []
 	for b in TechTree.BRANCH_NAMES.size():
 		sizes.append(TechTree.in_branch(b).size())
-	assert_eq(sizes, [49, 24, 25, 7, 6] as Array[int], "Atak 49, Obrona 24, Gospodarka 25, Użyteczne 7, Specjalne 6")
+	assert_eq(sizes, [49, 24, 27, 8, 8] as Array[int], "Atak 49, Obrona 24, Gospodarka 27, Użyteczne 8, Specjalne 8")
 	var mvp: Array[String] = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A21", "A22", "A38", "A39", "A40", "A41",
 			"A42", "A43", "A44", "A45", "A46", "A47", "O1", "O2", "O3", "G1", "G2", "G4", "G6", "G18", "G19", "G20",
 			"G21", "G24", "U1", "S1", "S2", "S3"]
@@ -72,6 +73,8 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A35": ["A2"], "A36": ["A35"], "A9": ["A6"], "A10": ["A5"], "A30": ["A6"],
 		# S5 Doktryna (#107, ADR 0047)
 		"S5": ["S3"],
+		# Fałszywe ślady i Fałszywe stanowiska (#448, ADR 0188)
+		"S4": ["S2"], "S6": ["S4"],
 		# perki władcy epoki III (#39, ADR 0054): poziom 3 wymaga poziomu 2, perki zamiany wymagają S14
 		"A62": ["A61"], "O28": ["O24"], "G27": ["G26"], "U16": ["U15"], "S14": ["S5"], "A63": ["S14"], "O29": ["S14"],
 		# A12 Proch strzelniczy (#607, ADR 0060): przejście III → IV
@@ -88,6 +91,8 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A64": ["A7"], "O30": ["O1"],
 		# pozostałe technologie epoki IV (#609): Kopalnie i Sieć szpiegów
 		"G12": ["G4"], "S8": ["S5"],
+		# Kodeks rycerski i Trójpolówka (#606, ADR 0189)
+		"U5": ["U3"], "G8": ["G5"],
 		# Powroźnictwo (#819, ADR 0101): Powroźnik
 		"G29": ["G20"],
 		# O14 Szkoła włoska (#956, ADR 0126): przejście IV → V
@@ -103,18 +108,20 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"G32": ["G31", "G23"],
 		# G33 Bankowość (#1040, ADR 0148): przejście IV → V, druga blokada G12
 		"G33": ["G32", "G12"],
-		# G15 Bank i weksle (#1041, ADR 0148): Kantor na Bank, bez ★, druga blokada G13
-		"G15": ["G33", "G13"],
+		# G15 Bank i weksle (#1041, ADR 0148): Kantor na Bank, bez ★, druga blokada G13, od #449 także G7
+		"G15": ["G33", "G13", "G7"],
+		# G7 Prawo targowe (#449): +2% złota skrzyni
+		"G7": ["G5"],
 	}
 	for code in TechTree.codes():
 		var want: Array[String] = []
 		want.assign(expected.get(code, []) as Array)
 		assert_eq(TechTree.requires(code), want, "%s wymaga" % code)
 	# G4 Kamieniarstwo w epoce I (#315): kamień z własnej produkcji bez agresywnej gry.
-	var age_two: Array[String] = ["A5", "A6", "A22", "A46", "A47", "G5", "G6", "S3", "A61", "O24", "G26", "U15", "O5", "U3", "A36", "A64", "O30", "O4", "G29",
+	var age_two: Array[String] = ["A5", "A6", "A22", "A46", "A47", "G5", "G6", "S3", "A61", "O24", "G26", "U15", "O5", "U3", "A36", "A64", "O30", "O4", "G29", "S4",
 			"G31"]
 	var age_three: Array[String] = ["O6", "O7", "O8", "O9", "O10", "G22", "G23", "A48", "A49", "A50", "A51", "A8", "U13",
-			"A11", "O26", "O27", "A23", "A9", "A10", "A30", "S5", "A62", "O28", "G27", "U16", "S14", "A63", "O29", "A12", "G32"]
+			"A11", "O26", "O27", "A23", "A9", "A10", "A30", "S5", "A62", "O28", "G27", "U16", "S14", "A63", "O29", "A12", "G32", "G7", "S6", "U5", "G8"]
 	var age_four: Array[String] = ["A24", "A52", "A53", "A54", "A55", "A13", "A14", "A25", "O11", "O12", "O13", "G10", "G12", "S8",
 			"O14", "G33"]
 	var age_five: Array[String] = ["O15", "O17", "G13", "A56", "A57", "A15", "A58", "G15"]

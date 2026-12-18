@@ -10,17 +10,16 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_ba
 const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 ## Najnowsza wersja `private.consumption_max` (#964: drewno gwintówki).
 const MILL_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #1040 z Kantorem).
-const BUILD_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
-## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
-## z liczbami ADR 0145).
-const BONUS_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #448 z Fałszywym stanowiskiem).
+const BUILD_MIGRATION := "res://supabase/migrations/20270308100000_false_positions.sql"
+## Najnowsze premie technologii w `private.production_max` (#606: G8 Trójpolówka, +25% żywności).
+const BONUS_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
 ## Najnowsze stawki budynków w `private.production_max` (ADR 0145: −10%).
-const PRODUCTION_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+const PRODUCTION_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #1040 w migracji Kantora).
-const MANOR_MIGRATION := "res://supabase/migrations/20270131100000_exchange.sql"
+## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #448 w migracji Fałszywych stanowisk).
+const MANOR_MIGRATION := "res://supabase/migrations/20270308100000_false_positions.sql"
 const R := EconomyConfig.Res
 
 
@@ -147,7 +146,7 @@ func test_production_formula_matches_rates() -> bool:
 			g.kinds[1] = kind
 			g.levels[1] = level
 			var r := Research.new()
-			r.done = {"G1": true, "G2": true, "G12": true}
+			r.done = {"G1": true, "G2": true, "G8": true, "G12": true}
 			g.ruler_perk = RulerPerks.Perk.THRIFTY
 			var game := Economy.rates(g, r)
 			var e: Array = EconomyConfig.BUILDING_PRODUCTION[kind]

@@ -29,7 +29,7 @@ func test_first_side_is_always_default() -> bool:
 	panel.planner = planner
 	var t := planner.bot.grid.terrain
 	assert_eq(panel.current_side(), AttackSide.default_side(t), "pierwszy start: strona domyślna")
-	panel.reserves = 1
+	planner.waves = [1, 1] as Array[int]
 	panel.scouted = [0, 1, 2, 3] as Array[int]
 	assert_true(not panel.second_options().is_empty(), "są strony drugiego startu")
 	assert_true(not panel.second_options().has(AttackSide.default_side(t)), "drugi start nie na pierwszym")

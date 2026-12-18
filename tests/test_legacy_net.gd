@@ -148,7 +148,7 @@ func test_card_button() -> bool:
 	var panel := Hud.card_panel(VIEW, lines, false, false, true, false, false, true)
 	assert_true(panel.encloses(r) and panel.encloses(rows[1]), "w karcie")
 	assert_eq(Hud.target_at(r.get_center(), VIEW, 0.0, VIEW.x, false, true, false, false, false, true, false, false,
-			false, false, false, false, true), Hud.Target.CARD + Hud.CardButton.VETERANS, "dotyk trafia w Kwaterę")
+			false, false, false, true), Hud.Target.CARD + Hud.CardButton.VETERANS, "dotyk trafia w Kwaterę")
 	assert_true(r.position.x >= Hud.CORNER_INSET and rows[1].end.x <= VIEW.x - Hud.CORNER_INSET, "z dala od krawędzi")
 	assert_eq(Hud.card_label(Hud.CardButton.VETERANS), Hud.VETERANS_LABEL, "napis przycisku")
 	return true

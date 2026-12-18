@@ -49,6 +49,8 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.ROUND_TOWER: 300,
 	## Bastion (#959, ADR 0139): ziemny wał z ceglaną okładziną, mocniejszy od Baszty okrągłej. TYMCZASOWE.
 	BuildingTypes.Kind.BASTION: 350,
+	## Fałszywe stanowisko (#448, ADR 0188): makieta z desek, 20% wytrzymałości baszty na tym samym poziomie. TYMCZASOWE.
+	BuildingTypes.Kind.DECOY_TOWER: 50,
 	BuildingTypes.Kind.MANOR: 400,
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.
@@ -81,6 +83,11 @@ const O6_WALL_ARROW_PERCENT := 75
 ## spada do 0 HP, nie pada, tylko opada brona i brama wraca z tylu procent swojego max HP. Raz na bitwę. TYMCZASOWE.
 const O7_MIN_GATE_LEVEL := 11
 const O7_PORTCULLIS_HP_PERCENT := 50
+## O9 Machikuły (#445, ADR 0187): co tyle sekund atakujący pod Murem, basztą albo bramą obrońcy od tego poziomu traci
+## tyle HP od kamieni, raz niezależnie od liczby umocnień obok. Bez zużycia towarów i bez podpalania. TYMCZASOWE.
+const MACHICOLATION_MIN_LEVEL := 11
+const MACHICOLATION_EVERY_S := 2
+const MACHICOLATION_DAMAGE := 12
 ## Wypad konnicy (#20): rusza, gdy atakujący podejdzie na tyle kratek do bramy, i bije wrogów najwyżej
 ## tyle kratek od niej (potem wraca za bramę). TYMCZASOWE.
 const SORTIE_TRIGGER := 2
@@ -106,6 +113,10 @@ const MORALE_GENERAL_DEATH := -20
 const MORALE_U1_DEFENDERS := 5
 ## U3 Wiara (#391, ADR 0059): +10 morale załogi.
 const MORALE_U3_DEFENDERS := 10
+## U5 Kodeks rycerski (#606, ADR 0189): morale oddziału załogi nie spada poniżej MORALE_U5_MIN, dopóki oddział nie
+## straci MORALE_U5_LOSS_PERCENT składu. Potem liczy się prawdziwe morale, więc resztka się wycofuje. TYMCZASOWE.
+const MORALE_U5_MIN := 40
+const MORALE_U5_LOSS_PERCENT := 75
 ## Kapliczka / Kaplica (#391, ADR 0059): +1 morale załogi za każdy poziom narastająco (Kapliczka I.1–I.5
 ## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
 const CHAPEL_MORALE_PER_LEVEL := 1

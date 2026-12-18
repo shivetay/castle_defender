@@ -54,6 +54,10 @@ var trophies: Dictionary[int, Vector3i] = {}
 ## Kierunek grotu Bastionów (#959, ADR 0139): id budynku BASTION → BuildingTypes.Facing. Zapisywany w save_data jako
 ## ósme pole wpisu budynku; serwer przyjmuje tylko 0..7. Bastion bez wpisu (zarys z planu ataku) patrzy od Dworu.
 var facings: Dictionary[int, int] = {}
+## Poziom baszty, jaką udaje Fałszywe stanowisko dla atakującego (#448, ADR 0188): najwyższa gotowa Baszta czworoboczna
+## zamku, a bez niej poziom makiety (disguise_level). 0: rysuje się jako makieta (właściciel). Cudzy zamek w ataku
+## dostaje go w PlayerCastle.apply_launch; nie trafia do zapisu.
+var decoy_level := 0
 var _next_id := 1
 ## Kolejność rysowania z draw_order(), pusta po każdej zmianie `buildings`. Zmiana podstawia nową tablicę, więc
 ## pętla po poprzedniej kolejności idzie dalej bezpiecznie.
@@ -593,6 +597,13 @@ func top_level(kind: int) -> int:
 	return top
 
 
+## Poziom, na którym Fałszywe stanowisko pokazuje się obcym (#448): jak najwyższa gotowa Baszta czworoboczna, a bez niej
+## jak baszta na poziomie makiety. Tak samo liczy `private.scout_intel`.
+func disguise_level() -> int:
+	var top := top_level(BuildingTypes.Kind.TOWER)
+	return top if top > 0 else BuildConfig.start_level(BuildingTypes.Kind.DECOY_TOWER)
+
+
 func manor_level() -> int:
 	var id := manor_id()
 	return maxi(1, levels[id]) if id != 0 else 1
@@ -725,7 +736,7 @@ func _stick_candidates(c: Vector2i, kind: int, size: Vector2i) -> Array[Rect2i]:
 
 ## Bok, którym zwykły budynek `id` przylega do wału albo palisady (#149): kierunek do muru i kratka
 ## muru przy tym boku (pierwsza w stałej kolejności), z najdłuższym stykiem; [ZERO, (-1, -1)], gdy nie
-## przylega. Umocnienia, brama i wieża się nie przyklejają (łączą się w linii). Fosa sucha i wodna też nie (#404):
+## przylega. Umocnienia, brama, wieża i Fałszywe stanowisko (#448) się nie przyklejają (łączą się w linii). Fosa sucha i wodna też nie (#404):
 ## przesunięta do muru zostawiała pasek trawy po drugiej stronie i łamała rów w rogach.
 func wall_side(id: int) -> Array:
 	var none := [Vector2i.ZERO, Vector2i(-1, -1)]
@@ -733,7 +744,7 @@ func wall_side(id: int) -> Array:
 		return none
 	var kind := kinds[id]
 	if BuildingTypes.is_wall_line(kind) or BuildingTypes.is_moat(kind) or BuildingTypes.is_tower(kind) \
-			or kind == BuildingTypes.Kind.GATE:
+			or kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.DECOY_TOWER:
 		return none
 	var r := buildings[id]
 	var best := none

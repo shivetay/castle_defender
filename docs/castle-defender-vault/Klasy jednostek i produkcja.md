@@ -78,7 +78,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Łukmistrz (wytwórca łuków) | I | łuki; od poz. 3 łuki refleksyjne | drewno + cięciwa (+ skóra od poz. 3) | Łucznik, Strzelec z łukiem refleksyjnym |
 | Grotnik (wytwórca strzał) | I | strzały z grotami z kości i krzemienia i lotkami z piór; od III żelazne groty i bełty (od poziomu 11, #465); od IV kule (od poziomu 16, #621) | drewno + kość/kamień; od III żelazo | strzelcy; zapas strzał dla wież w obronie |
 | Rymarz | I | siodła, uprząż, bębny | skóra + drewno | wszyscy z klasy szybkiej, Zwiadowca, Dobosz |
-| Smolarnia | I | smoła | drewno | Żagwiarz, Ogniomistrz, machikuły (III) |
+| Smolarnia | I | smoła | drewno | Żagwiarz, Ogniomistrz, pułapki |
 | Masztalnia | I | konie | żywność | klasa szybka, Zwiadowca, Artyleria konna |
 | Mielerz | III | węgiel drzewny | drewno | Kopalnia rudy, Kuźnia, Prochownia |
 | Kopalnia rudy | III | żelazo | kamień + węgiel drzewny | Kuźnia, Płatnerz, Warsztat samostrzałów, Grotnik; od IV Puszkarz |
@@ -103,7 +103,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 - Puklerznik ([[ADR/0044-puklerznik-lekka-epoki-iii|ADR 0044]], #468) = 15 żywności + miecz z Kuźni + tarcza od Skórnika (1 żelazo pośrednio, liczby tymczasowe), utrzymanie 1/h, A50, Kwatery. Nowy kafelek bez ewolucji. Metalowy puklerz z Kuźni w późniejszej epoce: #534.
 - Towar trafia do magazynu zbrojowni (limit jak przy surowcach). Rekrutacja zużywa towar, np. Łucznik = 10 żywności + 1 łuk + 20 strzał, Tarczownik = 10 żywności + 1 tarcza + 1 skórzany pancerz.
 - Poziom budynku produkcyjnego przyspiesza produkcję i odblokowuje lepszy towar (np. Łukmistrz 3 → łuk refleksyjny).
-- Wytwórca z kilkoma wyrobami robi je naraz, każdy w pełnym tempie. Gracz może skupić produkcję w Statystykach Dworu (zakładka Produkcja): waga 0–4 każdego wyrobu dzieli moc budynku, więc więcej jednego to mniej pozostałych, a cała moc na jednym wyrobie daje go tyle razy więcej, ile wyrobów robi budynek. Serwer pilnuje mocy całego budynku ([[ADR/0147-skupienie-produkcji-przelewa-moc-budynku|ADR 0147]], #981).
+- Wytwórca z kilkoma wyrobami robi je naraz, każdy w pełnym tempie. Gracz może skupić produkcję w Statystykach Dworu (zakładka Produkcja): waga 0–4 każdego wyrobu dzieli moc budynku, więc więcej jednego to mniej pozostałych, a cała moc na jednym wyrobie daje go tyle razy więcej, ile wyrobów robi budynek. Serwer pilnuje mocy całego budynku ([[ADR/0147-skupienie-produkcji-przelewa-moc-budynku|ADR 0147]], #981). Ta sama zakładka podpowiada, od którego poziomu budynku dojdą nowe wyroby: decyduje poziom budynku, nie epoka zamku.
 - Wieże i strzelcy w obronie zużywają zapas strzał. Pusty magazyn strzał = obrońcy strzelają o 50% wolniej. To daje atakującemu cel dla Żagwiarza i Sabotażu.
 - Konie ze Masztalni wracają do magazynu, jeśli jeździec przeżyje bitwę.
 - Serwer liczy zużycie towarów przy rekrutacji, pułapkach i u wytwórców: zapis z jednostką bez towarów albo z bronią bez żelaza jest odrzucany ([[ADR/0035-serwer-liczy-dolna-granice-zuzycia-towarow|ADR 0035]]).

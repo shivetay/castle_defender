@@ -1,4 +1,4 @@
-# ADR 0176: Wdrożenie workera weryfikacji z GitHub Actions
+# ADR 0191: Wdrożenie workera weryfikacji z GitHub Actions
 
 - **Status:** przyjęty
 - **Data:** 2026-12-17

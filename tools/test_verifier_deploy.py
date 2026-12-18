@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testy server/verifier/deploy.sh (ADR 0176): prawdziwy bash, a docker, git, curl i flock to atrapy.
+"""Testy server/verifier/deploy.sh (ADR 0191): prawdziwy bash, a docker, git, curl i flock to atrapy.
 Uruchomienie: python3 -m unittest discover -s tools -p "test_*.py"
 """
 from __future__ import annotations

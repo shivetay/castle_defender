@@ -96,6 +96,11 @@ enum Kind {
 	## (liczy serwer). Od poziomu BANK_LEVEL (13, epoka V, po G15) to Bank (#1041): +20% złota Kopalni i Poborcy
 	## i −10% łupu złota z zamku (liczy serwer).
 	EXCHANGE,
+	## Fałszywe stanowisko (#448, S6, ADR 0188): drewniana makieta baszty 2×2 od epoki III (poziom 11, bez ulepszeń).
+	## Zwiad i atakujący widzą ją jako TOWER (BuildGrid.decoy_level, serwer: `private.scout_intel`). W bitwie jest celem
+	## jak baszta, ale nie strzela i nie ma stanowisk, więc nie należy do is_tower. Każda gotowa daje 2 fałszywe pułapki
+	## (DefensePlan.decoy_limit).
+	DECOY_TOWER,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -157,7 +162,7 @@ const NAMES: Array[String] = ["Wał grodowy", "Ostrokół", "Wrota grodowe", "St
 		"Mielerz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat samostrzałów", "Fosa zalewowa",
 		"Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia", "Tablica",
 		"Warsztat machin", "Poborca podatkowy", "Zasieki", "Powroźnik", "Trofeum sezonu", "Odlewnia dział", "Bastion",
-		"Kopalnia złota", "Odlewnia złota", "Kantor"]
+		"Kopalnia złota", "Odlewnia złota", "Kantor", "Fałszywe stanowisko"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "Rębacz", "Dwór",
 		"Łowczy", "Garbarnia", "Skórnik", "Drzewcarz", "Cięciwy", "Łukmistrz", "Grotnik", "Rymarz", "Smolarnia",
@@ -166,7 +171,7 @@ const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "R�
 		"Ogniowa", "Młyn", "Targ", "Mielerz", "Kopalnia",
 		"Kuźnia", "Płatnerz", "Kusze", "Fosa", "Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia",
 		"Tablica", "Machiny", "Poborca", "Zasieki", "Powroźnik", "Trofeum", "Odlewnia", "Bastion", "Szyb złota",
-		"Sztaby", "Kantor"]
+		"Odlewnia", "Kantor", "Makieta"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -178,13 +183,13 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(3, 2),
-		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Częstokół (#390) stoi za Fosą wodną. Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
 ## Płatnerz (#464), Warsztat kuszniczy (#465), Rusznikarnia (#620), Prochownia (#616) i Odlewnia dział (#960) za Smolarnią. Powroźnik (#819)
 ## stoi za Cięciwiarzem. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
-## strzelecki (#389) i Baszta okrągła (#444) za Wieżą, a Bastion (#959) za Basztą okrągłą. Warsztat oblężniczy (#662) za Strzelnicą, a Poborca podatkowy (#372), Kopalnia złota (#1036), Odlewnia złota (#1038) i Kantor (#1040) za Magazynem. Kapliczka (#391)
+## strzelecki (#389) i Baszta okrągła (#444) za Wieżą, a Bastion (#959) za Basztą okrągłą. Fałszywe stanowisko (#448) stoi za Kasztelanią. Warsztat oblężniczy (#662) za Strzelnicą, a Poborca podatkowy (#372), Kopalnia złota (#1036), Odlewnia złota (#1038) i Kantor (#1040) za Magazynem. Kapliczka (#391)
 ## na końcu, za Wieżą sygnałową.
 const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.BASTION, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.STAKES, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
@@ -192,7 +197,7 @@ const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWE
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
 		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY, Kind.BARRACKS,
 		Kind.WARBAND_HOUSE,
-		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.SIGNAL_TOWER, Kind.CHAPEL]
+		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL]
 
 
 ## Kategorie w panelu budowy (po teście na telefonie): zakładki zamiast jednego długiego paska.
@@ -208,7 +213,7 @@ const CATEGORIES: Array = [
 			Kind.FLETCHER, Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
 			Kind.CROSSBOW_WORKSHOP, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY],
 	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE,
-			Kind.SIGNAL_TOWER, Kind.CHAPEL],
+			Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL],
 ]
 
 
@@ -329,18 +334,20 @@ static func is_unique(kind: int) -> bool:
 
 ## Czy gracz stawia najwyżej jeden budynek tego rodzaju (BuildQueue.Result.ONE_PER_CASTLE): Warsztat oblężniczy
 ## (#662, ADR 0089), do którego stoi wiele poziomów, Poborca podatkowy (#372, ADR 0090) i Odlewnia dział (#960, ADR 0130):
-## druga nie podwoiłaby żelaza jeszcze raz, Kopalnia złota (#1036, ADR 0148), Odlewnia złota (#1038) i Kantor (#1040).
+## druga nie podwoiłaby żelaza jeszcze raz, Kopalnia złota (#1036, ADR 0148), Odlewnia złota (#1038), Kantor (#1040)
+## oraz budynki zwiadu (#392): Stanica zwiadu (Dom zwiadowców) i Wieża ogniowa, których limit trzyma na serwerze
+## `private.building_count_limit`.
 static func one_per_castle(kind: int) -> bool:
 	return kind == Kind.SIEGE_WORKSHOP or kind == Kind.TAX_COLLECTOR or kind == Kind.FOUNDRY or kind == Kind.GOLD_MINE \
-			or kind == Kind.GOLD_FOUNDRY or kind == Kind.EXCHANGE
+			or kind == Kind.GOLD_FOUNDRY or kind == Kind.EXCHANGE or kind == Kind.SCOUT_HOUSE or kind == Kind.SIGNAL_TOWER
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):
 ## ulepszenie nic by w PvE nie zmieniało. Donżon (#232), Targ (#408), Tablica (#707) i Poborca podatkowy (#372,
-## stawkę podnosi epoka zamku, ADR 0090) też się nie ulepszają.
+## stawkę podnosi epoka zamku, ADR 0090) też się nie ulepszają, a Fałszywe stanowisko (#448) stoi zawsze na poziomie 11.
 static func has_levels(kind: int) -> bool:
 	return kind != Kind.WATCHTOWER and kind != Kind.KEEP and kind != Kind.MARKET and kind != Kind.NOTICE_BOARD \
-			and kind != Kind.TAX_COLLECTOR and kind != Kind.TROPHY
+			and kind != Kind.TAX_COLLECTOR and kind != Kind.TROPHY and kind != Kind.DECOY_TOWER
 
 
 ## Czy budynek jest w bitwie tylko przeszkodą (#408): blokuje drogę, ale nie ma wytrzymałości, nie jest
@@ -398,6 +405,11 @@ static func is_tower(kind: int) -> bool:
 	return kind == Kind.TOWER or kind == Kind.ROUND_TOWER or kind == Kind.BASTION
 
 
+## Umocnienia, które z O9 Machikuły zrzucają kamienie (#445, ADR 0187): Mur, baszty i brama, bez Wału, Hurdycji i donżonu.
+static func has_machicolations(kind: int) -> bool:
+	return kind == Kind.PALISADE or kind == Kind.GATE or is_tower(kind)
+
+
 ## Kierunek grotu Bastionu (#959, ADR 0139): 8 stron zgodnie z ruchem wskazówek zegara od północy. Numer idzie do zapisu
 ## (ósme pole wpisu budynku, BuildGrid.save_data) i na serwer, więc kolejność się nie zmienia.
 enum Facing { N, NE, E, SE, S, SW, W, NW }
@@ -449,11 +461,12 @@ static func is_wall_line(kind: int) -> bool:
 
 ## Czy odcinek umocnienia `wall` łączy się z sąsiednim budynkiem `other`. Wał i palisada łączą się
 ## ze sobą nawzajem (mieszana linia nie ma szpar) oraz z bramą, basztami (is_tower) i Pomostem strzeleckim
-## (#389), żeby stały w linii.
+## (#389), żeby stały w linii. Z Fałszywym stanowiskiem (#448) tak samo jak z basztą: inaczej mur zdradzałby makietę.
 static func connects(wall: int, other: int) -> bool:
 	if not is_wall_line(wall):
 		return false
-	return is_wall(other) or other == Kind.GATE or is_tower(other) or other == Kind.PLATFORM
+	return is_wall(other) or other == Kind.GATE or is_tower(other) or other == Kind.PLATFORM \
+			or other == Kind.DECOY_TOWER
 
 
 ## Stan budynku dla wytrzymałości `hp` z `max_hp`. Procent liczy się w liczbach całkowitych

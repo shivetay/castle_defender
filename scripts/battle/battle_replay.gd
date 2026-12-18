@@ -33,6 +33,7 @@ static func from_response(d: Dictionary) -> BattleReplay:
 			"attacker_ruler": d.get("attacker_ruler"), "defender_ruler": d.get("defender_ruler"),
 			"side": d.get("side"), "side2": d.get("side2")}):
 		return null
+	pc.target.grid.decoy_level = 0  # obrońca widzi własne makiety (#448)
 	var r := BattleReplay.new()
 	r.castle = pc
 	r.result = d.get("result") as BattleResult

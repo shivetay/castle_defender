@@ -24,6 +24,8 @@ const FOUNDRY_IRON_TEXT := "Gotowa Odlewnia dział podwaja żelazo z każdej Kop
 const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie."
 ## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
 const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej."
+## Machikuły (#445, ADR 0187): reguła walki w haśle Muru, baszt i Bramy.
+const MACHICOLATION_TEXT := "Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
 ## Limit budynków produkcji i Magazynu (#1025, ADR 0145) i wytwórców (ADR 0150): liczby z BuildConfig.COUNT_LIMITS i BUILDING_SLOT_GOLD.
 const COUNT_LIMIT_TEXT := "Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do V. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
@@ -32,12 +34,18 @@ const FLAT_LIMIT_TEXT := "Na zamku stanie najwyżej %d takich budynków, w każd
 const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu."
 ## Limit nagród za fale Oblężenia (#1156, ADR 0104): bez liczb, stan pokazuje okno Oblężenia.
 const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej."
+## Paczki złota za pieniądze (#894, ADR 0167) w haśle Targu.
+const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
 ## Limit pułapek z Warsztatu oblężniczego (#1120, TrapConfig.WORKSHOP_LIMIT_MAX).
 const WORKSHOP_TRAPS_TEXT := "Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu."
+## Fałszywe stanowisko (S6) i fałszywy ślad (S4, #448, ADR 0188).
+const DECOY_TOWER_TEXT := "W raporcie zwiadu i w trakcie ataku przeciwnik widzi zwykłą basztę, ty widzisz drewnianą makietę. Makieta nie strzela, nie potrzebuje załogi i jest dużo słabsza od baszty. Nie da się jej ulepszyć."
+const DECOY_TRAPS_TEXT := "Każda gotowa makieta daje %d fałszywe pułapki ponad limit, za darmo. Stawiasz je na ekranie Obrona: Pułapki, potem Fałszywe. Zwiad widzi je jak prawdziwe, w bitwie nie działają. Najwyżej %d makiety na zamek."
+const TRACE_TEXT := "Po badaniu Fałszywe ślady przycisk Ślad na ekranie Obrona wskazuje miejsce, w którym zwiad zobaczy wybrany oddział. Prawdziwego miejsca i trasy patrolu raport nie pokaże, a w bitwie oddział stoi tam, gdzie go postawisz. Zamek ma jeden ślad."
 ## Miejsca w armii z Kwater, Dworu drużyny, Placu łuczniczego i Masztalni (ADR 0168, RecruitmentConfig.ARMY_PER_LEVEL).
 const ARMY_PLACES_TEXT := "Każdy poziom gotowego budynku podnosi limit armii o %d miejsca. Liczy się każdy taki budynek na zamku."
 ## Ekran Zwiady (ScoutPanel) z karty Stanicy zwiadu.
@@ -46,6 +54,9 @@ const SCOUT_LIST_TEXT := "Przycisk z okiem na karcie budynku otwiera Zwiady: zwi
 const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto."
 ## Cel zwiadu w Wyprawie (ADR 0162): zasady serwera, czego dane nie mówią.
 const SCOUT_TARGET_TEXT := "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować."
+## Zasięg zwiadu z poziomu budynku i jeden budynek zwiadu na zamek (#392): liczby z ScoutConfig.
+const SCOUT_RANGE_TEXT := "Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu."
+const ONE_SCOUT_BUILDING_TEXT := "W zamku stoi tylko jeden taki budynek."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
 const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku."
 ## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
@@ -57,11 +68,13 @@ const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatk
 ## Bank (#1041, ADR 0148): premia złota (TaxCollector.BANK_PERCENT, dodawana do podatku) i łup złota z zamku
 ## (BattleResult.BANK_GOLD_LOOT_PERCENT), w hasłach Kantora, Poborcy i Kopalni.
 const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem."
+## Prawo targowe (#449, G7): premia złota (TaxCollector.MARKET_PERCENT), w hasłach Poborcy i Kopalni.
+const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
 const SIEGE_UNIT_TEXT := "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin)."
-const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Każdą kupisz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
+const MERCHANT_TEXT := "Czasem na Targu staje Wóz kupca z ofertami specjalnymi, innymi niż w Targu. Dotknij wozu, żeby je zobaczyć. Niektóre kupisz za złoto, inne odbierzesz za obejrzenie reklamy. Każdą weźmiesz raz na wizytę, a wóz odjeżdża o czasie podanym w jego oknie. O przyjeździe i o godzinie przed odjazdem powie powiadomienie (przełącznik Wóz kupca w Ustawieniach, w Powiadomieniach)."
 
 
 ## Hasło: tytuł, epoka (0 = I; -1: bez epoki), ikona na liście i akapity treści (panel łamie je na szerokość).
@@ -298,6 +311,7 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
+		out.append(Lang.t(PURCHASE_TEXT))
 	if kind == BuildingTypes.Kind.WATCHTOWER:
 		out.append(Lang.t(WAVE_LIMIT_TEXT))
 	if kind == BuildingTypes.Kind.WAREHOUSE:
@@ -310,6 +324,14 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(SCOUT_LIST_TEXT))
 		out.append(Lang.t(VOUCHER_AD_TEXT))
 		out.append(Lang.t(SCOUT_TARGET_TEXT))
+		out.append(Lang.t(SCOUT_RANGE_TEXT) % [ScoutConfig.LEVEL_PERCENT, ScoutConfig.MAX_PERCENT])
+	if kind == BuildingTypes.Kind.SCOUT_HOUSE or kind == BuildingTypes.Kind.SIGNAL_TOWER:
+		out.append(Lang.t(ONE_SCOUT_BUILDING_TEXT))
+	if kind == BuildingTypes.Kind.DECOY_TOWER:
+		out.append(Lang.t(DECOY_TOWER_TEXT))
+		out.append(Lang.t(DECOY_TRAPS_TEXT) % [DefensePlan.DECOY_TRAPS_PER_TOWER, BuildConfig.DECOY_LIMIT])
+	if kind == BuildingTypes.Kind.DECOY_TOWER or kind == BuildingTypes.Kind.SIGNAL_TOWER:
+		out.append(Lang.t(TRACE_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	if BuildConfig.is_gold_building(kind):
@@ -330,6 +352,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(BANK_TEXT) % [BuildConfig.short_level(BuildingTypes.Kind.EXCHANGE, BuildingTypes.BANK_LEVEL),
 				TaxCollector.BANK_PERCENT, Hud.tax_label(TaxCollector.MAX_PERCENT),
 				Hud.tax_label(TaxCollector.MAX_PERCENT + TaxCollector.BANK_PERCENT), BattleResult.BANK_GOLD_LOOT_PERCENT])
+	if kind == BuildingTypes.Kind.TAX_COLLECTOR or kind == BuildingTypes.Kind.GOLD_MINE:
+		out.append(Lang.t(MARKET_LAW_TEXT) % TaxCollector.MARKET_PERCENT)
 	if kind == BuildingTypes.Kind.GOLD_MINE or kind == BuildingTypes.Kind.GOLD_FOUNDRY:
 		out.append(Lang.t(GOLD_FOUNDRY_TEXT) % [GoldMine.FOUNDRY_GOLD, GoldMine.gold_per_cycle(1, GoldMine.FOUNDRY_GOLD),
 				GoldMine.gold_per_cycle(1)])
@@ -340,6 +364,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.BASTION:
 		out.append(Lang.t(BASTION_TEXT))
 		out.append(Lang.t(CROSSFIRE_TEXT))
+	if BuildingTypes.has_machicolations(kind):
+		out.append(Lang.t(MACHICOLATION_TEXT))
 	if BuildConfig.has_building_slots(kind):
 		var limits: Array = BuildConfig.COUNT_LIMITS[kind]
 		if limits.count(limits[0]) == limits.size():
@@ -441,6 +467,11 @@ static func class_entries() -> Array[Entry]:
 	sniper.body.append(Lang.t("Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie."))
 	sniper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SNIPER_UNITS)))
 	out.append(sniper)
+	var targets := Entry.new(Lang.t("Cele w ataku"), -1)
+	targets.body.append(Lang.t("Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje."))
+	targets.body.append(Lang.t("Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców."))
+	targets.body.append(Lang.t("Na końcu idą na donżon. Konnica i machiny mają własne cele."))
+	out.append(targets)
 	var legacy := Entry.new(Lang.t("Dziedzictwo"), -1)
 	legacy.body.append(Lang.t("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon."))
 	legacy.body.append(Lang.t("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.") %
@@ -457,6 +488,7 @@ static func class_entries() -> Array[Entry]:
 	legacy.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
 	out.append(battle_end_entry())
+	out.append(morale_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -476,6 +508,16 @@ static func battle_end_entry() -> Entry:
 	e.body.append(Lang.t("Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).")
 			% Hud.format_time(BattleConfig.TIME_LIMIT_S * 1000))
 	e.body.append(Lang.t("Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki."))
+	return e
+
+
+## Morale oddziału: kiedy się wycofuje, kiedy bije mocniej i co daje Kodeks rycerski (U5, #606, ADR 0189).
+static func morale_entry() -> Entry:
+	var e := Entry.new(Lang.t("Morale"), -1)
+	e.body.append(Lang.t("Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.")
+			% [BattleConfig.MORALE_ROUT, BattleConfig.MORALE_HIGH])
+	e.body.append(Lang.t("Badanie Kodeks rycerski (epoka III) trzyma morale załogi twojego zamku na co najmniej %d, dopóki oddział nie straci %d%% ludzi. Potem resztka może się wycofać. W ataku nie działa.")
+			% [BattleConfig.MORALE_U5_MIN, BattleConfig.MORALE_U5_LOSS_PERCENT])
 	return e
 
 
@@ -567,6 +609,7 @@ const GENERAL_SHOP := "Do kupienia w Targu."
 const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
 ## Złoto na poziom 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
 const GENERAL_PVP_GOLD := "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
+const GENERAL_PERK_THEMES := "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto."
 const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit."
 
 
@@ -586,10 +629,17 @@ static func general_entries() -> Array[Entry]:
 			specs.append(Lang.t(Generals.SPEC_NAMES[spec]))
 		e.body.append(Lang.t("%s, najlepszy w: %s.") % [Ages.age_name(Generals.KIND_AGE[kind]), _join(specs)])
 		e.body.append(Lang.t("Perk: %s.") % Lang.t(Generals.MAIN_PERKS[kind]))
+		e.body.append(Lang.t("Temat perków: %s.") % Lang.t(Generals.THEME_NAMES[Generals.KIND_THEME[kind]]))
 		e.body.append(_general_source(kind))
 		out.append(e)
 	var perks := Entry.new(Lang.t("Perki dodatkowe"), -1)
 	perks.body.append(Lang.t("Generał wybiera jeden perk dodatkowy na poziomie %d.") % Generals.PERK_LEVEL)
+	perks.body.append(Lang.t(GENERAL_PERK_THEMES))
+	for t in Generals.THEME_NAMES.size():
+		var names: PackedStringArray = []
+		for p: int in Generals.THEME_PERKS[t]:
+			names.append(Lang.t(Generals.PERK_NAMES[p]))
+		perks.body.append("%s: %s." % [Lang.t(Generals.THEME_NAMES[t]).capitalize(), ", ".join(names)])
 	for p in Generals.PERK_NAMES.size():
 		perks.body.append("%s (%s): %s." % [Lang.t(Generals.PERK_NAMES[p]), Ages.age_name(Generals.PERK_AGE[p]),
 				Lang.t(Generals.PERK_DESC[p])])
@@ -606,7 +656,8 @@ static func tutorial_entry() -> Entry:
 	e.body.append(Lang.t("Pasek Cel prowadzi przez pierwsze 10 minut: wojsko z Kwater, Drzewcarz i Toporniki, zadanie obrony i pierwsza fala Oblężenia."))
 	e.body.append(Lang.t("Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć."))
 	e.body.append(Lang.t("Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach."))
-	e.body.append(Lang.t("Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Ochrona kończy się wcześniej, gdy ukończysz albo wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca."))
+	e.body.append(Lang.t("Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Potem ochrona trwa, aż zamek będzie gotowy: z wojskiem i umocnieniami, rozbudowany albo w epoce II. Kończy się wcześniej, gdy wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca."))
+	e.body.append(Lang.t("Także później dobór nie daje mocnym graczom dużo słabszych zamków. Rozbudowany zamek bez obrony może jednak być celem. Gdy brakuje graczy o podobnej sile, karty celów zajmują zamki-boty."))
 	return e
 
 
@@ -640,6 +691,8 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi."))
 	start.body.append(Lang.t("Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu."))
 	start.body.append(Lang.t("Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają."))
+	start.body.append(Lang.t("Każda fala ma swoją zakładkę w planie i własne rozkazy. Oddział dalszej fali bez rozkazu robi to, co podobny oddział fali 1, albo szturmuje Donżon."))
+	start.body.append(Lang.t("Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali."))
 	start.body.append(Lang.t("Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
 	return start
@@ -668,6 +721,8 @@ static func season_entry() -> Entry:
 			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
 	season.body.append(Lang.t("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada."))
 	season.body.append(Lang.t("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie."))
+	season.body.append(Lang.t("Ranking każdej epoki jest osobny. Wybierasz ją z lewej strony i widzisz też epoki przed sobą."))
+	season.body.append(Lang.t("Po pierwszej bitwie trafiasz do rankingu epoki, w której jest teraz Twój zamek."))
 	season.body.append(Lang.t("%s obok Poczty w okienku władcy trzyma nagrody sezonów. Wybierasz tam herb, odznakę, tytuł"
 			+ " i proporzec, które widzą inni, i stawiasz trofea na zamku.") % Lang.t(TreasuryPanel.TITLE))
 	season.body.append(Lang.t("Bez połączenia kolekcję widać, ale wyboru nie zmienisz."))

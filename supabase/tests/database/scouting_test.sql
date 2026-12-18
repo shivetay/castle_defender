@@ -71,6 +71,8 @@ insert into public.defense_layouts (player_id, save_version, data) values
 -- #383: zwiad tylko w tej samej epoce; A ma Dwór 6 (epoka II), więc cele też są w epoce II (G zostaje w epoce 3)
 update public.players set age = 1 where id in (select id from scout_ids)
   and id <> '00000000-0000-0000-0000-000000005c07';
+-- F nie ma obrony, a zwiad idzie tylko na cel z co najmniej 10% siły zwiadowcy (ADR 0181)
+update private.castle_strength set strength = 100 where player_id = '00000000-0000-0000-0000-000000005c06';
 
 -- ---- klient nie woła funkcji zwiadu i nie czyta misji ----
 set local role authenticated;

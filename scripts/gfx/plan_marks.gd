@@ -13,6 +13,8 @@ const HEAD := 4
 const CHEVRON := 3
 ## Połowa przekątnej rombu punktu trasy ataku (romb 5×5).
 const DIAMOND := 2
+## Fałszywe pułapki i ślad (#448) w planie obrony.
+const DECOY := Palette.DECOY
 
 
 # --- Kreski -------------------------------------------------------------------------------------
@@ -255,6 +257,26 @@ static func trap(ci: CanvasItem, cell: Vector2i, kind: int) -> void:
 	PixelIcons.draw_trap(ci, Vector2(at + Vector2i.ONE), kind)
 
 
+## Fałszywa pułapka (#448): ikona pułapki w przerywanej ramce w kolorze fałszywych znaczników.
+static func decoy_trap(ci: CanvasItem, cell: Vector2i, kind: int) -> void:
+	var at := cell * TerrainMap.CELL
+	ci.draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(OUTLINE, 0.7))
+	dashed_frame(ci, Rect2i(at, Vector2i.ONE * TerrainMap.CELL), DECOY)
+	PixelIcons.draw_trap(ci, Vector2(at + Vector2i.ONE), kind)
+
+
+## Fałszywy ślad (#448) oddziału `squad` na kratce `cell`: znacznik miejsca oddziału w przerywanej ramce, a od
+## prawdziwego miejsca `from` (NO_POST: bez linii) przerywana kreska.
+static func trace(ci: CanvasItem, from: Vector2i, cell: Vector2i, unit: int, squad: int) -> void:
+	if from != DefensePlan.NO_POST and from != cell:
+		stroke(ci, [AttackPlanner.cell_center_px(from), AttackPlanner.cell_center_px(cell)] as Array[Vector2i], DECOY, 1, false, true)
+	var at := cell * TerrainMap.CELL
+	ci.draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(OUTLINE, 0.7))
+	dashed_frame(ci, Rect2i(at, Vector2i.ONE * TerrainMap.CELL), DECOY)
+	PixelIcons.draw_unit(ci, Vector2(at + Vector2i(2, 2)), unit)
+	badge(ci, at, str(squad), DECOY)
+
+
 # --- Ekran Obrona -------------------------------------------------------------------------------
 
 ## Tryb edycji obrony: strefa wokół donżonu, pętle patroli, miejsca oddziałów z numerem (wybrany na
@@ -304,3 +326,8 @@ static func defence(ci: CanvasItem, grid: BuildGrid, plan: DefensePlan, squads: 
 		post(ci, post_cell, unit, i + 1, Palette.ACCENT if blocked else col, Palette.INK if i == selected else Palette.THATCH[1])
 	for t in plan.traps:
 		trap(ci, t.cell, t.kind)
+	for t in plan.decoy_traps:
+		decoy_trap(ci, t.cell, t.kind)
+	var traced := ids.find(plan.trace_squad) if plan.trace_squad != 0 else -1
+	if traced >= 0:
+		trace(ci, plan.post_for(plan.trace_squad), plan.trace_cell, int((squads[traced] as Array)[0]), traced + 1)

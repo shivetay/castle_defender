@@ -21,7 +21,7 @@ const LINES: Array[String] = [
 ]
 ## Ostrzeżenie o utracie ochrony (#1124, ADR 0166).
 const WARNING_LINES: Array[String] = [
-	"Stracisz 24 h ochrony przed atakami",
+	"Stracisz ochronę przed atakami",
 	"innych graczy. Ponowne włączenie",
 	"samouczka jej nie przywróci.",
 ]

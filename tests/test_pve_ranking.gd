@@ -141,8 +141,8 @@ func test_client_requests() -> bool:
 	assert_eq((got[0][0] as Dictionary).get("bot_idx"), 3, "odpowiedź z numerem bota")
 	assert_eq((got[0][0] as Dictionary).get("id"), ATTACK_ID, "odpowiedź z id ataku")
 	c.sent_requests.clear()
-	assert_true(c.load_ranking(RankingBoard.Kind.PVE), "ranking PvE idzie")
-	assert_eq(c.sent_requests[0]["body"], {"kind": "pve"}, "rodzaj pve")
+	assert_true(c.load_ranking(RankingBoard.Kind.PVE, 0), "ranking PvE idzie")
+	assert_eq(c.sent_requests[0]["body"], {"kind": "pve", "age": 0}, "rodzaj pve")
 	SupabaseSession.clear(SESSION_PATH)
 	SaveGame.delete(SYNC_PATH)
 	c.free()
@@ -151,17 +151,17 @@ func test_client_requests() -> bool:
 
 ## Odpowiedź rankingu PvE: tylko na widok PvE; zachęta bez własnego wiersza mieści się w pasku.
 func test_parse_and_summary() -> bool:
-	var raw := {"kind": "pve", "rows": [{"place": 1, "nickname": "Ala", "castle_name": "Wawel",
+	var raw := {"kind": "pve", "age": 0, "rows": [{"place": 1, "nickname": "Ala", "castle_name": "Wawel",
 		"ruler": Rulers.DEFAULT, "points": 95, "is_me": true}]}
-	var rows := RankingBoard.parse_response(raw, RankingBoard.Kind.PVE)
+	var rows := RankingBoard.parse_response(raw, RankingBoard.Kind.PVE, 0)
 	assert_eq(rows.size(), 1, "wiersz PvE")
 	assert_eq(rows[0].points, 95, "punkty")
-	assert_true(RankingBoard.parse_response(raw, RankingBoard.Kind.ATTACK).is_empty(), "odpowiedź PvE nie trafia do PvP")
-	assert_eq(RankingBoard.summary(rows, RankingBoard.Kind.PVE), "Twoje miejsce: 1., punkty: 95", "miejsce")
-	var hint := RankingBoard.summary([] as Array[RankingBoard.Row], RankingBoard.Kind.PVE)
+	assert_true(RankingBoard.parse_response(raw, RankingBoard.Kind.ATTACK, 0).is_empty(), "odpowiedź PvE nie trafia do PvP")
+	assert_eq(RankingBoard.summary(rows, RankingBoard.Kind.PVE, 0, 0), "Twoje miejsce: 1., punkty: 95", "miejsce")
+	var hint := RankingBoard.summary([] as Array[RankingBoard.Row], RankingBoard.Kind.PVE, 0, 0)
 	assert_eq(hint, "Zdobądź zamek-bota, żeby wejść do rankingu", "zachęta")
 	assert_true(PixelFont.text_width(hint) <= Hud.MESSAGE_MAX_WIDTH, "zachęta w pasku")
-	assert_eq(RankingBoard.request(RankingBoard.Kind.PVE), {"kind": "pve"}, "żądanie")
+	assert_eq(RankingBoard.request(RankingBoard.Kind.PVE, 0), {"kind": "pve", "age": 0}, "żądanie")
 	return true
 
 
@@ -184,7 +184,7 @@ func test_panel_has_pve_view() -> bool:
 
 	var p := RankingPanel.new()
 	var asked: Array[int] = []
-	p.kind_changed.connect(func(k: int) -> void: asked.append(k))
+	p.table_changed.connect(func(k: int, _age: int) -> void: asked.append(k))
 	p.open(0, true)
 	p._activate(RankingPanel.Target.PVE)
 	assert_eq(p.kind, RankingBoard.Kind.PVE, "widok PvE")

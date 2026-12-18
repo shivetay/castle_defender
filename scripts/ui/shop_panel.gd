@@ -1,7 +1,8 @@
 class_name ShopPanel
 extends Node2D
 ## Sklep w Targu (#408) na przyciemnionym zamku, w ramkach epoki (#673): „Targ” na wstędze u góry, grupy ofert
-## jedna pod drugą, każda jako rząd do 3 kart w ramce epoki z nazwą grupy na wstędze (nazwa oferty, ikona
+## jedna pod drugą, każda jako rząd do 3 kart w ramce epoki z nazwą grupy na wstędze (jedna oferta zajmuje cały rząd,
+## dwie po połowie; nazwa oferty, ikona
 ## surowca, ilość i Odbierz jako główny przycisk w kolorze proporców). Po odbiorze karta odlicza odnowienie („2 h 15 min”), a gdy według telefonu surowiec
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
 ## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
@@ -19,7 +20,8 @@ extends Node2D
 ## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
-## w tej wizycie przygaszone „Kupione”. Po odjeździe lista znika.
+## w tej wizycie przygaszone „Kupione”. Oferta wozu za reklamę (ADR 0174) ma „Obejrzyj” bez licznika doby, a bez reklam
+## (`ads_on`) przygaszone „Niedostępne”. Po odjeździe lista znika.
 ## Kosmetyka (#1069, ADR 0159) w zakładce Dekoracje to siatka kafelków, GRID_COLS w rzędzie, ze wszystkich grup po
 ## kolei (grupa ma najwyżej 3 oferty, więc grupy tylko porządkują kolejność). Kafelek ma dużą tarczę jak w okienku
 ## władcy: podgląd na portrecie gracza (zestaw z jego ozdobą albo ozdoba pod jego zestawem), a pod nią przycisk
@@ -27,6 +29,9 @@ extends Node2D
 ## Dotknięcie tarczy wybiera kafelek: pod siatką nazwa elementu i rodzaj, przy kupionym z dopiskiem „Kupione”.
 ## Siatkę przewija się po rzędzie; kosmetyki nie przypina się pinezką. Cena nie kupuje od razu: okienko potwierdzenia
 ## z nazwą i „Kupić za 250 Zł?” ma Kup i Anuluj, a dotknięcie poza okienkiem też anuluje (pod spód nic nie przechodzi).
+## Paczki złota za pieniądze (#894, ADR 0167) są w zakładce Złoto pod darmowymi i za reklamę, bez pinezki, z ceną z Google
+## na przycisku. Przed zapłatą większe okienko podaje cenę, koniec sezonu i ile złota gracz już w nim kupił. Limit
+## i blokada wyszarzają przycisk; bez konta Google przycisk prosi o logowanie (`login_requested`).
 
 signal closed
 signal claim_requested(offer_id: int)
@@ -36,14 +41,21 @@ signal ad_requested(offer_id: int, resource: int)
 signal pins_changed(pins: Array[int])
 ## „Załóż” na kafelku kupionej kosmetyki (#1069): ekran „Wygląd władcy”.
 signal look_requested
+## Gracz zgodził się w okienku na zakup paczki za pieniądze (#894).
+signal pay_requested(offer: ShopNet.Offer)
+## Paczka wymaga konta Google; po logowaniu main woła `ask_pay`.
+signal login_requested(offer: ShopNet.Offer)
+## Komunikat o zakupie, który nie mieści się w linii stanu: main pokazuje go w całości w okienku.
+signal long_text(text: String)
 
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
 ## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na kafelku kupionej kosmetyki; TILE + indeks
 ## w grid_offers: wybór kafelka kosmetyki.
-## CONFIRM_*: okienko potwierdzenia zakupu kosmetyki (Kup, Anuluj, dotknięcie poza nim).
+## CONFIRM_*: okienko potwierdzenia zakupu (Kup, Anuluj, dotknięcie poza nim); PAY - indeks w pay_offers: paczka za
+## pieniądze (id z innej tabeli niż reklamy, więc nie idzie przez CARD).
 enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CONFIRM_CANCEL = 41, CONFIRM_OUTSIDE = 42,
-		CLOSE = 100, TILE = 200, CARD = 1000, PIN = -1000 }
-enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT }
+		CLOSE = 100, TILE = 200, CARD = 1000, PAY = -100, PIN = -1000 }
+enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT, NO_ADS, WEEK_LIMIT, SEASON_LIMIT, BLOCKED }
 ## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069).
 enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
 
@@ -52,6 +64,7 @@ const CLAIM_LABEL := "Odbierz"
 const CLOSE_LABEL := "Zamknij"
 const NO_BUILD_LABEL := "Brak budowy"
 const LIMIT_LABEL := "Limit na dziś"
+const NO_ADS_LABEL := "Niedostępne"
 const BUY_LABEL := "Kup %d Zł"
 const OWNED_LABEL := "Służy"
 const MERCHANT_TITLE := "Wóz kupca"
@@ -63,11 +76,22 @@ const CONFIRM_CANCEL_LABEL := "Anuluj"
 ## Okienko potwierdzenia: CONFIRM_SIZE na środku listy, dwa przyciski CONFIRM_BUTTON z odstępem 4 px.
 const CONFIRM_SIZE := Vector2(200, 50)
 const CONFIRM_BUTTON := Vector2(70, 14)
+## Okienko zakupu za pieniądze (#894): trzy linie nad przyciskami.
+const PAY_SIZE := Vector2(260, 60)
+const PAY_QUESTION := "+%d Zł za %s"
+const PAY_SEASON := "Złoto przepadnie z końcem sezonu"
+const PAY_SEASON_LEFT := "Złoto przepadnie z końcem sezonu: za %s"
+const PAY_USED := "Kupione w tym sezonie: %d z %d"
+const WEEK_LIMIT_LABEL := "Limit tygodnia"
+const SEASON_LIMIT_LABEL := "Limit sezonu"
+const BLOCKED_LABEL := "Zablokowane"
 const COSMETIC_SET_LABEL := "Zestaw portretu"
 const COSMETIC_ORNAMENT_LABEL := "Ozdoba pod portretem"
 const WEAR_LABEL := "Załóż"
 const BOUGHT_STATUS := "Kupiono:"
 const BOUGHT_LABEL := "Kupione"
+## Oferta wozu za reklamę (ADR 0174) po nagrodzie w tej wizycie.
+const TAKEN_LABEL := "Odebrane"
 const LEAVES := "Odjeżdża za %s"
 const LEFT := "Wóz kupca odjechał"
 ## Ikona Kolejki w PixelIcons.MENU (klepsydra) na karcie skrócenia budowy.
@@ -94,6 +118,8 @@ const GROUP_GAP := 3
 const GROUP_H := PixelUi.RIBBON_RISE + CARD_H + GROUP_GAP
 const CARD_W := 94
 const CARD_GAP := 4
+## Podwójna karta generała ze sklepu (#599); węższa nigdy nie jest.
+const GENERAL_W := 2 * CARD_W + CARD_GAP
 ## Treść karty: od ramki PixelUi.PANEL_BORDER i 1 px światła; nazwa pod wstęgą grupy, ilość pod nazwą.
 const CARD_PAD := PixelUi.PANEL_BORDER + 1
 const CARD_TEXT_W := CARD_W - 2 * CARD_PAD
@@ -104,8 +130,6 @@ const PIN_HIT := 12
 const AMOUNT_Y := 15
 ## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
-## Przycisk wyboru surowca ×2 (#33): trzy po 28 px z odstępem 1 px w szerokości przycisku karty.
-const CHOICE_W := 28
 const CLOSE_SIZE := Vector2(76, 14)
 ## Przeciągnięcie o tyle pikseli przewija o jedną grupę.
 const DRAG_STEP := 22
@@ -143,12 +167,23 @@ var pins: Array[int] = []
 var _tab_chosen := false
 ## Oferty za reklamę (#33) pod zwykłymi; null: reklamy niewidoczne (flaga `ads`, brak wtyczki albo sieci).
 var ads: AdNet.Catalog
+## Paczki za pieniądze (#894); null: niewidoczne. `google_linked`: konto Google, `paying`: produkt kupowany teraz
+## albo czekający na logowanie Google (karta czeka, drugie dotknięcie nic nie robi).
+var paid: BillingNet.Catalog
+var google_linked := false
+var paying := ""
+## Sezon do ostrzeżenia w okienku zakupu; null: nieznany.
+var season: SeasonState
+## Paczka czekająca na zgodę gracza w okienku.
+var confirm_pay: ShopNet.Offer
 ## Karta ×2, na której gracz wybiera surowiec (0: żadna).
 var choosing_offer := 0
 var loading := false
 var offline := false
 ## Tryb wozu kupca (#268): oferty wozu zamiast Targu, do odjazdu `leaves_at_ms` (zegar `_now_ms`).
 var merchant := false
+## Czy gra pokazuje teraz reklamy (main: flaga `ads` i wtyczka): oferty wozu za reklamę.
+var ads_on := false
 var leaves_at_ms := 0
 ## Linia pod listą: wynik ostatniego odbioru albo błąd.
 var status := ""
@@ -173,6 +208,9 @@ func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	queue = castle_queue
 	groups = []
 	confirm_offer = 0
+	confirm_pay = null
+	paying = ""
+	paid = null
 	ads = null
 	choosing_offer = 0
 	loading = true
@@ -232,11 +270,63 @@ func set_ads(catalog: AdNet.Catalog, ok: bool) -> void:
 	queue_redraw()
 
 
-## Wszystkie grupy: zwykłe, a pod nimi reklamy.
+## Paczki za pieniądze z cenami (#894); null chowa je. Otwarte okienko zostaje tylko przy tej samej paczce i cenie.
+func set_paid(catalog: BillingNet.Catalog) -> void:
+	paid = catalog
+	if confirm_pay != null:
+		var o := paid.find(confirm_pay.product) if paid != null else null
+		confirm_pay = o if o != null and o.price_text == confirm_pay.price_text and o.amount == confirm_pay.amount else null
+	first = clampi(first, 0, _max_first())
+	queue_redraw()
+
+
+## Okienko zakupu paczki `product` (dotknięcie ceny albo powrót z logowania); bez niej albo przy limicie nic.
+func ask_pay(product: String) -> void:
+	var o := paid.find(product) if paid != null else null
+	if o == null or o.price_text.is_empty() or pay_state(o) != CardState.READY:
+		return
+	confirm_pay = o
+	status = ""
+	queue_redraw()
+
+
+## Wynik zakupu (BillingNet.TEXT) albo logowania z Targu: karta już nie czeka. Wóz kupca go nie pokazuje.
+func pay_done(text: String) -> void:
+	paying = ""
+	if not merchant:
+		_tell(text)
+	queue_redraw()
+
+
+## Krótki tekst w linii stanu, dłuższy w okienku (long_text).
+func _tell(text: String) -> void:
+	var fits := PixelFont.text_width(text) <= status_width(_view())
+	status = text if fits else ""
+	if not fits:
+		long_text.emit(text)
+
+
+## Miejsce na linię stanu na lewo od Zamknij.
+static func status_width(view: Vector2) -> int:
+	return int(close_rect(view).position.x) - 8
+
+
+## Wszystkie grupy: zwykłe, pod nimi reklamy, a na końcu paczki za pieniądze.
 func all_groups() -> Array[ShopNet.Group]:
 	var out: Array[ShopNet.Group] = groups.duplicate()
 	if ads != null:
 		out.append_array(ads.groups)
+	if paid != null:
+		out.append_array(paid.priced_groups())
+	return out
+
+
+## Paczki za pieniądze po kolei (cel dotyku PAY - indeks).
+func pay_offers() -> Array[ShopNet.Offer]:
+	var out: Array[ShopNet.Offer] = []
+	if paid != null:
+		for g in paid.groups:
+			out.append_array(g.offers)
 	return out
 
 
@@ -297,8 +387,8 @@ static func tab_groups(list: Array[ShopNet.Group], t: int, pin_keys: Array[int])
 	for g in list:
 		var kept: Array[ShopNet.Offer] = []
 		for o in g.offers:
-			# kosmetyki nie przypina się (siatka Dekoracji nie ma pinezek)
-			var match_tab := pin_keys.has(pin_key(o)) and o.kind != ShopNet.Kind.COSMETIC if t == Tab.PINNED \
+			# kosmetyki (siatka Dekoracji nie ma pinezek) ani paczek za pieniądze nie przypina się
+			var match_tab := pin_keys.has(pin_key(o)) and o.kind != ShopNet.Kind.COSMETIC and o.product.is_empty() if t == Tab.PINNED \
 					else category(o) == t
 			if match_tab:
 				kept.append(o)
@@ -320,8 +410,11 @@ static func start_tab(list: Array[ShopNet.Group], pin_keys: Array[int]) -> int:
 
 
 ## Serwer przyznał nagrodę za reklamę: linia pod listą pokazuje nagrodę (liczniki doby podnosi
-## AdNet.Catalog.note_granted).
-func ad_done(claim: Dictionary) -> void:
+## AdNet.Catalog.note_granted), a oferta wozu kupca jest odebrana w tej wizycie (ADR 0174).
+func ad_done(offer_id: int, claim: Dictionary) -> void:
+	var o := find_offer(groups, offer_id) if merchant else null
+	if o != null:
+		o.bought = true
 	pending_offer = 0
 	choosing_offer = 0
 	status = Lang.t("Odebrano:") + " " + ShopNet.reward_text(claim) if not claim.is_empty() else Lang.t("Odebrano nagrodę")
@@ -432,10 +525,9 @@ static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps:
 
 ## Stan karty reklamy (#33): limit doby oferty, skrócenie bez zlecenia w toku albo magazyn bez miejsca na żaden
 ## surowiec nagrody (serwer przycina ilość do miejsca, więc częściowo pełny magazyn nie blokuje reklamy). Łączny
-## limit doby sprawdza `activate` z katalogu (AdNet.Catalog.total_used_up).
-static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int], building: bool,
-		total_used_up: bool = false) -> int:
-	if total_used_up or o.used_today >= o.daily_limit:
+## limit doby sprawdza `offer_state` z katalogu (AdNet.Catalog.total_used_up).
+static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int], building: bool) -> int:
+	if o.daily_limit > 0 and o.used_today >= o.daily_limit:
 		return CardState.LIMIT
 	match o.kind:
 		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:
@@ -452,6 +544,30 @@ static func ad_card_state(o: ShopNet.Offer, amounts: Array[int], caps: Array[int
 		if not EconomyConfig.is_capped(res) or res >= amounts.size() or res >= caps.size() or amounts[res] < caps[res]:
 			return CardState.READY
 	return CardState.FULL
+
+
+## Stan karty w otwartym panelu: card_state, a gotowa reklama zależy jeszcze od łącznego limitu doby (Targ) albo od
+## tego, czy reklamy w ogóle działają (wóz kupca, który jest poza limitami doby).
+func offer_state(o: ShopNet.Offer, now_ms: int) -> int:
+	if not o.product.is_empty():
+		return pay_state(o)
+	var st := card_state(o, now_ms, _amounts(), _caps(), pending_offer, _building(), _owned(o))
+	if not o.ad or st != CardState.READY:
+		return st
+	if merchant:
+		return st if ads_on else CardState.NO_ADS
+	return CardState.LIMIT if ads != null and ads.total_used_up() else st
+
+
+## Stan paczki za pieniądze (#894) według katalogu; rozstrzyga serwer, zanim gracz zapłaci.
+func pay_state(o: ShopNet.Offer) -> int:
+	if o.product == paying:
+		return CardState.BUSY
+	if paid.blocked:
+		return CardState.BLOCKED
+	if o.weekly_used >= o.weekly_limit:
+		return CardState.WEEK_LIMIT
+	return CardState.SEASON_LIMIT if paid.season_used + o.amount > paid.season_limit else CardState.READY
 
 
 ## Oferta dla pieczęci reklamy na zamku (#33, ADR 0128): pierwsza oferta pieczęci (`seal`) w kolejności katalogu,
@@ -471,12 +587,24 @@ static func quick_ad_offer(catalog: AdNet.Catalog, amounts: Array[int], caps: Ar
 ## Napis przycisku karty w danym stanie.
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 	if o.ad and state == CardState.READY:
+		if o.daily_limit == 0:
+			return Lang.t(AdNet.WATCH_LABEL)
 		return "%s %d/%d" % [Lang.t(AdNet.WATCH_LABEL), o.used_today, o.daily_limit]
+	if not o.product.is_empty() and state == CardState.READY:
+		return o.price_text
 	if o.price_gold > 0 and state == CardState.READY:
 		return Lang.t(BUY_LABEL) % o.price_gold
 	match state:
 		CardState.LIMIT:
 			return Lang.t(LIMIT_LABEL)
+		CardState.WEEK_LIMIT:
+			return Lang.t(WEEK_LIMIT_LABEL)
+		CardState.SEASON_LIMIT:
+			return Lang.t(SEASON_LIMIT_LABEL)
+		CardState.BLOCKED:
+			return Lang.t(BLOCKED_LABEL)
+		CardState.NO_ADS:
+			return Lang.t(NO_ADS_LABEL)
 		CardState.COOLDOWN:
 			return ShopNet.countdown(o.ready_at_ms - now_ms)
 		CardState.FULL:
@@ -488,7 +616,7 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 		CardState.OWNED:
 			return Lang.t(OWNED_LABEL)
 		CardState.BOUGHT:
-			return Lang.t(BOUGHT_LABEL)
+			return Lang.t(TAKEN_LABEL if o.ad else BOUGHT_LABEL)
 	return Lang.t(CLAIM_LABEL)
 
 
@@ -539,24 +667,40 @@ static func offer_slots(o: ShopNet.Offer) -> int:
 	return 2 if o.kind == ShopNet.Kind.GENERAL else 1
 
 
-## Karty ofert grupy po kolei; oferta, która nie mieści się już w rzędzie (ShopNet.MAX_OFFERS miejsc), dostaje pusty
-## prostokąt i nie jest rysowana.
+## Karty ofert grupy po kolei, razem na całą szerokość rzędu: sama karta bierze cały rząd, dwie zwykłe po połowie,
+## a pełny rząd ma miejsca po CARD_W. Oferta, która nie mieści się już w rzędzie (ShopNet.MAX_OFFERS miejsc), dostaje
+## pusty prostokąt i nie jest rysowana.
 static func offer_rects(view: Vector2, row: int, offers: Array[ShopNet.Offer]) -> Array[Rect2]:
+	var slots: Array[int] = []
+	var used := 0
+	var cards := 0
+	for o in offers:
+		var n := offer_slots(o) if used + offer_slots(o) <= ShopNet.MAX_OFFERS else 0
+		slots.append(n)
+		used += n
+		cards += signi(n)
+	var full := row_rect(view, row)
+	var wide := floorf((full.size.x - (cards - 1) * CARD_GAP) / maxi(1, cards))
 	var out: Array[Rect2] = []
 	var slot := 0
-	for o in offers:
-		var n := offer_slots(o)
-		if slot + n > ShopNet.MAX_OFFERS:
+	var card := 0
+	for n in slots:
+		if n == 0:
 			out.append(Rect2())
-			continue
-		out.append(card_rect(view, row, slot, n))
+		elif used == ShopNet.MAX_OFFERS:
+			out.append(card_rect(view, row, slot, n))
+		else:
+			out.append(Rect2(full.position + Vector2(card * (wide + CARD_GAP), 0), Vector2(wide, CARD_H)))
 		slot += n
+		card += signi(n)
 	return out
 
 
-## Przycisk karty, zawsze od lewej i szerokości zwykłej karty (na podwójnej karcie generała obok portretu).
-static func button_rect(card: Rect2) -> Rect2:
-	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(CARD_TEXT_W, BUTTON_H))
+## Przycisk karty: w całej szerokości jej treści, a u generała (`general`) obok portretu, od szerokości przycisku
+## zwykłej karty na podwójnej karcie i szerszy o tyle, o ile karta jest rozciągnięta.
+static func button_rect(card: Rect2, general: bool = false) -> Rect2:
+	var w := CARD_TEXT_W + card.size.x - (GENERAL_W if general else CARD_W)
+	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(w, BUTTON_H))
 
 
 ## Portret generała ze sklepu (#599): prawy górny róg karty, od ramki.
@@ -564,9 +708,9 @@ static func portrait_pos(card: Rect2) -> Vector2:
 	return card.position + Vector2(card.size.x - CARD_PAD - PortraitArt.SIZE, CARD_PAD)
 
 
-## Szerokość tekstu karty generała (podwójnej, obok portretu); nazwa jest o PIN_W węższa, bo stoi za pinezką.
-static func general_text_w() -> int:
-	return 2 * CARD_W + CARD_GAP - 2 * CARD_PAD - PortraitArt.SIZE - 2
+## Szerokość tekstu karty generała (szerokiej na `card_w`, obok portretu); nazwa jest o PIN_W węższa, bo stoi za pinezką.
+static func general_text_w(card_w: int = GENERAL_W) -> int:
+	return card_w - 2 * CARD_PAD - PortraitArt.SIZE - 2
 
 
 # --- Siatka kosmetyki (#1069) ------------------------------------------------------------------
@@ -662,12 +806,13 @@ static func shop_icon_pos(card: Rect2) -> Vector2:
 
 ## Szerokość nazwy oferty między pinezką a ikoną w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym
 ## surowcu bez ikony do prawej ramki).
-static func name_width(o: ShopNet.Offer) -> int:
+static func name_width(o: ShopNet.Offer, card_w: int = CARD_W) -> int:
+	var w := card_w - 2 * CARD_PAD - PIN_W
 	if o.icon >= 0:
-		return CARD_TEXT_W - PIN_W - PixelIcons.HUD_MENU_SIZE - 2
+		return w - PixelIcons.HUD_MENU_SIZE - 2
 	if o.kind != ShopNet.Kind.RESOURCE:
-		return CARD_TEXT_W - PIN_W - PixelIcons.MENU_SIZE - 2
-	return CARD_TEXT_W - PIN_W
+		return w - PixelIcons.MENU_SIZE - 2
+	return w
 
 
 ## Początek nazwy oferty od lewej krawędzi karty: za pinezką (#860).
@@ -711,18 +856,21 @@ static func arrow_down_rect(view: Vector2) -> Rect2:
 	return Rect2(Vector2(cards_left(view) + row_width() - 12, c.position.y + 1), Vector2(12, 12))
 
 
-## Trzy przyciski wyboru surowca ×2 (drewno, kamień, żywność) w miejscu przycisku karty; każdy 28×12.
+## Trzy przyciski wyboru surowca ×2 (drewno, kamień, żywność) w szerokości przycisku karty, z odstępem
+## 1 px; na zwykłej karcie 28×12.
 static func choice_rect(card: Rect2, res: int) -> Rect2:
 	var b := button_rect(card)
-	return Rect2(b.position + Vector2(res * (CHOICE_W + 1), 0), Vector2(CHOICE_W, BUTTON_H))
+	var w := floorf((b.size.x - (ShopNet.BOOST_RESOURCES - 1)) / ShopNet.BOOST_RESOURCES)
+	return Rect2(b.position + Vector2(res * (w + 1), 0), Vector2(w, BUTTON_H))
 
 
 ## Cel dotyku: przycisk karty (CARD + id oferty), wybór surowca ×2 (CHOICE + surowiec) albo Zamknij.
 func target_at(p: Vector2, view: Vector2) -> int:
-	if confirm_offer != 0:
-		if confirm_buy_rect(view).has_point(p):
+	if confirm_offer != 0 or confirm_pay != null:
+		var box := _confirm_size()
+		if confirm_buy_rect(view, box).has_point(p):
 			return Target.CONFIRM_BUY
-		return Target.CONFIRM_CANCEL if confirm_cancel_rect(view).has_point(p) else Target.CONFIRM_OUTSIDE
+		return Target.CONFIRM_CANCEL if confirm_cancel_rect(view, box).has_point(p) else Target.CONFIRM_OUTSIDE
 	if close_rect(view).has_point(p):
 		return Target.CLOSE
 	if loading or offline:
@@ -746,6 +894,10 @@ func target_at(p: Vector2, view: Vector2) -> int:
 			var card := rects[i]
 			if card.size.x <= 0:
 				continue
+			if not g.offers[i].product.is_empty():
+				if button_rect(card).has_point(p):
+					return Target.PAY - pay_offers().find(g.offers[i])
+				continue
 			if not merchant and pin_rect(card).has_point(p):
 				return pin_target(pin_key(g.offers[i]))
 			if g.offers[i].id == choosing_offer:
@@ -753,7 +905,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 					if choice_rect(card, res).has_point(p):
 						return Target.CHOICE + res
 				continue
-			if button_rect(card).has_point(p):
+			if button_rect(card, g.offers[i].kind == ShopNet.Kind.GENERAL).has_point(p):
 				return Target.CARD + g.offers[i].id
 	return Target.NONE
 
@@ -774,6 +926,14 @@ func _grid_target(p: Vector2, view: Vector2) -> int:
 func activate(t: int) -> void:
 	# okienko potwierdzenia: Kup idzie dalej jako przycisk kafelka, wszystko inne tylko je zamyka
 	var confirmed := false
+	if confirm_pay != null:
+		var pack := confirm_pay
+		confirm_pay = null
+		queue_redraw()
+		if t == Target.CONFIRM_BUY:
+			paying = pack.product
+			pay_requested.emit(pack)
+		return
 	if confirm_offer != 0:
 		var id := confirm_offer
 		confirm_offer = 0
@@ -800,7 +960,10 @@ func activate(t: int) -> void:
 	if t < Target.PIN:
 		toggle_pin(pin_from_target(t))
 		return
-	if pending_offer != 0:
+	if pending_offer != 0 or not paying.is_empty():
+		return
+	if t <= Target.PAY:
+		_tap_pay(Target.PAY - t)
 		return
 	if t >= Target.CHOICE and t < Target.CHOICE + ShopNet.BOOST_RESOURCES and choosing_offer != 0:
 		var id := choosing_offer
@@ -816,8 +979,7 @@ func activate(t: int) -> void:
 	choosing_offer = 0
 	if o == null:
 		return
-	var now := _now_ms()
-	var st := card_state(o, now, _amounts(), _caps(), pending_offer, _building(), _owned(o))
+	var st := offer_state(o, _now_ms())
 	if o.kind == ShopNet.Kind.COSMETIC:
 		selected_offer = o.id
 	if st == CardState.OWNED and o.kind == ShopNet.Kind.COSMETIC:
@@ -825,11 +987,13 @@ func activate(t: int) -> void:
 		queue_redraw()
 		return
 	if st == CardState.OWNED or st == CardState.BOUGHT:
-		status = ShopNet.error_text("already_owned" if st == CardState.OWNED else "bought")
+		status = AdNet.error_text("bought") if o.ad else ShopNet.error_text("already_owned" if st == CardState.OWNED else "bought")
 		queue_redraw()
 		return
-	if o.ad and st == CardState.READY and ads != null and ads.total_used_up():
-		st = CardState.LIMIT
+	if st == CardState.NO_ADS:
+		status = AdNet.error_text("ads_disabled")
+		queue_redraw()
+		return
 	if st == CardState.LIMIT:
 		status = AdNet.error_text("total_limit" if o.used_today < o.daily_limit else "daily_limit")
 		queue_redraw()
@@ -860,6 +1024,30 @@ func activate(t: int) -> void:
 	status = ""
 	queue_redraw()
 	claim_requested.emit(o.id)
+
+
+## Cena na paczce za pieniądze: logowanie Google, okienko zakupu albo powód, dla którego nie można kupić.
+func _tap_pay(i: int) -> void:
+	var list := pay_offers()
+	if i >= list.size():
+		return
+	var o := list[i]
+	choosing_offer = 0
+	status = ""
+	match pay_state(o):
+		CardState.BLOCKED:
+			_tell(BillingNet.text("purchases_blocked"))
+		CardState.WEEK_LIMIT:
+			_tell(BillingNet.text("weekly_limit"))
+		CardState.SEASON_LIMIT:
+			_tell(BillingNet.text("season_limit"))
+		CardState.READY:
+			if google_linked:
+				ask_pay(o.product)
+			else:
+				paying = o.product
+				login_requested.emit(o)
+	queue_redraw()
 
 
 ## Przełącza zakładkę: lista od początku, bez wyboru surowca ×2 (reklama w toku zostaje).
@@ -903,7 +1091,7 @@ func _input(event: InputEvent) -> void:
 	var drag := event as InputEventScreenDrag
 	if drag != null:
 		get_viewport().set_input_as_handled()
-		if confirm_offer != 0:
+		if confirm_offer != 0 or confirm_pay != null:
 			return
 		_drag += drag.relative.y
 
@@ -972,30 +1160,32 @@ func _draw() -> void:
 		var col := Palette.VALID if claimed else Palette.INK if status == Lang.t("Wybierz surowiec") \
 				else Palette.ACCENT
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
-				PixelFont._fit(status, int(close_rect(view).position.x) - 8), col)
+				PixelFont._fit(status, status_width(view)), col)
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 	var o := find_offer(groups, confirm_offer)
-	if o != null:
-		_draw_confirm(view, o)
+	if confirm_pay != null:
+		_draw_confirm(view, pay_lines(confirm_pay))
+	elif o != null:
+		_draw_confirm(view, confirm_lines(o))
 
 
-# --- Potwierdzenie zakupu kosmetyki (#1069) ----------------------------------------------------
+# --- Potwierdzenie zakupu (#1069, #894) --------------------------------------------------------
 
 ## Okienko potwierdzenia: na środku listy, w całych pikselach.
-static func confirm_rect(view: Vector2) -> Rect2:
-	var top := LIST_TOP + floorf((list_bottom(view) - LIST_TOP - CONFIRM_SIZE.y) / 2.0)
-	return Rect2(Vector2(floorf((view.x - CONFIRM_SIZE.x) / 2.0), top), CONFIRM_SIZE)
+static func confirm_rect(view: Vector2, box: Vector2 = CONFIRM_SIZE) -> Rect2:
+	var top := LIST_TOP + floorf((list_bottom(view) - LIST_TOP - box.y) / 2.0)
+	return Rect2(Vector2(floorf((view.x - box.x) / 2.0), top), box)
 
 
 ## Kup (lewy) i Anuluj (prawy) przy dolnej ramce okienka, wyśrodkowane.
-static func confirm_buy_rect(view: Vector2) -> Rect2:
-	var box := confirm_rect(view)
+static func confirm_buy_rect(view: Vector2, size: Vector2 = CONFIRM_SIZE) -> Rect2:
+	var box := confirm_rect(view, size)
 	return Rect2(Vector2(floorf(box.get_center().x) - 2 - CONFIRM_BUTTON.x,
 			box.end.y - PixelUi.PANEL_BORDER - 2 - CONFIRM_BUTTON.y), CONFIRM_BUTTON)
 
 
-static func confirm_cancel_rect(view: Vector2) -> Rect2:
-	return Rect2(confirm_buy_rect(view).position + Vector2(CONFIRM_BUTTON.x + 4, 0), CONFIRM_BUTTON)
+static func confirm_cancel_rect(view: Vector2, size: Vector2 = CONFIRM_SIZE) -> Rect2:
+	return Rect2(confirm_buy_rect(view, size).position + Vector2(CONFIRM_BUTTON.x + 4, 0), CONFIRM_BUTTON)
 
 
 ## Dwie linie okienka: nazwa elementu i pytanie z ceną.
@@ -1003,19 +1193,43 @@ static func confirm_lines(o: ShopNet.Offer) -> PackedStringArray:
 	return PackedStringArray([o.name, Lang.t(CONFIRM_QUESTION) % o.price_gold])
 
 
-func _draw_confirm(view: Vector2, o: ShopNet.Offer) -> void:
+## Linie okienka zakupu za pieniądze: ilość i cena, los złota z końcem sezonu, ile już kupiono.
+func pay_lines(o: ShopNet.Offer) -> PackedStringArray:
+	var season_line := Lang.t(PAY_SEASON)
+	if season != null:
+		var at := season.server_now(Time.get_ticks_msec())
+		if season.phase(at) in [SeasonState.Phase.RUNNING, SeasonState.Phase.CLOSING]:
+			season_line = Lang.t(PAY_SEASON_LEFT) % season_left(season.seconds_left(at))
+	return PackedStringArray([Lang.t(PAY_QUESTION) % [o.amount, o.price_text], season_line,
+			Lang.t(PAY_USED) % [paid.season_used, paid.season_limit]])
+
+
+## „12 dni”, „1 dzień” (pełne dni w dół), a poniżej doby godziny i minuty.
+static func season_left(seconds: int) -> String:
+	@warning_ignore("integer_division")
+	var days := seconds / 86400
+	if days == 0:
+		return ShopNet.countdown(maxi(1, seconds) * 1000)
+	return Lang.t("1 dzień") if days == 1 else Lang.t("%d dni") % days
+
+
+func _confirm_size() -> Vector2:
+	return PAY_SIZE if confirm_pay != null else CONFIRM_SIZE
+
+
+func _draw_confirm(view: Vector2, lines: PackedStringArray) -> void:
 	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.6))
-	var box := confirm_rect(view)
+	var size := _confirm_size()
+	var box := confirm_rect(view, size)
 	var age := PixelUi.theme_age
 	PixelUi.panel(self, box, age)
-	var lines := confirm_lines(o)
 	var text_w := int(box.size.x) - 2 * (PixelUi.PANEL_BORDER + 2)
 	for j in lines.size():
 		var line := Rect2(box.position.x, box.position.y + PixelUi.PANEL_BORDER + 4 + j * (PixelFont.LINE + 2),
 				box.size.x, PixelFont.LINE)
 		PixelFont.draw_centered(self, line, PixelFont._fit(lines[j], text_w), Palette.INK if j == 0 else Palette.THATCH[2])
-	PixelUi.accent_button(self, confirm_buy_rect(view), Lang.t(CONFIRM_BUY_LABEL), age, _pressed == Target.CONFIRM_BUY)
-	Hud.paint_button(self, confirm_cancel_rect(view), Lang.t(CONFIRM_CANCEL_LABEL), _pressed == Target.CONFIRM_CANCEL, false)
+	PixelUi.accent_button(self, confirm_buy_rect(view, size), Lang.t(CONFIRM_BUY_LABEL), age, _pressed == Target.CONFIRM_BUY)
+	Hud.paint_button(self, confirm_cancel_rect(view, size), Lang.t(CONFIRM_CANCEL_LABEL), _pressed == Target.CONFIRM_CANCEL, false)
 
 
 
@@ -1046,12 +1260,8 @@ func _draw_tabs(view: Vector2) -> void:
 
 func _draw_groups(view: Vector2) -> void:
 	var now := _now_ms()
-	var amounts := _amounts()
-	var caps := _caps()
 	var shown := visible_groups(view.y)
-	var building := _building()
 	var list := shown_groups()
-	var used_up := ads != null and ads.total_used_up()
 	for row in shown:
 		var gi := first + row
 		if gi >= list.size():
@@ -1062,10 +1272,7 @@ func _draw_groups(view: Vector2) -> void:
 			var o := g.offers[i]
 			if rects[i].size.x <= 0:
 				continue
-			var st := card_state(o, now, amounts, caps, pending_offer, building, _owned(o))
-			if o.ad and used_up and st == CardState.READY:
-				st = CardState.LIMIT
-			_draw_card(rects[i], o, st, now)
+			_draw_card(rects[i], o, offer_state(o, now), now)
 		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
@@ -1075,8 +1282,10 @@ func _draw_groups(view: Vector2) -> void:
 
 
 func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
+	var card_w := int(r.size.x)
+	var text_w := card_w - 2 * CARD_PAD
 	PixelUi.panel(self, r, PixelUi.theme_age)
-	if not merchant:
+	if not merchant and o.product.is_empty():
 		PixelIcons.draw_pin(self, pin_icon_pos(r), pins.has(pin_key(o)))
 	var name_at := r.position + Vector2(name_left(), NAME_Y)
 	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
@@ -1088,8 +1297,8 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			var owned := state == CardState.OWNED
 			draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if owned or state == CardState.READY \
 					or state == CardState.BUSY else Palette.LOCKED[1])
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w() - PIN_W), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w()), Palette.THATCH[2])
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w(card_w) - PIN_W), Palette.INK)
+			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w(card_w)), Palette.THATCH[2])
 		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
 			# ikona typu w prawym górnym rogu, nazwa obok niej
 			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
@@ -1097,17 +1306,17 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 				PixelIcons.draw_wagon(self, corner)
 			elif o.icon < 0:
 				PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
-			var top := name_width(o)
-			var lines := ShopNet.bundle_lines(o.bundle, CARD_TEXT_W, top) if o.kind == ShopNet.Kind.BUNDLE \
+			var top := name_width(o, card_w)
+			var lines := ShopNet.bundle_lines(o.bundle, text_w, top) if o.kind == ShopNet.Kind.BUNDLE \
 					else PackedStringArray([detail_text(o)])
 			# pakiet w dwóch wierszach zajmuje miejsce nazwy (ikona wozu zostaje)
 			if lines.size() == 2:
 				PixelFont.draw_text(self, name_at, PixelFont._fit(lines[0], top), Palette.THATCH[2])
 			else:
 				PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, top), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], CARD_TEXT_W), Palette.THATCH[2])
+			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], text_w), Palette.THATCH[2])
 		_:
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o)), Palette.INK)
+			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o, card_w)), Palette.INK)
 			PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
 			PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
 	if o.id == choosing_offer:
@@ -1116,9 +1325,9 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 			Hud.paint_button(self, c, "", _pressed == Target.CHOICE + res, false)
 			PixelIcons.draw_resource(self, c.position + ((c.size - Vector2(PixelIcons.RES_SIZE, PixelIcons.RES_SIZE)) / 2.0).floor(), res)
 		return
-	var button := button_rect(r)
+	var button := button_rect(r, o.kind == ShopNet.Kind.GENERAL)
 	var label := button_label(state, o, now_ms)
-	var pressed := _pressed == Target.CARD + o.id
+	var pressed := _pressed == (Target.CARD + o.id if o.product.is_empty() else Target.PAY - pay_offers().find(o))
 	if state == CardState.READY:
 		PixelUi.accent_button(self, button, label, PixelUi.theme_age, pressed)
 	else:

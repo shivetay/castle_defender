@@ -68,7 +68,7 @@ func test_rename_at_level_seven() -> bool:
 	assert_eq(BuildingTypes.name_of(K.GOLD_FOUNDRY, null, 6), "Odlewnia złota", "poziom 6: Odlewnia")
 	assert_eq(BuildingTypes.name_of(K.GOLD_FOUNDRY, null, 7), "Mennica", "poziom 7: Mennica")
 	assert_eq(BuildingTypes.name_of(K.GOLD_FOUNDRY, null, 12), "Mennica", "dalej Mennica")
-	assert_eq(BuildingTypes.short_name_of(K.GOLD_FOUNDRY, 6), "Sztaby", "krótka nazwa Odlewni")
+	assert_eq(BuildingTypes.short_name_of(K.GOLD_FOUNDRY, 6), "Odlewnia", "krótka nazwa Odlewni")
 	assert_eq(BuildingTypes.short_name_of(K.GOLD_FOUNDRY, 7), "Mennica", "krótka nazwa Mennicy")
 	assert_true(PixelFont.text_width(BuildingTypes.MINT_NAME) <= 57, "krótka nazwa mieści się na kafelku")
 	assert_eq(BuildingTypes.name_of(K.GOLD_MINE, null, 7), "Kopalnia złota", "inne budynki złota bez zmian")
@@ -149,7 +149,7 @@ func test_bonus_by_level() -> bool:
 	assert_eq([GoldMine.gold_per_cycle(1), GoldMine.gold_per_cycle(1, 2)], [2, 4], "poziom 1: 4 zł zamiast 2")
 	assert_eq(GoldMine.gold_per_cycle(9, 2), 10, "poziom 9: 8 zł wzoru i 2 zł Mennicy")
 	assert_eq(GoldMine.gold_per_day(3, 2), 12, "na dobę: 3 cykle po 4 zł")
-	assert_eq(GoldMine.gold_max(), 30 * 16 * 120 / 100, "pełna skrzynia z Kantorem (#1040): poziom 15 z Mennicą i Bankiem (#1041)")
+	assert_eq(GoldMine.gold_max(), (30 * 16 * 122 + 99) / 100, "pełna skrzynia z Kantorem (#1040): poziom 15 z Mennicą i Bankiem (#1041)")
 	return true
 
 

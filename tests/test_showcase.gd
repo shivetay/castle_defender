@@ -50,8 +50,8 @@ func test_layout() -> bool:
 
 ## Pole `showcase` trafia do wiersza Rankingu, celu i raportu obrony.
 func test_rows() -> bool:
-	var rows := RankingBoard.parse_response({"kind": "attack", "rows": [{"place": 1, "nickname": "Ala",
-		"castle_name": "Gród", "ruler": Rulers.DEFAULT, "points": 1000, "showcase": FULL}]}, RankingBoard.Kind.ATTACK)
+	var rows := RankingBoard.parse_response({"kind": "attack", "age": 0, "rows": [{"place": 1, "nickname": "Ala",
+		"castle_name": "Gród", "ruler": Rulers.DEFAULT, "points": 1000, "showcase": FULL}]}, RankingBoard.Kind.ATTACK, 0)
 	assert_eq(rows[0].showcase.title_league, 5, "Ranking")
 	var targets := TargetSearch.parse_response({"targets": [{"player_id": B, "nickname": "Bolko",
 		"castle_name": "Wawel", "ruler": Rulers.DEFAULT, "age": 1, "rating": 1000, "map_seed": 4242,
@@ -101,9 +101,9 @@ func test_planner_banner() -> bool:
 	var p := AttackPlanner.new()
 	p.textures = BuildingTextures.new()
 	var bot := BotCastle.generate(7)
-	p.open(bot, AttackPlan.new(), [], 0, null, 3)
+	p.open(bot, AttackPlan.new(), [], [], 0, null, 3)
 	assert_eq(p.banner, 3, "proporzec celu")
-	p.open(bot, AttackPlan.new(), [], 0)
+	p.open(bot, AttackPlan.new(), [], [], 0)
 	assert_eq(p.banner, -1, "bot bez proporca")
 	p.free()
 	return true

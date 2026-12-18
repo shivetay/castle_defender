@@ -273,6 +273,8 @@ var login_reward_panel: LoginRewardPanel
 var _gift: LoginRewardNet.Status = null
 ## Serwer odrzucił założenie zamku, a okienko o tym jeszcze się nie pokazało.
 var _refused_notice_due := false
+## Ochrona nowego gracza się skończyła, a okienko o tym jeszcze się nie pokazało (#1185).
+var _protection_notice_due := false
 var _gift_reward_due := false
 ## Chwila (Time.get_ticks_msec) próby przyłożenia czekającego przyspieszenia daru do budowy w toku; -1: brak.
 ## Przy nowym zleceniu próba czeka na zapis zamku z nim (`_gift_build_save`).
@@ -302,7 +304,16 @@ var _ad_catalog: AdNet.Catalog
 var _ads_catalog_due := false
 var _boosts_due := false
 var _ad_reward_due := false
+var purchases: PlayPurchases
+## Kupione złoto, które ma przyjść z najbliższym zapisem zamku (tylko do komunikatu).
+var _purchase_gold := 0
+## Paczka, dla której gracz loguje się z Targu kontem Google (#894); pusty: logowanie z Ustawień.
+var _pay_after_login := ""
+## Okienko o zakupie innego zamku czeka na wolny ekran.
+var _other_castle_due := false
 const AD_REWARD_PREFIX := "Za reklamę: "
+## Złoto kupione w Google Play (#894), które serwer dopisał przy zapisie zamku.
+const PURCHASE_PREFIX := "Zakup dotarł: "
 ## Pieczęć reklamy pod portretem (#33) bez oferty do obejrzenia (magazyn pełny, brak budowy, limity ofert).
 const AD_SEAL_EMPTY := "Teraz nic do odebrania za reklamę"
 ## Nagrody PvP za reklamę (#636, #638, ADR 0144): komunikaty po nagrodzie i przy wyczerpanym limicie doby.
@@ -580,7 +591,7 @@ func _ready() -> void:
 	ranking_panel.visible = false
 	layer.add_child(ranking_panel)
 	ranking_panel.closed.connect(_on_overlay_closed)
-	ranking_panel.kind_changed.connect(_on_ranking_kind)
+	ranking_panel.table_changed.connect(_on_ranking_table)
 	ranking_panel.message_changed.connect(_on_ranking_message)
 	hud.ranking_pressed.connect(_on_ranking_pressed)
 	result_panel = ResultPanel.new()
@@ -764,6 +775,9 @@ func _ready() -> void:
 	shop_panel.pins = PlayerProfile.read_shop_pins(PlayerProfile.PATH)
 	shop_panel.pins_changed.connect(_on_shop_pins_changed)
 	shop_panel.look_requested.connect(_on_shop_look)
+	shop_panel.pay_requested.connect(_on_pay_requested)
+	shop_panel.login_requested.connect(_on_pay_login)
+	shop_panel.long_text.connect(_on_shop_long_text)
 	season_ruler_panel = SeasonRulerPanel.new()
 	season_ruler_panel.visible = false
 	layer.add_child(season_ruler_panel)
@@ -895,6 +909,7 @@ func _ready() -> void:
 	_add_rewarded()
 	_add_push()
 	_add_google()
+	_add_purchases()
 	_add_sync_loader()
 	_add_title_screen()
 	_add_update_panel()
@@ -1179,6 +1194,8 @@ func _process(delta: float) -> void:
 		ambient.wagon = net != null and net.is_merchant_here()
 	_pump_gift()
 	_pump_refused_notice()
+	_pump_other_castle_notice()
+	_pump_protection_notice()
 	# mieszkańcy i straż schodzą z widoku na czas bitwy na własnym zamku; flagi znikają ze zburzonych budynków
 	var own_battle := battle_view != null and not _on_target_map()
 	ambient.life = battle_view == null
@@ -1233,6 +1250,8 @@ func _notification(what: int) -> void:
 				net.refresh_tax()
 				net.refresh_login_reward()
 				net.refresh_wave_rewards()
+			if purchases != null:
+				purchases.wake(Time.get_ticks_msec())
 			_verify.wake(_now_unix())  # po powrocie z tła próba od razu (ADR 0023)
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			# Android potrafi zabić aplikację w tle bez ostrzeżenia, więc zapis idzie przy wyjściu
@@ -1255,7 +1274,8 @@ func _apply_launcher_icon() -> void:
 	var plugin := LauncherIcon.plugin()
 	if plugin == null:
 		return
-	if not LauncherIcon.may_switch(rewarded != null and rewarded.covers_game(), google != null and google.pending(),
+	if not LauncherIcon.may_switch((rewarded != null and rewarded.covers_game()) \
+			or (purchases != null and purchases.covers_game()), google != null and google.pending(),
 			push != null and push.asking()):
 		return
 	var flags: FeatureFlags = net.flags if net != null else FeatureFlags.load_from()
@@ -1277,6 +1297,16 @@ func _catch_up(prefix: String) -> void:
 	_save()
 
 
+## Plan ataku do zapisu gry. Atak na gracza (`on_player`) nie wraca po restarcie, więc jego plan się nie zapisuje:
+## inaczej cele i starty z zamku gracza trafiłyby na mapę zamku-bota (L20).
+static func plan_to_save(plan: AttackPlan, on_player: bool) -> AttackPlan:
+	if not on_player:
+		return plan
+	var clean := AttackPlan.from_dict(plan.to_dict())
+	AttackPlanner.new_target(clean)
+	return clean
+
+
 ## Zapisuje grę. Błąd zapisu nie przerywa gry, tylko trafia do logu.
 func _save() -> void:
 	if _restoring:
@@ -1284,7 +1314,7 @@ func _save() -> void:
 	# posterunki rozwiązanych oddziałów (np. po stratach) nie trafiają do zapisu
 	defense.prune(recruitment)
 	var save := SaveGame.to_dict(world_seed, grid, economy, queue, research, goods, recruitment,
-			pve_cleared, attack_plan, bots_beaten, defense, attack_target, seal_check, scouting, generals,
+			pve_cleared, plan_to_save(attack_plan, _player != null), bots_beaten, defense, attack_target, seal_check, scouting, generals,
 			target_refresh, doctrine, attack_pick, pve_reward_wave)
 	var err := SaveGame.write(SaveGame.PATH, save)
 	if err != OK:
@@ -1671,7 +1701,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 	if battle_view != null:
 		return  # w trakcie fali tylko tempo (#16)
 	if planner.visible:
-		_on_plan_changed(AttackPlanner.tap(planner.order(), planner.bot.grid, Vector2i((world_pos / TerrainMap.CELL).floor()),
+		_on_plan_changed(AttackPlanner.tap(planner.edit(), planner.bot.grid, Vector2i((world_pos / TerrainMap.CELL).floor()),
 				planner.intel))
 		return
 	if defense_panel.visible:
@@ -2204,6 +2234,9 @@ func _wave_reward_limit() -> int:
 func _update_battle() -> void:
 	var b := battle_view.battle
 	_update_skip()
+	# rząd oddziałów obok generała: w ataku strona atakującego, w obronie i powtórce obrońcy
+	hud.battle_side = Battle.Side.ATTACKER if _attacking else Battle.Side.DEFENDER
+	hud.battle_squads = b.squad_tally(hud.battle_side)
 	var left_ms := (BattleConfig.time_limit_ticks() - b.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:
@@ -2240,7 +2273,6 @@ func _update_battle() -> void:
 	if won and _battle_wave == PveWaves.COUNT - 1:
 		hud.message = TutorialGoals.done_message(reward, fallen, healed)  # koniec prowadzenia (#185), dalej zwykła gra
 		_set_tutorial(TutorialHints.State.DONE)
-		_give_up_protection()  # koniec samouczka kończy ochronę także po fali bez sieci (ADR 0166)
 	var xp := generals.add_battle_xp(defense.commander, won) if b.generals.has(Battle.Side.DEFENDER) else 0
 	if xp > 0:
 		hud.message = with_xp_if_fits(hud.message, xp)
@@ -2285,14 +2317,6 @@ func _attack_front() -> int:
 ## Wielkości fal ataku przy 3 i 4 falach (ADR 0172), inaczej pusta lista.
 func _attack_sizes() -> Array[int]:
 	return attack_pick.sizes(recruitment, defense.garrison_ids(), AttackPick.caps(grid, research))
-
-
-## Ile oddziałów armii `army` ma plan ataku (#691): 1. fala. Przy graczu `player` fale z serwera, a bez nich (starszy
-## serwer) cała armia walczy od razu, więc plan dotyczy całej armii.
-func _plan_front(army: Array, player: PlayerCastle) -> int:
-	if player != null:
-		return mini(player.waves.x, army.size()) if player.waves.x > 0 else army.size()
-	return clampi(_bot_front, mini(1, army.size()), army.size())
 
 
 ## Fale ataku do bitwy bez serwera (#691): Vector2i(1. fala, limit epoki) albo ZERO bez rezerw.
@@ -2396,7 +2420,7 @@ func _open_expedition(revenge: TargetSearch.Target) -> void:
 	queue_redraw()
 
 
-## Ranking (karta Strażnicy, #27): tabela PvP z epoki gracza. Bez tożsamości zamek nie jest na
+## Ranking (karta Strażnicy, #27): tabela PvP, na start z epoki gracza. Bez tożsamości zamek nie jest na
 ## serwerze (#23), więc gracza i tak nie ma w rankingu; tabela wymaga sieci.
 func _on_ranking_pressed() -> void:
 	_tick()
@@ -2409,14 +2433,14 @@ func _on_ranking_pressed() -> void:
 	queue_redraw()
 
 
-## Widok rankingu bez tabeli w pamięci: prośba do serwera (wynik w `ranking_loaded`, Sala chwały w `hall_loaded`).
-func _on_ranking_kind(kind: int) -> void:
-	if net != null and net.load_ranking(kind):
+## Widok rankingu (rodzaj i epoka) bez tabeli w pamięci: prośba do serwera (wynik w `ranking_loaded`, Sala chwały w `hall_loaded`).
+func _on_ranking_table(kind: int, age: int) -> void:
+	if net != null and net.load_ranking(kind, age):
 		return
 	if kind == RankingBoard.Kind.HALL:
 		ranking_panel.set_hall(HallOfFame.Board.new(), false)
 	else:
-		ranking_panel.set_rows(kind, [] as Array[RankingBoard.Row], false)
+		ranking_panel.set_rows(kind, age, [] as Array[RankingBoard.Row], false)
 
 
 func _on_ranking_message(text: String) -> void:
@@ -2495,7 +2519,7 @@ func _refresh_scout_lines() -> void:
 	var ad := _ad_catalog.scout_ad() if _ad_catalog != null and _ads_visible() and online and not t.is_bot \
 			else AdNet.PvpAd.HIDDEN
 	var lines := scout_lines(t, scouting, check, Scouting.available(recruitment), target_picker.scout_duration,
-			research.is_done(Scouting.BETTER_TECH), _now_ms(), online, ad == AdNet.PvpAd.ACTIVE)
+			research.is_done(Scouting.BETTER_TECH), Scouting.building_level(grid), _now_ms(), online, ad == AdNet.PvpAd.ACTIVE)
 	var enabled := (t.is_bot or online) and check == Scouting.Result.OK
 	var shown := check != Scouting.Result.NO_RESOURCES
 	var missing := PackedStringArray() if shown \
@@ -2540,7 +2564,7 @@ static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting, now_ms
 ## Dwie linie stanu zwiadu (#28) dla celu `t`: co wiadomo (misja w drodze, raport albo nic) i co
 ## da zwiad teraz (zwiadowcy, procent zamku i koszt) albo czemu się nie da.
 static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, units: Dictionary[int, int],
-		duration: int, s3: bool, now_ms: int, online: bool = false, voucher: bool = false) -> Array[String]:
+		duration: int, s3: bool, level: int, now_ms: int, online: bool = false, voucher: bool = false) -> Array[String]:
 	var out: Array[String] = []
 	var rep := s.current_report(t.key(), now_ms)
 	if s.is_busy() and s.mission.target_key == t.key():
@@ -2563,10 +2587,10 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 		# talon z reklamy (#636): koszt schodzi przy wysyłce, a serwer go zwraca (castle_loot_pending)
 		var n := Scouting.count_of(units)
 		out.append(Lang.t("%d zwiad., %d%%, koszt %s, talon: wróci do skarbca") % [n,
-				ScoutConfig.reveal_percent(duration, n, s3), Hud.cost_text(ScoutConfig.cost(n))])
+				ScoutConfig.reveal_percent(duration, n, s3, level), Hud.cost_text(ScoutConfig.cost(n))])
 	else:
 		var n := Scouting.count_of(units)
-		out.append(Lang.t("%d zwiad., %d%% zamku, koszt %s") % [n, ScoutConfig.reveal_percent(duration, n, s3),
+		out.append(Lang.t("%d zwiad., %d%% zamku, koszt %s") % [n, ScoutConfig.reveal_percent(duration, n, s3, level),
 				Hud.cost_text(ScoutConfig.cost(n))])
 	return out
 
@@ -2778,6 +2802,8 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 			_on_bot_started(start)
 		return
 	_starting = false
+	if error.is_empty():
+		_write_protection_seen("")  # atak na gracza kończy ochronę, a gracz wie to z ostrzeżenia
 	if not target_picker.visible:
 		# gracz wyszedł z Wyprawy przed odpowiedzią: atak na serwerze wygaśnie sam, ale cel i tak
 		# wróci dopiero po dobie, więc gracz ma o tym wiedzieć
@@ -2800,21 +2826,15 @@ func _open_attack(index: int) -> void:
 	var changed := index != attack_target or _player != null
 	attack_target = index
 	if changed:
-		for o in attack_plan.orders:
-			AttackPlanner.clear(o)
-		attack_plan.side = -1  # strona startu (#601) i drugi start (#834) dotyczą tamtego zamku
-		attack_plan.side2 = -1
+		AttackPlanner.new_target(attack_plan)
 	_open_target(_bot(), null)
 
 
-## Ekran planu na zamku `bot` (zamek-bot albo kopia zamku gracza `player`). Zmiana celu czyści cele
-## i trasy oddziałów z planu. Przy graczu plan dotyczy armii wysłanej w `start_attack`, przy bocie armii z tej chwili.
+## Ekran planu na zamku `bot` (zamek-bot albo kopia zamku gracza `player`). Zmiana celu czyści plan
+## (AttackPlanner.new_target). Przy graczu plan dotyczy armii wysłanej w `start_attack`, przy bocie armii z tej chwili.
 func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	if player != null:
-		for o in attack_plan.orders:
-			AttackPlanner.clear(o)  # cele i trasy z innego zamku nie pasują do tej mapy
-		attack_plan.side = -1
-		attack_plan.side2 = -1
+		AttackPlanner.new_target(attack_plan)
 	_player = player
 	_open_sides(bot, player)
 	if player == null:
@@ -2826,12 +2846,10 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	bot_picker.visible = false
 	target_picker.visible = false
 	var intel := _scout_intel(bot, player, army)
-	# plan i kafelki tylko dla 1. fali, a panel mówi, ile oddziałów czeka w rezerwie (#691)
-	var front := _plan_front(army, player)
+	# przy graczu fale z serwera, a bez nich (starszy serwer) cała armia walczy od razu
+	var waves := player.wave_list() if player != null else AttackPlan.wave_list(army.size(), _bot_front, _bot_sizes)
 	var shown := _target_showcase(player)
-	planner.open(bot, attack_plan, army.slice(0, front), grid.age(), intel, shown.banner_league(), shown.pennant_league)
-	attack_panel.reserves = army.size() - front
-	attack_panel.wave_count = maxi(2, (player.wave_sizes if player != null else _bot_sizes).size())
+	planner.open(bot, attack_plan, army, waves, grid.age(), intel, shown.banner_league(), shown.pennant_league)
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for(_target_key(bot, player))
 	if rep != null and rep.unseen:
@@ -2893,9 +2911,16 @@ func _scout_intel(bot: BotCastle, player: PlayerCastle, army: Array) -> ScoutInt
 
 
 func _on_plan_changed(message: String) -> void:
+	planner.settle()
 	hud.message = message
 	planner.queue_redraw()
 	_save()
+
+
+## Koniec ataku na gracza (Wróć albo po bitwie): plan na jego zamek nie przechodzi na następny cel (L20).
+func _leave_player() -> void:
+	_player = null
+	AttackPlanner.new_target(attack_plan)
 
 
 ## Wróć z ekranu planu. Przy graczu (#240) atak na serwerze jest już zaczęty: klient go porzuca
@@ -2903,7 +2928,8 @@ func _on_plan_changed(message: String) -> void:
 ## (serwer liczy start jako atak na ten zamek, `target_recent`).
 func _on_attack_back() -> void:
 	var abandoned := _player != null
-	_player = null
+	if abandoned:
+		_leave_player()
 	_close_attack()
 	if abandoned:
 		hud.message = Lang.t(ABANDONED_MESSAGE)
@@ -2945,8 +2971,7 @@ func _on_battle_states(states: Dictionary) -> void:
 func _on_attack_launched() -> void:
 	# idzie armia, dla której powstał plan: kto wyszkolił się podczas planowania, zostaje w domu
 	var army := _player.army if _player != null else _bot_army
-	# plan tylko dla 1. fali (#691): rezerwy dostają rozkazy w bitwie
-	var problem := attack_plan.problem(_plan_front(army, _player), grid.age(), research, AttackPlanner.unit_list(army))
+	var problem := attack_plan.problem(army.size(), grid.age(), research, AttackPlanner.unit_list(army), planner.waves)
 	if army.is_empty():
 		problem = _no_army_message()
 	if problem.is_empty():
@@ -3180,8 +3205,7 @@ func _unlock_bot(bot: int) -> void:
 	bots_beaten += 1
 	if bots_beaten < BotRoster.COUNT:
 		attack_target = bots_beaten
-		for o in attack_plan.orders:
-			AttackPlanner.clear(o)  # cel i trasa dotyczyły zdobytego zamku
+		AttackPlanner.new_target(attack_plan)
 
 
 ## Odblokowanie wstrzymane do odpowiedzi serwera (#417) wchodzi teraz (`apply`) albo przepada; linia w oknie
@@ -3254,7 +3278,7 @@ func _finish_player_attack(b: Battle) -> void:
 	hud.battle_general = -1
 	_attacking = false
 	_close_attack()
-	_player = null
+	_leave_player()
 	hud.overlay = true
 	_save()
 	_send_finish()
@@ -3509,14 +3533,13 @@ func _apply_server_bots(beaten: int) -> void:
 	_save()
 
 
-## Cel Wyprawy poza postępem kampanii wraca na najwyższy odblokowany zamek (bez celów i tras z planu).
+## Cel Wyprawy poza postępem kampanii wraca na najwyższy odblokowany zamek (z czystym planem).
 func _fit_attack_target() -> void:
 	var target := BotRoster.unlocked_target(attack_target, bots_beaten)
 	if target == attack_target:
 		return
 	attack_target = target
-	for o in attack_plan.orders:
-		AttackPlanner.clear(o)
+	AttackPlanner.new_target(attack_plan)
 
 
 ## Wysyła wynik wyprawy (pusta treść: nie ma czego wysyłać albo czekamy na start). Treść czeka w pliku
@@ -3628,7 +3651,9 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_tick()
 	var got := economy.apply_delta(delta)
 	var text := loot_message(got)
-	if _wave_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
+	if is_purchase_gold(got, _purchase_gold) and text.begins_with(Lang.t(LOOT_PREFIX)):
+		text = Lang.t(PURCHASE_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
+	elif _wave_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(WAVE_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
 	elif _shop_reward_due and text.begins_with(Lang.t(LOOT_PREFIX)):
 		text = Lang.t(SHOP_REWARD_PREFIX) + text.substr(Lang.t(LOOT_PREFIX).length())
@@ -3647,6 +3672,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	elif _merchant_due and not text.is_empty():
 		text = Lang.t(MERCHANT_PREFIX) + text.substr(text.find(": ") + 2)
 	_merchant_due = false
+	_purchase_gold = 0
 	_wave_reward_due = false
 	_shop_reward_due = false
 	_ad_reward_due = false
@@ -3812,6 +3838,16 @@ func _pump_refused_notice() -> void:
 		return
 	_refused_notice_due = false
 	info_popup.open(Lang.t(CASTLE_REFUSED_TITLE), PackedStringArray(CASTLE_REFUSED_LINES.map(Lang.t)))
+
+
+## Okienko o końcu ochrony nowego gracza (#1185) czeka jak okienko o odrzuconym zamku. Profil zapomina o ochronie dopiero
+## po jego pokazaniu, więc gra zamknięta wcześniej powie o tym przy następnym starcie.
+func _pump_protection_notice() -> void:
+	if not _protection_notice_due or not _can_show_notice() or info_popup.visible or is_instance_valid(_title_layer):
+		return
+	_protection_notice_due = false
+	_write_protection_seen("")
+	info_popup.open(Lang.t(NewcomerNet.ENDED_TITLE), PackedStringArray(NewcomerNet.ENDED_LINES.map(Lang.t)))
 
 
 # --- Ustawienia obrony (#19) -------------------------------------------------------------------------
@@ -3990,7 +4026,7 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	_replay = r
 	_replaying = true
 	replay_panel.visible = false
-	planner.open(r.target(), AttackPlan.new(), r.castle.army, grid.age(), ScoutIntel.new(), _banner_league(),
+	planner.open(r.target(), AttackPlan.new(), r.castle.army, [], grid.age(), ScoutIntel.new(), _banner_league(),
 			_pennant_league())
 	planner.show_plan = false
 	camera.look_at_world(Vector2(r.target().grid.buildings[r.target().objective].get_center() * TerrainMap.CELL))
@@ -4290,7 +4326,8 @@ func _on_general_promote(kind: int) -> void:
 
 
 func _on_general_perk(kind: int, perk: int) -> void:
-	var r := generals.choose_perk(kind, perk, grid.age())
+	_tick()
+	var r := generals.choose_perk(kind, perk, grid.age(), economy)
 	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Lang.t(Generals.PERK_NAMES[perk])])
 
 
@@ -4516,8 +4553,10 @@ func _add_google() -> void:
 
 
 func _on_google_requested() -> void:
+	if google.pending() or net.google_busy():
+		return  # logowanie już trwa (Ustawienia albo Targ): drugie podmieniłoby nonce pierwszego, a wynik i tak przyjdzie
 	if not net.is_online():
-		settings_panel.show_google_result(GoogleAuth.Result.NETWORK, net.is_google_linked())
+		_show_google_result(GoogleAuth.Result.NETWORK)
 		return
 	_google_nonce = GoogleAuth.new_nonce()
 	google.sign_in(GoogleAuth.hashed_nonce(_google_nonce))
@@ -4527,7 +4566,7 @@ func _on_google_token(id_token: String) -> void:
 	var nonce := _google_nonce
 	_google_nonce = ""
 	if not net.link_google(id_token, nonce):
-		settings_panel.show_google_result(GoogleAuth.Result.NETWORK, net.is_google_linked())
+		_show_google_result(GoogleAuth.Result.NETWORK)
 
 
 ## Błąd z wtyczki: kod na ekranie i szczegół w raporcie błędów (#500), bo „anulowanie” zgłaszają też błędy
@@ -4536,14 +4575,34 @@ func _on_google_failed(result: int, detail: String) -> void:
 	_google_nonce = ""
 	if not detail.is_empty():
 		push_error("Logowanie Google nieudane: %s" % detail)
-	settings_panel.show_google_result(result, net.is_google_linked(), detail)
+	_show_google_result(result, detail)
 
 
 func _on_google_done(result: int) -> void:
-	settings_panel.show_google_result(result, net.is_google_linked())
+	_show_google_result(result)
+
+
+## Wynik logowania w Ustawieniach, a po logowaniu z paczki w Targu (#894) także tam: po sukcesie wraca okienko zakupu,
+## nic nie kupuje się samo.
+func _show_google_result(result: int, detail: String = "") -> void:
+	var linked := net.is_google_linked()
+	settings_panel.show_google_result(result, linked, detail)
+	var product := _pay_after_login
+	_pay_after_login = ""
+	if product.is_empty() or not shop_panel.visible or shop_panel.merchant:
+		return
+	shop_panel.google_linked = linked
+	shop_panel.pay_done("" if linked else GoogleAuth.message_with_detail(result, detail))
+	if linked:
+		shop_panel.ask_pay(product)
 
 
 func _on_google_conflict() -> void:
+	if not _pay_after_login.is_empty() and shop_panel.visible and not shop_panel.merchant:
+		# logowanie z Targu (#894): to samo pytanie o inny zamek co w Ustawieniach
+		shop_panel.visible = false
+		settings_panel.open_account()
+	_pay_after_login = ""
 	if settings_panel.visible:
 		settings_panel.ask_account_switch()
 	else:
@@ -4760,7 +4819,7 @@ func _on_tutorial_changed(on: bool) -> void:
 		_give_up_protection()
 
 
-## Koniec ochrony nowego gracza (#1124) po wyłączeniu albo ukończeniu samouczka. Czeka w profilu, aż serwer go
+## Koniec ochrony nowego gracza (#1124) po wyłączeniu samouczka. Czeka w profilu, aż serwer go
 ## potwierdzi, także po ponownym włączeniu samouczka, i dotyczy tylko konta, które było wtedy na telefonie.
 func _give_up_protection() -> void:
 	if not NewcomerNet.warns(_newcomer_left) or net == null:
@@ -4776,11 +4835,25 @@ func _on_newcomer_loaded(left_s: int) -> void:
 	if tutorial_prompt != null:
 		tutorial_prompt.warn_protection = NewcomerNet.warns(left_s)
 	if not NewcomerNet.is_given_up(PlayerProfile.read_protection_given_up(PlayerProfile.PATH), net.user_id()):
+		if left_s > 0:
+			_write_protection_seen(net.user_id())
+		_protection_notice_due = NewcomerNet.ended_unseen(
+				PlayerProfile.read_protection_seen(PlayerProfile.PATH), net.user_id(), left_s)
 		return
 	if left_s > 0:
 		net.end_newcomer_protection()
 	else:
 		_write_given_up("")
+		_write_protection_seen("")  # gracz sam zrezygnował
+
+
+## Zapis tylko przy zmianie, bo stan ochrony przychodzi co kilka minut.
+func _write_protection_seen(user: String) -> void:
+	if PlayerProfile.read_protection_seen(PlayerProfile.PATH) == user:
+		return
+	var err := PlayerProfile.write_protection_seen(PlayerProfile.PATH, user)
+	if err != OK:
+		push_warning("Nie udało się zapisać stanu ochrony: %s" % error_string(err))
 
 
 func _write_given_up(given_up: String) -> void:
@@ -5226,6 +5299,11 @@ func _on_shop_pressed() -> void:
 	elif _ads_visible():
 		shop_panel.set_ads(_ad_catalog, _ad_catalog != null)
 		_ads_catalog_due = true
+	if purchases != null and purchases.available():
+		shop_panel.google_linked = net.is_google_linked()
+		shop_panel.season = net.season
+		shop_panel.paying = purchases.busy_product() if _pay_after_login.is_empty() else _pay_after_login
+		purchases.refresh()
 	hud.message = Lang.t("Targ: darmowe oferty")
 
 
@@ -5238,6 +5316,7 @@ func _on_merchant_pressed() -> void:
 	hud.overlay = true
 	shop_panel.generals = generals
 	shop_panel.castle_age = grid.age()
+	shop_panel.ads_on = _ads_visible()
 	shop_panel.open_merchant(economy, queue)
 	if net == null or not net.load_merchant():
 		shop_panel.show_offline()
@@ -5342,6 +5421,72 @@ func _on_shop_claimed(claim: Dictionary, error: String) -> void:
 	_save()
 	if net != null:
 		net.flush()
+
+
+# --- Zakupy w Google Play (#894, ADR 0167) ----------------------------------------------------------
+
+func _add_purchases() -> void:
+	purchases = PlayPurchases.new()
+	add_child(purchases)
+	purchases.setup(net)
+	purchases.catalog_changed.connect(_on_paid_catalog)
+	purchases.settled.connect(_on_purchase_settled)
+
+
+func _on_paid_catalog(catalog: BillingNet.Catalog) -> void:
+	if shop_panel.visible and not shop_panel.merchant:
+		shop_panel.season = net.season
+		shop_panel.set_paid(catalog)
+
+
+func _on_pay_requested(o: ShopNet.Offer) -> void:
+	if not purchases.buy(o, Time.get_ticks_msec()):
+		shop_panel.pay_done(BillingNet.text("google"))
+
+
+## „Kup” bez konta Google: wybór konta, a potem okienko zakupu (_show_google_result).
+func _on_pay_login(o: ShopNet.Offer) -> void:
+	_pay_after_login = o.product
+	_on_google_requested()
+
+
+## Wynik zakupu. Złota telefon nie dolicza: przychodzi z najbliższym zapisem zamku (`loot_applied`), więc zapis idzie od razu.
+func _on_purchase_settled(code: String, gold: int, own: bool) -> void:
+	var paid := code == "granted" or (code == "already" and own)
+	var text := "%s +%d %s" % [Lang.t(ShopPanel.BOUGHT_STATUS), gold, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.GOLD]] if paid \
+			else BillingNet.text(code)
+	if own:
+		shop_panel.pay_done(text)
+	if code == "wrong_account":
+		# za długie na pasek komunikatów; w otwartym Targu pokazał je już pay_done
+		_other_castle_due = not (own and shop_panel.visible and not shop_panel.merchant)
+		return
+	if paid or code != "already":
+		hud.message = text
+	if paid or code == "already":
+		if code == "granted":
+			_purchase_gold += gold
+		elif _purchase_gold == 0:
+			_purchase_gold = gold  # złoto z powiadomienia Google mogło już dotrzeć: wtedy kwota nie pasuje do łupu
+		_save()
+		net.flush()
+
+
+## Czy zmiana zapasów `got` to dokładnie kupione złoto `expected`, a nie łup, który przyszedł po nim.
+static func is_purchase_gold(got: Array[int], expected: int) -> bool:
+	return expected > 0 and got == ([0, 0, 0, expected] as Array[int])
+
+
+func _on_shop_long_text(text: String) -> void:
+	if shop_panel.visible:
+		info_popup.open(Lang.t("Targ"), PackedStringArray([text]))
+
+
+func _pump_other_castle_notice() -> void:
+	if not _other_castle_due or not _can_show_notice() or info_popup.visible or is_instance_valid(_title_layer):
+		return
+	_other_castle_due = false
+	info_popup.open("Google Play", PackedStringArray([BillingNet.text("wrong_account")]))
 
 
 # --- Reklamy z nagrodą (#33, ADR 0074) --------------------------------------------------------------
@@ -5507,6 +5652,8 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 	if not error.is_empty():
 		if shop_panel.visible:
 			shop_panel.ad_failed(error)
+			if shop_panel.merchant and error in ["bought", "offer_unavailable"] and net != null:
+				net.load_merchant()  # stan wozu z serwera (odebrane, odjazd)
 		hud.message = AdNet.error_text(error)
 		_ads_catalog_due = _ads_visible()
 		return
@@ -5523,7 +5670,7 @@ func _on_ad_finished(offer_id: int, claim: Dictionary, error: String) -> void:
 			_refresh_scout_lines()
 		return
 	if shop_panel.visible:
-		shop_panel.ad_done(claim)
+		shop_panel.ad_done(offer_id, claim)
 	_refresh_queue_ad()
 	match int(claim.get("kind", -1)):
 		ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT:

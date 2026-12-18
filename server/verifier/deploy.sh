@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploys a verification pack to the worker on the VPS (ADR 0176).
+# Deploys a verification pack to the worker on the VPS (ADR 0191).
 # Called over SSH by .github/workflows/deploy-verifier.yml. The key of each GitHub environment is
 # restricted in /root/.ssh/authorized_keys to this script with a fixed target, so it opens no shell:
 #

@@ -71,6 +71,7 @@ const ERROR_TEXT := {
 	"roster_full": "Masz już 3 generałów",
 	"no_gold": "Brakuje złota",
 	"bought": "Już kupione u tego kupca",
+	"season_reset_pending": "Zaczyna się nowy sezon",
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }
@@ -111,10 +112,16 @@ class Offer:
 	var owned := false
 	## Oferta wozu kupca (#268) kupiona już w tej wizycie.
 	var bought := false
-	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia.
+	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia. `daily_limit` 0: oferta
+	## wozu kupca (ADR 0174), bez limitu doby, raz na wizytę (`bought`).
 	var ad := false
 	var daily_limit := 0
 	var used_today := 0
+	## Paczka złota za pieniądze (#894): produkt Google Play, cena z Google („12,99 PLN”) i limit na tydzień.
+	var product := ""
+	var price_text := ""
+	var weekly_limit := 0
+	var weekly_used := 0
 	## Chwila (ms na zegarze `now_ms` z parse_catalog), od której oferta znowu jest do odbioru; 0: teraz.
 	var ready_at_ms := 0
 	## Ikona z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: ikona domyślna typu.
@@ -135,6 +142,11 @@ class Visit:
 	extends RefCounted
 	var group: Group
 	var leaves_at_ms := 0
+
+
+## Katalog wozu razem z ofertami za reklamę; bez `p_ads` serwer ich nie podaje (starsza gra, ADR 0174).
+static func merchant_request() -> Dictionary:
+	return {"p_ads": true}
 
 
 static func claim_request(offer_id: int) -> Dictionary:
@@ -208,6 +220,7 @@ static func parse_merchant(rows: Variant, now_ms: int) -> Visit:
 		var offer := offer_from(r, now_ms)
 		if offer == null or _int(r.get("group_id"), -1) <= 0:
 			continue
+		offer.ad = r.get("ad") == true
 		if v.group == null:
 			var left := visit_left_ms(r.get("visit_ends_at"), r.get("server_now"))
 			if left <= 0:

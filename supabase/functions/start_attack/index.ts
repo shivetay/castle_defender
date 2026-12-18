@@ -168,7 +168,7 @@ Deno.serve(async (req) => {
   if ((withPlan || b.general !== undefined || b.sim_version !== undefined || b.side !== undefined) && botIdx == null) {
     return json({ error: "unknown_field" }, 400);
   }
-  if (withPlan && (!Array.isArray(b.plan) || b.plan.length < 1 || b.plan.length > MAX_ORDERS)) {
+  if (withPlan && (!Array.isArray(b.plan) || b.plan.length < 1 || b.plan.length > MAX_WAVES * MAX_ORDERS)) {
     return json({ error: "bad_plan" }, 400);
   }
   if (!withPlan && (b.general !== undefined || b.sim_version !== undefined || b.side !== undefined)) {
