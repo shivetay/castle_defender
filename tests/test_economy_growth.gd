@@ -147,7 +147,7 @@ func test_production_formula_matches_rates() -> bool:
 			g.kinds[1] = kind
 			g.levels[1] = level
 			var r := Research.new()
-			r.done = {"G1": true, "G2": true, "G12": true}
+			r.done = {"G1": true, "G2": true, "G8": true, "G12": true}
 			g.ruler_perk = RulerPerks.Perk.THRIFTY
 			var game := Economy.rates(g, r)
 			var e: Array = EconomyConfig.BUILDING_PRODUCTION[kind]

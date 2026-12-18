@@ -91,16 +91,19 @@ func test_farm_food_on_server() -> bool:
 	return true
 
 
-## Serwer zna tylko Rybaka, Pole i G2 jako źródła żywności. Nowe źródło bez migracji rozjechałoby limity.
+## Serwer zna tylko Rybaka, Pole, G2 i G8 jako źródła żywności. Nowe źródło bez migracji rozjechałoby limity.
 func test_food_sources_known_to_server() -> bool:
 	for kind: int in EconomyConfig.BUILDING_PRODUCTION:
 		var entry: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
 		if int(entry[0]) == R.FOOD:
 			assert_true(kind == K.FISHER or kind == K.FARM, "żywność dają tylko Rybak i Pole")
+	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	for code: String in TechTree.PRODUCTION_BONUS:
 		var bonus: Array = TechTree.PRODUCTION_BONUS[code]
 		if int(bonus[0]) == R.FOOD:
-			assert_eq(code, "G2", "premię do żywności daje tylko G2")
+			assert_true(code in ["G2", "G8"], "premię do żywności dają tylko G2 i G8")
+			assert_true(food_sql.contains("private.tech_level(p_castle, '%s') >= 1" % code), "%s w private.food_production" % code)
+	assert_true(food_sql.contains("'G8') >= 1 then %d else 0 end" % int((TechTree.PRODUCTION_BONUS["G8"] as Array)[1])), "premia G8")
 	return true
 
 

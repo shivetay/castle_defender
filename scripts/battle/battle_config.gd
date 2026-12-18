@@ -121,6 +121,10 @@ const MORALE_U1_DEFENDERS := 5
 const MORALE_A19_ASSAULT := 15
 ## U3 Wiara (#391, ADR 0059): +10 morale załogi.
 const MORALE_U3_DEFENDERS := 10
+## U5 Kodeks rycerski (#606, ADR 0189): morale oddziału załogi nie spada poniżej MORALE_U5_MIN, dopóki oddział nie
+## straci MORALE_U5_LOSS_PERCENT składu. Potem liczy się prawdziwe morale, więc resztka się wycofuje. TYMCZASOWE.
+const MORALE_U5_MIN := 40
+const MORALE_U5_LOSS_PERCENT := 75
 ## Kapliczka / Kaplica (#391, ADR 0059): +1 morale załogi za każdy poziom narastająco (Kapliczka I.1–I.5
 ## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
 const CHAPEL_MORALE_PER_LEVEL := 1

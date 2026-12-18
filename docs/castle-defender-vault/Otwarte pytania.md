@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Kodeks rycerski i Trójpolówka (18.12.2026, #606): U5 trzyma morale załogi na co najmniej 40, ale oddział zachowuje moment odwrotu (po stracie 75% ludzi, liczba tymczasowa), żeby całe oddziały nie ginęły często; G8 daje +25% żywności. [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu|ADR 0189]].
 - Prawo targowe (18.12.2026, #449): G7 daje +2% złota Poborcy i Kopalni i jest wymaganiem G15; rozpoczęta doba i cykl nie przepadają. [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]].
 - Atakujący a zabudowa gospodarcza (18.12.2026, #1195): piechota i strzelcy bez wroga w polu widzenia burzą najbliższy budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (zasięg + 3 kratki), zanim pójdą na donżon; konnica, jednostki specjalne i machiny nie ([[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]).
 - Saletra (17.12.2026, #643): towar w zbrojowni, a nie piąty surowiec; Saletrzarnia od epoki IV po G10; siarki nie ma; nowy przepis prochu (1 węgiel drzewny i 2 saletry) razem z Saletrzarnią, bez czekania na otwarcie epoki V (zmiana z 18.12.2026); liczby TYMCZASOWE. [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]].

@@ -36,6 +36,8 @@ extends RefCounted
 ## G33 Bankowość (#1040, epoka IV, ★ IV → V, wymaga G32 i G12) stawia Kantor: skrzynia złota Poborcy i Kopalni mieści
 ## TaxCollector.EXCHANGE_CAP_DAYS dób zamiast CAP_DAYS.
 ## G7 Prawo targowe (#449, epoka III, bez ★, wymaga G5): +2% złota Kopalni i Poborcy (TaxCollector.MARKET_PERCENT).
+## G8 Trójpolówka (#606, epoka III, bez ★, wymaga G5): +25% żywności (PRODUCTION_BONUS), zwykła technologia bez poziomów.
+## U5 Kodeks rycerski (#606, ADR 0189, epoka III, wymaga U3): próg morale załogi (BattleConfig.MORALE_U5_MIN).
 ## G15 Bank i weksle (#1041, epoka V, ★ V → VI od #1084, wymaga G33, G13 i G7) pozwala przebudować Kantor na poziomie 13 w Bank:
 ## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
 ## S4 Fałszywe ślady (#448, ADR 0188, epoka II, bez ★, wymaga S2): jeden ślad oddziału dla zwiadu (DefensePlan.trace_squad).
@@ -177,6 +179,7 @@ const TECHS: Array = [
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV"],
 	["G7", "Prawo targowe", Branch.ECONOMY, 2, false, ["G5"], "+2% złota Kopalni i Poborcy"],
+	["G8", "Trójpolówka", Branch.ECONOMY, 2, false, ["G5"], "+25% żywności"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynki Prochownia i Saletrzarnia: proch i saletra"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
@@ -188,6 +191,7 @@ const TECHS: Array = [
 	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi, budynek Kapliczka"],
 	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie"],
 	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "+10 morale załogi, Kapliczka staje się Kaplicą"],
+	["U5", "Kodeks rycerski", Branch.UTILITY, 2, false, ["U3"], "morale załogi nie spada poniżej 40, aż oddział straci 75% ludzi"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik (efekt wkrótce)"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "umiejętność władcy: +15 morale załogi"],
@@ -224,6 +228,7 @@ const COST_FACTOR := {"S14": 3}
 const PRODUCTION_BONUS := {
 	"G1": [EconomyConfig.Res.WOOD, 20],
 	"G2": [EconomyConfig.Res.FOOD, 15],
+	"G8": [EconomyConfig.Res.FOOD, 25],
 	"G12": [EconomyConfig.Res.STONE, 25],
 }
 
