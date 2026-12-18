@@ -170,7 +170,7 @@ const UNITS: Array = [
 	# TYMCZASOWE.
 	["Strzelec wyborowy", C.SPECIAL, 4, 45, 45, 10, 2, "A58", K.GUNSMITH, {R.FOOD: 20},
 			{G.RIFLE: 1, G.BULLET: 10, G.POWDER: 2}],
-	# Specjalna epoki III (#470, ADR 0189): statystyki z notatki Jednostki. Nie ma ataku, zasięg to promień leczenia
+	# Specjalna epoki III (#470, ADR 0190): statystyki z notatki Jednostki. Nie ma ataku, zasięg to promień leczenia
 	# (BattleConfig.HEALERS). Szkoli go Kaplica (MIN_BUILDING_LEVEL), zioła i opatrunek robi Zielarnia. W ataku i w obronie.
 	# Żywność i towary TYMCZASOWE.
 	["Cyrulik", C.SPECIAL, 2, 40, 0, 2, 3, "U13", K.CHAPEL, {R.FOOD: 15}, {G.HERBS: 2, G.DRESSING: 1}],
@@ -208,7 +208,7 @@ const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
 
-## Najniższy poziom budynku (narastająco), który szkoli jednostkę; bez wpisu 1. Cyrulika (#470, ADR 0189) szkoli Kaplica,
+## Najniższy poziom budynku (narastająco), który szkoli jednostkę; bez wpisu 1. Cyrulika (#470, ADR 0190) szkoli Kaplica,
 ## czyli Kapliczka od poziomu 6 (ADR 0059). Serwer sprawdza to samo (`private.train_plan`).
 const MIN_BUILDING_LEVEL := {Unit.BARBER_SURGEON: 6}
 

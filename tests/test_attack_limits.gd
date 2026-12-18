@@ -11,9 +11,11 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_ba
 ## Najnowszy wzór `private.army_limit`: Dwór, Kwatery i budynki klas (ADR 0168).
 const ARMY_MIGRATION := "res://supabase/migrations/20270222100000_army_limit_class_buildings.sql"
 ## Najnowsze utrzymanie jednostek (#470: Cyrulik).
-const UNITS_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
-## Najnowsze stawki żywności w `private.food_production` (ADR 0145, #1025).
-const FOOD_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Znaczniki stawek Rybaka i Pola (ADR 0145, #1025).
+const RATES_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
+## Najnowsze `private.food_production` (#606: z G8 Trójpolówka).
+const FOOD_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
@@ -48,7 +50,7 @@ func test_server_constants_match_game() -> bool:
 	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	var fisher: Array = EconomyConfig.BUILDING_PRODUCTION[K.FISHER]
 	assert_eq(int(fisher[0]), R.FOOD, "Rybak daje żywność")
-	assert_true(food_sql.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
+	assert_true(FileAccess.get_file_as_string(RATES_MIGRATION).contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
 	assert_true(food_sql.contains("array%s" % str(fisher[1])), "tabela w private.food_production")
 	var g2: Array = TechTree.PRODUCTION_BONUS["G2"]
 	assert_eq(int(g2[0]), R.FOOD, "G2 dotyczy żywności")
@@ -82,8 +84,8 @@ func test_farm_food_on_server() -> bool:
 	var farm: Array = EconomyConfig.BUILDING_PRODUCTION[K.FARM]
 	assert_eq(int(farm[0]), R.FOOD, "Pole daje żywność")
 	assert_true(sql.contains("FOOD_BASE = %d" % EconomyConfig.BASE_PER_HOUR[R.FOOD]), "żywność grodu")
-	assert_true(food_sql.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
-	assert_true(food_sql.contains("FARM_FOOD = %s" % str(farm[1])), "stawki Pola")
+	assert_true(FileAccess.get_file_as_string(RATES_MIGRATION).contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
+	assert_true(FileAccess.get_file_as_string(RATES_MIGRATION).contains("FARM_FOOD = %s" % str(farm[1])), "stawki Pola")
 	assert_true(food_sql.contains("when %d then (array%s)" % [K.FISHER, str(fisher[1])]), "tabela Rybaka w funkcji")
 	assert_true(food_sql.contains("when %d then (array%s)" % [K.FARM, str(farm[1])]), "tabela Pola w funkcji")
 	var farm_sql := FileAccess.get_file_as_string(FARM_MIGRATION)
@@ -92,16 +94,19 @@ func test_farm_food_on_server() -> bool:
 	return true
 
 
-## Serwer zna tylko Rybaka, Pole i G2 jako źródła żywności. Nowe źródło bez migracji rozjechałoby limity.
+## Serwer zna tylko Rybaka, Pole, G2 i G8 jako źródła żywności. Nowe źródło bez migracji rozjechałoby limity.
 func test_food_sources_known_to_server() -> bool:
 	for kind: int in EconomyConfig.BUILDING_PRODUCTION:
 		var entry: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
 		if int(entry[0]) == R.FOOD:
 			assert_true(kind == K.FISHER or kind == K.FARM, "żywność dają tylko Rybak i Pole")
+	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	for code: String in TechTree.PRODUCTION_BONUS:
 		var bonus: Array = TechTree.PRODUCTION_BONUS[code]
 		if int(bonus[0]) == R.FOOD:
-			assert_eq(code, "G2", "premię do żywności daje tylko G2")
+			assert_true(code in ["G2", "G8"], "premię do żywności dają tylko G2 i G8")
+			assert_true(food_sql.contains("private.tech_level(p_castle, '%s') >= 1" % code), "%s w private.food_production" % code)
+	assert_true(food_sql.contains("'G8') >= 1 then %d else 0 end" % int((TechTree.PRODUCTION_BONUS["G8"] as Array)[1])), "premia G8")
 	return true
 
 

@@ -9,7 +9,7 @@ const MIGRATION := "res://supabase/migrations/20270122100000_building_limits.sql
 ## Limit wytwórców (ADR 0150).
 const CRAFT_MIGRATION := "res://supabase/migrations/20270203100000_producer_limits.sql"
 ## Ostatnia wersja listy rodzajów i limitu (#470: Zielarnia).
-const KINDS_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
+const KINDS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 const PRODUCERS: Array[int] = [K.LUMBER_HUT, K.FARM, K.QUARRY, K.FISHER]
 
 

@@ -1,4 +1,4 @@
--- Testy Cyrulika i Zielarni (#470, ADR 0189, migracja `*_barber_surgeon.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Cyrulika i Zielarni (#470, ADR 0190, migracja `*_barber_surgeon.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: Zielarnia (rodzaj 57) wymaga U13, stoi od poziomu 11 i ma limit wytwórcy; robi zioła (42) z 2 żywności
 -- i opatrunki (43) z 2 lnu, po 8 na godzinę na III.1. Cyrulik (43) to jednostka specjalna epoki III po U13 za 15 żywności,
 -- 2 zioła i opatrunek, a szkoli go Kaplica, czyli Kapliczka (42) od poziomu 6: zapis z samą Kapliczką dostaje

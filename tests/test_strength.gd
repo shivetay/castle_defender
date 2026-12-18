@@ -176,8 +176,8 @@ const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_stren
 ## od #105 z inżynierią, od #444 z Basztą okrągłą, od #622 z Pikinierem i Hakownikiem, od #623 z Drabem, od #625 z Ogniomistrzem,
 ## od #626 z działami, od #627 z Wozem bojowym, od #469 z Rycerzem konnym, od #817 z Harcownikiem, od #956 do poziomu 25).
 const FORTS_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze tabele jednostek (#470: Cyrulik, ADR 0189).
-const UNITS_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
+## Najnowsze tabele jednostek (#470: Cyrulik, ADR 0190).
+const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad

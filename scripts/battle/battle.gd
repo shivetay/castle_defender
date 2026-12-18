@@ -634,7 +634,7 @@ func _heal_attackers() -> void:
 			f.hp = mini(full, f.hp + RulerPerks.heal_amount(full))
 
 
-## Leczenie Cyrulików obu stron (#470, ADR 0189), w stałej kolejności jednostek. Cyrulik w odwrocie nie leczy.
+## Leczenie Cyrulików obu stron (#470, ADR 0190), w stałej kolejności jednostek. Cyrulik w odwrocie nie leczy.
 func _healers_act() -> void:
 	var treated: Dictionary[int, bool] = {}
 	for f in fighters:
@@ -727,7 +727,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "U5"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -897,8 +897,21 @@ static func _squad_key(side: int, squad: int) -> int:
 	return side * 10000 + squad
 
 
+## Morale oddziału, które widzi bitwa i gracz: prawdziwe (`morale`) albo próg Kodeksu rycerskiego (U5, #606), gdy
+## jest wyższy i jeszcze trzyma.
 func squad_morale(side: int, squad: int) -> int:
-	return int(morale.get(_squad_key(side, squad), BattleConfig.MORALE_START))
+	var key := _squad_key(side, squad)
+	var value := int(morale.get(key, BattleConfig.MORALE_START))
+	if value < BattleConfig.MORALE_U5_MIN and _code_holds(side, key):
+		return BattleConfig.MORALE_U5_MIN
+	return value
+
+
+## Czy Kodeks rycerski (U5, ADR 0189) trzyma morale oddziału `key`: załoga zamku z U5, która nie straciła jeszcze
+## MORALE_U5_LOSS_PERCENT składu.
+func _code_holds(side: int, key: int) -> bool:
+	return side == Side.DEFENDER and has_tech(side, "U5") \
+			and int(_sq_dead.get(key, 0)) * 100 < BattleConfig.MORALE_U5_LOSS_PERCENT * int(squad_size.get(key, 1))
 
 
 ## Zmienia morale oddziału o `amount` (np. śmierć generała, MORALE_GENERAL_DEATH), w granicach morale_floor..100.
@@ -1437,7 +1450,7 @@ func _act(f: Fighter) -> void:
 	_default_act(f)
 
 
-## Cyrulik (#470, ADR 0189): trzyma się najbliższego własnego walczącego oddziału, a w nim najpierw rannych. W ataku plan
+## Cyrulik (#470, ADR 0190): trzyma się najbliższego własnego walczącego oddziału, a w nim najpierw rannych. W ataku plan
 ## daje tylko chwilę startu, a obrońca z zadaniem w planie obrony wykonuje je jak inni (false). Bez walczących stoi.
 func _healer_act(f: Fighter) -> bool:
 	if f.side == Side.DEFENDER and defence.has(f.squad):

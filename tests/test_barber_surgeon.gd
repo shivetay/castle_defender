@@ -1,5 +1,5 @@
 extends TestCase
-## Cyrulik i Zielarnia epoki III (#470, ADR 0189). Zielarnia (U13, od poziomu 11) robi zioła z żywności i opatrunki z lnu,
+## Cyrulik i Zielarnia epoki III (#470, ADR 0190). Zielarnia (U13, od poziomu 11) robi zioła z żywności i opatrunki z lnu,
 ## a Kaplica (poziom 6+) szkoli Cyrulika. W bitwie Cyrulik nie atakuje: idzie za swoimi i co sekundę leczy najciężej
 ## rannego w promieniu 2 kratek o 3 HP; jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin ani wozów,
 ## nie podnosi z martwych i sam nie przedłuża bitwy. Ten sam seed daje tę samą bitwę.
@@ -14,7 +14,7 @@ const M := AttackPlan.Manoeuvre
 const T0 := 1_000_000
 const HOUR := 3_600_000
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
+const MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 const PGTAP := "res://supabase/tests/database/barber_surgeon_test.sql"
 
 

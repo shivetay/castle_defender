@@ -1,4 +1,4 @@
-# ADR 0189: Cyrulik i Zielarnia: leczenie w bitwie
+# ADR 0190: Cyrulik i Zielarnia: leczenie w bitwie
 
 - **Status:** przyjęty
 - **Data:** 2026-12-18
@@ -45,7 +45,7 @@ tylko kilka perków władcy. Ustalenia z właścicielką: 18.12.2026 w
 - **Gra:** len ma drugiego odbiorcę obok liny i cięciw. Oddziały z Cyrulikiem dłużej trzymają pod słabym ostrzałem.
 - **Kod:** `Unit.BARBER_SURGEON` (43), `Kind.HERBALIST` (57), towary `HERBS` (42) i `DRESSING` (43),
   `Battle._healers_act`. Leczenie liczy symulacja na liczbach całkowitych, w stałej kolejności jednostek i bez losowości.
-- **Serwer:** migracja `20270309100000_barber_surgeon.sql` zna koszty, przepisy, wymagania i poziom Kaplicy. Musi wejść
+- **Serwer:** migracja `20270310100000_barber_surgeon.sql` zna koszty, przepisy, wymagania i poziom Kaplicy. Musi wejść
   przed wydaniem gry, bo bez niej serwer odrzuca zapis z 44 towarami. Zapis starszego klienta z 42 towarami przechodzi.
 - **Siła zamku:** Cyrulik nie ma ataku, więc nie dodaje siły obrony pokazywanej w PvP.
 - **Bitwa:** nowy `sim_version` ([[ADR/0008-wersja-symulacji-ataku-z-klienta|ADR 0008]]); pack weryfikacji przed APK.

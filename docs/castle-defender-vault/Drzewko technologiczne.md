@@ -133,10 +133,10 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G5 | Młyn wodny | II | budynek Młyn (#388, [[ADR/0011-budynki-epoki-ii-od-poziomu-6\|ADR 0011]]) | G2 |
 | G6 | ★ Zaprawa wapienna | II | warunek przejścia II → III | G4 |
 | G7 | Prawo targowe | III | +2% złota Kopalni i Poborcy, dodawane do podatku i Banku (#449, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]); nie dotyczy budynku Targ | G5 |
-| G8 | Trójpolówka | III | +25% żywności | G5 |
+| G8 | Trójpolówka | III | +25% żywności, dodawane do Żaren i Młyna (#606, [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu\|ADR 0189]]) | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
 | G10 | Saletra | IV | budynek Prochownia: proch z węgla drzewnego i kamienia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12 |
-| G11 | Spichlerz chroniony | IV | +15 pkt proc. surowców chronionych przed łupem PvP: magazyn chroni 65% zamiast 50% (ustalenie #609, wejdzie po #606) | G8 |
+| G11 | Spichlerz chroniony | IV | +15 pkt proc. surowców chronionych przed łupem PvP: magazyn chroni 65% zamiast 50% (ustalenie #609, G8 jest od #606) | G8 |
 | G18 | Łowiectwo | I | budynek Chata łowczego (myśliwy): skóry, kość, ścięgna, pióra, trochę żywności | — |
 | G19 | Garbarstwo | I | budynek Garbarnia (wyprawiona skóra) | G18 |
 | G20 | Uprawa lnu | I | budynek Pole lnu: len na cięciwy i przeszywanice | G2 |
@@ -163,10 +163,10 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | --- | --- | --- | --- | --- |
 | U1 | Wiec grodowy | I | +5 morale załogi, budynek Kapliczka ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]]) | — |
 | U2 | Zielarstwo | I | 10% rannych wraca do służby po bitwie (w dół, per oddział, [[ADR/0058-ranni-po-bitwie-zielarstwo|ADR 0058]]) | — |
-| U13 | Zielarnia | III | budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie (#470, [[ADR/0189-cyrulik-i-zielarnia-leczenie-w-bitwie\|ADR 0189]]) | U2, U3 |
+| U13 | Zielarnia | III | budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie (#470, [[ADR/0190-cyrulik-i-zielarnia-leczenie-w-bitwie\|ADR 0190]]) | U2, U3 |
 | U3 | Wiara | II | +10 morale załogi, Kapliczka staje się Kaplicą ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]]) | U1 |
 | U4 | Rogi bojowe | II | zadania obrony reagują 20% szybciej | U1 |
-| U5 | Kodeks rycerski | III | morale załogi nie spada poniżej 40 | U3 |
+| U5 | Kodeks rycerski | III | morale oddziału załogi nie spada poniżej 40, dopóki oddział nie straci 75% ludzi; potem resztka może się wycofać (#606, [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu\|ADR 0189]]) | U3 |
 | U6 | Drugi plac budowy | III | 2 budowy jednocześnie | U4 |
 | U7 | Szpital | IV | budynek Szpital, 30% rannych wraca | U2, U5 |
 | U8 | Chorągwie | IV | +10 morale oddziałów ataku | U5 |

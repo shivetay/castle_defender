@@ -12,11 +12,11 @@ const MIGRATIONS_DIR := "res://supabase/migrations"
 ## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
 ## Najnowsze przepisy i liczba towarów (#470: zioła i opatrunki).
-const GOODS_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
-## Najnowsze tabele jednostek (#470: Cyrulik, ADR 0189).
-const UNITS_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
-## Najnowsze `private.unit_rules` (#470: Cyrulik w Kaplicy, ADR 0189).
-const RULES_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
+const GOODS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Najnowsze tabele jednostek (#470: Cyrulik, ADR 0190).
+const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Najnowsze `private.unit_rules` (#470: Cyrulik w Kaplicy, ADR 0190).
+const RULES_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 
 
 func _sql() -> String:

@@ -1189,7 +1189,7 @@ w sekcji „Następny etap”.
   rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
   kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
   klienta.
-- **Cyrulik i Zielarnia** (#470, ADR 0189, liczby tymczasowe): po U13 (epoka III) stawia się Zielarnię, która robi zioła
+- **Cyrulik i Zielarnia** (#470, ADR 0190, liczby tymczasowe): po U13 (epoka III) stawia się Zielarnię, która robi zioła
   z żywności i opatrunki z lnu. Kaplica (od poziomu 6) szkoli za nie Cyrulika. W ataku i w obronie idzie on za najbliższym
   walczącym oddziałem i co sekundę leczy o 3 najciężej ranną jednostkę w promieniu 2 kratek. Nie leczy Cyrulików, machin
   ani wozów. Migracja `barber_surgeon` idzie przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji
@@ -1198,6 +1198,10 @@ w sekcji „Następny etap”.
   na której zwiad wroga zobaczy wybrany oddział. Po S6 (epoka III) stawia do 2 makiet, które zwiad i atakujący widzą jak
   Baszty, a każda daje 2 fałszywe pułapki. Raport zwiadu ma prawdziwy poziom budynku. Migracja `false_positions` idzie
   przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
+- **Kodeks rycerski i Trójpolówka** (#606, ADR 0189): technologie epoki III. U5 (po U3) trzyma morale załogi na co najmniej
+  40, dopóki oddział nie straci 75% ludzi (liczba tymczasowa); potem resztka może się wycofać. G8 (po G5) daje +25%
+  żywności, także w limicie utrzymania armii. Migracja `code_three_field` idzie przed wydaniem gry, a wydanie dostaje nowy
+  `sim_version` i pack weryfikacji przed APK.
 - **Prawo targowe** (#449, ADR 0148): technologia G7 (epoka III, po G5) daje +2% złota Poborcy i Kopalni, dodawane do
   podatku i Banku, a G15 jej wymaga. Migracja `market_law` idzie przed wydaniem gry, a gra przed otwarciem epoki V.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank

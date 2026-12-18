@@ -2431,3 +2431,10 @@ Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najcię�
 "Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów.","One Barber-surgeon at a time heals a wounded man. It does not heal Barber-surgeons, engines, guns or wagons."
 "Poległych nie podnosi. Gdy zostaną sami Cyrulicy, bitwa się kończy.","It does not revive the fallen. When only Barber-surgeons remain, the battle ends."
 W ataku umie tylko Szturm frontalny. Działa też w obronie.,In attack it knows only the Frontal assault. It also works in defence.
+Trójpolówka,Three-field system
++25% żywności,+25% food
+Kodeks rycerski,Code of chivalry
+"morale załogi nie spada poniżej 40, aż oddział straci 75% ludzi","garrison morale does not drop below 40 until a squad loses 75% of its men"
+Morale,Morale
+"Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.","Every fallen soldier lowers the morale of their squad. Below %d the squad retreats, and above %d it deals more damage."
+"Badanie Kodeks rycerski (epoka III) trzyma morale załogi twojego zamku na co najmniej %d, dopóki oddział nie straci %d%% ludzi. Potem resztka może się wycofać. W ataku nie działa.","The Code of chivalry research (age III) keeps the morale of your castle's garrison at %d or more until a squad loses %d%% of its men. After that the survivors may retreat. It does not work in attack."

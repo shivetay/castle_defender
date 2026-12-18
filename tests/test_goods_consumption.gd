@@ -6,11 +6,11 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
 ## Najnowsza wersja `private.goods_recipe_inputs` (#470: opatrunki).
-const RECIPES_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
+const RECIPES_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 ## Najnowsze towary jednostek `private.unit_goods_cost` (#470: zioła i opatrunek Cyrulika).
-const UNITS_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 ## Najnowsza wersja `private.goods_balance` (ADR 0156: towar z dwóch przepisów; od #470 z 44 towarami).
-const BALANCE_MIGRATION := "res://supabase/migrations/20270309100000_barber_surgeon.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
 
 
 ## {towar: ilość} jak w migracji: klucze rosnąco, np. {"6": 1, "8": 1}, pusty słownik to {}.

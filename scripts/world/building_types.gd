@@ -101,7 +101,7 @@ enum Kind {
 	## jak baszta, ale nie strzela i nie ma stanowisk, więc nie należy do is_tower. Każda gotowa daje 2 fałszywe pułapki
 	## (DefensePlan.decoy_limit).
 	DECOY_TOWER,
-	## Zielarnia (#470, U13, ADR 0189): zioła z żywności i opatrunki z lnu dla Cyrulika; wytwórca epoki III, od poziomu 11.
+	## Zielarnia (#470, U13, ADR 0190): zioła z żywności i opatrunki z lnu dla Cyrulika; wytwórca epoki III, od poziomu 11.
 	HERBALIST,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.

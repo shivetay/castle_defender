@@ -1,4 +1,4 @@
--- Cyrulik i Zielarnia (#470, ADR 0189). Liczby TYMCZASOWE.
+-- Cyrulik i Zielarnia (#470, ADR 0190). Liczby TYMCZASOWE.
 --
 -- - budynek Zielarnia (HERBALIST = 57): 2×2, wytwórca od epoki III (poziom 11), wymaga U13 Zielarnia, limit 4 na zamek
 --   i dodatkowe miejsca za złoto jak inni wytwórcy;

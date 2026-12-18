@@ -15,7 +15,7 @@ extends RefCounted
 ## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
 ## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty, a Puszkarz
 ## (#963, ADR 0135) muszkiety dla Muszkietera, a od #964 (ADR 0136) gwintówki dla Strzelca wyborowego.
-## Zielarnia (#470, ADR 0189, epoka III) robi zioła z żywności i opatrunki z lnu dla Cyrulika.
+## Zielarnia (#470, ADR 0190, epoka III) robi zioła z żywności i opatrunki z lnu dla Cyrulika.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -183,7 +183,7 @@ const RECIPES: Array = [
 	## Puszkarz od poziomu 21 (V.1, #964, ADR 0136): gwintówka z 4 żelaza i 1 drewna, w tym samym tempie co muszkiet
 	## (18–22 na godzinę na V.1–V.5). Na końcu, więc przy braku żelaza bierze je ostatni. TYMCZASOWE.
 	["gunsmith", 21, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.RIFLE: 1}, {}],
-	## Zielarnia (#470, ADR 0189, epoka III): zioła z 2 żywności i opatrunek z 2 lnu od pierwszego poziomu (11), po 8–12
+	## Zielarnia (#470, ADR 0190, epoka III): zioła z 2 żywności i opatrunek z 2 lnu od pierwszego poziomu (11), po 8–12
 	## na godzinę na III.1–III.5. Bez złota (ADR 0033). TYMCZASOWE.
 	["herbalist", 1, 1, {R.FOOD: 2}, {}, {G.HERBS: 1}, {}],
 	["herbalist", 1, 1, {}, {G.FLAX: 2}, {G.DRESSING: 1}, {}],

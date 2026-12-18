@@ -91,7 +91,7 @@ const BASE_COST := {
 	K.EXCHANGE: [100, 80, 40, 0],
 	# Fałszywe stanowisko (#448, ADR 0188): połowa kosztu i czasu Wieży, bez złota (TYMCZASOWE)
 	K.DECOY_TOWER: [60, 20, 20, 0],
-	## Zielarnia (#470, ADR 0189): TYMCZASOWY koszt bazowy, od poziomu 11, czyli III.1 = 2560/1280/640.
+	## Zielarnia (#470, ADR 0190): TYMCZASOWY koszt bazowy, od poziomu 11, czyli III.1 = 2560/1280/640.
 	K.HERBALIST: [80, 40, 20, 0],
 }
 ## Czas poziomu 1 w sekundach.
