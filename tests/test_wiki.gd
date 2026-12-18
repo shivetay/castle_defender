@@ -301,6 +301,10 @@ func test_building_entries() -> bool:
 	assert_true(scouts.contains("Raport o graczu jest ważny dobę"), "Stanica zwiadu: ważność raportu o graczu")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
+	assert_true(scouts.contains("o 1% zamku więcej") and scouts.contains("najwyżej 80%"), "Stanica zwiadu: zasięg z poziomem (#392)")
+	for kind: int in [K.SCOUT_HOUSE, K.SIGNAL_TOWER]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("W zamku stoi tylko jeden taki budynek"),
+				"%d: jeden na zamek (#392)" % kind)
 	assert_true(scouts.contains("Ostatnio zwiadowany gracz stoi pierwszy"), "Chata tropicieli: cel zwiadu w Wyprawie (ADR 0162)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")

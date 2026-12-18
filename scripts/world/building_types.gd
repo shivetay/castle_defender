@@ -329,10 +329,12 @@ static func is_unique(kind: int) -> bool:
 
 ## Czy gracz stawia najwyżej jeden budynek tego rodzaju (BuildQueue.Result.ONE_PER_CASTLE): Warsztat oblężniczy
 ## (#662, ADR 0089), do którego stoi wiele poziomów, Poborca podatkowy (#372, ADR 0090) i Odlewnia dział (#960, ADR 0130):
-## druga nie podwoiłaby żelaza jeszcze raz, Kopalnia złota (#1036, ADR 0148), Odlewnia złota (#1038) i Kantor (#1040).
+## druga nie podwoiłaby żelaza jeszcze raz, Kopalnia złota (#1036, ADR 0148), Odlewnia złota (#1038), Kantor (#1040)
+## oraz budynki zwiadu (#392): Stanica zwiadu (Dom zwiadowców) i Wieża ogniowa, których limit trzyma na serwerze
+## `private.building_count_limit`.
 static func one_per_castle(kind: int) -> bool:
 	return kind == Kind.SIEGE_WORKSHOP or kind == Kind.TAX_COLLECTOR or kind == Kind.FOUNDRY or kind == Kind.GOLD_MINE \
-			or kind == Kind.GOLD_FOUNDRY or kind == Kind.EXCHANGE
+			or kind == Kind.GOLD_FOUNDRY or kind == Kind.EXCHANGE or kind == Kind.SCOUT_HOUSE or kind == Kind.SIGNAL_TOWER
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):

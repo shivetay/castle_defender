@@ -2519,7 +2519,7 @@ func _refresh_scout_lines() -> void:
 	var ad := _ad_catalog.scout_ad() if _ad_catalog != null and _ads_visible() and online and not t.is_bot \
 			else AdNet.PvpAd.HIDDEN
 	var lines := scout_lines(t, scouting, check, Scouting.available(recruitment), target_picker.scout_duration,
-			research.is_done(Scouting.BETTER_TECH), _now_ms(), online, ad == AdNet.PvpAd.ACTIVE)
+			research.is_done(Scouting.BETTER_TECH), Scouting.building_level(grid), _now_ms(), online, ad == AdNet.PvpAd.ACTIVE)
 	var enabled := (t.is_bot or online) and check == Scouting.Result.OK
 	var shown := check != Scouting.Result.NO_RESOURCES
 	var missing := PackedStringArray() if shown \
@@ -2564,7 +2564,7 @@ static func scout_marks(targets: Array[TargetSearch.Target], s: Scouting, now_ms
 ## Dwie linie stanu zwiadu (#28) dla celu `t`: co wiadomo (misja w drodze, raport albo nic) i co
 ## da zwiad teraz (zwiadowcy, procent zamku i koszt) albo czemu się nie da.
 static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Result, units: Dictionary[int, int],
-		duration: int, s3: bool, now_ms: int, online: bool = false, voucher: bool = false) -> Array[String]:
+		duration: int, s3: bool, level: int, now_ms: int, online: bool = false, voucher: bool = false) -> Array[String]:
 	var out: Array[String] = []
 	var rep := s.current_report(t.key(), now_ms)
 	if s.is_busy() and s.mission.target_key == t.key():
@@ -2587,10 +2587,10 @@ static func scout_lines(t: TargetSearch.Target, s: Scouting, check: Scouting.Res
 		# talon z reklamy (#636): koszt schodzi przy wysyłce, a serwer go zwraca (castle_loot_pending)
 		var n := Scouting.count_of(units)
 		out.append(Lang.t("%d zwiad., %d%%, koszt %s, talon: wróci do skarbca") % [n,
-				ScoutConfig.reveal_percent(duration, n, s3), Hud.cost_text(ScoutConfig.cost(n))])
+				ScoutConfig.reveal_percent(duration, n, s3, level), Hud.cost_text(ScoutConfig.cost(n))])
 	else:
 		var n := Scouting.count_of(units)
-		out.append(Lang.t("%d zwiad., %d%% zamku, koszt %s") % [n, ScoutConfig.reveal_percent(duration, n, s3),
+		out.append(Lang.t("%d zwiad., %d%% zamku, koszt %s") % [n, ScoutConfig.reveal_percent(duration, n, s3, level),
 				Hud.cost_text(ScoutConfig.cost(n))])
 	return out
 

@@ -26,6 +26,9 @@ const REVEAL_PERCENT: Array[int] = [20, 35, 50]
 const EXTRA_SCOUT_PERCENT := 5
 ## S3 Dom zwiadowców: zwiad +10% zasięgu.
 const S3_PERCENT := 10
+## Każdy poziom Stanicy zwiadu (Domu zwiadowców) ponad pierwszy: +1% zamku (#392, decyzja właścicielki). Serwer liczy
+## to samo w `begin_scout`.
+const LEVEL_PERCENT := 1
 const MAX_PERCENT := 80
 
 ## Koszt jednego zwiadowcy w misji, w kolejności EconomyConfig.Res (drewno, kamień, żywność, złoto).
@@ -60,12 +63,13 @@ static func cost(scouts: int) -> Array[int]:
 	return out
 
 
-## Procent zamku odsłonięty przez udaną misję: długość, liczba zwiadowców i S3.
-static func reveal_percent(duration: int, scouts: int, s3: bool) -> int:
+## Procent zamku odsłonięty przez udaną misję: długość, liczba zwiadowców, S3 i poziom budynku zwiadu `level`.
+static func reveal_percent(duration: int, scouts: int, s3: bool, level: int) -> int:
 	var p := REVEAL_PERCENT[clampi(duration, 0, REVEAL_PERCENT.size() - 1)]
 	p += EXTRA_SCOUT_PERCENT * clampi(scouts - 1, 0, MAX_SCOUTS - 1)
 	if s3:
 		p += S3_PERCENT
+	p += LEVEL_PERCENT * maxi(0, level - 1)
 	return clampi(p, 0, MAX_PERCENT)
 
 
