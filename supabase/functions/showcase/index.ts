@@ -35,7 +35,8 @@ const KEYS: Record<string, Set<string>> = {
 const BADGES = new Set(["league_badge", "pioneer", "pve_top10"]);
 const SEASON_MAX = 100000;
 const UNIT_MAX = 255;
-const AGE_MAX = 3;
+// ostatnia epoka gry od 0 (Ages.COUNT - 1)
+const AGE_MAX = 5;
 const PORTRAIT_SET_MAX = 255;
 const PORTRAIT_ORNAMENT_MAX = 255;
 // najwięcej wierszy na listę (sezon co 4 tygodnie: kilkadziesiąt lat gry)

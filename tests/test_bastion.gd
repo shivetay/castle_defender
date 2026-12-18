@@ -298,8 +298,8 @@ func test_bastion_guns_and_hp() -> bool:
 	var b := _battle(["O11"])
 	var s := _first(b, K.BASTION)
 	assert_true(s != null, "bastion w bitwie")
-	assert_eq(b.gun_slots(s), BattleConfig.BASTION_GUN_SLOTS, "z O11 dwa działa")
-	assert_eq(BattleConfig.BASTION_GUN_SLOTS, 2, "2 miejsca")
+	assert_eq(b.gun_slots(s), int(BattleConfig.GUN_SLOTS[K.BASTION]), "z O11 dwa działa")
+	assert_eq(int(BattleConfig.GUN_SLOTS[K.BASTION]), 2, "2 miejsca")
 	assert_eq(_battle([]).gun_slots(_first(_battle([]), K.BASTION)), 0, "bez O11 bez dział")
 	var tower_hp: int = BattleConfig.BASE_HP * BattleConfig.LEVEL_HP_PERCENT[V1 - 1] / 100
 	assert_eq(s.max_hp, tower_hp * 350 / 100, "wytrzymałość 350%")

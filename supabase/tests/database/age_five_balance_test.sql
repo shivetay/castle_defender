@@ -3,7 +3,7 @@
 -- z połową przyrostu ponad poziom 20, Dwór z tabeli, nowy budynek od epoki V, Magazyn, tempo szkolenia, Młyn,
 -- limit armii i pułapek, siła umocnień, badania epoki V, najwyższy poziom doktryn i fale po samouczku; te same
 -- wartości liczą testy gry `tests/test_age_five.gd`), przejście IV → V wymaga Dworu 21+ i O14, donżon stoi też
--- na poziomie 21, poziom ponad 25 jest odrzucany, zapis zamku właściciela podnosi jego epokę do V i zostawia znacznik
+-- na poziomie 21, poziom ponad 30 jest odrzucany, zapis zamku właściciela podnosi jego epokę do V i zostawia znacznik
 -- Dworu 25, obcy gracz cudzej epoki nie zmieni, a gracz nie woła funkcji serwera.
 -- Testy biegną też na projekcie w chmurze, w transakcji, która się cofa: liczą tylko swoje konta.
 begin;
@@ -30,7 +30,7 @@ select is(private.build_time_ms(2, 22), 77100000::bigint, 'brama V.2: ×2570');
 select is(private.build_time_ms(26, 25), 21975000::bigint, 'fosa V.5: ×4395');
 select is(private.build_time_ms(5, 21), 0::bigint, 'Dwór w środku epoki V bez czasu (ADR 0123)');
 select is(private.build_time_ms(5, 25), 309600000::bigint, 'przebudowa Dworu na V: 86 h (ADR 0145)');
-select is(private.build_time_ms(3, 26), 0::bigint, 'poziomu 26 nie ma');
+select is(private.build_time_ms(3, 31), 0::bigint, 'poziomu 31 nie ma');
 select is(private.new_building_ms(3, 21), 504000000::bigint, 'nowa Wieża od epoki V: poziom 21 ×200% (#950)');
 
 -- ---- premie poziomów 21–25 ----
@@ -65,7 +65,7 @@ select is(private.castle_age('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   4::smallint, 'Dwór 25 i O14: epoka V');
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 99, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
-  4::smallint, 'poziom ponad 25 przycięty, najwyżej epoka V');
+  4::smallint, 'Dwór ponad V.5 bez O19: najwyżej epoka V');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "G4", "G30", "G31", "G22", "G23", "G32"]}}'),
   'age_locked', 'Dwór 25 bez O14 odrzucony');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [2, 3, 25, 10, 10, 2, 2], [3, 21, 21, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
@@ -76,10 +76,13 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 20, 3
   'building_over_manor', 'donżon 21 dopiero w epoce V');
 select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2], [3, 21, 22, 20, 20, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
   'bad_building', 'donżon tylko na pierwszym poziomie epoki');
-select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 26, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
-  'bad_building', 'poziom 26 spoza gry');
+select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 31, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
+  'bad_building', 'poziom 31 spoza gry');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
+-- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
+-- w swojej transakcji.
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
 create function pg_temp.economy_free() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -123,10 +126,10 @@ select throws_ok($$update public.castles set data =
     "economy": {"amounts": [0, 0, 0, 0]}}'
   where player_id = '00000000-0000-0000-0000-0000000a5e01'$$, 'PT422', 'age_locked', 'Dwór V bez O14 odrzucony');
 select throws_ok($$update public.castles set data =
-  '{"grid": {"buildings": [[1, 5, 26, 30, 30, 2, 2]]},
+  '{"grid": {"buildings": [[1, 5, 31, 30, 30, 2, 2]]},
     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]},
     "economy": {"amounts": [0, 0, 0, 0]}}'
-  where player_id = '00000000-0000-0000-0000-0000000a5e01'$$, 'PT422', 'bad_building', 'Dwór 26 odrzucony');
+  where player_id = '00000000-0000-0000-0000-0000000a5e01'$$, 'PT422', 'bad_building', 'Dwór 31 odrzucony');
 select lives_ok($$update public.castles set data =
   '{"grid": {"buildings": [[1, 5, 25, 30, 30, 2, 2]]},
     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "O11", "O13", "O14", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]},

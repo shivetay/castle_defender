@@ -81,6 +81,9 @@ class Fighter:
 	## Priorytety celów (#756, ADR 0094): id baszty, którą atakujący burzy, bo stanął w jej zasięgu, albo 0.
 	## Trzyma się, aż baszta padnie albo jednostka się wycofa.
 	var tower := 0
+	## Rozstawianie działa epoki VI (#1089): ile ticków działo jeszcze stoi przed strzałem i gdzie stało w ostatnim ticku.
+	var deploy := 0
+	var stood := Vector2i(-1, -1)
 	## Gospodarka i Wytwórcy w polu widzenia (#1195): id budynku, który atakujący burzy, gdy nie ma już wroga
 	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie albo jednostka się wycofa.
 	var economy := 0
@@ -177,6 +180,9 @@ var water_moat: Dictionary[Vector2i, int] = {}
 ## Częstokół obrońcy (#390, O4, ADR 0092): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi,
 ## ale rani i spowalnia tylko konnicę atakującego (UnitClass.FAST).
 var stakes: Dictionary[Vector2i, int] = {}
+## Stok obrońcy (#1085, O20, ADR 0180): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi. Kula nad nim
+## rykoszetuje (ricochet), a atakujący na nim dostaje więcej od strzał i kul obrońcy (exposed_damage).
+var glacis: Dictionary[Vector2i, int] = {}
 ## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
 ## nie ranią. Postęp budowy: kratka → ile ticków już pracowano (raz na tick, ilu by Cieśli nie było) i tick
 ## ostatniej pracy. Wszystko wchodzi do skrótu stanu.
@@ -259,7 +265,7 @@ var _threat_tick := -1
 var _has_retreat := false
 var _walls_fallen := false
 var _inside := PackedByteArray()
-## Czy _inside jest już policzone (Odwrót do donżonu albo pierwszy strzał Mangoneli, #105).
+## Czy _inside jest już policzone (Odwrót do donżonu albo machina z BattleConfig.INSIDE_ARTILLERY w armii, _ensure_inside).
 var _inside_ready := false
 var _fallback: Dictionary[int, Vector2i] = {}
 ## Generałowie (#31): strona → generał (kopia z Generals). Generał nie stoi na siatce: dowodzi całą
@@ -352,16 +358,19 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 					b._cells[y * grid.terrain.size + x] = 0
 			continue
 		if BuildingTypes.is_passable(grid.kinds[id]):
-			# fosa (#35, #446) to rów, a Częstokół (#390) pale: kratka jest wolna dla drogi i działa na tego,
-			# kto na niej stoi
+			# fosa (#35, #446) to rów, Częstokół (#390) pale, a Stok (#1085) nasyp: kratka jest wolna dla drogi i działa
+			# na tego, kto na niej stoi
 			var wet := grid.kinds[id] == BuildingTypes.Kind.WATER_MOAT
 			var stake := grid.kinds[id] == BuildingTypes.Kind.STAKES
+			var slope := grid.kinds[id] == BuildingTypes.Kind.GLACIS
 			for y in range(grid.buildings[id].position.y, grid.buildings[id].end.y):
 				for x in range(grid.buildings[id].position.x, grid.buildings[id].end.x):
 					if wet:
 						b.water_moat[Vector2i(x, y)] = grid.levels[id]
 					elif stake:
 						b.stakes[Vector2i(x, y)] = grid.levels[id]
+					elif slope:
+						b.glacis[Vector2i(x, y)] = grid.levels[id]
 					else:
 						b.moat[Vector2i(x, y)] = grid.levels[id]
 					b._cells[y * grid.terrain.size + x] = 0
@@ -428,8 +437,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 			b._fire_well[i + 1] = b._beside(o.post, BuildingTypes.Kind.WELL)
 	b._spawn_squads(defenders, Side.DEFENDER, home, anchors)
 	if b._has_retreat:
-		b._mark_inside()
-		b._inside_ready = true
+		b._ensure_inside()
 	var beloved := RulerPerks.beloved_morale(b.ruler_perk(Side.DEFENDER))
 	if beloved > 0:
 		b.add_side_morale(Side.DEFENDER, beloved)  # Ukochany władca (#32, #308): +10 albo +15 morale załogi
@@ -464,6 +472,7 @@ static func for_castle_squads(grid: BuildGrid, attackers: Array, defenders: Arra
 ## pale od razu wzmacnia palisady obrońcy. Bez wywołania strona walczy bez premii z badań.
 func apply_research(side: int, research: Research) -> void:
 	var known: Dictionary = {}
+	var had_column := has_tech(side, "A19")
 	if research != null:
 		for code: String in battle_tech_codes():
 			if research.is_done(code):
@@ -471,6 +480,23 @@ func apply_research(side: int, research: Research) -> void:
 	techs[side] = known
 	if side == Side.DEFENDER:
 		_fortify()
+	elif has_tech(side, "A19") and not had_column:
+		for squad in _assault_squads(side):
+			add_squad_morale(side, squad, BattleConfig.MORALE_A19_ASSAULT)
+
+
+## Oddziały strony `side` złożone tylko z piechoty lekkiej i ciężkiej (A19 Kolumna szturmowa, #1087).
+func _assault_squads(side: int) -> Array[int]:
+	var out: Array[int] = []
+	var mixed: Dictionary[int, bool] = {}
+	for f in fighters:
+		if f.side != side:
+			continue
+		if not _infantry(f.unit):
+			mixed[f.squad] = true
+		elif not out.has(f.squad):
+			out.append(f.squad)
+	return out.filter(func(squad: int) -> bool: return not mixed.has(squad))
 
 
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
@@ -517,9 +543,12 @@ func _fortify() -> void:
 
 # --- Generałowie (#31) ------------------------------------------------------------------------------
 
-## Czy budynek `kind` to umocnienie dla generałów epoki III (#789): wał, palisada, Pomost, brama albo baszta.
+## Czy budynek `kind` to umocnienie dla generałów epoki III (#789): wał, palisada, Pomost, brama, baszta albo dzieło
+## zewnętrzne (#1085: Reduta, Fort zewnętrzny).
 static func fortification(kind: int) -> bool:
-	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
+	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind) \
+			or BuildingTypes.is_outwork(kind)
+
 
 ## Czy budowla `st` to część motte (#600): Kopiec albo baszta, która styka się bokiem z Kopcem (_link_mounds).
 func is_motte(st: Structure) -> bool:
@@ -727,7 +756,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "U5"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U5"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -816,6 +845,8 @@ func run(max_ticks: int = -1) -> int:
 func step() -> void:
 	if winner != Winner.NONE:
 		return
+	if tick == 0 and _has_inside_artillery():
+		_ensure_inside()  # przed pierwszym wyłomem, także dla machin z rezerwy (#1089)
 	tick += 1
 	if front > 0:
 		_waves_enter()
@@ -842,11 +873,10 @@ func step() -> void:
 		_healers_act()
 	for id: int in structures:
 		var s := structures[id]
-		if s.hp > 0 and (BuildingTypes.is_tower(s.kind) \
-				or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
+		if s.hp > 0 and (shoots_arrows(s.kind) or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
 			_tower_act(s)
-			if s.kind == BuildingTypes.Kind.ROUND_TOWER or s.kind == BuildingTypes.Kind.BASTION:
-				_gun_act(s)
+		if s.hp > 0 and artillery_tower(s.kind, s.level):
+			_gun_act(s)
 		if s.hp > 0 and s.burning > 0:
 			_burn(s)
 	_stepping = false
@@ -1100,6 +1130,8 @@ func checksum() -> int:
 		h = _mix(h, f.rally.x * 256 + f.rally.y)
 		h = _mix(h, f.wall)
 		h = _mix(h, f.stun * 1024 + f.fire)
+		if f.deploy != 0:
+			h = _mix(h, f.deploy)  # tylko działa epoki VI (#1089): stare sumy bez zmian
 		h = _mix(h, f.post.x * 256 + f.post.y)
 	for id: int in structures:
 		h = _mix(h, id)
@@ -1118,6 +1150,9 @@ func checksum() -> int:
 	for c: Vector2i in stakes:  # bez Częstokołu (#390) stare sumy bez zmian
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, stakes[c] + 390)
+	for c: Vector2i in glacis:  # bez Stoku (#1085) stare sumy bez zmian
+		h = _mix(h, c.x * 256 + c.y)
+		h = _mix(h, glacis[c] + 1085)
 	for c: Vector2i in bridges:
 		h = _mix(h, c.x * 256 + c.y + 65536)
 	for c: Vector2i in _bridge_work:
@@ -1397,6 +1432,8 @@ func _act(f: Fighter) -> void:
 	if f.stun > 0:
 		f.stun -= 1  # w wilczym dole (#100): ani kroku, ani ciosu
 		return
+	if f.side == Side.ATTACKER and BattleConfig.DEPLOY_UNITS.has(f.unit):
+		_deploy(f)
 	if f.aboard != 0:
 		_ride(f)  # w Wieży oblężniczej (#458): jedzie z nią, także przy złamanym morale, aż wysiądzie
 		return
@@ -1448,6 +1485,24 @@ func _act(f: Fighter) -> void:
 		_wall_act(f)
 		return
 	_default_act(f)
+
+
+## Rozstawianie działa epoki VI (#1089, ADR 0184): ruch od ostatniego ticku liczy je od nowa, postój odlicza. Póki trwa,
+## działo nie strzela (_strike_unit, _strike_structure).
+func _deploy(f: Fighter) -> void:
+	var here := Vector2i(f.x, f.y)
+	if f.stood != here:
+		f.stood = here
+		f.deploy = deploy_ticks(f.side)
+	elif f.deploy > 0:
+		f.deploy -= 1
+
+
+## Ticki rozstawiania działa strony `side`: DEPLOY_S, a z A20 A20_DEPLOY_PERCENT% tego.
+func deploy_ticks(side: int) -> int:
+	var ticks := BattleConfig.DEPLOY_S * BattleConfig.TICK_HZ
+	@warning_ignore("integer_division")
+	return ticks * BattleConfig.A20_DEPLOY_PERCENT / 100 if has_tech(side, "A20") else ticks
 
 
 ## Cyrulik (#470, ADR 0190): trzyma się najbliższego własnego walczącego oddziału, a w nim najpierw rannych. W ataku plan
@@ -1897,7 +1952,7 @@ func _artillery_blocker(f: Fighter) -> bool:
 		if s == null:
 			continue
 		if _rect_in_range(f, s.rect, range_of(f)):
-			_strike_structure(f, s)
+			_strike_structure(f, s)  # donżonu Haubica i Rakiety nie biją: stoją w zasięgu (#1089)
 			return true
 		if _too_close(f, _rect_dist2(f, s.rect)):
 			_back_off(f, s.rect)
@@ -1947,30 +2002,52 @@ static func _dist2(ax: int, ay: int, bx: int, by: int) -> int:
 
 
 func _strike_unit(f: Fighter, enemy: Fighter) -> void:
-	if f.cooldown > 0:
+	if f.cooldown > 0 or f.deploy > 0:
 		return
-	if f.side == Side.DEFENDER and not _covers.is_empty() and range_of(f) >= BattleConfig.RANGED_MIN_RANGE:
+	var bayonet := _with_bayonet(f, enemy)
+	if f.side == Side.DEFENDER and not _covers.is_empty() and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet:
 		# Osłona (#106): strzelec obrońcy bije osłonę stojącą przy celu, jeśli ją dosięgnie
 		var shield := _shield_for(enemy)
 		var st: Structure = structures.get(f.wall, null)
 		var bonus := station_range_bonus(st.kind) if st != null else 0
 		if shield != enemy and _in_range(f, shield.x, shield.y, range_of(f) + bonus):
 			enemy = shield
-	f.cooldown = reload_of(f)
-	if BattleConfig.AREA_UNITS.has(f.unit):
-		_area_hit(f, enemy.cell())  # Perriera i Mangonela (#105): obszar 3×3 wokół celu
+			bayonet = _with_bayonet(f, enemy)  # osłona może stać o 1 kratkę, choć cel stał dalej
+	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS if bayonet else reload_of(f)
+	if BattleConfig.AREA_UNITS.has(f.unit) or _with_canister(f, enemy):
+		_area_hit(f, enemy.cell(), enemy)  # Perriera i Mangonela (#105), kartacze (#1089): obszar 3×3 wokół celu
 		return
 	var dmg := unit_damage(f, enemy)
-	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE \
+	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet \
 			and _fire_arrows_near(f.cell()):
 		@warning_ignore("integer_division")
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
-	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
+	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
 	_hurt(enemy, _roll(dmg, perk_unit_percent(f, enemy)))
 	f.charged = true
 	if shot:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
+
+
+## Czy `f` bije `enemy` bagnetem (A17, #1087): wróg stoi o 1 kratkę i żaden z nich nie jest na stanowisku.
+func _with_bayonet(f: Fighter, enemy: Fighter) -> bool:
+	return BattleConfig.BAYONET_UNITS.has(f.unit) and has_tech(f.side, "A17") and f.wall == 0 and enemy.wall == 0 \
+			and _in_range(f, enemy.x, enemy.y, 1)
+
+
+## Czy `f` bije `enemy` kartaczami (#1089, ADR 0184): wróg najdalej o CANISTER_RANGE kratek, poza martwą strefą.
+func _with_canister(f: Fighter, enemy: Fighter) -> bool:
+	return BattleConfig.CANISTER_UNITS.has(f.unit) and _in_range(f, enemy.x, enemy.y, BattleConfig.CANISTER_RANGE)
+
+
+## Obrażenia `dmg` od artylerii albo działa w baszcie w `t`: Woltyżer w szyku rozproszonym dostaje
+## SKIRMISH_LINE_PERCENT% (#1087, ADR 0179).
+static func artillery_damage(t: Fighter, dmg: int) -> int:
+	if BattleConfig.SKIRMISH_LINE_UNITS.has(t.unit):
+		@warning_ignore("integer_division")
+		return dmg * BattleConfig.SKIRMISH_LINE_PERCENT / 100
+	return dmg
 
 
 ## Amunicja obrońcy ze zbrojowni na starcie bitwy (#504): bez strzał wieże, donżon i łucznicy, a bez
@@ -2016,7 +2093,13 @@ func reload_ticks(unit: int) -> int:
 ## Obrażenia uderzenia `f` w `enemy` przed rozrzutem: przewagi klas (#87) i cechy jednostek (#15, #92).
 func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	var dmg := UnitTypes.damage(f.unit, enemy.unit)
-	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE
+	var bayonet := _with_bayonet(f, enemy)
+	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet
+	if bayonet:
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.BAYONET_PERCENT / 100
+	if BattleConfig.ARTILLERY.has(f.unit):
+		dmg = artillery_damage(enemy, dmg)
 	if BattleConfig.CHARGE_UNITS.has(f.unit) and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
 		dmg = dmg * BattleConfig.CHARGE_PERCENT / 100
 		if general_is(f.side, Generals.Kind.CAVALRY_MASTER):
@@ -2042,6 +2125,8 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged and enemy.unit == UnitTypes.Unit.SHIELDBEARER and general_is(enemy.side, Generals.Kind.SHIELD_MASTER):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.SHIELD_MASTER_ARROW_PERCENT / 100  # Mistrz tarcz (#826): Tarczownik od strzał
+	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
+		dmg = exposed_damage(enemy, dmg)  # Stok (#1085): strzały i kule, nie granaty
 	dmg = _bow_master(f, _crossbow_master(f, dmg))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
@@ -2109,8 +2194,8 @@ func _behind_shields(target: Fighter) -> bool:
 
 
 func _strike_structure(f: Fighter, s: Structure) -> void:
-	if f.cooldown > 0 or BattleConfig.NO_BUILDING_UNITS.has(f.unit):
-		return  # Harcownik (#817) budynków nie bije
+	if f.cooldown > 0 or f.deploy > 0 or BattleConfig.NO_BUILDING_UNITS.has(f.unit) or _spares(f.unit, s):
+		return  # Harcownik (#817) budynków nie bije, a Haubica i Rakiety donżonu (#1089)
 	f.cooldown = reload_of(f)
 	if BattleConfig.AREA_UNITS.has(f.unit):
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
@@ -2147,7 +2232,8 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
 ## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy. Garnek
-## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT).
+## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT). Ogień stromy (STEEP_FIRE_UNITS) słabiej bije
+## Kazamatę, a granat mocniej Kazamatę i Redutę (#1085, ADR 0180).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
 		return 0
@@ -2159,16 +2245,52 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if BattleConfig.FIRE_POT_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		@warning_ignore("integer_division")
 		dmg = dmg * BattleConfig.FIRE_POT_VS_WOOD_PERCENT / 100
+	if kind == BuildingTypes.Kind.CASEMATE and BattleConfig.STEEP_FIRE_UNITS.has(unit):
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.CASEMATE_STEEP_PERCENT / 100
+	if BattleConfig.GRENADE_UNITS.has(unit) and BattleConfig.GRENADE_WEAK_KINDS.has(kind):
+		@warning_ignore("integer_division")
+		dmg = dmg * BattleConfig.GRENADE_VS_WEAK_PERCENT / 100
 	return dmg
 
 
 ## Obrażenia `dmg` strzelca `f` w budynek `s` według tabeli kul (#612, ADR 0076): działa (BattleConfig.BALL_UNITS)
-## dostają procent materiału celu, a strona z A14 Kule żeliwne więcej przeciw kamieniowi. Inne jednostki bez zmian.
+## dostają procent materiału celu, a strona z A14 Kule żeliwne więcej przeciw kamieniowi; kula znad Stoku (#1085, ricochet)
+## zadaje GLACIS_BALL_PERCENT% tego. Inne jednostki bez zmian.
 func ball_damage(f: Fighter, s: Structure, dmg: int) -> int:
 	if not BattleConfig.BALL_UNITS.has(f.unit):
 		return dmg
 	@warning_ignore("integer_division")
-	return dmg * ball_percent(f.side, s) / 100
+	var out := dmg * ball_percent(f.side, s) / 100
+	if ricochet(f.cell(), impact_cell(f, s.rect)):
+		@warning_ignore("integer_division")
+		return out * BattleConfig.GLACIS_BALL_PERCENT / 100
+	return out
+
+
+## Czy kula z kratki `from` w kratkę `hit` rykoszetuje na Stoku (#1085, ADR 0180): któraś z GLACIS_REACH ostatnich kratek
+## jej toru przed celem to Stok. Tor idzie po kratkach dłuższej osi, w liczbach całkowitych, bez kratki strzelca i celu.
+## Kilka kratek Stoku na torze liczy się raz.
+func ricochet(from: Vector2i, hit: Vector2i) -> bool:
+	if glacis.is_empty():
+		return false
+	var d := from - hit
+	var n := maxi(absi(d.x), absi(d.y))
+	for k in range(1, mini(BattleConfig.GLACIS_REACH, n - 1) + 1):
+		@warning_ignore("integer_division")
+		var c := hit + Vector2i((2 * d.x * k + signi(d.x) * n) / (2 * n), (2 * d.y * k + signi(d.y) * n) / (2 * n))
+		if glacis.has(c):
+			return true
+	return false
+
+
+## Obrażenia `dmg` od strzały albo kuli obrońcy w `t`: atakujący na Stoku (#1085) jest odsłonięty i dostaje
+## o BattleConfig.glacis_exposed_percent(poziom)% więcej.
+func exposed_damage(t: Fighter, dmg: int) -> int:
+	if t.side != Side.ATTACKER or t.aboard != 0 or not glacis.has(t.cell()):
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * (100 + BattleConfig.glacis_exposed_percent(glacis[t.cell()])) / 100
 
 
 ## Procent obrażeń kuli strony `side` w budynek `s`: materiał z O13 i O15 obrońcy (mur obniżony, Kurtyna ziemna),
@@ -2644,6 +2766,8 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 			_order_mine(f, o, key)
 		AttackPlan.Manoeuvre.HUNT:
 			_order_hunt(f, o, key)
+		AttackPlan.Manoeuvre.BOMBARDMENT:
+			_order_bombardment(f, o, key)
 		_:
 			_order_assault(f, o, key)  # Szturm frontalny i Oskrzydlenie (po obejściu)
 
@@ -2754,7 +2878,7 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	_walk_to(f, t, true)
 
 
-## Baszta (BuildingTypes.is_tower), którą atakujący piechur albo strzelec ma burzyć (#756, ADR 0094): trzymana
+## Baszta (BuildingTypes.is_tower) albo dzieło zewnętrzne (is_outwork, #1085), które atakujący piechur albo strzelec ma burzyć (#756, ADR 0094): trzymana
 ## w `Fighter.tower`, póki stoi, a bez niej najbliższa żywa baszta, w której zasięgu (tower_range) jednostka stoi;
 ## przy równej odległości niższe id. Null dla obrońcy, konnicy, jednostek specjalnych i machin albo gdy żadna
 ## baszta jednostki nie sięga.
@@ -2794,13 +2918,13 @@ static func _tower_breaker(unit: int) -> bool:
 			or cls == RecruitmentConfig.UnitClass.RANGED)
 
 
-## Id baszt bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
+## Id baszt i dzieł zewnętrznych bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
 ## Fałszywe stanowisko (#448) też: nie strzela, ale atakujący biorą je za basztę i ściąga ich na siebie.
 func _tower_ids() -> Array[int]:
 	if not _towers_listed:
 		for id: int in structures:
 			var kind := structures[id].kind
-			if BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.DECOY_TOWER:
+			if BuildingTypes.is_tower(kind) or BuildingTypes.is_outwork(kind) or kind == BuildingTypes.Kind.DECOY_TOWER:
 				_towers.append(id)
 		_towers.sort()
 		_towers_listed = true
@@ -2907,6 +3031,9 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 					manual.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 			return
 		f.wp = 1
+	if t != null and _spares(f.unit, t):
+		_artillery_act(f, null)  # Haubica i Rakiety (#1089): zamiast donżonu budynki ze swojej listy
+		return
 	# Cel w zasięgu: ostrzał z miejsca, bez dalszego marszu pod mur.
 	if t != null and _rect_in_range(f, t.rect, r):
 		_strike_structure(f, t)
@@ -3434,16 +3561,22 @@ func _order_breach(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		_sq_done[key] = true
 		_artillery_act(f, null)
 		return
+	_shell(f, key, seg)
+
+
+## Machina `f` ostrzeliwuje tylko budynek `s`: z miejsca, gdy ma go w zasięgu, inaczej idzie na postój oddziału na pełny
+## zasięg (Wybicie wyłomu i Bombardowanie).
+func _shell(f: Fighter, key: int, s: Structure) -> void:
 	f.target = 0
 	var r := maxi(1, range_of(f))
-	if _rect_in_range(f, seg.rect, r):
-		_strike_structure(f, seg)
+	if _rect_in_range(f, s.rect, r):
+		_strike_structure(f, s)
 		return
-	var hold := _fire_hold_cell(key, seg, r, AttackPlan.NO_TARGET, min_range_of(f))
+	var hold := _fire_hold_cell(key, s, r, AttackPlan.NO_TARGET, min_range_of(f))
 	if f.cell() != hold:
 		_walk(f, hold, hold.x * BattleConfig.SUB + BattleConfig.SUB / 2, hold.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 		return
-	var a := _approach(f, seg)  # z postoju odcinka nie widać: podchodzi bliżej
+	var a := _approach(f, s)  # z postoju budynku nie widać: podchodzi bliżej
 	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 
 
@@ -3459,6 +3592,69 @@ func breach_segment(o: AttackPlan.Order, key: int) -> Structure:
 	if not structures.has(id) or not _breach_kind(structures[id].kind):
 		return null
 	return structures[id]
+
+
+## Bombardowanie (#1089, ADR 0184): Haubice biją wskazany budynek za murami z pełnego zasięgu, aż padnie (zadanie wykonane),
+## a potem tak samo następny, najbliższy od zburzonego (_next_bombard_target). Gdy za murami nic nie zostało, wybierają cele
+## jak bez rozkazu. Bez takiego budynku na celu (mur, donżon, pusta kratka) albo dla innej jednostki (zmieniony klient):
+## Szturm frontalny.
+func _order_bombardment(f: Fighter, o: AttackPlan.Order, key: int) -> void:
+	var t := bombard_target(o, key) if AttackPlan.BOMBARDMENT_UNITS.has(f.unit) else null
+	if t == null:
+		_order_assault(f, o, key)
+		return
+	if t.hp <= 0:
+		_sq_done[key] = true
+		t = _next_bombard_target(key, t)
+		if t == null:
+			_artillery_act(f, null)
+			return
+	_shell(f, key, t)
+
+
+## Następny cel Bombardowania oddziału po upadku `fallen`: najbliższy od niego stojący budynek za murami (przy remisie
+## pierwszy w kolejności budynków), z nowym postojem. Null, gdy żadnego nie ma.
+func _next_bombard_target(key: int, fallen: Structure) -> Structure:
+	var best: Structure = null
+	var best_d := 0
+	for id: int in structures:
+		var s := structures[id]
+		if s.hp <= 0 or not _bombardable(s):
+			continue
+		var d := _rect_gap2(fallen.rect, s.rect)
+		if best == null or d < best_d:
+			best = s
+			best_d = d
+	if best != null:
+		_sq_goal[key] = best.id
+		_sq_fire.erase(key)
+	return best
+
+
+## Kwadrat odległości w kratkach między prostokątami `a` i `b` (0, gdy się stykają bokiem albo nachodzą).
+static func _rect_gap2(a: Rect2i, b: Rect2i) -> int:
+	var dx := maxi(0, maxi(b.position.x - a.end.x, a.position.x - b.end.x))
+	var dy := maxi(0, maxi(b.position.y - a.end.y, a.position.y - b.end.y))
+	return dx * dx + dy * dy
+
+
+## Budynek Bombardowania oddziału (klucz `key`): stoi za murami na kratce celu i nie jest donżonem, ustalony raz (po upadku
+## zmienia go _next_bombard_target). Null, gdy takiego nie ma.
+func bombard_target(o: AttackPlan.Order, key: int) -> Structure:
+	_ensure_inside()
+	if not _sq_goal.has(key):
+		var s := _structure_at(o.target) if o.target != AttackPlan.NO_TARGET else null
+		if s == null or not _bombardable(s):
+			return null
+		_sq_goal[key] = s.id
+	var id := _sq_goal[key]
+	if not structures.has(id) or not _bombardable(structures[id]):
+		return null
+	return structures[id]
+
+
+func _bombardable(s: Structure) -> bool:
+	return s.kind != BuildingTypes.Kind.KEEP and _inside_structure(s)
 
 
 # --- Podkop (#460, ADR 0049) ----------------------------------------------------------------------------
@@ -3495,9 +3691,7 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 ## najbliższa jemu; bez takiej jak przy drabinie (_approach). Bez tego Górnik szedł na kratkę za palisadą, bliższą
 ## w linii prostej, i stał przed murem.
 func _mine_spot(f: Fighter, seg: Structure) -> Vector2i:
-	if not _inside_ready:
-		_mark_inside()
-		_inside_ready = true
+	_ensure_inside()
 	var best := Vector2i(-1, -1)
 	var best_d := -1
 	var here := f.cell()
@@ -3627,6 +3821,25 @@ func _mark_inside() -> void:
 			var c := Vector2i(x, y)
 			if outside[y * size + x] == 0 and not _fence(c):
 				_inside[y * size + x] = 1
+
+
+## Liczy wnętrze murów, gdy jeszcze nie jest policzone.
+func _ensure_inside() -> void:
+	if not _inside_ready:
+		_mark_inside()
+		_inside_ready = true
+
+
+## Czy atakujący ma na polu albo w rezerwie machinę bijącą budynki wewnątrz murów (BattleConfig.INSIDE_ARTILLERY).
+func _has_inside_artillery() -> bool:
+	for f in fighters:
+		if f.side == Side.ATTACKER and BattleConfig.INSIDE_ARTILLERY.has(f.unit):
+			return true
+	for squad: int in _waiting:
+		for f: Fighter in _waiting[squad]:
+			if BattleConfig.INSIDE_ARTILLERY.has(f.unit):
+				return true
+	return false
 
 
 ## Czy kratka zatrzymuje marsz przy liczeniu wnętrza murów: woda, przeszkoda albo umocnienie (wał, palisada,
@@ -3961,23 +4174,29 @@ func riders(tower: Fighter) -> int:
 
 # --- Artyleria (#105 PR (b), ADR 0046) ---------------------------------------------------------------
 
-## Czy machina sama wybiera cele (Perriera, Mangonela, Trebusz, Kolubryna, Bombarda). Balista i Taraśnica
-## strzelają jak zwykły strzelec (BattleConfig.FREE_FIRE_ARTILLERY).
+## Czy machina sama wybiera cele (Perriera, Mangonela, Trebusz, Kolubryna, Bombarda, Działo 12-funtowe, Haubica,
+## Rakiety). Balista, Taraśnica i Artyleria konna strzelają jak zwykły strzelec (BattleConfig.FREE_FIRE_ARTILLERY).
 static func _aims(unit: int) -> bool:
 	return BattleConfig.ARTILLERY.has(unit) and not BattleConfig.FREE_FIRE_ARTILLERY.has(unit)
 
 
 ## Artyleria atakującego: strzela w budynek ze swojej listy celów w zasięgu (artillery_target), a bez niego
 ## w wroga w zasięgu (Trebusz nie bije jednostek). Bez celu w zasięgu idzie na `goal` (cel rozkazu) albo na cel
-## bitwy i to, co stoi na drodze, bije z zasięgu.
+## bitwy i to, co stoi na drodze, bije z zasięgu. Działo 12-funtowe najpierw bije kartaczami wroga tuż przed sobą (#1089).
 func _artillery_act(f: Fighter, goal: Structure) -> void:
+	if BattleConfig.CANISTER_UNITS.has(f.unit):
+		var near := _enemy_for(f)
+		if near != null and _with_canister(f, near):
+			f.target = near.id
+			_strike_unit(f, near)
+			return
 	var s := artillery_target(f)
 	if s != null:
 		f.target = 0
 		_strike_structure(f, s)
 		return
 	if BattleConfig.ANY_TARGET_ARTILLERY.has(f.unit):
-		# Kolubryna (#626, ADR 0078): bez budynku w zasięgu bije wroga w zasięgu
+		# Kolubryna (#626, ADR 0078) i Działo 12-funtowe: bez budynku w zasięgu bije wroga w zasięgu
 		var enemy := _enemy_for(f)
 		if enemy != null and _in_range(f, enemy.x, enemy.y, range_of(f)):
 			f.target = enemy.id
@@ -3992,12 +4211,11 @@ func _artillery_act(f: Fighter, goal: Structure) -> void:
 
 
 ## Budynek, w który machina `f` strzela najpierw: najbliższy żywy w pierścieniu zasięgu (#751) z jej listy (przy remisie pierwszy
-## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów; Trebusz i Bombarda: mury,
-## palisady i bramy; Kolubryna: każdy budynek (#626). Null, gdy żadnego nie ma w zasięgu.
+## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów, Haubica i Rakiety też,
+## ale bez donżonu (#1089); Trebusz i Bombarda: mury, palisady i bramy; Kolubryna i Działo 12-funtowe: każdy budynek. Null, gdy żadnego nie ma w zasięgu.
 func artillery_target(f: Fighter) -> Structure:
-	if f.unit == UnitTypes.Unit.MANGONEL and not _inside_ready:
-		_mark_inside()
-		_inside_ready = true
+	if BattleConfig.INSIDE_ARTILLERY.has(f.unit):
+		_ensure_inside()
 	var best: Structure = null
 	var best_d := 0
 	var reach := maxi(1, range_of(f)) * BattleConfig.SUB
@@ -4020,11 +4238,18 @@ func _artillery_wants(unit: int, s: Structure) -> bool:
 			return s.kind == BuildingTypes.Kind.PALISADE or BuildingTypes.is_wooden_at(s.kind, s.level)
 		UnitTypes.Unit.MANGONEL:
 			return _inside_structure(s)
+		UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS:
+			return _bombardable(s)
 		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD:
 			return _breach_kind(s.kind)
-		UnitTypes.Unit.CULVERIN:
+		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.TWELVE_POUNDER:
 			return true
 	return false
+
+
+## Czy jednostka `unit` nigdy nie strzela w budynek `s` (#1089, ADR 0184): Haubica i Rakiety w donżon.
+static func _spares(unit: int, s: Structure) -> bool:
+	return s.kind == BuildingTypes.Kind.KEEP and BattleConfig.KEEP_SPARING.has(unit)
 
 
 ## Czy budynek stoi wewnątrz murów (któraś jego kratka w _inside).
@@ -4044,29 +4269,52 @@ func impact_cell(f: Fighter, r: Rect2i) -> Vector2i:
 	return Vector2i(clampi(c.x, r.position.x, r.end.x - 1), clampi(c.y, r.position.y, r.end.y - 1))
 
 
-## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza): budynki, które zachodzą na kwadrat 3×3 wokół kratki
+## Pocisk z obszarem (Perriera, Mangonela, garnek Ogniomistrza, granat): budynki, które zachodzą na kwadrat 3×3 wokół kratki
 ## `c`, dostają pełne obrażenia, a wrogie jednostki na nim AREA_UNIT_PERCENT%. Garnek Ogniomistrza (#625, ADR 0077)
 ## podpala żywe drewniane budynki w obszarze, które jeszcze nie płoną. Kolejność budynków i jednostek jest stała.
-func _area_hit(f: Fighter, c: Vector2i) -> void:
+## Granat (GRENADE_UNITS, #1087) rzucony w jednostkę `target` zadaje jej całe obrażenia, a osłony murów i tarcz działają
+## na niego jak na strzał (unit_damage). Kartacze (CANISTER_UNITS, #1089) biją jednostki tak samo, a budynków nie. Rakieta
+## (SCATTER_UNITS) spada obok `c` (_scattered), a drewno w obszarze podpala jak garnek (IGNITING_UNITS). Obrońca bije obszarem
+## tylko jednostki, nie własne budynki.
+func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
+	if BattleConfig.SCATTER_UNITS.has(f.unit):
+		c = _scattered(c)
+	var canister := BattleConfig.CANISTER_UNITS.has(f.unit)
 	var r := BattleConfig.AREA_RADIUS
 	var area := Rect2i(c - Vector2i(r, r), Vector2i(2 * r + 1, 2 * r + 1))
 	for id: int in structures.keys():
 		var s := structures[id]
-		if s.hp <= 0 or not s.rect.intersects(area):
-			continue
+		if f.side == Side.DEFENDER or canister or s.hp <= 0 or not s.rect.intersects(area):
+			continue  # budynki są obrońcy, więc jego Grenadier ich nie bije (#1087)
 		s.hp -= _roll(area_structure_hit(f, s), perk_structure_percent(f, s))
 		if s.hp <= 0:
 			_destroy(s)
-		elif BattleConfig.FIRE_POT_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
+		elif BattleConfig.IGNITING_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
 			s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
+		if canister or BattleConfig.GRENADE_UNITS.has(f.unit):
+			var hit := unit_damage(f, o)  # osłony murów i tarcz jak przy strzale
+			@warning_ignore("integer_division")
+			_hurt(o, _roll(hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100, perk_unit_percent(f, o)))
+			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
+		if BattleConfig.ARTILLERY.has(f.unit):
+			dmg = artillery_damage(o, dmg)
 		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg)), perk_unit_percent(f, o)))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
+
+
+## Kratka, w którą spada rakieta wycelowana w `c` (#1089): najwyżej SCATTER_CELLS dalej w każdej osi, z RNG bitwy, na mapie.
+func _scattered(c: Vector2i) -> Vector2i:
+	var r := BattleConfig.SCATTER_CELLS
+	var dx := _rng.range_int(-r, r)
+	var dy := _rng.range_int(-r, r)
+	var last := _terrain.size - 1
+	return Vector2i(clampi(c.x + dx, 0, last), clampi(c.y + dy, 0, last))
 
 
 ## Obrażenia pocisku z obszarem `f` w budynek `s` przed rozrzutem: tabela kul, Mistrz oblężniczy (#789), morale
@@ -4599,7 +4847,7 @@ func _tower_act(s: Structure) -> void:
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
 	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
-	dmg = mantlet_damage(best, dmg)  # Kot (#105): wieża strzela strzałami
+	dmg = exposed_damage(best, mantlet_damage(best, dmg))  # Kot (#105): wieża strzela strzałami; Stok (#1085)
 	_hurt(best, _roll(dmg, _tower_percent()))
 	_record(Fx.SHOT, FX_TOWER, cx, cy, best.x, best.y)
 
@@ -4618,26 +4866,30 @@ func crossfire_damage(s: Structure, dmg: int) -> int:
 
 
 ## Czy budynek `kind` na poziomie `level` ma miejsca na działa (#614): Baszta okrągła od epoki III (poziom 16, Baszta
-## artyleryjska) i Bastion (#959). Wspólne dla bitwy (gun_slots) i planu obrony (DefensePanel.gun_reach, #784).
+## artyleryjska), Bastion (#959), Kazamata i dzieła zewnętrzne (#1085). Wspólne dla bitwy (gun_slots) i planu obrony (DefensePanel.gun_reach, #784).
 static func artillery_tower(kind: int, level: int) -> bool:
-	if kind == BuildingTypes.Kind.BASTION:
+	if BattleConfig.GUN_SLOTS.has(kind):
 		return level >= 1
 	return kind == BuildingTypes.Kind.ROUND_TOWER and Ages.of_level(level) >= 3
 
 
 ## Miejsca na działa obrońcy w budynku `s` (#614): z O11 Otwory strzelnicze obrońcy Baszta artyleryjska
-## (artillery_tower) ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, Bastion (#959) BASTION_GUN_SLOTS, reszta 0. Działa
+## (artillery_tower) ma BattleConfig.ARTILLERY_TOWER_GUN_SLOTS, rodzaje z BattleConfig.GUN_SLOTS swoją liczbę, reszta 0. Działa
 ## strzelają w _gun_act (#629).
 func gun_slots(s: Structure) -> int:
 	if not artillery_tower(s.kind, s.level) or not has_tech(Side.DEFENDER, "O11"):
 		return 0
-	if s.kind == BuildingTypes.Kind.BASTION:
-		return BattleConfig.BASTION_GUN_SLOTS
-	return BattleConfig.ARTILLERY_TOWER_GUN_SLOTS
+	return int(BattleConfig.GUN_SLOTS.get(s.kind, BattleConfig.ARTILLERY_TOWER_GUN_SLOTS))
+
+
+## Czy budynek `kind` strzela strzałami sam, bez załogi: baszta w linii muru (is_tower) albo Fort zewnętrzny (#1085).
+## Wspólne dla bitwy i planu obrony (DefensePanel.tower_reach).
+static func shoots_arrows(kind: int) -> bool:
+	return BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.LUNETTE
 
 
 ## Czy obrońca ma czym nabijać działa (#629, ADR 0081): stoi żywy budynek z BattleConfig.TOWER_GUN_SUPPLY_KINDS
-## (Prochownia). Prochu nie zużywa.
+## (Prochownia). Prochu nie zużywa. Reduta (#1085, OWN_POWDER_KINDS) ma własny zapas i Prochowni nie potrzebuje.
 func gun_supplied() -> bool:
 	for id: int in structures:
 		var s := structures[id]
@@ -4646,16 +4898,17 @@ func gun_supplied() -> bool:
 	return false
 
 
-## Cel działa w baszcie `s` (#629, ADR 0081) albo null: bez miejsca na działo albo bez Prochowni nikt; inaczej
-## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w pierścieniu TOWER_GUN_MIN_RANGE–TOWER_GUN_RANGE
+## Cel działa w baszcie `s` (#629, ADR 0081) albo null: bez miejsca na działo albo bez Prochowni (poza
+## OWN_POWDER_KINDS) nikt; inaczej
+## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w pierścieniu TOWER_GUN_MIN_RANGE–tower_gun_range
 ## kratek od środka baszty (#751),
 ## a bez niej najbliższy atakujący (bez jadących w Wieży oblężniczej). Przy remisie wcześniejszy na liście jednostek.
 ## Osłona (#106) przejmuje kulę jak strzałę wieży.
 func gun_target(s: Structure) -> Fighter:
-	if gun_slots(s) <= 0 or not gun_supplied():
+	if gun_slots(s) <= 0 or not (BattleConfig.OWN_POWDER_KINDS.has(s.kind) or gun_supplied()):
 		return null
 	var origin := structure_origin(s.rect)
-	var r := BattleConfig.TOWER_GUN_RANGE * BattleConfig.SUB
+	var r := BattleConfig.tower_gun_range(s.kind) * BattleConfig.SUB
 	var m := BattleConfig.TOWER_GUN_MIN_RANGE * BattleConfig.SUB
 	var best: Fighter = null
 	var best_d := 0
@@ -4685,7 +4938,7 @@ func gun_target(s: Structure) -> Fighter:
 
 ## Działa w baszcie `s` w jednym kroku (#629, ADR 0081): po przeładowaniu każde miejsce na działo (gun_slots) strzela
 ## kulą w gun_target. Cel dostaje TOWER_GUN_ATTACK, inni żywi atakujący na kwadracie 3×3 wokół jego kratki
-## AREA_UNIT_PERCENT% tego, każdy z rozrzutem i po osłonie Kota albo Wozu bojowego (mantlet_damage).
+## AREA_UNIT_PERCENT% tego, każdy z rozrzutem, po osłonie Kota albo Wozu bojowego (mantlet_damage) i Stoku (exposed_damage).
 func _gun_act(s: Structure) -> void:
 	if s.gun_cooldown > 0:
 		s.gun_cooldown -= 1
@@ -4698,7 +4951,7 @@ func _gun_act(s: Structure) -> void:
 		fired = true
 		var c := best.cell()
 		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
-		_hurt(best, _roll(mantlet_damage(best, hit), _tower_percent()))
+		_hurt(best, _roll(exposed_damage(best, artillery_damage(best, mantlet_damage(best, hit))), _tower_percent()))
 		@warning_ignore("integer_division")
 		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100
 		var ar := BattleConfig.AREA_RADIUS
@@ -4707,7 +4960,7 @@ func _gun_act(s: Structure) -> void:
 				continue
 			var oc := o.cell()
 			if absi(oc.x - c.x) <= ar and absi(oc.y - c.y) <= ar:
-				_hurt(o, _roll(mantlet_damage(o, splash), _tower_percent()))
+				_hurt(o, _roll(exposed_damage(o, artillery_damage(o, mantlet_damage(o, splash))), _tower_percent()))
 		var origin := structure_origin(s.rect)
 		_record(Fx.SHOT, FX_GUN, origin.x, origin.y, best.x, best.y)
 	if fired:
@@ -4758,7 +5011,7 @@ func _machicolated_fort(c: Vector2i) -> Structure:
 	return null
 
 
-## Zasięg strzału baszty (is_tower) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia
+## Zasięg strzału baszty (shoots_arrows) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia
 ## od żywego Kopca, który styka się z nią bokiem (#35). Z kilku Kopców liczy się najwyższa premia.
 func tower_range(s: Structure) -> int:
 	var bonus := 0
@@ -4780,7 +5033,7 @@ static func touches_side(a: Rect2i, b: Rect2i) -> bool:
 func _link_mounds() -> void:
 	for id: int in structures:
 		var s := structures[id]
-		if not BuildingTypes.is_tower(s.kind) and s.kind != BuildingTypes.Kind.KEEP:
+		if not shoots_arrows(s.kind) and s.kind != BuildingTypes.Kind.KEEP:
 			continue
 		var near: Array = []
 		for mid: int in structures:

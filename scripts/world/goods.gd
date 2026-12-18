@@ -173,10 +173,11 @@ func _run(recipe: int, ms: int, per_hour: int, economy: Economy, factor: int) ->
 ## Stan do zapisu: zapasy, ułamki cykli, wagi skupienia i czas ostatniego naliczenia (liczby całkowite).
 func save_data() -> Dictionary:
 	return {"amounts": amounts.duplicate(), "progress": _progress.duplicate(), "focus": focus.duplicate(),
-		"last_update_ms": last_update_ms}
+		"recipe_order": GoodsConfig.RECIPE_ORDER, "last_update_ms": last_update_ms}
 
 
-## Wczytuje stan z save_data(). Zapasy są przycięte do pojemności zbrojowni.
+## Wczytuje stan z save_data(). Zapasy są przycięte do pojemności zbrojowni. Ułamki i wagi zapisu ze starszą kolejnością
+## przepisów (#643) trafiają na nowe pozycje.
 func load_data(d: Dictionary) -> void:
 	var saved_amounts: Array = d.get("amounts", []) as Array
 	var saved_progress: Array = d.get("progress", []) as Array
@@ -184,10 +185,12 @@ func load_data(d: Dictionary) -> void:
 	for good in amounts.size():
 		if good < saved_amounts.size():
 			amounts[good] = clampi(int(saved_amounts[good]), 0, GoodsConfig.capacity(good))
+	var moved: Dictionary = GoodsConfig.OLD_RECIPE_SLOTS if int(d.get("recipe_order", 0)) < GoodsConfig.RECIPE_ORDER else {}
 	for recipe in _progress.size():
-		if recipe < saved_progress.size():
-			_progress[recipe] = clampi(int(saved_progress[recipe]), 0, MS_PER_HOUR - 1)
+		var slot: int = moved.get(recipe, recipe)
+		if slot < saved_progress.size():
+			_progress[recipe] = clampi(int(saved_progress[slot]), 0, MS_PER_HOUR - 1)
 		# zapis sprzed #981 nie ma wag: zostają równe
-		if recipe < saved_focus.size():
-			focus[recipe] = clampi(int(saved_focus[recipe]), 0, GoodsConfig.FOCUS_MAX)
+		if slot < saved_focus.size():
+			focus[recipe] = clampi(int(saved_focus[slot]), 0, GoodsConfig.FOCUS_MAX)
 	last_update_ms = int(d.get("last_update_ms", last_update_ms))

@@ -62,7 +62,7 @@ zatwierdziła makietę (11.12.2026).
   ją przed wydaniem klienta z #959. Testy pgTAP: `bastion_test.sql`.
 - Dwór od ADR 0123 rośnie od razu na ostatni poziom epoki, więc w praktyce limit przy Dworze epoki V wynosi 6. Jeśli
   limit ma rosnąć stopniowo, trzeba go związać z czymś innym niż poziom Dworu (osobna decyzja).
-- Siła obrony (`Strength.FORTS`, serwerowe `defense_strength`) jeszcze nie liczy Bastionu: osobny ticket.
+- Siła obrony (`Strength.FORTS`, serwerowe `defense_strength`) liczy Bastion od #1085 (ADR 0180).
 - Zarys zwiadowanego Bastionu w planie ataku nie zna grotu (rysuje grot od Dworu).
 
 ## Dotknięte notatki

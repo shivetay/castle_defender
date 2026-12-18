@@ -73,7 +73,7 @@ func _recipe(good: int) -> int:
 
 func test_unit_stats_and_costs() -> bool:
 	var u := U.BARBER_SURGEON
-	assert_eq(u, 43, "nowa jednostka na końcu")
+	assert_eq(u, 43, "jednostka 43, jak na serwerze")
 	assert_eq(UnitTypes.unit_name(u), "Cyrulik", "nazwa")
 	assert_eq([UnitTypes.unit_class(u), UnitTypes.age(u)], [C.SPECIAL, 2], "specjalna epoki III")
 	assert_eq([UnitTypes.building(u), UnitTypes.min_building_level(u)], [K.CHAPEL, 6], "Kaplica, nie Kapliczka")
@@ -108,7 +108,7 @@ func test_building() -> bool:
 
 ## Zioła z 2 żywności i opatrunek z 2 lnu, po 8 na godzinę na III.1; bez wejść Zielarnia stoi.
 func test_production() -> bool:
-	assert_eq([G.HERBS, G.DRESSING], [42, 43], "towary na końcu")
+	assert_eq([G.HERBS, G.DRESSING], [42, 43], "towary 42 i 43, jak na serwerze")
 	var herbs: Array = GoodsConfig.RECIPES[_recipe(G.HERBS)]
 	var dressing: Array = GoodsConfig.RECIPES[_recipe(G.DRESSING)]
 	assert_eq([herbs[0], herbs[3], herbs[4]], ["herbalist", {R.FOOD: 2}, {}], "zioła z 2 żywności")
@@ -277,7 +277,7 @@ func test_old_save_loads() -> bool:
 	amounts[G.FLAX] = 7
 	saved["amounts"] = amounts
 	goods.load_data(saved)
-	assert_eq([goods.amounts.size(), goods.amounts[G.FLAX], goods.amounts[G.HERBS], goods.amounts[G.DRESSING]], [44, 7, 0, 0],
+	assert_eq([goods.amounts.size(), goods.amounts[G.FLAX], goods.amounts[G.HERBS], goods.amounts[G.DRESSING]], [GoodsConfig.count(), 7, 0, 0],
 			"nowe towary od zera")
 	return true
 
@@ -323,15 +323,15 @@ func test_icons_and_texts() -> bool:
 func test_server_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("as $$ select %d $$" % UnitTypes.count()), "liczba jednostek")
+	assert_true(sql.contains("as $$ select %d $$" % (U.BARBER_SURGEON + 1)), "liczba jednostek w tej migracji")
 	assert_true(sql.contains("[2, \"U13\", %d]]" % K.CHAPEL), "reguła Cyrulika")
 	assert_true(sql.contains("case when k = %d then %d else 1 end" % [K.CHAPEL, UnitTypes.min_building_level(U.BARBER_SURGEON)]),
 			"Kaplica od poziomu z gry")
 	assert_eq(UnitTypes.MIN_BUILDING_LEVEL.size(), 1, "nowy najniższy poziom budynku dopisz też w private.train_plan")
 	assert_true(sql.contains("[%d, 1, 1, {\"%d\": 1}], [%d, 1, 1, {\"%d\": 1}]]" % [K.HERBALIST, G.HERBS, K.HERBALIST, G.DRESSING]),
 			"przepisy na końcu")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
-	assert_eq(sql.count("generate_series(0, %d)" % (GoodsConfig.count() - 1)), 2, "zapas i plan wszystkich towarów")
+	assert_true(sql.contains("GOODS_COUNT = %d" % (G.DRESSING + 1)), "liczba towarów w tej migracji")
+	assert_eq(sql.count("generate_series(0, %d)" % G.DRESSING), 2, "zapas i plan wszystkich towarów")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")
 	assert_true(FileAccess.file_exists(PGTAP), "testy pgTAP są")

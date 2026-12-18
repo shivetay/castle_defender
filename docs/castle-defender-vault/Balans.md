@@ -211,6 +211,52 @@ Decyzja z #46 i #956 ([[ADR/0126-epoka-v-szkielet-i-przejscie|ADR 0126]]): pozio
 
 Przebudowa Dworu na V: 148000 / 122000 / 122000 (Dr/Ka/Ży) i 86 h (84 h przed [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]); tyle mieści gród z 5 Magazynami IV.5 (suma pięciu dalszych poziomów by się nie zmieściła). Przejście IV → V: Dwór 20 i O14 ★ Szkoła włoska (tylko ta technologia). Premie 21–25 rosną w tempie 16–20 (Magazyn 35000 … 74000, wytrzymałość 3410 … 4550%, tempo szkolenia 1310 … 1790%, Młyn +64 … +80%). Limit armii: 4 miejsca za poziom Dworu V (najwyżej 165). Baza badań epoki V: 25600 / 19200 / 12800 i 5 h (doktryny i technologie bez wymagań, reszta z miejsca w drzewku, ADR 0125). Doktryny do poziomu 5. Fale po samouczku: pułap wzrostu w epoce V, nagroda ×5, skład i towary jak w IV do czasu jednostek epoki V.
 
+#### Epoka VI (ADR 0182, tymczasowe)
+
+Decyzja z #1084 ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0182]]): poziomy 26–30 to VI.1–VI.5. Epoka jest jeszcze zamknięta.
+
+| Poziom | Ekran | Koszt (% kosztu poz. 1) | Czas (× czas poz. 1) | Umocnienia (× czas poz. 1) |
+| --- | --- | --- | --- | --- |
+| 26 | VI.1 | 59300 | ×9000 | ×4545 |
+| 27 | VI.2 | 71200 | ×10300 | ×5195 |
+| 28 | VI.3 | 85400 | ×11700 | ×5895 |
+| 29 | VI.4 | 102500 | ×13300 | ×6695 |
+| 30 | VI.5 | 123000 | ×15000 (Wieża 250 h) | ×7545 |
+
+Przebudowa Dworu na VI: 368000 / 303000 / 303000 (Dr/Ka/Ży) i 140 h. Przejście V → VI: Dwór 25, O19 ★ i G15 ★, po 20 zł. Magazyn 88500 … 184500, wytrzymałość 4860 … 6200%, tempo szkolenia 1920 … 2500%, Młyn +84 … +100%. Limit armii: 3 miejsca za poziom Dworu VI (najwyżej 180). Baza badań epoki VI: 102400 / 76800 / 51200 i 6 h. Limity budynków: produkcja surowców 14, Magazyny 10. Budynki złota do poziomu 18.
+
+Saletrzarnia (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]]): koszt bazowy 100/60/30 (IV.1: 9300/5580/2790), czas bazowy 45 s (IV.1: 20 h 37 min); 2 Ży + 1 Dr → 1 saletra, 27–35 na godzinę na IV.1–IV.5. Proch z 1 węgla drzewnego i 2 saletr, 13–17 na godzinę na IV.1–IV.5 (26–34 saletry).
+
+Piechota epoki VI (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty|ADR 0179]]), wszyscy: utrzymanie 2 Ży/h, udźwig 5, szkolenie 100 s.
+
+| Jednostka | Koszt | Siła obrony (w garnizonie) |
+| --- | --- | --- |
+| Fizylier | 24 Ży, karabin, 15 kul, 3 prochu | 22 (24) |
+| Woltyżer | 19 Ży, karabin, 10 kul, 2 prochu | 18 (19) |
+| Grenadier | 20 Ży, miecz, 3 granaty | 30 (32) |
+
+Karabin (4 żelaza i drewno) i granat (żelazo i proch): po 23–27 na godzinę na VI.1–VI.5. Bagnet (A17) +20% obrażeń o 1 kratkę, Woltyżer −30% obrażeń od artylerii, granat 50% obrażeń sąsiadom celu, A19 +15 morale.
+
+Artyleria epoki VI (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie|ADR 0184]]), wszyscy: szkolenie 120 s, udźwig 0, siła obrony 0 (walczą tylko w ataku).
+
+| Jednostka | Koszt | Utrzymanie | Ogień |
+| --- | --- | --- | --- |
+| Działo 12-funtowe | 120 Dr, 40 żelaza, 5 prochu | 8 Ży/h, 3 zł/dobę | co 6 s; kartacze do 5 kratek: cel 100%, sąsiedzi 50% |
+| Haubica | 120 Dr, 35 żelaza, 6 prochu | 8 Ży/h, 3 zł/dobę | co 6 s, obszar 3×3, w Kazamatę 40% |
+| Artyleria konna | 100 Dr, 25 żelaza, 4 prochu, koń, uprząż | 6 Ży/h, 3 zł/dobę | co 4 s |
+| Rakiety | 60 Dr, 10 żelaza, 8 prochu | 4 Ży/h, 1 zł/dobę | co 6 s, obszar 3×3, rozrzut do 2 kratek |
+
+Rozstawianie: 4 s po każdym ruchu, z A20 2 s.
+
+Obrona epoki VI (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort|ADR 0180]]), koszt bazowy Dr/Ka/Ży/Zł i czas:
+
+| Budynek | Koszt | Czas | Wytrzymałość | Ogień |
+| --- | --- | --- | --- | --- |
+| Stok | 10/20/5/0 | 10 s | nie do zburzenia | kule nad nim 75%, wróg na nim +15 … +35% |
+| Kazamata | 150/150/100/12 | 70 s | ×400% | strzały i 3 działa |
+| Reduta | 130/90/60/6 | 50 s | ×300% | 1 działo bez Prochowni |
+| Fort zewnętrzny | 140/110/70/8 | 60 s | ×350% | strzały i 1 działo, zasięg 12 |
+
 ---
 
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)

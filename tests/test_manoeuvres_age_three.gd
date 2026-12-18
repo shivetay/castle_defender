@@ -11,8 +11,8 @@ const T := DefensePlan.Task
 const C := RecruitmentConfig.UnitClass
 const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20261129151927_manoeuvres_age_three.sql"
-## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#460: manewry 0..11).
-const PLAN_MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
+## Najnowsze `private.check_plan` i `private.plan_techs_problem` (#1089: manewry 0..13).
+const PLAN_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 
 
 ## Zamek jak w test_attack_plan: donżon w pierścieniu palisady z bramą w dolnym boku.
@@ -457,8 +457,9 @@ func test_server_ranges_match_game() -> bool:
 		assert_true(plan_sql.contains("'%s'" % key), "klucz %s" % key)
 	var tasks := DefensePlan.TASK_NAMES.size()
 	# najnowsza wersja `private.defense_order_ok` (#692: Na machiny = 10)
-	assert_true(plan_sql.contains("TASKS = %d" % tasks), "liczba zadań w komentarzu")
-	assert_true(plan_sql.contains("private.json_int(e -> 1, 0, %d)" % (tasks - 1)), "zadania w funkcji")
+	var tasks_sql := FileAccess.get_file_as_string("res://supabase/migrations/20261206120000_cavalry_hunt.sql")
+	assert_true(tasks_sql.contains("TASKS = %d" % tasks), "liczba zadań w komentarzu")
+	assert_true(tasks_sql.contains("private.json_int(e -> 1, 0, %d)" % (tasks - 1)), "zadania w funkcji")
 	assert_true(sql.contains("\"A11\": [2, [\"A7\"]]"), "A11 w drzewku serwera")
 	# manewr tylko z epoką i technologią z zamku atakującego (review bezpieczeństwa #106)
 	assert_true(plan_sql.contains("MANOEUVRE_AGE = %s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki manewrów w komentarzu")

@@ -5,7 +5,7 @@ extends RefCounted
 ## a `_shared/showcase.ts` przepuszcza tylko znane klucze; tu te same granice, bo klient nie ufa odpowiedzi.
 ## Brak klucza albo zła wartość: bez tej nagrody (-1).
 
-const AGE_MAX := 3
+const AGE_MAX := Ages.COUNT - 1
 const SEASON_MAX := 100000
 const LEGACY_MAX := 16
 ## Najwyższe id zestawu portretu, jak w `_shared/showcase.ts` (0..5 ligowe, wyższe na sklep).

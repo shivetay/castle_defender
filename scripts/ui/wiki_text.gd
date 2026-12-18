@@ -20,6 +20,8 @@ const NONE := "brak"
 const STARTING_GROUP := "budynek startowy zamku"
 ## Reguła Odlewni dział (#960, ADR 0130), której dane nie mówią: hasło Odlewni i Kopalni rudy.
 const FOUNDRY_IRON_TEXT := "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek."
+## Saletra (#643, ADR 0183): Prochownia bez Saletrzarni stoi. Hasło obu budynków, saletry i prochu.
+const SALTPETRE_TEXT := "Proch robi się z węgla drzewnego i saletry. Bez saletry z Saletrzarni Prochownia stoi."
 ## Budynek 3×2 obraca się przy stawianiu (#368, BuildingTypes.can_rotate).
 const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie."
 ## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
@@ -27,8 +29,17 @@ const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 
 ## Machikuły (#445, ADR 0187): reguła walki w haśle Muru, baszt i Bramy.
 const MACHICOLATION_TEXT := "Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
+## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
+const AGE_VI_DEFENSE_TEXTS := {
+	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
+	BuildingTypes.Kind.CASEMATE: ["Stoi w linii muru, a kurtyna łączy się z nią z każdej strony, bez obracania. Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z trzech dział. Mangonela słabo kruszy jej sklepienie, ale granaty Grenadiera biją ją mocniej.",
+			"Dwór epoki VI pozwala na 2 Kazamaty, każdy kolejny poziom Dworu na jedną więcej."],
+	BuildingTypes.Kind.REDOUBT: ["Stoi osobno przed murami: kurtyna się z nią nie łączy i nie ma tu stanowisk strzelców. Działo (po badaniu Otwory strzelnicze) ma własny zapas prochu, więc strzela bez Prochowni. Granaty Grenadiera biją ją mocniej.", OUTWORK_LIMIT_TEXT],
+	BuildingTypes.Kind.LUNETTE: ["Stoi osobno przed murami, a grot sam patrzy od Dworu. Strzela z łuków i z działa, które sięga dalej niż w basztach. Działo wymaga badania Otwory strzelnicze i gotowej Prochowni.", OUTWORK_LIMIT_TEXT],
+}
+const OUTWORK_LIMIT_TEXT := "Dwór epoki VI pozwala na 1 taki budynek, od VI.3 na 2, a od VI.5 na 3. Reduty i Forty zewnętrzne liczą się osobno."
 ## Limit budynków produkcji i Magazynu (#1025, ADR 0145) i wytwórców (ADR 0150): liczby z BuildConfig.COUNT_LIMITS i BUILDING_SLOT_GOLD.
-const COUNT_LIMIT_TEXT := "Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do V. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
+const COUNT_LIMIT_TEXT := "Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do VI. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
 ## Wytwórcy (ADR 0150): ten sam limit w każdej epoce.
 const FLAT_LIMIT_TEXT := "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
 const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu."
@@ -112,7 +123,7 @@ static func entries(section: int, vikings: Array[String] = []) -> Array[Entry]:
 	return []
 
 
-const ROMAN: Array[String] = ["I", "II", "III", "IV", "V"]
+const ROMAN: Array[String] = ["I", "II", "III", "IV", "V", "VI"]
 
 
 ## Napis epoki do wiersza listy, np. „E. III”.
@@ -245,6 +256,14 @@ static func counter_lines(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if UnitTypes.unit_class(unit) == UnitTypes.ENGINEERING:
 		out.append(Lang.t("Machina: bez przewag klas, bije budynki i umocnienia."))
+		if BattleConfig.DEPLOY_UNITS.has(unit):
+			out.append(Lang.t("Rozstawia się: po każdym ruchu stoi chwilę, zanim strzeli."))
+		if BattleConfig.CANISTER_UNITS.has(unit):
+			out.append(Lang.t("Kartacze: wrogów tuż przed sobą bije przed budynkami, z odłamkami wokół celu."))
+		if BattleConfig.KEEP_SPARING.has(unit):
+			out.append(Lang.t("Bije budynki za murami, ale nigdy Donżon."))
+		if BattleConfig.SCATTER_UNITS.has(unit):
+			out.append(Lang.t("Rozrzut: spada blisko celu, nie zawsze w cel, i podpala drewno."))
 		return out
 	var strong: PackedStringArray = []
 	for c in UnitTypes.strong_against(unit):
@@ -267,6 +286,12 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
 	if BattleConfig.HEALERS.has(unit):
 		out.append(Lang.t("Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie."))
+	if BattleConfig.BAYONET_UNITS.has(unit):
+		out.append(Lang.t("Bagnet (po badaniu): wroga tuż obok bije mocniej i bez przeładowania."))
+	if BattleConfig.SKIRMISH_LINE_UNITS.has(unit):
+		out.append(Lang.t("Szyk rozproszony: mniej obrażeń od machin i dział."))
+	if BattleConfig.GRENADE_UNITS.has(unit):
+		out.append(Lang.t("Granat: trafia cel i wszystko tuż obok niego."))
 	return out
 
 
@@ -341,6 +366,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(TRACE_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
+	if kind == BuildingTypes.Kind.SALTPETRE_WORKS or kind == BuildingTypes.Kind.POWDER_HOUSE:
+		out.append(Lang.t(SALTPETRE_TEXT))
 	if BuildConfig.is_gold_building(kind):
 		out.append(Lang.t(GOLD_BUILDING_TEXT) % BuildConfig.GOLD_LEVELS_PER_AGE)
 	if kind == BuildingTypes.Kind.TAX_COLLECTOR:
@@ -371,6 +398,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.BASTION:
 		out.append(Lang.t(BASTION_TEXT))
 		out.append(Lang.t(CROSSFIRE_TEXT))
+	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
+		out.append(Lang.t(text))
 	if BuildingTypes.has_machicolations(kind):
 		out.append(Lang.t(MACHICOLATION_TEXT))
 	if BuildConfig.has_building_slots(kind):
@@ -454,6 +483,25 @@ static func class_entries() -> Array[Entry]:
 	eng.body.append(Lang.t("Kule dział słabiej biją ziemię i Mur obniżony (O13), a najsłabiej Kurtynę ziemną (O15)."))
 	eng.body.append(Lang.t("Jednostki: %s.") % _join(_units_of_class(UnitTypes.ENGINEERING)))
 	out.append(eng)
+	var deploy := Entry.new(Lang.t("Rozstawianie dział"), -1)
+	deploy.body.append(Lang.t("Działo epoki VI po zatrzymaniu stoi %d s, zanim strzeli. Każdy ruch liczy to od nowa.") % BattleConfig.DEPLOY_S)
+	deploy.body.append(Lang.t("Badanie %s skraca rozstawianie o połowę. Starsze działa strzelają od razu.") % TechTree.tech_name("A20"))
+	deploy.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.DEPLOY_UNITS)))
+	out.append(deploy)
+	var canister := Entry.new(Lang.t("Kartacze"), -1)
+	canister.body.append(Lang.t("Wroga najdalej o %d kratek działo bije kartaczami: cel dostaje całe obrażenia, a inni tuż obok połowę.") % BattleConfig.CANISTER_RANGE)
+	canister.body.append(Lang.t("Budynków kartacze nie ruszają. Dalej działo strzela kulą, najpierw w budynki."))
+	canister.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.CANISTER_UNITS)))
+	out.append(canister)
+	var bombard := Entry.new(Lang.t("Bombardowanie"), -1)
+	bombard.body.append(Lang.t("Manewr Haubicy: bije wskazany budynek za murami z pełnego zasięgu, aż padnie, a potem najbliższy następny."))
+	bombard.body.append(Lang.t("Donżonu nie można wskazać. Haubica i Rakiety nigdy w niego nie celują."))
+	bombard.body.append(Lang.t("Granaty Haubicy lecą nad Stokiem bez strat, ale sklepienie Kazamaty je osłabia."))
+	out.append(bombard)
+	var rockets := Entry.new(Lang.t("Rakiety"), -1)
+	rockets.body.append(Lang.t("Lecą najdalej, ale spadają do %d kratek od celu w każdą stronę i biją obszar wokół.") % BattleConfig.SCATTER_CELLS)
+	rockets.body.append(Lang.t("Podpalają drewno jak garnki Ogniomistrza, ale nie biją go mocniej."))
+	out.append(rockets)
 	out.append(squad_entry())
 	var pole := Entry.new(Lang.t("Drzewce"), -1)
 	pole.body.append(Lang.t("Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą."))
@@ -481,6 +529,25 @@ static func class_entries() -> Array[Entry]:
 	healer.body.append(Lang.t("W ataku umie tylko Szturm frontalny. Działa też w obronie."))
 	healer.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.HEALERS)))
 	out.append(healer)
+	var bayonet := Entry.new(Lang.t("Bagnet"), -1)
+	bayonet.body.append(Lang.t("Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie."))
+	bayonet.body.append(Lang.t("Nie działa ze stanowiska na murze ani przeciw wrogom na murze."))
+	bayonet.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.BAYONET_UNITS)))
+	out.append(bayonet)
+	var skirmish := Entry.new(Lang.t("Szyk rozproszony"), -1)
+	skirmish.body.append(Lang.t("Piechota w luźnym szyku dostaje mniej obrażeń od machin oblężniczych i dział, także tych w basztach."))
+	skirmish.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SKIRMISH_LINE_UNITS)))
+	out.append(skirmish)
+	var grenade := Entry.new(Lang.t("Granaty"), -1)
+	grenade.body.append(Lang.t("Cel dostaje całe obrażenia, a inni wrogowie tuż obok połowę. W ataku granat bije też budynki w zasięgu wybuchu."))
+	grenade.body.append(Lang.t("Mury i tarcze osłaniają przed granatem jak przed strzałą."))
+	grenade.body.append(Lang.t("Kazamatę i Redutę granat bije mocniej niż inne budynki."))
+	grenade.body.append(Lang.t("Granat nie podpala drewna, to robią garnki Ogniomistrza."))
+	grenade.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.GRENADE_UNITS)))
+	out.append(grenade)
+	var column := Entry.new(Lang.t("Kolumna szturmowa"), -1)
+	column.body.append(Lang.t("Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale."))
+	out.append(column)
 	var targets := Entry.new(Lang.t("Cele w ataku"), -1)
 	targets.body.append(Lang.t("Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje."))
 	targets.body.append(Lang.t("Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców."))
@@ -612,6 +679,8 @@ static func good_entries() -> Array[Entry]:
 			e.body.append(Lang.t("Biorą jednostki: %s.") % ", ".join(units))
 		if not makers.is_empty():
 			e.body.append(Lang.t("Biorą wytwórcy: %s.") % ", ".join(makers))
+		if good == GoodsConfig.Good.SALTPETRE or good == GoodsConfig.Good.POWDER:
+			e.body.append(Lang.t(SALTPETRE_TEXT))
 		out.append(e)
 	return out
 

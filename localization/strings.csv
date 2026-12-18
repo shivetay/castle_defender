@@ -72,6 +72,7 @@ Epoka II,Age II
 Epoka III,Age III
 Epoka IV,Age IV
 Epoka V,Age V
+Epoka VI,Age VI
 Fala bez gońca: bez nagrody,Unreported wave: no reward
 Fałszywy atak,Feint
 Fosa z kolcami,Spiked ditch
@@ -797,8 +798,6 @@ Od epoki III; żelazo dla ciężkich jednostek,From Age III; iron for heavy unit
 "Od epoki III; broń z żelaza, bez żelaza stoi","From Age III; iron weapons, idle without iron"
 Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and leather
 "Od epoki III; kusze z drewna, żelaza i cięciwy","From Age III; crossbows from wood, iron and string"
-"Od epoki IV; hakownice, od V muszkiety i gwintówki z żelaza","From Age IV; hook guns, from Age V muskets and rifles, from iron"
-"Od epoki IV; proch z węgla i kamienia, wybucha","From Age IV; powder from charcoal and stone, explodes"
 "Od epoki V; podwaja żelazo z Kopalni rudy","From Age V; doubles iron from the Ore mine"
 "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek.","A finished Cannon foundry doubles iron from every Ore mine: 2 iron from the same stone and charcoal. Only one per castle."
 "Większy limit drewna, kamienia i żywności","Higher limit for wood, stone and food"
@@ -986,7 +985,6 @@ jednostka Strzelec konny (efekt wkrótce),unit Mounted archer (effect soon)
 jednostka Ogniomistrz: garnki z prochem i smołą,unit Master gunner: pots of powder and pitch
 "budynek Puszkarz, jednostka Hakownik (następca Kusznika)","building Gunsmith, unit Hook gunner (succeeds the Crossbowman)"
 jednostki Taraśnica i Bombarda,units Field gun and Bombard
-"jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi","unit Culverin, guns +30% damage against stone"
 jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców,unit War wagon: mobile cover for 4 shooters
 "umiejętność władcy: +10% obrażeń w ataku, wyklucza inne umiejętności","ruler skill: +10% attack damage, excludes other skills"
 umiejętność władcy: Zdobywca i +15% łupu z PvP,ruler skill: Conqueror and +15% PvP loot
@@ -1027,7 +1025,7 @@ warunek przejścia II → III,needed for II → III
 budynek Powroźnik: lina z lnu dla Taranu i Perriery,building Ropemaker: flax rope for the Ram and Perrier
 budynek Mielerz: węgiel drzewny z drewna (#462),building Charcoal clamp: charcoal from wood
 budynek Kopalnia rudy: żelazo z kamienia i węgla (#462),building Ore mine: iron from stone and charcoal
-budynek Prochownia: proch z węgla drzewnego i kamienia,building Powder house: powder from charcoal and stone
+budynki Prochownia i Saletrzarnia: proch i saletra,buildings Powder house and Saltpetre works: powder and saltpetre
 +25% kamienia,+25% stone
 "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności","ruler skill: +10% production, excludes other skills"
 umiejętność władcy: Gospodarny i budowa -10% czasu,ruler skill: Thrifty and -10% build time
@@ -2164,7 +2162,7 @@ Dokupić miejsce: %s?,Buy a slot: %s?
 "Limit +1 w każdej epoce, do końca sezonu.","Limit +1 in every age, until the season ends."
 Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per building.
 "Nowe miejsce za %d Zł: %s, limit %d","New slot for %d Zł: %s, limit %d"
-"Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do V. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The limit of these buildings grows with the Manor's age: %s in ages I to V. Construction sites and ruins count toward it, and demolishing frees a slot."
+"Limit tych budynków rośnie z epoką Dworu: %s w epokach od I do VI. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The limit of these buildings grows with the Manor's age: %s in ages I to VI. Construction sites and ruins count toward it, and demolishing frees a slot."
 "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The castle holds at most %d of these buildings, in every Manor age. Construction sites and ruins count toward it, and demolishing frees a spot."
 "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu.","At the limit, the Build panel lets you buy at most %d slots over the limit with gold (%s). A bought slot counts in every age until the season ends."
 "- utrzymanie machin: -%d na dobę","- siege upkeep: -%d per day"
@@ -2236,7 +2234,7 @@ skrzynia %d dób,chest %d days
 Bank,Bank
 skrót:Bank,Bank
 Bank i weksle,Bank and bills of exchange
-"Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10%","Exchange becomes the Bank: +20% gold from the Mine and Tax collector, gold looted from the castle −10%"
+"Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI","Bank from the Exchange: +20% gold from Mine and Tax collector, looted gold −10%, needed for V → VI"
 +%d%% złota,+%d%% gold
 "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem.","From level %s (age V) the Exchange becomes the Bank, and the rebuild needs the Bank and bills of exchange research. The Bank adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax (%s tax and the Bank give %s). An attacker who loots your castle takes only %d%% of the gold he would take without the Bank. Rebuilding into the Bank closes the Tax collector's running day and the Mine's running cycle. The Bank keeps growing with the Manor."
 Prawo targowe,Market law
@@ -2335,6 +2333,66 @@ Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window 
 łup PvP %d/%d,PvP loot %d/%d
 Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
 "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."
+Cytadela,Citadel
+Rawelin,Ravelin
+System fortów zewnętrznych,Outer fort system
+budynek Rawelin (wkrótce),building Ravelin (soon)
+warunek przejścia V → VI,needed for V → VI
+Karabin,Carbine
+Granat,Grenade
+Fizylier,Fusilier
+Woltyżer,Voltigeur
+Grenadier,Grenadier
+skrót:Fizylier,Fusilier
+skrót:Woltyżer,Voltigeur
+skrót:Grenadier,Grenadier
+"Karabin z 6 kratek, a z bliska bagnet: +20% obrażeń i szybkie ciosy. Następca Muszkietera.","Carbine from 6 tiles, bayonet up close: +20% damage and quick stabs. Succeeds the Musketeer."
+Strzela z 8 kratek w szyku rozproszonym: −30% obrażeń od dział i machin. Następca Hajduka.,Shoots from 8 tiles in open order: −30% damage from guns and engines. Succeeds the Hajduk.
+"Rzuca granaty z 3 kratek: obszar 3×3, sąsiedzi celu dostają połowę. Następca Gwardzisty.","Throws grenades from 3 tiles: 3×3 area, units next to the target take half. Succeeds the Guardsman."
+Bagnet,Bayonet
+Kolumna szturmowa,Assault column
+Strzelcy lekcy,Light infantry
+"Muszkieter i Fizylier z bliska +20% obrażeń, w epoce VI jednostka Fizylier","Musketeer and Fusilier +20% damage up close, unit Fusilier in Age VI"
+"jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich","unit Grenadier, +15 morale for attacking light and heavy squads"
+jednostka Woltyżer (następca Hajduka),unit Voltigeur (succeeds the Hajduk)
+Bagnet (po badaniu): wroga tuż obok bije mocniej i bez przeładowania.,Bayonet (once researched): hits an adjacent enemy harder and without reloading.
+Szyk rozproszony: mniej obrażeń od machin i dział.,Open order: less damage from siege engines and guns.
+Granat: trafia cel i wszystko tuż obok niego.,Grenade: hits the target and everything right next to it.
+Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie.,"Once researched, the shooter stabs an adjacent enemy: harder and without waiting to reload."
+Nie działa ze stanowiska na murze ani przeciw wrogom na murze.,Does not work from a post on the wall or against enemies on the wall.
+Szyk rozproszony,Open order
+"Piechota w luźnym szyku dostaje mniej obrażeń od machin oblężniczych i dział, także tych w basztach.","Infantry in loose formation takes less damage from siege engines and guns, including those in towers."
+Granaty,Grenades
+"Cel dostaje całe obrażenia, a inni wrogowie tuż obok połowę. W ataku granat bije też budynki w zasięgu wybuchu.","The target takes full damage, other enemies next to it take half. When attacking, the grenade also hits buildings caught in the blast."
+Mury i tarcze osłaniają przed granatem jak przed strzałą.,Walls and shields protect from a grenade as from an arrow.
+"Granat nie podpala drewna, to robią garnki Ogniomistrza.",A grenade does not set wood on fire; the Master gunner's pots do that.
+Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale.,"Once researched, attacking squads made only of light and heavy infantry start the battle with higher morale."
+"Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny","From Age IV; hook guns, from V muskets and rifles, from VI carbines"
+Stok,Glacis
+Kazamata,Casemate
+Reduta,Redoubt
+Fort zewnętrzny,Outer fort
+skrót:Stok,Glacis
+skrót:Kazamata,Casemate
+skrót:Reduta,Redoubt
+skrót:Fort,Fort
+Glacis,Glacis
+Kazamaty sklepione,Vaulted casemates
+Reduty,Redoubts
+"budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty","building Glacis: cannonballs ricochet over it, foes on it are exposed"
+"budynek Kazamata: trzy działa, odporna na ogień stromy","building Casemate: three guns, resists steep fire"
+budynki Reduta i Fort zewnętrzny przed murami,buildings Redoubt and Outer fort in front of the walls
+"Łagodny nasyp przed murem: kule nad nim rykoszetują, a wróg na nim jest odsłonięty","Gentle slope before the wall: cannonballs ricochet over it, foes on it are exposed"
+Sklepiona baszta z trzema działami; mangonela słabo ją kruszy,Vaulted tower with three guns; the mangonel barely dents it
+Szaniec przed murami: działo z własnym zapasem prochu,Earthwork before the walls: a gun with its own powder store
+"Szaniec przed murami: strzały i działo o większym zasięgu, grot sam patrzy od Dworu","Earthwork before the walls: arrows and a longer-range gun, its tip points away from the Manor"
+"Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć.","Foes cross the Glacis without slowing down, but attackers on it are exposed: the defender's arrows and cannonballs hit them harder, more with each level. A cannonball flying over the Glacis just before its target loses part of its force against the building. Two Glacis tiles in a row are not stronger. It cannot be destroyed."
+"Stoi w linii muru, a kurtyna łączy się z nią z każdej strony, bez obracania. Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z trzech dział. Mangonela słabo kruszy jej sklepienie, ale granaty Grenadiera biją ją mocniej.","Stands in the wall line, and the curtain joins it on every side, with no turning. It shoots arrows and, once Gunports is researched and a Powder House is ready, three guns. The mangonel barely dents its vault, but the Grenadier's grenades hit it harder."
+"Dwór epoki VI pozwala na 2 Kazamaty, każdy kolejny poziom Dworu na jedną więcej.","An Age VI Manor allows 2 Casemates, each further Manor level one more."
+"Stoi osobno przed murami: kurtyna się z nią nie łączy i nie ma tu stanowisk strzelców. Działo (po badaniu Otwory strzelnicze) ma własny zapas prochu, więc strzela bez Prochowni. Granaty Grenadiera biją ją mocniej.","Stands on its own before the walls: the curtain does not join it and it has no shooter posts. Its gun (once Gunports is researched) has its own powder store, so it fires without a Powder house. The Grenadier's grenades hit it harder."
+"Stoi osobno przed murami, a grot sam patrzy od Dworu. Strzela z łuków i z działa, które sięga dalej niż w basztach. Działo wymaga badania Otwory strzelnicze i gotowej Prochowni.","Stands on its own before the walls, and its tip always points away from the Manor. It shoots arrows and a gun that reaches farther than those in towers. The gun needs Gunports researched and a finished Powder house."
+"Dwór epoki VI pozwala na 1 taki budynek, od VI.3 na 2, a od VI.5 na 3. Reduty i Forty zewnętrzne liczą się osobno.","An Age VI Manor allows 1 such building, 2 from VI.3 and 3 from VI.5. Redoubts and Outer forts are counted separately."
+Kazamatę i Redutę granat bije mocniej niż inne budynki.,Grenades hit the Casemate and the Redoubt harder than other buildings.
 "Zakup nieprzyjęty, Google odda pieniądze","Purchase not accepted, Google will refund you"
 Zakup anulowany,Purchase canceled
 "Płatność w toku, złoto dotrze po niej","Payment pending, gold arrives after it"
@@ -2393,6 +2451,49 @@ Temat perków: %s.,Perk theme: %s.
 Zmienić perk za %d Zł?,Change perk for %d Zł?
 Stracisz: %s,You lose: %s
 Dostaniesz: %s,You get: %s
+Saletrzarnia,Saltpetre works
+skrót:Saletra,Saltpetre
+"Od epoki IV; saletra na proch do Prochowni","From Age IV; saltpetre for the Powder house"
+"Proch robi się z węgla drzewnego i saletry. Bez saletry z Saletrzarni Prochownia stoi.","Gunpowder is made from charcoal and saltpetre. Without saltpetre from a Saltpetre works the Powder house stands idle."
+Działo 12-funtowe,Twelve-pounder
+Haubica,Howitzer
+Artyleria konna,Horse artillery
+Rakiety,Rockets
+skrót:Działo 12,12-pounder
+skrót:Haubica,Howitzer
+skrót:Art. konna,Horse art.
+skrót:Rakiety,Rockets
+"Ciężkie działo z 2-14 kratek co 6 s: kula w budynki, z bliska kartacze w obszar 3×3.","Heavy gun, 2-14 tiles, every 6 s: shot at buildings, canister up close in a 3×3 area."
+"Granaty z 4-13 kratek co 6 s, obszar 3×3: bije budynki za murami, ale nie Donżon.","Shells from 4-13 tiles every 6 s, 3×3 area: hits buildings behind walls, never the Keep."
+Szybkie działo polowe: kula z 3-12 kratek co 4 s w jednostki i budynki.,Fast field gun: shot from 3-12 tiles every 4 s at units and buildings.
+"Z 5-15 kratek co 6 s, obszar 3×3: rozrzut do 2 kratek, podpala drewno za murami.","5-15 tiles, every 6 s, 3×3 area: lands up to 2 tiles off, sets wood behind walls on fire."
+"jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce VI jednostka Działo 12-funtowe","unit Culverin, guns +30% damage against stone, unit Twelve-pounder in Age VI"
+Szkoła saperów,School of sappers
+jednostka Saper (efekt wkrótce),unit Sapper (effect soon)
+"jednostka Haubica, manewr Bombardowanie","unit Howitzer, manoeuvre Bombardment"
+"jednostka Artyleria konna, działa epoki VI rozstawiają się 2× szybciej","unit Horse artillery, Age VI guns deploy 2× faster"
+jednostka Rakiety: podpalają wnętrze twierdzy,unit Rockets: set the inside of the fortress on fire
+Bombardowanie,Bombardment
+Haubice biją budynek za murami,Howitzers shell a building inside
+tylko Haubica,Howitzer only
+Oddział %d: wskaż budynek za murami,Squad %d: pick a building behind the walls
+"Bombardowanie: wskaż budynek, nie Donżon","Bombardment: pick a building, not the Keep"
+"Od epoki IV; proch z węgla i saletry, wybucha","From Age IV; gunpowder from charcoal and saltpetre, explodes"
+"Rozstawia się: po każdym ruchu stoi chwilę, zanim strzeli.",Deploys: after every move it stands for a moment before firing.
+"Kartacze: wrogów tuż przed sobą bije przed budynkami, z odłamkami wokół celu.","Canister: hits enemies right in front of it before buildings, with shot spreading around the target."
+"Bije budynki za murami, ale nigdy Donżon.","Hits buildings behind the walls, but never the Keep."
+"Rozrzut: spada blisko celu, nie zawsze w cel, i podpala drewno.","Scatter: lands near the target, not always on it, and sets wood on fire."
+Rozstawianie dział,Deploying guns
+"Działo epoki VI po zatrzymaniu stoi %d s, zanim strzeli. Każdy ruch liczy to od nowa.",An Age VI gun stands for %d s after stopping before it fires. Every move starts this over.
+Badanie %s skraca rozstawianie o połowę. Starsze działa strzelają od razu.,Researching %s halves the deploying time. Older guns fire at once.
+Kartacze,Canister
+"Wroga najdalej o %d kratek działo bije kartaczami: cel dostaje całe obrażenia, a inni tuż obok połowę.","The gun hits an enemy up to %d tiles away with canister: the target takes full damage, others right next to it take half."
+"Budynków kartacze nie ruszają. Dalej działo strzela kulą, najpierw w budynki.","Canister does not harm buildings. Farther away the gun fires shot, at buildings first."
+"Manewr Haubicy: bije wskazany budynek za murami z pełnego zasięgu, aż padnie, a potem najbliższy następny.","A Howitzer manoeuvre: it shells the chosen building behind the walls from full range until it falls, then the next nearest one."
+Donżonu nie można wskazać. Haubica i Rakiety nigdy w niego nie celują.,The Keep cannot be chosen. Howitzers and Rockets never aim at it.
+"Granaty Haubicy lecą nad Stokiem bez strat, ale sklepienie Kazamaty je osłabia.","Howitzer shells fly over the Glacis unharmed, but the Casemate's vault weakens them."
+"Lecą najdalej, ale spadają do %d kratek od celu w każdą stronę i biją obszar wokół.","They fly the farthest, but land up to %d tiles off the target each way and hit the area around."
+"Podpalają drewno jak garnki Ogniomistrza, ale nie biją go mocniej.","They set wood on fire like the Master gunner's pots, but do not hit it harder."
 Cele w ataku,Targets in attack
 "Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje.","Infantry and ranged units first hit an enemy in range, then a tower that shoots at them."
 "Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców.","Then they chase an enemy in sight; with none, they wreck a nearby Economy or Crafts building."

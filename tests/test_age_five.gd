@@ -38,19 +38,15 @@ func _manor_grid(level: int) -> BuildGrid:
 
 
 func test_levels_21_to_25_are_age_five() -> bool:
-	assert_eq(Ages.COUNT, 5, "epoki I–V")
-	assert_eq(Ages.MAX_TOTAL_LEVEL, 25, "5 poziomów na epokę, 5 epok")
 	assert_eq(Ages.of_level(20), 3, "poziom 20: epoka IV")
 	assert_eq(Ages.of_level(21), 4, "poziom 21: epoka V")
 	assert_eq(Ages.of_level(25), 4, "poziom 25: epoka V")
-	assert_eq(Ages.of_level(99), 4, "ponad 25 jak epoka V")
 	for local in range(1, Ages.LEVELS_PER_AGE + 1):
 		var level := Ages.total_level(4, local)
 		assert_eq(level, 20 + local, "V.%d = %d" % [local, 20 + local])
 		assert_eq(Ages.local_level(level), local, "poziom %d w epoce V" % level)
 	assert_true(Ages.is_age_step(21) and not Ages.is_age_step(20) and not Ages.is_age_step(22), "20 → 21 zmienia epokę")
 	assert_eq(Ages.bonus_level(25), 25, "premie do poziomu 25")
-	assert_eq(Ages.bonus_level(99), 25, "najwyżej 25")
 	assert_eq(Ages.age_end(21), 25, "Dwór epoki V stoi na 25 (ADR 0123)")
 	assert_eq(Ages.short_level(21), "V.1", "krótki poziom epoki V")
 	assert_eq(Ages.level_status(21), "poziom 1/5, epoka V", "karta epoki V")
@@ -89,7 +85,6 @@ func test_o14_is_transition_tech() -> bool:
 	assert_eq(TechTree.branch("O14"), TechTree.Branch.DEFENSE, "gałąź Obrona")
 	assert_eq(TechTree.requires("O14"), ["O11", "O13"] as Array[String], "O14 wymaga O11 i O13")
 	assert_eq(Ages.transition_techs(3), ["O14", "G33"] as Array[String], "IV → V: O14 i G33 (#1040)")
-	assert_true(Ages.transition_techs(4).is_empty(), "z V dalej nie ma przejścia")
 	assert_eq(TechTree.cost_factor("O14"), 1, "koszt i czas zwykłej technologii IV")
 	# koszt i czas z miejsca w drzewku (ADR 0125): ★ z d = 3 w gałęzi Obrona
 	assert_eq(ResearchConfig.tech_cost("O14"), [16200, 27000, 10800, 15] as Array[int], "koszt z drzewka, głównie kamień")
@@ -104,7 +99,6 @@ func test_o14_is_transition_tech() -> bool:
 
 func test_transition_needs_manor_20_and_o14() -> bool:
 	assert_eq(BuildConfig.level_techs(K.MANOR, 25), ["O14", "G33"] as Array[String], "przebudowa Dworu na V wymaga O14 i G33")
-	assert_eq(Ages.transition_missing(25, _research(ALL_KEYS)), PackedStringArray(["Ostatnia epoka"]), "V to ostatnia epoka")
 	var grid := _manor_grid(25)
 	var copy := _grid()
 	copy.load_data(grid.save_data())
@@ -138,7 +132,6 @@ func test_buildings_follow_manor_into_age_five() -> bool:
 	assert_eq(BuildConfig.max_level(K.TOWER, 25), 25, "przy Dworze V wieża do V.5")
 	assert_eq(BuildConfig.max_level(K.MANOR, 1), 20, "Dwór do IV.5, epoka V zamknięta")
 	assert_eq(BuildConfig.next_level(K.MANOR, 20), 25, "Dwór IV.5 → V (ADR 0123)")
-	assert_eq(BuildConfig.next_level(K.MANOR, 25), 25, "Dwór V dalej nie rośnie")
 	assert_eq(BuildConfig.age_start_level(K.TOWER, 4), 21, "nowy budynek od epoki V na poziomie 21")
 	assert_eq(BuildGrid.keep_level_for_age(4), 21, "donżon epoki V na poziomie 21 (ADR 0027)")
 	var grid := _manor_grid(25)
@@ -150,8 +143,8 @@ func test_buildings_follow_manor_into_age_five() -> bool:
 
 ## Krzywa 21–25 (ADR 0126), TYMCZASOWA: koszt ok. +20% na poziom, czas w tym samym tempie co 16–20.
 func test_age_five_curve() -> bool:
-	assert_eq(BuildConfig.COST_PERCENT.slice(20), [23800, 28600, 34300, 41200, 49400], "koszt 21–25")
-	assert_eq(BuildConfig.TIME_MULT.slice(20), [4200, 5050, 6050, 7250, 8700], "czas 21–25")
+	assert_eq(BuildConfig.COST_PERCENT.slice(20, 25), [23800, 28600, 34300, 41200, 49400], "koszt 21–25")
+	assert_eq(BuildConfig.TIME_MULT.slice(20, 25), [4200, 5050, 6050, 7250, 8700], "czas 21–25")
 	var forts: Array[int] = []
 	for level in range(21, 26):
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
@@ -166,7 +159,7 @@ func test_age_five_curve() -> bool:
 	return true
 
 
-## Przejście 20 → 21 nic nie skraca ani nie tanieje, dla każdego rodzaju i surowca; krzywe rosną do 25.
+## Przejście 20 → 21 nic nie skraca ani nie tanieje, dla każdego rodzaju i surowca; krzywych do końca pilnuje test_age_six.
 func test_nothing_cheaper_or_shorter_on_20_to_21() -> bool:
 	for kind in K.size():
 		# Dwór ma jeden poziom na epokę (ADR 0123): jego przebudowy porównuje test_age_balance
@@ -177,10 +170,6 @@ func test_nothing_cheaper_or_shorter_on_20_to_21() -> bool:
 		for res in a.size():
 			assert_true(b[res] >= a[res], "rodzaj %d surowiec %d" % [kind, res])
 		assert_true(BuildConfig.time_ms(kind, 21) >= BuildConfig.time_ms(kind, 20), "czas rodzaju %d" % kind)
-	for t: Array in [BuildConfig.COST_PERCENT, BuildConfig.TIME_MULT]:
-		assert_eq(t.size(), Ages.MAX_TOTAL_LEVEL, "krzywa na każdy poziom")
-		for i in range(1, t.size()):
-			assert_true(int(t[i]) > int(t[i - 1]), "krzywa rośnie na poziomie %d" % (i + 1))
 	var manor_iv := BuildConfig.cost(K.MANOR, 20)
 	var manor_v := BuildConfig.cost(K.MANOR, 25)
 	for res in manor_iv.size():
@@ -207,39 +196,29 @@ func test_age_five_costs_fit_storage() -> bool:
 	return true
 
 
-## Premie poziomów 21–25 rosną w tempie 16–20 (ADR 0126): każda tabela ma 25 wartości i nic nie spada.
+## Premie poziomów 21–25 rosną w tempie 16–20 (ADR 0126): rozmiaru tabel i braku spadków pilnuje test_age_six.
 func test_age_five_bonus_tables() -> bool:
 	var prod: Dictionary = EconomyConfig.BUILDING_PRODUCTION
-	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(20), [1260, 1368, 1476, 1593, 1710], "Chata rębacza 21–25 (−10%, ADR 0145)")
-	assert_eq((prod[K.FISHER][1] as Array).slice(20), [909, 990, 1071, 1161, 1251], "Rybak 21–25 (−10%, ADR 0145)")
-	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(20), [35000, 42500, 51000, 61500, 74000], "Magazyn 21–25")
-	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(20), [1850, 1950, 2050, 2150, 2250], "tempo wytwórców 21–25")
-	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(20), [3410, 3680, 3960, 4250, 4550], "wytrzymałość 21–25")
-	assert_eq(RecruitmentConfig.TRAINING_SLOTS.slice(20), [22, 23, 24, 25, 26], "kolejka szkolenia 21–25")
-	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(20), [1310, 1420, 1540, 1660, 1790], "tempo szkolenia 21–25")
-	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE.slice(20), [22, 23, 24, 25, 26], "kolce w fosie 21–25")
-	assert_eq(BattleConfig.MOUND_RANGE_BONUS.slice(20), [5, 5, 5, 6, 6], "zasięg z Kopca 21–25")
-	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.slice(15), [64, 68, 72, 76, 80], "Młyn V.1–V.5")
-	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.size(), Ages.MAX_TOTAL_LEVEL - Ages.LEVELS_PER_AGE, "Młyn od poziomu 6")
-	var tables: Array = [prod[K.LUMBER_HUT][1], prod[K.FARM][1], prod[K.FISHER][1], prod[K.QUARRY][1],
-			EconomyConfig.WAREHOUSE_CAPACITY, GoodsConfig.LEVEL_PERCENT, BattleConfig.LEVEL_HP_PERCENT,
-			RecruitmentConfig.TRAINING_SLOTS, RecruitmentConfig.TRAINING_SPEED_PERCENT, BattleConfig.MOAT_SPIKE_DAMAGE,
-			BattleConfig.MOUND_RANGE_BONUS]
-	for t: Array in tables:
-		assert_eq(t.size(), Ages.MAX_TOTAL_LEVEL, "tabela na każdy poziom")
-		for i in range(20, t.size()):
-			assert_true(int(t[i]) >= int(t[i - 1]), "nic nie spada na poziomie %d" % (i + 1))
+	assert_eq((prod[K.LUMBER_HUT][1] as Array).slice(20, 25), [1260, 1368, 1476, 1593, 1710], "Chata rębacza 21–25 (−10%, ADR 0145)")
+	assert_eq((prod[K.FISHER][1] as Array).slice(20, 25), [909, 990, 1071, 1161, 1251], "Rybak 21–25 (−10%, ADR 0145)")
+	assert_eq(EconomyConfig.WAREHOUSE_CAPACITY.slice(20, 25), [35000, 42500, 51000, 61500, 74000], "Magazyn 21–25")
+	assert_eq(GoodsConfig.LEVEL_PERCENT.slice(20, 25), [1850, 1950, 2050, 2150, 2250], "tempo wytwórców 21–25")
+	assert_eq(BattleConfig.LEVEL_HP_PERCENT.slice(20, 25), [3410, 3680, 3960, 4250, 4550], "wytrzymałość 21–25")
+	assert_eq(RecruitmentConfig.TRAINING_SLOTS.slice(20, 25), [22, 23, 24, 25, 26], "kolejka szkolenia 21–25")
+	assert_eq(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(20, 25), [1310, 1420, 1540, 1660, 1790], "tempo szkolenia 21–25")
+	assert_eq(BattleConfig.MOAT_SPIKE_DAMAGE.slice(20, 25), [22, 23, 24, 25, 26], "kolce w fosie 21–25")
+	assert_eq(BattleConfig.MOUND_RANGE_BONUS.slice(20, 25), [5, 5, 5, 6, 6], "zasięg z Kopca 21–25")
+	assert_eq(EconomyConfig.MILL_FOOD_PERCENT.slice(15, 20), [64, 68, 72, 76, 80], "Młyn V.1–V.5")
 	return true
 
 
 func test_age_five_army_research_and_doctrines() -> bool:
-	assert_eq(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE, [10, 8, 6, 5, 4] as Array[int], "miejsca za poziom w epoce")
+	assert_eq(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE.slice(0, 5), [10, 8, 6, 5, 4] as Array[int], "miejsca za poziom w epoce")
 	assert_eq(RecruitmentConfig.manor_army(20), 145, "Dwór IV.5: 145")
 	assert_eq(RecruitmentConfig.manor_army(25), 165, "Dwór V: 145 + 4 × 5")
-	assert_eq(RecruitmentConfig.manor_army(99), 165, "ponad 25 jak 25")
 	assert_eq(ResearchConfig.BASE_COST[4], [25600, 19200, 12800, 0], "badania epoki V: 25600/19200/12800 (×4)")
 	assert_eq(ResearchConfig.BASE_TIME_S[4], 5 * 3600, "badania epoki V: 5 h")
-	assert_eq(TechTree.DOCTRINE_MAX_LEVEL, [3, 5, 5, 5, 5] as Array[int], "doktryny: wpis na każdą epokę")
+	assert_eq(TechTree.DOCTRINE_MAX_LEVEL.slice(0, 5), [3, 5, 5, 5, 5] as Array[int], "doktryny w epokach I–V")
 	assert_eq(TechTree.max_level("A1", 4), 5, "doktryny w epoce V do poziomu 5")
 	return true
 
@@ -256,42 +235,42 @@ func test_server_transition_matches_game() -> bool:
 	assert_true(sql.contains("@> '[\"O14\"]'::jsonb"), "O14 w castle_buildings_problem")
 	assert_true(sql.contains("v_keep bigint := (array[1, 6, 11, 16, 21])"), "donżon do 21")
 	assert_true(sql.contains("b.kind = 21 and b.level not in (1, 6, 11, 16, 21)"), "donżon na pierwszym poziomie epoki")
-	assert_true(sql.contains("b.level < 0 or b.level > %d" % Ages.MAX_TOTAL_LEVEL), "najwyższy poziom budynku")
-	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE)),
+	assert_true(sql.contains("b.level < 0 or b.level > %d" % Ages.total_level(4, 5)), "najwyższy poziom budynku")
+	assert_true(sql.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE.slice(0, 5))),
 			"limit armii w komentarzu")
 	assert_true(sql.contains("+ %d * least(greatest(b.level - 20, 0), 5)" % RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE[4]),
 			"limit armii epoki V w funkcji")
-	assert_true(sql.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S)), "czasy badań w komentarzu")
+	assert_true(sql.contains("BASE_TIME_S = %s" % str(ResearchConfig.BASE_TIME_S.slice(0, 5))), "czasy badań w komentarzu")
 	assert_true(sql.contains("create or replace function private.research_tech()") and sql.contains("\"O14\": ["),
 			"O14 w tabeli kosztu i czasu badań (ADR 0125)")
 	assert_true(sql.contains("when p_age >= 4 then array%s" % str(ResearchConfig.BASE_COST[4])), "koszt badań epoki V")
-	assert_true(sql.contains("DOCTRINE_MAX_LEVEL = %s" % str(TechTree.DOCTRINE_MAX_LEVEL))
-			and sql.contains("(array%s)[least(greatest(coalesce(p_age, 0), 0), 4) + 1]" % str(TechTree.DOCTRINE_MAX_LEVEL)),
+	assert_true(sql.contains("DOCTRINE_MAX_LEVEL = %s" % str(TechTree.DOCTRINE_MAX_LEVEL.slice(0, 5)))
+			and sql.contains("(array%s)[least(greatest(coalesce(p_age, 0), 0), 4) + 1]" % str(TechTree.DOCTRINE_MAX_LEVEL.slice(0, 5))),
 			"doktryny w epoce V")
 	assert_true(sql.contains("\"O14\": [3, [\"O11\", \"O13\"]]"), "O14 w drzewku serwera")
 	return true
 
 
-## Każda tablica „po poziomie” w migracji ma 25 wartości jak w grze (znaczniki w komentarzu i tablice w funkcjach).
+## Ta migracja zna poziomy do 25: 25 pierwszych wartości każdej tablicy gry (całe tablice do 30 pilnuje test_age_six).
 func test_server_tables_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(sql.contains("COST_PERCENT = %s" % str(BuildConfig.COST_PERCENT))
-			and sql.contains("(array%s)[v_lv]" % str(BuildConfig.COST_PERCENT)), "koszt")
-	assert_true(sql.contains("TIME_MULT = %s" % str(BuildConfig.TIME_MULT)), "czas")
-	assert_true(sql.contains("then 1795 + ((array%s)[p_level] - 3500) * 50 / 100" % str(BuildConfig.TIME_MULT)),
+	assert_true(sql.contains("COST_PERCENT = %s" % str(BuildConfig.COST_PERCENT.slice(0, 25)))
+			and sql.contains("(array%s)[v_lv]" % str(BuildConfig.COST_PERCENT.slice(0, 25))), "koszt")
+	assert_true(sql.contains("TIME_MULT = %s" % str(BuildConfig.TIME_MULT.slice(0, 25))), "czas")
+	assert_true(sql.contains("then 1795 + ((array%s)[p_level] - 3500) * 50 / 100" % str(BuildConfig.TIME_MULT.slice(0, 25))),
 			"umocnienia epoki V")
 	var manor_ms: Array[int] = []
-	for level in range(1, Ages.MAX_TOTAL_LEVEL + 1):
+	for level in range(1, 26):
 		@warning_ignore("integer_division")
 		manor_ms.append(BuildConfig.time_ms(K.MANOR, level) / 1000)
 	assert_true(FileAccess.get_file_as_string(MANOR_TIME_MIGRATION).contains(
 			"when p_kind = 5 then (array%s)[p_level]" % str(manor_ms)), "czas Dworu")
-	assert_true(sql.contains("MANOR_COST = %s" % str(BuildConfig.MANOR_COST)), "koszt Dworu w komentarzu")
-	assert_true(sql.contains("(array%s)[b.level]" % str(EconomyConfig.WAREHOUSE_CAPACITY)), "Magazyn")
-	assert_true(sql.contains("(array%s)[least(m.level - 5, 20)]" % str(EconomyConfig.MILL_FOOD_PERCENT)), "Młyn")
-	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), 25)]" % str(RecruitmentConfig.TRAINING_SPEED_PERCENT)),
+	assert_true(sql.contains("MANOR_COST = %s" % str(BuildConfig.MANOR_COST.slice(0, 25))), "koszt Dworu w komentarzu")
+	assert_true(sql.contains("(array%s)[b.level]" % str(EconomyConfig.WAREHOUSE_CAPACITY.slice(0, 25))), "Magazyn")
+	assert_true(sql.contains("(array%s)[least(m.level - 5, 20)]" % str(EconomyConfig.MILL_FOOD_PERCENT.slice(0, 20))), "Młyn")
+	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), 25)]" % str(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(0, 25))),
 			"tempo szkolenia")
-	assert_true(sql.contains("(array%s)[least(b.lvl, 25)]" % str(GoodsConfig.LEVEL_PERCENT)), "tempo wytwórców")
+	assert_true(sql.contains("(array%s)[least(b.lvl, 25)]" % str(GoodsConfig.LEVEL_PERCENT.slice(0, 25))), "tempo wytwórców")
 	return true
 
 
@@ -313,8 +292,6 @@ func test_age_five_palette() -> bool:
 		assert_true(Palette.AGE_V.has(col), "rampa w palecie epoki V")
 	for i in 4:
 		assert_true(Palette.AGE_V_ACCENT != Palette.FLAG_ACCENTS[i], "własny akcent epoki V, inny niż epoki %d" % (i + 1))
-	assert_eq(Palette.FLAG_ACCENTS.size(), Ages.COUNT, "kolor proporca dla każdej epoki")
-	assert_eq(Palette.BUILDING_FLAGS.size(), Ages.COUNT, "proporzec na budynkach dla każdej epoki")
 	assert_eq(BuildingArt.age_stone(4), Palette.SANDSTONE_DARK, "kamień budowli epoki V: piaskowiec")
 	assert_eq(BuildingArt.age_flag(4), Palette.AGE_V_ACCENT, "proporzec budowli epoki V")
 	assert_eq(PixelUi.frame_ramp(4)[0], Palette.BRICK_RED[0], "ramki UI epoki V z cegły")
@@ -359,7 +336,8 @@ func test_manor_age_five_art() -> bool:
 	var textures := BuildingTextures.new()
 	var t1 := textures.draw_building(K.MANOR, 25)
 	assert_true(textures.draw_building(K.MANOR, 25) == t1, "tekstura z cache, rysowana raz")
-	assert_true(textures.flags(K.MANOR, 25).size() >= 1, "proporzec epoki V łopocze")
+	assert_eq([textures.flags(K.MANOR, 23).size(), textures.flags(K.MANOR, 24).size(), textures.flags(K.MANOR, 25).size()],
+			[1, 2, 2], "od V.4 łopoczą dwa proporce epoki V")
 	return true
 
 
@@ -368,7 +346,7 @@ func test_other_buildings_look_like_iv_5() -> bool:
 	for kind in BuildingTypes.count():
 		# Dwór V, Kurtyna ziemna (mur od poziomu 21, #958, test_earth_curtain) i Odlewnia dział (#960, test_foundry)
 		# mają własny rysunek epoki V
-		if kind == K.MANOR or kind == K.TROPHY or AgeVBuildingArt.draws_wall(kind, 21) or AgeVBuildingArt.draws(kind, 21):
+		if kind == K.MANOR or kind == K.TROPHY or AgeVBuildingArt.draws_wall(kind, 21) or AgeVBuildingArt.draws(kind, 21) or AgeViBuildingArt.KINDS.has(kind):
 			continue
 		var iv := BuildingArt.make_image(kind, 20, BuildingTypes.State.INTACT, 0b1010)
 		for level in range(21, 26):
@@ -379,28 +357,14 @@ func test_other_buildings_look_like_iv_5() -> bool:
 	return true
 
 
-## Klucz tekstury nie myli poziomów 21–25 z kolejnym rodzajem budynku.
-func test_texture_keys_are_unique_up_to_level_25() -> bool:
-	var keys := {}
-	for kind in BuildingTypes.count():
-		var top := BuildingArt.TROPHY_MAX_LEVEL if kind == K.TROPHY else Ages.MAX_TOTAL_LEVEL
-		for level in range(0, top + 1):
-			var key := BuildingTextures.key(kind, level, BuildingTypes.State.INTACT, 0)
-			assert_true(not keys.has(key), "klucz rodzaju %d poziomu %d jest jedyny" % [kind, level])
-			keys[key] = true
-	return true
-
-
 ## Gracz w epoce V ma boty swojej epoki (#966) i fale epoki V; gracz epoki IV nie widzi botów epoki V (ADR 0052).
 func test_bots_and_waves_for_age_five_player() -> bool:
-	assert_eq(BotRoster.AGES, Ages.COUNT, "boty na każdą epokę")
+	assert_eq(BotRoster.AGES, 5, "boty na epoki I–V")
 	assert_eq(BotRoster.last_visible(BotRoster.COUNT, 4), BotRoster.COUNT - 1, "gracz V widzi wszystkie boty")
 	assert_eq(BotRoster.age_of(BotRoster.last_visible(BotRoster.COUNT, 4)), 4, "ostatni bot z epoki V")
 	assert_eq(BotRoster.age_of(BotRoster.last_visible(BotRoster.COUNT, 3)), 3, "gracz IV: ostatni bot z epoki IV")
 	assert_true(BotRoster.waits_for_age(BotRoster.first_of_age(4), 3), "gracz IV czeka na epokę V")
 	assert_true(not BotRoster.waits_for_age(BotRoster.COUNT, 4), "kampania nie czeka na epokę")
-	assert_eq(PveWaves.AGE_BASES.size(), Ages.COUNT, "skład fal na każdą epokę")
-	assert_eq(PveWaves.ENDLESS_GOODS.size(), Ages.COUNT, "towary fal na każdą epokę")
 	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), Ages.OPEN_COUNT - 1, "pułap fal w ostatniej otwartej epoce")
 	return true
 

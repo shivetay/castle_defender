@@ -11,6 +11,10 @@ set search_path = public, extensions;
 
 select plan(32);
 
+-- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
+-- w swojej transakcji.
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
+
 -- ---- koszt i czas od poziomu 21 ----
 select is(private.build_cost(51, 21), '{28560, 19040, 7140, 0}'::bigint[], 'Odlewnia V.1: 23800 procent kosztu bazowego');
 select is(private.build_cost(51, 25), '{59280, 39520, 14820, 0}'::bigint[], 'Odlewnia V.5: 49400 procent');

@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(22);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 44, '44 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43)');
+select is(private.unit_count(), 51, '51 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46)');
 select is(array[private.unit_carry(27), private.unit_carry(28)], array[0, 5], 'udźwig: Wieża 0, Górnik 5');
 select is(array[private.unit_upkeep(27), private.unit_upkeep(28)], array[20, 2], 'utrzymanie: Wieża 20, Górnik 2 (×2 z ADR 0145)');
 select is(array[private.unit_class(27), private.unit_class(28)], array[-1, -1], 'inżynieria poza klasami bojowymi');
@@ -19,7 +19,7 @@ select is(private.unit_res_cost(27), '{150, 0, 0, 0}'::bigint[], 'Wieża: 150 dr
 select is(private.unit_res_cost(28), '{0, 0, 15, 0}'::bigint[], 'Górnik: 15 żywności');
 select is(private.unit_goods_cost(27), '{"9": 2}'::jsonb, 'Wieża: 2 mokre skóry');
 select is(private.unit_goods_cost(28), '{}'::jsonb, 'Górnik bez towarów');
-select is(private.unit_goods_cost(44), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
+select is(private.unit_goods_cost(private.unit_count()), '{}'::jsonb, 'jednostka spoza tablicy nie kosztuje towarów');
 select is(private.unit_rules() -> 27, '[2, "A10", 46]'::jsonb, 'Wieża: epoka III, A10, Warsztat oblężniczy (#662)');
 select is(private.unit_rules() -> 28, '[2, "A30", 36]'::jsonb, 'Górnik: epoka III, A30, Kuźnia');
 select is(array[private.train_ms(27, 1), private.train_ms(28, 1)], array[150000, 30000]::bigint[],

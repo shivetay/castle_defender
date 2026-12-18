@@ -265,7 +265,7 @@ static func squad_reach(grid: BuildGrid, plan_: DefensePlan, unit: int, squad_id
 	return Battle.reach_cells(Battle.cell_origin(o.post), r, grid.terrain.size)
 
 
-## Kratki w zasięgu wszystkich zbudowanych wież zamku `grid` (z premią Kopców), bez powtórzeń, w kolejności
+## Kratki w zasięgu strzał wszystkich zbudowanych wież i Fortów zewnętrznych (Battle.shoots_arrows) zamku `grid` (z premią Kopców), bez powtórzeń, w kolejności
 ## wierszami (PlanMarks.reach rysuje je jednym obszarem).
 static func tower_reach(grid: BuildGrid) -> Array[Vector2i]:
 	var inside: Dictionary[Vector2i, bool] = {}
@@ -273,7 +273,7 @@ static func tower_reach(grid: BuildGrid) -> Array[Vector2i]:
 	ids_sorted.assign(grid.kinds.keys())
 	ids_sorted.sort()
 	for id in ids_sorted:
-		if not BuildingTypes.is_tower(grid.kinds[id]) or grid.levels[id] < 1:
+		if not Battle.shoots_arrows(grid.kinds[id]) or grid.levels[id] < 1:
 			continue
 		for c in Battle.reach_cells(Battle.structure_origin(grid.buildings[id]), Battle.planned_tower_range(grid, id),
 				grid.terrain.size):
@@ -281,9 +281,10 @@ static func tower_reach(grid: BuildGrid) -> Array[Vector2i]:
 	return _rows(grid, inside)
 
 
-## Kratki w zasięgu dział w Basztach artyleryjskich zamku `grid` (#784): pierścień TOWER_GUN_MIN_RANGE–TOWER_GUN_RANGE
+## Kratki w zasięgu dział w Basztach artyleryjskich zamku `grid` (#784): pierścień TOWER_GUN_MIN_RANGE–tower_gun_range
 ## od środka każdej baszty (jak Battle.gun_target), bez powtórzeń, wierszami. Pusto, gdy w bitwie działa by nie
-## strzelały: bez O11 w badaniach obrońcy `research` albo bez zbudowanej Prochowni (Battle.gun_supplied).
+## strzelały: bez O11 w badaniach obrońcy `research` albo bez zbudowanej Prochowni (Battle.gun_supplied), której nie
+## potrzebuje tylko Reduta (#1085, OWN_POWDER_KINDS).
 static func gun_reach(grid: BuildGrid, research: Research) -> Array[Vector2i]:
 	if research == null or not research.is_done("O11"):
 		return []
@@ -291,12 +292,12 @@ static func gun_reach(grid: BuildGrid, research: Research) -> Array[Vector2i]:
 	for id: int in grid.kinds:
 		if BattleConfig.TOWER_GUN_SUPPLY_KINDS.has(grid.kinds[id]) and grid.levels[id] >= 1:
 			supplied = true
-	if not supplied:
-		return []
 	var inside: Dictionary[Vector2i, bool] = {}
 	for id: int in grid.kinds:
-		if Battle.artillery_tower(grid.kinds[id], grid.levels[id]):
-			for c in Battle.reach_cells(Battle.structure_origin(grid.buildings[id]), BattleConfig.TOWER_GUN_RANGE,
+		if Battle.artillery_tower(grid.kinds[id], grid.levels[id]) \
+				and (supplied or BattleConfig.OWN_POWDER_KINDS.has(grid.kinds[id])):
+			for c in Battle.reach_cells(Battle.structure_origin(grid.buildings[id]),
+					BattleConfig.tower_gun_range(grid.kinds[id]),
 					grid.terrain.size, BattleConfig.TOWER_GUN_MIN_RANGE):
 				inside[c] = true
 	return _rows(grid, inside)

@@ -59,20 +59,29 @@ func test_rows_order() -> bool:
 		assert_true(codes.find(order[i - 1]) < codes.find(order[i]), "%s przed %s" % [order[i - 1], order[i]])
 	var first := codes.find("A24")
 	# za A55 stoją A13 i A14 (#626, ADR 0078), za nimi A25 (#627, ADR 0080), a dalej epoka V: A56, A57 (#957), A15 (#963) i A58 (#964);
-	# koniec epoki V liczymy z danych, żeby kolejna technologia epoki V na końcu gałęzi nie psuła testu
+	# za nimi epoka VI: A19 i A29 (#1087). Koniec epok V i VI liczymy z danych, żeby kolejna technologia na końcu gałęzi
+	# nie psuła testu
 	var last := -1
+	var last_six := -1
 	for i in codes.size():
-		if TechTree.age(codes[i]) == 4 and not TechTree.effect(codes[i]).begins_with("umiejętność władcy"):
+		if TechTree.effect(codes[i]).begins_with("umiejętność władcy"):
+			continue
+		if TechTree.age(codes[i]) == 4:
 			last = i
+		elif TechTree.age(codes[i]) == 5:
+			last_six = i
+	assert_true(last_six > last, "technologie epoki VI stoją za epoką V")
 	assert_true(last > codes.find("A25"), "technologie epoki V stoją za A25")
 	for i in codes.size():
 		if i < first:
 			assert_true(TechTree.age(codes[i]) <= 3, "%s przed technologiami epoki IV" % codes[i])
 		elif i > codes.find("A25") and i <= last:
 			assert_eq(TechTree.age(codes[i]), 4, "po A25 technologie epoki V, a jest %s" % codes[i])
-		elif i > last:
+		elif i > last and i <= last_six:
+			assert_eq(TechTree.age(codes[i]), 5, "po epoce V technologie epoki VI, a jest %s" % codes[i])
+		elif i > last_six:
 			assert_true(TechTree.effect(codes[i]).begins_with("umiejętność władcy"),
-					"po ostatniej technologii epoki V tylko perki władcy, a jest %s" % codes[i])
+					"po ostatniej technologii epoki VI tylko perki władcy, a jest %s" % codes[i])
 	return true
 
 

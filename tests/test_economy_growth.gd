@@ -5,21 +5,22 @@ extends TestCase
 ## (koszt budowy, produkcja, tempo wytwórców) ma od #262 migracja `*_age_two_balance.sql`.
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
-const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#470: Cyrulik, ADR 0190).
-const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
-## Najnowsza wersja `private.consumption_max` (#470: żywność na zioła).
-const MILL_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
-## Najnowszy koszt budowy (`private.build_cost`, od #470 z Zielarnią).
-const BUILD_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
-## Najnowsze premie technologii w `private.production_max` (#606: G8 Trójpolówka, +25% żywności).
-const BONUS_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
+## Najnowsze koszty i utrzymanie jednostek (#1089: artyleria epoki VI, ADR 0184).
+const UNITS_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
+## Najnowsza wersja `private.consumption_max` (#643: proch bez kamienia).
+const MILL_MIGRATION := "res://supabase/migrations/20270501150000_powder_from_saltpetre.sql"
+## Najnowszy koszt budowy (`private.build_cost`, od #1085 z obroną epoki VI).
+const BUILD_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
+## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
+## z liczbami ADR 0145).
+const BONUS_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowsze stawki budynków w `private.production_max` (ADR 0145: −10%).
-const PRODUCTION_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
+const PRODUCTION_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
-const RESEARCH_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #470 w migracji Cyrulika).
-const MANOR_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+const RESEARCH_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
+## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #1085 w migracji obrony epoki VI).
+const MANOR_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
 const R := EconomyConfig.Res
 
 
@@ -169,14 +170,14 @@ func test_build_cost_matches_game() -> bool:
 	assert_true(mill.contains("v_base := '" + costs + "'::jsonb"), "koszty w funkcji")
 	assert_true(sql.contains("COST_PERCENT = %s" % _list(BuildConfig.COST_PERCENT)), "krzywa kosztu w komentarzu")
 	assert_true(sql.contains("v_percent := (array%s)[v_lv];" % _list(BuildConfig.COST_PERCENT)), "krzywa w funkcji")
-	assert_true(sql.contains("* v_percent / 100 from"), "procent w funkcji")
+	assert_true(sql.contains("* v_percent / 100 + case when i = 3 then v_gold"), "procent w funkcji")
 	var manor := _list(BuildConfig.MANOR_COST)
 	var manor_sql := FileAccess.get_file_as_string(MANOR_MIGRATION)
 	assert_true(manor_sql.contains("MANOR_COST = " + manor), "Dwór w komentarzu")
 	assert_true(manor_sql.contains("('" + manor + "'::jsonb"), "Dwór w funkcji")
 	assert_true(manor_sql.contains("v_base := '" + costs + "'::jsonb"), "koszty innych budynków bez zmian")
 	assert_eq(BuildConfig.COST_PERCENT.size(), Ages.MAX_TOTAL_LEVEL, "krzywa przez wszystkie poziomy, jak v_lv 1..10")
-	# złoto za poziom budynku złota (#1036, ADR 0148): tabela poziomów 1..15 w funkcji
+	# złoto za poziom budynku złota (#1036, ADR 0148): tabela poziomów 1..18 w funkcji
 	var gold_sql := FileAccess.get_file_as_string(BUILD_MIGRATION)
 	for kind: int in BuildConfig.GOLD_LEVEL_GOLD:
 		var gold: Array[int] = []
@@ -204,9 +205,9 @@ func test_research_cost_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(RESEARCH_MIGRATION)
 	assert_true(sql.contains("RESEARCH_BASE_COST = %s" % _list(ResearchConfig.BASE_COST)), "koszty epok w komentarzu")
 	assert_true(sql.contains("COST_STEP_PERCENT = %d" % ResearchConfig.COST_STEP_PERCENT), "wzrost w komentarzu")
-	assert_eq(ResearchConfig.BASE_COST.size(), 5, "pięć epok, jak w funkcji")
-	assert_true(sql.contains("case when p_age >= 4 then array%s when p_age >= 3 then array%s when p_age >= 2 then array%s when p_age >= 1 then array%s else array%s end" % [
-			_list(ResearchConfig.BASE_COST[4] as Array), _list(ResearchConfig.BASE_COST[3] as Array),
+	assert_eq(ResearchConfig.BASE_COST.size(), 6, "sześć epok, jak w funkcji")
+	assert_true(sql.contains("case when p_age >= 5 then array%s when p_age >= 4 then array%s when p_age >= 3 then array%s when p_age >= 2 then array%s when p_age >= 1 then array%s else array%s end" % [
+			_list(ResearchConfig.BASE_COST[5] as Array), _list(ResearchConfig.BASE_COST[4] as Array), _list(ResearchConfig.BASE_COST[3] as Array),
 			_list(ResearchConfig.BASE_COST[2] as Array), _list(ResearchConfig.BASE_COST[1] as Array),
 			_list(ResearchConfig.BASE_COST[0] as Array)]), "koszty epok w funkcji")
 	assert_true(sql.contains("v_out[i] * %d / 100" % ResearchConfig.COST_STEP_PERCENT), "wzrost w funkcji")
@@ -236,8 +237,9 @@ func test_spend_tables_match_game() -> bool:
 	var latest := FileAccess.get_file_as_string(MILL_MIGRATION)
 	assert_true(latest.contains("GOODS_INPUTS = " + inputs), "wejścia wytwórców w komentarzu")
 	assert_true(latest.contains("'" + inputs + "'::jsonb"), "wejścia wytwórców w funkcji")
-	# tempo poziomów 1–20 w najnowszym `private.consumption_max` (#607)
-	assert_true(_balance_sql().contains("(array%s)[b.level] / 100 * (rec.ins" % _list(GoodsConfig.LEVEL_PERCENT)),
+	# tempo poziomów 1–30 w najnowszym `private.consumption_max` (#1084)
+	assert_true(_balance_sql().contains("(array%s)[b.level] / 100" % _list(GoodsConfig.LEVEL_PERCENT))
+			and _balance_sql().contains("* private.focus_lines(rec.kind, b.level) * (rec.ins"),
 			"tempo poziomów")
 	return true
 

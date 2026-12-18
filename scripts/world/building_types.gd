@@ -59,7 +59,7 @@ enum Kind {
 	CHAPEL,
 	## Rusznikarnia (#620, A55): hakownice z żelaza i drewna; pierwszy wytwórca epoki IV, od poziomu 16.
 	GUNSMITH,
-	## Prochownia (#616, G10, ADR 0077): proch z węgla drzewnego i kamienia; kamienny wytwórca epoki IV, od poziomu 16.
+	## Prochownia (#616, G10, ADR 0077): proch z węgla drzewnego i saletry; kamienny wytwórca epoki IV, od poziomu 16.
 	## Zniszczona w bitwie wybucha raz (BattleConfig.POWDER_BLAST_DAMAGE w sąsiadów obu stron).
 	POWDER_HOUSE,
 	## Tablica (#707, ADR 0085): stoi od startu przy Dworze jak Targ, jedna, bez poziomów, rozbiórki i przenoszenia.
@@ -103,6 +103,19 @@ enum Kind {
 	DECOY_TOWER,
 	## Zielarnia (#470, U13, ADR 0190): zioła z żywności i opatrunki z lnu dla Cyrulika; wytwórca epoki III, od poziomu 11.
 	HERBALIST,
+	## Stok (#1085, O20, ADR 0180): glacis epoki VI, kratka 1×1 od poziomu 26 stawiana odcinkami jak fosa, przechodnia i nie
+	## do zburzenia. Kule nad nim rykoszetują, a atakujący na nim jest odsłonięty (Battle.ricochet, Battle.exposed_damage).
+	GLACIS,
+	## Kazamata (#1085, O21, ADR 0180): sklepiona baszta 2×2 w linii muru od poziomu 26, trzy działa z O11, odporna na
+	## ogień stromy (BattleConfig.STEEP_FIRE_UNITS).
+	CASEMATE,
+	## Reduta (#1085, O22, ADR 0180): zamknięty szaniec 2×2 poza linią muru (is_outwork), działo z własnym zapasem prochu.
+	REDOUBT,
+	## Fort zewnętrzny (#1085, O22, ADR 0180): lunet 2×2 poza linią muru (is_outwork), strzały i działo o większym zasięgu.
+	## Grot sam patrzy od Dworu (BuildGrid.default_facing), bez pola w zapisie.
+	LUNETTE,
+	## Saletrzarnia (#643, G10, ADR 0183): saletra z żywności i drewna; kamienny wytwórca epoki IV, od poziomu 16.
+	SALTPETRE_WORKS,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -132,6 +145,8 @@ const AGE_IV_SHORT_NAMES: Dictionary[int, String] = {Kind.ROUND_TOWER: "Rondel"}
 const AGE_V_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna ziemna z okładziną"}
 ## Krótkie nazwy epoki V (#958), przed AGE_IV_SHORT_NAMES.
 const AGE_V_SHORT_NAMES: Dictionary[int, String] = {Kind.PALISADE: "Kurtyna"}
+## Nazwy epoki VI (#1084, ADR 0182): od poziomu 26 Dwór to Cytadela. Donżon i Kurtyna zachowują nazwy.
+const AGE_VI_NAMES: Dictionary[int, String] = {Kind.MANOR: "Cytadela"}
 ## Kapliczka od poziomu 6 (epoka II, #391, ADR 0059) to murowana Kaplica.
 const CHAPEL_AGE_II_NAME := "Kaplica"
 ## Odlewnia złota od poziomu MINT_LEVEL (pierwszy poziom budynku złota w epoce III, #1039, ADR 0148) to Mennica.
@@ -164,7 +179,8 @@ const NAMES: Array[String] = ["Wał grodowy", "Ostrokół", "Wrota grodowe", "St
 		"Mielerz", "Kopalnia rudy", "Kuźnia", "Płatnerz", "Warsztat samostrzałów", "Fosa zalewowa",
 		"Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia", "Tablica",
 		"Warsztat machin", "Poborca podatkowy", "Zasieki", "Powroźnik", "Trofeum sezonu", "Odlewnia dział", "Bastion",
-		"Kopalnia złota", "Odlewnia złota", "Kantor", "Fałszywe stanowisko", "Zielarnia"]
+		"Kopalnia złota", "Odlewnia złota", "Kantor", "Fałszywe stanowisko", "Zielarnia",
+		"Stok", "Kazamata", "Reduta", "Fort zewnętrzny", "Saletrzarnia"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "Rębacz", "Dwór",
 		"Łowczy", "Garbarnia", "Skórnik", "Drzewcarz", "Cięciwy", "Łukmistrz", "Grotnik", "Rymarz", "Smolarnia",
@@ -173,7 +189,7 @@ const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "R�
 		"Ogniowa", "Młyn", "Targ", "Mielerz", "Kopalnia",
 		"Kuźnia", "Płatnerz", "Kusze", "Fosa", "Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia",
 		"Tablica", "Machiny", "Poborca", "Zasieki", "Powroźnik", "Trofeum", "Odlewnia", "Bastion", "Szyb złota",
-		"Odlewnia", "Kantor", "Makieta", "Zielarnia"]
+		"Odlewnia", "Kantor", "Makieta", "Zielarnia", "Stok", "Kazamata", "Reduta", "Fort", "Saletra"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -185,19 +201,21 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(4, 4), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(3, 2),
-		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)]
+		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
+		Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Częstokół (#390) stoi za Fosą wodną. Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
 ## Płatnerz (#464), Warsztat kuszniczy (#465), Rusznikarnia (#620), Prochownia (#616) i Odlewnia dział (#960) za Smolarnią. Powroźnik (#819)
 ## stoi za Cięciwiarzem, a Zielarnia (#470) za Warsztatem kuszniczym. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
-## strzelecki (#389) i Baszta okrągła (#444) za Wieżą, a Bastion (#959) za Basztą okrągłą. Fałszywe stanowisko (#448) stoi za Kasztelanią. Warsztat oblężniczy (#662) za Strzelnicą, a Poborca podatkowy (#372), Kopalnia złota (#1036), Odlewnia złota (#1038) i Kantor (#1040) za Magazynem. Kapliczka (#391)
+## strzelecki (#389) i Baszta okrągła (#444) za Wieżą, a Bastion (#959) za Basztą okrągłą, a za nim Kazamata, Reduta i Fort
+## zewnętrzny (#1085); Stok (#1085) stoi za Częstokołem. Fałszywe stanowisko (#448) stoi za Kasztelanią. Warsztat oblężniczy (#662) za Strzelnicą, a Poborca podatkowy (#372), Kopalnia złota (#1036), Odlewnia złota (#1038) i Kantor (#1040) za Magazynem. Kapliczka (#391)
 ## na końcu, za Wieżą sygnałową.
-const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.BASTION, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.STAKES, Kind.MOUND,
+const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.BASTION, Kind.CASEMATE, Kind.REDOUBT, Kind.LUNETTE, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.STAKES, Kind.GLACIS, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
 		Kind.WAREHOUSE, Kind.TAX_COLLECTOR, Kind.GOLD_MINE, Kind.GOLD_FOUNDRY, Kind.EXCHANGE, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.ROPEMAKER, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
-		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.HERBALIST, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY, Kind.BARRACKS,
+		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.HERBALIST, Kind.GUNSMITH, Kind.SALTPETRE_WORKS, Kind.POWDER_HOUSE, Kind.FOUNDRY, Kind.BARRACKS,
 		Kind.WARBAND_HOUSE,
 		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL]
 
@@ -207,13 +225,13 @@ enum Category { DEFENSE, ECONOMY, PRODUCERS, MILITARY }
 const CATEGORY_NAMES: Array[String] = ["Umocnienia", "Gospodarka", "Wytwórcy", "Wojsko"]
 ## Rodzaje w kategoriach, w kolejności kafelków (ta sama kolejność co BUILD_BAR).
 const CATEGORIES: Array = [
-	[Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.BASTION, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.STAKES, Kind.MOUND,
+	[Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.BASTION, Kind.CASEMATE, Kind.REDOUBT, Kind.LUNETTE, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.STAKES, Kind.GLACIS, Kind.MOUND,
 			Kind.SEAL_HOUSE],
 	[Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL, Kind.WAREHOUSE,
 			Kind.TAX_COLLECTOR, Kind.GOLD_MINE, Kind.GOLD_FOUNDRY, Kind.EXCHANGE],
 	[Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.ROPEMAKER, Kind.BOWYER,
 			Kind.FLETCHER, Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
-			Kind.CROSSBOW_WORKSHOP, Kind.HERBALIST, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY],
+			Kind.CROSSBOW_WORKSHOP, Kind.HERBALIST, Kind.GUNSMITH, Kind.SALTPETRE_WORKS, Kind.POWDER_HOUSE, Kind.FOUNDRY],
 	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE,
 			Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL],
 ]
@@ -240,12 +258,15 @@ static func count() -> int:
 ## Nazwa budynku w UI z uwzględnieniem badań i poziomu: Chata tropicieli (#28) po S3 staje się Domem
 ## zwiadowców (#92), w którym szkolą się też Zwiadowcy, a od poziomu 11 (`level`, narastająco) mury, wieża,
 ## brama i donżon mają nazwy epoki III (AGE_III_NAMES), od poziomu 16 mur i Baszta okrągła nazwy epoki IV
-## (AGE_IV_NAMES, #613, #614), a od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958). Odlewnia złota od poziomu MINT_LEVEL
+## (AGE_IV_NAMES, #613, #614), od poziomu 21 mur nazwę epoki V (AGE_V_NAMES, #958), a od
+## poziomu 26 Dwór nazwę epoki VI (AGE_VI_NAMES, #1084). Odlewnia złota od poziomu MINT_LEVEL
 ## (w skali budynku złota) to Mennica (#1039), a Kantor od poziomu BANK_LEVEL to Bank (#1041).
 ## Bez `research` i `level` nazwa z NAMES.
 static func name_of(kind: int, research: Research = null, level: int = 0) -> String:
 	if kind == Kind.SCOUT_HOUSE and research != null and research.is_done("S3"):
 		return Lang.t(SCOUT_HOUSE_S3_NAME)
+	if Ages.of_level(level) >= 5 and AGE_VI_NAMES.has(kind):
+		return Lang.t(AGE_VI_NAMES[kind])
 	if Ages.of_level(level) >= 4 and AGE_V_NAMES.has(kind):
 		return Lang.t(AGE_V_NAMES[kind])
 	if Ages.of_level(level) >= 3 and AGE_IV_NAMES.has(kind):
@@ -282,13 +303,14 @@ static func short_name_of(kind: int, level: int = 0) -> String:
 
 ## Czy budynek jest z drewna (wszystko poza wałem ziemnym, polem lnu, fosą suchą i wodną, #446, kopcem, studnią,
 ## kamieniołomem, kopalnią rudy, #462, kuźnią, #463, płatnerzem, #464, warsztatem kuszniczym, #465,
-## rusznikarnią, #620, prochownią, #616, odlewnią dział, #960, i bastionem, #959). Topór
+## rusznikarnią, #620, prochownią, #616, odlewnią dział, #960, bastionem, #959, i obroną epoki VI, #1085). Topór
 ## i ogień działają mocniej na drewno (#15). Pomost strzelecki (#389, ADR 0043) stoi na wale i ma jego
 ## reguły: nie płonie, topór nie ma premii. Baszta okrągła (#444) stoi od poziomu 11, więc jest z kamienia.
 static func is_wooden(kind: int) -> bool:
 	return not kind in [Kind.RAMPART, Kind.FLAX_FIELD, Kind.DRY_MOAT, Kind.MOUND, Kind.WELL, Kind.QUARRY,
 			Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.WATER_MOAT, Kind.PLATFORM,
-			Kind.ROUND_TOWER, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY, Kind.BASTION]
+			Kind.ROUND_TOWER, Kind.GUNSMITH, Kind.POWDER_HOUSE, Kind.FOUNDRY, Kind.BASTION, Kind.GLACIS, Kind.CASEMATE,
+			Kind.REDOUBT, Kind.LUNETTE, Kind.SALTPETRE_WORKS]
 
 
 ## Czy budynek na poziomie `level` (narastająco) jest z drewna: jak is_wooden, ale od poziomu 11 mur,
@@ -305,9 +327,9 @@ static func is_wooden_at(kind: int, level: int) -> bool:
 ## Czy przez budynek da się przejść w bitwie (#35): Fosa sucha i Fosa wodna (#446) to rowy, nie przeszkody.
 ## Nie blokują drogi pieszym i nie da się ich zburzyć, tylko spowalniają atakujących (Battle). Fosy wodnej
 ## nie przejedzie Taran atakującego (ADR 0037). Częstokół (#390, ADR 0092) też jest przejściem: rani i spowalnia
-## tylko konnicę atakującego.
+## tylko konnicę atakującego. Stok (#1085, ADR 0180) to łagodny nasyp: nikogo nie spowalnia.
 static func is_passable(kind: int) -> bool:
-	return kind == Kind.DRY_MOAT or kind == Kind.WATER_MOAT or kind == Kind.STAKES
+	return kind == Kind.DRY_MOAT or kind == Kind.WATER_MOAT or kind == Kind.STAKES or kind == Kind.GLACIS
 
 
 ## Czy to fosa (sucha albo wodna). Odcinki fosy wodnej łączą się na rysunku z każdą sąsiednią fosą.
@@ -317,9 +339,10 @@ static func is_moat(kind: int) -> bool:
 
 ## Czy rysunek zależy od maski (BuildGrid.wall_mask): wał, palisada i Pomost strzelecki (#389, autotiling murów)
 ## oraz fosy: wodna (#446) ma skarpę od strony bez sąsiedniej fosy, a obie zimą śnieg na tym brzegu (SnowCover.apply_rim),
-## biorą maskę sąsiadów N/E/S/W, a Bastion (#959) kierunek grotu (Facing).
+## biorą maskę sąsiadów N/E/S/W, Stok (#1085) maskę sąsiednich Stoków, a Bastion (#959) i Fort zewnętrzny (#1085)
+## kierunek grotu (Facing).
 static func has_mask(kind: int) -> bool:
-	return is_wall_line(kind) or is_moat(kind) or kind == Kind.BASTION
+	return is_wall_line(kind) or is_moat(kind) or kind == Kind.GLACIS or points_out(kind)
 
 
 ## Czy budynek stoi tylko przy wodzie: Rybak (#122) i Młyn wodny (#388).
@@ -395,16 +418,22 @@ static func is_wall(kind: int) -> bool:
 
 
 ## Czy budynek stawia się odcinkami 1..BuildConfig.SEGMENT_MAX kratek jednym zleceniem: wał, palisada (#371)
-## oraz Fosa sucha i Fosa wodna (#665). Odcinek ulepsza się i rozbiera w całości, a w bitwie każda kratka
+## oraz Fosa sucha i Fosa wodna (#665) i Stok (#1085). Odcinek ulepsza się i rozbiera w całości, a w bitwie każda kratka
 ## zostaje osobnym budynkiem 1×1.
 static func has_segments(kind: int) -> bool:
-	return is_wall(kind) or is_moat(kind)
+	return is_wall(kind) or is_moat(kind) or kind == Kind.GLACIS
 
 
-## Czy budynek jest basztą w linii muru: Wieża drewniana / Baszta czworoboczna, Baszta okrągła (#444) albo Bastion
-## (#959). Stoją w linii umocnień, same strzelają i mają stanowiska strzelców.
+## Czy budynek jest basztą w linii muru: Wieża drewniana / Baszta czworoboczna, Baszta okrągła (#444), Bastion (#959)
+## albo Kazamata (#1085). Stoją w linii umocnień, same strzelają i mają stanowiska strzelców.
 static func is_tower(kind: int) -> bool:
-	return kind == Kind.TOWER or kind == Kind.ROUND_TOWER or kind == Kind.BASTION
+	return kind == Kind.TOWER or kind == Kind.ROUND_TOWER or kind == Kind.BASTION or kind == Kind.CASEMATE
+
+
+## Czy budynek to dzieło zewnętrzne (#1085, ADR 0180): Reduta albo Fort zewnętrzny. Strzelają same, ale stoją poza linią
+## muru: kurtyna się z nimi nie łączy, nie zastępują odcinków i nie mają stanowisk strzelców.
+static func is_outwork(kind: int) -> bool:
+	return kind == Kind.REDOUBT or kind == Kind.LUNETTE
 
 
 ## Umocnienia, które z O9 Machikuły zrzucają kamienie (#445, ADR 0187): Mur, baszty i brama, bez Wału, Hurdycji i donżonu.
@@ -425,6 +454,12 @@ const FACING_NAMES: Array[String] = ["Pn", "Pn-Wsch", "Wsch", "Pd-Wsch", "Pd", "
 ## Czy budynek ma kierunek grotu wybierany przy stawianiu (#959): Bastion.
 static func has_facing(kind: int) -> bool:
 	return kind == Kind.BASTION
+
+
+## Czy rysunek budynku ma grot w jedną z 8 stron (BuildGrid.facing_of): Bastion (#959), wybierany przez gracza, i Fort
+## zewnętrzny (#1085), zawsze od Dworu.
+static func points_out(kind: int) -> bool:
+	return has_facing(kind) or kind == Kind.LUNETTE
 
 
 ## Następny kierunek grotu przy przycisku orientacji: o 45° zgodnie z ruchem wskazówek zegara.

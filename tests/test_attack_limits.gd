@@ -7,15 +7,12 @@ const MIGRATION := "res://supabase/migrations/20261120131426_army_limits.sql"
 ## Nowsza wersja private.food_production z Polem i spichlerzem (#35).
 const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 ## Stawki i limity do poziomu 15 (#262, #104) mają najnowsze wersje funkcji.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowszy wzór `private.army_limit`: Dwór, Kwatery i budynki klas (ADR 0168).
 const ARMY_MIGRATION := "res://supabase/migrations/20270222100000_army_limit_class_buildings.sql"
-## Najnowsze utrzymanie jednostek (#470: Cyrulik).
-const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
-## Znaczniki stawek Rybaka i Pola (ADR 0145, #1025).
-const RATES_MIGRATION := "res://supabase/migrations/20270123100000_slower_ages_numbers.sql"
-## Najnowsze `private.food_production` (#606: z G8 Trójpolówka).
-const FOOD_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
+## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025; #1089: artyleria epoki VI).
+const UNITS_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
+const FOOD_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
@@ -50,7 +47,7 @@ func test_server_constants_match_game() -> bool:
 	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	var fisher: Array = EconomyConfig.BUILDING_PRODUCTION[K.FISHER]
 	assert_eq(int(fisher[0]), R.FOOD, "Rybak daje żywność")
-	assert_true(FileAccess.get_file_as_string(RATES_MIGRATION).contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
+	assert_true(food_sql.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
 	assert_true(food_sql.contains("array%s" % str(fisher[1])), "tabela w private.food_production")
 	var g2: Array = TechTree.PRODUCTION_BONUS["G2"]
 	assert_eq(int(g2[0]), R.FOOD, "G2 dotyczy żywności")
@@ -59,7 +56,7 @@ func test_server_constants_match_game() -> bool:
 			"rodzaje budynków")
 	var per_age := RecruitmentConfig.ARMY_PER_MANOR_LEVEL_BY_AGE
 	assert_eq(per_age.size(), Ages.COUNT, "miejsca za Dwór w każdej epoce")
-	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(per_age)), "Dwór w epokach I–III")
+	assert_true(balance.contains("ARMY_PER_MANOR_LEVEL_BY_AGE = %s" % str(per_age)), "Dwór w epokach I–VI")
 	var n := Ages.LEVELS_PER_AGE
 	var army_sql := FileAccess.get_file_as_string(ARMY_MIGRATION)
 	assert_true(army_sql.contains(("select coalesce((select %d * least(greatest(b.level, 1), %d) + %d * least(greatest(b.level - %d, 0), %d)"
@@ -78,14 +75,14 @@ func test_server_constants_match_game() -> bool:
 func test_farm_food_on_server() -> bool:
 	var sql := FileAccess.get_file_as_string(BALANCE_MIGRATION)
 	assert_true(not sql.is_empty(), "migracja Pola jest")
-	# stawki od #1025 (ADR 0145: −10%) w nowszej wersji `private.food_production`
+	# stawki w najnowszej wersji `private.food_production`
 	var food_sql := FileAccess.get_file_as_string(FOOD_MIGRATION)
 	var fisher: Array = EconomyConfig.BUILDING_PRODUCTION[K.FISHER]
 	var farm: Array = EconomyConfig.BUILDING_PRODUCTION[K.FARM]
 	assert_eq(int(farm[0]), R.FOOD, "Pole daje żywność")
 	assert_true(sql.contains("FOOD_BASE = %d" % EconomyConfig.BASE_PER_HOUR[R.FOOD]), "żywność grodu")
-	assert_true(FileAccess.get_file_as_string(RATES_MIGRATION).contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
-	assert_true(FileAccess.get_file_as_string(RATES_MIGRATION).contains("FARM_FOOD = %s" % str(farm[1])), "stawki Pola")
+	assert_true(food_sql.contains("FISHER_FOOD = %s" % str(fisher[1])), "stawki Rybaka")
+	assert_true(food_sql.contains("FARM_FOOD = %s" % str(farm[1])), "stawki Pola")
 	assert_true(food_sql.contains("when %d then (array%s)" % [K.FISHER, str(fisher[1])]), "tabela Rybaka w funkcji")
 	assert_true(food_sql.contains("when %d then (array%s)" % [K.FARM, str(farm[1])]), "tabela Pola w funkcji")
 	var farm_sql := FileAccess.get_file_as_string(FARM_MIGRATION)

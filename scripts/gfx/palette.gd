@@ -81,16 +81,34 @@ const TURF: Array[Color] = [AGE_V[8], AGE_V[9]]
 const BRICK_RED: Array[Color] = [AGE_V[10], AGE_V[11], AGE_V[12]]
 const SANDSTONE: Array[Color] = [AGE_V[13], AGE_V[14]]
 const AGE_V_ACCENT: Color = AGE_V[15]
+## Paleta epoki VI (system fortów XVIII wieku, #1084, ADR 0182): 16 kolorów. Trawa, ciemne brązy drewna i ziemi oraz
+## cień są wspólne z epokami I–V, cegła i piaskowiec zostają z epoki V. Dochodzi świeższa darń, ciepły wapień narożników
+## i gzymsów, łupek z granatowym odcieniem i granat proporców.
+const AGE_VI: Array[Color] = [
+	AGE_I[0], AGE_I[1], AGE_I[2], AGE_I[3],  # 0–3 trawa
+	AGE_I[4], AGE_I[5], AGE_I[6],  # 4–6 drewno i ziemia (ciemne odcienie)
+	AGE_I[14],  # 7 cień
+	Color("587038"), Color("708a48"),  # 8–9 darń
+	Color("b3a88f"), Color("ddd3ba"),  # 10–11 ciepły wapień
+	Color("2a303c"),  # 12 łupek
+	AGE_V[11],  # 13 cegła
+	AGE_V[13],  # 14 piaskowiec
+	Color("1f2f5c"),  # 15 proporce epoki VI
+]
+const WARM_LIMESTONE: Array[Color] = [AGE_VI[10], AGE_VI[11]]
+const SLATE_NAVY: Color = AGE_VI[12]
+const AGE_VI_ACCENT: Color = AGE_VI[15]
 ## Kolor proporców każdej epoki (indeks = epoka) w UI (ramki, tarcze, wynik bitwy). Proporce na budynkach i ich
 ## łopotanie biorą kolory z BUILDING_FLAGS (#667, ADR 0071).
-const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT, AGE_IV_ACCENT, AGE_V_ACCENT]
+const FLAG_ACCENTS: Array[Color] = [ACCENT, AGE_II_ACCENT, AGE_III_ACCENT, AGE_IV_ACCENT, AGE_V_ACCENT, AGE_VI_ACCENT]
 
-## Budynki epok II–V w rzucie z góry (#667, ADR 0071): mroczniejsze rampy materiałów epok tylko dla budynków, w duchu
+## Budynki epok II–VI w rzucie z góry (#667, ADR 0071): mroczniejsze rampy materiałów epok tylko dla budynków, w duchu
 ## Palette.BUILDING. AGE_II, AGE_III i AGE_IV zostają bez zmian, bo biorą z nich ramki HUD-u (ADR 0065). Epoka II
 ## ma ciemniejszy, ciepły gont i kamień podmurówki, epoka III lekko szary wapień bez bieli (nadal najjaśniejszy
 ## kamień epok) pod przygaszoną ciemną dachówką, a epoka IV chłodny ciemny kamień pod łupkiem. Rampy mają po 4 tony
 ## (ciemny → jasny). Proporce epoki III są przygaszone, ale jaśniejsze od dachówki, więc czytelne na dachu. Epoka V
-## (#956, ADR 0126) ma piaskowiec narożników, ceglaną czerwień kurtyn i darń okładzin, a dach z łupku epoki IV.
+## (#956, ADR 0126) ma piaskowiec narożników, ceglaną czerwień kurtyn i darń okładzin, a dach z łupku epoki IV. Epoka VI
+## (#1084, ADR 0182) ma ciepły wapień i świeższą darń, a cegłę i łupek dziedziczy.
 const BUILDING_AGES: Array[Color] = [
 	Color("3d3029"), Color("54412f"), Color("6b5540"), Color("84704f"),  # 0–3 gont epoki II
 	Color("4a4743"), Color("625e58"), Color("7b766d"), Color("968f83"),  # 4–7 kamień podmurówki epoki II
@@ -105,6 +123,9 @@ const BUILDING_AGES: Array[Color] = [
 	Color("7f6a4c"), Color("9a8360"), Color("b59c74"), Color("cdb58a"),  # 31–34 piaskowiec epoki V
 	Color("4a2420"), Color("62302a"), Color("7a3e33"), Color("924e3f"),  # 35–38 cegła kurtyn epoki V
 	Color("3f4a2a"), Color("525f34"), Color("66743f"),  # 39–41 darń epoki V
+	Color("6f6655"), Color("8f846e"), Color("b0a48b"), Color("cfc4aa"),  # 42–45 ciepły wapień epoki VI
+	Color("47592e"), Color("5c7039"), Color("728747"),  # 46–48 darń epoki VI
+	Color("4661b4"),  # 49 jaśniejszy granat proporców epoki VI (czytelny na łupku)
 ]
 const ROOF_GONT: Array[Color] = [BUILDING_AGES[0], BUILDING_AGES[1], BUILDING_AGES[2], BUILDING_AGES[3]]
 const STONE_DARK: Array[Color] = [BUILDING_AGES[4], BUILDING_AGES[5], BUILDING_AGES[6], BUILDING_AGES[7]]
@@ -116,14 +137,18 @@ const ROOF_SLATE: Array[Color] = [BUILDING_AGES[21], BUILDING_AGES[22], BUILDING
 const SANDSTONE_DARK: Array[Color] = [BUILDING_AGES[31], BUILDING_AGES[32], BUILDING_AGES[33], BUILDING_AGES[34]]
 const BRICK_CURTAIN: Array[Color] = [BUILDING_AGES[35], BUILDING_AGES[36], BUILDING_AGES[37], BUILDING_AGES[38]]
 const TURF_DARK: Array[Color] = [BUILDING_AGES[39], BUILDING_AGES[40], BUILDING_AGES[41]]
+## Budowle epoki VI (#1084, ADR 0182): ciepły wapień i darń, rampy ciemny → jasny.
+const WARM_LIMESTONE_DARK: Array[Color] = [BUILDING_AGES[42], BUILDING_AGES[43], BUILDING_AGES[44], BUILDING_AGES[45]]
+const TURF_FRESH: Array[Color] = [BUILDING_AGES[46], BUILDING_AGES[47], BUILDING_AGES[48]]
 ## Cegła epoki IV (#613, ceglany pas na koronie Muru obniżonego): przygaszona czerwień budynków i proporzec epoki IV.
 const BRICK: Array[Color] = [BUILDING_AGES[25], BUILDING_AGES[26], AGE_IV_ACCENT]
 ## Markizy straganów Targu: pary (cień, wierzch) w czerwieni, ochrze i szarym błękicie.
 const AWNING: Array[Color] = [BUILDING_AGES[25], BUILDING_AGES[26], BUILDING_AGES[27], BUILDING_AGES[28],
 		BUILDING_AGES[29], BUILDING_AGES[30]]
-## Proporce na budynkach (indeks = epoka): jak FLAG_ACCENTS, ale epoka III ma przygaszony proporzec. FLAG_ACCENTS
+## Proporce na budynkach (indeks = epoka): jak FLAG_ACCENTS, ale epoka III ma przygaszony proporzec, a VI jaśniejszy. FLAG_ACCENTS
 ## zostaje dla UI (ramki, tarcze rankingu, wynik bitwy).
-const BUILDING_FLAGS: Array[Color] = [ACCENT, AGE_II_ACCENT, BUILDING_AGES[16], AGE_IV_ACCENT, AGE_V_ACCENT]
+const BUILDING_FLAGS: Array[Color] = [ACCENT, AGE_II_ACCENT, BUILDING_AGES[16], AGE_IV_ACCENT, AGE_V_ACCENT,
+		BUILDING_AGES[49]]
 
 ## Ekran tytułowy: oblężenie grodu burzową nocą. Granatowe niebo z łuną pożarów nad horyzontem,
 ## ciężkie chmury (i ich wersja w świetle błyskawicy), sylwetki gór, nocny kamień zamku w świetle

@@ -11,7 +11,7 @@ const LEVELED_MIGRATION := "res://supabase/migrations/20261127071313_defense_rea
 ## Najnowszy czas poziomów doktryn (`private.research_level_need_ms`, od #954 z tabeli `private.research_tech`).
 const TIME_MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
 ## Najnowszy najwyższy poziom doktryn na epokę (`private.doctrine_max_level`, #956 z epoką V).
-const MAX_LEVEL_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+const MAX_LEVEL_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 
 
 func _sql() -> String:
@@ -37,7 +37,7 @@ func test_constants_match_game() -> bool:
 		for n in range(2, TechTree.max_level_any(code) + 1):
 			assert_true(attack.contains("'%s:%d'" % [code, n]), "%s:%d w ograniczeniu kolumny" % [code, n])
 	assert_true(attack.contains("cardinality(attacker_techs) <= %d" % (3 + 2)), "najwyżej 3 kody i 2 poziomy")
-	# najnowsza wersja `private.doctrine_max_level` (#956): wpis na każdą epokę
+	# najnowsza wersja `private.doctrine_max_level` (#1084): wpis na każdą epokę
 	var latest := FileAccess.get_file_as_string(MAX_LEVEL_MIGRATION)
 	assert_true(latest.contains("DOCTRINE_MAX_LEVEL = %s" % str(TechTree.DOCTRINE_MAX_LEVEL)), "limity epok w komentarzu")
 	assert_eq(TechTree.DOCTRINE_MAX_LEVEL.size(), Ages.COUNT, "wpis na epokę, jak least(..., COUNT - 1) w funkcji")

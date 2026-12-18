@@ -1,6 +1,6 @@
 // ranking (#27, #242): tabela rankingu jednej epoki: PvP osobno za atak i za obronę albo PvE (punkty
 // za zamki-boty). Id gracza idzie wyłącznie z tokenu, nigdy z treści żądania.
-// Treść: {"kind": "attack" | "defense" | "pve" | "hall", "age"?: 0..4}. `age` to epoka z zakładki (ADR 0177, 0 = epoka I),
+// Treść: {"kind": "attack" | "defense" | "pve" | "hall", "age"?: 0..5}. `age` to epoka z zakładki (ADR 0177, 0 = epoka I),
 // bez niej epoka gracza (starsze wersje gry); z `hall` niedozwolone, bo Sala chwały jest wspólna.
 // Odpowiedź: {"kind", "age" (z żądania albo null), "rows": [{place, nickname, castle_name, ruler, points, is_me, showcase, league}]}: 20 najlepszych
 // z `pvp_ranking` albo `pve_ranking` i własny wiersz gracza, gdy jest niżej (tylko w jego epoce). Bez id innych graczy.
@@ -18,7 +18,7 @@ const cors = {
 
 const KINDS = new Set(["attack", "defense", "pve", "hall"]);
 // ostatnia epoka gry od 0 (Ages.COUNT - 1)
-const MAX_AGE = 4;
+const MAX_AGE = 5;
 // rodzaje nagrody głównej top 4 (`private.top_reward_kinds`)
 const TOP_REWARDS = new Set(["ruler"]);
 // `hall_of_fame_list`: najwyżej 50 sezonów po 4 miejsca (top_count do 100, więc z zapasem)

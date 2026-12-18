@@ -34,19 +34,19 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
 | A13 | Bombardy | IV | jednostki Taraśnica i Bombarda (#626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) | A12 |
-| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna | A13 |
+| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna, w epoce VI Działo 12-funtowe (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |
-| A16 | Szkoła saperów | V | jednostka Saper, manewr Podkop | A14 |
-| A17 | Bagnet | V | muszkieterzy walczą też wręcz, +20% w szturmie | A15 |
+| A16 | Szkoła saperów | V | jednostka Saper i szybszy Podkop (w drzewku od #1089 jako „efekt wkrótce”, działanie w #113, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A14 |
+| A17 | Bagnet | V | Muszkieter i Fizylier o 1 kratkę biją +20% bez wolnego przeładowania; w epoce VI jednostka Fizylier (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A15 |
 | A26 | Kopia husarska | V | jednostka Husarz | A22 |
 | A27 | Pistolet kołowy | V | jednostki Rajtar i Dragon | A15 |
-| A18 | Haubica | VI | jednostka Haubica, manewr Bombardowanie | A16 |
-| A19 | Kolumna szturmowa | VI | jednostka Grenadier, +15 morale oddziałów szturmowych | A17 |
-| A20 | Artyleria konna | VI | działa rozstawiają się o 50% szybciej | A18 |
+| A18 | Haubica | VI | jednostka Haubica, manewr Bombardowanie (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A16 |
+| A19 | Kolumna szturmowa | VI | jednostka Grenadier, +15 morale oddziałów ataku z samej lekkiej i ciężkiej piechoty (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
+| A20 | Artyleria konna | VI | jednostka Artyleria konna, działa epoki VI rozstawiają się 2 s zamiast 4 s (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |
 | A28 | Kirys i lanca | VI | jednostki Kirasjer i Ułan | A26 |
-| A29 | Strzelcy lekcy | VI | jednostka Woltyżer | A17 |
+| A29 | Strzelcy lekcy | VI | jednostka Woltyżer, następca Hajduka (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
 
 ### Atak: inżynieria i artyleria (A30–A37)
 
@@ -59,7 +59,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A32 | Petarda | V | jednostka Petardier | A16 |
 | A33 | Miny prochowe | VI | jednostka Minier | A32 |
 | A34 | Mosty pontonowe | VI | jednostka Pontonier | A16 |
-| A37 | Rakiety | VI | jednostka Rakiety | A18 |
+| A37 | Rakiety | VI | jednostka Rakiety (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |
 
 ### Atak: klasy, rekrutacja i wytwórcy (A38–A59)
 
@@ -114,13 +114,13 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V (w drzewku od #956, na razie tylko przejście, [[ADR/0126-epoka-v-szkielet-i-przejscie\|ADR 0126]]) | O11, O13 |
 | O15 | Okładziny ziemne | V | Kurtyna ziemna z okładziną (Mur od poz. 21): kule zadają 45%, A14 bez premii (#958, [[ADR/0129-kurtyna-ziemna-w-tabeli-kul\|ADR 0129]]) | O14 |
-| O16 | Rawelin | V | budynek Rawelin | O12, O14 |
+| O16 | Rawelin | V | budynek Rawelin (sam budynek w #112) | O12, O14 |
 | O17 | Krzyżowy ogień | V | Bastion: strzały i kule +25%, najpierw bije wrogów pod murem (#959, [[ADR/0139-bastion-grot-i-szyja\|ADR 0139]]) | O14 |
 | O18 | Kontrminy | V | zadanie obrony Kontrminy | O15 |
-| O19 | ★ System fortów zewnętrznych | V | warunek przejścia V → VI | O16, O17 |
-| O20 | Glacis | VI | budynek Stok, rykoszety kul | O19 |
-| O21 | Kazamaty sklepione | VI | budynek Kazamata, odporna na haubice | O17 |
-| O22 | Reduty | VI | budynek Reduta | O19 |
+| O19 | ★ System fortów zewnętrznych | V | warunek przejścia V → VI, 20 zł ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) | O16, O17 |
+| O20 | Glacis | VI | budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | O19 |
+| O21 | Kazamaty sklepione | VI | budynek Kazamata: trzy działa, odporna na ogień stromy (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | O17 |
+| O22 | Reduty | VI | budynki Reduta i Fort zewnętrzny (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | O19 |
 
 ## Gospodarka (G)
 
@@ -135,7 +135,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G7 | Prawo targowe | III | +2% złota Kopalni i Poborcy, dodawane do podatku i Banku (#449, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]); nie dotyczy budynku Targ | G5 |
 | G8 | Trójpolówka | III | +25% żywności, dodawane do Żaren i Młyna (#606, [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu\|ADR 0189]]) | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
-| G10 | Saletra | IV | budynek Prochownia: proch z węgla drzewnego i kamienia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12 |
+| G10 | Saletra | IV | budynki Prochownia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) i Saletrzarnia (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]]): proch i saletra | A12 |
 | G11 | Spichlerz chroniony | IV | +15 pkt proc. surowców chronionych przed łupem PvP: magazyn chroni 65% zamiast 50% (ustalenie #609, G8 jest od #606) | G8 |
 | G18 | Łowiectwo | I | budynek Chata łowczego (myśliwy): skóry, kość, ścięgna, pióra, trochę żywności | — |
 | G19 | Garbarstwo | I | budynek Garbarnia (wyprawiona skóra) | G18 |
@@ -153,7 +153,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G33 | ★ Bankowość | IV | budynek Kantor: skrzynia złota Poborcy i Kopalni na 10 dób zamiast 7, warunek przejścia IV → V (tylko dla zamków jeszcze w epoce IV); kosztuje 15 zł ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1040, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G32, G12 |
 | G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt od #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]) | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
-| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); nie kosztuje złota ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13, G7 |
+| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); 20 zł jako technologia przejścia ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13, G7 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |
 | G17 | Intendentura | VI | oddziały uzupełniają się 30% szybciej | G14 |
 

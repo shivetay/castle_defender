@@ -6,7 +6,7 @@ const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
 ## Najnowsze `private.pve_endless_wave` i `private.pve_wave_goods`: składy, epoki otwarte i towary po epokach
 ## (#966: proch w epoce V, fale tylko do Ages.OPEN_COUNT).
-const AGES_MIGRATION := "res://supabase/migrations/20270118100000_age_five_bots_and_waves.sql"
+const AGES_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 
 
 static func _list(a: Array) -> String:
@@ -45,8 +45,8 @@ func test_matches_migration() -> bool:
 	var goods := _list(PveWaves.ENDLESS_GOODS)
 	assert_true(ages_sql.contains("ENDLESS_GOODS = " + goods) and ages_sql.contains("'%s'::jsonb -> w[1]" % goods),
 			"towary epok")
-	assert_true(ages_sql.contains("Ages.OPEN_COUNT = %d" % Ages.OPEN_COUNT)
-			and ages_sql.contains("v_ages integer := least(jsonb_array_length(v_bases), %d);" % Ages.OPEN_COUNT),
+	assert_true(ages_sql.contains("as $$\n  select %d\n$$;" % Ages.OPEN_COUNT)
+			and ages_sql.contains("v_ages integer := least(jsonb_array_length(v_bases), private.open_ages());"),
 			"fale tylko przez epoki otwarte, jak PveWaves.open_ages")
 	assert_true(sql.contains("GOODS_PER_ENEMIES = %d" % PveWaves.GOODS_PER_ENEMIES)
 			and sql.contains("w[2] / %d" % PveWaves.GOODS_PER_ENEMIES), "towar na wrogów")

@@ -44,20 +44,25 @@ extends RefCounted
 ## Na machiny (#692, ADR 0087): konnica bije najbliższy oddział machin obrońcy (BattleConfig.HUNT_TARGETS), a bez
 ## machin najbliższego obrońcę, do którego dojedzie; nie burzy murów ani budynków. Gdy nie ma ani machin, ani
 ## obrońców w zasięgu drogi, walczy jak Szturm frontalny. Tylko konnica (klasa szybka), od epoki II z A64.
+##
+## Bombardowanie (#1089, ADR 0184): Haubice podchodzą na pełny zasięg od wskazanego budynku za murami i biją go, aż
+## padnie, a potem najbliższy następny. Cel jest obowiązkowy, a donżon nim nie będzie (Battle.bombard_target).
 
-enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY, COVER, FEINT, BREACH, SIEGE, MINE, HUNT }
+enum Manoeuvre { FRONTAL, RANGED, FIRE, FLANK, LADDERS, RAM_GATE, CONVOY, COVER, FEINT, BREACH, SIEGE, MINE, HUNT,
+	BOMBARDMENT }
 enum Start { NOW, AFTER_SECONDS, AFTER_SQUAD }
 
 const MANOEUVRE_NAMES: Array[String] = ["Szturm frontalny", "Ostrzał z dystansu", "Podpalenie", "Oskrzydlenie",
 		"Szturm z drabinami", "Taranowanie bramy", "Tabor", "Osłona", "Fałszywy atak",
-		"Wybicie wyłomu", "Wieża oblężnicza", "Podkop", "Na machiny"]
+		"Wybicie wyłomu", "Wieża oblężnicza", "Podkop", "Na machiny", "Bombardowanie"]
 ## Od której epoki manewr jest dostępny (0 = I), z notatki.
-const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2, 2, 1]
+const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2, 2, 1, 5]
 ## Technologia, która odblokowuje manewr (#12, notatka Drzewko technologiczne); pusty napis: bez badań.
 ## Osłona z A21 Ściana tarcz, Fałszywy atak z A11 Pozorowany odwrót (ADR 0030), Wybicie wyłomu z A9 Machiny
 ## przeciwwagowe, Wieża oblężnicza z A10 Wieże oblężnicze, Podkop z A30 Sztuka minierska (ADR 0049), Na machiny
-## z A64 Łowcy machin (ADR 0087).
-const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9", "A10", "A30", "A64"]
+## z A64 Łowcy machin (ADR 0087), Bombardowanie z A18 Haubica (ADR 0184).
+const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9", "A10", "A30", "A64",
+		"A18"]
 ## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
 const COVER_ENGINE_TECH := "A6"
@@ -65,9 +70,12 @@ const COVER_ENGINE_TECH := "A6"
 ## przejmuje strzałów (Battle._shield_for), tylko osłania strzelców obok (Battle.war_wagon_covers).
 const COVER_WAGON := UnitTypes.Unit.WAR_WAGON
 const COVER_WAGON_TECH := "A25"
-## Wybicie wyłomu (#459, ADR 0049): machiny, które je wykonują, od #626 (ADR 0078) też Kolubryna i Bombarda.
+## Wybicie wyłomu (#459, ADR 0049): machiny, które je wykonują, od #626 (ADR 0078) też Kolubryna i Bombarda, od #1089 Działo
+## 12-funtowe.
 const BREACH_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
-		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
+		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD, UnitTypes.Unit.TWELVE_POUNDER]
+## Bombardowanie (#1089): tylko Haubica. Serwer sprawdza to samo (`private.plan_techs_problem`).
+const BOMBARDMENT_UNITS: Array[int] = [UnitTypes.Unit.HOWITZER]
 ## Krótki opis manewru na liście wyboru (ekran planu).
 const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze",
 		"Punkt ostrzału; marsz tylko bez wroga w zasięgu",
@@ -75,13 +83,14 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 		"Taran bije bramę, piechota go osłania", "Wóz jedzie trasą i czeka na łup",
 		"Idzie przy oddziale i bierze ostrzał", "Ściąga obronę i wraca po 15 s",
 		"Machiny biją wskazany mur aż do wyłomu", "Piechota jedzie w Wieży i wchodzi na mur",
-		"Górnicy kopią pod murem aż do wyłomu", "Bije machiny wroga, bez nich szturm"]
+		"Górnicy kopią pod murem aż do wyłomu", "Bije machiny wroga, bez nich szturm",
+		"Haubice biją budynek za murami"]
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran ani Wóz",
 		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz wojenny",
 		"nie Taran, Wóz, artyleria ani Wieża", "tylko machiny bez Balisty", "tylko piechota",
-		"tylko Górnik", "tylko konnica"]
+		"tylko Górnik", "tylko konnica", "tylko Haubica"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
@@ -360,6 +369,8 @@ static func unit_can(m: int, unit: int) -> bool:
 			return unit == UnitTypes.Unit.MINER
 		Manoeuvre.HUNT:
 			return cls == RecruitmentConfig.UnitClass.FAST
+		Manoeuvre.BOMBARDMENT:
+			return BOMBARDMENT_UNITS.has(unit)
 	return true
 
 
@@ -452,6 +463,8 @@ func _order_problem(o: Order, span: Vector2i, age: int, research: Research, unit
 		return Lang.t("Oddział %d: wskaż odcinek muru lub bramę") % n
 	if o.manoeuvre == Manoeuvre.MINE and o.target == NO_TARGET:
 		return Lang.t("Oddział %d: wskaż odcinek muru") % n  # Podkop (#460): rodzaj sprawdza bitwa, jak wyżej
+	if o.manoeuvre == Manoeuvre.BOMBARDMENT and o.target == NO_TARGET:
+		return Lang.t("Oddział %d: wskaż budynek za murami") % n  # rodzaj sprawdza bitwa, jak wyżej
 	if o.manoeuvre == Manoeuvre.CONVOY and o.waypoints.is_empty():
 		return Lang.t("Oddział %d: wyznacz trasę Wozu") % n
 	if o.waypoints.size() > MAX_WAYPOINTS:

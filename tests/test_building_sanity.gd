@@ -5,15 +5,15 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql"
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #470 z Zielarnią).
-const MILL_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
+## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #1085 z obroną epoki VI) i `REQUIRED_TECH`.
+const MILL_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
-## czasy ADR 0145, od #470 w migracji Cyrulika).
-const MANOR_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
-## Najnowsza wersja `private.locked_new_building` (#1041: Bank z G15, Kantor z G33, Mennica z G32, G30–G33 przy nowych
+## czasy ADR 0145, od #1085 w migracji obrony epoki VI).
+const MANOR_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
+## `private.locked_new_building` z przejściami epok (#1041: Bank z G15, Kantor z G33, Mennica z G32, G30–G33 przy nowych
 ## przejściach I → II, II → III, III → IV i IV → V).
-const TECH_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+const TECH_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.
@@ -58,10 +58,10 @@ func test_server_time_constants_match_game() -> bool:
 	assert_true(mill.contains("FORT_KINDS = %s" % str(BuildConfig.FORT_KINDS)), "umocnienia w komentarzu")
 	assert_true(balance.contains("FORT_TIME_PERCENT = %d" % BuildConfig.FORT_TIME_PERCENT),
 			"połowa czasu w komentarzu")
-	# epoka V (poziomy 21–25, #956), IV (16–20, #607), III (11–15), potem II (6–10): mnożnik umocnienia z ostatniego
+	# epoka VI (poziomy 26–30, #1084), V (21–25, #956), IV (16–20, #607), III (11–15), potem II (6–10): mnożnik umocnienia z ostatniego
 	# poziomu poprzedniej epoki
 	var forts_sql := FileAccess.get_file_as_string(MANOR_MIGRATION)
-	for age: int in [4, 3, 2, 1]:
+	for age: int in [5, 4, 3, 2, 1]:
 		var top_level := age * Ages.LEVELS_PER_AGE
 		assert_true(forts_sql.contains("when p_kind in %s and p_level > %d" % [forts, top_level]),
 				"umocnienia epoki %d w funkcji" % (age + 1))
@@ -151,7 +151,7 @@ func test_required_tech_matches_game() -> bool:
 		parts.append("\"%d\": \"%s\"" % [kind, BuildConfig.REQUIRED_TECH[kind]])
 	var table := "{" + ", ".join(parts) + "}"
 	var sql := _sql()
-	var mill := FileAccess.get_file_as_string(TECH_MIGRATION)
+	var mill := FileAccess.get_file_as_string(MILL_MIGRATION)
 	assert_true(mill.contains("REQUIRED_TECH = " + table), "tabela w komentarzu")
 	assert_true(mill.contains("select ('" + table + "'::jsonb ->> n.kind::text)"), "tabela w funkcji")
 	assert_true(sql.contains("TOLERANCE = 5 minut łącznie"), "tolerancja łączna, nie na zapis")

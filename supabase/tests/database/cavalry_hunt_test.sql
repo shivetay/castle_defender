@@ -13,9 +13,9 @@ select plan(17);
 select lives_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 12, "target": [-1, -1], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 1)$$,
   'check_plan przyjmuje Na machiny (12)');
-select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 13, "target": [-1, -1], "waypoints": [],
+select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 14, "target": [-1, -1], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]', 1)$$, 'P0001', 'bad_plan',
-  'manewr 13 odrzucony');
+  'manewr 14 odrzucony (13 to Bombardowanie, #1089)');
 select throws_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 12, "target": [-1, -1], "waypoints": [],
     "start": 0, "start_value": 0, "retreat": 0, "flank_left": true, "hold": [5, 5]}]', 1)$$, 'P0001', 'bad_plan',
   'hold tylko przy Ostrzale, nie przy Na machiny');

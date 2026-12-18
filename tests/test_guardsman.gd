@@ -108,7 +108,7 @@ func test_recruit_only_in_age_five_with_goods() -> bool:
 func test_evolution_keeps_pikeman() -> bool:
 	assert_eq(UnitTypes.successor(U.PIKEMAN), U.GUARDSMAN, "Pikinier → Gwardzista")
 	assert_eq(UnitTypes.predecessor(U.GUARDSMAN), U.PIKEMAN, "Gwardzista po Pikinierze")
-	assert_eq(UnitTypes.successor(U.GUARDSMAN), -1, "Gwardzista bez następcy")
+	assert_eq(UnitTypes.successor(U.GUARDSMAN), U.GRENADIER, "Gwardzista → Grenadier (od #1087)")
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, 5)
 	grid.place_kind(_free_cell(grid, K.WARBAND_HOUSE), K.WARBAND_HOUSE, 1)
@@ -272,8 +272,8 @@ func test_server_migration_knows_guardsman() -> bool:
 	assert_true(sql.contains("GARRISON_UNIT_POWER = " + garrison) and sql.contains("array" + garrison), "siła w garnizonie")
 	assert_eq(Strength.unit_powers()[U.GUARDSMAN], 27, "siła 27")
 	assert_eq(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT)[U.GUARDSMAN], 30, "siła w garnizonie 30")
-	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)
-	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, Ages.MAX_TOTAL_LEVEL]),
+	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(0, 25))
+	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, 25]),
 			"tempo szkolenia do poziomu 25")
 	assert_true(sql.contains("[%d, 21, 1, {\"%d\": 1}], [%d, 21, 1, {\"%d\": 1}]]" % [K.ARMORER, G.CUIRASS, K.FORGE, G.PARTISAN]),
 			"przepisy kirysu i partyzany na końcu")
