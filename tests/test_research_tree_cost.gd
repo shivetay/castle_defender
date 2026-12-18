@@ -3,8 +3,8 @@ extends TestCase
 ## w #954 (wyliczonej skryptem poza grą), a nie z ResearchConfig.
 
 const MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
-## Najnowsza tabela `private.research_tech` (ADR 0175: badania bez złota poza technologiami przejścia).
-const TABLE_MIGRATION := "res://supabase/migrations/20270309100000_code_three_field.sql"
+## Najnowsza tabela `private.research_tech` (ADR 0175: badania bez złota poza technologiami przejścia; #1085: O20–O22; #1089: A16, A18, A20, A37).
+const TABLE_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 
 
 func test_root_tech_costs_like_before() -> bool:
@@ -32,7 +32,7 @@ func test_deeper_tech_costs_more() -> bool:
 ## Złoto kosztują tylko technologie wymagane do przejścia do następnej epoki: 5 zł w epoce II i +5 za każdą kolejną
 ## (ADR 0175). Reszta, także łańcuch złota G15, kosztuje 0.
 func test_gold_only_for_transition_techs() -> bool:
-	var want := {"G6": 5, "G31": 5, "A12": 10, "G32": 10, "O14": 15, "G33": 15}
+	var want := {"G6": 5, "G31": 5, "A12": 10, "G32": 10, "O14": 15, "G33": 15, "O19": 20, "G15": 20}
 	for code in TechTree.codes():
 		assert_eq(ResearchConfig.tech_cost(code)[EconomyConfig.Res.GOLD], int(want.get(code, 0)), "%s: złoto" % code)
 	return true

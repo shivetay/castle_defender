@@ -2,7 +2,7 @@ class_name AgeIvBuildingArt
 extends RefCounted
 ## Budowle epoki IV (#610, ADR 0060) w rzucie z góry, w stylu budynków z #667 (ADR 0071): światło z lewej góry, kolory
 ## wyłącznie z palet (chłodny kamień i łupek z Palette.BUILDING_AGES, ceglany akcent, ciemne drewno budynków),
-## faktura z PixelCanvas.hash2. Rysują się tu Rusznikarnia (#620) i Prochownia (#616), wytwórcy epoki IV: stoją tylko
+## faktura z PixelCanvas.hash2. Rysują się tu Rusznikarnia (#620), Prochownia (#616) i Saletrzarnia (#643), wytwórcy epoki IV: stoją tylko
 ## od poziomu 16, więc mają własny rysunek na każdym poziomie IV.1–IV.5 (bez przycięcia do III.5,
 ## BuildingArt.LAST_DRAWN_LEVEL), oraz Baszta artyleryjska (Baszta okrągła od poziomu 16, #614). Rysunek dostaje
 ## poziom w epoce (1–5); stany zniszczeń i obrys dokłada BuildingArt.
@@ -12,7 +12,8 @@ extends RefCounted
 const WALL_T := AgeIiiBuildingArt.WALL_T
 
 ## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5).
-const KINDS: Array[int] = [BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE]
+const KINDS: Array[int] = [BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE,
+		BuildingTypes.Kind.SALTPETRE_WORKS]
 ## Rodzaje starszych epok, które od poziomu 16 mają tu własny rysunek: Baszta okrągła jako Baszta artyleryjska (#614).
 const AGE_IV_KINDS: Array[int] = [BuildingTypes.Kind.ROUND_TOWER]
 
@@ -28,6 +29,8 @@ static func draw(img: Image, kind: int, level: int) -> void:
 			_draw_gunsmith(img, level)
 		BuildingTypes.Kind.POWDER_HOUSE:
 			_draw_powder_house(img, level)
+		BuildingTypes.Kind.SALTPETRE_WORKS:
+			_draw_saltpetre_works(img, level)
 		BuildingTypes.Kind.ROUND_TOWER:
 			_draw_artillery_tower(img, level)
 
@@ -204,3 +207,35 @@ static func _draw_powder_house(img: Image, level: int) -> void:
 		_warning_sign(img, Vector2i(1, 8), flag)
 	if level >= 5:
 		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, 0), flag)
+
+
+## Pryzma saletrzana z góry (`size` px): ziemia z nalotem saletry na wierzchu, deska od strony światła i cień od wschodu.
+static func _nitre_bed(img: Image, at: Vector2i, size: Vector2i) -> void:
+	for y in size.y:
+		for x in size.x:
+			var white := PixelCanvas.hash2(at.x + x, at.y + y, 643) % 5 < 2
+			PixelCanvas.px(img, at.x + x, at.y + y, Palette.MASONRY[3] if white else Palette.EARTH[(x + y) % 2])
+	PixelCanvas.rect(img, Rect2i(at.x - 1, at.y, 1, size.y), Palette.TIMBER[2])
+	PixelCanvas.rect(img, Rect2i(at.x + size.x, at.y, 1, size.y), Palette.BUILDING_OUTLINE)
+
+
+## Saletrzarnia (2×2, #643, ADR 0183): warzelnia z chłodnego kamienia pod dachem epoki IV, a przed nią pryzmy ziemi
+## z białym nalotem saletry. Poziomy: 1 warzelnia i jedna pryzma, 2 dym z komina i druga pryzma, 3 kocioł do warzenia
+## przy ścianie, 4 trzecia pryzma, 5 skrzynia gotowej saletry i proporzec epoki IV.
+static func _draw_saltpetre_works(img: Image, level: int) -> void:
+	var w := img.get_width()
+	var body := AgeIiiBuildingArt._shop(img, Rect2i(1, 1, 9, 4), level, 3, HouseKit.Roof.GABLE_EW, 643)
+	HouseKit.chimney(img, Vector2i(7, 2))
+	if level >= 2:
+		AgeIiiBuildingArt._smoke(img, Vector2i(8, 0), 1)
+	var beds := 1 if level < 2 else (2 if level < 4 else 3)
+	for i in beds:
+		_nitre_bed(img, Vector2i(2 + i * 5, 9), Vector2i(3, 5))
+	if level >= 3:
+		# kocioł z ługiem: żelazny brzeg i jasna saletra w środku
+		PixelCanvas.rect(img, Rect2i(w - 5, 3, 4, 4), Palette.BUILDING_OUTLINE)
+		PixelCanvas.rect(img, Rect2i(w - 4, 4, 2, 2), Palette.MASONRY[3])
+	if level >= 5:
+		HouseKit.stamp(img, Vector2i(w - 5, 0), ["bcb", "OOO"] as Array[String])
+		PixelCanvas.rect(img, Rect2i(w - 4, 0, 1, 1), Palette.MASONRY[3])
+		PixelCanvas.pennant(img, Vector2i(body.position.x + 1, 0), BuildingArt.age_flag(3))

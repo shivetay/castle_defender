@@ -16,7 +16,7 @@ część kliencka). Ostatni z etapu 4 jest Dwór zmieniający się z epokami i g
 Etap 5 (#127) zaczyna badania z #12: 34 technologie z notatki Drzewko technologiczne z epokami,
 zależnościami, efektami i ekranem drzewka. Działają premie G1 i G2 oraz w bitwie A1, A2, A7 (konnica
 +25% szybkości), O2 i O3, a manewry wymagają A3–A6. Jednostki i budynki MVP mają swoje technologie.
-S1 i S3 działają w zwiadzie (#28), O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 i G31 (G31 tylko dla zamku, który jeszcze nie przeszedł, #1038) do epoki III (#104), a A12 i G32 (G32 tylko dla zamku, który jeszcze nie przeszedł, #1039) do epoki IV (#607), a O14 i G33 (G33 tylko dla zamku, który jeszcze nie przeszedł, #1040) do epoki V. Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
+S1 i S3 działają w zwiadzie (#28), O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 i G31 (G31 tylko dla zamku, który jeszcze nie przeszedł, #1038) do epoki III (#104), a A12 i G32 (G32 tylko dla zamku, który jeszcze nie przeszedł, #1039) do epoki IV (#607), a O14 i G33 (G33 tylko dla zamku, który jeszcze nie przeszedł, #1040) do epoki V, a O19 i G15 (G15 tak samo, #1084) do epoki VI. Bazowe koszty badań są tymczasowe (notatka ich nie podaje).
 Do tego mechanizm towarów i łańcuchów produkcji z #88 (zbrojownia, przepisy wytwórców według notatki
 Klasy jednostek i produkcja) oraz 9 budynków wytwórców z #90, które produkują towary
 i wymagają zbadania swojej technologii. Doszły też budynki gospodarcze z #122: Pole lnu i Rybak,
@@ -202,6 +202,36 @@ w sekcji „Następny etap”.
   Od #966 (ADR 0141) fala epoki V ma Hajduków, Muszkieterów, Gwardzistów i Rycerza (do Rajtara, #965) i daje też
   proch, a Wyprawa ma 20 botów epoki V na poziomach 21–25 z Bastionami; jedno i drugie gracz zobaczy dopiero w epoce V.
   Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
+- Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
+  rysunek na każdym poziomie. Epoki V i VI są zamknięte (`Ages.OPEN_COUNT` = 4) i od migracji `age_six_balance` pilnuje
+  tego też serwer (`private.open_ages`): zapis z Dworem zamkniętej epoki to `building_locked`. Otwarcie epoki podnosi obie
+  liczby razem. Przejście V → VI to Dwór 25, O19 ★ System fortów zewnętrznych (po nowej O16 Rawelin i O17) i G15 ★, po 20 zł,
+  368000/303000/303000 i 140 h. Krzywa 59300–123000% kosztu i ×9000–×15000 czasu, premie w tempie 21–25, armia 3 za poziom
+  Dworu (do 180), badania od 102400/76800/51200 i 6 h. Paleta `AGE_VI`: ciepły wapień, darń, łupek i granatowy proporzec.
+  Inne budynki na 26–30 wyglądają jak na V.5, a fale epoki VI są jak w V do czasu #1092. Liczby są tymczasowe.
+- Piechota epoki VI (#1087, ADR 0179): Fizylier (A17, Plac łuczniczy), Woltyżer (A29, Kwatery) i Grenadier (A19, Dwór drużyny),
+  następcy Muszkietera, Hajduka i Gwardzisty, którzy zostają do szkolenia. A17 Bagnet jest w epoce V: Muszkieter i Fizylier
+  biją wroga o 1 kratkę +20% bez wolnego przeładowania. Woltyżer dostaje 30% mniej od artylerii i dział w basztach, granat
+  Grenadiera trafia obszar 3×3 (sąsiedzi celu połowę), a A19 daje +15 morale oddziałom ataku z samej lekkiej i ciężkiej
+  piechoty. Nowe towary od VI.1: karabin (Puszkarz) i granat (Prochownia, która wchodzi do skupienia produkcji). Migracja
+  `age_six_infantry` uczy serwer 47 jednostek, 46 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
+- Artyleria epoki VI (#1089, ADR 0184), szkoli ją Prochownia: Działo 12-funtowe (A14, z bliska kartacze 3×3), Haubica (A18,
+  granaty za mury), Artyleria konna (A20) i Rakiety (A37, rozrzut z seeda bitwy, podpalają drewno). Działa epoki VI rozstawiają
+  się 4 s po każdym ruchu, z A20 2 s. Manewr Bombardowanie: Haubica bije wskazany budynek za murami, aż padnie. W donżon Haubica
+  i Rakiety nie celują. A16 Szkoła saperów jest w drzewku epoki V jako „efekt wkrótce” (Saper w #113). Okienko odbiorców
+  wytwórcy z ponad 12 wierszami ma dwie kolumny. Migracja `age_six_artillery` uczy serwer 51 jednostek, czterech technologii
+  i manewru 13. Liczby są tymczasowe, epoka dalej zamknięta.
+- Saletra i Saletrzarnia (#643, ADR 0183): kamienny wytwórca 2×2 od IV.1 po G10, koszt bazowy 100/60/30, z własnym
+  rysunkiem IV.1–IV.5. Robi saletrę (47. towar) z 2 żywności i 1 drewna, 27–35 na godzinę. Prochownia robi z niej
+  proch: 1 węgiel drzewny i 2 saletry zamiast 2 węgla i kamienia, w tym samym tempie; bez saletry stoi, a zapas prochu zostaje.
+  Gra przenosi postęp i wagi produkcji ze starych zapisów na nowe pozycje przepisów. Migracja `saltpetre_works` uczy serwer
+  budynku i towaru, a `powder_from_saltpetre` nowego przepisu; dawny serwer przyjmuje do 2 dni po `min_code` 2700. Liczby są
+  tymczasowe.
+- Obrona epoki VI (#1085, ADR 0180): cztery nowe budynki od VI.1. Stok (O20) to odcinki 1×1 jak fosa: kule nad nim zadają
+  budynkom 75%, a atakujący na nim dostaje od strzał i kul 15–35% więcej. Kazamata (O21) stoi w linii muru, ma strzały i 3 działa,
+  a mangonela zadaje jej 40%. Reduta i Fort zewnętrzny (O22) stoją przed murami: Reduta ma działo bez Prochowni, Fort
+  strzały i działo o zasięgu 12 z grotem od Dworu. Granaty biją Kazamatę i Redutę za 150%. Limity rosną z Dworem do 6, 3 i 3.
+  Migracja `age_six_defense` uczy serwer budynków, technologii i limitów. Liczby są tymczasowe, epoka dalej zamknięta.
 - Technologie epoki V w drzewku (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (po O14), G13 Wielki piec
   (po G10 i G23), A56 Hajducy (po A55) i A57 Gwardia (po A49 i A24), w podzakładce V każdej gałęzi. Efekty są
   „wkrótce”, dopóki nie podepną ich zadania budynków i jednostek z #46. Migracja `age_five_techs` dopisuje je
@@ -276,7 +306,7 @@ w sekcji „Następny etap”.
   a obok Drabiniarza 1,4 s) i bije drewno toporem jak Topornik (×1,5, premia A1). Liczby tymczasowe. Migracja
   `mercenary` uczy serwer 32 rodzajów jednostek (wgrana na projekt 4.12.2026).
 - Prochownia (#616, ADR 0077, G10 Saletra po A12): wytwórca epoki IV, 2×2 z kamienia, od poziomu 16 (IV.1). Robi proch
-  (towar 36. w zbrojowni, ikona 5×5) z 2 węgla drzewnego i 1 kamienia, 13–17 na godzinę na IV.1–IV.5; bez węgla stoi.
+  (towar 36. w zbrojowni, ikona 5×5) z węgla drzewnego i saletry (od #643), 13–17 na godzinę na IV.1–IV.5; bez nich stoi.
   Koszt bazowy 120/80/30 i 65 s. Hakownik zużywa teraz 2 prochu. Zburzona w bitwie Prochownia wybucha raz: 60 obrażeń
   każdemu budynkowi i każdej jednostce obu stron o kratkę wokół; sąsiednia Prochownia wybucha łańcuchem, każda raz.
   Rysunek w `age_iv_building_art.gd` (kamienna komora, beczki, znak ostrzegawczy) jest inny na każdym poziomie.
@@ -618,7 +648,7 @@ w sekcji „Następny etap”.
   7 → 8), O2 (palisady obrońcy +20% wytrzymałości) i O3 (kolce w Fosie suchej, #35). Manewry wymagają technologii: Podpalenie A3,
   Oskrzydlenie A4, Drabiny A5, Taranowanie A6 (na liście Manewr są wyszarzone z tym, czego brakuje).
   Jednostki i budynki wymagają swoich technologii już wcześniej, także O1 Kopiec, G4 Kamieniołom
-  i S2 Wieża sygnałowa (#35). O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 i G31 (G31 tylko dla zamku, który jeszcze nie przeszedł, #1038) do epoki III (#104), a A12 i G32 (G32 tylko dla zamku, który jeszcze nie przeszedł, #1039) do epoki IV (#607), a O14 i G33 (G33 tylko dla zamku, który jeszcze nie przeszedł, #1040) do epoki V.
+  i S2 Wieża sygnałowa (#35). O1, G1, A7 i G30 (G30 tylko dla zamku, który jeszcze nie przeszedł, #1036) są warunkami przejścia do epoki II (#34), a G6 i G31 (G31 tylko dla zamku, który jeszcze nie przeszedł, #1038) do epoki III (#104), a A12 i G32 (G32 tylko dla zamku, który jeszcze nie przeszedł, #1039) do epoki IV (#607), a O14 i G33 (G33 tylko dla zamku, który jeszcze nie przeszedł, #1040) do epoki V, a O19 i G15 (G15 tak samo, #1084) do epoki VI.
 - `scripts/world/research_config.gd` (`ResearchConfig`): koszt i czas badań. Koszt jest stały w epoce,
   drożeją tylko doktryny (`TechTree.DOCTRINES`: A1, A2, G1, G2, technologie z samą procentową premią),
   ×1,6 za każdą wcześniejszą doktrynę epoki. Czas badania też jest stały w epoce. Doktryny gospodarcze

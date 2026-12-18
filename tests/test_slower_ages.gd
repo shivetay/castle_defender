@@ -95,16 +95,17 @@ func _castle() -> BuildGrid:
 func test_server_migration_matches_game() -> bool:
 	var sql := _sql()
 	assert_true(not sql.is_empty(), "migracja jest")
-	var manor := _list(BuildConfig.MANOR_TIME_S)
+	var manor := _list(BuildConfig.MANOR_TIME_S.slice(0, 25))
 	assert_true(sql.contains("MANOR_TIME_S = " + manor), "czasy Dworu w komentarzu")
 	assert_true(sql.contains("when p_kind = %d then (array%s)" % [K.MANOR, manor]), "czasy Dworu w funkcji")
-	var fisher: Array = (EconomyConfig.BUILDING_PRODUCTION[K.FISHER] as Array)[1]
-	var farm: Array = (EconomyConfig.BUILDING_PRODUCTION[K.FARM] as Array)[1]
+	# ta migracja zna poziomy do 25; nowsze pilnuje test_age_six
+	var fisher: Array = ((EconomyConfig.BUILDING_PRODUCTION[K.FISHER] as Array)[1] as Array).slice(0, 25)
+	var farm: Array = ((EconomyConfig.BUILDING_PRODUCTION[K.FARM] as Array)[1] as Array).slice(0, 25)
 	assert_true(sql.contains("FISHER_FOOD = " + _list(fisher)), "Rybak w komentarzu")
 	assert_true(sql.contains("FARM_FOOD = " + _list(farm)), "Pole w komentarzu")
 	assert_true(sql.contains("when %d then (array%s)" % [K.FISHER, _list(fisher)]), "Rybak w food_production")
 	assert_true(sql.contains("when %d then (array%s)" % [K.FARM, _list(farm)]), "Pole w food_production")
-	# 43 rodzaje w tej migracji; najnowsze utrzymanie z Cyrulikiem jest w *_barber_surgeon.sql (#470)
+	# 43 rodzaje jednostek w tej migracji; nowsze pilnuje test_attack_limits
 	var upkeep := _list(UnitTypes.UPKEEP.slice(0, 43))
 	assert_true(sql.contains("UPKEEP = " + upkeep), "utrzymanie w komentarzu")
 	assert_true(sql.contains("select coalesce((array%s)[unit + 1], 0)" % upkeep), "utrzymanie w unit_upkeep")

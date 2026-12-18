@@ -163,10 +163,11 @@ static func message(r: Result, target: int, left_s: int = 0) -> String:
 
 # --- Efekty (bitwa, łup, nagrody) ---------------------------------------------------------------
 
-## Czy budynek `kind` dostaje premię doktryny Murów: odcinek linii murów, baszta albo strażnica.
+## Czy budynek `kind` dostaje premię doktryny Murów: odcinek linii murów, baszta, dzieło zewnętrzne (#1085)
+## albo strażnica.
 static func walls_bonus(kind: int) -> bool:
 	return BuildingTypes.is_wall_line(kind) or BuildingTypes.is_tower(kind) \
-			or kind == BuildingTypes.Kind.WATCHTOWER
+			or BuildingTypes.is_outwork(kind) or kind == BuildingTypes.Kind.WATCHTOWER
 
 
 ## Łup z ataku na gracza z Kupiecką (dzielenie całkowite jak `end_attack`).

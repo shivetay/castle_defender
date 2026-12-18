@@ -33,11 +33,12 @@ const FREE_PATH_WEIGHT := 1.0
 const REPATH_TICKS := 15
 
 ## Wytrzymałość budynku na poziomie 1; poziomy mnożą ją jak palisadę z notatki Progresja budowy
-## (100, 150, 220, 320, 450), a poziomy epok II–V dalej, przyrost o 10 większy z każdym poziomem
-## (TYMCZASOWE, decyzje właścicielki #262, #104, #607 i #956).
+## (100, 150, 220, 320, 450), a poziomy epok II–VI dalej, przyrost o 10 większy z każdym poziomem
+## (TYMCZASOWE, decyzje właścicielki #262, #104, #607, #956 i #1084).
 const BASE_HP := 100
 const LEVEL_HP_PERCENT: Array[int] = [100, 150, 220, 320, 450, 560, 680, 810, 950, 1100,
-		1260, 1430, 1610, 1800, 2000, 2210, 2430, 2660, 2900, 3150, 3410, 3680, 3960, 4250, 4550]
+		1260, 1430, 1610, 1800, 2000, 2210, 2430, 2660, 2900, 3150, 3410, 3680, 3960, 4250, 4550,
+		4860, 5180, 5510, 5850, 6200]
 ## Mnożnik wytrzymałości rodzaju w procentach (domyślnie 100). TYMCZASOWE.
 const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.RAMPART: 150,
@@ -51,6 +52,10 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.BASTION: 350,
 	## Fałszywe stanowisko (#448, ADR 0188): makieta z desek, 20% wytrzymałości baszty na tym samym poziomie. TYMCZASOWE.
 	BuildingTypes.Kind.DECOY_TOWER: 50,
+	## Obrona epoki VI (#1085, ADR 0180). TYMCZASOWE.
+	BuildingTypes.Kind.CASEMATE: 400,
+	BuildingTypes.Kind.REDOUBT: 300,
+	BuildingTypes.Kind.LUNETTE: 350,
 	BuildingTypes.Kind.MANOR: 400,
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.
@@ -111,6 +116,9 @@ const MORALE_SQUAD_LOSS := 80
 const MORALE_GENERAL_DEATH := -20
 ## U1 Wiec grodowy: +5 morale załogi.
 const MORALE_U1_DEFENDERS := 5
+## A19 Kolumna szturmowa (#1087, ADR 0179): +15 morale oddziałów ataku złożonych tylko z piechoty lekkiej i ciężkiej.
+## TYMCZASOWE.
+const MORALE_A19_ASSAULT := 15
 ## U3 Wiara (#391, ADR 0059): +10 morale załogi.
 const MORALE_U3_DEFENDERS := 10
 ## U5 Kodeks rycerski (#606, ADR 0189): morale oddziału załogi nie spada poniżej MORALE_U5_MIN, dopóki oddział nie
@@ -168,10 +176,18 @@ const SHIELD_WALL_PERCENT := 60
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
 ## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
 ## Hakownik też (#622, ADR 0072), a Muszkieter jak Hakownik (#963, ADR 0135) i Strzelec wyborowy jak Muszkieter
-## (#964, ADR 0136).
+## (#964, ADR 0136), a od #1087 (ADR 0179) Fizylier i Woltyżer.
 const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER,
-		UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER]
+		UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR]
 const SLOW_RELOAD_PERCENT := 200
+## A17 Bagnet (#1087, ADR 0179): te jednostki biją wroga o 1 kratkę wręcz, o BAYONET_PERCENT% mocniej i bez wolnego
+## przeładowania (Battle._with_bayonet). Nie ze stanowiska na murze ani w cel na stanowisku. TYMCZASOWE.
+const BAYONET_UNITS: Array[int] = [UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.FUSILIER]
+const BAYONET_PERCENT := 120
+## Szyk rozproszony (#1087, ADR 0179): Woltyżer dostaje tyle procent obrażeń od artylerii (ARTILLERY) i dział w basztach.
+## TYMCZASOWE.
+const SKIRMISH_LINE_UNITS: Array[int] = [UnitTypes.Unit.VOLTIGEUR]
+const SKIRMISH_LINE_PERCENT := 70
 ## Strzelcy obrońcy, którzy strzelają strzałami ze zbrojowni: bez strzał przeładowują 2× dłużej (#504).
 const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
 ## Strzelcy obrońcy na bełtach ze zbrojowni: bez bełtów przeładowują 2× dłużej (#504).
@@ -199,6 +215,7 @@ const SNIPER_UNITS: Array[int] = [UnitTypes.Unit.SHARPSHOOTER]
 const SNIPER_PRIORITY_MACHINES: Array[int] = [
 	UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
 	UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+	UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
 	UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON,
 ]
 ## Leczenie w bitwie (#470, ADR 0190): co HEAL_EVERY_S sekund każdy Cyrulik leczy jedną jednostkę swojej strony w promieniu
@@ -305,33 +322,61 @@ const WAR_WAGON_RADIUS := 1
 const WAR_WAGON_SEATS := 4
 const WAR_WAGON_PERCENT := 50
 
-## Artyleria epok I–III (#105 PR (b), ADR 0046) i działa epoki IV (#626, ADR 0078). W obronie stoi bez walki
+## Artyleria epok I–III (#105 PR (b), ADR 0046) i działa epok IV (#626, ADR 0078) i VI (#1089, ADR 0184). W obronie stoi bez walki
 ## (siła obrony 0).
 const ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
-		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
+		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS]
 ## Przeładowanie w sekundach (zamiast uderzenia co sekundę): Balista 2, Perriera 3, Mangonela 4, Trebusz 6,
-## Taraśnica 3, Kolubryna 5, Bombarda 7 (#626, TYMCZASOWE).
+## Taraśnica 3, Kolubryna 5, Bombarda 7 (#626, TYMCZASOWE), Działo 12-funtowe, Haubica i Rakiety 6, Artyleria konna 4
+## (#1089, TYMCZASOWE).
 const RELOAD_S := {
 	UnitTypes.Unit.BALLISTA: 2, UnitTypes.Unit.PERRIER: 3, UnitTypes.Unit.MANGONEL: 4, UnitTypes.Unit.TREBUCHET: 6,
 	UnitTypes.Unit.FIELD_GUN: 3, UnitTypes.Unit.CULVERIN: 5, UnitTypes.Unit.BOMBARD: 7,
+	UnitTypes.Unit.TWELVE_POUNDER: 6, UnitTypes.Unit.HOWITZER: 6, UnitTypes.Unit.HORSE_ARTILLERY: 4,
+	UnitTypes.Unit.ROCKETS: 6,
 }
-## Artyleria strzelająca jak zwykły strzelec (najpierw jednostki, po drodze to, co zagradza drogę): Balista
-## i Taraśnica (#626). Reszta artylerii sama wybiera budynki (Battle._aims).
-const FREE_FIRE_ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.FIELD_GUN]
-## Kolubryna (#626, ADR 0078) bije wszystko: najbliższy budynek w zasięgu, a bez niego wroga w zasięgu.
-const ANY_TARGET_ARTILLERY: Array[int] = [UnitTypes.Unit.CULVERIN]
+## Rozstawianie (#1089, ADR 0184): działo epoki VI atakującego stoi DEPLOY_S sekund przed pierwszym strzałem, a każdy ruch
+## liczy to od nowa. Z A20 Artyleria konna stoi A20_DEPLOY_PERCENT% tego. Starsze działa strzelają od razu. TYMCZASOWE.
+const DEPLOY_UNITS: Array[int] = [UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER,
+		UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS]
+const DEPLOY_S := 4
+const A20_DEPLOY_PERCENT := 50
+## Kartacze (#1089): wroga najdalej o CANISTER_RANGE kratek (i poza martwą strefą) działo bije przed budynkami, w obszarze
+## 3×3: cel dostaje całe obrażenia, inni wrogowie AREA_UNIT_PERCENT%, budynki nic. TYMCZASOWE.
+const CANISTER_UNITS: Array[int] = [UnitTypes.Unit.TWELVE_POUNDER]
+const CANISTER_RANGE := 5
+## Machiny bijące budynki wewnątrz murów (Battle._inside_structure): Mangonela, Haubica i Rakiety (#1089).
+const INSIDE_ARTILLERY: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS]
+## Haubica i Rakiety nigdy nie strzelają w donżon (#1089, ADR 0184); obszar pocisku może go zahaczyć.
+const KEEP_SPARING: Array[int] = [UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS]
+## Rakieta spada w kratkę odległą od celu najwyżej o SCATTER_CELLS w każdej osi, losowo z RNG bitwy (#1089). TYMCZASOWE.
+const SCATTER_UNITS: Array[int] = [UnitTypes.Unit.ROCKETS]
+const SCATTER_CELLS := 2
+## Artyleria strzelająca jak zwykły strzelec (najpierw jednostki, po drodze to, co zagradza drogę): Balista,
+## Taraśnica (#626) i Artyleria konna (#1089). Reszta artylerii sama wybiera budynki (Battle._aims).
+const FREE_FIRE_ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.FIELD_GUN,
+		UnitTypes.Unit.HORSE_ARTILLERY]
+## Kolubryna (#626, ADR 0078) i Działo 12-funtowe (#1089) biją wszystko: najbliższy budynek w zasięgu, a bez niego wroga w zasięgu.
+const ANY_TARGET_ARTILLERY: Array[int] = [UnitTypes.Unit.CULVERIN, UnitTypes.Unit.TWELVE_POUNDER]
 ## Balista przebija ścianę tarcz: jej strzał nie dostaje SHIELD_WALL_PERCENT.
 const SHIELD_PIERCING: Array[int] = [UnitTypes.Unit.BALLISTA]
 ## Obszar 3×3 (promień 1 kratki wokół kratki trafienia): budynki w nim dostają pełne obrażenia, a wrogie
 ## jednostki AREA_UNIT_PERCENT%. Ogniomistrz (#625, ADR 0077) rzuca garnki z takim samym obszarem.
-const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.FIRE_MASTER]
+const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.FIRE_MASTER,
+		UnitTypes.Unit.GRENADIER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS]
 const AREA_RADIUS := 1
 const AREA_UNIT_PERCENT := 50
+## Granat (#1087, ADR 0179): jednostka, w którą leci, dostaje całe obrażenia, a inne w obszarze AREA_UNIT_PERCENT%.
+## Nie podpala i nie bije drewna mocniej (to garnki, FIRE_POT_UNITS).
+const GRENADE_UNITS: Array[int] = [UnitTypes.Unit.GRENADIER]
 ## Ogniomistrz (#625, ADR 0077): garnek z prochem i smołą bije drewniane budynki (BuildingTypes.is_wooden_at)
 ## FIRE_POT_VS_WOOD_PERCENT% (Battle.structure_damage), a każde żywe drewno w obszarze 3×3, które jeszcze nie płonie,
-## zajmuje się ogniem jak od Podpalacza (FIRE_S). TYMCZASOWE.
+## zajmuje się ogniem jak od Podpalacza (FIRE_S). Rakiety (#1089) podpalają tak samo (IGNITING_UNITS), ale nie biją drewna
+## mocniej. TYMCZASOWE.
 const FIRE_POT_UNITS: Array[int] = [UnitTypes.Unit.FIRE_MASTER]
 const FIRE_POT_VS_WOOD_PERCENT := 200
+const IGNITING_UNITS: Array[int] = [UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.ROCKETS]
 ## Prochownia (#616, ADR 0077): zniszczona wybucha raz i zadaje POWDER_BLAST_DAMAGE (bez rozrzutu) każdemu innemu
 ## żywemu budynkowi, który zachodzi na jej prostokąt powiększony o POWDER_BLAST_RADIUS kratek, i każdej żywej jednostce
 ## obu stron (poza Wieżą oblężniczą) na tym prostokącie. TYMCZASOWE.
@@ -356,14 +401,22 @@ const LOWERED_WALL_MIN_LEVEL := 16
 ## Mur od tego poziomu, czyli od epoki V, to Kurtyna ziemna z okładziną, gdy obrońca ma O15 (#958, ADR 0129).
 ## Bez O15 liczy się jak mur epoki IV (z O13 mur obniżony).
 const EARTH_CURTAIN_MIN_LEVEL := 21
-## Jednostki strzelające kulami w budynki: Taraśnica, Kolubryna i Bombarda (#626). Działa w basztach (#629) biją
+## Jednostki strzelające kulami w budynki: Taraśnica, Kolubryna i Bombarda (#626), Działo 12-funtowe i Artyleria konna
+## (#1089). Haubica miota granaty, a Rakiety to nie kule. Działa w basztach (#629) biją
 ## tylko jednostki, więc tabela materiałów ich nie dotyczy.
-const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD]
+const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HORSE_ARTILLERY]
 ## Baszta artyleryjska (#614, Baszta okrągła od poziomu 16) z O11 obrońcy: tyle miejsc na działo (Battle.gun_slots).
 ## Każde miejsce to jedna kula na przeładowanie. TYMCZASOWE.
 const ARTILLERY_TOWER_GUN_SLOTS := 1
-## Bastion (#959, ADR 0139) z O11 obrońcy: dwa miejsca na działa (jak Baszta artyleryjska, Battle.gun_slots).
-const BASTION_GUN_SLOTS := 2
+## Miejsca na działa z O11 obrońcy w budynkach, które mają je na każdym poziomie (Battle.gun_slots): Bastion (#959, ADR 0139),
+## Kazamata, Reduta i Fort zewnętrzny (#1085, ADR 0180). TYMCZASOWE.
+const GUN_SLOTS := {
+	BuildingTypes.Kind.BASTION: 2,
+	BuildingTypes.Kind.CASEMATE: 3,
+	BuildingTypes.Kind.REDOUBT: 1,
+	BuildingTypes.Kind.LUNETTE: 1,
+}
 ## O17 Krzyżowy ogień (#959): strzały i kule z Bastionu zadają tyle procent obrażeń, a Bastion bez celu z priorytetu
 ## bierze najpierw wroga pod murem (jak Baszta okrągła, brak martwych pól). TYMCZASOWE.
 const CROSSFIRE_PERCENT := 125
@@ -373,19 +426,40 @@ const CROSSFIRE_PERCENT := 125
 ## przeładowanie w sekundach. TYMCZASOWE.
 const TOWER_GUN_ATTACK := 40
 const TOWER_GUN_RANGE := 10
+## Działo Fortu zewnętrznego (#1085) stoi przed murem i sięga dalej (tower_gun_range). TYMCZASOWE.
+const LUNETTE_GUN_RANGE := 12
 ## Minimalny zasięg działa w baszcie w kratkach od środka baszty (#751, ADR 0088): bliżej martwa strefa. TYMCZASOWE.
 const TOWER_GUN_MIN_RANGE := 2
 const TOWER_GUN_RELOAD_S := 5
 const TOWER_GUN_SUPPLY_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
-## Machiny, które działo w baszcie bije najpierw (najbliższa w zasięgu): artyleria I–IV, Taran, Kot, Wieża oblężnicza
+## Budynki z własnym zapasem prochu (#1085): ich działo strzela też bez Prochowni.
+const OWN_POWDER_KINDS: Array[int] = [BuildingTypes.Kind.REDOUBT]
+## Stok (#1085, O20, ADR 0180): kula, która w ostatnich GLACIS_REACH kratkach przed celem leci nad Stokiem, zadaje budynkowi
+## tyle procent (mnoży się z materiałem), a atakujący na Stoku dostaje od strzał i kul obrońcy o GLACIS_EXPOSED_PERCENT%
+## więcej na VI.1 i o GLACIS_EXPOSED_STEP punktów procentowych więcej z każdym poziomem. TYMCZASOWE.
+const GLACIS_BALL_PERCENT := 75
+const GLACIS_REACH := 3
+const GLACIS_EXPOSED_PERCENT := 15
+const GLACIS_EXPOSED_STEP := 5
+## Ogień stromy (#1085, ADR 0180) przez sklepienie Kazamaty zadaje CASEMATE_STEEP_PERCENT%. Trebusz i Bombarda w baszty
+## i tak nie biją (WALL_ONLY), więc liczą się Mangonela i Haubica (#1089). TYMCZASOWE.
+const STEEP_FIRE_UNITS: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.HOWITZER]
+const CASEMATE_STEEP_PERCENT := 40
+## Granaty (GRENADE_UNITS) wrzucone w strzelnice Kazamaty i za wał Reduty zadają GRENADE_VS_WEAK_PERCENT% (#1085). TYMCZASOWE.
+const GRENADE_WEAK_KINDS: Array[int] = [BuildingTypes.Kind.CASEMATE, BuildingTypes.Kind.REDOUBT]
+const GRENADE_VS_WEAK_PERCENT := 150
+## Machiny, które działo w baszcie bije najpierw (najbliższa w zasięgu): artyleria, Taran, Kot, Wieża oblężnicza
 ## i Wóz bojowy. Bez machiny w zasięgu bije najbliższego atakującego.
 const TOWER_GUN_PRIORITY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
 		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
 		UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON]
 ## Na machiny (#692, ADR 0087): oddziały, na które poluje konnica z tym manewrem albo zadaniem, czyli lista działa
 ## w baszcie bez Wieży oblężniczej (decyzja właścicielki: konnica nie bije wieży).
 const HUNT_TARGETS: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
 		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
+		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
 		UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.WAR_WAGON]
 ## Ile najbliższych celów danej grupy (machiny, reszta wrogów) polowanie sprawdza drogą, zanim uzna, że nie dojedzie:
 ## granica kosztu A* na telefonie i w weryfikatorze.
@@ -412,19 +486,20 @@ const MOAT_SPEED_PERCENT := 50
 ## Fosa wodna (#446, ADR 0037): atakujący idzie po niej wpław z tylu procentami szybkości (4× wolniej), na każdym
 ## poziomie tak samo. Taran atakującego jej nie przejedzie. TYMCZASOWE.
 const WATER_MOAT_SPEED_PERCENT := 25
-## O3 Fosa z kolcami: co sekundę tyle HP traci atakujący na kratce fosy, według poziomu fosy 1–25
-## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0126).
+## O3 Fosa z kolcami: co sekundę tyle HP traci atakujący na kratce fosy, według poziomu fosy 1–30
+## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0126;
+## 26–30 epoka VI: ADR 0182).
 const MOAT_SPIKE_DAMAGE: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
-		17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+		17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
 ## Częstokół (#390, O4, ADR 0092): konnica atakującego na jego kratce idzie z tylu procentami szybkości (−50%)
 ## i co sekundę traci STAKES_DAMAGE HP według poziomu 6–10 (II.1–II.5). Piechoty nie rani. TYMCZASOWE.
 const STAKES_SPEED_PERCENT := 50
 const STAKES_DAMAGE: Array[int] = [6, 8, 10, 12, 14]
 ## Kopiec: wieża drewniana albo donżon, które stykają się z nim bokiem, strzelają o tyle kratek dalej
-## (Kopiec poziomu 1–2: +1, 3–8: +2, 9–13, czyli II.4–III.3: +3, 14–18: +4, 19–23: +5, 24–25: +6; #387, ADR 0013,
-## ADR 0022, ADR 0060, ADR 0126). Strzelcy na samym Kopcu mają +1 (WALL_RANGE_BONUS).
+## (Kopiec poziomu 1–2: +1, 3–8: +2, 9–13, czyli II.4–III.3: +3, 14–18: +4, 19–23: +5, 24–28: +6, 29–30: +7; #387, ADR 0013,
+## ADR 0022, ADR 0060, ADR 0126, ADR 0182). Strzelcy na samym Kopcu mają +1 (WALL_RANGE_BONUS).
 const MOUND_RANGE_BONUS: Array[int] = [1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4,
-		4, 4, 4, 5, 5, 5, 5, 5, 6, 6]
+		4, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7]
 ## Gaszenie pożarów: Studnia obsługuje pożary najwyżej tyle kratek od siebie, a każdy gaszący przy
 ## płonącym budynku co sekundę skraca ogień o tyle sekund.
 const FIREFIGHT_RADIUS := 8
@@ -447,14 +522,25 @@ static func moat_spike_damage(level: int) -> int:
 	return MOAT_SPIKE_DAMAGE[clampi(level, 1, MOAT_SPIKE_DAMAGE.size()) - 1]
 
 
+## Premia strzał i kul obrońcy w atakującego na Stoku poziomu `level` (narastająco) w procentach (#1085).
+static func glacis_exposed_percent(level: int) -> int:
+	return GLACIS_EXPOSED_PERCENT + GLACIS_EXPOSED_STEP * (Ages.local_level(level) - 1)
+
+
+## Zasięg działa w budynku `kind` w kratkach od środka: Fort zewnętrzny (#1085) LUNETTE_GUN_RANGE, reszta TOWER_GUN_RANGE.
+static func tower_gun_range(kind: int) -> int:
+	return LUNETTE_GUN_RANGE if kind == BuildingTypes.Kind.LUNETTE else TOWER_GUN_RANGE
+
+
 ## Materiał budynku `kind` na poziomie `level` (narastająco) dla tabeli kul (#612, ADR 0076): drewno według
-## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, każda fosa (sucha i wodna, w każdej epoce) oraz wał
+## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, Reduta i Fort zewnętrzny (#1085), każda fosa (sucha i wodna, w każdej epoce) oraz wał
 ## przed epoką III; mur od EARTH_CURTAIN_MIN_LEVEL z O15 obrońcy (`earth_curtain`) to Kurtyna ziemna, a mur
 ## od LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
 static func material_of(kind: int, level: int, lowered: bool, earth_curtain: bool = false) -> HitMaterial:
 	if BuildingTypes.is_wooden_at(kind, level):
 		return HitMaterial.WOOD
-	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD or BuildingTypes.is_moat(kind):
+	if kind == BuildingTypes.Kind.MOUND or kind == BuildingTypes.Kind.FLAX_FIELD or BuildingTypes.is_moat(kind) \
+			or BuildingTypes.is_outwork(kind):
 		return HitMaterial.EARTH
 	if kind == BuildingTypes.Kind.RAMPART and Ages.of_level(level) < 2:
 		return HitMaterial.EARTH

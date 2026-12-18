@@ -73,7 +73,7 @@ func test_building() -> bool:
 	assert_eq(BuildConfig.BASE_TIME_S[K.GUNSMITH], 65, "czas poziomu bazowego")
 	assert_true(not BuildingTypes.is_wooden_at(K.GUNSMITH, 16), "z kamienia")
 	assert_true(not BuildingTypes.needs_water(K.GUNSMITH), "bez wymagań terenu")
-	assert_eq(BuildPanel.DESCRIPTIONS[K.GUNSMITH], "Od epoki IV; hakownice, od V muszkiety i gwintówki z żelaza",
+	assert_eq(BuildPanel.DESCRIPTIONS[K.GUNSMITH], "Od epoki IV; hakownice, od V muszkiety i gwintówki, od VI karabiny",
 			"opis w panelu budowy (od #963 z muszkietami, od #964 z gwintówkami)")
 	return true
 

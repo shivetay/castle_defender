@@ -30,7 +30,7 @@ insert into public.castles (player_id, map_seed, save_version, data)
 set local role service_role;
 
 -- tabela capacity i liczba rodzajów (UnitTypes.CARRY, UnitTypes.count())
-select is(private.unit_count(), 44, '44 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43)');
+select is(private.unit_count(), 51, '51 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46)');
 select is(private.unit_carry(15), 50, 'Wóz unosi 50');
 select is(private.unit_carry(0), 5, 'piechota dalej 5');
 

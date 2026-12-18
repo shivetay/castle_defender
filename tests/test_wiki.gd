@@ -230,6 +230,9 @@ func test_unit_special_counters() -> bool:
 	assert_true(not musketeer.contains("Salwa"), "Muszkieter: salwa dopiero w #1001")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.ARQUEBUSIER))).contains("Rozwija się w: %s." % UnitTypes.unit_name(U.MUSKETEER)),
 			"Hakownik: rozwija się w Muszkietera (#963)")
+	for pair: Array in [[U.FUSILIER, "Bagnet"], [U.MUSKETEER, "Bagnet"], [U.VOLTIGEUR, "Szyk rozproszony"], [U.GRENADIER, "Granat:"],
+			[U.TWELVE_POUNDER, "Kartacze:"], [U.HOWITZER, "nigdy Donżon"], [U.HORSE_ARTILLERY, "Rozstawia się"], [U.ROCKETS, "Rozrzut:"]]:
+		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089)" % pair[1])
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."),
 			"Strzelec wyborowy: celuje w machiny i strzelców (#964)")
 	var healer := _text(_find(units, UnitTypes.unit_name(U.BARBER_SURGEON)))
@@ -279,12 +282,22 @@ func test_building_entries() -> bool:
 	assert_true(bastion.contains("Kot i Wóz wojenny osłaniają"), "osłony przed machikułami (ADR 0187)")
 	assert_true(not _text(_find(buildings, BuildingTypes.name_of(K.RAMPART))).contains("Machikuły"), "Wał bez machikuł")
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
+	# obrona epoki VI (#1085, ADR 0180)
+	for row: Array in [[K.GLACIS, "odsłonięty", "Glacis"], [K.CASEMATE, "z każdej strony", "Kazamaty sklepione"],
+			[K.REDOUBT, "bez Prochowni", "Reduty"], [K.LUNETTE, "grot sam patrzy od Dworu", "Reduty"]]:
+		var text := _text(_find(buildings, BuildingTypes.name_of(row[0] as int)))
+		assert_true(text.contains(row[1] as String) and text.contains("Wymaga badania: %s" % row[2]),
+				"%s: reguła i badanie (#1085)" % BuildingTypes.name_of(row[0] as int))
+	for kind: int in [K.CASEMATE, K.LUNETTE]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("gotow") \
+				and _text(_find(buildings, BuildingTypes.name_of(kind))).contains("Prochowni"),
+				"%s: działa potrzebują Prochowni (#1085)" % BuildingTypes.name_of(kind))
 	var store := _text(_find(buildings, BuildingTypes.name_of(K.WAREHOUSE)))
 	assert_true(store.contains("raz na dobę chroni przez 8 h 60% zapasów przed łupem zamiast 50%"),
 			"Magazyn: ochrona za reklamę (ADR 0144)")
-	assert_true(store.contains("5/6/7/8/9 w epokach od I do V") and store.contains("ruiny"), "Magazyn: limit (#1025)")
+	assert_true(store.contains("5/6/7/8/9/10 w epokach od I do VI") and store.contains("ruiny"), "Magazyn: limit (#1025)")
 	var hut := _text(_find(buildings, BuildingTypes.name_of(K.LUMBER_HUT)))
-	assert_true(hut.contains("4/6/8/10/12") and hut.contains("rozbiórka zwalnia"), "Chata drwala: limit (#1025)")
+	assert_true(hut.contains("4/6/8/10/12/14") and hut.contains("rozbiórka zwalnia"), "Chata drwala: limit (#1025)")
 	assert_true(hut.contains("najwyżej 4 miejsca") and hut.contains("300 Zł, 800 Zł, 1500 Zł, 2500 Zł") and hut.contains("do końca sezonu"),
 			"Chata drwala: miejsca za złoto (#1025)")
 	assert_true(not seal.contains("Limit tych budynków"), "budynek bez limitu bez tej reguły")
@@ -392,6 +405,14 @@ func test_class_entries() -> bool:
 	assert_true(_text(_find(classes, "Inżynieria")).contains("Kurtynę ziemną (O15)"), "kule a Kurtyna ziemna (#958)")
 	var volley := _text(_find(classes, "Salwa"))
 	assert_true(volley.contains(UnitTypes.unit_name(U.HAJDUK)) and volley.contains("Ostrzału"), "hasło Salwa z Hajdukiem (#961)")
+	# piechota epoki VI (#1087): bagnet, szyk rozproszony, granaty i kolumna szturmowa
+	for pair: Array in [["Bagnet", U.FUSILIER], ["Szyk rozproszony", U.VOLTIGEUR], ["Granaty", U.GRENADIER]]:
+		assert_true(_text(_find(classes, pair[0] as String)).contains(UnitTypes.unit_name(pair[1] as int)), "hasło %s z jednostką" % pair[0])
+	# artyleria epoki VI (#1089): rozstawianie, kartacze, Bombardowanie i rozrzut
+	for pair: Array in [["Rozstawianie dział", "4 s"], ["Kartacze", "Działo 12-funtowe"], ["Bombardowanie", "Donżonu nie można wskazać"],
+			["Rakiety", "do 2 kratek"]]:
+		assert_true(_text(_find(classes, pair[0] as String)).contains(pair[1] as String), "hasło %s" % pair[0])
+	assert_true(_text(_find(classes, "Kolumna szturmowa")).contains("wyższym morale"), "hasło Kolumna szturmowa")
 	var sniper := _text(_find(classes, "Wyborowy strzał"))
 	assert_true(sniper.contains(UnitTypes.unit_name(U.SHARPSHOOTER)) and sniper.contains("najpierw w machiny oblężnicze i działa")
 			and sniper.contains("w ataku i w obronie"), "hasło Wyborowy strzał ze Strzelcem wyborowym (#964)")

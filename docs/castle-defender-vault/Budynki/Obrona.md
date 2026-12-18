@@ -31,14 +31,14 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Kurtyna ziemna z okładziną | V | pochłania kule: z O15 kule zadają 45%, A14 bez premii (Mur od poz. 21, #958, [[ADR/0129-kurtyna-ziemna-w-tabeli-kul\|ADR 0129]]); szeroki wał 6 px z darnią i ceglaną okładziną, V.2 gzyms, V.3 przedpiersie, V.4 ławka, V.5 fraise | mur obniżony |
 | Rawelin | V | trójkątne dzieło przed kurtyną | barbakan |
 | Przeciwskarpa i droga kryta | V | strzelcy przed fosą | — |
-| Stok (glacis) | VI | odkryte pole ostrzału, rykoszety | — |
-| Kazamata | VI | działa pod sklepieniem, odporne na haubice | bastion (ulepszenie) |
-| Fort zewnętrzny (lunet) | VI | wysunięty punkt obrony | rawelin |
-| Reduta | VI | działo w zamkniętym szańcu | — |
+| Stok (glacis) | VI | kratka 1×1 od VI.1 po O20, odcinkami jak fosa; przechodnia, nie da się jej zburzyć; kula lecąca nad nią w ostatnich 3 kratkach zadaje budynkowi 75%, a atakujący na niej dostaje od strzał i kul +15% (VI.5: +35%) (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | — |
+| Kazamata | VI | sklepiona baszta 2×2 w linii muru od VI.1 po O21: kurtyna z każdej strony, ×400% wytrzymałości, strzały i 3 działa z O11; ogień stromy zadaje 40%, granaty 150%; limit 2 na VI.1, do 6 na VI.5 (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | — (nowy budynek, nie ulepszenie Bastionu) |
+| Fort zewnętrzny (lunet) | VI | ziemne dzieło 2×2 poza linią muru od VI.1 po O22: ×350% wytrzymałości, strzały i działo o zasięgu 12, grot sam patrzy od Dworu; limit 1 na VI.1, do 3 na VI.5 (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | — (nowy budynek, nie ulepszenie Rawelinu) |
+| Reduta | VI | zamknięty szaniec 2×2 poza linią muru od VI.1 po O22: ×300% wytrzymałości, działo bez strzał, które nie potrzebuje Prochowni; granaty 150%; limit jak Fort, liczony osobno (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|ADR 0180]]) | — |
 
 W epoce VI Dwór nazywa się Cytadela; nie ma osobnego budynku obrony o tej nazwie ([[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]).
 
-Wał, palisada (mur) oraz Suchy rów i Fosa zalewowa stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/1/3 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
+Wał, palisada (mur), Suchy rów, Fosa zalewowa i Stok stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/1/3 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
 
 Gra nie domyka sama luk w umocnieniach: ukończona wieża, brama ani odcinek nie dostawiają kratek. Gracz stawia każdą kratkę sam i za nią płaci, a luki wskazuje Kasztelania (#985, [[ADR/0132-bez-automatycznego-uszczelniania|ADR 0132]]).
 

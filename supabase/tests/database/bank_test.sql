@@ -1,5 +1,5 @@
 -- Testy Banku (#1041, ADR 0148, migracja `*_bank.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: G15 Bank i weksle jest w drzewku w epoce V z wymaganiem G33, G13 i G7 (#449), bez złota; Kantor (55) od
+-- Kryteria: G15 Bank i weksle jest w drzewku w epoce V z wymaganiem G33, G13 i G7 (#449) i kosztuje 20 zł jako technologia przejścia V → VI; Kantor (55) od
 -- poziomu 13 to Bank: poziomy 13–15 przechodzą w epoce V Dworu, a nowy poziom 13+ bez G15 jest zablokowany (także zlecenie
 -- w kolejce i pierwszy zapis zamku). Gotowy Bank daje +20% złota Poborcy i Kopalni (z podatkiem dodawanie: 100 + podatek
 -- + 20, reszty setnych dalej), a jego pojawienie się i zniknięcie zamyka okresy. Łup złota z zamku z Bankiem to 90%
@@ -10,6 +10,10 @@ create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
 select plan(48);
+
+-- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
+-- w swojej transakcji.
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- skutki ataków od razu (tryb shadow), także gdy projekt w chmurze ma enforce
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
@@ -74,7 +78,7 @@ $$;
 
 -- ---- technologia i koszt ----
 select is(private.tech_tree() -> 'G15', '[4, ["G33", "G13", "G7"]]'::jsonb, 'G15 w epoce V, wymaga G33, G13 i G7');
-select is(private.research_tech_cost('G15'), array[74880, 37440, 37440, 0]::bigint[], 'G15 bez złota (ADR 0175)');
+select is(private.research_tech_cost('G15'), array[112320, 56160, 56160, 20]::bigint[], 'G15: warunek przejścia V → VI, 20 zł (#1084, ADR 0175)');
 select is(private.build_cost(55, 13), array[5000, 4000, 2000, 1167]::bigint[], 'Bank poziom 13 (V.1): koszt i 1167 zł');
 select is(private.build_cost(55, 15), array[7600, 6080, 3040, 3512]::bigint[], 'Bank poziom 15 (V.3): 3512 zł');
 

@@ -50,7 +50,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[25]) || 1001)))), 'goods_over_capacity', 'halabardy ponad zbrojownię odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[24])))))), 44, 'zapas starszego klienta: wszystkie towary (44 od #470)');
+    to_jsonb(array_fill(3, array[24])))))), 47, 'zapas starszego klienta: wszystkie 47 towarów (od #643)');
 select is((select array[min(rate) filter (where good = 24), min(rate) filter (where good = 25)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 13, 0, 0, 2, 2]]}}')),
   '{20, 20}'::bigint[], 'tempo Kuźni III.3 przy pełnym skupieniu (#981): 20 mieczy albo 20 halabard na godzinę');

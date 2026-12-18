@@ -5,18 +5,20 @@ extends TestCase
 ## co w grze; test składa je z klas gry i szuka w komentarzu i w funkcji migracji.
 
 const MIGRATION := "res://supabase/migrations/20261124150000_army_research_goods_sanity.sql"
-## Czasy badań z epoką III (#442). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
+## Czasy badań do epoki VI (#1084). Drzewko sprawdzamy w najnowszej migracji z `private.tech_tree`
 ## (_latest_tree_migration), żeby kolejna wersja drzewka nie została przy starej migracji.
-const TIME_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
+const TIME_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const MIGRATIONS_DIR := "res://supabase/migrations"
-## Tempo wytwórców do poziomu 15 (#262, #104) ma najnowsza wersja `private.goods_plan`.
-const BALANCE_MIGRATION := "res://supabase/migrations/20270107100000_age_five_balance.sql"
-## Najnowsze przepisy i liczba towarów (#470: zioła i opatrunki).
-const GOODS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
-## Najnowsze tabele jednostek (#470: Cyrulik, ADR 0190).
-const UNITS_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
-## Najnowsze `private.unit_rules` (#470: Cyrulik w Kaplicy, ADR 0190).
-const RULES_MIGRATION := "res://supabase/migrations/20270310100000_barber_surgeon.sql"
+## Tempo wytwórców do poziomu 30 (#1084) ma najnowsza wersja `private.goods_plan`.
+const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
+## Najnowsze przepisy (#643: proch z saletry).
+const RECIPES_MIGRATION := "res://supabase/migrations/20270501150000_powder_from_saltpetre.sql"
+## Najnowsza liczba towarów (#643: saletra).
+const GOODS_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
+## Najnowsze tabele jednostek (#1089: artyleria epoki VI, ADR 0184).
+const UNITS_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
+## Najnowsze `private.unit_rules` (#1089: artyleria epoki VI, ADR 0184).
+const RULES_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
 
 
 func _sql() -> String:
@@ -116,11 +118,11 @@ func test_train_time_matches_game() -> bool:
 	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)
 	assert_true(sql.contains("TRAIN_TIME_S = " + times), "czasy w komentarzu")
 	assert_true(sql.contains("coalesce((array%s)[p_unit + 1], 0)" % times), "czasy w funkcji")
-	# tempo poziomów 1–20: najnowsze `private.train_ms` z *_age_four_balance.sql (#607)
+	# tempo poziomów 1–30: najnowsze `private.train_ms` (#1084)
 	var balance := FileAccess.get_file_as_string(BALANCE_MIGRATION)
 	assert_true(balance.contains("TRAINING_SPEED_PERCENT = " + speed), "tempo w komentarzu")
 	assert_true(balance.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, Ages.MAX_TOTAL_LEVEL]),
-			"tempo w funkcji, poziom do 20")
+			"tempo w funkcji, poziom do 30")
 	for unit in UnitTypes.count():
 		for level in range(1, Ages.MAX_TOTAL_LEVEL + 3):
 			var pct: int = RecruitmentConfig.TRAINING_SPEED_PERCENT[clampi(level, 1, Ages.MAX_TOTAL_LEVEL) - 1]
@@ -133,12 +135,13 @@ func test_train_time_matches_game() -> bool:
 func test_goods_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(GOODS_MIGRATION)
 	var recipes := _recipes()
-	assert_true(sql.contains("GOODS_RECIPES = " + recipes), "przepisy w komentarzu")
-	assert_true(sql.contains("select '" + recipes + "'::jsonb"), "przepisy w funkcji")
+	var recipes_sql := FileAccess.get_file_as_string(RECIPES_MIGRATION)
+	assert_true(recipes_sql.contains("GOODS_RECIPES = " + recipes), "przepisy w komentarzu")
+	assert_true(recipes_sql.contains("select '" + recipes + "'::jsonb"), "przepisy w funkcji")
 	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
 	# zapis starszego klienta (22 towary przed #462, 24 przed #463, 26 przed #464, 28 przed #465, 30 przed #620,
-	# 31 przed #621, 35 przed #616, 36 przed #534, 37 przed #819, 38 przed #962, 40 przed #963, 41 przed #964, 42 przed #470) dalej przechodzi
-	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, 41, 42, %d)" % GoodsConfig.count()),
+	# 31 przed #621, 35 przed #616, 36 przed #534, 37 przed #819, 38 przed #962, 40 przed #963, 41 przed #964, 42 przed #470, 44 przed #1087, 46 przed #643) dalej przechodzi
+	assert_true(sql.contains("jsonb_array_length(v_amounts) not in (22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, 41, 42, 44, 46, %d)" % GoodsConfig.count()),
 			"liczba towarów w funkcji")
 	assert_eq(sql.count("generate_series(0, %d)" % (GoodsConfig.count() - 1)), 2, "towary w zapasach i planie produkcji")
 	assert_true(sql.contains("ARMORY_CAPACITY = %d" % GoodsConfig.ARMORY_CAPACITY), "pojemność zbrojowni")

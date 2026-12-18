@@ -38,7 +38,7 @@ const EMPTY_TEXTS: Array[String] = ["", "Zbrojownia pusta, żaden wytwórca nie 
 const SUB_LABELS: Array[String] = ["Ogólne", "Broń", "Pancerze", "Strzelectwo", "Leki"]
 ## Wytwórcy z kilkoma przepisami w kategoriach (GoodsConfig.has_focus); Ogólne pokazuje wszystkich.
 const SUB_PRODUCERS: Array = [[], ["polearm", "forge"], ["leatherworker", "armorer", "saddler"],
-	["bowstring", "bowyer", "fletcher", "gunsmith"], ["herbalist"]]
+	["bowstring", "bowyer", "fletcher", "gunsmith", "powder_house"], ["herbalist"]]
 const EVEN_NOTE := "równo"
 const FOCUS_NOTE := "skupienie: %s"
 const RESET_LABEL := "Równo"

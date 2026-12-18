@@ -244,8 +244,8 @@ func test_server_migration_knows_hajduk() -> bool:
 	var garrison := str(Strength.unit_powers(BattleConfig.GARRISON_HP_PERCENT).slice(0, N))
 	assert_true(sql.contains("UNIT_POWER = " + power) and sql.contains("array" + power), "siła jednostek")
 	assert_true(sql.contains("GARRISON_UNIT_POWER = " + garrison) and sql.contains("array" + garrison), "siła w garnizonie")
-	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT)
-	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, Ages.MAX_TOTAL_LEVEL]),
+	var speed := str(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(0, 25))
+	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), %d)]" % [speed, 25]),
 			"tempo szkolenia do poziomu 25")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

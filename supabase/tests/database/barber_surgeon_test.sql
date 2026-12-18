@@ -67,9 +67,9 @@ select is(private.goods_recipes() -> 41, '[57, 1, 1, {"42": 1}]'::jsonb, 'przepi
 select is(private.goods_recipes() -> 42, '[57, 1, 1, {"43": 1}]'::jsonb, 'przepis opatrunków');
 select is(private.goods_recipe_inputs() -> 41, '{}'::jsonb, 'zioła bez towarów na wejściu');
 select is(private.goods_recipe_inputs() -> 42, '{"5": 2}'::jsonb, 'opatrunek: 2 lnu');
-select is((select array_agg(rate order by good) from private.goods_plan('{}', pg_temp.castle(pg_temp.herbs())) where good >= 42),
+select is((select array_agg(rate order by good) from private.goods_plan('{}', pg_temp.castle(pg_temp.herbs())) where good in (42, 43)),
   '{16, 16}'::bigint[], 'III.1: 8 na godzinę, ×2 przy pełnym skupieniu (#981)');
-select is((select array_agg(rate order by good) from private.goods_plan('{}', pg_temp.castle('[[2, 57, 15, 10, 10, 2, 2]]')) where good >= 42),
+select is((select array_agg(rate order by good) from private.goods_plan('{}', pg_temp.castle('[[2, 57, 15, 10, 10, 2, 2]]')) where good in (42, 43)),
   '{24, 24}'::bigint[], 'III.5: 12 na godzinę, ×2 przy pełnym skupieniu');
 select is(private.consumption_max('{}', '{"grid": {"buildings": [[2, 57, 11, 10, 10, 2, 2]]}}'), '{0, 0, 32, 0}'::bigint[],
   'III.1 na samych ziołach zużywa 32 żywności na godzinę');
@@ -83,7 +83,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
   'bad_goods', '45 towarów odrzucone');
 
 -- ---- jednostka ----
-select is(private.unit_count(), 44, '44 rodzaje jednostek (Cyrulik 43)');
+select is(private.unit_count(), 51, '51 rodzajów jednostek (Cyrulik 43, od #1087 i #1089 epoka VI 44–50)');
 select is(private.unit_rules() -> 43, '[2, "U13", 42]'::jsonb, 'Cyrulik: epoka III, U13, Kaplica');
 select is(private.unit_res_cost(43), '{0, 0, 15, 0}'::bigint[], '15 żywności');
 select is(private.unit_goods_cost(43), '{"42": 2, "43": 1}'::jsonb, '2 zioła i opatrunek');

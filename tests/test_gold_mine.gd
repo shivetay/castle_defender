@@ -9,6 +9,8 @@ const T0 := 1_700_000_000_000
 const HOUR := 3600 * 1000
 const DAY := 24 * HOUR
 const MIGRATION := "res://supabase/migrations/20270126100000_gold_mine.sql"
+## Poziomy 16–18 epoki VI (#1084): koszt i granica `castle_tax.mine_level`.
+const AGE_VI_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const PGTAP := "res://supabase/tests/database/gold_mine_test.sql"
 
 
@@ -86,7 +88,7 @@ func test_levels_per_age() -> bool:
 	var tops: Array[int] = []
 	for age in Ages.COUNT:
 		tops.append(BuildConfig.max_level(K.GOLD_MINE, Ages.total_level(age, Ages.LEVELS_PER_AGE)))
-	assert_eq(tops, [3, 6, 9, 12, 15] as Array[int], "najwyższy poziom w epoce Dworu")
+	assert_eq(tops, [3, 6, 9, 12, 15, 18] as Array[int], "najwyższy poziom w epoce Dworu")
 	assert_eq(BuildConfig.max_level(K.GOLD_MINE, 1), 3, "Dwór 1: też 3")
 	assert_eq([BuildConfig.level_age(K.GOLD_MINE, 3), BuildConfig.level_age(K.GOLD_MINE, 4)], [0, 1], "epoka poziomu")
 	assert_eq(BuildConfig.level_local(K.GOLD_MINE, 5), 2, "poziom 5 to II.2")
@@ -125,9 +127,9 @@ func test_cycle_and_gold() -> bool:
 			GoldMine.gold_per_cycle(15)], [2, 2, 3, 14], "2 zł, od poziomu 4 +1 zł na poziom")
 	assert_eq([GoldMine.gold_per_day(1), GoldMine.gold_per_day(2), GoldMine.gold_per_day(3)], [2, 3, 6], "na dobę")
 	assert_eq([GoldMine.cycle_ms(0), GoldMine.gold_per_cycle(0)], [0, 0], "plac budowy nic")
-	assert_eq(GoldMine.MAX_LEVEL, 15, "najwyższy poziom")
-	assert_eq(GoldMine.gold_max(), (30 * 16 * 122 + 99) / 100,
-			"pełna skrzynia z Kantorem (#1040) na poziomie 15 z Mennicą (#1039): 30 cykli po 16 zł, z Bankiem (#1041) +20%")
+	assert_eq(GoldMine.MAX_LEVEL, 18, "najwyższy poziom")
+	assert_eq(GoldMine.gold_max(), (30 * 19 * 122 + 99) / 100,
+			"pełna skrzynia z Kantorem (#1040) na poziomie 18 z Mennicą (#1039): 30 cykli po 19 zł, z Bankiem (#1041) +20% i Prawem targowym (#449) +2%")
 	return true
 
 
@@ -244,7 +246,8 @@ func test_server_knows_gold_mine() -> bool:
 	var gold: Array[int] = []
 	for level in range(1, GoldMine.MAX_LEVEL + 1):
 		gold.append(BuildConfig.gold_level_cost(K.GOLD_MINE, level))
-	assert_true(sql.contains("when p_kind = %d then coalesce((array%s)[v_lv], 0)" % [K.GOLD_MINE, str(gold)]),
+	var latest := FileAccess.get_file_as_string(AGE_VI_MIGRATION)
+	assert_true(latest.contains("when p_kind = %d then coalesce((array%s)[v_lv], 0)" % [K.GOLD_MINE, str(gold)]),
 			"złoto za poziom w `private.build_cost`")
 	assert_true(sql.contains("\"%d\": \"G30\"}" % K.GOLD_MINE), "G30 w `private.locked_new_building`")
 	assert_true(sql.contains("where b.kind = %d) > 1 then" % K.GOLD_MINE), "druga Kopalnia to `bad_building`")
@@ -259,7 +262,7 @@ func test_server_knows_gold_mine() -> bool:
 	assert_true(sql.contains("MINE_GOLD = %d zł" % GoldMine.BASE_GOLD), "złoto za cykl w komentarzu")
 	assert_true(sql.contains("else %d + greatest(p_level - %d, 0) end" % [GoldMine.BASE_GOLD, GoldMine.BASE_LEVELS]),
 			"złoto za cykl w funkcji")
-	assert_true(sql.contains("mine_level smallint not null default 0 check (mine_level between 0 and %d)" % GoldMine.MAX_LEVEL),
+	assert_true(latest.contains("check (mine_level between 0 and %d)" % GoldMine.MAX_LEVEL),
 			"granica poziomu w tabeli")
 	var pgtap := FileAccess.get_file_as_string(PGTAP)
 	assert_true(pgtap.contains("'obcy gracz nie widzi cudzej skrzyni'") and pgtap.contains("'anon nie czyta skrzyni'"),

@@ -160,7 +160,7 @@ func test_parse_claim() -> bool:
 	assert_eq(TaxNet.parse_claim({"gold": 12, "days": 7, "claimed_at": "2026-12-04T10:00:00Z"}),
 			{"gold": 12, "days": 7}, "odbiór")
 	assert_eq(TaxNet.parse_claim({"gold": 0, "days": 0}), {}, "zero złota to błąd")
-	assert_eq(TaxNet.parse_claim({"gold": 700, "days": 7}), {}, "ponad limit to błąd")
+	assert_eq(TaxNet.parse_claim({"gold": 2000, "days": 7}), {}, "ponad limit to błąd")
 	assert_eq(TaxNet.error_text("tax_empty"), "Skrzynia jest pusta", "komunikat pustej skrzyni")
 	return true
 

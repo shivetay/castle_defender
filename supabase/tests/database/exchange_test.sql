@@ -11,6 +11,10 @@ set search_path = public, extensions;
 
 select plan(47);
 
+-- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
+-- w swojej transakcji.
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
+
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000001040'),  -- gracz A (Poborca, Kopalnia i Kantor)
   ('00000000-0000-0000-0000-0000000010c0');  -- gracz B (obcy, potem zapis z telefonu)

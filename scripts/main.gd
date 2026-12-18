@@ -37,7 +37,7 @@ const WATER_HINT := "%s musi stać tuż przy rzece"
 const PLATFORM_HINT := "Hurdycję stawiasz na gotowym wale grodowym"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
-## Krycie Bastionu w ramce podglądu (#959, _draw_facing_ghost): grot widać, a teren pod spodem też.
+## Krycie Bastionu i Fortu zewnętrznego w ramce podglądu (#959, _draw_facing_ghost): grot widać, a teren pod spodem też.
 const PREVIEW_GHOST_ALPHA := 0.6
 ## Obrót grotu Bastionu przed wskazaniem miejsca (#959): grot od Dworu zależy od miejsca, więc najpierw miejsce.
 const FACING_NEEDS_SPOT := "Najpierw dotknij miejsca na Bastion"
@@ -6100,9 +6100,9 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	if not BuildingTypes.has_levels(kind):
 		return Lang.t(WATCHTOWER_INFO)
 	if level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL):
-		# Dwór na końcu epoki IV: epoka V jeszcze zamknięta (Ages.OPEN_COUNT)
+		# Dwór na końcu ostatniej otwartej epoki: następna jeszcze zamknięta (Ages.OPEN_COUNT)
 		if kind == BuildingTypes.Kind.MANOR and level < Ages.MAX_TOTAL_LEVEL:
-			return Ages.locked_text()
+			return Ages.locked_text(Ages.of_level(level) + 1)
 		return Lang.t("Najwyższy poziom")
 	# poziom 5 → 1 następnej epoki (#34): Dwór się przebudowuje (to jego jedyne ulepszenie, ADR 0123), inne budynki
 	# wchodzą w epokę
@@ -6141,7 +6141,7 @@ static func upgrade_needs(kind: int, level: int, manor_level: int, pending: bool
 	if level + 1 <= BuildConfig.max_level(kind, manor_level):
 		return Lang.t("Wymaga: tylko surowców")
 	if BuildConfig.level_age(kind, level + 1) >= Ages.OPEN_COUNT:
-		return Ages.locked_text()
+		return Ages.locked_text(BuildConfig.level_age(kind, level + 1))
 	return Lang.t("Wymaga: Dwór w epoce %s") % TechTree.AGE_NUMERALS[BuildConfig.level_age(kind, level + 1)]
 
 
@@ -6309,9 +6309,9 @@ func _draw() -> void:
 		_draw_defence()
 
 
-## Półprzezroczysty Bastion w ramce podglądu (#959): widać, gdzie patrzy grot, zanim gracz dotknie Buduj.
+## Półprzezroczysty Bastion albo Fort zewnętrzny w ramce podglądu (#959, #1085): widać, gdzie patrzy grot, zanim gracz dotknie Buduj.
 func _draw_facing_ghost(frame: Rect2i) -> void:
-	if _preview == null or _selected_id != 0 or not frame.has_area() or not BuildingTypes.has_facing(_preview.kind):
+	if _preview == null or _selected_id != 0 or not frame.has_area() or not BuildingTypes.points_out(_preview.kind):
 		return
 	var level := BuildQueue.new_level(_preview.kind, _preview.age)
 	var tex := textures.draw_building(_preview.kind, level, BuildingTypes.State.INTACT, _preview.facing_on(grid))

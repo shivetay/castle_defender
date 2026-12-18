@@ -9,13 +9,15 @@ extends RefCounted
 ## Warsztat kuszniczy (#465) robi kusze z drewna, żelaza i cięciwy, a Strzałmistrz od poziomu 11 (III.1) dokłada
 ## strzały z żelaznymi grotami i bełty. Rusznikarnia (#620, epoka IV) robi hakownice z żelaza i drewna. Od poziomu 16
 ## (IV.1, #621) Kuźnia robi też topory żelazne i piki, Płatnerz napierśniki, a Strzałmistrz kule. Prochownia (#616)
-## robi proch z węgla drzewnego i kamienia. Od poziomu 16 Kuźnia robi też puklerze żelazne (#534), którymi Puklerznik
+## robi proch z węgla drzewnego i saletry. Od poziomu 16 Kuźnia robi też puklerze żelazne (#534), którymi Puklerznik
 ## płaci w zamku epoki IV zamiast drewnianej Tarczy (UnitTypes.AGE_GOODS_COST).
 ## Powroźnik (#819, ADR 0101), pierwszy wytwórca epoki II, robi z lnu linę dla Taranu i Perriery.
 ## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
 ## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty, a Puszkarz
 ## (#963, ADR 0135) muszkiety dla Muszkietera, a od #964 (ADR 0136) gwintówki dla Strzelca wyborowego.
 ## Zielarnia (#470, ADR 0190, epoka III) robi zioła z żywności i opatrunki z lnu dla Cyrulika.
+## Od poziomu 26 (VI.1, #1087, ADR 0179) Puszkarz robi karabiny, a Prochownia granaty.
+## Saletrzarnia (#643, ADR 0183, epoka IV) robi saletrę z żywności i drewna, a Prochownia bierze ją na proch.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
 ## Notatka zostawia liczby (ilości, tempo, limity) jako decyzje balansowe, więc ilości w przepisach
@@ -40,6 +42,8 @@ enum Good {
 	MUSKET,
 	RIFLE,
 	HERBS, DRESSING,
+	CARBINE, GRENADE,
+	SALTPETRE,
 }
 
 const NAMES: Array[String] = [
@@ -61,6 +65,8 @@ const NAMES: Array[String] = [
 	"Muszkiet",
 	"Gwintówka",
 	"Zioła", "Opatrunki",
+	"Karabin", "Granat",
+	"Saletra",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -70,7 +76,7 @@ const ARMORY_CAPACITY := 1000
 ## Goods.advance liczy w kolejności przepisów RECIPES, nie tej listy (#508).
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
-		"armorer", "crossbow_workshop", "gunsmith", "powder_house", "ropemaker",
+		"armorer", "crossbow_workshop", "gunsmith", "saltpetre_works", "powder_house", "ropemaker",
 		"herbalist"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata łowczego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
@@ -80,6 +86,7 @@ const PRODUCER_NAMES := {
 	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat samostrzałów",
 	"gunsmith": "Puszkarz", "powder_house": "Prochownia", "ropemaker": "Powroźnik",
 	"herbalist": "Zielarnia",
+	"saltpetre_works": "Saletrzarnia",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
 const PRODUCER_KINDS := {
@@ -93,6 +100,7 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.ARMORER: "armorer", BuildingTypes.Kind.CROSSBOW_WORKSHOP: "crossbow_workshop",
 	BuildingTypes.Kind.GUNSMITH: "gunsmith", BuildingTypes.Kind.POWDER_HOUSE: "powder_house",
 	BuildingTypes.Kind.ROPEMAKER: "ropemaker", BuildingTypes.Kind.HERBALIST: "herbalist",
+	BuildingTypes.Kind.SALTPETRE_WORKS: "saltpetre_works",
 }
 
 ## Klucz gotowej Odlewni dział w słowniku wytwórców (Goods.producers): nie jest wytwórcą (nie ma przepisów),
@@ -108,7 +116,8 @@ const G := Good
 ##   wejścia surowców {Res: ilość}, wejścia towarów {Good: ilość},
 ##   wyjścia towarów {Good: ilość}, wyjścia surowców {Res: ilość}]. TYMCZASOWE liczby.
 ## Ułamki cykli w zapisie (Goods._progress) są indeksowane pozycją przepisu w tej tablicy: nowe
-## przepisy dopisuj na końcu, a przy zmianie kolejności dopisz migrację zapisu (review PR 140).
+## przepisy dopisuj na końcu, a przy zmianie kolejności podnieś RECIPE_ORDER i dopisz przeniesienie w
+## Goods.load_data (review PR 140).
 ## Ta kolejność to też kolejność liczenia (Goods.advance, #508): wejście przepisu robią tylko wcześniejsze
 ## przepisy (pilnuje test_chain_fits_server_rules), a przy braku surowca pierwszy bierze wcześniejszy przepis.
 ## Budynek wykonuje naraz wszystkie przepisy, do których ma poziom (np. Łukmistrz 3 robi
@@ -163,9 +172,9 @@ const RECIPES: Array = [
 	["forge", 16, 1, {R.WOOD: 4}, {G.IRON: 1}, {G.PIKE: 1}, {}],
 	["armorer", 16, 1, {}, {G.IRON: 2, G.LEATHER: 1}, {G.BREASTPLATE: 1}, {}],
 	["fletcher", 16, 3, {R.WOOD: 1}, {G.IRON: 1}, {G.BULLET: 10}, {}],
-	## Prochownia (#616, ADR 0077, epoka IV): proch z 2 węgla drzewnego i 1 kamienia od pierwszego poziomu (16), 13–17
-	## na godzinę na IV.1–IV.5, jak hakownica. Zjada 26–34 węgla na godzinę. Bez złota (ADR 0033). TYMCZASOWE.
-	["powder_house", 1, 1, {R.STONE: 1}, {G.CHARCOAL: 2}, {G.POWDER: 1}, {}],
+	## Saletrzarnia (#643, ADR 0183, epoka IV): saletra z 2 żywności i 1 drewna od pierwszego poziomu (16), 27–35 na godzinę
+	## na IV.1–IV.5, czyli dość dla jednej Prochowni tego samego poziomu. Bez złota (ADR 0033). TYMCZASOWE.
+	["saltpetre_works", 1, 2, {R.FOOD: 2, R.WOOD: 1}, {}, {G.SALTPETRE: 1}, {}],
 	## Puklerz żelazny (#534): Kuźnia od poziomu 16 (IV.1) z 2 żelaza i drewna, 13–17 na godzinę na IV.1–IV.5 jak topór
 	## i pika. Z mieczem to 3 żelaza na Puklerznika w epoce IV. Na końcu, więc żelazo bierze ostatni. TYMCZASOWE.
 	["forge", 16, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.IRON_BUCKLER: 1}, {}],
@@ -187,11 +196,23 @@ const RECIPES: Array = [
 	## na godzinę na III.1–III.5. Bez złota (ADR 0033). TYMCZASOWE.
 	["herbalist", 1, 1, {R.FOOD: 2}, {}, {G.HERBS: 1}, {}],
 	["herbalist", 1, 1, {}, {G.FLAX: 2}, {G.DRESSING: 1}, {}],
+	## Epoka VI (#1087, ADR 0179): od poziomu 26 (VI.1) Puszkarz robi karabin z 4 żelaza i 1 drewna (23–27 na godzinę na
+	## VI.1–VI.5), a Prochownia granat z żelaza i prochu (za prochem). Na końcu, więc przy braku żelaza biorą je ostatnie. TYMCZASOWE.
+	["gunsmith", 26, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.CARBINE: 1}, {}],
+	## Prochownia (#616, #643, ADR 0183, epoka IV): proch z 1 węgla drzewnego i 2 saletr od pierwszego poziomu (16), 13–17
+	## na godzinę na IV.1–IV.5, jak hakownica. Zjada 26–34 saletry na godzinę. Bez złota (ADR 0033). TYMCZASOWE.
+	["powder_house", 1, 1, {}, {G.CHARCOAL: 1, G.SALTPETRE: 2}, {G.POWDER: 1}, {}],
+	["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}],
 ]
-## Tempo poziomów 1–25 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
-## decyzja właścicielki #262, poziomy 11–25 (epoki III–V, ADR 0022, ADR 0060, ADR 0126) dalej o 100 na poziom.
+## Numer kolejności RECIPES w zapisie. 1: od #643 saletra stoi przed prochem, a proch przed granatem.
+const RECIPE_ORDER := 1
+## Pozycje przepisów w zapisie sprzed RECIPE_ORDER 1: nowa pozycja → stara (saletra, proch, granat). Reszta bez zmian.
+const OLD_RECIPE_SLOTS := {34: 45, 44: 34, 45: 44}
+## Tempo poziomów 1–30 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
+## decyzja właścicielki #262, poziomy 11–30 (epoki III–VI, ADR 0022, ADR 0060, ADR 0126, ADR 0182) dalej o 100 na poziom.
 const LEVEL_PERCENT: Array[int] = [100, 150, 200, 275, 350, 425, 500, 575, 650, 750,
-		850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250]
+		850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250,
+		2350, 2450, 2550, 2650, 2750]
 ## Puste strzały w zbrojowni zmniejszają tempo strzelania wież i strzelców do tylu procent.
 const NO_ARROWS_FIRE_PERCENT := 50
 ## Skupienie produkcji (#981, ADR 0147): każdy przepis ma wagę 0–FOCUS_MAX, domyślnie FOCUS_DEFAULT. Budynek dzieli

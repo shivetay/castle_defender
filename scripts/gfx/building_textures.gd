@@ -47,19 +47,21 @@ var _lights: Dictionary[int, Array] = {}
 ## i III oraz kamienne budowle epoki III (#103, AgeIiiBuildingArt: mury, brama, baszta, donżon, wał i fosa).
 ## Młyn i Kaplica (#436) mają własny rysunek na każdym poziomie epoki II, a w epoce III jeden. Budowle epoki IV
 ## (#620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie 16–20, a pozostałe budynki jeden rysunek epoki IV
-## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667). Poziomy epoki V (21–25) mają rysunek IV.5
-## (BuildingArt.LAST_ART_LEVEL, #956), a Dwór V, Kurtyna ziemna (#958) i Odlewnia dział (#960, AgeVBuildingArt) własny
-## na każdym poziomie.
+## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667). Poziomy epok V i VI (21–30) mają rysunek IV.5
+## (BuildingArt.LAST_ART_LEVEL, #956), Dwór V i VI własny na każdym poziomie, a Kurtyna ziemna (#958), Odlewnia dział (#960)
+## i Bastion (#959, AgeVBuildingArt) własny na każdym poziomie epoki V i w epoce VI rysunek V.5 (#1084).
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
 	# Trofeum sezonu (#822): poziom rysunku niesie ligę i miejsce zwycięzcy (BuildingArt.trophy_level), bez epok
 	if kind == BuildingTypes.Kind.TROPHY:
 		return clampi(level, 0, BuildingArt.TROPHY_MAX_LEVEL)
-	# budynek złota (#1036, ADR 0148): każdy z 15 poziomów ma własny rysunek (sztaby złota poziomów epoki)
+	# budynek złota (#1036, ADR 0148): każdy z 18 poziomów ma własny rysunek (sztaby złota poziomów epoki)
 	if BuildConfig.is_gold_building(kind):
 		return clampi(level, 0, BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT)
-	if AgeVBuildingArt.draws_wall(kind, lv) or AgeVBuildingArt.draws(kind, lv):
+	if AgeViBuildingArt.draws(kind, lv):
 		return lv
+	if AgeVBuildingArt.draws_wall(kind, lv) or AgeVBuildingArt.draws(kind, lv):
+		return mini(lv, AgeVBuildingArt.LAST_LEVEL)
 	if kind != BuildingTypes.Kind.MANOR:
 		lv = mini(lv, BuildingArt.LAST_ART_LEVEL)
 	if AgeIvBuildingArt.draws(kind, lv) or AgeIvBuildingArt.draws_wall(kind, lv):
@@ -115,7 +117,7 @@ func _art_mask(kind: int, mask: int) -> int:
 	return mask
 
 
-## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady i fos (_art_mask), `vertical` tylko dla bramy.
+## Tekstura budynku. Maska N/E/S/W liczy się tylko dla wału, palisady, fos i Stoku (_art_mask), `vertical` tylko dla bramy.
 ## `lean`: przybudówka przy murze (BuildingArt.Lean, #149), tylko dla rodzajów z BuildingArt.can_lean.
 ## `cells`: obrys budynku w kratkach (BuildGrid.cells_of, #340); zero to rozmiar rodzaju.
 ## `banner`: liga proporca Kwatery weteranów na Donżonie (#817, banner_of); proporzec rysuje się na gotowym obrazie
@@ -226,7 +228,7 @@ static func find_flags(img: Image) -> Array[Vector4i]:
 
 
 ## Epoka koloru proporca (indeks w Palette.BUILDING_FLAGS: 0 czerwień epoki I, 1 błękit epoki II,
-## 2 przygaszona czerwień epoki III, 3 cegła epoki IV, 4 fiolet epoki V) albo -1 dla innego koloru i spoza obrazu.
+## 2 przygaszona czerwień epoki III, 3 cegła epoki IV, 4 fiolet epoki V, 5 granat epoki VI) albo -1 dla innego koloru i spoza obrazu.
 static func _accent_of(img: Image, x: int, y: int, size: Vector2i) -> int:
 	if x < 0 or y < 0 or x >= size.x or y >= size.y:
 		return -1

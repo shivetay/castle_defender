@@ -261,8 +261,12 @@ func test_grid_upgrade_and_wall_masks() -> bool:
 	# dalej poziomy epoki V (#956), do 5 epoki V
 	for i in Ages.LEVELS_PER_AGE:
 		assert_true(grid.upgrade(corner), "epoka V: ulepszenie %d" % (i + 1))
-	assert_eq(grid.levels[corner], Ages.MAX_TOTAL_LEVEL, "poziom 5 epoki V")
-	assert_true(not grid.upgrade(corner), "powyżej poziomu 5 epoki V nie można")
+	assert_eq(grid.levels[corner], 25, "poziom 5 epoki V")
+	# dalej poziomy epoki VI (#1084), do 5 epoki VI
+	for i in Ages.LEVELS_PER_AGE:
+		assert_true(grid.upgrade(corner), "epoka VI: ulepszenie %d" % (i + 1))
+	assert_eq(grid.levels[corner], Ages.MAX_TOTAL_LEVEL, "poziom 5 epoki VI")
+	assert_true(not grid.upgrade(corner), "powyżej poziomu 5 epoki VI nie można")
 	assert_true(not grid.upgrade(9999), "nieistniejący budynek")
 	return true
 
