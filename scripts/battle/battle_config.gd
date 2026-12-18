@@ -81,6 +81,11 @@ const O6_WALL_ARROW_PERCENT := 75
 ## spada do 0 HP, nie pada, tylko opada brona i brama wraca z tylu procent swojego max HP. Raz na bitwę. TYMCZASOWE.
 const O7_MIN_GATE_LEVEL := 11
 const O7_PORTCULLIS_HP_PERCENT := 50
+## O9 Machikuły (#445, ADR 0187): co tyle sekund atakujący pod Murem, basztą albo bramą obrońcy od tego poziomu traci
+## tyle HP od kamieni, raz niezależnie od liczby umocnień obok. Bez zużycia towarów i bez podpalania. TYMCZASOWE.
+const MACHICOLATION_MIN_LEVEL := 11
+const MACHICOLATION_EVERY_S := 2
+const MACHICOLATION_DAMAGE := 12
 ## Wypad konnicy (#20): rusza, gdy atakujący podejdzie na tyle kratek do bramy, i bije wrogów najwyżej
 ## tyle kratek od niej (potem wraca za bramę). TYMCZASOWE.
 const SORTIE_TRIGGER := 2

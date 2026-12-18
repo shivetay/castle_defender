@@ -24,6 +24,8 @@ enum SquadState { FIELD, RESERVE, BROKEN }
 const FX_TOWER := -1
 ## Strzelec w zdarzeniu SHOT: działo w Baszcie artyleryjskiej (#629), kula zamiast strzały.
 const FX_GUN := -2
+## Strzelec w zdarzeniu SHOT: machikuły (#445), kamień z korony muru.
+const FX_STONES := -3
 ## Brak zagrożenia dla Rezerwy (#106).
 const NO_THREAT := Vector2i(-1, -1)
 
@@ -690,7 +692,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15", "O17"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -797,6 +799,8 @@ func step() -> void:
 		_moat_spikes()
 	if not stakes.is_empty() and tick % BattleConfig.TICK_HZ == 0:
 		_stakes_wound()
+	if tick % (BattleConfig.MACHICOLATION_EVERY_S * BattleConfig.TICK_HZ) == 0 and has_tech(Side.DEFENDER, "O9"):
+		_machicolations()
 	if tick % (RulerPerks.HEALER_EVERY_S * BattleConfig.TICK_HZ) == 0 and RulerPerks.heals(ruler_perk(Side.ATTACKER)):
 		_heal_attackers()
 	for id: int in structures:
@@ -4625,6 +4629,32 @@ func under_wall(f: Fighter) -> bool:
 			if st != null and (_breach_kind(st.kind) or BuildingTypes.is_tower(st.kind)):
 				return true
 	return false
+
+
+## O9 Machikuły (#445, ADR 0187): kamienie spadają na każdego atakującego pod umocnieniem z machikułami, raz niezależnie
+## od liczby umocnień obok. Jadący w Wieży oblężniczej i ci, którzy weszli na mur, są bezpieczni; Kot i Wóz wojenny
+## osłaniają jak przed Wrzącą smołą (mantlet_damage). To nie pułapka, więc trap_damage tu nie działa.
+func _machicolations() -> void:
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0 or f.climbed:
+			continue
+		var s := _machicolated_fort(f.cell())
+		if s == null:
+			continue
+		_hurt(f, mantlet_damage(f, BattleConfig.MACHICOLATION_DAMAGE))
+		var origin := structure_origin(s.rect)
+		_record(Fx.SHOT, FX_STONES, origin.x, origin.y, f.x, f.y)
+
+
+## Stojące umocnienie z machikułami, które styka się z kratką `c` bokiem albo po skosie (pierwsze w stałej kolejności),
+## albo null: Mur, baszta albo brama od MACHICOLATION_MIN_LEVEL.
+func _machicolated_fort(c: Vector2i) -> Structure:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var s := _structure_at(c + Vector2i(dx, dy))
+			if s != null and s.level >= BattleConfig.MACHICOLATION_MIN_LEVEL and BuildingTypes.has_machicolations(s.kind):
+				return s
+	return null
 
 
 ## Zasięg strzału baszty (is_tower) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia

@@ -105,7 +105,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O6 | Blanki i krenelaż | III | obrońca na stanowisku −25% obrażeń od strzał; mnoży się po O5 (60% → 45%, z O5 40%, #442; Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0026]]) | G6 |
 | O7 | Brona i most zwodzony | III | Brama z broną: po wyłamaniu opada brona (+50% HP), raz ([[ADR/0057-brona-opada-po-wylamaniu-bramy\|ADR 0057]]) | O6 |
 | O8 | Basteja | III | budynek Basteja (#444): odporniejsza, najpierw bije wroga pod murem | O6 |
-| O9 | Machikuły | III | smoła i kamienie pod murem | O5, O6 |
+| O9 | Machikuły | III | Mur, baszty i Brama od poz. 11: kamienie co 2 s zadają 12 HP każdemu wrogowi pod murem (#445, [[ADR/0187-machikuly-kamienie-pod-murem\|ADR 0187]]) | O5, O6 |
 | O10 | Fosa zalewowa | III | budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | O3, O6 |
 | O26 | Odwody | III | zadanie obrony Rezerwa ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O6 |
 | O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |

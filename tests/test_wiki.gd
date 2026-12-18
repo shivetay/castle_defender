@@ -268,6 +268,10 @@ func test_building_entries() -> bool:
 	assert_true(bastion.contains("obraca grot") and bastion.contains("od szyi"), "Bastion: grot i szyja (#959)")
 	assert_true(bastion.contains("Krzyżowy ogień (O17)") and bastion.contains("pod murem"), "Bastion: O17 (#959)")
 	assert_true(bastion.contains("Wymaga badania: Szkoła włoska"), "Bastion: O14")
+	for k: int in [K.PALISADE, K.GATE, K.TOWER, K.ROUND_TOWER, K.BASTION]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(k))).contains("Machikuły (O9)"), "machikuły w haśle (#445)")
+	assert_true(bastion.contains("Kot i Wóz wojenny osłaniają"), "osłony przed machikułami (ADR 0187)")
+	assert_true(not _text(_find(buildings, BuildingTypes.name_of(K.RAMPART))).contains("Machikuły"), "Wał bez machikuł")
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
 	var store := _text(_find(buildings, BuildingTypes.name_of(K.WAREHOUSE)))
 	assert_true(store.contains("raz na dobę chroni przez 8 h 60% zapasów przed łupem zamiast 50%"),
@@ -297,6 +301,10 @@ func test_building_entries() -> bool:
 	assert_true(scouts.contains("Raport o graczu jest ważny dobę"), "Stanica zwiadu: ważność raportu o graczu")
 	assert_true(scouts.contains("talon") and scouts.contains("pewny sukces") and scouts.contains("wraca do skarbca"),
 			"Chata tropicieli: talon na zwiad (ADR 0144)")
+	assert_true(scouts.contains("o 1% zamku więcej") and scouts.contains("najwyżej 80%"), "Stanica zwiadu: zasięg z poziomem (#392)")
+	for kind: int in [K.SCOUT_HOUSE, K.SIGNAL_TOWER]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(kind))).contains("W zamku stoi tylko jeden taki budynek"),
+				"%d: jeden na zamek (#392)" % kind)
 	assert_true(scouts.contains("Ostatnio zwiadowany gracz stoi pierwszy"), "Chata tropicieli: cel zwiadu w Wyprawie (ADR 0162)")
 	var mine := _text(_find(buildings, BuildingTypes.name_of(K.ORE_MINE)))
 	assert_true(mine.contains("Odlewnia dział podwaja"), "Kopalnia rudy: reguła Odlewni (#960)")

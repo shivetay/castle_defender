@@ -2,8 +2,8 @@ class_name TechTree
 extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
-## działają O5 Hurdycje, O6 Blanki i krenelaż i O7 Brona (#443, ADR 0057) w bitwie, O8 daje Basztę okrągłą (#444),
-## O10 Fosę wodną (#446, ADR 0037), a efekt O9 wejdzie w jego tickecie z #103, ADR 0026)
+## działają O5 Hurdycje, O6 Blanki i krenelaż, O7 Brona (#443, ADR 0057) i O9 Machikuły (#445, ADR 0187) w bitwie, O8 daje Basztę okrągłą (#444),
+## O10 Fosę wodną (#446, ADR 0037))
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465, Pawężnik od #466)
 ## i A23 Halabarda (Halabardnik, #466)
 ## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); efekt U13 wejdzie w osobnym tickecie,
@@ -125,7 +125,7 @@ const TECHS: Array = [
 	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Basteja", Branch.DEFENSE, 2, false, ["O6"], "budynek Basteja: odporniejsza, najpierw bije wroga pod murem"],
-	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "smoła i kamienie pod murem (efekt wkrótce)"],
+	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem"],
 	["O10", "Fosa zalewowa", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław"],
 	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
