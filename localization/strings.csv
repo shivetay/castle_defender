@@ -2540,6 +2540,9 @@ Kodeks rycerski,Code of chivalry
 Morale,Morale
 "Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.","Every fallen soldier lowers the morale of their squad. Below %d the squad retreats, and above %d it deals more damage."
 "Badanie Kodeks rycerski (epoka III) trzyma morale załogi twojego zamku na co najmniej %d, dopóki oddział nie straci %d%% ludzi. Potem resztka może się wycofać. W ataku nie działa.","The Code of chivalry research (age III) keeps the morale of your castle's garrison at %d or more until a squad loses %d%% of its men. After that the survivors may retreat. It does not work in attack."
+Pokaż wszystkie,Show all
+%s: %d na zamku,%s: %d in the castle
+"Pokaż wszystkie na karcie budynku albo Pokaż w panelu Buduj podświetla na mapie wszystkie twoje budynki tego rodzaju, z poziomami. Dotknięcie pustego miejsca wraca do zwykłego widoku.","Show all on a building's card, or Show in the Build panel, highlights all your buildings of that type on the map, with their levels. Tap an empty spot to return to the normal view."
 Jarl,Jarl
 Konung,Konung
 Okrągła tarcza Jarla,Jarl's round shield

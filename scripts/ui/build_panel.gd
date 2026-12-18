@@ -20,8 +20,10 @@ signal trophy_requested(season: int, league: int, place: int)
 signal closed
 ## Potwierdzony zakup miejsca ponad limit rodzaju `kind` za złoto (#1025, ADR 0145).
 signal slot_requested(kind: int)
+## Pokaż (#1224): podświetlenie na mapie wszystkich budynków rodzaju `kind`.
+signal show_requested(kind: int)
 
-enum Target { NONE = -1, CLOSE = 1, PLACE = 2, BUY_SLOT = 3, BUILD_AGE = 50, TAB = 100, AGE_TAB = 150, TILE = 200 }
+enum Target { NONE = -1, CLOSE = 1, PLACE = 2, BUY_SLOT = 3, SHOW = 4, BUILD_AGE = 50, TAB = 100, AGE_TAB = 150, TILE = 200 }
 
 const TAB_Y := ResearchPanel.TAB_Y
 const TAB_H := ResearchPanel.TAB_H
@@ -63,6 +65,11 @@ const SLOT_YES_LABEL := "Kup %d Zł"
 const SLOT_BACK_LABEL := "Wróć"
 ## Wewnętrzny margines napisu przycisku zakupu miejsca (px z każdej strony).
 const SLOT_PAD := 4
+## Pokaż (#1224) w prawym górnym rogu szczegółów, jak „?” na karcie budynku: dolny rząd zajmują już epoki, Dokup miejsce,
+## Postaw i Zamknij.
+const SHOW_LABEL := "Pokaż"
+const SHOW_H := 12
+const SHOW_PAD := 4
 ## Zakładka Trofea (#822): za kategoriami budynków, wąska, z ikoną trofeum w kolorze ligi TROPHY_ICON_LEAGUE.
 const TROPHY_TAB := 4
 const TROPHY_TAB_W := 16
@@ -258,6 +265,11 @@ func slot_price() -> int:
 	return BuildConfig.building_slot_price(int(building_slots.get(selected, 0)))
 
 
+## Czy szczegóły mają Pokaż (#1224): rodzaj z licznikiem, którego coś stoi na zamku.
+func shows_show() -> bool:
+	return not in_trophies() and KindHighlight.can_show(selected) and built_count(built_kinds, selected) > 0
+
+
 ## Liczba epok przełącznika budowy zaznaczonego budynku; w zakładce Trofea bez przełącznika.
 func _age_count() -> int:
 	return 0 if in_trophies() else build_ages(selected).size()
@@ -416,6 +428,13 @@ static func slot_rect(view: Vector2, right: float, price: int) -> Rect2:
 	var r := place_rect(view, right)
 	var w := PixelFont.text_width(slot_label(price)) + 2 * SLOT_PAD
 	return Rect2(Vector2(r.position.x - Hud.BUTTON_GAP - w, r.position.y), Vector2(w, r.size.y))
+
+
+## Pokaż (#1224) w prawym górnym rogu panelu szczegółów, na wysokości wstęgi z nazwą.
+static func show_rect(view: Vector2, left: float, right: float) -> Rect2:
+	var box := detail_box(view, left, right)
+	var w := PixelFont.text_width(Lang.t(SHOW_LABEL)) + 2 * SHOW_PAD
+	return Rect2(box.end.x - PixelUi.PANEL_BORDER - w, box.position.y + 2, w, SHOW_H)
 
 
 ## Napis przycisku zakupu miejsca ponad limit za `price` zł.
@@ -607,15 +626,16 @@ static func shows_count(kind: int) -> bool:
 ## nazwa z rozmiarem i stanem, koszt z czasem, wymagana technologia, opis. `level`: poziom startowy
 ## z wybranej epoki (#664); nazwa, koszt (suma poziomów od startu rodzaju) i czas (poziom wejścia ×2, #950) idą za nim. 0: start rodzaju.
 ## `built`: liczba już zbudowanych na początku opisu (#672, „Zbudowane: N”); −1 bez licznika.
+## `title_reserve`: szerokość przycisku Pokaż (#1224) na prawo od stanu w tytule.
 static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 		perk: int = RulerPerks.Perk.NONE, current_age: int = 0, level: int = 0, built: int = -1, ruler: String = "",
-		shown_state: String = "") -> Array:
+		shown_state: String = "", title_reserve: int = 0) -> Array:
 	var out: Array = []
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var size := BuildingTypes.size_of(kind)
 	var title := "%s (%d×%d)" % [BuildingTypes.name_of(kind, r, lv), size.x, size.y]
 	var state := shown_state if not shown_state.is_empty() else state_text(kind, r)
-	out.append([ResearchPanel.fit_text(title, width - PixelFont.text_width(state) - 6), Palette.INK, state])
+	out.append([ResearchPanel.fit_text(title, width - title_reserve - PixelFont.text_width(state) - 6), Palette.INK, state])
 	var cost := BuildConfig.new_cost(kind, lv)
 	var missing := Hud.missing_tokens(cost, e.amounts) if e != null else PackedStringArray()
 	var cost_line := Lang.t("Koszt: %s, %s") % [Hud.cost_text(cost), Hud.time_text(
@@ -703,6 +723,8 @@ func _target_at(p: Vector2) -> int:
 		if place_rect(view, content_right).has_point(p):
 			return Target.PLACE
 		return Target.CLOSE if close_rect(view, content_right).has_point(p) else Target.NONE
+	if shows_show() and show_rect(view, content_left, content_right).has_point(p):
+		return Target.SHOW
 	var price := slot_price() if not in_trophies() else -1
 	if price >= 0 and slot_rect(view, content_right, price).has_point(p):
 		return Target.BUY_SLOT
@@ -718,6 +740,10 @@ func _activate(t: int) -> void:
 		return
 	if t == Target.BUY_SLOT:
 		slot_confirm = true
+		return
+	if t == Target.SHOW:
+		visible = false
+		show_requested.emit(selected)
 		return
 	if in_trophies() and t >= Target.TILE:
 		trophy_pick = t - Target.TILE
@@ -800,15 +826,19 @@ func _draw() -> void:
 		_draw_slot_confirm(view, box, theme)
 		return
 	var x := content_left + TEXT_IN
+	var show := show_rect(view, content_left, content_right)
+	# stan w tytule kończy się przed Pokaż (#1224)
+	var state_right := show.position.x - 3 if shows_show() else content_right - TEXT_IN
 	var lines := detail_lines(selected, research, economy, int(content_right - content_left) - 2 * TEXT_IN, ruler_perk, age,
 			BuildConfig.age_start_level(selected, build_age),
-			built_count(built_kinds, selected) if shows_count(selected) else -1, ruler, title_state())
+			built_count(built_kinds, selected) if shows_count(selected) else -1, ruler, title_state(),
+			int(content_right - TEXT_IN - state_right))
 	var y := box.position.y + BODY_Y
 	for i in lines.size():
 		var l: Array = lines[i]
 		if i == 0:
 			PixelUi.ribbon(self, box, l[0] as String, theme)
-			PixelFont.draw_right(self, content_right - TEXT_IN, box.position.y + 4, l[2] as String,
+			PixelFont.draw_right(self, state_right, box.position.y + 4, l[2] as String,
 					Palette.ACCENT if is_full(selected) else Palette.THATCH[2], true)
 			continue
 		var tokens: PackedStringArray = l[3] if l.size() > 3 else PackedStringArray()
@@ -816,6 +846,8 @@ func _draw() -> void:
 		if not (l[2] as String).is_empty():
 			PixelFont.draw_right(self, content_right - TEXT_IN, y, l[2] as String, Palette.THATCH[2])
 		y += LINE_STEP
+	if shows_show():
+		Hud.paint_button(self, show, Lang.t(SHOW_LABEL), _pressed == Target.SHOW, false)
 	var ages := build_ages(selected)
 	var age_rects := build_age_rects(view, content_left, content_right, ages.size())
 	for i in age_rects.size():
