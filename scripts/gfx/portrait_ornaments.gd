@@ -2,7 +2,8 @@ class_name PortraitOrnaments
 extends RefCounted
 ## Ozdoby pod portretem władcy (#60, ADR 0158): dwa przedmioty skrzyżowane pod ostrzem tarczy (wariant B
 ## z makiety). Rysują się za tarczą, więc górne końce wystają po bokach jej dolnej części, a dolne spod ostrza.
-## Id: 0 rogi, 1 flagi, 2 trąby; inne id (przyszłe ze sklepu) się nie rysują. Płat flag i chorągiewka trąb mają
+## Id: 0 rogi, 1 flagi, 2 trąby, 3 topory Jarla i 4 włócznie Konunga (#1212, gracz dostaje je razem z władcą); inne id
+## (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
 ## kolor pokazanego zestawu portretu (PortraitSets.colors: ligi albo barwa zestawu ze sklepu), a bez zestawu kolor
 ## proporca epoki.
 
@@ -10,9 +11,13 @@ extends RefCounted
 ## jako tekstura na rodzaj, rozmiar, zestaw i epokę.
 @warning_ignore_start("integer_division")
 
-enum Kind { HORNS, FLAGS, TRUMPETS }
+enum Kind { HORNS, FLAGS, TRUMPETS, AXES, SPEARS }
 
-const COUNT := 3
+const COUNT := 5
+## Ozdoby z płatem w kolorze zestawu albo epoki; reszta ma jedną teksturę na rozmiar.
+const WITH_CLOTH: Array[int] = [Kind.FLAGS, Kind.TRUMPETS]
+## Ozdoby wikingów w kolejności Rulers.VIKINGS.
+const VIKING: Array[int] = [Kind.AXES, Kind.SPEARS]
 ## Bez ozdoby.
 const NONE := -1
 ## Rozmiary: pod tarczą okienka władcy (52×64), na kafelku wyboru i pod tarczą karty celu (28×32).
@@ -23,7 +28,8 @@ const CARD := Vector2i(30, 10)
 const LARGE_DROP := 8
 const CARD_DROP := 2
 ## Nazwy jak w katalogu `cosmetic_items` (indeks = id).
-const NAMES: Array[String] = ["Skrzyżowane rogi", "Skrzyżowane flagi", "Skrzyżowane trąby"]
+const NAMES: Array[String] = ["Skrzyżowane rogi", "Skrzyżowane flagi", "Skrzyżowane trąby",
+		"Skrzyżowane topory", "Skrzyżowane włócznie"]
 ## Wiersz skrzyżowania jako część wysokości obrazka.
 const CROSS := 0.78
 ## Ile punktów łamanej na przedmiot.
@@ -66,14 +72,18 @@ static func image(id: int, size: Vector2i, set_id: int, age: int) -> Image:
 				_flag(img, side, colors)
 			Kind.TRUMPETS:
 				_trumpet(img, side, colors)
+			Kind.AXES:
+				_axe(img, side)
+			Kind.SPEARS:
+				_spear(img, side)
 	_outline(img)
 	return img
 
 
 static func texture(id: int, size: Vector2i, set_id: int, age: int) -> ImageTexture:
-	# rogi nie mają płatu: jedna tekstura na rozmiar
-	var s := set_id if id != Kind.HORNS and PortraitSets.valid(set_id) else -1
-	var a := clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1) if id != Kind.HORNS and s < 0 else 0
+	var cloth_kind := WITH_CLOTH.has(id)
+	var s := set_id if cloth_kind and PortraitSets.valid(set_id) else -1
+	var a := clampi(age, 0, Palette.FLAG_ACCENTS.size() - 1) if cloth_kind and s < 0 else 0
 	var key := "%d:%d:%d:%d:%d" % [id, size.x, size.y, s, a]
 	if not _textures.has(key):
 		_textures[key] = ImageTexture.create_from_image(image(id, size, s, a))
@@ -230,6 +240,74 @@ static func _trumpet(img: Image, side: int, colors: Array[Color]) -> void:
 			if k == bh - 1 and i != bw / 2:
 				continue
 			_put(img, x0 + i, y0 + k, colors[0] if i < (bw + 1) / 2 else colors[1])
+
+
+## Drzewce broni wikinga między `ends`, ze światłem z lewej góry; duże ma złote obejmy w górnej połowie.
+static func _shaft(img: Image, ends: PackedVector2Array) -> void:
+	var big := img.get_height() >= LARGE.y
+	var r := 1.1 if big else 0.5
+	for y in img.get_height():
+		for x in img.get_width():
+			var p := Vector2(x, y)
+			var q := _nearest(p, ends)
+			if q.y > r or q.z > 0.0:
+				continue
+			var axis := ends[0].lerp(ends[1], q.x)
+			if big and q.x > 0.5 and int(q.x * 20.0) % 5 == 0:
+				_put(img, x, y, Palette.GOLD[0])
+			else:
+				_put(img, x, y, Palette.WOOD[3] if p.x + p.y < axis.x + axis.y else Palette.WOOD[2])
+
+
+## Kierunek od dolnego do górnego końca `ends` i prostopadły do niego na zewnątrz po stronie `side`.
+static func _axes_of(ends: PackedVector2Array, side: int) -> Array[Vector2]:
+	var along := (ends[1] - ends[0]).normalized()
+	var across := Vector2(-along.y, along.x)
+	return [along, across if across.x * side > 0.0 else -across]
+
+
+## Topór brodaty Jarla: ostrze na zewnątrz, wąskie przy drzewcu, szerokie na krawędzi, z brodą w dół.
+static func _axe(img: Image, side: int) -> void:
+	var h := float(img.get_height())
+	var ends := _ends(img, side, Vector2(h * 0.22 + 1.5, h * 0.08 + 1.5), 1.5)
+	_shaft(img, ends)
+	var dirs := _axes_of(ends, side)
+	var length := h * 0.36
+	var width := h * 0.30
+	for y in img.get_height():
+		for x in img.get_width():
+			var p := Vector2(x, y) - ends[1]
+			var down := -p.dot(dirs[0])
+			var out := p.dot(dirs[1])
+			if out < -0.8 or out > width:
+				continue
+			var k := clampf(out / width, 0.0, 1.0)
+			var top := length * (0.16 - k * 0.22)
+			var bottom := length * (0.42 + k * k * 0.55)
+			if down < top or down > bottom:
+				continue
+			var col := Palette.GREY_STONE[2] if down < (top + bottom) / 2.0 else Palette.GREY_STONE[1]
+			_put(img, x, y, Palette.GREY_STONE[3] if out > width - 1.6 else col)
+
+
+## Włócznia Konunga: długi liściasty grot, jasny z jednej strony, i złota tuleja pod nim.
+static func _spear(img: Image, side: int) -> void:
+	var h := float(img.get_height())
+	var ends := _ends(img, side, Vector2(2.5, 1.5), 1.5)
+	_shaft(img, ends)
+	var dirs := _axes_of(ends, side)
+	var length := h * 0.34
+	for y in img.get_height():
+		for x in img.get_width():
+			var p := Vector2(x, y) - ends[1]
+			var down := -p.dot(dirs[0])
+			var out := p.dot(dirs[1])
+			if down >= -0.5 and down <= length:
+				var half := h * 0.085 * sin(clampf(0.12 + down / length * 0.95, 0.0, 1.0) * PI)
+				if absf(out) <= maxf(half, 0.5):
+					_put(img, x, y, Palette.GREY_STONE[3] if out < 0.0 else Palette.GREY_STONE[1])
+			elif down > length and down <= length + h * 0.06 and absf(out) <= 1.6:
+				_put(img, x, y, Palette.GOLD[1])
 
 
 ## Obrys SHADOW wokół nieprzezroczystych pikseli (sąsiedztwo czwórkowe).

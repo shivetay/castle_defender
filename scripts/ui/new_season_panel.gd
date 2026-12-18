@@ -9,6 +9,9 @@ extends Node2D
 ## wybiera władcę na sezon (Kasztelan zaznaczony); „Zaczynam” wysyła wybór na serwer i czeka na odpowiedź.
 ## Wygląd (#60, ADR 0158): gracz z zestawem portretu albo ozdobą na końcu dostaje stronę „Wygląd władcy” z tym samym
 ## wyborem co na ekranie wyglądu (RulerLook); dopiero „Zaczynam” na niej zaczyna sezon.
+## Wikingowie (#1212, ADR 0192): na starcie sezonu na razie ich nie ma. Ten sam panel, od razu na wyborze władcy
+## (`open_new_castle`), pokazuje się po „Zacznij od nowa” graczowi, który ma wikinga; stary zamek już zniknął z serwera,
+## a nowy czeka z wysłaniem do końca ekranu.
 
 ## Gracz zaczyna sezon (po wyborze władcy, gdy był).
 signal accepted
@@ -27,12 +30,15 @@ const BADGE_GAP := 2
 const LOADING := "Wczytuję wyniki sezonu"
 const NEXT := "Dalej"
 const BUSY := "..."
+const NEW_CASTLE_TITLE := "Wybierz władcę"
 
 ## Numer sezonu, który się zaczyna (z serwera, #813).
 var number := 0
 var state: SeasonState = null
 ## Władcy gracza z serwera (#871); null, zanim przyjdą.
 var rulers: RulerNet.State = null
+## Ekran wyboru po „Zacznij od nowa”: bez wyników sezonu.
+var castle_only := false
 var page: int = Page.RESULTS
 var selected := Rulers.DEFAULT
 ## Wybór czeka na serwer.
@@ -49,6 +55,7 @@ var _pressed_look: int = RulerLook.Target.NONE
 func open(season_number: int, season_state: SeasonState) -> void:
 	number = season_number
 	state = season_state
+	castle_only = false
 	page = Page.RESULTS
 	selected = Rulers.DEFAULT
 	busy = false
@@ -60,6 +67,14 @@ func open(season_number: int, season_state: SeasonState) -> void:
 	queue_redraw()
 
 
+## Wybór władcy do nowego zamku po „Zacznij od nowa” (#1212); zaznaczony jest władca, którego gracz ma teraz.
+func open_new_castle(rulers_state: RulerNet.State) -> void:
+	open(0, null)
+	castle_only = true
+	rulers = rulers_state
+	_open_choose()
+
+
 func set_state(season_state: SeasonState) -> void:
 	if season_state != null:
 		state = season_state
@@ -69,6 +84,8 @@ func set_state(season_state: SeasonState) -> void:
 func set_rulers(rulers_state: RulerNet.State) -> void:
 	if rulers_state != null:
 		rulers = rulers_state
+		if not choices().has(selected):
+			selected = choices()[0]
 		queue_redraw()
 
 
@@ -77,13 +94,20 @@ func wants_choice() -> bool:
 	return rulers != null and rulers.can_choose()
 
 
+## Czy zaznaczony władca wymaga zgody serwera: bez sieci nie da się zacząć z wikingiem ani porzucić już wybranego.
+func needs_server() -> bool:
+	return Rulers.is_viking(selected) or (rulers != null and not rulers.castle.is_empty())
+
+
 ## Czy na końcu jest strona „Wygląd władcy”: gracz ma zestaw portretu albo ozdobę.
 func wants_look() -> bool:
 	return look.has_items()
 
 
 func choices() -> Array[String]:
-	return rulers.choices() if rulers != null else [Rulers.DEFAULT] as Array[String]
+	if rulers == null:
+		return [Rulers.DEFAULT]
+	return rulers.new_castle_choices() if castle_only else rulers.choices()
 
 
 func start_label() -> String:
@@ -98,13 +122,17 @@ func start_label() -> String:
 func choose_done(error: String) -> void:
 	busy = false
 	if error.is_empty() or error == "ruler_chosen":
-		if wants_look():
-			_open_look(selected)
-		else:
-			finish()
+		_choice_settled()
 		return
 	status = RulerNet.error_text(error)
 	queue_redraw()
+
+
+func _choice_settled() -> void:
+	if wants_look():
+		_open_look(selected)
+	else:
+		finish()
 
 
 func finish() -> void:
@@ -116,8 +144,9 @@ func _start() -> void:
 	if busy:
 		return
 	if page == Page.RESULTS and wants_choice():
-		page = Page.CHOOSE
-		queue_redraw()
+		_open_choose()
+	elif page == Page.CHOOSE and castle_only and not rulers.needs_choice(selected):
+		_choice_settled()
 	elif page == Page.CHOOSE:
 		busy = true
 		status = ""
@@ -127,6 +156,13 @@ func _start() -> void:
 		_open_look(rulers.locked_fix() if rulers != null else Rulers.DEFAULT)
 	else:
 		finish()
+
+
+## Strona wyboru władcy; zaznaczony jest władca, którego gracz ma teraz na serwerze.
+func _open_choose() -> void:
+	page = Page.CHOOSE
+	selected = rulers.locked_fix()
+	queue_redraw()
 
 
 ## Strona „Wygląd władcy” z władcą `ruler` w podglądzie.
@@ -259,7 +295,7 @@ func _draw() -> void:
 	PixelUi.screen_backdrop(self, Rect2(Vector2.ZERO, view))
 	var box := box_rect(view)
 	PixelUi.panel(self, box, ta)
-	PixelUi.ribbon(self, box, SeasonText.new_season_title(number), ta, true)
+	PixelUi.ribbon(self, box, Lang.t(NEW_CASTLE_TITLE) if castle_only else SeasonText.new_season_title(number), ta, true)
 	if page == Page.CHOOSE:
 		_draw_choose(view)
 	elif page == Page.LOOK:
@@ -270,7 +306,7 @@ func _draw() -> void:
 
 
 func _draw_choose(view: Vector2) -> void:
-	PixelFont.draw_centered(self, Rect2(0, first_line_y(), view.x, PixelFont.LINE), Lang.t(SeasonRulerPanel.CHOOSE_HINT),
+	PixelFont.draw_centered(self, Rect2(0, first_line_y(), view.x, PixelFont.LINE), SeasonRulerPanel.choose_hint(selected),
 			Palette.WOOD[3])
 	SeasonRulerPanel.draw_pick(self, pick_rects(view, choices().size()), choices(), selected, _pressed_pick)
 	SeasonRulerPanel.draw_ruler_info(self, view, info_y(view), selected, text_width())

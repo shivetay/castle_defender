@@ -257,6 +257,8 @@ var _pennant_cached := -1
 var news_panel: NewsPanel
 ## Ekran „Nowy sezon” (#640) po zerowaniu zamku na start sezonu.
 var new_season_panel: NewSeasonPanel
+## Serwer usunął zamek, a gra czeka na stan władców, zanim zacznie od nowa (#1212).
+var _new_castle_wait := false
 ## Władcy sezonowi (#871): wybór na sezon z panelu władcy i kolejność w drafcie.
 var season_ruler_panel: SeasonRulerPanel
 ## Wiki (#803) z Ustawień: hasła o jednostkach, budynkach, klasach, towarach i generałach.
@@ -1073,8 +1075,13 @@ func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 ## wyborem na serwerze (np. po reinstalacji), żeby zapis zamku nie trafiał na `ruler_locked`. Unikalni generałowie
 ## zdobyci w drafcie (#826) dochodzą do składu albo rezerwy, także po reinstalacji.
 func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
+	if _new_castle_wait:
+		_choose_new_castle()
+		return
 	if not ok:
 		return
+	if new_season_panel.visible:
+		state.castle_gone()
 	var added := false
 	for kind: int in state.generals:
 		added = generals.add_unique(kind) == Generals.Result.OK or added
@@ -1089,9 +1096,11 @@ func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
 	if identity == null or new_season_panel.visible:
 		return
 	var want := identity.ruler
-	if not state.chosen.is_empty():
+	if not state.castle.is_empty():
+		want = state.castle
+	elif not state.chosen.is_empty():
 		want = state.chosen
-	elif state.season > 0 and Rulers.is_seasonal(identity.ruler):
+	elif (state.season > 0 and Rulers.is_seasonal(identity.ruler)) or Rulers.is_viking(identity.ruler):
 		want = Rulers.DEFAULT
 	if want != identity.ruler:
 		_set_ruler(want, true)
@@ -1131,9 +1140,14 @@ func _on_ruler_prefs(order: Array[String]) -> void:
 		season_ruler_panel.prefs_done(SupabaseClient.NETWORK_ERROR)
 
 
-## Wybór na ekranie „Nowy sezon”. Bez sieci sezon zaczyna się bez wyboru, a władcę gracz wybierze potem w panelu władcy.
+## Wybór na ekranie „Nowy sezon” albo po „Zacznij od nowa”. Bez sieci sezon zaczyna się bez wyboru, a władcę gracz
+## wybierze potem w panelu władcy; wikinga potem wybrać się nie da, więc ekran zostaje z komunikatem (#1212).
 func _on_new_season_ruler(ruler: String) -> void:
-	if not net.choose_ruler(ruler):
+	if net.choose_ruler(ruler):
+		return
+	if new_season_panel.needs_server():
+		new_season_panel.choose_done(SupabaseClient.NETWORK_ERROR)
+	else:
 		new_season_panel.finish()
 
 
@@ -4462,7 +4476,7 @@ func _on_army_limit_info() -> void:
 ## zamyka ekran jak każdy inny.
 func _on_wiki_opened() -> void:
 	settings_panel.visible = false
-	wiki_panel.open(grid.age())
+	wiki_panel.open(grid.age(), net.rulers.vikings if net != null and net.rulers != null else [] as Array[String])
 	hud.message = WikiPanel.TITLE
 	queue_redraw()
 
@@ -4498,10 +4512,34 @@ func _on_new_game() -> void:
 
 
 ## Odpowiedź serwera na reset zamku (#560): zgoda zaczyna grę od nowa, odmowa zostawia zapis z komunikatem.
+## Przed nowym zamkiem gra sprawdza, czy gracz ma wikinga do wyboru (#1212).
 func _on_castle_reset_done(error: String) -> void:
 	if not error.is_empty():
 		settings_panel.show_reset_error(SettingsPanel.reset_message(error))
 		return
+	_new_castle_wait = net.load_rulers() or net.is_rulers_loading()
+	if not _new_castle_wait:
+		_choose_new_castle()
+
+
+## Nowy zamek po „Zacznij od nowa”: gracz z wikingiem najpierw wybiera władcę, inni zaczynają od razu. Nieudane
+## pobranie zostawia ostatni znany stan władców.
+func _choose_new_castle() -> void:
+	_new_castle_wait = false
+	var state := net.rulers
+	if state == null or state.vikings.is_empty():
+		_start_over()
+		return
+	state.castle_gone()
+	new_season_panel.get_parent().move_child(new_season_panel, -1)  # nad panelami
+	new_season_panel.open_new_castle(state)
+	new_season_panel.look.open(_treasury_state(), net.is_online())
+	new_season_panel.accepted.connect(_on_new_castle_accepted, CONNECT_ONE_SHOT)
+
+
+func _on_new_castle_accepted() -> void:
+	_restoring = true  # stary zamek nie zapisuje się już ani nie idzie na serwer
+	_set_ruler(net.rulers.locked_fix(), false)
 	_start_over()
 
 
@@ -4511,6 +4549,8 @@ func _on_castle_reset_done(error: String) -> void:
 func _on_season_reset(season: int, first_seed: int) -> void:
 	new_season_panel.get_parent().move_child(new_season_panel, -1)  # nad panelami
 	new_season_panel.open(season, net.season)
+	if net.rulers != null:
+		net.rulers.castle_gone()
 	new_season_panel.set_rulers(net.rulers)
 	new_season_panel.look.open(_treasury_state(), net.is_online())  # strona „Wygląd” (#60)
 	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
@@ -4534,6 +4574,8 @@ func _start_over() -> void:
 	SaveGame.delete(SaveGame.PATH)
 	PendingFinish.clear()  # wynik ataku starego zamku nie idzie już na serwer (#99)
 	VerifyWait.clear()  # ani odpytanie o jego weryfikację (#417)
+	if net != null:
+		net.restart_done()
 	get_tree().reload_current_scene()
 
 
@@ -5060,7 +5102,7 @@ func _open_treasury() -> void:
 	hud.message = Lang.t(TreasuryPanel.TITLE)
 
 
-## Władcy w Skarbcu: Kasztelan i odblokowani w drafcie, w kolejności Rulers.SEASONAL.
+## Władcy w Skarbcu: Kasztelan, odblokowani w drafcie (w kolejności Rulers.SEASONAL) i posiadani wikingowie.
 func _treasury_rulers() -> Array[String]:
 	var out: Array[String] = [Rulers.DEFAULT]
 	var state: RulerNet.State = net.rulers if net != null else null
@@ -5068,6 +5110,7 @@ func _treasury_rulers() -> Array[String]:
 		for id in Rulers.SEASONAL:
 			if state.unlocked.has(id):
 				out.append(id)
+		out.append_array(state.vikings)
 	return out
 
 

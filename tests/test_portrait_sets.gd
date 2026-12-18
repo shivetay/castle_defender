@@ -150,7 +150,7 @@ func test_portrait_frame() -> bool:
 					assert_true(col == Palette.SHADOW.to_rgba32() or tones.has(col), "zestaw %d: obrys" % set_id)
 		assert_eq(img.get_pixel(PortraitArt.SIZE / 2, PortraitArt.SIZE / 2), plain.get_pixel(PortraitArt.SIZE / 2,
 				PortraitArt.SIZE / 2), "zestaw %d: twarz bez zmian" % set_id)
-	for set_id in [-1, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT, 200]:
+	for set_id in [-1, PortraitSets.TOTAL, 200]:
 		assert_true(PortraitSets.portrait_texture(Rulers.DEFAULT, set_id) == PortraitArt.ruler_texture(Rulers.DEFAULT),
 				"zestaw %d: zwykły portret" % set_id)
 	assert_true(PortraitSets.portrait_texture(Rulers.DEFAULT, 4) == PortraitSets.portrait_texture(Rulers.DEFAULT, 4),
@@ -162,7 +162,7 @@ func test_portrait_frame() -> bool:
 func test_shop_ids() -> bool:
 	for set_id in range(PortraitSets.SHOP_FIRST, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT):
 		assert_true(PortraitSets.valid(set_id) and PortraitSets.is_shop(set_id), "zestaw %d ze sklepu" % set_id)
-	for set_id in [-1, 0, PortraitSets.COUNT - 1, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT]:
+	for set_id in [-1, 0, PortraitSets.COUNT - 1, PortraitSets.VIKING_FIRST]:
 		assert_true(not PortraitSets.is_shop(set_id), "zestaw %d nie ze sklepu" % set_id)
 	assert_eq(PortraitSets.SHOP_FIRST, 6, "sklep od id 6 (0..5 ligowe)")
 	assert_eq(PortraitSets.SHOP_NAMES.size(), PortraitSets.SHOP_COUNT, "nazwa na zestaw")

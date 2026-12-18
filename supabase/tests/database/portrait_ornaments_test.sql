@@ -28,8 +28,8 @@ create function pg_temp.ornaments(p_id uuid) returns integer[] language sql as $
 $$;
 
 -- ---- katalog ----
--- 6 ligowych i 10 ze sklepu (#1069, `*_shop_cosmetics.sql`, test w `shop_cosmetics_test.sql`)
-select is((select count(*)::int from public.cosmetic_items where kind = 'portrait_set'), 16, 'katalog: 16 zestawów');
+-- 6 ligowych i 10 ze sklepu (#1069, `*_shop_cosmetics.sql`, test w `shop_cosmetics_test.sql`; wikingowie w `viking_looks_test.sql`)
+select is((select count(*)::int from public.cosmetic_items where kind = 'portrait_set' and item <= 15), 16, 'katalog: 16 zestawów');
 select is((select array_agg(item::integer order by item) from public.cosmetic_items
     where kind = 'portrait_set' and subcategory = 'Ligowe'),
   '{0,1,2,3,4,5}'::integer[], 'katalog: zestawy ligowe 0..5');
@@ -41,11 +41,11 @@ select is((select name_pl || ' / ' || name_en from public.cosmetic_items where k
 select is((select name_pl || ' / ' || name_en from public.cosmetic_items where kind = 'portrait_set' and item = 5),
   'Zestaw ligi Cesarskiej / Imperial League set', 'nazwa zestawu Cesarskiej PL/EN');
 select is((select array_agg(subcategory || ':' || name_pl || ':' || name_en order by item) from public.cosmetic_items
-    where kind = 'portrait_ornament'),
+    where kind = 'portrait_ornament' and item <= 2),
   array['Rogi:Skrzyżowane rogi:Crossed horns', 'Flagi:Skrzyżowane flagi:Crossed flags',
     'Trąby:Skrzyżowane trąby:Crossed trumpets'], 'ozdoby: rogi 0, flagi 1, trąby 2');
 select ok((select bool_and(category = 'Ozdoby pod portretem' and obtained = '{shop,admin}'::text[])
-    from public.cosmetic_items where kind = 'portrait_ornament'),
+    from public.cosmetic_items where kind = 'portrait_ornament' and item <= 2),
   'ozdoby: kategoria Ozdoby pod portretem, tylko sklep i admin');
 select throws_ok($$insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained)
     values ('portrait_ornament', 9, 'Ozdoby pod portretem', 'Rogi', 'X', 'X', '{season}')$$, '23514', null,
@@ -169,7 +169,7 @@ select throws_ok($$insert into public.cosmetic_items (kind, item, category, subc
     values ('portrait_ornament', 3, 'Ozdoby pod portretem', 'Rogi', 'X', 'X', '{shop}')$$, '42501', null,
   'gracz nie dopisze elementu katalogu');
 select pg_temp.as_admin();
-select is((select count(*)::int from public.cosmetic_items), 21, 'admin czyta cały katalog');
+select is((select count(*)::int from public.cosmetic_items), 25, 'admin czyta cały katalog');
 select throws_ok($$update public.cosmetic_items set name_pl = 'X'$$, '42501', null, 'admin nie zmieni katalogu');
 select throws_ok($$delete from public.cosmetic_items$$, '42501', null, 'admin nie skasuje katalogu');
 reset role;

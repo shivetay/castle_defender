@@ -18,6 +18,7 @@ enum Target { NONE = -1, BACK = 100, OK = 101, PICK = 1000, UP = 2000 }
 
 const CHOOSE_TITLE := "Władca na sezon"
 const CHOOSE_HINT := "Wybór zostaje do końca sezonu"
+const CHOOSE_HINT_VIKING := "Wybór zostaje do końca tego zamku"
 const BACK_LABEL := "Wróć"
 const CHOOSE_LABEL := "Wybierz"
 const SAVE_LABEL := "Zapisz"
@@ -236,6 +237,11 @@ func _input(event: InputEvent) -> void:
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------
+
+## Jak długo zostaje wybór władcy `id`: wiking do końca zamku (#1212), inni do końca sezonu.
+static func choose_hint(id: String) -> String:
+	return Lang.t(CHOOSE_HINT_VIKING) if Rulers.is_viking(id) else Lang.t(CHOOSE_HINT)
+
 
 ## Rząd portretów w ramkach epoki; zaznaczony ma wciśniętą ramkę.
 static func draw_pick(ci: CanvasItem, rects: Array[Rect2], ids: Array[String], chosen: String, pressed: int) -> void:

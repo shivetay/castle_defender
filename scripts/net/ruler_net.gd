@@ -5,6 +5,7 @@ extends RefCounted
 ## Odpowiedź jest niezaufana: nieznane identyfikatory władców i liczby spoza zakresu odpadają.
 ## Draft top 4 ma rodzaj nagrody (#826, ADR 0115): władcy sezonowi (`ruler`) albo unikalni generałowie (`general`,
 ## warianty to rodzaje Generals.UNIQUE zapisane tekstem, np. "12").
+## Wikingowie (#1212, ADR 0192): posiadani władcy na jeden zamek, do wyboru tylko bez zamku na serwerze.
 
 const PATH := "/functions/v1/rulers"
 const KIND_RULER := "ruler"
@@ -24,6 +25,7 @@ const DRAFT_NONE_GENERAL := "Draft: tym razem bez nowego generała"
 const ERRORS := {
 	"ruler_locked": "Tego władcy jeszcze nie masz",
 	"ruler_chosen": "Władca na ten sezon już wybrany",
+	"castle_running": "Władcę zmienisz przy nowym zamku",
 	"no_season": "Sezon jeszcze się nie zaczął",
 	"draft_closed": "Draft już zamknięty",
 	"not_in_draft": "Nie jesteś w drafcie",
@@ -48,6 +50,12 @@ class State:
 	var season := 0
 	## Wybór na sezon; pusty, gdy gracz jeszcze nie wybrał.
 	var chosen := ""
+	## Posiadani wikingowie (Rulers.VIKINGS), także bez sezonu.
+	var vikings: Array[String] = []
+	## Władca wybrany do obecnego zamku (wiking, a po cofnięciu Kasztelan); pusty: obowiązuje wybór na sezon.
+	var castle := ""
+	## Czy gracz nie ma zamku na serwerze (wikinga można wybrać).
+	var new_castle := false
 	## Draft, w którym gracz jest (ostatni rozliczony sezon, miejsce w top 4).
 	var has_draft := false
 	var draft_kind := KIND_RULER
@@ -62,10 +70,37 @@ class State:
 		return now_s + maxi(0, ticks_ms - received_ms) / 1000
 
 	## Czy gracz może jeszcze wybrać władcę na sezon: sezon jest, wyboru nie ma, a jest kogo wybrać poza Kasztelanem.
+	## W trakcie zamku wikinga wybór na sezon czeka (`castle_running`).
 	func can_choose() -> bool:
-		return season > 0 and chosen.is_empty() and not usable.is_empty()
+		return season > 0 and chosen.is_empty() and not usable.is_empty() and (new_castle or castle.is_empty())
 
-	## Władcy do wyboru po kolei: Kasztelan, a za nim odblokowani przed startem sezonu.
+	## Wikingowie do wyboru do nowego zamku; pusto w trakcie zamku.
+	func viking_choices() -> Array[String]:
+		var none: Array[String] = []
+		return vikings if new_castle else none
+
+	## Władca, którego gracz ma bez wikinga: wybór na sezon albo Kasztelan.
+	func base_ruler() -> String:
+		return chosen if Rulers.is_known(chosen) else Rulers.DEFAULT
+
+	## Władcy na ekranie po „Zacznij od nowa”: ten, którego gracz ma i tak, a za nim wikingowie.
+	func new_castle_choices() -> Array[String]:
+		var out: Array[String] = [base_ruler()]
+		out.append_array(viking_choices())
+		return out
+
+	## Czy wybór `id` do nowego zamku trzeba wysłać na serwer. Zostanie przy swoim władcy nie zużywa wyboru na sezon.
+	func needs_choice(id: String) -> bool:
+		return id != castle and (id != base_ruler() or not castle.is_empty())
+
+	## Serwer potwierdził, że zamku już nie ma (reset, start sezonu), a ten stan może być sprzed tej chwili.
+	func castle_gone() -> void:
+		if not new_castle:
+			new_castle = true
+			castle = ""
+
+	## Władcy do wyboru po kolei: Kasztelan, a za nim odblokowani przed startem sezonu. Wikingów tu na razie nie ma
+	## (decyzja właścicielki, #1212): wybiera się ich tylko po „Zacznij od nowa” (`new_castle_choices`).
 	func choices() -> Array[String]:
 		var out: Array[String] = [Rulers.DEFAULT]
 		for id in Rulers.SEASONAL:
@@ -109,9 +144,9 @@ class State:
 			return Lang.t(DRAFT_NONE_GENERAL) if draft_kind == KIND_GENERAL else Lang.t(DRAFT_NONE)
 		return Lang.t(DRAFT_WON) % RulerNet.variant_name(draft_kind, won)
 
-	## Władca do zamku po odmowie `ruler_locked`: wybór z serwera albo Kasztelan.
+	## Władca zamku według serwera: wybrany do tego zamku, a bez niego wybór na sezon albo Kasztelan.
 	func locked_fix() -> String:
-		return chosen if Rulers.is_known(chosen) else Rulers.DEFAULT
+		return base_ruler() if castle.is_empty() else castle
 
 
 ## Warianty draftu rodzaju `kind` w stałej kolejności.
@@ -201,6 +236,14 @@ static func parse_state(data: Variant, ticks_ms: int = 0) -> State:
 	s.season = _int(d.get("season"), 1, MAX_SEASON, 0)
 	var chosen := str(d.get("chosen")) if d.get("chosen") is String else ""
 	s.chosen = chosen if s.season > 0 and Rulers.is_known(chosen) else ""
+	raw = d.get("vikings")
+	if raw is Array:
+		for id in Rulers.VIKINGS:
+			if (raw as Array).has(id):
+				s.vikings.append(id)
+	var castle_ruler := str(d.get("castle")) if d.get("castle") is String else ""
+	s.castle = castle_ruler if Rulers.is_known(castle_ruler) else ""
+	s.new_castle = d.get("new_castle") is bool and d["new_castle"]
 	_read_draft(s, d.get("draft"))
 	return s
 
