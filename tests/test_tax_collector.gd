@@ -152,7 +152,7 @@ func test_parse_status() -> bool:
 	assert_true(TaxNet.parse_status([{"gold": 9999, "days": 3, "rate": 1}], 0) == null, "złoto ponad limit odrzucone")
 	assert_true(TaxNet.parse_status([{"gold": 3, "days": 11, "rate": 1}], 0) == null, "doby ponad limit z Kantorem odrzucone")
 	assert_true(TaxNet.parse_status("zły", 0) == null, "zła odpowiedź")
-	assert_eq(TaxNet.GOLD_MAX, 78, "10 dób z Kantorem (#1040) po 6 zł (epoka VI) z podatkiem +10% (#1037) i Bankiem +20% (#1041)")
+	assert_eq(TaxNet.GOLD_MAX, 80, "10 dób z Kantorem (#1040) po 6 zł (epoka VI) z podatkiem +10% (#1037) Bankiem +20% (#1041) i G7 +2% (#449)")
 	return true
 
 

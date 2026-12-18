@@ -132,7 +132,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G4 | Kamieniarstwo | I | budynek Kamieniołom (w epoce I od #315) | G1 |
 | G5 | Młyn wodny | II | budynek Młyn (#388, [[ADR/0011-budynki-epoki-ii-od-poziomu-6\|ADR 0011]]) | G2 |
 | G6 | ★ Zaprawa wapienna | II | warunek przejścia II → III | G4 |
-| G7 | Prawo targowe | III | efekt otwarty, do ustalenia w #103 ([[ADR/0022-epoka-iii-szkielet-i-przejscie\|ADR 0022]]); nie dotyczy budynku Targ | G5 |
+| G7 | Prawo targowe | III | +2% złota Kopalni i Poborcy, dodawane do podatku i Banku (#449, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]); nie dotyczy budynku Targ | G5 |
 | G8 | Trójpolówka | III | +25% żywności | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
 | G10 | Saletra | IV | budynek Prochownia: proch z węgla drzewnego i kamienia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12 |
@@ -153,7 +153,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G33 | ★ Bankowość | IV | budynek Kantor: skrzynia złota Poborcy i Kopalni na 10 dób zamiast 7, warunek przejścia IV → V (tylko dla zamków jeszcze w epoce IV); kosztuje 15 zł ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1040, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G32, G12 |
 | G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt od #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]) | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
-| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); nie kosztuje złota ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13 |
+| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); nie kosztuje złota ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13, G7 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |
 | G17 | Intendentura | VI | oddziały uzupełniają się 30% szybciej | G14 |
 

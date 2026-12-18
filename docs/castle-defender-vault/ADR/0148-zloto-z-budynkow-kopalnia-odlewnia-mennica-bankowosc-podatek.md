@@ -2,7 +2,7 @@
 
 - **Status:** przyjęty
 - **Data:** 2026-12-12
-- **Issue:** #1035 (spec), #1036–#1041 (podzadania)
+- **Issue:** #1035 (spec), #1036–#1041 (podzadania), #449 (Prawo targowe)
 
 ## Kontekst
 
@@ -42,7 +42,7 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
 | G31 | Złotnictwo | II | II → III | G30, G6 | budynek Odlewnia złota (od poz. 4): Kopalnia 3 zł na cykl (#1038) |
 | G32 | Mennica | III | III → IV | G31, G23 | Odlewnia złota staje się Mennicą (poz. 7–9): 4 zł na cykl (#1039) |
 | G33 | Bankowość | IV | IV → V | G32, G12 | budynek Kantor: skrzynia na 10 dób (#1040) |
-| G15 | Bank i weksle | V | — | G33, G13 | Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10% (#1041) |
+| G15 | Bank i weksle | V | — | G33, G13, G7 (od #449) | Kantor staje się Bankiem: +20% złota Kopalni i Poborcy, łup złota z zamku −10% (#1041) |
 
 **Kopalnia złota (#1036)**
 - Cykl na poziomie 1: 24 h, na 2: 16 h, od 3: 8 h; 2 zł na cykl, od poziomu 4 +1 zł na każdy poziom ponad 3
@@ -98,7 +98,7 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
 
 **Bank (#1041)**
 - Bank to Kantor od poziomu `BuildingTypes.BANK_LEVEL` = 13 (V.1), jak Odlewnia złota → Mennica: przebudowa na
-  poziom 13 wymaga G15 Bank i weksle (Gospodarka, epoka V, bez ★, wymaga G33 i G13, 400 zł dopłaty;
+  poziom 13 wymaga G15 Bank i weksle (Gospodarka, epoka V, bez ★, wymaga G33, G13 i od #449 G7, 400 zł dopłaty;
   `BuildConfig.BANK_LEVEL_TECHS`, serwer: `private.locked_new_building`, także zlecenie w kolejce i pierwszy zapis).
   Granica poziomu 12 zniknęła (`BuildConfig.LAST_LEVEL` bez Kantora); Bank rośnie jak każdy budynek złota, 3 poziomy na
   epokę Dworu, złoto za poziom 1167 / 2342 / 3512 zł (TYMCZASOWE).
@@ -125,6 +125,18 @@ Złoto jest walutą sklepu i pokrycia (`gold_unbacked`), więc klient nie może 
   przy starcie ataku (`castle_snapshot.tax_percent`); bitwa czyta ją jako `BuildGrid.tax_percent`
   (`BattleConfig.tax_morale`), także w falach PvE własnego zamku (stawka z `tax_status`). Starszy klient i pack
   weryfikacji klucza nie znają i liczą bez kary (zgodnie ze sobą, na korzyść obrońcy).
+
+**Prawo targowe (#449, dopisek z 18.12.2026)**
+- G7 Prawo targowe (Gospodarka, epoka III, wymaga G5, bez ★ i bez poziomów, koszt ze wzoru drzewka bez złota) daje
+  `TaxCollector.MARKET_PERCENT` = 2% więcej złota Poborcy i Kopalni. Łupy i fale PvE się nie zmieniają. To nie budynek
+  i nie dotyczy Targu.
+- Premia dodaje się do podatku i Banku: Poborca z +10% podatku, Bankiem i G7 ma +32%, Kopalnia z Bankiem i G7 +22%.
+  Serwer trzyma sumę Banku i G7 w `castle_tax.bank_percent` (0, 2, 20 albo 22), z `private.bank_percent`
+  i `private.market_percent`. Łup z zamku zależy dalej tylko od Banku.
+- Zbadanie G7 zamyka pełne doby i cykle po starej premii, a rozpoczęte liczą się dalej. Przy zerowaniu zegarów, jak
+  przy budynkach, gracz straciłby więcej, niż 2% daje w około 10 dni.
+- G15 wymaga też G7. Epoka V jest zamknięta dla graczy do 6.01.2027, więc żaden zamek gracza nie ma G15 bez G7; gra
+  z G7 musi wyjść przed jej otwarciem. G9 Cechy rzemieślnicze dostaną osobny ticket.
 
 Wszystkie liczby są TYMCZASOWE (balans po playteście) i stoją w jednym miejscu: konfiguracja klienta i tabela serwera.
 
