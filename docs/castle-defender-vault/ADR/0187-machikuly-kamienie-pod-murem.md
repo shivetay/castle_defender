@@ -18,7 +18,7 @@ Serwer zna O9 od migracji `defense_techs_age_three`. Wywiad z właścicielką: 1
    dopóki stoją, także w epokach IV i V. Bez Wału, Hurdycji i donżonu (`BuildingTypes.has_machicolations`).
 3. **Działanie:** co 2 s każdy atakujący na kratce, która styka się z takim umocnieniem bokiem albo po skosie, traci
    12 HP (tymczasowe). Raz, niezależnie od liczby umocnień obok. Strzelcy na murze nie są potrzebni.
-4. **Kto jest bezpieczny:** jadący w Wieży oblężniczej i ci, którzy weszli na mur. Kot i Wóz bojowy osłaniają jak przed
+4. **Kto jest bezpieczny:** jadący w Wieży oblężniczej i ci, którzy weszli na mur. Kot i Wóz wojenny osłaniają jak przed
    Wrzącą smołą. Machiny dostają normalnie.
 5. **Bez smoły i podpalania.** Pułapka Wrząca smoła zostaje bez zmian, a obrażenia się sumują. Mistrz pułapek i Komes
    nie wzmacniają machikuł, bo to nie pułapka.

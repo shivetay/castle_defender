@@ -4632,7 +4632,7 @@ func under_wall(f: Fighter) -> bool:
 
 
 ## O9 Machikuły (#445, ADR 0187): kamienie spadają na każdego atakującego pod umocnieniem z machikułami, raz niezależnie
-## od liczby umocnień obok. Jadący w Wieży oblężniczej i ci, którzy weszli na mur, są bezpieczni; Kot i Wóz bojowy
+## od liczby umocnień obok. Jadący w Wieży oblężniczej i ci, którzy weszli na mur, są bezpieczni; Kot i Wóz wojenny
 ## osłaniają jak przed Wrzącą smołą (mantlet_damage). To nie pułapka, więc trap_damage tu nie działa.
 func _machicolations() -> void:
 	for f in fighters:
