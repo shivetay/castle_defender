@@ -324,7 +324,8 @@ w sekcji „Następny etap”.
   (III, po O5 i O6) i O10 Fosa wodna (III, po O3 i O6); bada je Dwór. Działają O5 i O6: obrońca na stanowisku
   (mur, wieża, Kopiec, donżon) dostaje od strzał 60% obrażeń, z O5 54%, z O6 45%, z obiema 40%
   (`Battle.station_arrow_damage`, `BattleConfig.O5_WALL_ARROW_PERCENT` / `O6_WALL_ARROW_PERCENT`, tymczasowe).
-  Efekt O9 wejdzie w jego tickecie (O7, O8 i O10 niżej). Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
+  O9 (#445, ADR 0187): Mur, baszty i Brama od poziomu 11 co 2 s zadają 12 HP każdemu atakującemu pod murem
+  (`Battle._machicolations`, tymczasowe). O7, O8 i O10 niżej. Badania epoki III kosztują 1600/1200/800/0 i trwają 2 h (tymczasowe).
   Migracja `defense_techs_age_three` powtarza drzewko, koszt i czas epoki III na serwerze.
 - **Brona** (#443, #103 PR 3 z 9, ADR 0057, liczby tymczasowe): Brama z broną (Brama od poziomu 11) obrońcy z O7 przy
   pierwszym wyłamaniu w bitwie (cios, ogień, machina) nie pada, tylko opada brona i brama wraca z 50% max HP
@@ -1623,7 +1624,7 @@ technologie Obrony O5–O10 (#442), też (niżej).
 Technologie Obrony O5–O10 (#442) są w kodzie. Migracja `defense_techs_age_three` jest na projekcie `castle_defender`
 (29.11.2026, za zgodą właścicielki): serwer zna O5–O10 oraz koszt i czas badań epoki III (wcześniej przyjąłby
 badanie epoki III od ręki). Starszy klient nie bada O5–O10, więc jego zapisy przechodzą jak dotąd. O5 i O6 zmieniają bitwę, więc wydanie dostaje nowy
-`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. Dalej w #103: O9 Machikuły, Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
+`sim_version` (ADR 0008), a pack weryfikacji musi być na serwerze przed APK. O9 Machikuły (#445, ADR 0187) są w kodzie bez migracji, też z nowym `sim_version`. Dalej w #103: Pałac kasztelana, S6 Fałszywe stanowiska i G7 Prawo targowe (O10 Fosa wodna, #446, i O8 Baszta
 okrągła, #444, niżej).
 O7 Brona (#443, ADR 0057) jest w kodzie: bez migracji, zmiana bitwy wchodzi z nowym `sim_version` i packiem weryfikacji
 przed APK.

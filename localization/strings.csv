@@ -1006,7 +1006,7 @@ zadanie konnicy Na machiny,cavalry task Engine hunt
 obrońcy na stanowisku -25% obrażeń od strzał,posted defenders -25% arrow damage
 "Brama z broną: po wyłamaniu opada brona (+50% HP), raz","Portcullis gate: when broken the portcullis drops (+50% HP), once"
 "budynek Basteja: odporniejsza, najpierw bije wroga pod murem","building Round bastion: tougher, hits foes at the wall first"
-smoła i kamienie pod murem (efekt wkrótce),pitch and stones at the wall (effect soon)
+"Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem","Wall, towers and Gate from lvl 11: stones hurt foes at the wall"
 "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław","building Flooded moat: rams cannot cross, infantry swims"
 zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
@@ -2112,6 +2112,7 @@ Pn-Zach,NW
 Limit tych budynków przy tym Dworze,Limit of these buildings for this Manor reached
 "Pięciokątny wał z dwoma działami; kurtyna łączy się z nim tylko od szyi, grot obracasz przy stawianiu","Five-sided rampart with two cannons; the curtain joins it only at the gorge, turn the tip when placing"
 "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej.","When placing, the orientation button turns the tip by 45° (8 directions); at first the tip points away from the Manor. The curtain joins a Bastion only at its gorge, on the castle side. Manor V.1 allows 2 Bastions, each further Manor level one more."
+"Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami.","Machicolations (O9): from age III, stones from this structure keep hurting anyone standing at the wall. They use no pitch. The Mantlet and the War wagon cover those they shield from arrows."
 "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem.","Crossfire (O17): Bastion arrows and cannonballs hit 25% harder, and the Bastion hits foes at the wall first."
 Ziemny Szaniec,Earthen Sconce
 Reduta Graniczna,Border Redoubt
