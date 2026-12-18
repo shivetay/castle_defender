@@ -298,6 +298,7 @@ tech.g22,badania,Węglarstwo,,Charcoal burning,,OK,EN draft,50,76,,
 tech.g23,badania,Górnictwo rudy,,Ore mining,,OK,EN draft,65,46,,
 tech.g32,badania,Mennica,,Mint,,OK,EN draft,34,18,,#1039
 tech.g7,badania,Prawo targowe,,Market law,,OK,EN draft,63,48,,#449
+tech.g8,badania,Trójpolówka,,Three-field system,,OK,EN draft,54,83,,#606
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
 tech.g33,badania,Bankowość,,Banking,,OK,EN draft,50,40,,#1040
@@ -308,6 +309,7 @@ tech.g27,badania,Kupiec,,Merchant,,OK,EN draft,28,39,,
 tech.u1,badania,Wiec grodowy,,Fort assembly,,OK,EN draft,57,61,,
 tech.u2,badania,Zielarstwo,,Herbalism,,OK,EN draft,48,44,,
 tech.u3,badania,Wiara,,Faith,,OK,EN draft,24,22,,
+tech.u5,badania,Kodeks rycerski,,Code of chivalry,,OK,EN draft,70,74,,#606
 tech.u13,badania,Zielarnia,,Herb garden,,OK,EN draft,42,52,,
 tech.u14,badania,Ukochany władca,,Beloved ruler,,OK,EN draft,72,63,,
 tech.u15,badania,Ukochany władca II,,Beloved ruler II,,OK,EN draft,83,74,,
