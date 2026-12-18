@@ -50,6 +50,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Stan, który przechodzi na następny cel, bitwę albo ekran (plan ataku, wybór gracza) | Czyści go jedna funkcja dla całego stanu, a test porównuje wynik ze świeżym obiektem, nie pole po polu | L20 |
 | Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L21 |
 | Nowe źródło dokładane do wspólnej puli (skrzynia złota, magazyn) | Przejrzyj wszystkie napisy o tej puli: „w skrzyni” znaczy całość. Test ma przypadek, w którym starsze źródło daje 0, a nowe nie | L23 |
+| Nowa jednostka, budynek albo pułapka, albo kopia funkcji SQL, która czyta ich numer z zapisu | Zakres numeru w `json_int` jest szeroki (0..255) albo równy liczbie rodzajów i pilnuje go test: nie kopiujesz zakresu z dnia, gdy rodzajów było mniej. Test przechodzi przez wszystkie rodzaje, nie tylko najstarsze | L24 |
 
 ## Wpisy
 
@@ -365,3 +366,20 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Dlaczego przeszło:** test karty Poborcy nie miał złota z Kopalni, a test Kopalni sprawdzał tylko jej własną kartę.
 - **Rodzeństwo:** pełna skrzynia na tej samej karcie (poprawiona). Karta Kopalni pisze wprost „z kopalni”, więc zostaje.
 - **Strażnik:** `tests/test_gold_mine.gd` (`test_collector_card_counts_mine_gold`), pada bez poprawki.
+
+### L24: raport zwiadu gubił oddziały nowszych jednostek (18.12.2026, scalanie `main` do PR #1179)
+
+- **Objaw:** oddział jednostki o numerze 16 i wyższym (od Pawężnika i Halabardnika po Strzelca wyborowego) nie pojawiał się
+  w raporcie zwiadu ani w planie ataku, choć stał w odsłoniętym obszarze. Trasa jego patrolu była widoczna. Znalezione
+  przy czytaniu SQL, bez zgłoszenia od gracza. Wynik bitwy był poprawny, bo bitwa liczy się z pełnej kopii zamku.
+- **Początek:** `df9e90ae` (#259, od 0.7.0): zakres 0..15, wtedy dobry, bo jednostek było 16. Błędem stał się
+  w `fb059531` (#522, od 0.8.0), gdy doszły numery 16 i 17. Nowe jednostki poprawiały tylko tabelę `private.unit_class`,
+  a #959, #1130 i #448 skopiowały funkcję razem ze starym zakresem.
+- **Dlaczego przeszło:** `json_int` spoza zakresu daje null, a złączenie odrzuca go bez błędu i bez logu. Testy zwiadu miały
+  tylko najstarsze jednostki, a test zgodności z grą sprawdzał tabelę klas, nie zakres przed nią.
+- **Rodzeństwo:** w najnowszych wersjach funkcji bazy nie ma drugiego takiego zakresu rodzaju jednostki; budynki mają
+  0..255, pułapki 0..31, a liczba jednostek w oddziale 10 to reguła gry. Gra (`ScoutIntel.from_server`) sprawdza klasę,
+  nie numer. Kopia funkcji w PR #1179 ma stary zakres i trzeba ją poprawić przy merge'u `main`.
+- **Strażnik:** `supabase/tests/database/scout_units_test.sql` (rodzaje 0..63) i `tests/test_scout_server.gd`
+  (`test_server_report_knows_every_unit`), który czyta najnowszą migrację z tą funkcją, więc złapie też następną kopię.
+  Oba bez poprawki padają.
