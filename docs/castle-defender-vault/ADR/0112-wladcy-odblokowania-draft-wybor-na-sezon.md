@@ -1,6 +1,7 @@
 # ADR 0112: Władcy na serwerze: odblokowania, draft na preferencjach i wybór na sezon
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]] (płatnego władcę wybiera się przy każdym nowym zamku, także po „Zacznij od nowa”)
 - **Data:** 2026-12-07
 - **Issue:** #816, #870 (epik #45)
 

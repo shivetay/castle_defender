@@ -1,6 +1,7 @@
 # ADR 0116: Płatności Google Play: złoto za PLN, trwałe odblokowania, weryfikacja na serwerze
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]] (pkt 2: Jarl i Konung bez czekania na dane z Sezonu 1)
 - **Data:** 2026-12-07
 - **Issue:** #174
 

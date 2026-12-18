@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Władcy wikingowie (18.12.2026, #270): Jarl i Konung za prawdziwe pieniądze, wybór tylko przy nowym zamku; perk z plusem i minusem, 7 jednostek z nową nazwą i ikoną, wikiński wygląd budynków, w epokach I–II wał zamiast ostrokołu, Dwór jako „Długi dom”; sprzedaż najwcześniej na start Sezonu 1, liczby TYMCZASOWE. [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]].
 - Kodeks rycerski i Trójpolówka (18.12.2026, #606): U5 trzyma morale załogi na co najmniej 40, ale oddział zachowuje moment odwrotu (po stracie 75% ludzi, liczba tymczasowa), żeby całe oddziały nie ginęły często; G8 daje +25% żywności. [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu|ADR 0189]].
 - Prawo targowe (18.12.2026, #449): G7 daje +2% złota Poborcy i Kopalni i jest wymaganiem G15; rozpoczęta doba i cykl nie przepadają. [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek|ADR 0148]].
 - Atakujący a zabudowa gospodarcza (18.12.2026, #1195): piechota i strzelcy bez wroga w polu widzenia burzą najbliższy budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (zasięg + 3 kratki), zanim pójdą na donżon; konnica, jednostki specjalne i machiny nie ([[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]).
@@ -134,6 +135,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
+- Cena Jarla i Konunga w Google Play (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]): do ustalenia przed sprzedażą.
 - [ ] Łup złota z PvP i jego limity: [[Ekonomia i złoto]].
 
 ## Braki (kod / tickety vs vault)

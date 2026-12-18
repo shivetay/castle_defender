@@ -47,6 +47,13 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Perki w grze (#872): działają w każdej bitwie, także w obronie przed falami PvE i w ataku na zamki-boty. W obronie liczy się władca zamku, w ataku władca atakującego; Wódz w obronie i Starosta w ataku nic nie zmieniają. Łup Wodza (×90/100) liczy się po Łupieżcy, a przed doktryną Kupiecką, tylko w ataku na gracza. Pułapki Komesa mnożą się z premiami badań i komendanta Mistrza pułapek. Szkolenie Wojewody (×80/100) dotyczy jednostek, nie generałów; utrzymanie (×115/100) zaokrągla się w górę. Starosta dodaje 15 punktów procentowych do premii badań i Gospodarnego. Władców ataku serwer zapisuje przy starcie (`attacks.attacker_ruler`, `defender_ruler`) i oddaje w starcie, zatwierdzeniu, powtórce i jobie workera; limity zapisu zamku (produkcja, szkolenie) biorą władcę z `profile.ruler`, który `ruler_locked` trzyma zgodnym z wyborem na sezon. Perki działają w kliencie od wersji z #872 i w packu weryfikacji tej wersji ([[ADR/0008-wersja-symulacji-ataku-z-klienta|ADR 0008]]).
 - Po sezonie generałowie zostają odblokowani, ale startują od poziomu 1 (poziom i PD wracają do zera). Gracz z Żelaznej ligi i wyżej dostaje na nowy sezon jedną darmową rekrutację generała ze sklepu epoki I ([[ADR/0098-drabinka-nagrod-lig|ADR 0098]]).
 
+## Władcy wikingowie (plan)
+
+- Jarl i Konung (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]) to płatni władcy ze stylem, jeszcze nie w grze. Kupuje się ich na stałe, każdego osobno; cena jest otwarta. Wybiera się ich tylko na pierwszym ekranie nowego zamku (start sezonu albo „Zacznij od nowa”).
+- Perki (TYMCZASOWE): Jarl „Nagły najazd” (lekka piechota w ataku +1 szybkości, własny wał, mur, ostrokół i brama −10% wytrzymałości), Konung „Mur tarcz” (ciężka piechota −15% obrażeń od strzał, własna klasa strzelecka −10% obrażeń, w ataku i w obronie).
+- Nazwy u wikinga: Kmieć to Karl, Topornik Berserk, Oszczepnik Dreng, Tarczownik Hirdman, Włócznik Wiking, Drużynnik Huskarl, Halabardnik Wareg, a Dwór Długi dom. Statystyki bez zmian.
+- W epokach I–II wiking nie buduje Ostrokołu, tylko Wał grodowy, rów, bramę i baszty. Mury ma od epoki III.
+
 ## Nagroda top 4 sezonu
 
 - Każdy z top 4 (co najmniej w Złotej) dostaje co sezon wpis w Sali chwały i trofeum zwycięzcy z numerem miejsca ([[ADR/0100-nagroda-top-4-sala-chwaly|ADR 0100]]).
