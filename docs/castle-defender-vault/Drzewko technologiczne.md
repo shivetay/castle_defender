@@ -163,7 +163,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | --- | --- | --- | --- | --- |
 | U1 | Wiec grodowy | I | +5 morale załogi, budynek Kapliczka ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]]) | — |
 | U2 | Zielarstwo | I | 10% rannych wraca do służby po bitwie (w dół, per oddział, [[ADR/0058-ranni-po-bitwie-zielarstwo|ADR 0058]]) | — |
-| U13 | Zielarnia | III | budynek Zielarnia, jednostka Cyrulik | U2, U3 |
+| U13 | Zielarnia | III | budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie (#470, [[ADR/0189-cyrulik-i-zielarnia-leczenie-w-bitwie\|ADR 0189]]) | U2, U3 |
 | U3 | Wiara | II | +10 morale załogi, Kapliczka staje się Kaplicą ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]]) | U1 |
 | U4 | Rogi bojowe | II | zadania obrony reagują 20% szybciej | U1 |
 | U5 | Kodeks rycerski | III | morale załogi nie spada poniżej 40 | U3 |
