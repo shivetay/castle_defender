@@ -52,6 +52,9 @@ const NOTICE_BOARD_NO_ROOM := "Zrób miejsce 2×2 na Tablicę"
 
 ## Komunikat w trybie oglądania.
 const DEFAULT_MESSAGE := Hud.VIEW_MESSAGE
+## Podświetlenie rodzaju (#1224): nazwa i liczba budynków, i miejsce na paski, kolumnę przycisków i portret przy krawędziach.
+const HIGHLIGHT_MESSAGE := "%s: %d na zamku"
+const HIGHLIGHT_INSET := Vector2(36, 18)
 ## Linia karty Strażnicy (#177): jeden poziom, więc zamiast kosztu ulepszenia krótki opis.
 const WATCHTOWER_INFO := "Fale, wyprawy i rankingi"
 ## Komunikaty trofeum sezonu (#822): tryb budowy, zła kratka i rozbiórka.
@@ -425,6 +428,8 @@ var ambient: AmbientView
 var castle_layer: CastleLayer
 ## Pasek budowy, przebudowa Dworu i ramka samouczka: rysują się co klatkę bez przerysowania zamku.
 var animations: CastleAnimations
+## Wszystkie budynki jednego rodzaju (#1224) na przyciemnionej mapie, nad budynkami i mieszkańcami.
+var highlight: KindHighlight
 var _selected_id := 0
 var _cursor := Rect2i()
 var _cursor_ok := true
@@ -506,6 +511,10 @@ func _ready() -> void:
 	ambient.winter = GameTheme.current.has(GameTheme.Part.TERRAIN)
 	ambient.snowfall = GameTheme.current.has(GameTheme.Part.SNOWFALL)
 	add_child(ambient)
+	highlight = KindHighlight.new()
+	highlight.grid = grid
+	highlight.textures = textures
+	add_child(highlight)
 
 	camera = PanZoomCamera.new()
 	camera.world_size = Vector2i(terrain.size, terrain.size) * TerrainMap.CELL
@@ -549,6 +558,7 @@ func _ready() -> void:
 	hud.demolish_pressed.connect(_on_middle_button)
 	hud.demolish_armed.connect(_on_demolish_armed)
 	hud.card_closed.connect(_deselect)
+	hud.show_all_pressed.connect(func() -> void: _show_kind(int(grid.kinds.get(_selected_id, KindHighlight.NONE))))
 	hud.research_pressed.connect(_on_research_opened)
 	hud.attack_pressed.connect(_on_attack_pressed)
 	hud.defence_pressed.connect(_on_defence_pressed)
@@ -639,6 +649,7 @@ func _ready() -> void:
 	build_panel.trophy_requested.connect(_on_trophy_requested)
 	build_panel.closed.connect(_on_build_panel_closed)
 	build_panel.slot_requested.connect(_on_build_slot_requested)
+	build_panel.show_requested.connect(_on_show_requested)
 
 	queue_panel = QueuePanel.new()
 	queue_panel.queue = queue
@@ -1208,6 +1219,7 @@ func _process(delta: float) -> void:
 	if battle_view != null:
 		_update_battle()
 	animations.tick(_now_ms())
+	_tick_highlight()
 	if not queue.orders.is_empty() and _selected_id != 0:
 		_refresh_card()
 	_place_preview_controls()
@@ -1725,7 +1737,7 @@ func _on_tapped(world_pos: Vector2) -> void:
 			_on_shop_pressed()  # Targ tylko otwiera sklep (#174): bez karty pośrodku
 		elif id != 0:
 			_select(id)
-		elif _selected_id != 0:
+		elif _selected_id != 0 or highlight.is_active():
 			_deselect()
 		queue_redraw()
 		return
@@ -1991,9 +2003,40 @@ func _select(id: int) -> void:
 
 func _deselect() -> void:
 	_selected_id = 0
+	highlight.clear()
 	hud.hide_card()
 	hud.message = Lang.t(DEFAULT_MESSAGE)
 	queue_redraw()
+
+
+## Podświetla wszystkie budynki rodzaju `kind` (#1224) i pokazuje je kamerą; pasek podaje, ile ich stoi.
+func _show_kind(kind: int) -> void:
+	var ids := KindHighlight.ids_of(grid, kind)
+	if ids.is_empty():
+		return
+	_deselect()
+	highlight.show_kind(kind)
+	camera.show_rect(KindHighlight.bounds_of(grid, ids), HIGHLIGHT_INSET)
+	hud.message = Lang.t(HIGHLIGHT_MESSAGE) % [BuildingTypes.name_of(kind, research, grid.top_level(kind)), ids.size()]
+
+
+## Pokaż w panelu budowy (#1224): panel już się schował, a tryb budowy (panel otwarty przez Zmień) się kończy.
+func _on_show_requested(kind: int) -> void:
+	hud.overlay = false
+	hud.set_building(false)
+	_show_kind(kind)
+
+
+## Podświetlenie rodzaju (#1224) żyje tylko przy oglądaniu zamku: karta, budowa, nakładka i bitwa je gaszą.
+func _tick_highlight() -> void:
+	if not highlight.is_active():
+		return
+	if _selected_id != 0 or hud.building or hud.overlay or battle_view != null or planner.visible \
+			or defense_panel.visible:
+		highlight.clear()
+		return
+	highlight.states = _ruin_states
+	highlight.refresh(camera.zoom_level)
 
 
 ## Zmiana długości albo orientacji odcinka (#371): otwarty podgląd od razu przyjmuje nowy kształt
@@ -5912,6 +5955,7 @@ func _refresh_card() -> void:
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_scouts = level >= 1 and kind == BuildingTypes.Kind.SCOUT_HOUSE
 	hud.card_plain = plain_card(kind, pending)
+	hud.card_show_all = KindHighlight.can_show(kind) and KindHighlight.ids_of(grid, kind).size() > 1
 	hud.card_veterans = veteran_quarters_visible(kind, pending, net.legacy if net != null else null)
 	# podatek Poborcy (#1037): stawki w rogu karty gotowego Poborcy, gdy telefon zna stan z serwera
 	var tax_card := kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending and _tax != null

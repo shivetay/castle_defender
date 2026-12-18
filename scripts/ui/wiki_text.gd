@@ -43,6 +43,8 @@ const COUNT_LIMIT_TEXT := "Limit tych budynków rośnie z epoką Dworu: %s w epo
 ## Wytwórcy (ADR 0150): ten sam limit w każdej epoce.
 const FLAT_LIMIT_TEXT := "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce."
 const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu."
+## Podświetlenie budynków jednego rodzaju (#1224, KindHighlight) w hasłach budynków, których stawia się kilka.
+const SHOW_KIND_TEXT := "Pokaż wszystkie na karcie budynku albo Pokaż w panelu Buduj podświetla na mapie wszystkie twoje budynki tego rodzaju, z poziomami. Dotknięcie pustego miejsca wraca do zwykłego widoku."
 ## Limit nagród za fale Oblężenia (#1156, ADR 0104): bez liczb, stan pokazuje okno Oblężenia.
 const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej."
 ## Paczki złota za pieniądze (#894, ADR 0167) w haśle Targu.
@@ -408,6 +410,7 @@ static func building_body(kind: int) -> PackedStringArray:
 		for p in BuildConfig.BUILDING_SLOT_GOLD:
 			prices.append(Lang.t("%d Zł") % p)
 		out.append(Lang.t(BUILDING_SLOT_TEXT) % [BuildConfig.MAX_BUILDING_SLOTS, ", ".join(prices)])
+		out.append(Lang.t(SHOW_KIND_TEXT))
 	var tech: String = BuildConfig.REQUIRED_TECH.get(kind, "")
 	if not tech.is_empty():
 		out.append(Lang.t("Wymaga badania: %s.") % TechTree.tech_name(tech))

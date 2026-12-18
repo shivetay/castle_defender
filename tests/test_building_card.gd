@@ -9,13 +9,14 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const B := Hud.CardButton
 const VIEW := Vector2(320, 180)
-## Wszystkie układy karty: (pve, seal, plain, manor, no_demolish, veterans, scouts).
+## Wszystkie układy karty: (pve, seal, plain, manor, no_demolish, veterans, scouts, show_all).
 const LAYOUTS: Array = [
-	[false, false, false, false, false, false, false], [true, false, false, false, false, false, false],
-	[false, true, false, false, false, false, false], [false, false, true, false, false, false, false],
-	[false, false, false, true, false, false, false], [false, false, false, true, true, false, false],
-	[false, false, true, false, false, true, false], [false, false, false, false, false, true, false],
-	[false, false, false, false, false, false, true],
+	[false, false, false, false, false, false, false, false], [true, false, false, false, false, false, false, false],
+	[false, true, false, false, false, false, false, false], [false, false, true, false, false, false, false, false],
+	[false, false, false, true, false, false, false, false], [false, false, false, true, true, false, false, false],
+	[false, false, true, false, false, true, false, false], [false, false, false, false, false, true, false, false],
+	[false, false, false, false, false, false, true, false],
+	[false, false, false, false, false, false, false, true], [false, true, false, false, false, false, false, true],
 ]
 
 
@@ -71,8 +72,8 @@ func test_icon_buttons() -> bool:
 			continue
 		assert_true(HudPainter.CARD_ICONS.has(b), "ikona dla przycisku %d" % b)
 	for l: Array in LAYOUTS:
-		var buttons := Hud.card_buttons(l[0], l[1], l[2], l[3], l[4], l[5], l[6])
-		var rects := Hud.card_rects(VIEW, l[0], l[1], l[2], l[3], l[4], l[5], l[6])
+		var buttons := Hud.card_buttons(l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7])
+		var rects := Hud.card_rects(VIEW, l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7])
 		for i in rects.size():
 			assert_eq(rects[i].size, Hud.CARD_BUTTON_SIZE, "węższy przycisk %d" % buttons[i])
 			assert_true(rects[i].position.x >= Hud.CORNER_INSET and rects[i].end.x <= VIEW.x - Hud.CORNER_INSET,

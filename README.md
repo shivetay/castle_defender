@@ -36,6 +36,8 @@ Fosa sucha, Kopiec, Pole i spichlerz, Studnia, Kamieniołom i Wieża sygnałowa,
 mieszkańcy, straż na murach, łopoczące proporce i pora dnia. Stan i kolejne kroki są
 w sekcji „Następny etap”.
 
+- Budynki jednego rodzaju (#1224, `scripts/gfx/kind_highlight.gd`, `KindHighlight`): Pokaż wszystkie na karcie budynku i Pokaż
+  w panelu Buduj podświetlają je na przyciemnionej mapie. Sam widok, bez zmian w zapisie.
 - Statystyki Dworu (#564, `scripts/ui/stats_panel.gd`, `StatsPanel`): na karcie Dworu wąski przycisk z ikoną
   wykresu (nazwa w dymku) otwiera panel z zakładkami Gospodarka (zapas, pojemność i produkcja netto na godzinę
   z utrzymaniem armii, oknami ×2 i bilansem wytwórców), Zbrojownia (towary z wytwórcą albo w zapasie, tempo netto,

@@ -41,6 +41,26 @@ func look_at_world(p: Vector2) -> void:
 	_apply()
 
 
+## Pokazuje cały prostokąt `r` (piksele świata) w środkowej części ekranu bez marginesu `inset` px z każdej strony (paski
+## i przyciski). Gdy już go widać, kamera się nie rusza; gdy się nie mieści, oddala się najwyżej do 0,5×.
+func show_rect(r: Rect2, inset: Vector2) -> void:
+	var free := _view_size() - 2.0 * inset
+	var seen := free / scale_of(zoom_level)
+	if Rect2(position - seen * 0.5, seen).encloses(r):
+		return
+	zoom_level = fit_level(r.size, free, zoom_level)
+	look_at_world(r.get_center())
+
+
+## Największy zoom nie większy niż `level`, przy którym `size` px świata mieści się w `free` px ekranu; gdy żaden,
+## najmniejszy.
+static func fit_level(size: Vector2, free: Vector2, level: int) -> int:
+	var out := level
+	while out != ZOOMS[0] and (size.x * scale_of(out) > free.x or size.y * scale_of(out) > free.y):
+		out = step_zoom(out, -1)
+	return out
+
+
 func set_zoom_level(level: int, anchor_screen: Vector2) -> void:
 	if level == zoom_level:
 		return

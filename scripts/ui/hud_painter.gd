@@ -164,9 +164,9 @@ static func _preview(hud: Hud, view: Vector2, pressed: int) -> void:
 ## Karta budynku: tytuł i stan, opis z brakującymi surowcami na czerwono, „Wymaga: …”, rząd przycisków.
 static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 	var rects := Hud.card_rects(view, hud.card_pve, hud.card_seal, hud.card_plain,
-			hud.card_generals, hud.card_no_demolish, hud.card_veterans, hud.card_scouts)
+			hud.card_generals, hud.card_no_demolish, hud.card_veterans, hud.card_scouts, hud.card_show_all)
 	var buttons := Hud.card_buttons(hud.card_pve, hud.card_seal, hud.card_plain,
-			hud.card_generals, hud.card_no_demolish, hud.card_veterans, hud.card_scouts)
+			hud.card_generals, hud.card_no_demolish, hud.card_veterans, hud.card_scouts, hud.card_show_all)
 	var width := Hud.card_text_width(rects)
 	var lines := Hud.card_lines(hud.card_info, hud.card_needs, width)
 	var rows := Hud.card_output_rows(hud.card_output, width)
@@ -219,7 +219,7 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 
 ## Ikony przycisków kart bez osobnych stanów (#758): Generałowie (buława), Statystyki (wykres), Oblężenie (drabina
 ## pod blankami), Wyprawa (proporzec), Ranking (puchar), Sprawdź (lupa), Domknij (kłódka), Kwatera weteranów (hełm),
-## Zwiady (oko, jak Zwiad w Wyprawie).
+## Zwiady (oko, jak Zwiad w Wyprawie), Pokaż wszystkie (lupa, #1224; nigdy obok Sprawdź, bo Komenda umocnień jest jedna).
 const CARD_ICONS := {
 	Hud.CardButton.GENERALS: PixelIcons.ACTION_GENERALS,
 	Hud.CardButton.STATS: PixelIcons.ACTION_STATS,
@@ -230,6 +230,7 @@ const CARD_ICONS := {
 	Hud.CardButton.SEAL: PixelIcons.ACTION_SEAL,
 	Hud.CardButton.VETERANS: PixelIcons.ACTION_VETERANS,
 	Hud.CardButton.SCOUTS: PixelIcons.ACTION_SCOUT,
+	Hud.CardButton.SHOW_ALL: PixelIcons.ACTION_CHECK,
 }
 
 
@@ -284,7 +285,7 @@ static func _hint(hud: Hud, view: Vector2) -> void:
 	var hint := Hud.target_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.building, hud.is_card_open(),
 			hud.battle, hud.card_pve, hud.card_seal, hud.card_plain, hud.shows_segment(),
 			hud.shows_age_switch(), hud.skip_shown, hud.card_generals, hud.card_no_demolish,
-			hud.card_veterans, hud.shows_rotate(), hud.card_scouts)
+			hud.card_veterans, hud.shows_rotate(), hud.card_scouts, hud.card_show_all)
 	if hud.shows_preview() and Hud.PREVIEW_TARGETS.has(hud.hint_target):
 		hint = Hud.preview_rect(hud.hint_target, view, hud.content_left, hud.content_right, hud.preview_frame)
 	if hint.has_area():

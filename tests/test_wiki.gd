@@ -249,6 +249,7 @@ func test_building_entries() -> bool:
 	var bowyer := _text(_find(buildings, BuildingTypes.name_of(K.BOWYER)))
 	assert_true(bowyer.contains("Robi: Łuk"), "Łukmistrz robi łuki")
 	assert_true(bowyer.contains(UnitTypes.unit_name(U.ARCHER)), "dla Łucznika")
+	assert_true(bowyer.contains(WikiText.SHOW_KIND_TEXT), "Łukmistrz: podświetlenie rodzaju (#1224)")
 	var hunter := _text(_find(buildings, BuildingTypes.name_of(K.HUNTER)))
 	assert_true(hunter.contains("Dla wytwórców:") and hunter.contains(BuildingTypes.name_of(K.TANNERY)), "półprodukt")
 	var seal := _text(_find(buildings, BuildingTypes.name_of(K.SEAL_HOUSE)))
