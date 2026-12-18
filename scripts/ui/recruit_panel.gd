@@ -741,7 +741,7 @@ static func state_text(r: Recruitment, unit: int, g: BuildGrid, res: Research, c
 			return Lang.t("zbadaj %s") % UnitTypes.required_tech(unit)
 		Recruitment.Result.NO_BUILDING:
 			var kind := UnitTypes.building(unit)
-			return Lang.t("brak: %s") % (Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else Lang.t("budynku"))
+			return Lang.t("brak: %s") % (BuildingTypes.name_of(kind, null, UnitTypes.min_building_level(unit)) if kind >= 0 else Lang.t("budynku"))
 	return Lang.t("1 → %s") % RecruitmentConfig.count_text(unit, 1)
 
 

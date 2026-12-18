@@ -44,9 +44,8 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_true(not TechTree.is_doctrine(code) and not TechTree.is_leveled(code), "%s nie jest doktryną" % code)
 		assert_eq(TechTree.max_level(code, 2), 1, "%s ma jeden poziom" % code)
 		# G22 i G23 mają już budynki (#462), A48 Kuźnię (#463), A49 Płatnerza (#464), A8 Kusznika (#467), A50 Puklerznika (#468),
-		# U2 rannych po bitwie (#108), U3 morale i Kaplicę (#391), A51 Rycerza konnego (#469)
-		if not code in ["G22", "G23", "A48", "A49", "A8", "A50", "A51", "U2", "U3"]:
-			assert_true(TechTree.effect(code).ends_with("(efekt wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
+		# U2 rannych po bitwie (#108), U3 morale i Kaplicę (#391), A51 Rycerza konnego (#469), U13 Zielarnię i Cyrulika (#470)
+		assert_true(not TechTree.effect(code).contains("efekt wkrótce"), "%s: efekt już działa" % code)
 		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa jeszcze w bitwie" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia jeszcze produkcji" % code)
 	assert_true(TechTree.requires("A8").has("A48"), "A8 Kusza z korbą wymaga A48 (Zmienione zależności)")

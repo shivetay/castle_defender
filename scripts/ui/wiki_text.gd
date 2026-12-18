@@ -151,7 +151,8 @@ static func unit_body(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	out.append(Lang.t("%s, klasa %s.") % [Ages.age_name(UnitTypes.age(unit)), class_name_of(unit)])
 	var kind := UnitTypes.building(unit)
-	out.append(Lang.t("Szkoli się w: %s.") % (BuildingTypes.name_of(kind) if kind >= 0 else Lang.t(NONE)))
+	out.append(Lang.t("Szkoli się w: %s.") % (BuildingTypes.name_of(kind, null, UnitTypes.min_building_level(unit))
+			if kind >= 0 else Lang.t(NONE)))
 	var tech := UnitTypes.required_tech(unit)
 	if not tech.is_empty():
 		out.append(Lang.t("Wymaga badania: %s.") % TechTree.tech_name(tech))
@@ -260,6 +261,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Salwa: pierwszy strzał z dystansu, potem walka wręcz."))
 	if BattleConfig.SNIPER_UNITS.has(unit):
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
+	if BattleConfig.HEALERS.has(unit):
+		out.append(Lang.t("Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie."))
 	return out
 
 
@@ -467,6 +470,13 @@ static func class_entries() -> Array[Entry]:
 	sniper.body.append(Lang.t("Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie."))
 	sniper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SNIPER_UNITS)))
 	out.append(sniper)
+	var healer := Entry.new(Lang.t("Leczenie w bitwie"), -1)
+	healer.body.append(Lang.t("Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie."))
+	healer.body.append(Lang.t("Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów."))
+	healer.body.append(Lang.t("Poległych nie podnosi. Gdy zostaną sami Cyrulicy, bitwa się kończy."))
+	healer.body.append(Lang.t("W ataku umie tylko Szturm frontalny. Działa też w obronie."))
+	healer.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.HEALERS)))
+	out.append(healer)
 	var targets := Entry.new(Lang.t("Cele w ataku"), -1)
 	targets.body.append(Lang.t("Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje."))
 	targets.body.append(Lang.t("Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców."))

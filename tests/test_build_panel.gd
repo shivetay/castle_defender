@@ -207,8 +207,8 @@ func test_producer_age_tabs() -> bool:
 	assert_eq(all, BuildingTypes.in_category(P).size(), "każdy wytwórca w jednej podzakładce")
 	assert_true(BuildPanel.shown_kinds(P, 0).has(K.HUNTER), "Chata łowczego w epoce I")
 	assert_eq(BuildPanel.shown_kinds(P, 2), [K.CHARCOAL_BURNER, K.ORE_MINE, K.FORGE, K.ARMORER,
-			K.CROSSBOW_WORKSHOP] as Array[int],
-			"epoka III: łańcuch żelaza")
+			K.CROSSBOW_WORKSHOP, K.HERBALIST] as Array[int],
+			"epoka III: łańcuch żelaza i Zielarnia")
 	var ages := BuildPanel.age_tab_rects(b.x)
 	assert_eq(ages.size(), BuildPanel.last_tab_age() + 1, "przycisk na epokę z budynkami")
 	assert_eq(BuildPanel.last_tab_age(), 4, "epoka V z Odlewnią dział ma podzakładkę (#960)")

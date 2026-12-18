@@ -64,6 +64,7 @@ building.gold_mine,budynki,Kopalnia złota,Szyb złota,Gold mine,Gold mine,OK,EN
 building.gold_foundry,budynki,Odlewnia złota,Odlewnia,Gold foundry,Foundry,OK,EN draft,66,56,,#1038
 building.exchange,budynki,Kantor,Kantor,Exchange,Exchange,OK,EN draft,30,40,,#1040 (od poz. 13 Bank, #1041)
 building.decoy_tower,budynki,Fałszywe stanowisko,Makieta,Decoy tower,Decoy,OK,EN draft,91,51,,#448
+building.herbalist,budynki,Zielarnia,Zielarnia,Herb garden,Herbs,OK,EN draft,42,52,,#470
 building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
 good.raw_hide,towary,Surowe skóry,,Raw hides,,OK,EN draft,57,42,,
 good.leather,towary,Wyprawiona skóra,,Tanned leather,,OK,EN draft,77,65,,
@@ -107,6 +108,8 @@ good.cuirass,towary,Kirys,,Cuirass,,OK,EN draft,25,35,,
 good.partisan,towary,Partyzana,,Partisan,,OK,EN draft,43,37,,
 good.musket,towary,Muszkiet,,Musket,,OK,EN draft,38,29,,
 good.rifle,towary,Gwintówka,,Rifle,,OK,EN draft,41,23,,
+good.herbs,towary,Zioła,,Herbs,,OK,EN draft,23,24,,#470
+good.dressing,towary,Opatrunki,,Dressings,,OK,EN draft,42,43,,#470
 unit.axe_warrior,jednostki,Topornik,Topornik,Axeman,Axeman,poprawione (PL),EN draft,37,30,,
 unit.javelineer,jednostki,Oszczepnik,Oszczepnik,Javelineer,Javelin.,OK,EN draft,48,36,,
 unit.archer,jednostki,Łucznik,Łucznik,Archer,Archer,OK,EN draft,33,29,,
@@ -150,6 +153,7 @@ unit.hajduk,jednostki,Hajduk,Hajduk,Hajduk,Hajduk,OK,EN draft,29,29,,
 unit.guardsman,jednostki,Gwardzista z partyzaną,Gwardzista,Guardsman with partisan,Guardsman,OK,EN draft,96,44,,
 unit.musketeer,jednostki,Muszkieter,Muszkieter,Musketeer,Musketeer,OK,EN draft,48,44,,
 unit.sharpshooter,jednostki,Strzelec wyborowy,Strz. wyb.,Sharpshooter,Sharpshooter,OK,EN draft,40,58,,
+unit.barber_surgeon,jednostki,Cyrulik,Cyrulik,Barber-surgeon,Barber,OK,EN draft,32,68,,#470
 class.0,klasy,lekka,,light,,OK,EN draft,24,22,,
 class.1,klasy,ciężka,,heavy,,OK,EN draft,28,24,,
 class.2,klasy,strzelecka,,ranged,,OK,EN draft,48,29,,

@@ -255,7 +255,7 @@ func test_icons_and_texts() -> bool:
 func test_server_migration_knows_musketeer() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	# 42 rodzaje i 41 towarów w tej migracji; od #964 (Strzelec wyborowy, gwintówka) najnowsze tabele są w *_sharpshooter.sql
+	# 42 rodzaje i 41 towarów w tej migracji; najnowsze tabele są w *_barber_surgeon.sql (#470)
 	const N := 42
 	const GOODS_N := 41
 	assert_true(sql.contains("UNIT_COUNT = %d" % N), "liczba jednostek w komentarzu")
