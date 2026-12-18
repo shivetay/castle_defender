@@ -450,6 +450,15 @@ static func stock_count_text(amount: int) -> String:
 	return "%d" % amount
 
 
+## Kolor liczby na pasku: brak dla wybranej jednostki, pełny towar jak pełny magazyn na górnym pasku, pusty przygaszony.
+static func stock_color(g: Goods, good: int, missing: Dictionary) -> Color:
+	if missing.has(good):
+		return Palette.ACCENT
+	if g.is_full(good):
+		return Palette.THATCH[2]
+	return Palette.INK if g.amounts[good] > 0 else Palette.WOOD[2]
+
+
 ## Towary na pasku zapasu, który mieści `cells` komórek: wszystkie towary jednostek w stałej
 ## kolejności. Gdy się nie mieszczą, miejsce dostają najpierw towary z `missing` (brakujące
 ## wybranej jednostce), potem te, które leżą w zbrojowni, a na końcu reszta; wybrane stoją
@@ -902,8 +911,7 @@ func _draw_empty() -> void:
 		y += LINE_STEP
 
 
-## Pasek zapasu: ikona towaru i liczba sztuk. Pusty towar jest przygaszony, a towar, którego
-## brakuje wybranej jednostce, świeci kolorem braku.
+## Pasek zapasu: ikona towaru i liczba sztuk. Kolor liczby daje stock_color.
 func _draw_stock(view: Vector2) -> void:
 	var r := stock_rect(view, content_left, content_right)
 	if not r.has_area() or goods == null:
@@ -916,14 +924,9 @@ func _draw_stock(view: Vector2) -> void:
 	var cells := stock_cells(r, strip.size())
 	for i in cells.size():
 		var good := strip[i]
-		var amount: int = goods.amounts[good] if good < goods.amounts.size() else 0
-		var col: Color = Palette.INK
-		if missing.has(good):
-			col = Palette.ACCENT
-		elif amount <= 0:
-			col = Palette.WOOD[2]
 		PixelIcons.draw_good(self, cells[i] + Vector2(0, PixelFont.icon_top(PixelIcons.SIZE)), good)
-		PixelFont.draw_text(self, cells[i] + Vector2(PixelIcons.SIZE + 1, 0), stock_count_text(amount), col)
+		PixelFont.draw_text(self, cells[i] + Vector2(PixelIcons.SIZE + 1, 0), stock_count_text(goods.amounts[good]),
+				stock_color(goods, good, missing))
 
 
 ## Kafelek jednostki w ramce epoki (#673): ikona klasy, nazwa i licznik; jednostka, której nie da się szkolić,

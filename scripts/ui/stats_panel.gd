@@ -407,7 +407,8 @@ static func economy_rows(grid: BuildGrid, research: Research, economy: Economy, 
 	return out
 
 
-## Zbrojownia: towary z wytwórcą albo w zapasie, w kolejności GoodsConfig.
+## Zbrojownia: towary z wytwórcą albo w zapasie, w kolejności GoodsConfig. Pełny towar ma zapas/pojemność i dopisek
+## jak w Gospodarce; brak wejścia się wtedy nie liczy, bo produkcja i tak czeka na miejsce.
 static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, goods: Goods, r: Recruitment,
 		now_ms: int) -> Array:
 	var rates := goods_rates(grid, goods)
@@ -419,10 +420,14 @@ static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, g
 			continue
 		var note := rate_text(rates[g]) if rates[g] != 0 else ""
 		var col := rate_color(rates[g])
-		if missing.has(g):
+		var value := str(goods.amounts[g])
+		if goods.is_full(g):
+			value = "%d/%d" % [goods.amounts[g], GoodsConfig.capacity(g)]
+			note = (note + " " if not note.is_empty() else "") + Lang.t(FULL_NOTE)
+		elif missing.has(g):
 			note = (note + " " if not note.is_empty() else "") + Lang.t(MISSING_PREFIX) + " " + str(missing[g])
 			col = Palette.ACCENT
-		var line := row(Icon.GOOD, g, Lang.t(GoodsConfig.NAMES[g]), str(goods.amounts[g]), note, col)
+		var line := row(Icon.GOOD, g, Lang.t(GoodsConfig.NAMES[g]), value, note, col)
 		line[10] = source_text(grid, Icon.GOOD, g)
 		out.append(line)
 	return out
