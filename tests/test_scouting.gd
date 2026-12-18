@@ -56,10 +56,10 @@ func test_config_numbers_are_consistent() -> bool:
 	var base := ScoutConfig.chances(false, 0)
 	assert_true(ScoutConfig.chances(true, 0)[O.SUCCESS] > base[O.SUCCESS], "S3 poprawia szansę sukcesu")
 	assert_true(ScoutConfig.chances(false, 1)[O.SUCCESS] < base[O.SUCCESS], "Wieża ogniowa celu wykrywa zwiad")
-	assert_eq(ScoutConfig.reveal_percent(0, 1, false), 20, "S1: krótki zwiad odsłania 20% zamku")
-	assert_true(ScoutConfig.reveal_percent(2, 1, false) > ScoutConfig.reveal_percent(0, 1, false), "dłuższy zwiad: więcej")
-	assert_eq(ScoutConfig.reveal_percent(0, 1, true), 30, "S3: +10% zasięgu")
-	assert_true(ScoutConfig.reveal_percent(2, ScoutConfig.MAX_SCOUTS, true) < 100, "nawet pełny sukces to tylko część")
+	assert_eq(ScoutConfig.reveal_percent(0, 1, false, 1), 20, "S1: krótki zwiad odsłania 20% zamku")
+	assert_true(ScoutConfig.reveal_percent(2, 1, false, 1) > ScoutConfig.reveal_percent(0, 1, false, 1), "dłuższy zwiad: więcej")
+	assert_eq(ScoutConfig.reveal_percent(0, 1, true, 1), 30, "S3: +10% zasięgu")
+	assert_true(ScoutConfig.reveal_percent(2, ScoutConfig.MAX_SCOUTS, true, 1) < 100, "nawet pełny sukces to tylko część")
 	assert_eq(ScoutConfig.cost(3), [0, 0, 30, 30] as Array[int], "koszt: złoto + żywność za zwiadowcę")
 	assert_eq(ScoutConfig.survivors(O.SUCCESS, 4), 4, "sukces: wracają wszyscy")
 	assert_eq(ScoutConfig.survivors(O.PARTIAL, 4), 2, "częściowy: wraca połowa")
@@ -70,6 +70,52 @@ func test_config_numbers_are_consistent() -> bool:
 	assert_eq(ScoutConfig.report_percent(O.ESCAPED, 40), 0, "wykryci: bez danych")
 	assert_eq(ScoutConfig.outcome_for_roll(0, base), O.SUCCESS, "rzut 0: sukces")
 	assert_eq(ScoutConfig.outcome_for_roll(99, base), O.FAILED, "rzut 99: porażka")
+	return true
+
+
+## Zasięg rośnie z poziomem budynku (#392): +1% zamku na poziom ponad pierwszy, razem najwyżej 80%.
+func test_range_grows_with_building_level() -> bool:
+	assert_eq(ScoutConfig.reveal_percent(0, 1, false, 2), 21, "poziom 2: +1%")
+	assert_eq(ScoutConfig.reveal_percent(0, 1, false, 25), 44, "poziom 25: +24%")
+	assert_eq(ScoutConfig.reveal_percent(0, 5, true, 25), 74, "krótki zwiad z pełnym składem")
+	assert_eq(ScoutConfig.reveal_percent(1, 5, true, 25), 80, "średni: limit 80%")
+	assert_eq(ScoutConfig.reveal_percent(2, 5, true, 1), 80, "najdłuższy zwiad już na limicie")
+	assert_eq(ScoutConfig.reveal_percent(0, 1, false, 0), 20, "bez poziomu: bez kary")
+	var units: Dictionary[int, int] = {U.TRACKER: 2}
+	var bot := TargetSearch.Target.new()
+	bot.is_bot = true
+	assert_eq(MAIN.scout_lines(bot, Scouting.new(), RES.OK, units, 1, false, 6, T0)[1],
+			"2 zwiad., 45% zamku, koszt 20 Ży 20 Zł", "ekran celów liczy poziom")
+	return true
+
+
+## Liczy się poziom z chwili wysłania: ulepszenie w trakcie misji nie zmienia jej wyniku, także po wczytaniu zapisu.
+func test_mission_keeps_building_level() -> bool:
+	var c := _castle(1)
+	var grid: BuildGrid = c["grid"]
+	var house := 0
+	for id: int in grid.buildings:
+		if grid.kinds[id] == K.SCOUT_HOUSE:
+			house = id
+	assert_eq(Scouting.building_level(grid), 1, "poziom budynku")
+	grid.levels[house] = 4
+	var s := Scouting.new()
+	assert_eq(_send(s, c, "bot:2", 0), RES.OK, "wysłany")
+	grid.levels[house] = 5
+	assert_eq(s.mission.level, 4, "poziom z chwili wysłania")
+	var copy := Scouting.new()
+	copy.load_data(JSON.parse_string(JSON.stringify(s.save_data())) as Dictionary, T0)
+	assert_eq(copy.mission.level, 4, "poziom w zapisie")
+	for seed_value in 300:
+		copy.mission.seed_value = seed_value
+		var rep := Scouting.resolve(copy.mission)
+		if rep.outcome == O.SUCCESS:
+			assert_eq(rep.percent, 23, "20% + 3 poziomy")
+			break
+	var old := s.save_data()
+	(old["mission"] as Dictionary).erase("level")
+	copy.load_data(old, T0)
+	assert_eq(copy.mission.level, 1, "misja ze starszego zapisu: bez premii")
 	return true
 
 
@@ -323,24 +369,24 @@ func test_picker_lines_and_buttons() -> bool:
 	bot.castle_name = "Gród"
 	var s := Scouting.new()
 	var units: Dictionary[int, int] = {U.TRACKER: 2}
-	var lines: Array[String] = MAIN.scout_lines(bot, s, RES.OK, units, 1, false, T0)
+	var lines: Array[String] = MAIN.scout_lines(bot, s, RES.OK, units, 1, false, 1, T0)
 	assert_eq(lines[0], "Bez zwiadu: zamek zakryje mgła", "bez zwiadu")
 	assert_eq(lines[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł", "co da zwiad")
 	var player := TargetSearch.Target.new()
 	player.player_id = "00000000-0000-0000-0000-000000000001"
-	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, T0)[1], "Zwiad na gracza: wymaga gońca",
+	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, 1, T0)[1], "Zwiad na gracza: wymaga gońca",
 			"gracz bez sieci")
-	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, T0, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
+	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, 1, T0, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
 			"gracz online: zwiad przez serwer")
-	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, T0, true, true)[1],
+	assert_eq(MAIN.scout_lines(player, s, RES.OK, units, 1, false, 1, T0, true, true)[1],
 			"2 zwiad., 40%, koszt 20 Ży 20 Zł, talon: wróci do skarbca", "talon z reklamy (#636): koszt teraz, zwrot później")
 	var most: Dictionary[int, int] = {U.TRACKER: ScoutConfig.MAX_SCOUTS}
-	var widest := MAIN.scout_lines(player, s, RES.OK, most, ScoutConfig.duration_count() - 1, true, T0, true, true)[1]
+	var widest := MAIN.scout_lines(player, s, RES.OK, most, ScoutConfig.duration_count() - 1, true, 25, T0, true, true)[1]
 	assert_true(PixelFont.text_width(widest) <= 320 - 2 * Hud.CORNER_INSET, "linia talonu mieści się w 320 px: %s" % widest)
-	assert_eq(MAIN.scout_lines(bot, s, RES.OK, units, 1, false, T0, true, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
+	assert_eq(MAIN.scout_lines(bot, s, RES.OK, units, 1, false, 1, T0, true, true)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
 			"talon nie działa na zamek-bota")
 	# brak surowców: zamiast samego „Brak surowców” koszt z brakami na czerwono, a Zwiadu nie ma
-	assert_eq(MAIN.scout_lines(bot, s, RES.NO_RESOURCES, units, 1, false, T0)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
+	assert_eq(MAIN.scout_lines(bot, s, RES.NO_RESOURCES, units, 1, false, 1, T0)[1], "2 zwiad., 40% zamku, koszt 20 Ży 20 Zł",
 			"bez surowców: koszt zamiast samego komunikatu")
 	var poor: Array[int] = []
 	poor.resize(EconomyConfig.count())
@@ -351,7 +397,7 @@ func test_picker_lines_and_buttons() -> bool:
 			Scouting.MESSAGES[RES.NO_SCOUTS], "inny powód: komunikat Scouting")
 	var c := _castle()
 	_send(s, c, bot.key(), 0)
-	assert_true((MAIN.scout_lines(bot, s, RES.BUSY, units, 0, false, T0 + 1000)[0] as String).begins_with("Zwiad w drodze"),
+	assert_true((MAIN.scout_lines(bot, s, RES.BUSY, units, 0, false, 1, T0 + 1000)[0] as String).begins_with("Zwiad w drodze"),
 			"misja w drodze")
 	assert_eq(MAIN.scout_card_info(s, T0), "Zwiad: Gród, %s" % Hud.format_time(ScoutConfig.duration_ms(0)), "karta budynku")
 	var left := float(Hud.CORNER_INSET)
@@ -534,7 +580,7 @@ func test_stale_player_report_is_no_scout() -> bool:
 	assert_eq(marks[player.key()], Vector2i(Scouting.Mark.NONE, 0), "po dobie: bez zwiadu")
 	assert_eq(marks[bot.key()], Vector2i(Scouting.Mark.INTEL, 70), "bot bez zmian")
 	var units: Dictionary[int, int] = {}
-	assert_eq(MAIN.scout_lines(player, s, Scouting.Result.OK, units, 1, false, stale)[0],
+	assert_eq(MAIN.scout_lines(player, s, Scouting.Result.OK, units, 1, false, 1, stale)[0],
 			"Bez zwiadu: zamek zakryje mgła", "linia pod kartami")
 	return true
 

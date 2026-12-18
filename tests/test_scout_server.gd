@@ -8,6 +8,8 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
+## Zasięg z poziomu budynku i jeden budynek zwiadu na zamek (#392).
+const LEVEL_MIGRATION := "res://supabase/migrations/20270306100000_scout_range_by_level.sql"
 ## Najnowsze tabele jednostek (#964: Strzelec wyborowy, ADR 0136).
 const UNITS_MIGRATION := "res://supabase/migrations/20270115100000_sharpshooter.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
@@ -229,6 +231,9 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("EXTRA_SCOUT_PERCENT = %d" % ScoutConfig.EXTRA_SCOUT_PERCENT), "za zwiadowcę")
 	assert_true(sql.contains("S3_PERCENT = %d" % ScoutConfig.S3_PERCENT), "S3 zasięg")
 	assert_true(sql.contains("MAX_PERCENT = %d" % ScoutConfig.MAX_PERCENT), "najwyżej")
+	var level_sql := FileAccess.get_file_as_string(LEVEL_MIGRATION)
+	assert_true(level_sql.contains("LEVEL_PERCENT = %d" % ScoutConfig.LEVEL_PERCENT), "zasięg za poziom (#392)")
+	assert_true(level_sql.contains("when p_kind in (%d, %d) then 1" % [K.SCOUT_HOUSE, K.SIGNAL_TOWER]), "jeden na zamek (#392)")
 	assert_true(sql.contains("S3_SUCCESS_BONUS = %d" % ScoutConfig.S3_SUCCESS_BONUS), "S3 szansa")
 	assert_true(sql.contains("SIGNAL_TOWER_PENALTY = %d" % ScoutConfig.SIGNAL_TOWER_PENALTY), "Wieża ogniowa")
 	assert_true(sql.contains("MAX_SCOUTS = %d" % ScoutConfig.MAX_SCOUTS), "zwiadowców na misję")
