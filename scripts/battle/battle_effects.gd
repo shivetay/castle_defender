@@ -12,8 +12,8 @@ extends RefCounted
 ## Rodzaj pocisku: strzała i bełt to kreski 1 px, oszczep i garnek lecą łukiem z cieniem na ziemi.
 ## Kula z działa (#612) leci łukiem z cieniem, przy wystrzale bucha dym, a przy trafieniu wzbija się pył.
 enum Missile { ARROW, JAVELIN, POT, BOLT, STONE, BALL }
-## Rodzaj efektu na liście. Dym to kłąb prochu przy lufie działa (#612).
-enum Kind { MISSILE, DUST, COLLAPSE, SMOKE }
+## Rodzaj efektu na liście. Dym to kłąb prochu przy lufie działa (#612), a leczenie to krzyżyk nad rannym (#470).
+enum Kind { MISSILE, DUST, COLLAPSE, SMOKE, HEAL }
 
 ## Ile efektów naraz najwyżej (wydajność na telefonie); nadmiar najstarszych wypada.
 const MAX_ITEMS := 192
@@ -28,6 +28,9 @@ const JAVELIN_LEN := 4
 ## Pył po uderzeniu: cząstki i czas; zawalenie: cząstki na kratkę budynku i czas.
 const DUST_PARTICLES := 6
 const DUST_TICKS := 12
+## Krzyżyk leczenia Cyrulika (#470): czas i o ile pikseli się unosi.
+const HEAL_TICKS := 18
+const HEAL_RISE := 4
 const COLLAPSE_PER_CELL := 3
 const COLLAPSE_TICKS := 30
 ## Dym z lufy (#612): cząstki kłębu i czas, przez który rośnie i blednie.
@@ -91,6 +94,8 @@ func add_events(events: Array[PackedInt32Array]) -> void:
 				add_shot(t, Vector2i(to_px(e[3]), to_px(e[4])), Vector2i(to_px(e[5]), to_px(e[6])), missile_for(e[2]))
 			Battle.Fx.HIT:
 				_push(PackedInt32Array([Kind.DUST, t, DUST_TICKS, to_px(e[5]), to_px(e[6]), 0, 0, 0]))
+			Battle.Fx.HEAL:
+				_push(PackedInt32Array([Kind.HEAL, t, HEAL_TICKS, to_px(e[5]), to_px(e[6]), 0, 0, 0]))
 			Battle.Fx.COLLAPSE:
 				var c := TerrainMap.CELL
 				_push(PackedInt32Array([Kind.COLLAPSE, t, COLLAPSE_TICKS, e[3] * c, e[4] * c, e[5] * c, e[6] * c, 0]))
@@ -258,6 +263,14 @@ func draw(ci: CanvasItem, battle: Battle, tick: int) -> void:
 				var alpha := 0.9 * (1.0 - progress(it, tick) / 1000.0)
 				for p in puff_pixels(it, tick):
 					ci.draw_rect(Rect2(p.x, p.y, p.z, p.z), Color(Palette.LIMESTONE[3], alpha))
+			Kind.HEAL:
+				# krzyżyk 3×3, który unosi się nad leczonym i blednie
+				@warning_ignore("integer_division")
+				var top := it[4] - 5 - progress(it, tick) * HEAL_RISE / 1000
+				var green := Color(Palette.VALID, 1.0 - progress(it, tick) / 1500.0)
+				ci.draw_rect(Rect2(it[3] - 1, top, 3, 1), green)
+				ci.draw_rect(Rect2(it[3], top - 1, 1, 1), green)
+				ci.draw_rect(Rect2(it[3], top + 1, 1, 1), green)
 			Kind.DUST, Kind.COLLAPSE:
 				var fade := 1.0 - progress(it, tick) / 1000.0
 				var col := Color(Palette.THATCH[0] if it[0] == Kind.DUST else Palette.EARTH[2], 0.8 * fade)

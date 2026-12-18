@@ -235,6 +235,9 @@ func test_unit_special_counters() -> bool:
 		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089)" % pair[1])
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."),
 			"Strzelec wyborowy: celuje w machiny i strzelców (#964)")
+	var healer := _text(_find(units, UnitTypes.unit_name(U.BARBER_SURGEON)))
+	assert_true(healer.contains("leczy najciężej rannego") and healer.contains("Kaplica"), "Cyrulik: leczenie i Kaplica (#470)")
+	assert_true(not healer.contains("Kapliczka"), "Kapliczka go nie szkoli")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.TRACKER))).contains("Tylko zwiad"), "Tropiciel: zwiad")
 	return true
@@ -262,6 +265,9 @@ func test_building_entries() -> bool:
 	assert_true(market.contains("przełącznik Wóz kupca"), "Targ: push o wozie i jego przełącznik (#1013)")
 	assert_true(_text(_find(buildings, BuildingTypes.name_of(K.FORGE))).contains(WikiText.FOCUS_TEXT),
 		"Kuźnia: skupienie produkcji (#981)")
+	var herbalist := _text(_find(buildings, BuildingTypes.name_of(K.HERBALIST)))
+	assert_true(herbalist.contains("Zioła") and herbalist.contains("Opatrunki") and herbalist.contains("Cyrulik"),
+			"Zielarnia: towary i dla kogo (#470)")
 	assert_true(not hunter.contains(WikiText.FOCUS_TEXT), "Chata łowczego ma jeden przepis, bez skupienia")
 	var foundry := _text(_find(buildings, BuildingTypes.name_of(K.FOUNDRY)))
 	assert_true(foundry.contains("podwaja żelazo") and foundry.contains("jedna na zamek"), "Odlewnia: ×2 żelaza (#960)")
@@ -413,6 +419,8 @@ func test_class_entries() -> bool:
 	assert_true(sniper.contains(UnitTypes.unit_name(U.RAM)) and sniper.contains(UnitTypes.unit_name(U.BOMBARD))
 			and not sniper.contains(UnitTypes.unit_name(U.CARPENTER)) and not sniper.contains(UnitTypes.unit_name(U.MINER)),
 			"machiny Strzelca wyborowego bez Cieśli i Górnika (#964)")
+	var healing := _text(_find(classes, "Leczenie w bitwie"))
+	assert_true(healing.contains("jeden Cyrulik") and healing.contains("Nie leczy Cyrulików, machin"), "hasło Leczenie w bitwie (#470)")
 	var targets := _text(_find(classes, "Cele w ataku"))
 	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców") and targets.contains("donżon"),
 			"hasło Cele w ataku: baszta, Gospodarka i Wytwórcy, donżon (ADR 0185)")

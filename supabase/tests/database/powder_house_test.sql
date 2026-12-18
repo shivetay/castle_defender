@@ -43,9 +43,9 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 15, 0
     "research": {"done": ["O1", "G1", "A7", "G6", "G4", "G30", "G31"]}}'), 'building_over_manor', 'Prochownia przy Dworze III.5 odrzucona');
 
 -- ---- towary ----
-select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy (od #643 z saletrą)');
-select is(private.goods_recipes() -> 42, '[44, 1, 1, {"35": 1}]'::jsonb, 'Prochownia: 1 cykl po 1 prochu');
-select is(private.goods_recipe_inputs() -> 42, '{"22": 1, "44": 2}'::jsonb, 'proch: węgiel drzewny i 2 saletry (#643)');
+select is(jsonb_array_length(private.goods_recipes()), 46, '46 przepisy (od #643 z saletrą)');
+select is(private.goods_recipes() -> 44, '[44, 1, 1, {"35": 1}]'::jsonb, 'Prochownia: 1 cykl po 1 prochu');
+select is(private.goods_recipe_inputs() -> 44, '{"22": 1, "46": 2}'::jsonb, 'proch: węgiel drzewny i 2 saletry (#643)');
 select is(private.goods_recipes() -> 29, '[43, 1, 1, {"30": 1}]'::jsonb, 'hakownica bez zmian');
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[36]))))), null::text, '36 towarów przechodzi');
@@ -56,10 +56,10 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[35]) || 1001)))), 'goods_over_capacity', 'proch ponad zbrojownię odrzucony');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[35])))))), 45, 'zapas starszego klienta: wszystkie 45 towarów (od #643)');
+    to_jsonb(array_fill(3, array[35])))))), 47, 'zapas starszego klienta: wszystkie 47 towarów (od #643)');
 select is((select array[min(rate) filter (where good = 35), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 44, 16, 0, 0, 2, 2]]}}')),
-  '{13, 45}'::bigint[], 'tempo Prochowni IV.1: 13 prochu na godzinę, plan wszystkich towarów (45 od #643)');
+  '{13, 47}'::bigint[], 'tempo Prochowni IV.1: 13 prochu na godzinę, plan wszystkich towarów (47 od #643)');
 select is((select min(rate) filter (where good = 35)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 44, 20, 0, 0, 2, 2]]}}')),
   17::bigint, 'tempo Prochowni IV.5: 17 prochu na godzinę');

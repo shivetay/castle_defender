@@ -162,7 +162,8 @@ static func unit_body(unit: int) -> PackedStringArray:
 	var out: PackedStringArray = []
 	out.append(Lang.t("%s, klasa %s.") % [Ages.age_name(UnitTypes.age(unit)), class_name_of(unit)])
 	var kind := UnitTypes.building(unit)
-	out.append(Lang.t("Szkoli się w: %s.") % (BuildingTypes.name_of(kind) if kind >= 0 else Lang.t(NONE)))
+	out.append(Lang.t("Szkoli się w: %s.") % (BuildingTypes.name_of(kind, null, UnitTypes.min_building_level(unit))
+			if kind >= 0 else Lang.t(NONE)))
 	var tech := UnitTypes.required_tech(unit)
 	if not tech.is_empty():
 		out.append(Lang.t("Wymaga badania: %s.") % TechTree.tech_name(tech))
@@ -279,6 +280,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Salwa: pierwszy strzał z dystansu, potem walka wręcz."))
 	if BattleConfig.SNIPER_UNITS.has(unit):
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
+	if BattleConfig.HEALERS.has(unit):
+		out.append(Lang.t("Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie."))
 	if BattleConfig.BAYONET_UNITS.has(unit):
 		out.append(Lang.t("Bagnet (po badaniu): wroga tuż obok bije mocniej i bez przeładowania."))
 	if BattleConfig.SKIRMISH_LINE_UNITS.has(unit):
@@ -515,6 +518,13 @@ static func class_entries() -> Array[Entry]:
 	sniper.body.append(Lang.t("Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie."))
 	sniper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SNIPER_UNITS)))
 	out.append(sniper)
+	var healer := Entry.new(Lang.t("Leczenie w bitwie"), -1)
+	healer.body.append(Lang.t("Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie."))
+	healer.body.append(Lang.t("Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów."))
+	healer.body.append(Lang.t("Poległych nie podnosi. Gdy zostaną sami Cyrulicy, bitwa się kończy."))
+	healer.body.append(Lang.t("W ataku umie tylko Szturm frontalny. Działa też w obronie."))
+	healer.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.HEALERS)))
+	out.append(healer)
 	var bayonet := Entry.new(Lang.t("Bagnet"), -1)
 	bayonet.body.append(Lang.t("Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie."))
 	bayonet.body.append(Lang.t("Nie działa ze stanowiska na murze ani przeciw wrogom na murze."))

@@ -353,8 +353,8 @@ func test_battle_is_deterministic() -> bool:
 
 ## Gwintówka (Puszkarz): nowy towar na końcu, przepis na końcu, od poziomu 21, bez złota.
 func test_good_and_recipe() -> bool:
-	assert_eq(G.RIFLE, 41, "nowy towar na końcu")
-	assert_eq(GoodsConfig.count(), 45, "45 towarów (od #643 z saletrą)")
+	assert_eq(G.RIFLE, 41, "towar 41, jak na serwerze")
+	assert_eq(GoodsConfig.count(), 47, "47 towarów (od #643 z saletrą)")
 	assert_eq(GoodsConfig.NAMES[G.RIFLE], "Gwintówka", "nazwa gwintówki")
 	assert_eq(GoodsConfig.producer_name(G.RIFLE), "Puszkarz", "gwintówka od Puszkarza")
 	assert_eq(GoodsConfig.capacity(G.RIFLE), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
@@ -437,7 +437,7 @@ func test_icons_and_texts() -> bool:
 func test_server_migration_knows_sharpshooter() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	# 43 rodzaje i 42 towary w tej migracji; od #1087 najnowsze tabele są w *_age_six_infantry.sql
+	# 43 rodzaje i 42 towary w tej migracji; nowsze tabele mają *_barber_surgeon.sql (#470) i migracje epoki VI (#1087)
 	const N := 43
 	const GOODS_N := 42
 	assert_true(sql.contains("UNIT_COUNT = %d" % N), "liczba jednostek w komentarzu")

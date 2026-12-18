@@ -15,6 +15,7 @@ extends RefCounted
 ## Gotowa Odlewnia dział (#960, ADR 0130) podwaja wyjście Kopalni rudy: 2 żelaza z cyklu przy tych samych wejściach.
 ## Od poziomu 21 (V.1, #962, ADR 0134) Płatnerz robi kirysy, a Kuźnia partyzany dla Gwardzisty, a Puszkarz
 ## (#963, ADR 0135) muszkiety dla Muszkietera, a od #964 (ADR 0136) gwintówki dla Strzelca wyborowego.
+## Zielarnia (#470, ADR 0190, epoka III) robi zioła z żywności i opatrunki z lnu dla Cyrulika.
 ## Od poziomu 26 (VI.1, #1087, ADR 0179) Puszkarz robi karabiny, a Prochownia granaty.
 ## Saletrzarnia (#643, ADR 0183, epoka IV) robi saletrę z żywności i drewna, a Prochownia bierze ją na proch.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
@@ -40,6 +41,7 @@ enum Good {
 	CUIRASS, PARTISAN,
 	MUSKET,
 	RIFLE,
+	HERBS, DRESSING,
 	CARBINE, GRENADE,
 	SALTPETRE,
 }
@@ -62,6 +64,7 @@ const NAMES: Array[String] = [
 	"Kirys", "Partyzana",
 	"Muszkiet",
 	"Gwintówka",
+	"Zioła", "Opatrunki",
 	"Karabin", "Granat",
 	"Saletra",
 ]
@@ -73,7 +76,8 @@ const ARMORY_CAPACITY := 1000
 ## Goods.advance liczy w kolejności przepisów RECIPES, nie tej listy (#508).
 const PRODUCERS: Array[String] = ["hunter", "flax_field", "tannery", "bowstring", "polearm", "bowyer",
 		"fletcher", "leatherworker", "saddler", "tar_kiln", "stable", "charcoal_burner", "ore_mine", "forge",
-		"armorer", "crossbow_workshop", "gunsmith", "saltpetre_works", "powder_house", "ropemaker"]
+		"armorer", "crossbow_workshop", "gunsmith", "saltpetre_works", "powder_house", "ropemaker",
+		"herbalist"]
 const PRODUCER_NAMES := {
 	"hunter": "Chata łowczego", "flax_field": "Pole lnu", "tannery": "Garbarnia",
 	"bowstring": "Cięciwiarz", "polearm": "Drzewcarz", "bowyer": "Łukmistrz", "fletcher": "Grotnik",
@@ -81,6 +85,7 @@ const PRODUCER_NAMES := {
 	"stable": "Masztalnia", "charcoal_burner": "Mielerz", "ore_mine": "Kopalnia rudy", "forge": "Kuźnia",
 	"armorer": "Płatnerz", "crossbow_workshop": "Warsztat samostrzałów",
 	"gunsmith": "Puszkarz", "powder_house": "Prochownia", "ropemaker": "Powroźnik",
+	"herbalist": "Zielarnia",
 	"saltpetre_works": "Saletrzarnia",
 }
 ## Rodzaj budynku (BuildingTypes.Kind) → wytwórca (#90, Pole lnu #122, Stajnia #91).
@@ -94,7 +99,8 @@ const PRODUCER_KINDS := {
 	BuildingTypes.Kind.ORE_MINE: "ore_mine", BuildingTypes.Kind.FORGE: "forge",
 	BuildingTypes.Kind.ARMORER: "armorer", BuildingTypes.Kind.CROSSBOW_WORKSHOP: "crossbow_workshop",
 	BuildingTypes.Kind.GUNSMITH: "gunsmith", BuildingTypes.Kind.POWDER_HOUSE: "powder_house",
-	BuildingTypes.Kind.ROPEMAKER: "ropemaker", BuildingTypes.Kind.SALTPETRE_WORKS: "saltpetre_works",
+	BuildingTypes.Kind.ROPEMAKER: "ropemaker", BuildingTypes.Kind.HERBALIST: "herbalist",
+	BuildingTypes.Kind.SALTPETRE_WORKS: "saltpetre_works",
 }
 
 ## Klucz gotowej Odlewni dział w słowniku wytwórców (Goods.producers): nie jest wytwórcą (nie ma przepisów),
@@ -186,6 +192,10 @@ const RECIPES: Array = [
 	## Puszkarz od poziomu 21 (V.1, #964, ADR 0136): gwintówka z 4 żelaza i 1 drewna, w tym samym tempie co muszkiet
 	## (18–22 na godzinę na V.1–V.5). Na końcu, więc przy braku żelaza bierze je ostatni. TYMCZASOWE.
 	["gunsmith", 21, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.RIFLE: 1}, {}],
+	## Zielarnia (#470, ADR 0190, epoka III): zioła z 2 żywności i opatrunek z 2 lnu od pierwszego poziomu (11), po 8–12
+	## na godzinę na III.1–III.5. Bez złota (ADR 0033). TYMCZASOWE.
+	["herbalist", 1, 1, {R.FOOD: 2}, {}, {G.HERBS: 1}, {}],
+	["herbalist", 1, 1, {}, {G.FLAX: 2}, {G.DRESSING: 1}, {}],
 	## Epoka VI (#1087, ADR 0179): od poziomu 26 (VI.1) Puszkarz robi karabin z 4 żelaza i 1 drewna (23–27 na godzinę na
 	## VI.1–VI.5), a Prochownia granat z żelaza i prochu (za prochem). Na końcu, więc przy braku żelaza biorą je ostatnie. TYMCZASOWE.
 	["gunsmith", 26, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.CARBINE: 1}, {}],
@@ -197,7 +207,7 @@ const RECIPES: Array = [
 ## Numer kolejności RECIPES w zapisie. 1: od #643 saletra stoi przed prochem, a proch przed granatem.
 const RECIPE_ORDER := 1
 ## Pozycje przepisów w zapisie sprzed RECIPE_ORDER 1: nowa pozycja → stara (saletra, proch, granat). Reszta bez zmian.
-const OLD_RECIPE_SLOTS := {34: 43, 42: 34, 43: 42}
+const OLD_RECIPE_SLOTS := {34: 45, 44: 34, 45: 44}
 ## Tempo poziomów 1–30 (narastająco) w procentach tempa poziomu 1. TYMCZASOWE; poziomy 6–10:
 ## decyzja właścicielki #262, poziomy 11–30 (epoki III–VI, ADR 0022, ADR 0060, ADR 0126, ADR 0182) dalej o 100 na poziom.
 const LEVEL_PERCENT: Array[int] = [100, 150, 200, 275, 350, 425, 500, 575, 650, 750,

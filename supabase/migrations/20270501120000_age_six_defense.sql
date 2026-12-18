@@ -1,22 +1,22 @@
 -- Obrona epoki VI (#1085, ADR 0180): cztery budynki i trzy technologie. Liczby TYMCZASOWE.
 --
--- - Stok (GLACIS = 57) po O20 Glacis: 1×1, odcinki 1–3 kratek z dopłatą w złocie jak fosy, bez limitu;
--- - Kazamata (CASEMATE = 58) po O21 Kazamaty sklepione, Reduta (REDOUBT = 59) i Fort zewnętrzny (LUNETTE = 60) po
+-- - Stok (GLACIS = 58) po O20 Glacis: 1×1, odcinki 1–3 kratek z dopłatą w złocie jak fosy, bez limitu;
+-- - Kazamata (CASEMATE = 59) po O21 Kazamaty sklepione, Reduta (REDOUBT = 60) i Fort zewnętrzny (LUNETTE = 61) po
 --   O22 Reduty: 2×2, 7 pól wpisu (grot Fortu klient liczy sam, od Dworu), nie zachodzą na inne budynki, z limitem z poziomu
 --   Dworu (dla starego zapisu też: to limit stanu, a nie tylko nowych zleceń);
 -- - wszystkie stoją od poziomu 26 (VI.1). Koszty i czasy innych budynków i technologii się nie zmieniają.
 --
 -- Tablice jak w kliencie (BuildConfig: BUILD_COST, BASE_TIME_S, FORT_KINDS, REQUIRED_TECH, DEFENSE_LIMITS, TechTree.TECHS):
 --   TECH_TREE = {"A1": [0, []], "A2": [0, []], "A3": [0, ["G24"]], "A4": [0, ["A1"]], "A7": [0, ["A2", "A43"]], "A21": [0, ["A38"]], "A38": [0, ["G19"]], "A39": [0, []], "A40": [0, ["G18"]], "A41": [0, ["A40"]], "A42": [0, ["G18"]], "A43": [0, ["G19"]], "A44": [0, ["A41"]], "A45": [0, ["A38"]], "A35": [0, ["A2"]], "A5": [1, ["A4"]], "A6": [1, ["A1"]], "A22": [1, ["A7"]], "A46": [1, ["A45"]], "A47": [1, ["A2"]], "A36": [1, ["A35"]], "A64": [1, ["A7"]], "A48": [2, ["G23"]], "A49": [2, ["A48"]], "A50": [2, ["A48"]], "A51": [2, ["A49", "A22"]], "A8": [2, ["A2", "A48"]], "A23": [2, ["A8"]], "A11": [2, ["A7"]], "A9": [2, ["A6"]], "A12": [2, ["A9"]], "A10": [2, ["A5"]], "A30": [2, ["A6"]], "A24": [3, ["A23"]], "A52": [3, ["A48"]], "A53": [3, ["A8", "A7"]], "A54": [3, ["A12", "A3"]], "A55": [3, ["A12", "A48"]], "A13": [3, ["A12"]], "A14": [3, ["A13"]], "A25": [3, ["A12"]], "A56": [4, ["A55"]], "A57": [4, ["A49", "A24"]], "A15": [4, ["A13"]], "A58": [4, ["A15"]], "A17": [4, ["A15"]], "A19": [5, ["A17"]], "A29": [5, ["A17"]], "A60": [0, []], "A61": [1, ["A60"]], "A62": [2, ["A61"]], "A63": [2, ["S14"]], "O1": [0, []], "O2": [0, []], "O3": [0, ["O2"]], "O25": [0, []], "O23": [0, []], "O24": [1, ["O23"]], "O28": [2, ["O24"]], "O29": [2, ["S14"]], "O4": [1, ["O3"]], "O5": [1, ["O1"]], "O30": [1, ["O1"]], "O6": [2, ["G6"]], "O7": [2, ["O6"]], "O8": [2, ["O6"]], "O9": [2, ["O5", "O6"]], "O10": [2, ["O3", "O6"]], "O26": [2, ["O6"]], "O27": [2, ["O26"]], "O11": [3, ["A12"]], "O12": [3, ["O7"]], "O13": [3, ["O11"]], "O14": [3, ["O11", "O13"]], "O15": [4, ["O14"]], "O16": [4, ["O12", "O14"]], "O17": [4, ["O14"]], "O19": [4, ["O16", "O17"]], "O20": [5, ["O19"]], "O21": [5, ["O17"]], "O22": [5, ["O19"]], "G1": [0, []], "G2": [0, []], "G18": [0, []], "G19": [0, ["G18"]], "G20": [0, ["G2"]], "G21": [0, []], "G24": [0, ["G1"]], "G4": [0, ["G1"]], "G28": [0, []], "G30": [0, ["G4"]], "G5": [1, ["G2"]], "G6": [1, ["G4"]], "G29": [1, ["G20"]], "G31": [1, ["G30", "G6"]], "G22": [2, ["G1"]], "G23": [2, ["G4", "G22"]], "G32": [2, ["G31", "G23"]], "G7": [2, ["G5"]], "G8": [2, ["G5"]], "G10": [3, ["A12"]], "G12": [3, ["G4"]], "G33": [3, ["G32", "G12"]], "G13": [4, ["G10", "G23"]], "G15": [4, ["G33", "G13", "G7"]], "G25": [0, []], "G26": [1, ["G25"]], "G27": [2, ["G26"]], "U1": [0, []], "U2": [0, []], "U3": [1, ["U1"]], "U5": [2, ["U3"]], "U13": [2, ["U2", "U3"]], "U14": [0, []], "U15": [1, ["U14"]], "U16": [2, ["U15"]], "S1": [0, []], "S2": [0, []], "S3": [1, ["S1"]], "S4": [1, ["S2"]], "S6": [2, ["S4"]], "S5": [2, ["S3"]], "S14": [2, ["S5"]], "S8": [3, ["S5"]]}
---   BUILD_COST = {"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0], "42": [60, 40, 10, 0], "43": [120, 80, 30, 0], "44": [120, 80, 30, 0], "46": [100, 20, 40, 0], "47": [100, 20, 40, 0], "48": [20, 0, 10, 0], "49": [80, 0, 20, 0], "51": [120, 80, 30, 0], "52": [150, 120, 80, 10], "53": [80, 60, 20, 0], "54": [90, 60, 40, 0], "55": [100, 80, 40, 0], "56": [60, 20, 20, 0], "57": [10, 20, 5, 0], "58": [150, 150, 100, 12], "59": [130, 90, 60, 6], "60": [140, 110, 70, 8]}
---   BASE_TIME_S = [5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60, 40, 65, 65, 0, 60, 60, 10, 40, 0, 65, 60, 50, 55, 60, 30, 10, 70, 50, 60]
---   FORT_KINDS = [0, 1, 26, 2, 39, 40, 48, 57]
+--   BUILD_COST = {"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0], "42": [60, 40, 10, 0], "43": [120, 80, 30, 0], "44": [120, 80, 30, 0], "46": [100, 20, 40, 0], "47": [100, 20, 40, 0], "48": [20, 0, 10, 0], "49": [80, 0, 20, 0], "51": [120, 80, 30, 0], "52": [150, 120, 80, 10], "53": [80, 60, 20, 0], "54": [90, 60, 40, 0], "55": [100, 80, 40, 0], "56": [60, 20, 20, 0], "57": [80, 40, 20, 0], "58": [10, 20, 5, 0], "59": [150, 150, 100, 12], "60": [130, 90, 60, 6], "61": [140, 110, 70, 8]}
+--   BASE_TIME_S = [5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60, 40, 65, 65, 0, 60, 60, 10, 40, 0, 65, 60, 50, 55, 60, 30, 50, 10, 70, 50, 60]
+--   FORT_KINDS = [0, 1, 26, 2, 39, 40, 48, 58]
 --   MANOR_COST = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [9000, 7600, 7600, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [27600, 22900, 22900, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [75500, 62200, 62200, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [148000, 122000, 122000, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [368000, 303000, 303000, 0]]
 --   MANOR_TIME_S = [0, 0, 0, 0, 0, 0, 0, 0, 0, 36000, 0, 0, 0, 0, 93600, 0, 0, 0, 0, 180000, 0, 0, 0, 0, 309600, 0, 0, 0, 0, 504000]
---   REQUIRED_TECH = {"6": "G18", "7": "G19", "8": "A38", "9": "A39", "10": "A40", "11": "A41", "12": "A42", "13": "A43", "14": "G24", "15": "G20", "16": "G21", "19": "A45", "20": "A44", "22": "S1", "24": "O2", "27": "O1", "30": "G4", "31": "S2", "32": "G5", "34": "G22", "35": "G23", "36": "A48", "37": "A49", "38": "A8", "39": "O10", "41": "O8", "42": "U1", "43": "A55", "44": "G10", "47": "G28", "48": "O4", "49": "G29", "51": "G13", "52": "O14", "53": "G30", "54": "G31", "55": "G33", "56": "S6", "57": "O20", "58": "O21", "59": "O22", "60": "O22"}
---   DEFENSE_LIMITS 58 = [2, 3, 4, 5, 6]
---   DEFENSE_LIMITS 59 = [1, 1, 2, 2, 3]
+--   REQUIRED_TECH = {"6": "G18", "7": "G19", "8": "A38", "9": "A39", "10": "A40", "11": "A41", "12": "A42", "13": "A43", "14": "G24", "15": "G20", "16": "G21", "19": "A45", "20": "A44", "22": "S1", "24": "O2", "27": "O1", "30": "G4", "31": "S2", "32": "G5", "34": "G22", "35": "G23", "36": "A48", "37": "A49", "38": "A8", "39": "O10", "41": "O8", "42": "U1", "43": "A55", "44": "G10", "47": "G28", "48": "O4", "49": "G29", "51": "G13", "52": "O14", "53": "G30", "54": "G31", "55": "G33", "56": "S6", "57": "U13", "58": "O20", "59": "O21", "60": "O22", "61": "O22"}
+--   DEFENSE_LIMITS 59 = [2, 3, 4, 5, 6]
 --   DEFENSE_LIMITS 60 = [1, 1, 2, 2, 3]
+--   DEFENSE_LIMITS 61 = [1, 1, 2, 2, 3]
 --
 -- Siła celu PvP (`private.defense_strength`, Strength.FORTS) liczy też Bastion (52), Kazamatę, Redutę i Fort zewnętrzny:
 --   FORT_POWER = [3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 44, 48, 53, 58, 63, 68, 73, 79, 85, 91, 97, 103, 110, 117, 124, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 88, 97, 106, 116, 126, 136, 147, 158, 170, 182, 194, 207, 220, 234, 248, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 128, 139, 151, 163, 175, 188, 202, 216, 230, 245, 261, 277, 293, 310, 328, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 26, 30, 35, 43, 54, 62, 72, 82, 94, 106, 118, 132, 146, 162, 178, 194, 212, 230, 250, 270, 290, 312, 334, 358, 382, 406, 432, 458, 486, 514, 6, 9, 13, 19, 27, 33, 40, 48, 57, 66, 75, 85, 96, 108, 120, 132, 145, 159, 174, 189, 204, 220, 237, 255, 273, 291, 310, 330, 351, 372, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452]
@@ -61,7 +61,7 @@ begin
       ('[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [9000, 7600, 7600, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [27600, 22900, 22900, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [75500, 62200, 62200, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [148000, 122000, 122000, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [368000, 303000, 303000, 0]]'::jsonb
         -> (v_lv - 1))) e);
   end if;
-  v_base := '{"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0], "42": [60, 40, 10, 0], "43": [120, 80, 30, 0], "44": [120, 80, 30, 0], "46": [100, 20, 40, 0], "47": [100, 20, 40, 0], "48": [20, 0, 10, 0], "49": [80, 0, 20, 0], "51": [120, 80, 30, 0], "52": [150, 120, 80, 10], "53": [80, 60, 20, 0], "54": [90, 60, 40, 0], "55": [100, 80, 40, 0], "56": [60, 20, 20, 0], "57": [10, 20, 5, 0], "58": [150, 150, 100, 12], "59": [130, 90, 60, 6], "60": [140, 110, 70, 8]}'::jsonb
+  v_base := '{"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0], "42": [60, 40, 10, 0], "43": [120, 80, 30, 0], "44": [120, 80, 30, 0], "46": [100, 20, 40, 0], "47": [100, 20, 40, 0], "48": [20, 0, 10, 0], "49": [80, 0, 20, 0], "51": [120, 80, 30, 0], "52": [150, 120, 80, 10], "53": [80, 60, 20, 0], "54": [90, 60, 40, 0], "55": [100, 80, 40, 0], "56": [60, 20, 20, 0], "57": [80, 40, 20, 0], "58": [10, 20, 5, 0], "59": [150, 150, 100, 12], "60": [130, 90, 60, 6], "61": [140, 110, 70, 8]}'::jsonb
     -> p_kind::text;
   if v_base is null then
     return array[0, 0, 0, 0]::bigint[];
@@ -83,16 +83,16 @@ as $$
   select case
     when p_level < 1 or p_level > 30 then 0::bigint
     when p_kind = 5 then (array[0, 0, 0, 0, 0, 0, 0, 0, 0, 36000, 0, 0, 0, 0, 93600, 0, 0, 0, 0, 180000, 0, 0, 0, 0, 309600, 0, 0, 0, 0, 504000])[p_level]::bigint * 1000
-    else coalesce((array[5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60, 40, 65, 65, 0, 60, 60, 10, 40, 0, 65, 60, 50, 55, 60, 30, 10, 70, 50, 60])[p_kind + 1], 0)::bigint
-      * case when p_kind in (0, 1, 26, 2, 39, 40, 48, 57) and p_level > 25
+    else coalesce((array[5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60, 40, 65, 65, 0, 60, 60, 10, 40, 0, 65, 60, 50, 55, 60, 30, 50, 10, 70, 50, 60])[p_kind + 1], 0)::bigint
+      * case when p_kind in (0, 1, 26, 2, 39, 40, 48, 58) and p_level > 25
           then 4395 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 8700) * 50 / 100
-        when p_kind in (0, 1, 26, 2, 39, 40, 48, 57) and p_level > 20
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58) and p_level > 20
           then 1795 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 3500) * 50 / 100
-        when p_kind in (0, 1, 26, 2, 39, 40, 48, 57) and p_level > 15
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58) and p_level > 15
           then 720 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 1350) * 50 / 100
-        when p_kind in (0, 1, 26, 2, 39, 40, 48, 57) and p_level > 10
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58) and p_level > 10
           then 255 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 420) * 50 / 100
-        when p_kind in (0, 1, 26, 2, 39, 40, 48, 57) and p_level > 5
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58) and p_level > 5
           then 90 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 90) * 50 / 100
           else (array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] end * 1000
   end
@@ -110,8 +110,8 @@ as $$
         else private.build_time_ms(p_kind, e.lvl) * 200 / 100 end
       + coalesce((select sum(private.build_time_ms(p_kind, l)) from generate_series(e.lvl + 1, least(p_level, 30)) as l), 0)),
     0)::bigint
-  from (select case when p_kind in (32, 48, 49) then 6 when p_kind in (34, 35, 36, 37, 38, 39, 41, 56) then 11
-      when p_kind in (43, 44) then 16 when p_kind in (51, 52) then 21 when p_kind in (57, 58, 59, 60) then 26 when p_kind = 54 then 4 when p_kind = 55 then 10 else 1 end as start) s
+  from (select case when p_kind in (32, 48, 49) then 6 when p_kind in (34, 35, 36, 37, 38, 39, 41, 56, 57) then 11
+      when p_kind in (43, 44) then 16 when p_kind in (51, 52) then 21 when p_kind in (58, 59, 60, 61) then 26 when p_kind = 54 then 4 when p_kind = 55 then 10 else 1 end as start) s
   cross join lateral (select s.start as lvl union select a from unnest(array[6, 11, 16, 21, 26]) a
       where a > s.start and not private.gold_building(p_kind)) e
   where e.lvl <= least(p_level, 30)
@@ -131,7 +131,7 @@ as $$
       else (select coalesce(sum(private.build_time_ms(n.kind, l)), 0)
         -- donżon rośnie z epoką za darmo i od razu (ADR 0027): jego poziomy nie mają czasu budowy
         from generate_series(greatest(o.level + 1,
-          case when n.kind in (32, 48, 49) then 6 when n.kind in (34, 35, 36, 37, 38, 39, 41, 56) then 11 when n.kind in (43, 44) then 16 when n.kind in (51, 52) then 21 when n.kind in (57, 58, 59, 60) then 26 when n.kind = 54 then 4 when n.kind = 55 then 10 else 1 end),
+          case when n.kind in (32, 48, 49) then 6 when n.kind in (34, 35, 36, 37, 38, 39, 41, 56, 57) then 11 when n.kind in (43, 44) then 16 when n.kind in (51, 52) then 21 when n.kind in (58, 59, 60, 61) then 26 when n.kind = 54 then 4 when n.kind = 55 then 10 else 1 end),
           least(n.level, 30)) as l) end), 0)::bigint
   from private.castle_levels(p_new) n
   left join private.castle_levels(p_old) o on o.id = n.id and o.kind = n.kind
@@ -149,7 +149,7 @@ set search_path = ''
 as $$
   select b.id, b.kind, l::bigint, false
   from private.castle_levels(p_castle) b
-  cross join lateral generate_series(case when b.kind in (32, 48, 49) then 6 when b.kind in (34, 35, 36, 37, 38, 39, 41, 56) then 11 when b.kind in (43, 44) then 16 when b.kind in (51, 52) then 21 when b.kind in (57, 58, 59, 60) then 26 when b.kind = 54 then 4 when b.kind = 55 then 10 else 1 end, least(greatest(b.level, 0), 30)) as l
+  cross join lateral generate_series(case when b.kind in (32, 48, 49) then 6 when b.kind in (34, 35, 36, 37, 38, 39, 41, 56, 57) then 11 when b.kind in (43, 44) then 16 when b.kind in (51, 52) then 21 when b.kind in (58, 59, 60, 61) then 26 when b.kind = 54 then 4 when b.kind = 55 then 10 else 1 end, least(greatest(b.level, 0), 30)) as l
   -- donżon rośnie z epoką za darmo (ADR 0027): jego poziomy nie wchodzą do bilansu kosztu budowy
   where b.kind <> 21
   union
@@ -164,7 +164,7 @@ as $$
   ) q
   join private.castle_levels(p_castle) b on b.id = q.id
   cross join lateral generate_series(case when b.level <= 0
-      then least(case when b.kind in (32, 48, 49) then 6 when b.kind in (34, 35, 36, 37, 38, 39, 41, 56) then 11 when b.kind in (43, 44) then 16 when b.kind in (51, 52) then 21 when b.kind in (57, 58, 59, 60) then 26 when b.kind = 54 then 4 when b.kind = 55 then 10 else 1 end, q.level)
+      then least(case when b.kind in (32, 48, 49) then 6 when b.kind in (34, 35, 36, 37, 38, 39, 41, 56, 57) then 11 when b.kind in (43, 44) then 16 when b.kind in (51, 52) then 21 when b.kind in (58, 59, 60, 61) then 26 when b.kind = 54 then 4 when b.kind = 55 then 10 else 1 end, q.level)
       else q.level end, q.level) as l
   where q.level is not null
   union
@@ -175,7 +175,7 @@ as $$
   cross join lateral unnest(s.extra_ids) as x(id)
   join private.castle_levels(p_castle) xb on xb.id = x.id
   cross join lateral generate_series(case when xb.level <= 0
-      then least(case s.kind when 39 then 11 when 57 then 26 else 1 end, s.level) else s.level end, s.level) as l
+      then least(case s.kind when 39 then 11 when 58 then 26 else 1 end, s.level) else s.level end, s.level) as l
 $$;
 revoke all on function private.build_paid(jsonb) from public, anon, authenticated;
 
@@ -209,7 +209,7 @@ as $$
         ) x), '{}'::bigint[]) as extra_ids
     from q
     join private.castle_levels(p_castle) b on b.id = q.id
-    where q.level is not null and b.kind in (0, 1, 26, 39, 57)
+    where q.level is not null and b.kind in (0, 1, 26, 39, 58)
   )
   select s.pos, s.id, s.kind, s.level, s.extra_ids,
     -- SEGMENT_GOLD = [0, 1, 3], tylko przy postawieniu (plac budowy, także od wyższej epoki, #664)
@@ -229,8 +229,8 @@ as $$
     select case
         -- nowy budynek (plac budowy): czas poziomu zlecenia, ×200% ponad poziom startowy rodzaju (#664, #950)
         when b.level <= 0 then private.build_time_ms(b.kind, v.level)
-          * case when v.level > case when b.kind in (32, 48, 49) then 6 when b.kind in (34, 35, 36, 37, 38, 39, 41, 56) then 11
-            when b.kind in (43, 44) then 16 when b.kind in (51, 52) then 21 when b.kind in (57, 58, 59, 60) then 26 when b.kind = 54 then 4 when b.kind = 55 then 10 else 1 end then 200 else 100 end / 100
+          * case when v.level > case when b.kind in (32, 48, 49) then 6 when b.kind in (34, 35, 36, 37, 38, 39, 41, 56, 57) then 11
+            when b.kind in (43, 44) then 16 when b.kind in (51, 52) then 21 when b.kind in (58, 59, 60, 61) then 26 when b.kind = 54 then 4 when b.kind = 55 then 10 else 1 end then 200 else 100 end / 100
         else private.build_time_ms(b.kind, v.level) end
       * (1 + coalesce((select cardinality(s.extra_ids) from private.segment_orders(p_castle) s where s.pos = 0), 0))
     from (select p_castle -> 'queue' -> 'orders' -> 0 as o) q
@@ -253,7 +253,7 @@ as $$
   select exists (
     select 1
     from private.castle_levels(p_new) n
-    cross join lateral (select ('{"6": "G18", "7": "G19", "8": "A38", "9": "A39", "10": "A40", "11": "A41", "12": "A42", "13": "A43", "14": "G24", "15": "G20", "16": "G21", "19": "A45", "20": "A44", "22": "S1", "24": "O2", "27": "O1", "30": "G4", "31": "S2", "32": "G5", "34": "G22", "35": "G23", "36": "A48", "37": "A49", "38": "A8", "39": "O10", "41": "O8", "42": "U1", "43": "A55", "44": "G10", "47": "G28", "48": "O4", "49": "G29", "51": "G13", "52": "O14", "53": "G30", "54": "G31", "55": "G33", "56": "S6", "57": "O20", "58": "O21", "59": "O22", "60": "O22"}'::jsonb ->> n.kind::text) as tech) r
+    cross join lateral (select ('{"6": "G18", "7": "G19", "8": "A38", "9": "A39", "10": "A40", "11": "A41", "12": "A42", "13": "A43", "14": "G24", "15": "G20", "16": "G21", "19": "A45", "20": "A44", "22": "S1", "24": "O2", "27": "O1", "30": "G4", "31": "S2", "32": "G5", "34": "G22", "35": "G23", "36": "A48", "37": "A49", "38": "A8", "39": "O10", "41": "O8", "42": "U1", "43": "A55", "44": "G10", "47": "G28", "48": "O4", "49": "G29", "51": "G13", "52": "O14", "53": "G30", "54": "G31", "55": "G33", "56": "S6", "57": "U13", "58": "O20", "59": "O21", "60": "O22", "61": "O22"}'::jsonb ->> n.kind::text) as tech) r
     where r.tech is not null
       and not exists (select 1 from private.castle_levels(p_old) o where o.id = n.id and o.kind = n.kind)
       -- coalesce: zapis bez `research` to brak technologii (null nie może przepuścić budynku)
@@ -355,7 +355,7 @@ begin
   -- Węglarz, Kopalnia rudy, Kuźnia, Płatnerz, Warsztat kuszniczy i Fosa wodna (CHARCOAL_BURNER = 34, ORE_MINE = 35,
   -- FORGE = 36, ARMORER = 37, CROSSBOW_WORKSHOP = 38, WATER_MOAT = 39) i Baszta okrągła (ROUND_TOWER = 41)
   -- stoją od poziomu 11
-  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (34, 35, 36, 37, 38, 39, 41) and b.level between 1 and 10) then
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (34, 35, 36, 37, 38, 39, 41, 57) and b.level between 1 and 10) then
     return 'bad_building';
   end if;
   -- Fałszywe stanowisko (DECOY_TOWER = 56, #448): plac budowy albo poziom 11 (III.1), bez ulepszeń (BuildConfig.max_level)
@@ -377,9 +377,9 @@ begin
     return 'bad_building';
   end if;
   -- Odlewnia dział (FOUNDRY = 51, #960) i Bastion (BASTION = 52, #959) stoją od poziomu 21 (V.1), a obrona epoki VI
-  -- (#1085: GLACIS = 57, CASEMATE = 58, REDOUBT = 59, LUNETTE = 60) od 26 (VI.1)
+  -- (#1085: GLACIS = 58, CASEMATE = 59, REDOUBT = 60, LUNETTE = 61) od 26 (VI.1)
   if exists (select 1 from private.castle_levels(p_castle) b
-      where (b.kind in (51, 52) and b.level between 1 and 20) or (b.kind in (57, 58, 59, 60) and b.level between 1 and 25)) then
+      where (b.kind in (51, 52) and b.level between 1 and 20) or (b.kind in (58, 59, 60, 61) and b.level between 1 and 25)) then
     return 'bad_building';
   end if;
   -- Bastion (#959, ADR 0139): dokładnie 8 pól [id, rodzaj, poziom, x, y, 2, 2, grot], grot 0..7 (BuildingTypes.Facing);
@@ -392,13 +392,13 @@ begin
         and case private.json_int(x.e -> 1, 0, 2147483647)
           when 52 then not (jsonb_array_length(x.e) = 8 and private.json_int(x.e -> 5, 2, 2) is not null
             and private.json_int(x.e -> 6, 2, 2) is not null and private.json_int(x.e -> 7, 0, 7) is not null)
-          when 57 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 1, 1) is not null
+          when 58 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 1, 1) is not null
             and private.json_int(x.e -> 6, 1, 1) is not null)
-          when 58 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
-            and private.json_int(x.e -> 6, 2, 2) is not null)
           when 59 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
             and private.json_int(x.e -> 6, 2, 2) is not null)
           when 60 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          when 61 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
             and private.json_int(x.e -> 6, 2, 2) is not null)
           else false end) then
     return 'bad_building';
@@ -416,7 +416,7 @@ begin
         -- case, bo `and` w where nie gwarantuje kolejności, a jsonb_array_length na skalarze rzuca błąd
         where case when jsonb_typeof(x.e) = 'array' then jsonb_array_length(x.e) >= 7 else false end)
       select 1 from r b join r o on o.ord <> b.ord
-      where b.kind in (52, 58, 59, 60) and b.x0 is not null and b.y0 is not null
+      where b.kind in (52, 59, 60, 61) and b.x0 is not null and b.y0 is not null
         and o.x0 is not null and o.y0 is not null and o.w is not null and o.h is not null
         and o.x0 < b.x0 + 2 and o.x0 + o.w > b.x0 and o.y0 < b.y0 + 2 and o.y0 + o.h > b.y0) then
     return 'bad_building';
@@ -466,12 +466,12 @@ begin
   -- Limity obrony z poziomu Dworu (BuildConfig.DEFENSE_LIMITS), z placami budowy i ruinami: Bastion (#959) 2 na V.1 i o jeden
   -- więcej na każdy poziom do V.5 (w epoce VI dalej 6, ADR 0182), Kazamata (#1085) tak samo od VI.1, a Reduta i Fort
   -- zewnętrzny 1 na VI.1, 2 od VI.3 i 3 na VI.5; przed epoką rodzaju żadnego
-  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (52, 58, 59, 60)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (52, 59, 60, 61)
       group by b.kind
       having count(*) > case
         when b.kind = 52 then (case when v_manor >= 21 then 2 + (least(v_manor, 25) - 21) else 0 end)
         when v_manor < 26 then 0
-        when b.kind = 58 then 2 + (least(v_manor, 30) - 26)
+        when b.kind = 59 then 2 + (least(v_manor, 30) - 26)
         else 1 + (least(v_manor, 30) - 26) / 2 end) then
     return 'bad_building';
   end if;
@@ -552,8 +552,8 @@ immutable
 set search_path = ''
 as $$
 declare
-  unit_power constant integer[] := array[11, 8, 7, 11, 5, 0, 15, 11, 16, 8, 25, 50, 5, 6, 4, 0, 13, 16, 12, 12, 6, 7, 0, 0, 0, 0, 0, 0, 9, 15, 16, 14, 15, 0, 0, 0, 0, 39, 14, 17, 27, 20, 27, 22, 18, 30];
-  garrison_power constant integer[] := array[12, 9, 7, 13, 6, 0, 16, 12, 18, 9, 27, 56, 5, 7, 5, 0, 15, 17, 13, 13, 6, 8, 0, 0, 0, 0, 0, 0, 10, 16, 17, 15, 16, 0, 0, 0, 0, 43, 15, 19, 30, 21, 27, 24, 19, 32];
+  unit_power constant integer[] := array[11, 8, 7, 11, 5, 0, 15, 11, 16, 8, 25, 50, 5, 6, 4, 0, 13, 16, 12, 12, 6, 7, 0, 0, 0, 0, 0, 0, 9, 15, 16, 14, 15, 0, 0, 0, 0, 39, 14, 17, 27, 20, 27, 0, 22, 18, 30];
+  garrison_power constant integer[] := array[12, 9, 7, 13, 6, 0, 16, 12, 18, 9, 27, 56, 5, 7, 5, 0, 15, 17, 13, 13, 6, 8, 0, 0, 0, 0, 0, 0, 10, 16, 17, 15, 16, 0, 0, 0, 0, 43, 15, 19, 30, 21, 27, 0, 24, 19, 32];
   trap_power constant integer[] := array[6, 4, 4, 4, 7];
   fort_power constant integer[] := array[3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 44, 48, 53, 58, 63, 68, 73, 79, 85, 91, 97, 103, 110, 117, 124, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 88, 97, 106, 116, 126, 136, 147, 158, 170, 182, 194, 207, 220, 234, 248, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 128, 139, 151, 163, 175, 188, 202, 216, 230, 245, 261, 277, 293, 310, 328, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 26, 30, 35, 43, 54, 62, 72, 82, 94, 106, 118, 132, 146, 162, 178, 194, 212, 230, 250, 270, 290, 312, 334, 358, 382, 406, 432, 458, 486, 514, 6, 9, 13, 19, 27, 33, 40, 48, 57, 66, 75, 85, 96, 108, 120, 132, 145, 159, 174, 189, 204, 220, 237, 255, 273, 291, 310, 330, 351, 372, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452];
   castle jsonb := case when jsonb_typeof(p_castle) = 'object' then p_castle else '{}'::jsonb end;
@@ -591,7 +591,7 @@ begin
         then castle -> 'recruitment' -> 'squads' else '[]'::jsonb end) with ordinality as e(v, ord)
       where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 3 else false end
         and private.json_trunc_int(e.v -> 0) > 0
-        and private.json_trunc_int(e.v -> 1) between 0 and 45
+        and private.json_trunc_int(e.v -> 1) between 0 and 46
         and private.json_trunc_int(e.v -> 2) is not null
       order by private.json_trunc_int(e.v -> 0), e.ord
     ) s
@@ -615,10 +615,10 @@ begin
   -- umocnienia: budynki [id, rodzaj, poziom, x, y, szer., wys.], pierwszy wpis danego id; poziom
   -- powyżej 30 liczy się jak 30 (BattleConfig.building_hp), plac budowy (poziom 0) nie liczy się;
   -- Pomost strzelecki (PLATFORM = 40) ma w tablicy piąte miejsce (Strength.FORTS), za wieżą, a Baszta okrągła
-  -- (ROUND_TOWER = 41) szóste; za nimi Bastion (52), Kazamata (58), Reduta (59) i Fort zewnętrzny (60)
+  -- (ROUND_TOWER = 41) szóste; za nimi Bastion (52), Kazamata (59), Reduta (60) i Fort zewnętrzny (61)
   total := total + coalesce((
     select sum(fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5
-      when b.kind = 52 then 6 when b.kind = 58 then 7 when b.kind = 59 then 8 when b.kind = 60 then 9 else b.kind end) * 30 + least(b.lv, 30)])
+      when b.kind = 52 then 6 when b.kind = 59 then 7 when b.kind = 60 then 8 when b.kind = 61 then 9 else b.kind end) * 30 + least(b.lv, 30)])
     from (
       select distinct on (private.json_trunc_int(e.v -> 0)) private.json_trunc_int(e.v -> 1) as kind,
         private.json_trunc_int(e.v -> 2) as lv
@@ -628,7 +628,7 @@ begin
         and private.json_trunc_int(e.v -> 0) is not null
       order by private.json_trunc_int(e.v -> 0), e.ord
     ) b
-    where (b.kind between 0 and 3 or b.kind in (40, 41, 52, 58, 59, 60)) and b.lv >= 1
+    where (b.kind between 0 and 3 or b.kind in (40, 41, 52, 59, 60, 61)) and b.lv >= 1
   ), 0);
 
   return least(total, 2147483647)::integer;

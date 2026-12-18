@@ -33,8 +33,8 @@ Wszystkie liczby są TYMCZASOWE.
    i granat z Prochowni (żelazo i proch), po 23–27 na godzinę. Prochownia ma od VI.1 dwa przepisy, więc wchodzi do skupienia produkcji.
 9. **Koszty:** Fizylier 24 żywności, karabin, 15 kul i 3 prochu; Woltyżer 19 żywności, karabin, 10 kul i 2 prochu; Grenadier
    20 żywności, miecz i 3 granaty. Wszyscy: utrzymanie 2 na godzinę, udźwig 5, szkolenie 100 s.
-10. **Serwer:** migracja `20270501110000_age_six_infantry.sql` zna 46 jednostek, 44 towary, 43 przepisy i trzy technologie. Zapis
-    starszej gry z 42 towarami dalej przechodzi. Boty i fale epoki VI zostają w #1092, a otwarcie epoki w #1093.
+10. **Serwer:** migracja `20270501110000_age_six_infantry.sql` zna 47 jednostek, 46 towarów, 45 przepisów i trzy technologie. Zapis
+    starszej gry z 42 albo 44 towarami dalej przechodzi. Boty i fale epoki VI zostają w #1092, a otwarcie epoki w #1093.
 
 ## Rozważane opcje
 
@@ -48,6 +48,6 @@ Wszystkie liczby są TYMCZASOWE.
 
 - A17 działa też w epoce V, więc Muszkieter po badaniu jest mocniejszy z bliska. Balans sprawdzi testerka po otwarciu V.
 - Walka z bliska zmienia przebieg bitew po A17, więc wydanie dostaje nowy `sim_version`.
-- Migracja idzie po `*_age_six_balance.sql` i przed klientem z #1087, inaczej serwer odrzuci zapis z 44 towarami (`bad_goods`).
+- Migracja idzie po `*_age_six_balance.sql` i przed klientem z #1087, inaczej serwer odrzuci zapis z 46 towarami (`bad_goods`).
 - Liczby pilnują `tests/test_age_six_infantry.gd` i `supabase/tests/database/age_six_infantry_test.sql`.
 - Jeśli cofniemy: usuwamy wiersze jednostek, towarów i technologii z końca list, bo zapis indeksuje je pozycją.

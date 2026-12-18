@@ -43,7 +43,7 @@ Wszystkie liczby są TYMCZASOWE.
 12. **Reszta jak artyleria:** w obronie nie walczą (siła 0), konnica na nie poluje, Woltyżer dostaje od nich −30%.
 13. **Wnętrze murów liczy się na starcie bitwy**, gdy w armii (także w rezerwie) jest machina bijąca budynki za murami. Przedtem Mangonela,
     która weszła z rezerwy po wyłomie, nie widziała już żadnego „wnętrza”.
-14. **Serwer:** migracja `20270501140000_age_six_artillery.sql` zna 50 jednostek, cztery technologie, manewr 13 (przy znanej armii tylko
+14. **Serwer:** migracja `20270501140000_age_six_artillery.sql` zna 51 jednostek, cztery technologie, manewr 13 (przy znanej armii tylko
     dla Haubicy) i utrzymanie nowych machin w złocie.
 
 ## Rozważane opcje
@@ -57,7 +57,7 @@ Wszystkie liczby są TYMCZASOWE.
 ## Konsekwencje
 
 - Wydanie dostaje nowy `sim_version`. Pack weryfikatora z CI liczy nowe jednostki tym samym kodem.
-- Migracja idzie przed klientem z #1089, inaczej serwer odrzuci zapis z jednostkami 46–49 i plan z manewrem 13.
+- Migracja idzie przed klientem z #1089, inaczej serwer odrzuci zapis z jednostkami 47–50 i plan z manewrem 13.
 - Armia z samych Haubic i Rakiet nie zdobędzie donżonu: bitwa skończy się limitem czasu.
 - Boty i fale epoki VI zostają w #1092, otwarcie epoki w #1093.
 - Liczby pilnują `tests/test_age_six_artillery.gd` i `supabase/tests/database/age_six_artillery_test.sql`.

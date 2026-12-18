@@ -214,15 +214,15 @@ w sekcji „Następny etap”.
   biją wroga o 1 kratkę +20% bez wolnego przeładowania. Woltyżer dostaje 30% mniej od artylerii i dział w basztach, granat
   Grenadiera trafia obszar 3×3 (sąsiedzi celu połowę), a A19 daje +15 morale oddziałom ataku z samej lekkiej i ciężkiej
   piechoty. Nowe towary od VI.1: karabin (Puszkarz) i granat (Prochownia, która wchodzi do skupienia produkcji). Migracja
-  `age_six_infantry` uczy serwer 46 jednostek, 44 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
+  `age_six_infantry` uczy serwer 47 jednostek, 46 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
 - Artyleria epoki VI (#1089, ADR 0184), szkoli ją Prochownia: Działo 12-funtowe (A14, z bliska kartacze 3×3), Haubica (A18,
   granaty za mury), Artyleria konna (A20) i Rakiety (A37, rozrzut z seeda bitwy, podpalają drewno). Działa epoki VI rozstawiają
   się 4 s po każdym ruchu, z A20 2 s. Manewr Bombardowanie: Haubica bije wskazany budynek za murami, aż padnie. W donżon Haubica
   i Rakiety nie celują. A16 Szkoła saperów jest w drzewku epoki V jako „efekt wkrótce” (Saper w #113). Okienko odbiorców
-  wytwórcy z ponad 12 wierszami ma dwie kolumny. Migracja `age_six_artillery` uczy serwer 50 jednostek, czterech technologii
+  wytwórcy z ponad 12 wierszami ma dwie kolumny. Migracja `age_six_artillery` uczy serwer 51 jednostek, czterech technologii
   i manewru 13. Liczby są tymczasowe, epoka dalej zamknięta.
 - Saletra i Saletrzarnia (#643, ADR 0183): kamienny wytwórca 2×2 od IV.1 po G10, koszt bazowy 100/60/30, z własnym
-  rysunkiem IV.1–IV.5. Robi saletrę (45. towar) z 2 żywności i 1 drewna, 27–35 na godzinę. Prochownia robi z niej
+  rysunkiem IV.1–IV.5. Robi saletrę (47. towar) z 2 żywności i 1 drewna, 27–35 na godzinę. Prochownia robi z niej
   proch: 1 węgiel drzewny i 2 saletry zamiast 2 węgla i kamienia, w tym samym tempie; bez saletry stoi, a zapas prochu zostaje.
   Gra przenosi postęp i wagi produkcji ze starych zapisów na nowe pozycje przepisów. Migracja `saltpetre_works` uczy serwer
   budynku i towaru, a `powder_from_saltpetre` nowego przepisu; dawny serwer przyjmuje do 2 dni po `min_code` 2700. Liczby są
@@ -390,7 +390,7 @@ w sekcji „Następny etap”.
   (III, po G4 i G22), A48 Kowalstwo (III, po G23), A49 Płatnerstwo i A50 Szermierka z puklerzem (III, po A48),
   A51 Rycerstwo (III, po A49 i A22), A8 Kusza z korbą (III, po A2 i A48) i U13 Zielarnia (III, po U2 i U3),
   a także U2 Zielarstwo (I) i U3 Wiara (II, po U1). Efekty (budynki, jednostki, żelazo, morale) wejdą
-  w osobnych ticketach. U2 działa od #108 (niżej). Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
+  w osobnych ticketach. U2 działa od #108 (niżej), U13 od #470. Ekran drzewka ma 9 kolumn kafelków, żeby 26 technologii Ataku zmieściło się w 3 rzędach.
   Migracja `iron_techs_age_three` powtarza drzewko na serwerze.
 - **Ranni po bitwie** (#108, ADR 0058): z U2 Zielarstwo po ataku (bot, PvP) i obronie przed falą 10% poległych
   wraca do swojego oddziału, zaokrąglone w dół osobno w każdym oddziale (4 polegli → 0, 10 → 1). Zwiad nie leczy.
@@ -1219,6 +1219,11 @@ w sekcji „Następny etap”.
   rozbiórka zamyka dobę Poborcy i cykl Kopalni w toku po starej pojemności (złoto już w skrzyni zostaje). Każdy poziom
   kosztuje też złoto (467/937/1405 zł, liczby tymczasowe). Migrację `exchange` wgrywa CI po merge'u, przed wydaniem
   klienta.
+- **Cyrulik i Zielarnia** (#470, ADR 0190, liczby tymczasowe): po U13 (epoka III) stawia się Zielarnię, która robi zioła
+  z żywności i opatrunki z lnu. Kaplica (od poziomu 6) szkoli za nie Cyrulika. W ataku i w obronie idzie on za najbliższym
+  walczącym oddziałem i co sekundę leczy o 3 najciężej ranną jednostkę w promieniu 2 kratek. Nie leczy Cyrulików, machin
+  ani wozów. Migracja `barber_surgeon` idzie przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji
+  przed APK.
 - **Fałszywe ślady i Fałszywe stanowiska** (#448, ADR 0188): po S4 (epoka II) gracz wskazuje na ekranie Obrona kratkę,
   na której zwiad wroga zobaczy wybrany oddział. Po S6 (epoka III) stawia do 2 makiet, które zwiad i atakujący widzą jak
   Baszty, a każda daje 2 fałszywe pułapki. Raport zwiadu ma prawdziwy poziom budynku. Migracja `false_positions` idzie

@@ -37,7 +37,7 @@ func _recipe(producer: String) -> int:
 
 
 func test_building() -> bool:
-	assert_eq(K.SALTPETRE_WORKS, 61, "rodzaj 61 na końcu (stare zapisy bez zmian), jak na serwerze")
+	assert_eq(K.SALTPETRE_WORKS, 62, "rodzaj 62 na końcu (stare zapisy bez zmian), jak na serwerze")
 	assert_eq(BuildingTypes.NAMES[K.SALTPETRE_WORKS], "Saletrzarnia", "nazwa")
 	assert_eq(BuildingTypes.size_of(K.SALTPETRE_WORKS), Vector2i(2, 2), "2×2")
 	assert_eq(BuildingTypes.category(K.SALTPETRE_WORKS), BuildingTypes.Category.PRODUCERS, "w Wytwórcach")
@@ -73,12 +73,12 @@ func test_order_needs_tech_and_age_four() -> bool:
 
 
 func test_good_and_recipe() -> bool:
-	assert_eq([G.SALTPETRE, GoodsConfig.count()], [44, 45], "saletra na końcu towarów")
+	assert_eq([G.SALTPETRE, GoodsConfig.count()], [46, 47], "saletra na końcu towarów")
 	assert_eq(GoodsConfig.NAMES[G.SALTPETRE], "Saletra", "nazwa")
 	assert_eq(GoodsConfig.capacity(G.SALTPETRE), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
 	assert_eq(GoodsConfig.producer_name(G.SALTPETRE), "Saletrzarnia", "z Saletrzarni")
 	var i := _recipe("saltpetre_works")
-	assert_eq([i, GoodsConfig.RECIPES.size()], [34, 44], "przepis przed prochem (42) i granatem (43)")
+	assert_eq([i, GoodsConfig.RECIPES.size()], [34, 46], "przepis przed prochem (44) i granatem (45)")
 	assert_eq(GoodsConfig.RECIPES[i], ["saltpetre_works", 1, 2, {R.FOOD: 2, R.WOOD: 1}, {}, {G.SALTPETRE: 1}, {}], "saletra")
 	var rates: Array[int] = []
 	for level in range(16, 21):
@@ -107,11 +107,11 @@ func test_production() -> bool:
 	return true
 
 
-## Zapis sprzed #643 (44 towary) wczytuje się z zerem saletry.
+## Zapis sprzed #643 (46 towarów) wczytuje się z zerem saletry.
 func test_old_save_without_saltpetre() -> bool:
 	var old := Goods.new()
 	var amounts: Array = []
-	for i in 44:
+	for i in 46:
 		amounts.append(5)
 	old.load_data({"amounts": amounts, "progress": [], "last_update_ms": 0})
 	assert_eq([old.amounts[G.GRENADE], old.amounts[G.SALTPETRE]], [5, 0], "stare towary bez zmian, saletra 0")
@@ -155,23 +155,23 @@ func test_panels_and_wiki() -> bool:
 	return true
 
 
-## Zapis z dawną kolejnością przepisów (proch 34, granat 42, saletra 43): ułamki i wagi idą za swoim przepisem, reszta zostaje.
+## Zapis z dawną kolejnością przepisów (proch 34, granat 44, saletra 45): ułamki i wagi idą za swoim przepisem, reszta zostaje.
 ## Nowy zapis wczytuje się bez przenoszenia.
 func test_old_recipe_order_moves_progress_and_focus() -> bool:
 	var progress: Array = []
 	var focus: Array = []
-	for i in 44:
+	for i in 46:
 		progress.append(1000 + i)
 		focus.append(2)
 	focus[34] = 4
-	focus[42] = 1
-	focus[43] = 3
+	focus[44] = 1
+	focus[45] = 3
 	var g := Goods.new()
 	g.load_data({"amounts": [], "progress": progress, "focus": focus, "last_update_ms": 0})
 	var saved := g.save_data()
-	assert_eq([saved["progress"][34], saved["progress"][42], saved["progress"][43]], [1043, 1034, 1042], "ułamki: saletra, proch, granat")
-	assert_eq([g.focus[34], g.focus[42], g.focus[43]], [3, 4, 1], "wagi: saletra, proch, granat")
-	for i in 44:
+	assert_eq([saved["progress"][34], saved["progress"][44], saved["progress"][45]], [1045, 1034, 1044], "ułamki: saletra, proch, granat")
+	assert_eq([g.focus[34], g.focus[44], g.focus[45]], [3, 4, 1], "wagi: saletra, proch, granat")
+	for i in 46:
 		if not GoodsConfig.OLD_RECIPE_SLOTS.has(i):
 			assert_eq(saved["progress"][i], 1000 + i, "przepis %d bez zmian" % i)
 	var again := Goods.new()
@@ -181,8 +181,8 @@ func test_old_recipe_order_moves_progress_and_focus() -> bool:
 	var short := Goods.new()
 	short.load_data({"amounts": [], "progress": progress.slice(0, 36), "focus": focus.slice(0, 36), "last_update_ms": 0})
 	var moved := short.save_data()
-	assert_eq([moved["progress"][34], moved["progress"][42], moved["progress"][43]], [0, 1034, 0], "krótszy zapis: ułamki")
-	assert_eq([short.focus[34], short.focus[42], short.focus[43]], [2, 4, 2], "krótszy zapis: wagi")
+	assert_eq([moved["progress"][34], moved["progress"][44], moved["progress"][45]], [0, 1034, 0], "krótszy zapis: ułamki")
+	assert_eq([short.focus[34], short.focus[44], short.focus[45]], [2, 4, 2], "krótszy zapis: wagi")
 	return true
 
 
@@ -195,7 +195,7 @@ func test_server_migration() -> bool:
 	assert_true(sql.contains("b.kind in %s and b.level between 1 and 15" % kinds), "bez poziomów 1–15")
 	assert_eq(sql.count("kind in %s then 16" % kinds), 5, "czas, bilans i kolejka od 16")
 	assert_true(not sql.contains("kind in (43, 44) "), "żadne miejsce bez Saletrzarni")
-	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, 41, 42, 44"), "starsze klienty")
+	assert_true(sql.contains("OLD_GOODS_COUNTS = 22, 24, 26, 28, 30, 31, 35, 36, 37, 38, 40, 41, 42, 44, 46"), "starsze klienty")
 	assert_eq(sql.count("create or replace function"), sql.count("revoke all on function"), "każda funkcja bez dostępu klienta")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

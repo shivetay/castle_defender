@@ -288,7 +288,8 @@ func test_server_numbers_match_game() -> bool:
 			game_kinds.append(kind)
 	game_kinds.sort()
 	assert_eq(sql_kinds, game_kinds, "wytwórcy w limicie SQL jak w grze")
-	assert_true(not craft.contains("'%d'" % K.FOUNDRY), "Odlewnia dział bez miejsc")
+	var slots := craft.substr(craft.find("function private.building_slot_kinds()"), 400)
+	assert_true(slots.contains("'%d'" % K.HERBALIST) and not slots.contains("'%d'" % K.FOUNDRY), "Odlewnia dział bez miejsc")
 	var sums: Array[int] = [0]
 	for p in BuildConfig.BUILDING_SLOT_GOLD:
 		sums.append(sums.back() + p)

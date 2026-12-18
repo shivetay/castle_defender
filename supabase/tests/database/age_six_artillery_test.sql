@@ -1,6 +1,6 @@
 -- Testy artylerii epoki VI (#1089, ADR 0184, migracja `*_age_six_artillery.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: serwer zna 50 rodzajów jednostek. Działo 12-funtowe (46, A14), Haubica (47, A18), Artyleria konna (48, A20) i Rakiety
--- (49, A37) to epoka VI z Prochowni: w zamku epoki V dostają `unit_age`, bez technologii `unit_locked`, bez towarów zapis
+-- Kryteria: serwer zna 51 rodzajów jednostek. Działo 12-funtowe (47, A14), Haubica (48, A18), Artyleria konna (49, A20) i Rakiety
+-- (50, A37) to epoka VI z Prochowni: w zamku epoki V dostają `unit_age`, bez technologii `unit_locked`, bez towarów zapis
 -- odpada. W obronie nie walczą, więc siła obrony ich nie liczy, a machiny płacą złotem. A16 jest w epoce V po A14, a A18, A20
 -- i A37 w epoce VI. Manewr 13 (Bombardowanie) przechodzi tylko w epoce VI, z A18 i dla Haubicy. Te same liczby liczy
 -- `tests/test_age_six_artillery.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz nie woła funkcji
@@ -16,28 +16,28 @@ select plan(53);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 50, '50 rodzajów jednostek');
-select is((select array_agg(private.unit_class(u) order by u) from generate_series(46, 49) u), '{-1, -1, -1, -1}'::integer[], 'inżynieria');
-select is((select array_agg(private.unit_carry(u) order by u) from generate_series(46, 50) u), '{0, 0, 0, 0, 0}'::integer[], 'udźwig 0');
-select is((select array_agg(private.unit_upkeep(u) order by u) from generate_series(46, 50) u), '{8, 8, 6, 4, 0}'::integer[],
+select is(private.unit_count(), 51, '51 rodzajów jednostek');
+select is((select array_agg(private.unit_class(u) order by u) from generate_series(47, 50) u), '{-1, -1, -1, -1}'::integer[], 'inżynieria');
+select is((select array_agg(private.unit_carry(u) order by u) from generate_series(47, 51) u), '{0, 0, 0, 0, 0}'::integer[], 'udźwig 0');
+select is((select array_agg(private.unit_upkeep(u) order by u) from generate_series(47, 51) u), '{8, 8, 6, 4, 0}'::integer[],
   'utrzymanie w żywności na godzinę');
-select is((select array_agg(private.train_ms(u, 1) order by u) from generate_series(46, 49) u),
+select is((select array_agg(private.train_ms(u, 1) order by u) from generate_series(47, 50) u),
   '{120000, 120000, 120000, 120000}'::bigint[], 'szkolenie 120 s na poziomie 1');
-select is((select array_agg((private.unit_res_cost(u))[1] order by u) from generate_series(46, 49) u), '{120, 120, 100, 60}'::bigint[],
+select is((select array_agg((private.unit_res_cost(u))[1] order by u) from generate_series(47, 50) u), '{120, 120, 100, 60}'::bigint[],
   'drewno');
-select is(private.unit_goods_cost(46), '{"23": 40, "35": 5}'::jsonb, 'Działo 12-funtowe: 40 żelaza i 5 prochu');
-select is(private.unit_goods_cost(47), '{"23": 35, "35": 6}'::jsonb, 'Haubica: 35 żelaza i 6 prochu');
-select is(private.unit_goods_cost(48), '{"19": 1, "21": 1, "23": 25, "35": 4}'::jsonb,
+select is(private.unit_goods_cost(47), '{"23": 40, "35": 5}'::jsonb, 'Działo 12-funtowe: 40 żelaza i 5 prochu');
+select is(private.unit_goods_cost(48), '{"23": 35, "35": 6}'::jsonb, 'Haubica: 35 żelaza i 6 prochu');
+select is(private.unit_goods_cost(49), '{"19": 1, "21": 1, "23": 25, "35": 4}'::jsonb,
   'Artyleria konna: uprząż, koń, 25 żelaza i 4 prochu');
-select is(private.unit_goods_cost(49), '{"23": 10, "35": 8}'::jsonb, 'Rakiety: 10 żelaza i 8 prochu');
-select is(private.unit_goods_cost_at(48, 5), private.unit_goods_cost(48), 'Artyleria konna w epoce VI: koszt z tabeli');
-select is(private.unit_rules() -> 46, '[5, "A14", 44]'::jsonb, 'Działo 12-funtowe: epoka VI, A14, Prochownia');
-select is(private.unit_rules() -> 47, '[5, "A18", 44]'::jsonb, 'Haubica: epoka VI, A18, Prochownia');
-select is(private.unit_rules() -> 48, '[5, "A20", 44]'::jsonb, 'Artyleria konna: epoka VI, A20, Prochownia');
-select is(private.unit_rules() -> 49, '[5, "A37", 44]'::jsonb, 'Rakiety: epoka VI, A37, Prochownia');
-select is((select array_agg(private.siege_upkeep_rate(u) order by u) from generate_series(45, 50) u), '{0, 3, 3, 3, 1, 0}'::integer[],
+select is(private.unit_goods_cost(50), '{"23": 10, "35": 8}'::jsonb, 'Rakiety: 10 żelaza i 8 prochu');
+select is(private.unit_goods_cost_at(49, 5), private.unit_goods_cost(49), 'Artyleria konna w epoce VI: koszt z tabeli');
+select is(private.unit_rules() -> 47, '[5, "A14", 44]'::jsonb, 'Działo 12-funtowe: epoka VI, A14, Prochownia');
+select is(private.unit_rules() -> 48, '[5, "A18", 44]'::jsonb, 'Haubica: epoka VI, A18, Prochownia');
+select is(private.unit_rules() -> 49, '[5, "A20", 44]'::jsonb, 'Artyleria konna: epoka VI, A20, Prochownia');
+select is(private.unit_rules() -> 50, '[5, "A37", 44]'::jsonb, 'Rakiety: epoka VI, A37, Prochownia');
+select is((select array_agg(private.siege_upkeep_rate(u) order by u) from generate_series(46, 51) u), '{0, 3, 3, 3, 1, 0}'::integer[],
   'złoto na dobę: działa 3, Rakiety 1, piechota nic');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 46, 10], [2, 47, 10], [3, 48, 10], [4, 49, 10], [5, 45, 10]]}}', null),
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 47, 10], [2, 48, 10], [3, 49, 10], [4, 50, 10], [5, 46, 10]]}}', null),
   300, 'siła obrony: tylko 10 Grenadierów po 30');
 
 -- ---- technologie ----
@@ -79,13 +79,13 @@ create function pg_temp.plan(p_manoeuvre integer) returns jsonb language sql as 
 $$;
 select lives_ok($$select private.check_plan(pg_temp.plan(13), 1)$$, 'check_plan przyjmuje Bombardowanie (13)');
 select throws_ok($$select private.check_plan(pg_temp.plan(14), 1)$$, 'P0001', 'bad_plan', 'check_plan odrzuca manewr 14');
-select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 5, '[[47, 1]]'), null::text, 'Haubica z A18 w epoce VI bombarduje');
-select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 4, '[[47, 1]]'), 'bad_plan', 'w epoce V nie');
-select is(private.plan_techs_problem(pg_temp.plan(13), '["A16"]', 5, '[[47, 1]]'), 'bad_plan', 'bez A18 nie');
-select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 5, '[[49, 1]]'), 'bad_plan', 'Rakiety nie bombardują');
+select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 5, '[[48, 1]]'), null::text, 'Haubica z A18 w epoce VI bombarduje');
+select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 4, '[[48, 1]]'), 'bad_plan', 'w epoce V nie');
+select is(private.plan_techs_problem(pg_temp.plan(13), '["A16"]', 5, '[[48, 1]]'), 'bad_plan', 'bez A18 nie');
+select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 5, '[[50, 1]]'), 'bad_plan', 'Rakiety nie bombardują');
 select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 5, '[]'), 'bad_plan', 'rozkaz dla nieistniejącego oddziału odrzucony');
 select is(private.plan_techs_problem(pg_temp.plan(13), '["A18"]', 5), null::text, 'bez znanej armii liczą się epoka i technologia');
-select is(private.plan_techs_problem(pg_temp.plan(12), '["A64"]', 5, '[[47, 1]]'), 'bad_plan', 'Na machiny dalej tylko konnica');
+select is(private.plan_techs_problem(pg_temp.plan(12), '["A64"]', 5, '[[48, 1]]'), 'bad_plan', 'Na machiny dalej tylko konnica');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
@@ -93,12 +93,12 @@ create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) retu
       jsonb_build_array(1, 5, p_manor, 30, 30, 2, 2), jsonb_build_array(2, 44, p_manor, 10, 10, 2, 2))),
     'research', jsonb_build_object('done', p_done), 'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb))
 $$;
-select is(private.castle_army_problem(pg_temp.army(26, pg_temp.all_done(), '[[1, 46, 1], [2, 47, 1], [3, 48, 1], [4, 49, 1]]')), null::text,
+select is(private.castle_army_problem(pg_temp.army(26, pg_temp.all_done(), '[[1, 47, 1], [2, 48, 1], [3, 49, 1], [4, 50, 1]]')), null::text,
   'artyleria epoki VI w epoce VI przechodzi');
-select is(private.castle_army_problem(pg_temp.army(26, pg_temp.all_done() - 'A37', '[[1, 49, 1]]')), 'unit_locked', 'Rakiety bez A37 odrzucone');
-select is(private.castle_army_problem(pg_temp.army(26, pg_temp.all_done() - 'A20', '[[1, 48, 1]]')), 'unit_locked',
+select is(private.castle_army_problem(pg_temp.army(26, pg_temp.all_done() - 'A37', '[[1, 50, 1]]')), 'unit_locked', 'Rakiety bez A37 odrzucone');
+select is(private.castle_army_problem(pg_temp.army(26, pg_temp.all_done() - 'A20', '[[1, 49, 1]]')), 'unit_locked',
   'Artyleria konna bez A20 odrzucona');
-select is(private.castle_army_problem(pg_temp.army(25, pg_temp.all_done(), '[[1, 46, 1]]')), 'unit_age', 'Działo 12-funtowe w epoce V odrzucone');
+select is(private.castle_army_problem(pg_temp.army(25, pg_temp.all_done(), '[[1, 47, 1]]')), 'unit_age', 'Działo 12-funtowe w epoce V odrzucone');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
@@ -128,7 +128,7 @@ create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb lang
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
     'goods', jsonb_build_object('amounts',
-      to_jsonb(array(select coalesce((p_goods ->> g::text)::integer, 0) from generate_series(0, 44) g order by g))))
+      to_jsonb(array(select coalesce((p_goods ->> g::text)::integer, 0) from generate_series(0, 46) g order by g))))
 $$;
 grant execute on function pg_temp.castle(jsonb, jsonb) to authenticated;
 
@@ -163,17 +163,17 @@ reset role;
 select pg_temp.server_goods('{"19": 1, "21": 1, "23": 110, "35": 23}');
 select pg_temp.age_castle(interval '1 second');
 set local role authenticated;
-select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 48, 2]]', '{"23": 60, "35": 15}')
+select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 49, 2]]', '{"23": 60, "35": 15}')
   where player_id = '00000000-0000-0000-0000-0000000a8901'$$, 'PT422', null, '2 Artylerie konne z 1 koniem odrzucone');
-select lives_ok($$update public.castles set data = pg_temp.castle('[[1, 46, 1], [2, 47, 1], [3, 48, 1], [4, 49, 1]]', '{}')
+select lives_ok($$update public.castles set data = pg_temp.castle('[[1, 47, 1], [2, 48, 1], [3, 49, 1], [4, 50, 1]]', '{}')
   where player_id = '00000000-0000-0000-0000-0000000a8901'$$, 'po jednej sztuce z towarów w zbrojowni przechodzi');
 select is((select data -> 'recruitment' -> 'squads' from public.castles where player_id = '00000000-0000-0000-0000-0000000a8901'),
-  '[[1, 46, 1], [2, 47, 1], [3, 48, 1], [4, 49, 1]]'::jsonb, 'oddziały zapisane');
-select is_empty($$update public.castles set data = pg_temp.castle('[[1, 46, 1]]', '{}')
+  '[[1, 47, 1], [2, 48, 1], [3, 49, 1], [4, 50, 1]]'::jsonb, 'oddziały zapisane');
+select is_empty($$update public.castles set data = pg_temp.castle('[[1, 47, 1]]', '{}')
   where player_id = '00000000-0000-0000-0000-0000000a8902' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.unit_rules()$$, '42501', null, 'gracz nie wywoła unit_rules');
-select throws_ok($$select private.unit_goods_cost(46)$$, '42501', null, 'gracz nie wywoła unit_goods_cost');
-select throws_ok($$select private.siege_upkeep_rate(46)$$, '42501', null, 'gracz nie wywoła siege_upkeep_rate');
+select throws_ok($$select private.unit_goods_cost(47)$$, '42501', null, 'gracz nie wywoła unit_goods_cost');
+select throws_ok($$select private.siege_upkeep_rate(47)$$, '42501', null, 'gracz nie wywoła siege_upkeep_rate');
 select throws_ok($$select private.check_plan('[]', 1)$$, '42501', null, 'gracz nie wywoła check_plan');
 select throws_ok($$select private.plan_techs_problem('[]', '[]', 5, '[]')$$, '42501', null, 'gracz nie wywoła plan_techs_problem');
 select throws_ok($$select private.tech_tree()$$, '42501', null, 'gracz nie wywoła tech_tree');

@@ -557,8 +557,8 @@ static func is_section(kind: int) -> bool:
 
 ## Kratka obrony odcinka `id`: wolna kratka strefy stykająca się z budynkiem bokiem (nie po skosie),
 ## najbliżej donżonu (od środka zamku), przy remisie pierwsza w kolejności wierszy. NO_POST, gdy
-## takiej nie ma.
-static func section_post(grid: BuildGrid, id: int) -> Vector2i:
+## takiej nie ma. `own`: tylko kratka, którą beside_id wiąże z tym budynkiem, a nie z sąsiednim tego rodzaju.
+static func section_post(grid: BuildGrid, id: int, own: bool = false) -> Vector2i:
 	var r := grid.buildings[id]
 	var c := keep_center(grid)
 	var best := NO_POST
@@ -570,10 +570,39 @@ static func section_post(grid: BuildGrid, id: int) -> Vector2i:
 			if not touches_side(r, p) or not post_problem(grid, p).is_empty():
 				continue
 			var d := (p - c).length_squared()
-			if best_d < 0 or d < best_d:
+			if (best_d < 0 or d < best_d) and (not own or beside_id(grid, p, grid.kinds[id]) == id):
 				best = p
 				best_d = d
 	return best
+
+
+## Miejsce Wypadu przy bramie `id` (#1205): bitwa wiąże oddział stojący na nim właśnie z tą bramą.
+static func gate_post(grid: BuildGrid, id: int) -> Vector2i:
+	return section_post(grid, id, true)
+
+
+## Pusty napis, gdy oddział może robić Wypad przez bramę `id` (#1205); inaczej powód po polsku.
+static func sortie_problem(grid: BuildGrid, id: int) -> String:
+	if grid.levels[id] < 1:
+		return Lang.t("Brama w budowie: wskaż gotową")
+	if not zone(grid).intersects(grid.buildings[id]):
+		return Lang.t("Za daleko od donżonu: najwyżej %d kratek") % radius(grid)
+	return Lang.t("Wrota: brak miejsca od środka") if gate_post(grid, id) == NO_POST else ""
+
+
+## Bramy, przez które można zrobić Wypad (#1205), od najniższego id.
+static func sortie_gates(grid: BuildGrid) -> Array[int]:
+	var out: Array[int] = []
+	for id: int in grid.buildings:
+		if grid.kinds[id] == BuildingTypes.Kind.GATE and sortie_problem(grid, id).is_empty():
+			out.append(id)
+	out.sort()
+	return out
+
+
+## Brama Wypadu z rozkazu `o` albo 0, gdy jeszcze nie jest wskazana.
+static func sortie_gate(grid: BuildGrid, o: Order) -> int:
+	return beside_id(grid, o.post, BuildingTypes.Kind.GATE) if o.post != NO_POST else 0
 
 
 ## Czy kratka `p` leży poza prostokątem `r` i styka się z nim bokiem (nie po skosie).

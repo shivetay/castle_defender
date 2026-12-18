@@ -23,9 +23,9 @@ Wszystkie liczby są TYMCZASOWE.
    dopóki dopuszcza wersję gry ze starym (`min_code` poniżej 2700), i 2 dni dłużej.
    **Zmiana z 18.12.2026 (decyzja właścicielki):** krok 2 nie czeka na otwarcie epoki V (06.01.2027, #1082), tylko idzie zaraz
    za krokiem 1 na tej samej gałęzi.
-6. **Serwer:** migracja `20270501130000_saltpetre_works.sql` zna 61 budynków, 45 towarów i 44 przepisy. Zapis starszej gry
-   z 44 towarami dalej przechodzi. Krok 2 ma własną migrację `20270501150000_powder_from_saltpetre.sql`.
-7. **Kolejność przepisów:** saletra na pozycji 34, proch na 42, granat na 43, reszta bez zmian. Zapis zbrojowni ma numer kolejności
+6. **Serwer:** migracja `20270501130000_saltpetre_works.sql` zna 63 rodzaje budynków, 47 towarów i 46 przepisów. Zapis starszej gry
+   z 46 towarami dalej przechodzi. Krok 2 ma własną migrację `20270501150000_powder_from_saltpetre.sql`.
+7. **Kolejność przepisów:** saletra na pozycji 34, proch na 44, granat na 45, reszta bez zmian. Zapis zbrojowni ma numer kolejności
    (`recipe_order`), a gra przenosi ułamki cykli i wagi skupienia ze starszego zapisu.
 
 ## Rozważane opcje

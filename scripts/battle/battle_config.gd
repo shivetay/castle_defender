@@ -218,6 +218,14 @@ const SNIPER_PRIORITY_MACHINES: Array[int] = [
 	UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
 	UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON,
 ]
+## Leczenie w bitwie (#470, ADR 0190): co HEAL_EVERY_S sekund każdy Cyrulik leczy jedną jednostkę swojej strony w promieniu
+## zasięgu z UnitTypes (2 kratki), najciężej ranną w procentach pełnej wytrzymałości, o HEAL_HP. Jedną jednostkę leczy
+## naraz najwyżej jeden Cyrulik. Nie leczy Cyrulików, machin ani wozów (RecruitmentConfig.PIECE_UNITS). TYMCZASOWE.
+const HEALERS: Array[int] = [UnitTypes.Unit.BARBER_SURGEON]
+const HEAL_EVERY_S := 1
+const HEAL_HP := 3
+## Cyrulik idący za swoimi staje tyle kratek od nich.
+const HEALER_FOLLOW_CELLS := 1
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).

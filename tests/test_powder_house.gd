@@ -164,7 +164,7 @@ func test_goods() -> bool:
 ## Przepis między saletrą a granatem (#643): 1 węgiel drzewny i 2 saletry, bez surowców i złota.
 func test_recipe() -> bool:
 	var i := _recipe()
-	assert_eq(i, 42, "przepis za saletrą (34), przed granatem (43)")
+	assert_eq(i, 44, "przepis za saletrą (34), przed granatem (45)")
 	assert_eq(GoodsConfig.RECIPES[i], ["powder_house", 1, 1, {}, {G.CHARCOAL: 1, G.SALTPETRE: 2}, {G.POWDER: 1}, {}], "proch")
 	var rates: Array[int] = []
 	for level in range(16, 21):

@@ -16,8 +16,8 @@ enum Side { ATTACKER, DEFENDER }
 enum Winner { NONE = -1, ATTACKER, DEFENDER }
 ## ATTACKERS_ROUTED: żaden atakujący nie walczy, bo reszta się wycofała (#98).
 enum EndReason { NONE, DESTROYED, CAPTURED, ATTACKERS_DEAD, TIME_LIMIT, ATTACKERS_ROUTED }
-## Zdarzenia dla efektów bitwy (#101): strzał (od strzelca do celu), uderzenie w budynek, zawalenie.
-enum Fx { SHOT, HIT, COLLAPSE }
+## Zdarzenia dla efektów bitwy (#101): strzał (od strzelca do celu), uderzenie w budynek, zawalenie, leczenie (#470).
+enum Fx { SHOT, HIT, COLLAPSE, HEAL }
 ## Stan oddziału w liczniku obok generała (squad_tally): na polu, w rezerwie, która jeszcze nie weszła, albo rozbity.
 enum SquadState { FIELD, RESERVE, BROKEN }
 ## Strzelec „wieża” w zdarzeniu SHOT (wieża nie jest jednostką).
@@ -663,6 +663,41 @@ func _heal_attackers() -> void:
 			f.hp = mini(full, f.hp + RulerPerks.heal_amount(full))
 
 
+## Leczenie Cyrulików obu stron (#470, ADR 0190), w stałej kolejności jednostek. Cyrulik w odwrocie nie leczy.
+func _healers_act() -> void:
+	var treated: Dictionary[int, bool] = {}
+	for f in fighters:
+		if not BattleConfig.HEALERS.has(f.unit) or not f.alive() or f.aboard != 0 or routed(f):
+			continue
+		var patient := _patient_for(f, treated)
+		if patient == null:
+			continue
+		treated[patient.id] = true
+		patient.hp = mini(max_hp_of(patient), patient.hp + BattleConfig.HEAL_HP)
+		_record(Fx.HEAL, f.unit, f.x, f.y, patient.x, patient.y)
+
+
+## Najciężej ranna (najniższy procent pełnej wytrzymałości) jednostka, którą `f` może teraz leczyć, spoza `treated`,
+## albo null; przy remisie wcześniejsza w kolejności jednostek.
+func _patient_for(f: Fighter, treated: Dictionary[int, bool]) -> Fighter:
+	var best: Fighter = null
+	var best_full := 1
+	for o in fighters:
+		if o.side != f.side or not _treatable(o) or treated.has(o.id) or not _in_range(f, o.x, o.y, range_of(f)):
+			continue
+		var full := max_hp_of(o)
+		if o.hp < full and (best == null or o.hp * best_full < best.hp * full):
+			best = o
+			best_full = full
+	return best
+
+
+## Czy Cyrulik może leczyć `o`: żywy człowiek na polu, nie Cyrulik, nie machina i nie wóz.
+static func _treatable(o: Fighter) -> bool:
+	return o.alive() and o.aboard == 0 and not BattleConfig.HEALERS.has(o.unit) \
+			and not RecruitmentConfig.PIECE_UNITS.has(o.unit)
+
+
 ## Zdobywca (#32, oba poziomy linii): +10% obrażeń wszystkich oddziałów atakującego, w jednostki i w budynki.
 func _conqueror(f: Fighter, dmg: int) -> int:
 	if f.side == Side.ATTACKER and RulerPerks.has_conqueror(ruler_perk(Side.ATTACKER)):
@@ -834,6 +869,8 @@ func step() -> void:
 		_machicolations()
 	if tick % (RulerPerks.HEALER_EVERY_S * BattleConfig.TICK_HZ) == 0 and RulerPerks.heals(ruler_perk(Side.ATTACKER)):
 		_heal_attackers()
+	if tick % (BattleConfig.HEAL_EVERY_S * BattleConfig.TICK_HZ) == 0:
+		_healers_act()
 	for id: int in structures:
 		var s := structures[id]
 		if s.hp > 0 and (shoots_arrows(s.kind) or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
@@ -870,9 +907,10 @@ func fighting_count(side: int) -> int:
 	return n
 
 
-## Czy jednostka walczy: Wóz, Kot i wieże oblężnicze nie, więc same nie przedłużają bitwy (fighting_count).
+## Czy jednostka walczy: Wóz, Kot, Cyrulik (#470) i wieże oblężnicze nie, więc same nie przedłużają bitwy (fighting_count).
 static func is_combatant(unit: int) -> bool:
-	return unit != UnitTypes.Unit.WAGON and unit != UnitTypes.Unit.MANTLET and not BattleConfig.SIEGE_TOWERS.has(unit)
+	return unit != UnitTypes.Unit.WAGON and unit != UnitTypes.Unit.MANTLET and not BattleConfig.SIEGE_TOWERS.has(unit) \
+			and not BattleConfig.HEALERS.has(unit)
 
 
 ## Czy po stronie `side` żyje walcząca jednostka w odwrocie (is_combatant, routed).
@@ -1427,6 +1465,8 @@ func _act(f: Fighter) -> void:
 		return
 	if BattleConfig.SKIRMISHERS.has(f.unit) and _skirmish_act(f):
 		return
+	if BattleConfig.HEALERS.has(f.unit) and _healer_act(f):
+		return
 	if f.unit == UnitTypes.Unit.CARPENTER:
 		# Cieśla (#105, ADR 0046): w ataku kładka na fosie, w obronie naprawy, bez zadania w planie
 		if f.side == Side.ATTACKER and _build_bridge(f):
@@ -1463,6 +1503,52 @@ func deploy_ticks(side: int) -> int:
 	var ticks := BattleConfig.DEPLOY_S * BattleConfig.TICK_HZ
 	@warning_ignore("integer_division")
 	return ticks * BattleConfig.A20_DEPLOY_PERCENT / 100 if has_tech(side, "A20") else ticks
+
+
+## Cyrulik (#470, ADR 0190): trzyma się najbliższego własnego walczącego oddziału, a w nim najpierw rannych. W ataku plan
+## daje tylko chwilę startu, a obrońca z zadaniem w planie obrony wykonuje je jak inni (false). Bez walczących stoi.
+func _healer_act(f: Fighter) -> bool:
+	if f.side == Side.DEFENDER and defence.has(f.squad):
+		return false
+	f.target = 0
+	var o := _order(f)
+	var key := _squad_key(f.side, f.squad)
+	if o != null and not _sq_started.has(key):
+		if not _start_ready(o):
+			return true
+		_sq_started[key] = true
+		_sq_done[key] = true  # nie ma własnego celu, więc oddział czekający na niego rusza razem z nim
+	var ally := _ally_to_follow(f)
+	if ally == null or _in_range(f, ally.x, ally.y, BattleConfig.HEALER_FOLLOW_CELLS):
+		return true
+	_walk(f, ally.cell(), ally.x, ally.y, false, _retreat_astar)
+	return true
+
+
+## Za kim idzie Cyrulik `f`: najbliższy ranny z oddziału najbliższej własnej walczącej jednostki, a gdy oddział jest cały,
+## ta jednostka. Przy remisie wcześniejsza w kolejności jednostek; bez walczących null.
+func _ally_to_follow(f: Fighter) -> Fighter:
+	var nearest := _nearest_ally(f, -1, false)
+	if nearest == null:
+		return null
+	var wounded := _nearest_ally(f, nearest.squad, true)
+	return wounded if wounded != null else nearest
+
+
+## Najbliższa własna walcząca jednostka, którą można leczyć i która nie ucieka, z oddziału `squad` (-1: z każdego),
+## a z `wounded` tylko ranna.
+func _nearest_ally(f: Fighter, squad: int, wounded: bool) -> Fighter:
+	var best: Fighter = null
+	var best_d := 0
+	_near_refresh()
+	for o: Fighter in _live[f.side]:
+		if not _treatable(o) or routed(o) or (squad >= 0 and o.squad != squad) or (wounded and o.hp >= max_hp_of(o)):
+			continue
+		var d := _dist2(f.x, f.y, o.x, o.y)
+		if best == null or d < best_d:
+			best = o
+			best_d = d
+	return best
 
 
 ## Harcownik (#817, ADR 0113): odskok przed wrogiem do zwarcia (z rzutem w biegu), a w ataku cel jak u strzelca bez

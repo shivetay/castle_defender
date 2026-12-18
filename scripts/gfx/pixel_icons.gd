@@ -70,10 +70,11 @@ const CLASSES: Array = [
 ## konny (garnczkowy hełm ze szparą i czerwonym pióropuszem), #469, harcownik (oszczep wbity w podkowę), #817, hajduk
 ## (szabla skrzyżowana z rusznicą, fioletowa rękojeść i dłonie epoki V), #961, gwardzista (partyzana z bocznymi
 ## ostrzami obok kirysu z fioletowym pasem epoki V), #962, muszkieter (kapelusz z fioletowym piórem epoki V nad
-## poziomym muszkietem), #963, strzelec wyborowy (celownik z fioletowym środkiem epoki V), #964, oraz piechota epoki VI
-## z granatem mundurów (#1087): fizylier (czako nad karabinem z bagnetem), woltyżer (zielony pióropusz i ukośny karabin)
-## i grenadier (bermyca i granat z lontem). Artyleria epoki VI (#1089): działo 12-funtowe (gruba lufa na wielkim kole),
-## haubica (krótka lufa w górę), artyleria konna (głowa konia przed działem) i rakieta (głowica na kiju, iskry pod nią).
+## poziomym muszkietem), #963, strzelec wyborowy (celownik z fioletowym środkiem epoki V), #964, cyrulik (biały krzyż
+## na zielonym tle), #470, oraz piechota epoki VI z granatem mundurów (#1087): fizylier (czako nad karabinem z bagnetem),
+## woltyżer (zielony pióropusz i ukośny karabin) i grenadier (bermyca i granat z lontem). Artyleria epoki VI (#1089):
+## działo 12-funtowe (gruba lufa na wielkim kole), haubica (krótka lufa w górę), artyleria konna (głowa konia przed
+## działem) i rakieta (głowica na kiju, iskry pod nią).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -118,6 +119,7 @@ const UNITS: Array = [
 	["fEf..", ".E...", ".wfEe", ".wEve", ".m.e."],
 	["...v.", ".iiv.", "iiiii", "fEEEw", "...wm"],
 	[".EvE.", "E...E", "v.v.v", "E...E", ".EvE."],
+	["GgiGG", "ggigG", "iiiii", "GgigG", "GGiGG"],
 	[".nnn.", ".nfn.", ".iii.", "fEEEw", "...wm"],
 	["g...f", "nn.E.", "nnE..", ".wmn.", "w..n."],
 	["iii..", "iii.a", "nfn.m", "...Ee", "...ee"],
@@ -138,8 +140,9 @@ const UNITS: Array = [
 ## puklerz żelazny (okrągła stalowa tarcza z ciemnym umbem), #534, lina (zwój skręconego lnu), #819, kirys
 ## (stalowy napierśnik z fioletowym pasem epoki V) i partyzana (drzewce z szerokim grotem i bocznymi ostrzami), #962,
 ## muszkiet (długa ukośna lufa z wyciorem i fioletowym zamkiem epoki V na drewnianej kolbie), #963, oraz gwintówka
-## (pozioma lufa z lunetą i fioletowym zamkiem epoki V nad drewnianą kolbą), #964, a karabin (ukośna lufa z bagnetem
-## i granatowym zamkiem epoki VI) i granat (stalowa kula z granatowym pasem i lontem), #1087.
+## (pozioma lufa z lunetą i fioletowym zamkiem epoki V nad drewnianą kolbą), #964, zioła (pęk liści przewiązany sznurkiem)
+## i opatrunek (zwój lnianego płótna z odwiniętym końcem), #470, a karabin (ukośna lufa z bagnetem i granatowym zamkiem
+## epoki VI) i granat (stalowa kula z granatowym pasem i lontem), #1087.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -183,6 +186,8 @@ const GOODS: Array = [
 	["..fE.", ".fEEf", "..wf.", ".w...", "m...."],
 	["....f", "..fE.", "..v..", ".wm..", "wmm.."],
 	["..ii.", "fEEEv", "...wm", "....m", "....."],
+	["g.g.G", ".gGg.", "g.G.G", ".mmm.", "..G.."],
+	[".iii.", "ifEfi", "iEiEi", "ifEfe", ".iiii"],
 	["....f", "...fE", "..E..", ".nm..", "wmm.."],
 	["...a.", "..m..", ".eEe.", "ennne", ".eee."],
 	["..i..", ".iTi.", "iTiTi", "lwwwm", ".mmm."],

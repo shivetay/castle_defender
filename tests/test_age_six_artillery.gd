@@ -111,7 +111,7 @@ func _bombard_plan(target: Vector2i) -> AttackPlan:
 # --- Dane -----------------------------------------------------------------------------------------------
 
 func test_stats_costs_and_tech() -> bool:
-	assert_eq(GUNS, [46, 47, 48, 49] as Array[int], "rodzaje 46–49, jak na serwerze")
+	assert_eq(GUNS, [47, 48, 49, 50] as Array[int], "rodzaje 47–50, jak na serwerze")
 	# [nazwa, [HP, atak, zasięg, szybkość], technologia, drewno, towary, utrzymanie, przeładowanie, martwa strefa]
 	var expected := {
 		U.TWELVE_POUNDER: ["Działo 12-funtowe", [180, 80, 14, 1], "A14", 120, {G.IRON: 40, G.POWDER: 5}, 8, 6, 2],
@@ -443,13 +443,13 @@ func test_same_seed_same_battle() -> bool:
 func test_server_migration_knows_artillery() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("UNIT_COUNT = 50") and sql.contains("as $$ select 50 $$"), "50 rodzajów")
+	assert_true(sql.contains("UNIT_COUNT = 51") and sql.contains("as $$ select 51 $$"), "51 rodzajów")
 	var h := K.POWDER_HOUSE
 	assert_true(sql.contains("[5, \"A14\", %d], [5, \"A18\", %d], [5, \"A20\", %d], [5, \"A37\", %d]]" % [h, h, h, h]), "reguły")
-	assert_true(sql.contains("between 0 and 49"), "siła obrony zna artylerię epoki VI")
+	assert_true(sql.contains("between 0 and 50"), "siła obrony zna artylerię epoki VI")
 	assert_true(sql.contains("\"A16\": [4, [\"A14\"]]") and sql.contains("\"A18\": [5, [\"A16\"]]") and sql.contains("\"A20\": [5, [\"A18\"]]")
 			and sql.contains("\"A37\": [5, [\"A18\"]]"), "drzewko")
-	assert_true(sql.contains("in (11, 22, 23, 24, 36, 49) then 1") and sql.contains("in (25, 26, 27, 33, 34, 35, 46, 47, 48) then 3"),
+	assert_true(sql.contains("in (11, 22, 23, 24, 36, 50) then 1") and sql.contains("in (25, 26, 27, 33, 34, 35, 47, 48, 49) then 3"),
 			"złoto za machiny")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

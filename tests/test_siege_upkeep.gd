@@ -15,8 +15,8 @@ func test_rates_match_server() -> bool:
 	assert_eq(SiegeUpkeep.rate(U.AXE_WARRIOR), 0, "piechota nie płaci")
 	assert_eq(SiegeUpkeep.rate(U.WAGON), 0, "Wóz taborowy nie płaci")
 	# numery jednostek z migracji `*_age_six_artillery.sql`
-	var small: Array[int] = [11, 22, 23, 24, 36, 49]
-	var big: Array[int] = [25, 26, 27, 33, 34, 35, 46, 47, 48]
+	var small: Array[int] = [11, 22, 23, 24, 36, 50]
+	var big: Array[int] = [25, 26, 27, 33, 34, 35, 47, 48, 49]
 	assert_eq(SiegeUpkeep.SMALL, small, "małe jak na serwerze")
 	assert_eq(SiegeUpkeep.BIG, big, "duże jak na serwerze")
 	return true

@@ -65,8 +65,8 @@ func _put(f: Battle.Fighter, c: Vector2i) -> void:
 # --- Dane ----------------------------------------------------------------------------------------------
 
 func test_buildings() -> bool:
-	assert_eq(NEW_KINDS, [57, 58, 59, 60] as Array[int], "rodzaje 57–60 na końcu, jak na serwerze")
-	assert_eq(BuildingTypes.count(), 62, "62 rodzaje (od #643 z Saletrzarnią, od #448 z Fałszywym stanowiskiem)")
+	assert_eq(NEW_KINDS, [58, 59, 60, 61] as Array[int], "rodzaje 58–61, jak na serwerze")
+	assert_eq(BuildingTypes.count(), 63, "63 rodzaje (od #643 z Saletrzarnią, od #448 z Fałszywym stanowiskiem, od #470 z Zielarnią)")
 	var names: Array[String] = ["Stok", "Kazamata", "Reduta", "Fort zewnętrzny"]
 	var techs: Array[String] = ["O20", "O21", "O22", "O22"]
 	var costs: Array = [[10, 20, 5, 0], [150, 150, 100, 12], [130, 90, 60, 6], [140, 110, 70, 8]]
@@ -460,7 +460,7 @@ func test_migration_mirrors_client() -> bool:
 	for kind in NEW_KINDS:
 		assert_true(sql.contains("\"%d\": %s" % [kind, str(BuildConfig.BASE_COST[kind])]), "koszt %d" % kind)
 		assert_true(sql.contains("\"%d\": \"%s\"" % [kind, BuildConfig.required_tech(kind)]), "technologia %d" % kind)
-	assert_true(sql.contains("in (57, 58, 59, 60) then 26"), "start z poziomu 26")
+	assert_true(sql.contains("in (58, 59, 60, 61) then 26"), "start z poziomu 26")
 	for code: String in ["O20", "O21", "O22"]:
 		assert_true(sql.contains("\"%s\": [5, [\"%s\"]]" % [code, TechTree.requires(code)[0]]), "%s w drzewku" % code)
 	for kind: int in [K.CASEMATE, K.REDOUBT, K.LUNETTE]:

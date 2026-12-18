@@ -61,8 +61,8 @@ func test_building() -> bool:
 	assert_eq(K.GUNSMITH, 43, "rodzaj 43, jak na serwerze")
 	assert_eq(BuildingTypes.size_of(K.GUNSMITH), Vector2i(2, 2), "2×2")
 	assert_eq(BuildingTypes.category(K.GUNSMITH), BuildingTypes.Category.PRODUCERS, "w Wytwórcach")
-	assert_eq(BuildingTypes.BUILD_BAR.find(K.GUNSMITH), BuildingTypes.BUILD_BAR.find(K.CROSSBOW_WORKSHOP) + 1,
-			"na pasku budowy za Warsztatem samostrzałów")
+	assert_eq(BuildingTypes.BUILD_BAR.find(K.GUNSMITH), BuildingTypes.BUILD_BAR.find(K.HERBALIST) + 1,
+			"na pasku budowy za Zielarnią (#470)")
 	assert_eq(BuildConfig.start_level(K.GUNSMITH), Ages.total_level(3, 1), "od poziomu 1 epoki IV")
 	assert_eq(Ages.level_status(BuildConfig.start_level(K.GUNSMITH)), "poziom 1/5, epoka IV", "na ekranie 1/5")
 	assert_true(BuildingTypes.has_levels(K.GUNSMITH), "ulepsza się")

@@ -12,13 +12,13 @@ set search_path = public, extensions;
 select plan(30);
 
 -- ---- przepis ----
-select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy (od #643 z saletrą)');
+select is(jsonb_array_length(private.goods_recipes()), 46, '46 przepisy (od #643 z saletrą)');
 select is(private.goods_recipes() -> 35, '[36, 16, 1, {"36": 1}]'::jsonb, 'Kuźnia od 16: 1 cykl po 1 puklerzu żelaznym');
 select is(private.goods_recipe_inputs() -> 35, '{"23": 2}'::jsonb, 'puklerz żelazny: 2 żelaza');
-select is(private.goods_recipes() -> 42, '[44, 1, 1, {"35": 1}]'::jsonb, 'proch w tym samym tempie (#643)');
+select is(private.goods_recipes() -> 44, '[44, 1, 1, {"35": 1}]'::jsonb, 'proch w tym samym tempie (#643)');
 select is((select array[min(rate) filter (where good = 36), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 16, 0, 0, 2, 2]]}}')),
-  '{65, 45}'::bigint[], 'Kuźnia IV.1: 13 puklerzy na godzinę, ×5 przy pełnym skupieniu (#981), plan wszystkich 45 towarów (od #643)');
+  '{65, 47}'::bigint[], 'Kuźnia IV.1: 13 puklerzy na godzinę, ×5 przy pełnym skupieniu (#981), plan wszystkich 47 towarów (od #643)');
 select is((select min(rate) filter (where good = 36)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 20, 0, 0, 2, 2]]}}')),
   85::bigint, 'Kuźnia IV.5: 17 puklerzy na godzinę, ×5 przy pełnym skupieniu (#981)');
@@ -42,7 +42,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[36]) || 1001)))), 'goods_over_capacity', 'puklerze ponad zbrojownię odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[36])))))), 45, 'zapas starszego klienta: wszystkie 45 towarów (od #643)');
+    to_jsonb(array_fill(3, array[36])))))), 47, 'zapas starszego klienta: wszystkie 47 towarów (od #643)');
 
 -- ---- koszt Puklerznika według epoki zamku (epoka z Dworu i badań, `private.castle_age`) ----
 select is(private.unit_goods_cost(19), '{"8": 1, "24": 1}'::jsonb, 'Puklerznik z tabeli: miecz i Tarcza');
