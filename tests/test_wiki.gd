@@ -268,6 +268,9 @@ func test_building_entries() -> bool:
 	assert_true(bastion.contains("obraca grot") and bastion.contains("od szyi"), "Bastion: grot i szyja (#959)")
 	assert_true(bastion.contains("Krzyżowy ogień (O17)") and bastion.contains("pod murem"), "Bastion: O17 (#959)")
 	assert_true(bastion.contains("Wymaga badania: Szkoła włoska"), "Bastion: O14")
+	for k: int in [K.PALISADE, K.GATE, K.TOWER, K.ROUND_TOWER, K.BASTION]:
+		assert_true(_text(_find(buildings, BuildingTypes.name_of(k))).contains("Machikuły (O9)"), "machikuły w haśle (#445)")
+	assert_true(not _text(_find(buildings, BuildingTypes.name_of(K.RAMPART))).contains("Machikuły"), "Wał bez machikuł")
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
 	var store := _text(_find(buildings, BuildingTypes.name_of(K.WAREHOUSE)))
 	assert_true(store.contains("raz na dobę chroni przez 8 h 60% zapasów przed łupem zamiast 50%"),

@@ -398,6 +398,11 @@ static func is_tower(kind: int) -> bool:
 	return kind == Kind.TOWER or kind == Kind.ROUND_TOWER or kind == Kind.BASTION
 
 
+## Umocnienia, które z O9 Machikuły zrzucają kamienie (#445, ADR 0187): Mur, baszty i brama, bez Wału, Hurdycji i donżonu.
+static func has_machicolations(kind: int) -> bool:
+	return kind == Kind.PALISADE or kind == Kind.GATE or is_tower(kind)
+
+
 ## Kierunek grotu Bastionu (#959, ADR 0139): 8 stron zgodnie z ruchem wskazówek zegara od północy. Numer idzie do zapisu
 ## (ósme pole wpisu budynku, BuildGrid.save_data) i na serwer, więc kolejność się nie zmienia.
 enum Facing { N, NE, E, SE, S, SW, W, NW }
