@@ -16,17 +16,24 @@ create function pg_temp.login(p_id text) returns void language sql as $$
   select set_config('request.jwt.claims', format('{"sub": "%s", "role": "authenticated"}', p_id), true)
 $$;
 
--- Zamek epoki V (5 zł na dobę): Dwór 21, Poborca, Kopalnia 3 (2 zł co 8 h), Kantor na poziomie `p_exchange`, badania.
+-- Zamek epoki V (5 zł na dobę): Dwór 21, Poborca, Kopalnia 3 (2 zł co 8 h), Kantor na poziomie `p_exchange`, badania
+-- `p_done` i technologie przejścia, bez których `private.castle_age` nie uznaje epoki.
 create function pg_temp.castle(p_exchange integer, p_done jsonb) returns jsonb language sql as $$
   select jsonb_build_object(
     'grid', jsonb_build_object('buildings', jsonb_build_array(
       jsonb_build_array(1, 5, 21, 30, 30, 4, 4), jsonb_build_array(3, 53, 3, 10, 10, 2, 2),
       jsonb_build_array(5, 47, 1, 14, 10, 2, 2), jsonb_build_array(4, 55, p_exchange, 22, 20, 2, 2))),
-    'research', jsonb_build_object('done', p_done))
+    'research', jsonb_build_object('done', p_done || '["O1", "G1", "A7", "G6", "A12", "O14"]'::jsonb))
 $$;
 create function pg_temp.rewind(p_ago interval) returns void language sql as $$
   update public.castle_tax set since = now() - p_ago, mine_since = now() - p_ago
   where player_id = '00000000-0000-0000-0000-000000000449'
+$$;
+
+-- Zamek z Dworem `p_manor` i G7 ze wszystkimi wymaganiami oraz technologiami przejścia do epoki III (O1, G1, A7, G6).
+create function pg_temp.researched(p_manor integer) returns jsonb language sql as $$
+  select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(jsonb_build_array(1, 5, p_manor, 30, 30, 4, 4))),
+    'research', '{"done": ["O1", "G1", "A2", "G18", "G19", "A43", "A7", "G4", "G6", "G2", "G5", "G7"]}'::jsonb)
 $$;
 
 -- ---- drzewko i koszt ----
@@ -35,9 +42,9 @@ select is(private.tech_tree() -> 'G15', '[4, ["G33", "G13", "G7"]]'::jsonb, 'G15
 select is(private.research_tech_cost('G7'), array[2700, 1350, 1350, 0]::bigint[], 'G7 bez złota (ADR 0175)');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 4, 4]]}, "research": {"done": ["G2", "G7"]}}'),
   'research_locked', 'G7 bez G5 odrzucona');
-select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 10, 30, 30, 4, 4]]}, "research": {"done": ["G2", "G5", "G7"]}}'),
+select is(private.castle_research_problem(pg_temp.researched(10)),
   'research_age', 'G7 w epoce II odrzucona');
-select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 11, 30, 30, 4, 4]]}, "research": {"done": ["G2", "G5", "G7"]}}'),
+select is(private.castle_research_problem(pg_temp.researched(11)),
   null::text, 'G7 po G5 w epoce III przechodzi');
 
 -- ---- premia ----
