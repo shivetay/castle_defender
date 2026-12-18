@@ -387,7 +387,7 @@ func test_goods_and_recipes() -> bool:
 	assert_eq([G.CARBINE, G.GRENADE], [42, 43], "nowe towary na końcu")
 	assert_eq([GoodsConfig.NAMES[G.CARBINE], GoodsConfig.NAMES[G.GRENADE]], ["Karabin", "Granat"], "nazwy")
 	assert_eq(GoodsConfig.RECIPES[41], ["gunsmith", 26, 1, {R.WOOD: 1}, {G.IRON: 4}, {G.CARBINE: 1}, {}], "karabin: 4 żelaza i drewno")
-	assert_eq(GoodsConfig.RECIPES[42], ["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}], "granat: żelazo i proch")
+	assert_eq(GoodsConfig.RECIPES[43], ["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}], "granat: żelazo i proch")
 	for good: int in [G.CARBINE, G.GRENADE]:
 		var i := _recipe(good)
 		assert_eq(GoodsConfig.cycles_per_hour(i, 25), 0, "V.5: jeszcze nie")
@@ -404,10 +404,10 @@ func test_powder_house_makes_grenades() -> bool:
 	var runs: Array = []
 	for attempt in 2:
 		var e := Economy.new(T0)
-		e.amounts[R.STONE] = 10000
 		var goods := Goods.new(T0)
 		goods.amounts[G.IRON] = 100
 		goods.amounts[G.CHARCOAL] = 1000
+		goods.amounts[G.SALTPETRE] = 1000
 		goods.update(T0 + HOUR, {"powder_house": [26] as Array[int]}, e)
 		var made := goods.amounts[G.GRENADE]
 		assert_true(made >= 22 and made <= 23, "około 23 granatów w godzinę, a jest %d" % made)
@@ -416,9 +416,9 @@ func test_powder_house_makes_grenades() -> bool:
 		runs.append(goods.amounts.duplicate())
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	var e2 := Economy.new(T0)
-	e2.amounts[R.STONE] = 10000
 	var empty := Goods.new(T0)
 	empty.amounts[G.CHARCOAL] = 1000
+	empty.amounts[G.SALTPETRE] = 1000
 	empty.update(T0 + HOUR, {"powder_house": [26] as Array[int]}, e2)
 	assert_eq([empty.amounts[G.GRENADE], empty.amounts[G.POWDER]], [0, 23], "bez żelaza zostaje proch")
 	return true

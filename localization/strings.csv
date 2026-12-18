@@ -2451,8 +2451,8 @@ Stracisz: %s,You lose: %s
 Dostaniesz: %s,You get: %s
 Saletrzarnia,Saltpetre works
 skrót:Saletra,Saltpetre
-"Od epoki IV; saletra, którą Prochownia weźmie od epoki V","From Age IV; saltpetre the Powder house will need from Age V"
-"Saletra jest na razie tylko zapasem: proch robi się z węgla drzewnego i kamienia. Gdy otworzy się epoka V, proch będzie potrzebował saletry.","For now saltpetre is only a stockpile: gunpowder is made from charcoal and stone. When Age V opens, gunpowder will need saltpetre."
+"Od epoki IV; saletra na proch do Prochowni","From Age IV; saltpetre for the Powder house"
+"Proch robi się z węgla drzewnego i saletry. Bez saletry z Saletrzarni Prochownia stoi.","Gunpowder is made from charcoal and saltpetre. Without saltpetre from a Saltpetre works the Powder house stands idle."
 Działo 12-funtowe,Twelve-pounder
 Haubica,Howitzer
 Artyleria konna,Horse artillery
@@ -2476,7 +2476,7 @@ Haubice biją budynek za murami,Howitzers shell a building inside
 tylko Haubica,Howitzer only
 Oddział %d: wskaż budynek za murami,Squad %d: pick a building behind the walls
 "Bombardowanie: wskaż budynek, nie Donżon","Bombardment: pick a building, not the Keep"
-"Od epoki IV; proch z węgla, od VI granaty, wybucha","From Age IV; gunpowder from charcoal, grenades from VI, explodes"
+"Od epoki IV; proch z węgla i saletry, wybucha","From Age IV; gunpowder from charcoal and saltpetre, explodes"
 "Rozstawia się: po każdym ruchu stoi chwilę, zanim strzeli.",Deploys: after every move it stands for a moment before firing.
 "Kartacze: wrogów tuż przed sobą bije przed budynkami, z odłamkami wokół celu.","Canister: hits enemies right in front of it before buildings, with shot spreading around the target."
 "Bije budynki za murami, ale nigdy Donżon.","Hits buildings behind the walls, but never the Keep."

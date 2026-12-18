@@ -78,9 +78,9 @@ select is(private.castle_research_problem(pg_temp.study(26, pg_temp.all_done() -
 -- ---- przepisy ----
 select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy (od #643 z saletrą)');
 select is(private.goods_recipes() -> 41, '[43, 26, 1, {"42": 1}]'::jsonb, 'Puszkarz od 26: 1 cykl po 1 karabinie');
-select is(private.goods_recipes() -> 42, '[44, 26, 1, {"43": 1}]'::jsonb, 'Prochownia od 26: 1 cykl po 1 granacie');
+select is(private.goods_recipes() -> 43, '[44, 26, 1, {"43": 1}]'::jsonb, 'Prochownia od 26: 1 cykl po 1 granacie');
 select is(private.goods_recipe_inputs() -> 41, '{"23": 4}'::jsonb, 'karabin: 4 żelaza');
-select is(private.goods_recipe_inputs() -> 42, '{"23": 1, "35": 1}'::jsonb, 'granat: żelazo i proch');
+select is(private.goods_recipe_inputs() -> 43, '{"23": 1, "35": 1}'::jsonb, 'granat: żelazo i proch');
 select is(private.goods_recipes() -> 40, '[43, 21, 1, {"41": 1}]'::jsonb, 'gwintówka bez zmian');
 select is((select array[min(rate) filter (where good = 42), min(rate) filter (where good = 43), min(rate) filter (where good = 35), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 26, 0, 0, 2, 2], [7, 44, 26, 4, 0, 2, 2]]}}')),

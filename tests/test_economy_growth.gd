@@ -8,8 +8,8 @@ const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowsze koszty i utrzymanie jednostek (#1089: artyleria epoki VI, ADR 0184).
 const UNITS_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
-## Najnowsza wersja `private.consumption_max` (#1087: drewno karabinu).
-const MILL_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
+## Najnowsza wersja `private.consumption_max` (#643: proch bez kamienia).
+const MILL_MIGRATION := "res://supabase/migrations/20270501150000_powder_from_saltpetre.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #1085 z obroną epoki VI).
 const BUILD_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji

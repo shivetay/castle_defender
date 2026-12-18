@@ -189,7 +189,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort\|0180]] | Obrona epoki VI: Stok (O20), Kazamata (O21), Reduta i Fort zewnętrzny (O22) jako nowe budynki | przyjęty | brak |
 | [[ADR/0181-slabe-zamki-i-ochrona-do-gotowosci\|0181]] | Słabe zamki poza zasięgiem mocnych graczy (10% siły) i ochrona nowego gracza do gotowości zamku; zmienia ADR 0154 i 0166 | przyjęty | #1185 |
 | [[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|0182]] | Epoka VI: szkielet, Cytadela, krzywa 26–30 i epoki otwarte także na serwerze (`private.open_ages`); zmienia pkt 1 i część pkt 4 ADR 0160 | przyjęty | brak |
-| [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach\|0183]] | Saletra jako towar i Saletrzarnia (epoka IV, G10); nowy przepis prochu dopiero z otwarciem epoki V | przyjęty | #643 |
+| [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach\|0183]] | Saletra jako towar i Saletrzarnia (epoka IV, G10); proch z węgla drzewnego i saletry | przyjęty | #643 |
 | [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|0184]] | Artyleria epoki VI: rozstawianie dział, kartacze, Bombardowanie bez donżonu i rozrzut Rakiet z seeda | przyjęty | #1089 |
 | [[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow\|0185]] | Atakujący burzy Gospodarkę i Wytwórców w polu widzenia; rozszerza ADR 0094 | przyjęty | #1195 |
 | [[ADR/0186-zasieg-zwiadu-z-poziomem-i-jeden-budynek-zwiadu\|0186]] | Zasięg zwiadu +1% na poziom budynku i po jednym budynku zwiadu na zamek, ze zwrotem za nadmiarowe | przyjęty | #392 |

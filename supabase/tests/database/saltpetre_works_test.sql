@@ -1,14 +1,14 @@
 -- Testy Saletrzarni i saletry (#643, ADR 0183, migracja `*_saltpetre_works.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: Saletrzarnia (61, G10) kosztuje i buduje się od poziomu 16 z krzywej gry, poziomów 1–15 nie ma, nie stoi w zamku
 -- epoki III, a limit i miejsca za złoto ma jak inni wytwórcy. Saletra (44) to 45. towar: 27–35 na godzinę na IV.1–IV.5 z 2 żywności
--- i 1 drewna. Proch robi się po staremu. Zapis starszego klienta z 44 towarami przechodzi. Właściciel stawia Saletrzarnię za
+-- i 1 drewna. Proch z saletry sprawdza `powder_from_saltpetre_test.sql`. Zapis starszego klienta z 44 towarami przechodzi. Właściciel stawia Saletrzarnię za
 -- pełną cenę i zapisuje saletrę z godziny pracy; za darmo, za szybko i w cudzym zamku się nie da, a gracz nie woła funkcji serwera.
 -- Te same liczby liczy `tests/test_saltpetre_works.gd`. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(43);
+select plan(41);
 
 -- ---- koszt i czas od poziomu 16 ----
 select is(private.build_cost(61, 16), '{9300, 5580, 2790, 0}'::bigint[], 'Saletrzarnia IV.1: 9300 procent kosztu bazowego');
@@ -40,10 +40,8 @@ select is(private.building_slots_gold('{"61": 1}'), 300::bigint, 'pierwsze miejs
 
 -- ---- saletra: przepis, zapas i bilans ----
 select is(jsonb_array_length(private.goods_recipes()), 44, '44 przepisy');
-select is(private.goods_recipes() -> 43, '[61, 1, 2, {"44": 1}]'::jsonb, 'Saletrzarnia: 2 cykle po 1 saletrze');
-select is(private.goods_recipe_inputs() -> 43, '{}'::jsonb, 'saletra bez towarów na wejściu');
-select is(private.goods_recipes() -> 34, '[44, 1, 1, {"35": 1}]'::jsonb, 'proch: przepis bez zmian');
-select is(private.goods_recipe_inputs() -> 34, '{"22": 2}'::jsonb, 'proch dalej z 2 węgla drzewnego');
+select is(private.goods_recipes() -> 34, '[61, 1, 2, {"44": 1}]'::jsonb, 'Saletrzarnia: 2 cykle po 1 saletrze');
+select is(private.goods_recipe_inputs() -> 34, '{}'::jsonb, 'saletra bez towarów na wejściu');
 select is((select array[min(rate) filter (where good = 44), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 61, 16, 0, 0, 2, 2]]}}')),
   '{27, 45}'::bigint[], 'Saletrzarnia IV.1: 27 saletry na godzinę, plan 45 towarów');
