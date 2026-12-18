@@ -54,7 +54,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Zadania dzienne i tygodniowe | 3 × 10 dziennie, 50 tygodniowo | dzienne, tygodniowe | propozycja (0.4) |
 | Osiągnięcia | 10–100 | raz | propozycja (0.4) |
 | Reklama z nagrodą | ustawia panel admina (sztywna ilość) | limit doby oferty, łącznie tyle, ile ustawi panel (na start 30, [[ADR/0151-laczny-limit-reklam-z-panelu|ADR 0151]]) | [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]] |
-| Zakup w grze | paczki (niżej) | bez limitu ilości | propozycja |
+| Zakup w grze | paczki (niżej) | 1000 zł na sezon, paczka 6 razy w tygodniu | [[ADR/0167-platnosci-serwer-zgoda-limity-retencja\|ADR 0167]] |
 
 ## Na co idzie złoto
 
@@ -98,8 +98,9 @@ Propozycja:
 
 - Reklamy tylko z nagrodą, włączane przyciskiem, nigdy wymuszone ani pełnoekranowe ([[Model wydania]]). Złoto za reklamę to 2–3 obejrzenia dziennie. Nagrodę przyznaje serwer po weryfikacji AdMob SSV (`ad_reward`, [[Backend PvP]]).
 - Zakupy przez Google Play Billing ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]), za flagą `purchases`, tylko po zalogowaniu kontem Google:
-  - v1: 3 paczki złota 50, 150 i 400 zł (TYMCZASOWE 4,99, 12,99 i 29,99 PLN), każda najwyżej 3 razy w tygodniu,
-    razem najwyżej 500 kupionego złota na sezon; 48 h przed końcem sezonu sprzedaż stoi,
+  - v1: 3 paczki złota 50, 150 i 400 zł (TYMCZASOWE 4,99, 12,99 i 29,99 PLN), każda najwyżej 6 razy w tygodniu,
+    razem najwyżej 1000 kupionego złota na sezon (obie liczby z panelu admina); kupić można w każdej chwili, a okienko przed zapłatą
+    ostrzega, że złoto przepadnie z końcem sezonu ([[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]]),
   - później: generałowie tylko za pieniądze (unikalni, ale równi), władcy z puli kupieckiej i kosmetyka, jako
     trwałe odblokowania przechodzące przez sezony,
   - poza planem: karta miesięczna, bonus za pierwszy zakup, przepustka, „bez reklam”.
@@ -109,7 +110,7 @@ Propozycja:
 
 - Saldo złota trzyma serwer. Propozycja: księga transakcji `gold_ledger` (konto, zmiana ±, źródło, id źródła, czas). Zapis tylko przez funkcje z `service_role`, gracz czyta wyłącznie własne wiersze (RLS), a saldo wynika z sumy. Do decyzji, czy księga zastępuje `private.ruler_gold_left`, czy go zasila.
 - Każdy wydatek złota idzie przez Edge Function albo RPC (np. `gold_spend`) z kluczem idempotencji. Klient nie odejmuje złota sam.
-- Zakupy: Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie. Zwrot za złoto niczego nie zabiera, zwrot za trwałe odblokowanie zabiera odblokowanie, po 3 zwrotach w sezonie blokada zakupów ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
+- Zakupy: serwer daje zgodę przed zapłatą, a opłacony zakup ze zgodą zawsze daje złoto ([[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]]). Edge Function weryfikuje token zakupu w Google Play Developer API, przyznaje złoto raz na token i obsługuje zwroty z powiadomień Google (Real-time Developer Notifications). Konto serwisowe Google tylko w sekrecie, nigdy w kliencie. Zwrot za złoto niczego nie zabiera, zwrot za trwałe odblokowanie zabiera odblokowanie, po 3 zwrotach w sezonie blokada zakupów ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]).
 - Reklamy: `ad_reward` z AdMob SSV, nonce i nagrody w `ad_rewards`, oferty w `shop_offers` z limitem doby [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]].
 - Limity dzienne liczy serwer na swoim zegarze: złoto z PvP, z reklam i skracanie czasu.
 - Analityka bilansu: dzienne sumy źródeł i wydatków złota (agregaty, bez danych osobowych) oraz alarm na konta z nienaturalnym przyrostem złota.

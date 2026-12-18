@@ -255,6 +255,7 @@ func test_building_entries() -> bool:
 	var market := _text(_find(buildings, BuildingTypes.name_of(K.MARKET)))
 	assert_true(market.contains("zakładkach") and market.contains("pinezka"), "Targ: zakładki i pinezka (#860)")
 	assert_true(market.contains("Wóz kupca") and market.contains("raz na wizytę") and market.contains("za obejrzenie reklamy"), "Targ: wóz kupca (#268)")
+	assert_true(market.contains("złoto za pieniądze") and market.contains("z końcem sezonu") and market.contains("konta Google"), "Targ: paczki za pieniądze (#894)")
 	assert_true(market.contains("przełącznik Wóz kupca"), "Targ: push o wozie i jego przełącznik (#1013)")
 	assert_true(_text(_find(buildings, BuildingTypes.name_of(K.FORGE))).contains(WikiText.FOCUS_TEXT),
 		"Kuźnia: skupienie produkcji (#981)")

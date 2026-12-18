@@ -173,6 +173,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0164-kody-bledow-reklam-w-raportach\|0164]] | Błędy zgód Google i AdMob: osobny komunikat, numer dla gracza i sam numer w raportach błędów; zmienia część ADR 0048 i 0074 | przyjęty | brak |
 | [[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego\|0165]] | Limit pułapek: Warsztat oblężniczy dokłada 1 za poziom, najwyżej 5; po rozbiórce pułapki ponad limit znikają | przyjęty | #1120 |
 | [[ADR/0166-ochrona-nowego-gracza-24-h\|0166]] | Nowy gracz ma 24 h bez ataków graczy, raz na konto; kończy je ukończenie albo wyłączenie samouczka (z ostrzeżeniem) i atak na gracza | przyjęty | #1124, #329 |
+| [[ADR/0167-platnosci-serwer-zgoda-limity-retencja\|0167]] | Płatności na serwerze: zgoda przed zapłatą, 1000 złota na sezon i 6 razy w tygodniu na paczkę, zakup w każdej chwili, konta testowe, retencja zakupów; zmienia część ADR 0116 | przyjęty | #893 |
 | [[ADR/0168-limit-armii-z-budynkow-klas\|0168]] | Limit armii: Kwatery 4 miejsca za poziom, Dwór drużyny, Plac łuczniczy i Masztalnia po 2, liczy się każdy budynek; fala ataku o 2 oddziały większa (najwyżej 8) | przyjęty | — |
 | [[ADR/0169-push-w-jezyku-gracza\|0169]] | Push o ataku i wozie kupca w języku gry, zapisanym przy urządzeniu (`pl`/`en`); bez języka polski | przyjęty | brak |
 | [[ADR/0170-debug-apk-na-dysku-google\|0170]] | Debug APK na Dysku Google: job `drive-debug-apk` po zatwierdzeniu właścicielki, OAuth z zakresem `drive.file` | przyjęty | brak |
