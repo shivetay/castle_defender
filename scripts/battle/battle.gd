@@ -18,10 +18,14 @@ enum Winner { NONE = -1, ATTACKER, DEFENDER }
 enum EndReason { NONE, DESTROYED, CAPTURED, ATTACKERS_DEAD, TIME_LIMIT, ATTACKERS_ROUTED }
 ## Zdarzenia dla efektów bitwy (#101): strzał (od strzelca do celu), uderzenie w budynek, zawalenie.
 enum Fx { SHOT, HIT, COLLAPSE }
+## Stan oddziału w liczniku obok generała (squad_tally): na polu, w rezerwie, która jeszcze nie weszła, albo rozbity.
+enum SquadState { FIELD, RESERVE, BROKEN }
 ## Strzelec „wieża” w zdarzeniu SHOT (wieża nie jest jednostką).
 const FX_TOWER := -1
 ## Strzelec w zdarzeniu SHOT: działo w Baszcie artyleryjskiej (#629), kula zamiast strzały.
 const FX_GUN := -2
+## Strzelec w zdarzeniu SHOT: machikuły (#445), kamień z korony muru.
+const FX_STONES := -3
 ## Brak zagrożenia dla Rezerwy (#106).
 const NO_THREAT := Vector2i(-1, -1)
 
@@ -80,6 +84,9 @@ class Fighter:
 	## Rozstawianie działa epoki VI (#1089): ile ticków działo jeszcze stoi przed strzałem i gdzie stało w ostatnim ticku.
 	var deploy := 0
 	var stood := Vector2i(-1, -1)
+	## Gospodarka i Wytwórcy w polu widzenia (#1195): id budynku, który atakujący burzy, gdy nie ma już wroga
+	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie albo jednostka się wycofa.
+	var economy := 0
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -229,6 +236,9 @@ var _sq_goal: Dictionary[int, int] = {}
 ## Id baszt bitwy rosnąco (_tower_ids, #756).
 var _towers: Array[int] = []
 var _towers_listed := false
+## Id budynków Gospodarki i Wytwórców rosnąco (_economy_ids, #1195).
+var _economy: Array[int] = []
+var _economy_listed := false
 ## Ostrzał: jedna kratka postoju na oddział (ustalana raz); stąd oddział strzela, bez dalszego marszu.
 var _sq_fire: Dictionary[int, Vector2i] = {}
 ## Fałszywy atak (#106): tick, w którym oddział doszedł pod swój odcinek (od niego liczy się FEINT_S).
@@ -711,7 +721,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O11", "O13", "O15", "O17", "A20"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -820,6 +830,8 @@ func step() -> void:
 		_moat_spikes()
 	if not stakes.is_empty() and tick % BattleConfig.TICK_HZ == 0:
 		_stakes_wound()
+	if tick % (BattleConfig.MACHICOLATION_EVERY_S * BattleConfig.TICK_HZ) == 0 and has_tech(Side.DEFENDER, "O9"):
+		_machicolations()
 	if tick % (RulerPerks.HEALER_EVERY_S * BattleConfig.TICK_HZ) == 0 and RulerPerks.heals(ruler_perk(Side.ATTACKER)):
 		_heal_attackers()
 	for id: int in structures:
@@ -1010,6 +1022,24 @@ func survivors(side: int) -> Array[int]:
 			out.append(0)
 		if f.alive():
 			out[f.squad - 1] += 1
+	return out
+
+
+## Oddziały strony `side` do licznika obok generała, w kolejności armii: Vector3i(rodzaj jednostki, żywi, SquadState).
+## Rezerwa, która jeszcze nie weszła, liczy cały oddział; oddział bez żywych jest rozbity. Tylko do wyświetlania.
+func squad_tally(side: int) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	var alive := survivors(side)
+	for i in alive.size():
+		var first: Fighter = _sq_first.get(_squad_key(side, i + 1), null)
+		if first == null:
+			continue
+		var state := SquadState.FIELD
+		if side == Side.ATTACKER and _waiting.has(i + 1):
+			state = SquadState.RESERVE
+		elif alive[i] == 0:
+			state = SquadState.BROKEN
+		out.append(Vector3i(first.unit, alive[i], state))
 	return out
 
 
@@ -1363,6 +1393,7 @@ func _act(f: Fighter) -> void:
 		# wycofanie (#98): bez walki na swoją kratkę wycofania, drogą omijającą żywe budynki
 		f.target = 0
 		f.tower = 0
+		f.economy = 0
 		if not f.retreating:
 			f.retreating = true
 			f.path.clear()
@@ -1560,7 +1591,8 @@ func _default_act(f: Fighter) -> void:
 		_siege_tower_act(f, null)
 		return
 	# kolejność celów atakującego (#756, ADR 0094): wróg w zasięgu ciosu → baszta, która go ostrzeliwuje →
-	# wróg w polu widzenia → marsz na cel bitwy (umocnienie na ścieżce burzy po drodze)
+	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia (#1195) → marsz na cel bitwy (umocnienie na ścieżce
+	# burzy po drodze)
 	var enemy := _enemy_for(f)
 	if _strike_near(f, enemy) or _attack_tower(f):
 		return
@@ -1571,6 +1603,8 @@ func _default_act(f: Fighter) -> void:
 		return
 	if f.side == Side.DEFENDER:
 		_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+		return
+	if _attack_economy(f):
 		return
 	_advance(f)
 
@@ -2739,6 +2773,9 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		f.target = enemy.id
 		_walk(f, enemy.cell(), enemy.x, enemy.y, true)
 		return
+	if o.target == AttackPlan.NO_TARGET and (o.manoeuvre == AttackPlan.Manoeuvre.FRONTAL \
+			or o.manoeuvre == AttackPlan.Manoeuvre.FLANK) and _attack_economy(f):
+		return
 	_walk_to(f, t, true)
 
 
@@ -2783,10 +2820,12 @@ static func _tower_breaker(unit: int) -> bool:
 
 
 ## Id baszt i dzieł zewnętrznych bitwy rosnąco (stała kolejność przeglądania, determinizm); liczone raz, bo budynków nie przybywa.
+## Fałszywe stanowisko (#448) też: nie strzela, ale atakujący biorą je za basztę i ściąga ich na siebie.
 func _tower_ids() -> Array[int]:
 	if not _towers_listed:
 		for id: int in structures:
-			if BuildingTypes.is_tower(structures[id].kind) or BuildingTypes.is_outwork(structures[id].kind):
+			var kind := structures[id].kind
+			if BuildingTypes.is_tower(kind) or BuildingTypes.is_outwork(kind) or kind == BuildingTypes.Kind.DECOY_TOWER:
 				_towers.append(id)
 		_towers.sort()
 		_towers_listed = true
@@ -2797,6 +2836,67 @@ func _tower_ids() -> Array[int]:
 ## (umocnienie na drodze też). False, gdy celu nie ma.
 func _attack_tower(f: Fighter) -> bool:
 	var t := tower_target(f)
+	if t == null:
+		return false
+	f.target = 0
+	var r := range_of(f)
+	if r >= BattleConfig.RANGED_MIN_RANGE and _rect_in_range(f, t.rect, r):
+		_strike_structure(f, t)
+		return true
+	_walk_to(f, t, true)
+	return true
+
+
+## Budynek z zakładki Gospodarka albo Wytwórcy (_economy_kind), który atakujący piechur albo strzelec burzy, gdy nie ma
+## już wroga w polu widzenia (#1195): trzymany w `Fighter.economy`, póki stoi, a bez niego najbliższy żywy w polu
+## widzenia (zasięg + AGGRO_EXTRA, do najbliższej kratki budynku); przy równej odległości niższe id. Null dla obrońcy,
+## konnicy, jednostek specjalnych, machin i jednostek, które nie biją budynków, albo gdy żadnego nie widać.
+func economy_target(f: Fighter) -> Structure:
+	if f.side != Side.ATTACKER or not _tower_breaker(f.unit) or BattleConfig.NO_BUILDING_UNITS.has(f.unit):
+		return null
+	if f.economy != 0:
+		var held: Structure = structures.get(f.economy, null)
+		if held != null and held.hp > 0:
+			return held
+		f.economy = 0
+	var best: Structure = null
+	var best_d := 0
+	var sight := (maxi(1, range_of(f)) + BattleConfig.AGGRO_EXTRA) * BattleConfig.SUB
+	for id in _economy_ids():
+		var s := structures[id]
+		if s.hp <= 0:
+			continue
+		var d := _rect_dist2(f, s.rect)
+		if d > sight * sight:
+			continue
+		if best == null or d < best_d:
+			best = s
+			best_d = d
+	if best != null:
+		f.economy = best.id
+	return best
+
+
+## Czy rodzaj budynku stoi w zakładce Gospodarka albo Wytwórcy panelu budowy (#1195). Dwór nie stoi w żadnej.
+static func _economy_kind(kind: int) -> bool:
+	var cat := BuildingTypes.category(kind)
+	return cat == BuildingTypes.Category.ECONOMY or cat == BuildingTypes.Category.PRODUCERS
+
+
+## Id budynków Gospodarki i Wytwórców rosnąco (stała kolejność, determinizm); liczone raz, bo budynków nie przybywa.
+func _economy_ids() -> Array[int]:
+	if not _economy_listed:
+		for id: int in structures:
+			if _economy_kind(structures[id].kind):
+				_economy.append(id)
+		_economy.sort()
+		_economy_listed = true
+	return _economy
+
+
+## Burzy budynek z economy_target jak basztę (_attack_tower). False, gdy celu nie ma.
+func _attack_economy(f: Fighter) -> bool:
+	var t := economy_target(f)
 	if t == null:
 		return false
 	f.target = 0
@@ -4784,6 +4884,32 @@ func under_wall(f: Fighter) -> bool:
 			if st != null and (_breach_kind(st.kind) or BuildingTypes.is_tower(st.kind)):
 				return true
 	return false
+
+
+## O9 Machikuły (#445, ADR 0187): kamienie spadają na każdego atakującego pod umocnieniem z machikułami, raz niezależnie
+## od liczby umocnień obok. Jadący w Wieży oblężniczej i ci, którzy weszli na mur, są bezpieczni; Kot i Wóz wojenny
+## osłaniają jak przed Wrzącą smołą (mantlet_damage). To nie pułapka, więc trap_damage tu nie działa.
+func _machicolations() -> void:
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0 or f.climbed:
+			continue
+		var s := _machicolated_fort(f.cell())
+		if s == null:
+			continue
+		_hurt(f, mantlet_damage(f, BattleConfig.MACHICOLATION_DAMAGE))
+		var origin := structure_origin(s.rect)
+		_record(Fx.SHOT, FX_STONES, origin.x, origin.y, f.x, f.y)
+
+
+## Stojące umocnienie z machikułami, które styka się z kratką `c` bokiem albo po skosie (pierwsze w stałej kolejności),
+## albo null: Mur, baszta albo brama od MACHICOLATION_MIN_LEVEL.
+func _machicolated_fort(c: Vector2i) -> Structure:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var s := _structure_at(c + Vector2i(dx, dy))
+			if s != null and s.level >= BattleConfig.MACHICOLATION_MIN_LEVEL and BuildingTypes.has_machicolations(s.kind):
+				return s
+	return null
 
 
 ## Zasięg strzału baszty (shoots_arrows) albo obsadzonego donżonu w kratkach: TOWER_RANGE plus premia

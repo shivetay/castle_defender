@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(60);
+select plan(62);
 
 -- ---- koszt i czas budowy ----
 select is(private.build_cost(3, 25), '{59280, 19760, 19760, 0}'::bigint[], 'Wieża V.5 bez zmian: 49400 procent');
@@ -152,6 +152,11 @@ select is((select count(*)::integer from public.progress_marks where player_id =
   1, 'znacznik Dworu 30 zapisany');
 select throws_ok($$select private.open_ages()$$, '42501', null, 'gracz nie wywoła open_ages');
 reset role;
+
+-- zwiad i Fałszywe stanowisko (#448) w epoce VI
+select is(private.scout_intel('{"grid": {"buildings": [[7, 3, 27, 0, 0, 2, 2], [8, 56, 11, 3, 0, 2, 2]]}}', '{}', array[0, 0, 8, 8]) -> 'buildings',
+  '[[0, 0, 2, 2, 3, 27], [3, 0, 2, 2, 3, 27]]'::jsonb, 'raport podaje poziom 27 i pokazuje makietę jako basztę na tym samym poziomie');
+select is(private.building_count_limit(56, 26, '{}'), 2::bigint, 'w epoce VI dalej najwyżej 2 Fałszywe stanowiska');
 
 -- Kopalnia złota do poziomu 18 (3 poziomy na epokę)
 select lives_ok($$insert into public.castle_tax (player_id, since, age, mine_since, mine_level)

@@ -48,6 +48,13 @@ create table auth.refresh_tokens (
   session_id uuid references auth.sessions (id) on delete cascade
 );
 
+-- Podpięte logowania (Google) w kształcie z Supabase Auth: tylko kolumny, których używają migracje i testy.
+create table auth.identities (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  provider text not null
+);
+
 -- auth.uid()/auth.role()/auth.jwt() czytają request.jwt.claims, jak w Supabase.
 create function auth.jwt() returns jsonb
 language sql stable

@@ -26,6 +26,8 @@ const SALTPETRE_TEXT := "Saletra jest na razie tylko zapasem: proch robi się z 
 const ROTATE_TEXT := "Przy stawianiu przycisk orientacji w kolumnie przełącza budynek między 3×2 a 2×3. Ulepszenie zachowuje to ustawienie."
 ## Bastion (#959, ADR 0139): grot, szyja, limit i O17, czego dane nie mówią.
 const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 stron); na początku grot patrzy od Dworu. Kurtyna łączy się z Bastionem tylko od szyi, od strony środka zamku. Dwór V.1 pozwala na 2 Bastiony, każdy kolejny poziom Dworu na jeden więcej."
+## Machikuły (#445, ADR 0187): reguła walki w haśle Muru, baszt i Bramy.
+const MACHICOLATION_TEXT := "Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
 ## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
 const AGE_VI_DEFENSE_TEXTS := {
@@ -43,12 +45,18 @@ const FLAT_LIMIT_TEXT := "Na zamku stanie najwyżej %d takich budynków, w każd
 const BUILDING_SLOT_TEXT := "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu."
 ## Limit nagród za fale Oblężenia (#1156, ADR 0104): bez liczb, stan pokazuje okno Oblężenia.
 const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej."
+## Paczki złota za pieniądze (#894, ADR 0167) w haśle Targu.
+const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
 ## Limit pułapek z Warsztatu oblężniczego (#1120, TrapConfig.WORKSHOP_LIMIT_MAX).
 const WORKSHOP_TRAPS_TEXT := "Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu."
+## Fałszywe stanowisko (S6) i fałszywy ślad (S4, #448, ADR 0188).
+const DECOY_TOWER_TEXT := "W raporcie zwiadu i w trakcie ataku przeciwnik widzi zwykłą basztę, ty widzisz drewnianą makietę. Makieta nie strzela, nie potrzebuje załogi i jest dużo słabsza od baszty. Nie da się jej ulepszyć."
+const DECOY_TRAPS_TEXT := "Każda gotowa makieta daje %d fałszywe pułapki ponad limit, za darmo. Stawiasz je na ekranie Obrona: Pułapki, potem Fałszywe. Zwiad widzi je jak prawdziwe, w bitwie nie działają. Najwyżej %d makiety na zamek."
+const TRACE_TEXT := "Po badaniu Fałszywe ślady przycisk Ślad na ekranie Obrona wskazuje miejsce, w którym zwiad zobaczy wybrany oddział. Prawdziwego miejsca i trasy patrolu raport nie pokaże, a w bitwie oddział stoi tam, gdzie go postawisz. Zamek ma jeden ślad."
 ## Miejsca w armii z Kwater, Dworu drużyny, Placu łuczniczego i Masztalni (ADR 0168, RecruitmentConfig.ARMY_PER_LEVEL).
 const ARMY_PLACES_TEXT := "Każdy poziom gotowego budynku podnosi limit armii o %d miejsca. Liczy się każdy taki budynek na zamku."
 ## Ekran Zwiady (ScoutPanel) z karty Stanicy zwiadu.
@@ -57,6 +65,9 @@ const SCOUT_LIST_TEXT := "Przycisk z okiem na karcie budynku otwiera Zwiady: zwi
 const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każdy poziom kosztuje też złoto."
 ## Cel zwiadu w Wyprawie (ADR 0162): zasady serwera, czego dane nie mówią.
 const SCOUT_TARGET_TEXT := "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować."
+## Zasięg zwiadu z poziomu budynku i jeden budynek zwiadu na zamek (#392): liczby z ScoutConfig.
+const SCOUT_RANGE_TEXT := "Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu."
+const ONE_SCOUT_BUILDING_TEXT := "W zamku stoi tylko jeden taki budynek."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
 const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku."
 ## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
@@ -68,6 +79,8 @@ const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatk
 ## Bank (#1041, ADR 0148): premia złota (TaxCollector.BANK_PERCENT, dodawana do podatku) i łup złota z zamku
 ## (BattleResult.BANK_GOLD_LOOT_PERCENT), w hasłach Kantora, Poborcy i Kopalni.
 const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem."
+## Prawo targowe (#449, G7): premia złota (TaxCollector.MARKET_PERCENT), w hasłach Poborcy i Kopalni.
+const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
@@ -323,6 +336,7 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
+		out.append(Lang.t(PURCHASE_TEXT))
 	if kind == BuildingTypes.Kind.WATCHTOWER:
 		out.append(Lang.t(WAVE_LIMIT_TEXT))
 	if kind == BuildingTypes.Kind.WAREHOUSE:
@@ -335,6 +349,14 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(SCOUT_LIST_TEXT))
 		out.append(Lang.t(VOUCHER_AD_TEXT))
 		out.append(Lang.t(SCOUT_TARGET_TEXT))
+		out.append(Lang.t(SCOUT_RANGE_TEXT) % [ScoutConfig.LEVEL_PERCENT, ScoutConfig.MAX_PERCENT])
+	if kind == BuildingTypes.Kind.SCOUT_HOUSE or kind == BuildingTypes.Kind.SIGNAL_TOWER:
+		out.append(Lang.t(ONE_SCOUT_BUILDING_TEXT))
+	if kind == BuildingTypes.Kind.DECOY_TOWER:
+		out.append(Lang.t(DECOY_TOWER_TEXT))
+		out.append(Lang.t(DECOY_TRAPS_TEXT) % [DefensePlan.DECOY_TRAPS_PER_TOWER, BuildConfig.DECOY_LIMIT])
+	if kind == BuildingTypes.Kind.DECOY_TOWER or kind == BuildingTypes.Kind.SIGNAL_TOWER:
+		out.append(Lang.t(TRACE_TEXT))
 	if kind == BuildingTypes.Kind.FOUNDRY or kind == BuildingTypes.Kind.ORE_MINE:
 		out.append(Lang.t(FOUNDRY_IRON_TEXT))
 	if kind == BuildingTypes.Kind.SALTPETRE_WORKS:
@@ -357,6 +379,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(BANK_TEXT) % [BuildConfig.short_level(BuildingTypes.Kind.EXCHANGE, BuildingTypes.BANK_LEVEL),
 				TaxCollector.BANK_PERCENT, Hud.tax_label(TaxCollector.MAX_PERCENT),
 				Hud.tax_label(TaxCollector.MAX_PERCENT + TaxCollector.BANK_PERCENT), BattleResult.BANK_GOLD_LOOT_PERCENT])
+	if kind == BuildingTypes.Kind.TAX_COLLECTOR or kind == BuildingTypes.Kind.GOLD_MINE:
+		out.append(Lang.t(MARKET_LAW_TEXT) % TaxCollector.MARKET_PERCENT)
 	if kind == BuildingTypes.Kind.GOLD_MINE or kind == BuildingTypes.Kind.GOLD_FOUNDRY:
 		out.append(Lang.t(GOLD_FOUNDRY_TEXT) % [GoldMine.FOUNDRY_GOLD, GoldMine.gold_per_cycle(1, GoldMine.FOUNDRY_GOLD),
 				GoldMine.gold_per_cycle(1)])
@@ -369,6 +393,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(CROSSFIRE_TEXT))
 	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
 		out.append(Lang.t(text))
+	if BuildingTypes.has_machicolations(kind):
+		out.append(Lang.t(MACHICOLATION_TEXT))
 	if BuildConfig.has_building_slots(kind):
 		var limits: Array = BuildConfig.COUNT_LIMITS[kind]
 		if limits.count(limits[0]) == limits.size():
@@ -508,6 +534,11 @@ static func class_entries() -> Array[Entry]:
 	var column := Entry.new(Lang.t("Kolumna szturmowa"), -1)
 	column.body.append(Lang.t("Po badaniu oddziały ataku złożone tylko z piechoty lekkiej i ciężkiej zaczynają bitwę z wyższym morale."))
 	out.append(column)
+	var targets := Entry.new(Lang.t("Cele w ataku"), -1)
+	targets.body.append(Lang.t("Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje."))
+	targets.body.append(Lang.t("Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców."))
+	targets.body.append(Lang.t("Na końcu idą na donżon. Konnica i machiny mają własne cele."))
+	out.append(targets)
 	var legacy := Entry.new(Lang.t("Dziedzictwo"), -1)
 	legacy.body.append(Lang.t("Jednostki dziedzictwa zdobywasz w sezonie, nie badaniem. Szkoli je Donżon."))
 	legacy.body.append(Lang.t("W ataku najwyżej %d oddział dziedzictwa. W obronie walczy tylko pierwszy.") %

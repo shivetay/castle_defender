@@ -105,7 +105,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O6 | Blanki i krenelaż | III | obrońca na stanowisku −25% obrażeń od strzał; mnoży się po O5 (60% → 45%, z O5 40%, #442; Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0026]]) | G6 |
 | O7 | Brona i most zwodzony | III | Brama z broną: po wyłamaniu opada brona (+50% HP), raz ([[ADR/0057-brona-opada-po-wylamaniu-bramy\|ADR 0057]]) | O6 |
 | O8 | Basteja | III | budynek Basteja (#444): odporniejsza, najpierw bije wroga pod murem | O6 |
-| O9 | Machikuły | III | smoła i kamienie pod murem | O5, O6 |
+| O9 | Machikuły | III | Mur, baszty i Brama od poz. 11: kamienie co 2 s zadają 12 HP każdemu wrogowi pod murem (#445, [[ADR/0187-machikuly-kamienie-pod-murem\|ADR 0187]]) | O5, O6 |
 | O10 | Fosa zalewowa | III | budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław ([[ADR/0037-fosa-wodna-zatrzymuje-taran\|ADR 0037]]) | O3, O6 |
 | O26 | Odwody | III | zadanie obrony Rezerwa ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O6 |
 | O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |
@@ -132,7 +132,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G4 | Kamieniarstwo | I | budynek Kamieniołom (w epoce I od #315) | G1 |
 | G5 | Młyn wodny | II | budynek Młyn (#388, [[ADR/0011-budynki-epoki-ii-od-poziomu-6\|ADR 0011]]) | G2 |
 | G6 | ★ Zaprawa wapienna | II | warunek przejścia II → III | G4 |
-| G7 | Prawo targowe | III | efekt otwarty, do ustalenia w #103 ([[ADR/0022-epoka-iii-szkielet-i-przejscie\|ADR 0022]]); nie dotyczy budynku Targ | G5 |
+| G7 | Prawo targowe | III | +2% złota Kopalni i Poborcy, dodawane do podatku i Banku (#449, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]); nie dotyczy budynku Targ | G5 |
 | G8 | Trójpolówka | III | +25% żywności | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu | G7 |
 | G10 | Saletra | IV | budynki Prochownia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) i Saletrzarnia (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]]): proch i saletra | A12 |
@@ -153,7 +153,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G33 | ★ Bankowość | IV | budynek Kantor: skrzynia złota Poborcy i Kopalni na 10 dób zamiast 7, warunek przejścia IV → V (tylko dla zamków jeszcze w epoce IV); kosztuje 15 zł ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki\|ADR 0175]]) (#1040, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G32, G12 |
 | G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt od #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]) | G10, G23 |
 | G14 | Manufaktury | V | budowa −15% czasu | G9 |
-| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); 20 zł jako technologia przejścia ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13 |
+| G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); 20 zł jako technologia przejścia ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13, G7 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |
 | G17 | Intendentura | VI | oddziały uzupełniają się 30% szybciej | G14 |
 
@@ -214,9 +214,9 @@ Technologia spoza notatki ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 00
 | S1 | Tropiciele | I | zwiad odsłania 20% zamku przeciwnika | — |
 | S2 | Ogniska sygnałowe | I | budynek Wieża ogniowa | — |
 | S3 | Dom zwiadowców | II | budynek Dom zwiadowców, zwiad +10% zasięgu | S1 |
-| S4 | Fałszywe ślady | II | zwiad wroga widzi 1 Twój oddział w złym miejscu | S2 |
+| S4 | Fałszywe ślady | II | zwiad wroga widzi 1 Twój oddział w miejscu, które wskażesz (#448, [[ADR/0188-falszywe-slady-i-falszywe-stanowiska\|ADR 0188]]) | S2 |
 | S5 | Doktryna | III | wybór 1 z 3 doktryn (poniżej), zmiana za opłatą | S3 |
-| S6 | Fałszywe stanowiska | III | budynek Fałszywe stanowiska (atrapy) | S4 |
+| S6 | Fałszywe stanowiska | III | budynek Fałszywe stanowisko: w zwiadzie jak Baszta, daje 2 fałszywe pułapki (#448, [[ADR/0188-falszywe-slady-i-falszywe-stanowiska\|ADR 0188]]) | S4 |
 | S7 | Gołębie pocztowe | IV | budynek Gołębnik, drugi zwiad przed atakiem | S3 |
 | S8 | Sieć szpiegów | IV | 1 darmowy sabotaż dziennie (bez reklamy); w drzewku od #609, efekt z sabotażem w #44 | S5 |
 | S9 | Kartografia wojskowa | V | budynek Biuro kartografów | S7 |

@@ -13,7 +13,7 @@ const MILL_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_work
 const MANOR_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
 ## `private.locked_new_building` z przejściami epok (#1041: Bank z G15, Kantor z G33, Mennica z G32, G30–G33 przy nowych
 ## przejściach I → II, II → III, III → IV i IV → V).
-const TECH_MIGRATION := "res://supabase/migrations/20270201100000_bank.sql"
+const TECH_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
 ## Targ (#408): bez poziomów, jeden na zamek, nie przenosi się.
 const MARKET_MIGRATION := "res://supabase/migrations/20261127190000_market.sql"
 ## Tablica (#707): jak Targ; najnowsza wersja `private.castle_buildings_problem`.
@@ -123,12 +123,13 @@ func test_level_rules_match_game() -> bool:
 	for kind in K.size():
 		# Trofeum sezonu (#822) stoi zawsze na poziomie 1 (serwer: `bad_trophy`, test_trophy)
 		var flat := kind == K.KEEP or kind == K.WATCHTOWER or kind == K.MARKET or kind == K.NOTICE_BOARD \
-				or kind == K.TAX_COLLECTOR or kind == K.TROPHY
+				or kind == K.TAX_COLLECTOR or kind == K.TROPHY or kind == K.DECOY_TOWER
 		assert_eq(BuildingTypes.has_levels(kind), not flat,
-				"tylko donżon, strażnica, Targ, Tablica, Poborca podatkowy i Trofeum sezonu bez poziomów")
+				"tylko donżon, strażnica, Targ, Tablica, Poborca podatkowy, Trofeum sezonu i Fałszywe stanowisko bez poziomów")
 		# budynek złota (#1036) ma 3 poziomy na epokę Dworu, więc przy Dworze 3 (epoka I) też do 3
 		if kind != K.MANOR:
-			assert_eq(BuildConfig.max_level(kind, 3), 1 if flat else 3, "do poziomu Dworu")
+			# Fałszywe stanowisko (#448) stoi na swoim poziomie startowym 11, do którego rośnie granica Dworu
+			assert_eq(BuildConfig.max_level(kind, 3), 1 if flat and kind != K.DECOY_TOWER else 3, "do poziomu Dworu")
 	var techs := str(Ages.TRANSITION_TECHS[0]).replace("\"", "")
 	assert_eq(techs, "[O1, G1, A7, G30]", "technologie przejścia I → II")
 	assert_true(sql.contains("'[\"O1\", \"G1\", \"A7\"]'"), "O1, G1 i A7 w `age_locked`")

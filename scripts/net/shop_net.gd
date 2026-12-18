@@ -71,6 +71,7 @@ const ERROR_TEXT := {
 	"roster_full": "Masz już 3 generałów",
 	"no_gold": "Brakuje złota",
 	"bought": "Już kupione u tego kupca",
+	"season_reset_pending": "Zaczyna się nowy sezon",
 	"update_required": "Zaktualizuj grę",
 	"network": NO_CONNECTION,
 }
@@ -116,6 +117,11 @@ class Offer:
 	var ad := false
 	var daily_limit := 0
 	var used_today := 0
+	## Paczka złota za pieniądze (#894): produkt Google Play, cena z Google („12,99 PLN”) i limit na tydzień.
+	var product := ""
+	var price_text := ""
+	var weekly_limit := 0
+	var weekly_used := 0
 	## Chwila (ms na zegarze `now_ms` z parse_catalog), od której oferta znowu jest do odbioru; 0: teraz.
 	var ready_at_ms := 0
 	## Ikona z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: ikona domyślna typu.

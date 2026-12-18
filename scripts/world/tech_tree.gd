@@ -2,8 +2,8 @@ class_name TechTree
 extends RefCounted
 ## Drzewko technologii MVP (#12): 34 z 131 technologii z notatki, S3, G5 Młyn wodny (#388), 8 technologii perków władcy (#308,
 ## RulerPerks.LINES), O25 Wysunięte straże (#342, strefa obrony), technologie Obrony O5–O10 (#442, epoka II i III;
-## działają O5 Hurdycje, O6 Blanki i krenelaż i O7 Brona (#443, ADR 0057) w bitwie, O8 daje Basztę okrągłą (#444),
-## O10 Fosę wodną (#446, ADR 0037), a efekt O9 wejdzie w jego tickecie z #103, ADR 0026)
+## działają O5 Hurdycje, O6 Blanki i krenelaż, O7 Brona (#443, ADR 0057) i O9 Machikuły (#445, ADR 0187) w bitwie, O8 daje Basztę okrągłą (#444),
+## O10 Fosę wodną (#446, ADR 0037))
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465, Pawężnik od #466)
 ## i A23 Halabarda (Halabardnik, #466)
 ## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); efekt U13 wejdzie w osobnym tickecie,
@@ -35,8 +35,11 @@ extends RefCounted
 ## wymaga G31 i G23) pozwala przebudować Odlewnię złota na poziomie 7 w Mennicę: Kopalnia +2 zł na cykl (GoldMine.MINT_GOLD).
 ## G33 Bankowość (#1040, epoka IV, ★ IV → V, wymaga G32 i G12) stawia Kantor: skrzynia złota Poborcy i Kopalni mieści
 ## TaxCollector.EXCHANGE_CAP_DAYS dób zamiast CAP_DAYS.
-## G15 Bank i weksle (#1041, epoka V, ★ V → VI od #1084, wymaga G33 i G13) pozwala przebudować Kantor na poziomie 13 w Bank:
+## G7 Prawo targowe (#449, epoka III, bez ★, wymaga G5): +2% złota Kopalni i Poborcy (TaxCollector.MARKET_PERCENT).
+## G15 Bank i weksle (#1041, epoka V, ★ V → VI od #1084, wymaga G33, G13 i G7) pozwala przebudować Kantor na poziomie 13 w Bank:
 ## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
+## S4 Fałszywe ślady (#448, ADR 0188, epoka II, bez ★, wymaga S2): jeden ślad oddziału dla zwiadu (DefensePlan.trace_squad).
+## S6 Fałszywe stanowiska (#448, ADR 0188, epoka III, bez ★, wymaga S4): budynek Fałszywe stanowisko i fałszywe pułapki.
 ## G29 Powroźnictwo (#819, ADR 0101, epoka II, wymaga G20) stawia Powroźnika: lina dla Taranu i Perriery.
 ## Artyleria epoki IV (#626, ADR 0078): A13 Bombardy (Taraśnica i Bombarda) i A14 Kule żeliwne (Kolubryna i +30% kul
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
@@ -141,7 +144,7 @@ const TECHS: Array = [
 	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Basteja", Branch.DEFENSE, 2, false, ["O6"], "budynek Basteja: odporniejsza, najpierw bije wroga pod murem"],
-	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "smoła i kamienie pod murem (efekt wkrótce)"],
+	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem"],
 	["O10", "Fosa zalewowa", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław"],
 	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
@@ -173,11 +176,12 @@ const TECHS: Array = [
 	["G22", "Węglarstwo", Branch.ECONOMY, 2, false, ["G1"], "budynek Mielerz: węgiel drzewny z drewna (#462)"],
 	["G23", "Górnictwo rudy", Branch.ECONOMY, 2, false, ["G4", "G22"], "budynek Kopalnia rudy: żelazo z kamienia i węgla (#462)"],
 	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV"],
+	["G7", "Prawo targowe", Branch.ECONOMY, 2, false, ["G5"], "+2% złota Kopalni i Poborcy"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynki Prochownia i Saletrzarnia: proch i saletra"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],
-	["G15", "Bank i weksle", Branch.ECONOMY, 4, true, ["G33", "G13"], "Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI"],
+	["G15", "Bank i weksle", Branch.ECONOMY, 4, true, ["G33", "G13", "G7"], "Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],
@@ -191,6 +195,8 @@ const TECHS: Array = [
 	["S1", "Tropiciele", Branch.SPECIAL, 0, false, [], "budynek Stanica zwiadu, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika"],
 	["S2", "Ogniska sygnałowe", Branch.SPECIAL, 0, false, [], "budynek Wieża ogniowa"],
 	["S3", "Dom zwiadowców", Branch.SPECIAL, 1, false, ["S1"], "Stanica zwiadu staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy"],
+	["S4", "Fałszywe ślady", Branch.SPECIAL, 1, false, ["S2"], "jeden oddział załogi zostawia zwiadowcom fałszywy ślad w innym miejscu"],
+	["S6", "Fałszywe stanowiska", Branch.SPECIAL, 2, false, ["S4"], "budynek Fałszywe stanowisko: w zwiadzie wygląda jak baszta i daje 2 fałszywe pułapki"],
 	["S5", "Doktryna", Branch.SPECIAL, 2, false, ["S3"], "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka"],
 	["S14", "Kancelaria władcy", Branch.SPECIAL, 2, false, ["S5"], "pozwala zamienić umiejętność władcy na silniejszą: A63 albo O29"],
 	["S8", "Sieć szpiegów", Branch.SPECIAL, 3, false, ["S5"], "1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce)"],

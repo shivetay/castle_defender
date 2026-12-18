@@ -10,7 +10,8 @@ extends RefCounted
 ## zniknięcie Odlewni i przebudowa na Mennicę zamykają okres jak zmiana poziomu. Gotowy Bank (#1041, Kantor od poziomu
 ## BuildingTypes.BANK_LEVEL) dokłada TaxCollector.BANK_PERCENT złota cykli: rachunek w setnych złotego (`cents`), wypłata
 ## całe złote w dół, a resztę setnych serwer przenosi dalej (`castle_tax.mine_cents`), jak resztę podatku Poborcy. Pojawienie
-## się albo zniknięcie Banku zamyka okres jak zmiana poziomu. Liczby TYMCZASOWE.
+## się albo zniknięcie Banku zamyka okres jak zmiana poziomu. Zbadane Prawo targowe (#449, G7) dokłada tak samo
+## TaxCollector.MARKET_PERCENT, ale jego zbadanie nie przerywa cyklu w toku. Liczby TYMCZASOWE.
 ## Cykl poziomów 1, 2 i 3 (ms); od poziomu 4 wzwyż cykl ostatniego wpisu (8 h).
 const CYCLE_MS: Array[int] = [24 * 3600 * 1000, 16 * 3600 * 1000, 8 * 3600 * 1000]
 ## Złoto za cykl na poziomach 1–3; każdy poziom ponad BASE_LEVELS dokłada GROWTH_GOLD.
@@ -56,16 +57,16 @@ static func gold_per_day(level: int, bonus: int = 0) -> int:
 
 
 ## Najwięcej złota w pełnej skrzyni: najwyższy poziom z premią Mennicy, pełne cykle w skrzyni z Kantorem, z premią Banku
-## (#1041) i resztą setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
+## (#1041), Prawem targowym (#449) i resztą setnych z wcześniejszych rachunków. Większa liczba z serwera to błąd.
 static func gold_max() -> int:
 	@warning_ignore("integer_division")
-	return (cap_ms(true) / cycle_ms(MAX_LEVEL) * gold_per_cycle(MAX_LEVEL, MINT_GOLD) * (100 + TaxCollector.BANK_PERCENT) + 99) / 100
+	return (cap_ms(true) / cycle_ms(MAX_LEVEL) * gold_per_cycle(MAX_LEVEL, MINT_GOLD) * (100 + TaxCollector.bonus_percent(true, true)) + 99) / 100
 
 
-## Złoto `open` cykli na poziomie `level` z premią `bonus` w setnych złotego, z Bankiem `bank` (#1041) większe o
-## TaxCollector.BANK_PERCENT (jak w `public.tax_status` i `public.claim_tax`).
-static func gold_cents(open: int, level: int, bonus: int, bank: bool) -> int:
-	return maxi(open, 0) * gold_per_cycle(level, bonus) * (100 + TaxCollector.bank_percent(bank))
+## Złoto `open` cykli na poziomie `level` z premią `bonus` w setnych złotego, z Bankiem `bank` (#1041)
+## i Prawem targowym `market` (#449) większe o TaxCollector.bonus_percent (jak w `public.tax_status` i `public.claim_tax`).
+static func gold_cents(open: int, level: int, bonus: int, bank: bool, market: bool = false) -> int:
+	return maxi(open, 0) * gold_per_cycle(level, bonus) * (100 + TaxCollector.bonus_percent(bank, market))
 
 
 ## Premia do cyklu Kopalni z Odlewni złota na poziomie `level` (jak w `private.mine_bonus`): od poziomu
@@ -129,14 +130,15 @@ static func open_cycles(since_ms: int, level: int, banked_ms: int, now_ms: int, 
 
 ## Złoto Kopalni w skrzyni jak w `public.tax_status`: złoto okresów zamkniętych (`banked_gold`, po stawkach dawnych
 ## poziomów) i pełne cykle bieżącego okresu po stawce poziomu `level` z premią `bonus`, w skrzyni z Kantorem
-## `exchange` (#1040) większej. Z Bankiem `bank` (#1041) złoto cykli rośnie o TaxCollector.BANK_PERCENT, liczone w setnych
+## `exchange` (#1040) większej. Z Bankiem `bank` (#1041) i Prawem targowym `market` (#449) złoto cykli rośnie o TaxCollector.bonus_percent, liczone w setnych
 ## z resztą `cents` z wcześniejszych rachunków, całe złote w dół (reszta: `(cents + gold_cents(...)) % 100`). Zwraca
 ## [złoto, czas w skrzyni w ms].
 static func pending(banked_gold: int, banked_ms: int, since_ms: int, level: int, now_ms: int, bonus: int = 0,
-		exchange: bool = false, bank: bool = false, cents: int = 0) -> Array[int]:
+		exchange: bool = false, bank: bool = false, cents: int = 0,
+		market: bool = false) -> Array[int]:
 	var open := open_cycles(since_ms, level, banked_ms, now_ms, exchange)
 	@warning_ignore("integer_division")
-	return [maxi(banked_gold, 0) + (clampi(cents, 0, 99) + gold_cents(open, level, bonus, bank)) / 100,
+	return [maxi(banked_gold, 0) + (clampi(cents, 0, 99) + gold_cents(open, level, bonus, bank, market)) / 100,
 			clampi(banked_ms, 0, cap_ms(true)) + open * cycle_ms(level)]
 
 
