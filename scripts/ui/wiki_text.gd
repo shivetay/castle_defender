@@ -488,6 +488,7 @@ static func class_entries() -> Array[Entry]:
 	legacy.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.LEGACY)))
 	out.append(legacy)
 	out.append(battle_end_entry())
+	out.append(morale_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -507,6 +508,16 @@ static func battle_end_entry() -> Entry:
 	e.body.append(Lang.t("Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).")
 			% Hud.format_time(BattleConfig.TIME_LIMIT_S * 1000))
 	e.body.append(Lang.t("Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki."))
+	return e
+
+
+## Morale oddziału: kiedy się wycofuje, kiedy bije mocniej i co daje Kodeks rycerski (U5, #606, ADR 0189).
+static func morale_entry() -> Entry:
+	var e := Entry.new(Lang.t("Morale"), -1)
+	e.body.append(Lang.t("Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.")
+			% [BattleConfig.MORALE_ROUT, BattleConfig.MORALE_HIGH])
+	e.body.append(Lang.t("Badanie Kodeks rycerski (epoka III) trzyma morale załogi twojego zamku na co najmniej %d, dopóki oddział nie straci %d%% ludzi. Potem resztka może się wycofać. W ataku nie działa.")
+			% [BattleConfig.MORALE_U5_MIN, BattleConfig.MORALE_U5_LOSS_PERCENT])
 	return e
 
 
