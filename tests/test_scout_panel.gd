@@ -74,7 +74,7 @@ func test_card_button() -> bool:
 	var rects := Hud.card_rects(VIEW, false, false, false, false, false, false, true)
 	var at := rects[2].get_center()
 	assert_eq(Hud.target_at(at, VIEW, LEFT, RIGHT, false, true, false, false, false, false, false, false, false, false,
-			false, false, false, false, true), Hud.Target.CARD + B.SCOUTS, "dotyk trafia w Zwiady")
+			false, false, false, true), Hud.Target.CARD + B.SCOUTS, "dotyk trafia w Zwiady")
 	return true
 
 
