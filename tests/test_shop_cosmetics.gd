@@ -53,7 +53,7 @@ func test_bad_rows_skipped() -> bool:
 	var bad: Array[Dictionary] = [
 		_row(2, "pennant", 0), _row(3, null, 6), _row(4, 6, 6), _row(5, ShopNet.COSMETIC_SET, -1),
 		_row(6, ShopNet.COSMETIC_SET, 256), _row(7, ShopNet.COSMETIC_SET, "6"),
-		_row(9, ShopNet.COSMETIC_SET, PortraitSets.SHOP_FIRST + PortraitSets.SHOP_COUNT),
+		_row(9, ShopNet.COSMETIC_SET, PortraitSets.TOTAL),
 		_row(10, ShopNet.COSMETIC_ORNAMENT, PortraitOrnaments.COUNT), _row(11, ShopNet.COSMETIC_SET, 6, 0),
 		_row(12, ShopNet.COSMETIC_SET, 6, null),
 	]

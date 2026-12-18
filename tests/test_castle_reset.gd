@@ -97,6 +97,7 @@ func test_reset_ok_next_start_inserts_fresh_castle() -> bool:
 	_sync(c)
 	assert_eq(c.sent_requests.size(), 0, "do przeładowania sceny stary zamek nie idzie na serwer")
 	SupabaseSession.clear(SESSION_PATH)
+	c.restart_done()  # gra usunęła zapis (#1212)
 	c.free()
 	# po przeładowaniu sceny: zapisu nie ma, serwer nie ma zamku
 	var next := _client(-1, true, true)

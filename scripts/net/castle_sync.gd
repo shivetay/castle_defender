@@ -72,10 +72,14 @@ class SyncState:
 	## Sezon, z którego jest zamek na telefonie (#813); -1: nieznany (zamek sprzed sezonów albo przed pierwszym
 	## założeniem zamku na tym telefonie).
 	var season := -1
+	## Serwer usunął zamek („Zacznij od nowa”), a gra jeszcze nie zaczęła nowego (#1212): gracz mógł ją zamknąć na wyborze
+	## władcy. Dopóki tak jest, stary zamek z telefonu nie idzie na serwer.
+	var restart_pending := false
 
 	func to_dict() -> Dictionary:
 		return {"player_id": player_id, "revision": revision, "force_push": force_push,
-				"restore_pending": restore_pending, "nickname": nickname, "season": season}
+				"restore_pending": restore_pending, "nickname": nickname, "season": season,
+				"restart_pending": restart_pending}
 
 	## Sezon zamku na telefonie dla konta `user_id`; stan innego konta liczy się jak brak stanu.
 	func season_for(user_id: String) -> int:
@@ -84,6 +88,10 @@ class SyncState:
 	## Czy na konto `user_id` czeka nieskończone przywrócenie zamku.
 	func restore_pending_for(user_id: String) -> bool:
 		return restore_pending and player_id == user_id
+
+	## Czy konto `user_id` ma już usunięty zamek i czeka na start od nowa.
+	func restart_pending_for(user_id: String) -> bool:
+		return restart_pending and player_id == user_id
 
 	## Rewizja dla konta `user_id`; stan innego konta liczy się jak brak stanu.
 	func revision_for(user_id: String) -> int:
@@ -97,6 +105,7 @@ class SyncState:
 		s.restore_pending = bool(d.get("restore_pending", false))
 		s.nickname = str(d.get("nickname", ""))
 		s.season = maxi(-1, int(d.get("season", -1)))
+		s.restart_pending = bool(d.get("restart_pending", false))
 		return s
 
 	func save(path: String = PATH) -> Error:

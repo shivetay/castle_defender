@@ -142,6 +142,54 @@ const PATTERNS := {
 		".KggGgggFwwwwwFggGgggK",
 		".KgGggGgFwwwwwFgGgGggK",
 	],
+	Rulers.JARL: [
+		"......................",
+		"......................",
+		".........KKKK.........",
+		".......KKLMMmKK.......",
+		"......KLMMLMMMmK......",
+		"......KLMMLMMMmK.KKK..",
+		".....KLLLLLLLLLMKKLMK.",
+		".....KLKKKLMKKKmKLLMK.",
+		".....KLKsKLMKsKmKLMMK.",
+		".....KMLLLMMLLMmKKLMK.",
+		"......KsSsMmsSsK.KKKK.",
+		"......KQQQzzQQqK..KoK.",
+		"......KQzQKKQQqK..KoK.",
+		"......KqQzQQQQqK..KoK.",
+		"....KKKKQzQQQqKKKKKoK.",
+		"...KrrKQqKqqKQqKrrKoK.",
+		"..KrrRKqQKMMKqQKRrrKK.",
+		"..KrrRKyxKMmKyxKRrrRK.",
+		".KrrrRKQqKmMKQqKRrrrRK",
+		".KrrrRKQqKMmKQqKRrrrRK",
+		".KrrrrRKKmMmMKKRrrrrRK",
+		".KrrrrRKkkkkkkKRrrrrRK",
+	],
+	Rulers.KONUNG: [
+		"......................",
+		"......................",
+		".........KKKK.........",
+		".......KKGGGgKK.......",
+		"......KGGgGGGggK......",
+		"......KxTxxxxxyK......",
+		".....KKxyxrrxyyKK.....",
+		".....KGKssssssKgK.....",
+		".....KGggssSggSgK.....",
+		".....KGsKsssKsSgK.....",
+		".....KGssssSssSgK.....",
+		".....KGGGGSSGGggK.....",
+		".....KGGGGKKGGggK.....",
+		"....KKgGGgGGGgGgKK....",
+		"...KbBKGGGGgGGgKbBK...",
+		"..KBbBbKGGgGGgKBbBbK..",
+		".KbBbbBbKGGGgKbBbbBbK.",
+		".KBbBbBbbKGgKbBbBbBbK.",
+		".KbBbBbbBbKKbBbbBbBbK.",
+		".KVKBbBbBKxTKbBbBbKVK.",
+		".KVVKKBbKxTyyKbBKKVVK.",
+		".KVVvvKKvKyyKvKKvvVVK.",
+	],
 }
 
 ## Legenda wzorów generałów: obrys, skóra, metal (m, M, L), broda (b, B), siwizna (g, G), futro (f, F),
@@ -585,6 +633,8 @@ const LOCKED_PATTERN: Array[String] = [
 ]
 ## Legenda władców sezonowych: legenda generałów i dwa odcienie złota (y ciemne, Y jasne, T łańcuch).
 static var seasonal_legend: Dictionary = _seasonal_legend()
+## Legenda wikingów (#1212): legenda władców sezonowych, rude warkocze, skóra i morski płaszcz.
+static var viking_legend: Dictionary = _viking_legend()
 
 ## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
 const GENERAL_KEY := "_general_%d"
@@ -597,8 +647,14 @@ static var _cache: Dictionary[String, ImageTexture] = {}
 ## Obraz portretu: wzór w kole o średnicy SIZE, pierścień i obrys na brzegu, poza kołem przezroczysto.
 static func ruler_image(ruler_id: String) -> Image:
 	var id := ruler_id if PATTERNS.has(ruler_id) else Rulers.DEFAULT
-	var legend: Dictionary = seasonal_legend if Rulers.is_seasonal(id) else LEGEND
-	return _circle(PATTERNS[id], legend, Palette.WATER[1], Palette.THATCH[1])
+	return _circle(PATTERNS[id], ruler_legend(id), Palette.WATER[1], Palette.THATCH[1])
+
+
+## Znaki wzoru władcy `id` i ich kolory.
+static func ruler_legend(id: String) -> Dictionary:
+	if Rulers.is_viking(id):
+		return viking_legend
+	return seasonal_legend if Rulers.is_seasonal(id) else LEGEND
 
 
 static func _seasonal_legend() -> Dictionary:
@@ -606,6 +662,17 @@ static func _seasonal_legend() -> Dictionary:
 	out["y"] = Palette.THATCH[1]
 	out["Y"] = Palette.THATCH[0]
 	out["T"] = Palette.THATCH[2]
+	return out
+
+
+static func _viking_legend() -> Dictionary:
+	var out: Dictionary = _seasonal_legend()
+	out["q"] = Palette.ROOF_TILE_RED[2]
+	out["Q"] = Palette.AGE_IV_ACCENT
+	out["z"] = Palette.TRAP
+	out["k"] = Palette.TIMBER[1]
+	out["v"] = Palette.WATER[0]
+	out["V"] = Palette.AGE_II_ACCENT
 	return out
 
 

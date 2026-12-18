@@ -710,6 +710,7 @@ func accept_google_account() -> bool:
 	sync_state.revision = -1
 	sync_state.force_push = false
 	sync_state.restore_pending = true
+	sync_state.restart_pending = false
 	sync_state.season = -1
 	sync_state.save(sync_path)
 	_checked_user = ""
@@ -1051,7 +1052,8 @@ func load_rulers() -> bool:
 	return _rulers_send(RulerCall.STATE, RulerNet.state_request())
 
 
-## Wybór władcy na trwający sezon (#871); odpowiedź w `ruler_chosen`. False: brak sieci albo inne żądanie trwa.
+## Wybór władcy na trwający sezon (#871) albo wikinga do nowego zamku (#1212); odpowiedź w `ruler_chosen`. False: brak
+## sieci albo inne żądanie trwa.
 func choose_ruler(ruler: String) -> bool:
 	return _rulers_send(RulerCall.CHOOSE, RulerNet.choose_request(ruler))
 
@@ -1064,6 +1066,11 @@ func save_ruler_prefs(order: Array[String]) -> bool:
 ## Czy żądanie władców jest w drodze.
 func is_rulers_pending() -> bool:
 	return _rulers_call != RulerCall.NONE
+
+
+## Czy stan władców właśnie się pobiera (`rulers_loaded` jeszcze przyjdzie).
+func is_rulers_loading() -> bool:
+	return _rulers_call == RulerCall.STATE
 
 
 ## Obsługa odpowiedzi `rulers` (bez sieci, wołana też z testów). Udany wybór i kolejność trafiają też do `rulers`,
@@ -1084,7 +1091,9 @@ func handle_rulers(call: int, result: int, code: int, body: String) -> void:
 			if error.is_empty() and ruler.is_empty():
 				error = REJECTED_ERROR
 			if error.is_empty() and rulers != null:
-				rulers.chosen = ruler
+				rulers.castle = ruler if Rulers.is_viking(ruler) else ""
+				if not Rulers.is_viking(ruler) and rulers.season > 0:
+					rulers.chosen = ruler
 			ruler_chosen.emit(ruler, error)
 		RulerCall.PREFS:
 			var error := edge_error(result, code, body)
@@ -2302,17 +2311,26 @@ func handle_reset(result: int, code: int, body: String) -> void:
 	castle_reset_done.emit(error)
 
 
-## Zamek tego konta zniknął z serwera po resecie: stan synchronizacji zaczyna od zera (bez sezonu, który zostaje).
+## Zamek tego konta zniknął z serwera po resecie: stan synchronizacji zaczyna od zera (bez sezonu, który zostaje)
+## i pamięta, że gra ma zacząć od nowa, aż do `restart_done`.
 func _forget_castle() -> void:
 	var season := sync_state.season_for(user_id())
 	sync_state = CastleSync.SyncState.new()
 	sync_state.player_id = user_id()
 	sync_state.season = season
+	sync_state.restart_pending = true
 	sync_state.save(sync_path)
 	_castle_dirty = false
 	_nickname_dirty = false
 	_force_pull = false
 	_base_revision = -1
+
+
+## Stary zamek zniknął już z telefonu (#1212): następny zapis to nowy zamek i może iść na serwer.
+func restart_done() -> void:
+	if sync_state.restart_pending:
+		sync_state.restart_pending = false
+		sync_state.save(sync_path)
 
 
 func _on_reset_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
@@ -2599,6 +2617,11 @@ func _castle_pump() -> void:
 		return
 	if not is_online() or (_rest == null and not fake_transport) or user_id().is_empty():
 		return
+	if sync_state.restart_pending_for(user_id()):
+		# gra zamknięta między usunięciem zamku na serwerze a nowym zamkiem (#1212): kończymy „Zacznij od nowa”
+		_castle_hold = true
+		castle_reset_done.emit("")
+		return
 	if _checked_user != user_id():
 		_castle_send(CastleCall.GET, HTTPClient.METHOD_GET, CastleSync.read_path(user_id()), {}, false)
 		return
@@ -2655,6 +2678,7 @@ func _castle_on_get(row: Dictionary) -> bool:
 				sync_state.player_id = uid
 				sync_state.revision = -1
 				sync_state.season = -1
+				sync_state.restart_pending = false
 			sync_state.restore_pending = true
 			sync_state.save(sync_path)
 			var id := CastleSync.identity_from_row(row)
@@ -2710,6 +2734,7 @@ func _note_season(season: int) -> void:
 		sync_state.player_id = uid
 		sync_state.revision = -1
 		sync_state.restore_pending = false
+		sync_state.restart_pending = false
 	sync_state.season = season
 	sync_state.save(sync_path)
 
@@ -2731,6 +2756,7 @@ func _castle_saved(revision: int) -> void:
 	if sync_state.player_id != user_id():
 		sync_state.season = -1
 	sync_state.player_id = user_id()
+	sync_state.restart_pending = false
 	sync_state.revision = revision
 	sync_state.force_push = false
 	sync_state.save(sync_path)

@@ -45,7 +45,8 @@ func _names() -> Array[String]:
 			RecruitmentConfig.CLASS_NAMES, AttackPlan.MANOEUVRE_NAMES, DefensePlan.TASK_NAMES,
 			DefensePlan.TOWER_PRIORITY_NAMES, TrapConfig.NAMES, TechTree.BRANCH_NAMES, Generals.NAMES, Generals.PERK_NAMES, Generals.PERK_DESC, Generals.THEME_NAMES,
 			Generals.SPEC_NAMES, RulerPerks.NAMES, Rulers.NAMES.values(), CastleDoctrine.NAMES, BattleResult.STAR_NAMES,
-			AttackSide.NAMES, SeasonLadder.NAMES, SeasonLadder.NAMES_GEN, BotRoster.NAMES, PortraitSets.SHOP_NAMES]:
+			AttackSide.NAMES, SeasonLadder.NAMES, SeasonLadder.NAMES_GEN, BotRoster.NAMES, PortraitSets.SHOP_NAMES,
+			PortraitSets.VIKING_NAMES, PortraitOrnaments.NAMES]:
 
 		for s: Variant in list:
 			out.append(str(s))

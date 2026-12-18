@@ -1,6 +1,7 @@
 # ADR 0192: Władcy wikingowie Jarl i Konung: płatny styl z perkiem, wyglądem i wałem zamiast ostrokołu
 
 - **Status:** przyjęty
+- **Uściślenie (18.12.2026, #1212):** pkt 10 na razie bez startu sezonu; wikinga wybiera się tylko po „Zacznij od nowa”
 - **Data:** 2026-12-18
 - **Issue:** #270
 

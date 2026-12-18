@@ -9,6 +9,8 @@ extends RefCounted
 ## są takie same jak na serwerze. Liczby perków są tymczasowe (ADR 0096); działają w grze od #872: w bitwie
 ## (Battle.set_ruler, BuildGrid.ruler obrońcy), w łupie z PvP (BattleResult), w szkoleniu i utrzymaniu armii (Recruitment),
 ## w produkcji (Economy.rates) i w czasie budowy (BuildQueue). Te same liczby liczy serwer (migracja `*_ruler_innate_perks.sql`).
+## Wikingowie (#270, ADR 0192): Jarl i Konung, władcy na jeden zamek. Gracz wybiera ich tylko przy nowym zamku, gdy ma
+## ich na serwerze (RulerNet.State.vikings). Perki dojdą w #1213, do tego czasu nie mają premii.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -20,6 +22,11 @@ const WODZ := "wodz"
 ## Władcy sezonowi w stałej kolejności draftu (jak `private.season_ruler_ids` na serwerze).
 const SEASONAL: Array[String] = [WOJEWODA, STAROSTA, KOMES, WODZ]
 
+const JARL := "jarl"
+const KONUNG := "konung"
+## Wikingowie w kolejności z katalogu (jak `private.viking_ruler_ids` na serwerze).
+const VIKINGS: Array[String] = [JARL, KONUNG]
+
 ## Nazwy władców w UI.
 const NAMES := {
 	DEFAULT: "Kasztelan",
@@ -27,6 +34,8 @@ const NAMES := {
 	STAROSTA: "Starosta",
 	KOMES: "Komes",
 	WODZ: "Wódz",
+	JARL: "Jarl",
+	KONUNG: "Konung",
 }
 
 ## Perk wrodzony władcy (#308): plus i minus jedną linią albo pusty napis. Domyślny władca nie ma żadnego.
@@ -36,6 +45,8 @@ const INNATE := {
 	STAROSTA: "Drewno i kamień +15%, morale obrony -10",
 	KOMES: "Pułapki +20%, budowa gospodarcza +10% czasu",
 	WODZ: "Morale ataku +10 na start, łup z PvP -10%",
+	JARL: "",
+	KONUNG: "",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -73,6 +84,10 @@ static func perk_text(id: String) -> String:
 
 static func is_seasonal(id: String) -> bool:
 	return SEASONAL.has(id)
+
+
+static func is_viking(id: String) -> bool:
+	return VIKINGS.has(id)
 
 
 static func is_known(id: String) -> bool:

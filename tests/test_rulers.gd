@@ -53,13 +53,13 @@ func test_seasonal_rulers_match_server() -> bool:
 ## Portret każdego władcy: 22×22, deterministyczny, inny niż pozostałe; nieznany dostaje Kasztelana.
 func test_portraits() -> bool:
 	var seen: Array[PackedByteArray] = []
-	for id: String in [Rulers.DEFAULT] + Rulers.SEASONAL:
+	for id: String in [Rulers.DEFAULT] + Rulers.SEASONAL + Rulers.VIKINGS:
 		var rows: Array = PortraitArt.PATTERNS[id]
 		assert_eq(rows.size(), PortraitArt.SIZE, "%s: wiersze" % id)
 		for row: String in rows:
 			assert_eq(row.length(), PortraitArt.SIZE, "%s: szerokość wiersza" % id)
 			for ch in row:
-				var legend: Dictionary = PortraitArt.seasonal_legend if Rulers.is_seasonal(id) else PortraitArt.LEGEND
+				var legend := PortraitArt.ruler_legend(id)
 				assert_true(ch == "." or legend.has(ch), "%s: znak %s w legendzie" % [id, ch])
 		var img := PortraitArt.ruler_image(id)
 		assert_eq(img.get_size(), Vector2i(PortraitArt.SIZE, PortraitArt.SIZE), "%s: rozmiar" % id)
