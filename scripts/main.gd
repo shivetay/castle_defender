@@ -2234,6 +2234,9 @@ func _wave_reward_limit() -> int:
 func _update_battle() -> void:
 	var b := battle_view.battle
 	_update_skip()
+	# rząd oddziałów obok generała: w ataku strona atakującego, w obronie i powtórce obrońcy
+	hud.battle_side = Battle.Side.ATTACKER if _attacking else Battle.Side.DEFENDER
+	hud.battle_squads = b.squad_tally(hud.battle_side)
 	var left_ms := (BattleConfig.time_limit_ticks() - b.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:

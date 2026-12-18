@@ -198,3 +198,37 @@ func test_general_kind_of_battle_side() -> bool:
 	assert_eq(Hud.general_kind_of(b, Battle.Side.DEFENDER), -1, "obrońca bez komendanta")
 	assert_eq(Hud.general_kind_of(null, Battle.Side.ATTACKER), -1, "bez bitwy")
 	return true
+
+
+
+## Rząd oddziałów obok generała: obok medalionu na wysokości Tempa, bez generała od lewej krawędzi. Pełna fala
+## (8 oddziałów z pełną rezerwą, „+10”) mieści się w jednym wierszu przed Tempem; więcej oddziałów schodzi do
+## następnego wiersza. Plakietki nie nachodzą na siebie i nie łapią dotyku.
+func test_squad_row_fits_before_speed() -> bool:
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var tempo := Hud.mode_column_rect(b.y, 0)
+	var portrait := Hud.battle_portrait_rect(b.x)
+	var wave := AttackPlan.MAX_SQUADS_BY_AGE.max() as int
+	var squads: Array[Vector3i] = []
+	for i in wave * 2:
+		squads.append(Vector3i(UnitTypes.Unit.AXE_WARRIOR, RecruitmentConfig.SQUAD_SIZE, Battle.SquadState.RESERVE))
+	var rects := Hud.squad_rects(b.x, b.y, true, squads)
+	assert_eq(rects[0].position, Vector2(portrait.end.x + Hud.SQUAD_GAP, tempo.position.y), "obok medalionu, na wysokości Tempa")
+	assert_eq(rects[wave - 1].position.y, rects[0].position.y, "pełna fala w jednym wierszu")
+	assert_true(rects[rects.size() - 1].position.y > rects[0].position.y, "więcej oddziałów w następnym wierszu")
+	for i in rects.size():
+		assert_true(rects[i].end.x < tempo.position.x, "plakietka przed Tempem (%d)" % i)
+		assert_true(rects[i].position.x >= portrait.end.x, "plakietka na prawo od medalionu (%d)" % i)
+		for j in range(i + 1, rects.size()):
+			assert_true(not rects[i].intersects(rects[j]), "plakietki %d i %d nie nachodzą na siebie" % [i, j])
+	assert_eq(Hud.squad_rects(b.x, b.y, false, squads)[0].position.x, b.x, "bez generała od lewej krawędzi")
+	assert_eq(Hud.squad_text(Vector3i(0, 12, Battle.SquadState.RESERVE)), "+12", "rezerwa z plusem")
+	assert_eq(Hud.squad_text(Vector3i(0, 0, Battle.SquadState.BROKEN)), "0", "rozbity oddział")
+	var hud := Hud.new()
+	hud.battle = true
+	assert_true(not hud.shows_battle_squads(), "bez oddziałów bez rzędu")
+	hud.battle_squads = squads
+	assert_true(hud.shows_battle_squads(), "z oddziałami rząd")
+	assert_eq(Hud.target_at(rects[0].get_center(), VIEW, b.x, b.y, false, false, true), T.NONE, "rząd bez dotyku")
+	hud.free()
+	return true

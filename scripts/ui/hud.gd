@@ -289,8 +289,12 @@ var card_tax_locked := false
 var card_tax_armed := -1
 ## Napis przycisku tempa, np. „Tempo ×2”.
 var speed_label := Lang.t("Tempo ×1")
-## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret pod Tempem, a Pomiń pod portretem.
+## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret w lewym górnym rogu.
 var battle_general := -1
+## Oddziały strony gracza w bitwie (Battle.squad_tally): rząd obok generała, odświeżany co klatkę przez Main.
+var battle_squads: Array[Vector3i] = []
+## Strona gracza w bitwie (Battle.Side): kolor ramek oddziałów na polu.
+var battle_side := Battle.Side.ATTACKER
 ## Szybka bitwa (#260): przycisk Pomiń pod tempem (tylko bitwa przez serwer, poza samouczkiem i powtórką),
 ## czy gracza na nią stać i czy czeka na drugie dotknięcie.
 var skip_shown := false
@@ -377,6 +381,42 @@ static func column_rect(right: float, i: int, icons: bool = false) -> Rect2:
 ## żeby po prawej zostały tylko Tempo i Pomiń. Bez dotyku.
 static func battle_portrait_rect(left: float) -> Rect2:
 	return Rect2(Vector2(left, mode_column_top(0)), GeneralCard.MEDAL)
+
+
+## Plakietka oddziału w rzędzie obok generała: ramka z ikoną jednostki (PixelIcons.SIZE + 2) i liczba fontem 8 px.
+const SQUAD_BADGE := PixelIcons.SIZE + 2
+const SQUAD_CHIP_H := SQUAD_BADGE + 2
+## Odstęp między plakietkami oddziałów i od medalionu generała.
+const SQUAD_GAP := 3
+
+
+## Napis plakietki oddziału `squad` (Battle.squad_tally): żywi, a rezerwa, która nie weszła, z plusem.
+static func squad_text(squad: Vector3i) -> String:
+	return ("+%d" if squad.z == Battle.SquadState.RESERVE else "%d") % squad.y
+
+
+## Plakietki oddziałów w rzędzie (bez dotyku): obok medalionu generała (`general`), a bez niego od lewej krawędzi
+## treści, na wysokości Tempa. Plakietka, która dosięgłaby Tempa (`right`: prawa krawędź treści), schodzi do
+## następnego wiersza (przy wielu falach armia ma więcej oddziałów niż mieści jeden rząd).
+static func squad_rects(left: float, right: float, general: bool, squads: Array[Vector3i]) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var start := left + (GeneralCard.MEDAL.x + SQUAD_GAP if general else 0.0)
+	var limit := mode_column_rect(right, 0).position.x - SQUAD_GAP
+	var x := start
+	var y := mode_column_top(0)
+	for sq in squads:
+		var w := SQUAD_BADGE + 2 + PixelFont.text_width(squad_text(sq)) + 1
+		if x > start and x + w > limit:
+			x = start
+			y += SQUAD_CHIP_H + 1
+		out.append(Rect2(x, y, w, SQUAD_CHIP_H))
+		x += w + SQUAD_GAP
+	return out
+
+
+## Czy rząd oddziałów jest widoczny: w bitwie bez nakładki, gdy strona gracza ma oddziały.
+func shows_battle_squads() -> bool:
+	return battle and not overlay and not battle_squads.is_empty()
 
 
 ## Rodzaj generała strony `side` w bitwie `b` albo -1 (#597).
