@@ -63,8 +63,8 @@ select is((select array_agg(name_pl || ' / ' || name_en order by item) from publ
     'Jaskółczy ogon, czerwień i biel / Swallowtail, red and white', 'Trzy szpice, błękit i biel / Three spikes, blue and white',
     'Drobne zęby, zieleń i biel / Fine teeth, green and white', 'Rozdarta płachta, czerń i biel / Torn cloth, black and white',
     'Trzy języki, piaskowa i biel / Three tongues, sand and white'], 'nazwy zestawów PL/EN: wariant A, potem B');
-select ok((select bool_and(obtained = '{shop,admin}'::text[]) from public.cosmetic_items where kind = 'portrait_ornament')
-    and (select count(*) from public.cosmetic_items where kind = 'portrait_ornament') = 3,
+select ok((select bool_and(obtained = '{shop,admin}'::text[]) from public.cosmetic_items where kind = 'portrait_ornament' and item <= 2)
+    and (select count(*) from public.cosmetic_items where kind = 'portrait_ornament' and item <= 2) = 3,
   'ozdoby 0..2 są na sprzedaż');
 
 -- ---- admin: oferty kosmetyki i ograniczenia ----
