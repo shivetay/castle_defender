@@ -11,7 +11,7 @@ extends Node2D
 ## Przycisk Obrona otwiera ustawienia obrony (DefensePanel, #19, #20): oddziałom załogi daje się
 ## zadania (Obrona odcinka, Patrol) w strefie wokół donżonu i ustawia priorytet celów wież.
 ## Przycisk Kolejka (albo czas budowy na górnym pasku) otwiera ekran Kolejka (QueuePanel, #163) z zakładkami
-## Budynki i Jednostki: co się buduje i szkoli, z anulowaniem budowy.
+## Budynki, Jednostki i Badania: co się buduje, szkoli i bada, z anulowaniem budowy.
 ## Przycisk Badania otwiera drzewko technologii (ResearchPanel); badanie trwa w czasie zegarowym
 ## jak budowa, jedno naraz.
 ## Gra zapisuje się (SaveGame) po każdej akcji, po ukończeniu budowy i przy zejściu do tła,
@@ -667,6 +667,7 @@ func _ready() -> void:
 	queue_panel = QueuePanel.new()
 	queue_panel.queue = queue
 	queue_panel.recruitment = recruitment
+	queue_panel.research = research
 	queue_panel.grid = grid
 	queue_panel.economy = economy
 	queue_panel.visible = false
@@ -676,6 +677,7 @@ func _ready() -> void:
 	queue_panel.focus_requested.connect(_on_queue_focus)
 	queue_panel.build_requested.connect(_on_build_panel_opened)
 	queue_panel.army_requested.connect(_on_army_opened)
+	queue_panel.research_requested.connect(_on_queue_research)
 	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
 	queue_panel.ad_requested.connect(_on_ad_requested.bind(-1))
 
@@ -1680,7 +1682,7 @@ func _tick() -> void:
 	elif seal_check.revealed or seal_check.is_busy():
 		seal_check.clear()
 	hud.queue_text = ""
-	hud.queue_count = queue.orders.size() + recruitment.orders.size()
+	hud.queue_count = queue.orders.size() + recruitment.orders.size() + research.planned_count()
 	_refresh_ad_seal()
 	_refresh_card_guard()
 	_refresh_tutorial()
@@ -4205,7 +4207,7 @@ func _close_defence() -> void:
 
 # --- Kolejka (#163) --------------------------------------------------------------------------------
 
-## Kolejka: co się buduje i szkoli. Karta budynku się zamyka, a HUD chowa swoje przyciski.
+## Kolejka: co się buduje, szkoli i bada. Karta budynku się zamyka, a HUD chowa swoje przyciski.
 func _on_queue_opened() -> void:
 	_tick()
 	_selected_id = 0
@@ -4217,7 +4219,7 @@ func _on_queue_opened() -> void:
 	_refresh_queue_ad()
 	_ads_catalog_due = _ads_visible()
 	queue_panel.open()
-	hud.message = Lang.t("Budowa i szkolenie")
+	hud.message = Lang.t("Budowa, szkolenie i badania")
 	queue_redraw()
 
 
@@ -4272,6 +4274,13 @@ func _on_queue_focus(id: int) -> void:
 	if grid.buildings.has(id):
 		camera.look_at_world(Vector2(grid.buildings[id].get_center() * TerrainMap.CELL))
 		_select(id)
+
+
+## Badania z ekranu Kolejka (#1243): na technologii z wiersza, a z pustej zakładki (pusty kod) jak przycisk Badania.
+func _on_queue_research(code: String) -> void:
+	if not code.is_empty():
+		research_panel.select(code)
+	_on_research_opened()
 
 
 ## Drzewko badań przykrywa mapę: karta budynku się zamyka, a HUD chowa swoje przyciski.

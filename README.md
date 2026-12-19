@@ -1351,13 +1351,14 @@ w sekcji „Następny etap”.
   „Obrona szczelna”. Odliczanie, luki i wybór są w zapisie gry (format 9), ale nie idą na serwer.
   Bez gotowej Komendy nie ma tego flow (`SealCheck`).
 - `scripts/ui/queue_panel.gd` (`QueuePanel`, #163): ekran Kolejka pod przyciskiem Kolejka (z liczbą
-  zleceń budowy i szkolenia) albo po dotknięciu czasu budowy na górnym pasku. Zakładka Budynki: zlecenia
+  zleceń budowy, szkolenia i badań) albo po dotknięciu czasu budowy na górnym pasku. Zakładka Budynki: zlecenia
   w kolejności wykonania (nazwa, „nowy” albo „poz. N→N+1”, czas; pierwsze z paskiem postępu, kolejne
-  „czeka”), pod listą zajęte miejsca w kolejce. Anuluj przy wierszu prosi o drugie dotknięcie („Na pewno”,
-  komunikat podaje zwrot), dotknięcie wiersza pokazuje budynek na mapie. Zakładka Jednostki: szkolenia
+  z klepsydrą), pod listą miejsca w kolejce. Czerwony krzyżyk przy wierszu otwiera okienko ze zwrotem kosztu
+  i Tak/Nie, dotknięcie wiersza pokazuje budynek na mapie. Zakładka Jednostki: szkolenia
   pogrupowane według budynku rekrutacji (jednostka, oddział docelowy, czas, pasek trwającego), pod listą
-  armia względem limitu. Pusta zakładka ma przycisk Buduj albo Wojsko, Dalej przewija długą listę,
-  Zamknij albo dotknięcie pustego miejsca wraca do mapy. Anulowania szkolenia nie ma (decyzja balansowa).
+  armia względem limitu. Zakładka Badania (#1243): trwające badanie z paskiem postępu i czekające, dotknięcie
+  wiersza otwiera ekran Badania na tej technologii. Pusta zakładka ma przycisk Buduj, Wojsko albo Badania, strzałki przewijają długą listę,
+  Wróć albo dotknięcie pustego miejsca wraca do mapy. Anulowania szkolenia nie ma (decyzja balansowa).
 - `scripts/ui/build_panel.gd` (`BuildPanel`): panel pod Buduj, w układzie jak drzewko i Wojsko. Zakładki
   kategorii (Umocnienia, Gospodarka, Wytwórcy, Wojsko; `BuildingTypes.CATEGORIES`), kafelki budynków
   (zablokowane przygaszone) i szczegóły: rozmiar, stan, koszt i czas, wymagana technologia oraz co budynek

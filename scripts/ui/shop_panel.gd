@@ -7,9 +7,10 @@ extends Node2D
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
 ## Pakiet (#577) ma na wąskiej karcie w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
 ## surowiec. Skrócenie budowy ma ikonę klepsydry, a bez zlecenia w toku przycisk „Brak budowy”.
-## Reklamy z nagrodą (#33, ADR 0074) to grupy pod zwykłymi ofertami (AdNet, flaga `ads`): przycisk „Obejrzyj 2/6”
-## z licznikiem doby, „Limit na dziś” po wyczerpaniu limitu oferty albo łącznego, a przy ×2 bez surowca z panelu
-## admina trzy przyciski wyboru surowca. Nagrodę pokazuje dopiero wynik z serwera (`ad_done`).
+## Reklamy z nagrodą (#33, ADR 0074) to grupy nad zwykłymi ofertami (AdNet, flaga `ads`): przycisk „Obejrzyj 2/6”
+## z ikoną odtwarzania i licznikiem doby. Grupa, której limit był wyczerpany przy otwarciu Targu, schodzi pod darmowe;
+## kolejność nie zmienia się do zamknięcia Targu. Reklama ma też „Limit na dziś” po wyczerpaniu limitu oferty albo
+## łącznego, a przy ×2 bez surowca z panelu admina trzy przyciski wyboru surowca. Nagrodę pokazuje dopiero wynik z serwera (`ad_done`).
 ## Sklep działa tylko online: bez sieci albo przy błędzie pokazuje „Brak połączenia”. Grupy przewija się
 ## przeciągnięciem palca, po całej grupie, więc rysunek zostaje w całych pikselach.
 ## Generał ze sklepu (#599) ma podwójną kartę: portret po prawej, imię z funkcją, premię i przycisk „Kup 150 Zł”; generał,
@@ -210,6 +211,10 @@ var merchant := false
 ## Czy gra pokazuje teraz reklamy (main: flaga `ads` i wtyczka): oferty wozu za reklamę.
 var ads_on := false
 var leaves_at_ms := 0
+## Oferty za reklamę wyczerpane przy otwarciu Targu (id): ich grupy stoją pod darmowymi. Ustala je pierwszy katalog
+## po otwarciu, żeby karty nie zmieniały miejsca po obejrzeniu ostatniej reklamy.
+var _spent_ads: Array[int] = []
+var _ads_ordered := false
 ## Linia pod listą: wynik ostatniego odbioru albo błąd.
 var status := ""
 ## Oferta, której odbiór czeka na serwer (0: żadna).
@@ -240,6 +245,8 @@ func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	paid = null
 	_leave_empty_rulers()
 	ads = null
+	_spent_ads = []
+	_ads_ordered = false
 	choosing_offer = 0
 	loading = true
 	offline = false
@@ -285,15 +292,26 @@ func set_merchant(visit: ShopNet.Visit, ok: bool) -> void:
 	groups = []
 	leaves_at_ms = 0
 	if visit != null:
+		visit.group.offers = ads_first(visit.group.offers)
 		groups = for_age([visit.group] as Array[ShopNet.Group], castle_age)
 		leaves_at_ms = visit.leaves_at_ms
 	first = 0
 	queue_redraw()
 
 
+## Oferty w kolejności serwera, najpierw te za reklamę (rząd wozu kupca).
+static func ads_first(offers: Array[ShopNet.Offer]) -> Array[ShopNet.Offer]:
+	var out := offers.filter(func(o: ShopNet.Offer) -> bool: return o.ad)
+	out.append_array(offers.filter(func(o: ShopNet.Offer) -> bool: return not o.ad))
+	return out
+
+
 ## Oferty za reklamę z serwera (#33); null albo `ok` = false chowa sekcję reklam.
 func set_ads(catalog: AdNet.Catalog, ok: bool) -> void:
 	ads = catalog if ok else null
+	if ads != null and not _ads_ordered:
+		_spent_ads = spent_ads(ads, _now_ms())
+		_ads_ordered = true
 	first = clampi(first, 0, _max_first())
 	queue_redraw()
 
@@ -351,11 +369,12 @@ static func status_width(view: Vector2) -> int:
 	return int(close_rect(view).position.x) - 8
 
 
-## Wszystkie grupy: zwykłe, pod nimi reklamy, a na końcu paczki za pieniądze.
+## Wszystkie grupy: reklamy, pod nimi zwykłe, a na końcu paczki za pieniądze.
 func all_groups() -> Array[ShopNet.Group]:
-	var out: Array[ShopNet.Group] = groups.duplicate()
+	var out: Array[ShopNet.Group] = []
 	if ads != null:
 		out.append_array(ads.groups)
+	out.append_array(groups)
 	if paid != null:
 		out.append_array(paid.priced_groups())
 	return out
@@ -374,7 +393,35 @@ func pay_offers() -> Array[ShopNet.Offer]:
 func shown_groups() -> Array[ShopNet.Group]:
 	if merchant:
 		return groups if not departed(_now_ms()) else [] as Array[ShopNet.Group]
-	return tab_groups(all_groups(), tab, pins)
+	return spent_below(tab_groups(all_groups(), tab, pins), _spent_ads)
+
+
+## Id ofert Targu za reklamę bez wolnego limitu doby (oferty albo łącznego). Katalog z poprzedniej doby niczego nie
+## wyczerpuje: liczniki ruszyły od zera, a nowy katalog jest w drodze.
+static func spent_ads(catalog: AdNet.Catalog, now_ms: int) -> Array[int]:
+	var out: Array[int] = []
+	if catalog.day_ends_ms > 0 and now_ms >= catalog.day_ends_ms:
+		return out
+	for g in catalog.groups:
+		for o in g.offers:
+			if catalog.total_used_up() or o.used_today >= o.daily_limit:
+				out.append(o.id)
+	return out
+
+
+## Przenosi grupy, w których każda oferta jest reklamą ze `spent`, pod darmowe, ale nad paczki za pieniądze.
+static func spent_below(list: Array[ShopNet.Group], spent: Array[int]) -> Array[ShopNet.Group]:
+	var out: Array[ShopNet.Group] = []
+	var below: Array[ShopNet.Group] = []
+	var paid_from := 0
+	for g in list:
+		if g.offers.all(func(o: ShopNet.Offer) -> bool: return o.ad and spent.has(o.id)):
+			below.append(g)
+			continue
+		out.append(g)
+		if g.offers[0].product.is_empty():
+			paid_from = out.size()
+	return out.slice(0, paid_from) + below + out.slice(paid_from)
 
 
 ## Czy wóz kupca już odjechał (albo nie przyjechał) według zegara `now_ms`.
@@ -1504,7 +1551,9 @@ func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
 	var button := button_rect(r, general)
 	var label := button_label(state, o, now_ms)
 	var pressed := _pressed == (Target.CARD + o.id if o.product.is_empty() else Target.PAY - pay_offers().find(o))
-	if state == CardState.READY:
+	if state == CardState.READY and o.ad:
+		PixelUi.watch_button(self, button, label, PixelUi.theme_age, pressed)
+	elif state == CardState.READY:
 		PixelUi.accent_button(self, button, label, PixelUi.theme_age, pressed)
 	else:
 		Hud.paint_button(self, button, label, pressed, true)

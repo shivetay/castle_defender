@@ -820,6 +820,7 @@ Dalej,Next
 Reklama,Ad
 Nic się nie buduje,Nothing is being built
 Nikt się nie szkoli,Nobody is training
+Nic się nie bada,Nothing is being researched
 Koszt:,Cost:
 Nowy,New
 Koszt,Cost
@@ -1363,7 +1364,7 @@ Odwet: zaplanuj atak na %s,Avenge: plan an attack on %s
 Wczytuję powtórkę...,Loading the replay...
 Powtórka jest nieczytelna,The replay cannot be read
 Powtórka: atak na twój zamek,Replay: attack on your castle
-Budowa i szkolenie,Building and training
+"Budowa, szkolenie i badania","Building, training and research"
 "Anulowano: %s, surowce wróciły","Cancelled: %s, resources refunded"
 "Nowe miejsce w kolejce za %d Zł, kolejka %d","New queue slot for %d Zł, queue %d"
 Wybierz technologię,Pick a technology

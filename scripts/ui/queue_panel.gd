@@ -1,15 +1,17 @@
 class_name QueuePanel
 extends Node2D
-## Ekran Kolejka (#163) na całą mapę, w ramkach epoki jak Badania i panel budowy (#673): zakładki Budynki
-## i Jednostki z czerwoną plakietką liczby zleceń, pod nimi lista w panelu, na dole stan kolejki albo armii
-## i przyciski.
+## Ekran Kolejka (#163) na całą mapę, w ramkach epoki jak Badania i panel budowy (#673): zakładki Budynki,
+## Jednostki i Badania z czerwoną plakietką liczby zleceń, pod nimi lista w panelu, na dole stan kolejki albo
+## armii i przyciski.
 ## - Budynki: zlecenia BuildQueue w kolejności wykonania (nazwa, „nowy” albo „poz. N→N+1”, czas). Trwające
 ##   to jasna ramka z paskiem postępu w kolorze proporców, czekające ciemne z klepsydrą przed czasem. Czerwony
 ##   krzyżyk przy wierszu otwiera okienko z pytaniem i zwrotem kosztu; Tak anuluje zlecenie. Dotknięcie wiersza
 ##   pokazuje budynek na mapie i zamyka ekran.
 ## - Jednostki: kolejki szkolenia pogrupowane według budynku rekrutacji (Koszary, Dom drużyny,
 ##   Strzelnica, Stajnia…), nagłówek grupy złotem z listwą: jednostka, oddział docelowy i czas.
-## Pusta zakładka ma na środku panelu krótki tekst i Buduj albo Wojsko w kolorze proporców. Pod listą Budynków
+## - Badania (#1243): trwające badanie z paskiem postępu i czekające z klepsydrą (kod z nazwą, czas do końca).
+##   Dotknięcie wiersza otwiera ekran Badania na tej technologii; anulowanie i zakup miejsc są tylko tam.
+## Pusta zakładka ma na środku panelu krótki tekst i Buduj, Wojsko albo Badania w kolorze proporców. Pod listą Budynków
 ## kwadraciki miejsc kolejki (zajęte złote, wolne ciemne) i przycisk z ceną i monetą („+100”), który kupuje od razu
 ## jedno miejsce za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
 ## strzałki z paskiem przewijają listę. Przy budowie w toku i ofercie skrócenia za reklamę z wolnym limitem
@@ -22,19 +24,21 @@ signal closed
 ## Anulowanie zlecenia budowy (po Tak w okienku) i pokazanie budynku na mapie.
 signal cancel_requested(building_id: int)
 signal focus_requested(building_id: int)
-## Przycisk z pustej zakładki: Buduj albo Wojsko.
+## Przycisk z pustej zakładki: Buduj albo Wojsko (Badania: research_requested).
 signal build_requested
 signal army_requested
+## Ekran Badania: na technologii z wiersza albo (pusty kod, przycisk z pustej zakładki) bez zmiany zaznaczenia.
+signal research_requested(code: String)
 ## Zakup miejsca kolejki budowy za złoto (#447).
 signal buy_slot_requested
 ## Skrócenie budowy za reklamę (#33): oferta z katalogu reklam.
 signal ad_requested(offer_id: int)
 
-enum Tab { BUILDINGS, UNITS }
+enum Tab { BUILDINGS, UNITS, RESEARCH }
 enum Target { NONE = -1, CLOSE = 1, ACTION = 2, UP = 3, BUY = 4, DOWN = 5, YES = 6, NO = 7, AD = 8, TAB = 100,
 		ROW = 200, CANCEL = 300 }
 
-const TAB_NAMES: Array[String] = ["Budynki", "Jednostki"]
+const TAB_NAMES: Array[String] = ["Budynki", "Jednostki", "Badania"]
 const TAB_Y := ResearchPanel.TAB_Y
 const TAB_H := ResearchPanel.TAB_H
 ## Panel listy: pod zakładkami do rzędu przycisków, wysunięty o PANEL_OUT poza granice treści (jak Badania).
@@ -55,8 +59,8 @@ const SLOT_PIP := 7
 const SLOT_PIP_GAP := 2
 const CLOSE_LABEL := "Wróć"
 const AD_LABEL := "Reklama"
-const EMPTY_TEXTS: Array[String] = ["Nic się nie buduje", "Nikt się nie szkoli"]
-const ACTION_LABELS: Array[String] = ["Buduj", "Wojsko"]
+const EMPTY_TEXTS: Array[String] = ["Nic się nie buduje", "Nikt się nie szkoli", "Nic się nie bada"]
+const ACTION_LABELS: Array[String] = ["Buduj", "Wojsko", "Badania"]
 const ACTION_SIZE := Vector2(64, 16)
 ## Cena z monetą na przycisku zakupu miejsca.
 const BUY_LABEL := "+%d Zł"
@@ -73,6 +77,7 @@ const RECRUIT_ORDER: Array[int] = [BuildingTypes.Kind.BARRACKS, BuildingTypes.Ki
 
 var queue: BuildQueue
 var recruitment: Recruitment
+var research: Research
 var grid: BuildGrid
 ## Złoto na zakup miejsca: bez niego cena jest czerwona (null w testach: cena zwykła).
 var economy: Economy
@@ -92,13 +97,18 @@ var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed: int = Target.NONE
 
 
-## Otwiera ekran: zakładka z czymś w toku (najpierw Budynki), inaczej Budynki.
+## Otwiera ekran: pierwsza zakładka z czymś w toku, inaczej Budynki.
 func open() -> void:
 	visible = true
 	_pressed = Target.NONE
 	confirm_id = 0
 	first = 0
-	tab = Tab.UNITS if queue.orders.is_empty() and not recruitment.orders.is_empty() else Tab.BUILDINGS
+	tab = maxi(0, counts().find_custom(func(n: int) -> bool: return n > 0))
+
+
+## Liczba zleceń na zakładkach (indeks = Tab).
+func counts() -> Array[int]:
+	return [queue.orders.size(), recruitment.orders.size(), research.planned_count()]
 
 
 func close() -> void:
@@ -203,6 +213,30 @@ static func _kind_rank(g: BuildGrid, id: int) -> int:
 	return i if i >= 0 else RECRUIT_ORDER.size()
 
 
+## Wiersze zakładki Badania (#1243): {code, title, time, progress (‰ albo -1), waiting}, trwające pierwsze. Czas
+## czekającego liczy się do końca jego badania, razem z tymi przed nim.
+static func research_rows(r: Research, now: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not r.is_busy():
+		return out
+	var left := r.remaining_ms(now)
+	out.append(_research_row(r, r.active, left, r.progress_permille(now), false))
+	for code in r.queue:
+		left += r.time_of(code)
+		out.append(_research_row(r, code, left, -1, true))
+	return out
+
+
+static func _research_row(r: Research, code: String, left_ms: int, progress: int, waiting: bool) -> Dictionary:
+	return {
+		"code": code,
+		"title": ResearchPanel.title_of(r, code, true),
+		"time": Hud.format_time(left_ms),
+		"progress": progress,
+		"waiting": waiting,
+	}
+
+
 ## Stan armii pod listą Jednostek: ludzie (#862) i miejsca względem limitu, np. „Armia: 225 ludzi, 15/20 (+30)”
 ## (w nawiasie ludzie w szkoleniu).
 static func army_text(r: Recruitment, g: BuildGrid) -> String:
@@ -227,10 +261,14 @@ static func refund_text(q: BuildQueue, id: int) -> String:
 
 # --- Układ ----------------------------------------------------------------------------------------
 
-## Zakładki nad panelem listy: dwie równe, bez odstępu od panelu.
+## Zakładki nad panelem listy: równe, bez odstępu od panelu.
 static func tab_rects(left: float, right: float) -> Array[Rect2]:
-	var w := floorf((right - left - ResearchPanel.GAP) / 2.0)
-	return [Rect2(left, TAB_Y, w, TAB_H), Rect2(left + w + ResearchPanel.GAP, TAB_Y, w, TAB_H)] as Array[Rect2]
+	var n := TAB_NAMES.size()
+	var w := floorf((right - left - (n - 1) * ResearchPanel.GAP) / n)
+	var out: Array[Rect2] = []
+	for i in n:
+		out.append(Rect2(left + i * (w + ResearchPanel.GAP), TAB_Y, w, TAB_H))
+	return out
 
 
 ## Panel listy pod zakładkami, nad rzędem przycisków.
@@ -289,7 +327,7 @@ func shows_ad() -> bool:
 	return tab == Tab.BUILDINGS and ad_offer != null and queue != null and not queue.orders.is_empty()
 
 
-## Buduj albo Wojsko na pustej zakładce: na środku panelu, pod tekstem.
+## Buduj, Wojsko albo Badania na pustej zakładce: na środku panelu, pod tekstem.
 static func action_rect(view: Vector2, left: float, right: float) -> Rect2:
 	var p := panel_rect(view, left, right)
 	return Rect2((p.get_center() + Vector2(-ACTION_SIZE.x / 2.0, 2)).floor(), ACTION_SIZE)
@@ -313,7 +351,7 @@ static func max_first(count: int, fit: int) -> int:
 
 
 ## Cel pod punktem przy `count` wierszach listy od `start`. Wiersz to ROW + indeks, Anuluj to CANCEL + indeks
-## (tylko zakładka Budynki), strzałki tylko przy przepełnionej liście, Buduj/Wojsko tylko przy pustej zakładce.
+## (tylko zakładka Budynki), strzałki tylko przy przepełnionej liście, Buduj/Wojsko/Badania tylko przy pustej zakładce.
 ## Przy okienku anulowania (`confirming`) działają tylko Tak i Nie, a reszta ekranu to Nie.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: int, count: int, start: int,
 		can_buy: bool = false, confirming: bool = false, can_ad: bool = false) -> int:
@@ -351,9 +389,12 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: i
 # --- Dotyk ----------------------------------------------------------------------------------------
 
 func rows() -> Array[Dictionary]:
-	if tab == Tab.BUILDINGS:
-		return building_rows(queue, now_ms)
-	return unit_rows(recruitment, grid, now_ms)
+	match tab:
+		Tab.UNITS:
+			return unit_rows(recruitment, grid, now_ms)
+		Tab.RESEARCH:
+			return research_rows(research, now_ms)
+	return building_rows(queue, now_ms)
 
 
 func _input(event: InputEvent) -> void:
@@ -404,6 +445,9 @@ func activate(t: int) -> void:
 			# najpierw powrót do mapy, potem budynek (jego karta i komunikat zostają na wierzchu)
 			close()
 			focus_requested.emit(int(row["id"]))
+		elif tab == Tab.RESEARCH:
+			close()
+			research_requested.emit(row["code"] as String)
 		return
 	if t >= Target.TAB:
 		tab = t - Target.TAB
@@ -423,16 +467,19 @@ func activate(t: int) -> void:
 			first = mini(max_first(rows().size(), fit), first + 1)
 		Target.ACTION:
 			close()
-			if tab == Tab.BUILDINGS:
-				build_requested.emit()
-			else:
-				army_requested.emit()
+			match tab:
+				Tab.BUILDINGS:
+					build_requested.emit()
+				Tab.UNITS:
+					army_requested.emit()
+				Tab.RESEARCH:
+					research_requested.emit("")
 
 
 # --- Rysowanie ------------------------------------------------------------------------------------
 
 func _draw() -> void:
-	if queue == null or recruitment == null:
+	if queue == null or recruitment == null or research == null:
 		return
 	var view := get_viewport_rect().size
 	var age := PixelUi.theme_age
@@ -441,12 +488,12 @@ func _draw() -> void:
 	var box := panel_rect(view, content_left, content_right)
 	PixelUi.panel(self, box, age)
 	var tabs := tab_rects(content_left, content_right)
-	var counts: Array[int] = [queue.orders.size(), recruitment.orders.size()]
+	var badges := counts()
 	for i in tabs.size():
 		var label := Lang.t(TAB_NAMES[i])
 		PixelUi.tab(self, tabs[i], label, age, i == tab, live and _pressed == Target.TAB + i)
-		if counts[i] > 0:
-			_draw_tab_badge(tabs[i], label, counts[i], i == tab)
+		if badges[i] > 0:
+			_draw_tab_badge(tabs[i], label, badges[i], i == tab)
 	var list := rows()
 	if list.is_empty():
 		PixelFont.draw_centered(self, Rect2(box.position.x, box.get_center().y - 12, box.size.x, PixelFont.LINE),
@@ -488,8 +535,8 @@ func _draw_tab_badge(r: Rect2, label: String, count: int, active: bool) -> void:
 	PixelFont.draw_text(self, badge.position + Vector2(1, 0), text, Palette.INK)
 
 
-## Stopka: na Budynkach młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), na Jednostkach miecz
-## i stan armii.
+## Stopka: na Budynkach młotek, a na Badaniach księga i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne),
+## na Jednostkach miecz i stan armii.
 func _draw_footer(view: Vector2, age: int) -> void:
 	var y := Hud.row_y(view)
 	var icon_y := y + floorf((Hud.BUTTON_SIZE.y - PixelIcons.HUD_MENU_SIZE) / 2.0)
@@ -499,13 +546,16 @@ func _draw_footer(view: Vector2, age: int) -> void:
 		PixelFont.draw_text(self, Vector2(x + PixelIcons.HUD_MENU_SIZE + 3, y + 4),
 				army_text(recruitment, grid), Palette.INK)
 		return
-	PixelIcons.draw_hud_menu(self, Vector2(x, icon_y), 0)
+	var on_research := tab == Tab.RESEARCH
+	PixelIcons.draw_hud_menu(self, Vector2(x, icon_y), 1 if on_research else 0)
+	var capacity := ResearchConfig.RESEARCHERS + research.waiting_capacity() if on_research else queue.capacity()
+	var used := counts()[tab]
 	x += PixelIcons.HUD_MENU_SIZE + 3
 	var pip_y := y + floorf((Hud.BUTTON_SIZE.y - SLOT_PIP) / 2.0)
-	for i in queue.capacity():
+	for i in capacity:
 		var pip := Rect2(x + i * (SLOT_PIP + SLOT_PIP_GAP), pip_y, SLOT_PIP, SLOT_PIP)
 		draw_rect(pip, Palette.SHADOW)
-		draw_rect(pip.grow(-1), Palette.THATCH[2] if i < queue.orders.size() else PixelUi.frame_ramp(age)[0])
+		draw_rect(pip.grow(-1), Palette.THATCH[2] if i < used else PixelUi.frame_ramp(age)[0])
 
 
 func _draw_row(r: Rect2, row: Dictionary, i: int, live: bool, age: int) -> void:
@@ -519,7 +569,6 @@ func _draw_row(r: Rect2, row: Dictionary, i: int, live: bool, age: int) -> void:
 	var pressed := live and _pressed == Target.ROW + i
 	PixelUi.frame(self, r, age, pressed, waiting and not pressed)
 	var x := r.position.x + 3
-	PixelFont.draw_text(self, Vector2(x, r.position.y + 3), row["title"] as String, Palette.INK if not waiting else Palette.WOOD[3])
 	var second: String = row.get("level", row.get("squad", "")) as String
 	PixelFont.draw_text(self, Vector2(x + SECOND_X, r.position.y + 3), second, Palette.THATCH[2])
 	var right := r.end.x - 3
@@ -530,6 +579,10 @@ func _draw_row(r: Rect2, row: Dictionary, i: int, live: bool, age: int) -> void:
 		right = c.position.x - 4
 	var time := (PixelFont.TIME_MARK + (row["time"] as String)) if waiting else row["time"] as String
 	PixelFont.draw_right(self, right, r.position.y + 3, time, Palette.WOOD[3] if waiting else Palette.INK)
+	var name := row["title"] as String
+	if tab == Tab.RESEARCH:
+		name = ResearchPanel.fit_text(name, int(right - x) - PixelFont.text_width(time) - 4)
+	PixelFont.draw_text(self, Vector2(x, r.position.y + 3), name, Palette.WOOD[3] if waiting else Palette.INK)
 	var progress := int(row["progress"])
 	if progress >= 0:
 		# pasek postępu 2 px u dołu wiersza, w kolorze proporców epoki, w całych pikselach

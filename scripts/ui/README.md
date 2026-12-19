@@ -10,7 +10,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `hud.gd` | Główny HUD: układ (prostokąty), stan, dotyk, tryby (oglądanie / budowa / …), skróty do paneli |
 | `hud_painter.gd` | Wygląd HUD-u: rysuje stan `Hud` zestawem `PixelUi` (ADR 0065) |
 | `build_panel.gd` | Pasek wyboru budynków |
-| `queue_panel.gd` | Kolejka budowy; przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) |
+| `queue_panel.gd` | Kolejka: budowa, szkolenie i badania (#1243); przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) |
 | `research_panel.gd` | Drzewko badań |
 | `recruit_panel.gd` | Ekran Wojsko / rekrutacja |
 | `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów; przycisk „Obóz 2: <strona> ▸” (#834) i znacznik startu na mapie (#601) |
@@ -31,7 +31,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `onboarding_panel.gd` | Pierwsze uruchomienie: imię gracza, nazwa zamku, domyślny władca (#228) (okienko w ramce epoki, #673) |
 | `tutorial_hints.gd` / `tutorial_prompt.gd` | Mini-samouczek: podświetlenie kolejnego dotknięcia i pytanie o wyłączenie (#251) |
 | `sync_curtain.gd` / `sync_loader_panel.gd` | Zasłona ładowania przy synchronizacji z serwerem: każdy start z serwerem i przywracanie zamku, bez migania (#316, #502) |
-| `shop_panel.gd` | Sklep w Targu (#408, #577, #673): „Targ” na wstędze, grupy jako rzędy kart w ramce epoki z nazwą na wstędze (jedna oferta na cały rząd, dwie po połowie, obie jako stragany ze stosem towaru na półce); darmowe oferty (surowiec, pakiet „wóz”, skrócenie budowy) z opcjonalną ikoną z panelu admina (ADR 0066), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia; pod nimi oferty za reklamę (#33) z „Obejrzyj 2/6”, „Limit na dziś” i wyborem surowca ×2; na końcu zakładki Złoto paczki za pieniądze (#894) z ceną z Google i okienkiem zgody; w czasie sprzedaży zakładka Władcy (#1217) |
+| `shop_panel.gd` | Sklep w Targu (#408, #577, #673): „Targ” na wstędze, grupy jako rzędy kart w ramce epoki z nazwą na wstędze (jedna oferta na cały rząd, dwie po połowie, obie jako stragany ze stosem towaru na półce); darmowe oferty (surowiec, pakiet „wóz”, skrócenie budowy) z opcjonalną ikoną z panelu admina (ADR 0066), Odbierz, odliczanie, Magazyn pełny, Brak budowy, Brak połączenia; nad nimi oferty za reklamę (#33) z ikoną odtwarzania i „Obejrzyj 2/6” (wyczerpane przy otwarciu schodzą pod darmowe), „Limit na dziś” i wyborem surowca ×2; na końcu zakładki Złoto paczki za pieniądze (#894) z ceną z Google i okienkiem zgody; w czasie sprzedaży zakładka Władcy (#1217) |
 | `ruler_offer_card.gd` | Sprzedaż Jarla i Konunga w Targu (#1217): kafelek i okno z osadą (`scripts/gfx/ruler_scene.gd`), perkiem, informacjami przed zapłatą i ceną |
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
 | `news_panel.gd` | Tablica (#707, ADR 0085): modal z zakładką Wieści, lista z datą, treść wieści, Wróć; otwarcie oznacza wieści jako obejrzane |
