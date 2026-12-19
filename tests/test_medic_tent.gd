@@ -184,6 +184,7 @@ func test_lose_tent() -> bool:
 	rec.lose_tent(false, "", T0)
 	assert_eq(rec.squads.size(), 0, "bez namiotu nic się nie dzieje")
 	var id := rec.add_squad(U.MEDIC_TENT, 2)
+	assert_eq(rec.battle_squads().size() + rec.battle_ids().size(), 0, "sam namiot to nie wojsko")
 	rec.lose_tent(false, "", T0)
 	assert_eq([rec.army_of(U.MEDIC_TENT), rec.held.size()], [1, 0], "bez serwera odejmuje telefon")
 	rec.lose_tent(true, "atak", T0)

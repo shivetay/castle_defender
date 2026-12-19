@@ -872,6 +872,9 @@ begin
     select private.json_int(s.e -> 0, 1, 2147483647)::integer as id, private.json_int(s.e -> 2, 1, 10) as n, s.ord
     from jsonb_array_elements(v_squads) with ordinality as s(e, ord)
     where jsonb_typeof(s.e) = 'array' and private.json_int(s.e -> 1, 0, 1000) = 51
+      -- powtórzone id (spreparowany zapis) wpadłoby w stratę innego oddziału i namiot by jej uniknął
+      and (select count(*) from jsonb_array_elements(v_squads) as x(e)
+        where jsonb_typeof(x.e) = 'array' and x.e -> 0 = s.e -> 0) = 1
   ) t
   where t.id is not null and t.n is not null;
   -- zajęty do rozliczenia: bitwa w toku albo wynik czeka na workera. Atak porzucony przed startem bitwy zwalnia namiot
@@ -1012,7 +1015,9 @@ begin
             continue;
           end if;
           if v_pass is null then
-            if v_id <> r.squad_id then
+            -- #642: strata namiotu schodzi tylko z namiotów, także gdy zapis dał to id innemu oddziałowi
+            if v_id <> r.squad_id
+                or (v_kind = 51 and private.json_int(v_squads -> j -> 1, 0, 1000) is distinct from 51) then
               continue;
             end if;
           -- bez wykluczenia po id: oddział z kolejki ma już tylko to, co zostało, a powtórzone id (spreparowany

@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(66);
+select plan(70);
 
 -- Zamek epoki III: Dwór III.1, budynki `p_more`, oddziały, towary {towar: ilość} i badania ponad progi epok.
 create function pg_temp.castle(p_more jsonb default '[]', p_squads jsonb default '[]', p_goods jsonb default '{}',
@@ -221,7 +221,21 @@ reset role;
 select is(pg_temp.pending(4), '[[1, 9], [2, 0]]'::jsonb, 'wygrana bez namiotu: samo 10%, bez wpisu namiotu');
 select is(pg_temp.save('[[1, 0, 10], [2, 0, 10], [9, 51, 1]]') -> 2, '[9, 51, 0]'::jsonb, 'zmienione id oddziału nie chowa straty');
 
+-- spreparowany zapis: powtórzone id nie wyśle namiotu, a id namiotu oddane żołnierzom nie chowa straty
+select pg_temp.army('[[1, 0, 10], [2, 0, 10], [1, 51, 1]]');
+set local role service_role;
+select is(pg_temp.bot(8, true), 'tent_not_owned', 'namiot o id innego oddziału nie jedzie');
+reset role;
+select pg_temp.army('[[1, 0, 10], [2, 0, 10], [7, 51, 1]]');
+set local role service_role;
+select is(pg_temp.bot(9, true), 'ok', 'wyjazd przed podmianą id');
+select is(pg_temp.finish(9, false, '[10, 10]'), 'finished', 'przegrana bez poległych');
+reset role;
+select is(pg_temp.save('[[1, 0, 10], [7, 0, 10], [9, 51, 1]]'), '[[1, 0, 10], [7, 0, 10], [9, 51, 0]]'::jsonb,
+  'strata schodzi z namiotu, nie z żołnierzy o jego id');
+
 -- namiotu nie ma w zamku albo stoi w armii
+select pg_temp.army('[[1, 0, 10], [2, 0, 10]]');
 set local role service_role;
 select is(pg_temp.bot(5, true), 'tent_not_owned', 'bez namiotu w zamku start odpada');
 select is((select count(*) from public.attacks where attacker_id = '00000000-0000-0000-0000-0000000642a2' and status = 'started'), 0::bigint,

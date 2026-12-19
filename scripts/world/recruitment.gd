@@ -204,12 +204,12 @@ func merge(unit: int, economy: Economy, apart: Array[int] = []) -> Result:
 
 
 ## Wyszkolone oddziały jako lista [rodzaj, liczba] dla Battle.create_squads (#15), w kolejności
-## tworzenia; puste oddziały pomija, a także oddziały o id z `skip` (garnizon Dworu nie idzie do
-## ataku, #81).
+## tworzenia; puste oddziały i jednostki spoza armii (UnitTypes.SUPPORT) pomija, a także oddziały o id z `skip`
+## (garnizon Dworu nie idzie do ataku, #81).
 func battle_squads(skip: Array[int] = []) -> Array:
 	var out: Array = []
 	for s in squads:
-		if s.count > 0 and not skip.has(s.id):
+		if s.count > 0 and not skip.has(s.id) and not UnitTypes.is_support(s.unit):
 			out.append([s.unit, s.count])
 	return out
 
@@ -218,7 +218,7 @@ func battle_squads(skip: Array[int] = []) -> Array:
 func battle_ids(skip: Array[int] = []) -> Array[int]:
 	var out: Array[int] = []
 	for s in squads:
-		if s.count > 0 and not skip.has(s.id):
+		if s.count > 0 and not skip.has(s.id) and not UnitTypes.is_support(s.unit):
 			out.append(s.id)
 	return out
 
