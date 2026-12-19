@@ -154,7 +154,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - zlecenie to ramka epoki: trwające jasne z paskiem postępu 2 px w kolorze proporców, czekające ciemne z klepsydrą przed czasem;
   - Anuluj to czerwony krzyżyk 16×12 przy wierszu; otwiera okienko z pytaniem, zwrotem kosztu z ikonami i Tak/Nie (zamiast drugiego dotknięcia i komunikatu w pasku);
   - grupy szkolenia mają złoty nagłówek z listwą;
-  - w stopce młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), zakup miejsca to `cost_button` „+1” z ceną i monetą, na Jednostkach miecz i stan armii; Reklama (#33) stoi na lewo od zakupu;
+  - w stopce młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), zakup miejsca to cena z monetą, np. „+156” (bez „+1”, bo „+1 156” czytało się jak 1156 złota; cena czerwona, gdy brakuje złota), na Jednostkach miecz i stan armii; Reklama (#33) stoi na lewo od zakupu;
   - Zamknij to strzała Wróć, Dalej zastąpiły strzałki z paskiem przewijania; pusta zakładka ma napis i Buduj/Wojsko na środku panelu.
 - **Wybór armii** (Skład wyprawy, po Kolejce; na `main` połączony z 4 falami z ADR 0172):
   - panel epoki ze wstęgą „Skład wyprawy” i mieczem przy lewym rogu, na prawo od niej zakładki „Fala 1 2/5” do „Fala 4” (`PixelUi.tab`);

@@ -132,8 +132,8 @@ func test_queue_panel_buy_button() -> bool:
 	var q := BuildQueue.new()
 	for owned in BuildConfig.MAX_EXTRA_SLOTS:
 		q.extra_slots = owned
-		assert_true(PixelUi.cost_button_width(QueuePanel.BUY_LABEL, q.next_slot_price()) <= Hud.BUTTON_SIZE.x - 4,
-				"„+1”, cena i moneta mieszczą się")
+		assert_true(PixelFont.text_width(QueuePanel.BUY_LABEL % q.next_slot_price()) <= Hud.BUTTON_SIZE.x - 4,
+				"cena i moneta mieszczą się")
 	assert_true(QueuePanel.ad_rect(view, b.y).position.x > b.x + q.capacity() * (QueuePanel.SLOT_PIP
 			+ QueuePanel.SLOT_PIP_GAP) + PixelIcons.HUD_MENU_SIZE + 3, "kwadraciki miejsc nie wchodzą pod Reklamę")
 	var buy := QueuePanel.buy_rect(view, b.y)

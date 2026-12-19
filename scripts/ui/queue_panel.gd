@@ -10,7 +10,7 @@ extends Node2D
 ## - Jednostki: kolejki szkolenia pogrupowane według budynku rekrutacji (Koszary, Dom drużyny,
 ##   Strzelnica, Stajnia…), nagłówek grupy złotem z listwą: jednostka, oddział docelowy i czas.
 ## Pusta zakładka ma na środku panelu krótki tekst i Buduj albo Wojsko w kolorze proporców. Pod listą Budynków
-## kwadraciki miejsc kolejki (zajęte złote, wolne ciemne) i przycisk „+1” z ceną i monetą, który kupuje od razu
+## kwadraciki miejsc kolejki (zajęte złote, wolne ciemne) i przycisk z ceną i monetą („+100”), który kupuje od razu
 ## jedno miejsce za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
 ## strzałki z paskiem przewijają listę. Przy budowie w toku i ofercie skrócenia za reklamę z wolnym limitem
 ## (#33, ADR 0074) przycisk „Reklama” na lewo od zakupu pokazuje reklamę z nagrodą; skrócenie daje dopiero
@@ -58,8 +58,8 @@ const AD_LABEL := "Reklama"
 const EMPTY_TEXTS: Array[String] = ["Nic się nie buduje", "Nikt się nie szkoli"]
 const ACTION_LABELS: Array[String] = ["Buduj", "Wojsko"]
 const ACTION_SIZE := Vector2(64, 16)
-## Napis przy cenie na przycisku zakupu miejsca.
-const BUY_LABEL := "+1"
+## Cena z monetą na przycisku zakupu miejsca.
+const BUY_LABEL := "+%d Zł"
 ## Okienko potwierdzenia anulowania (jak potwierdzenia w Ustawieniach).
 const CONFIRM_TITLE := "Anuluj budowę"
 const CONFIRM_SIZE := Vector2(210, 62)
@@ -464,8 +464,9 @@ func _draw() -> void:
 	var price := queue.next_slot_price()
 	if tab == Tab.BUILDINGS and price >= 0:
 		var short := economy != null and economy.amounts[EconomyConfig.Res.GOLD] < price
-		PixelUi.cost_button(self, buy_rect(view, content_right), BUY_LABEL, price, EconomyConfig.Res.GOLD, age,
-				live and _pressed == Target.BUY, false, short)
+		var buy := buy_rect(view, content_right)
+		PixelUi.framed_button(self, buy, "", age, live and _pressed == Target.BUY, false)
+		PixelFont.draw_centered(self, buy, Lang.t(BUY_LABEL) % price, Palette.ACCENT if short else Palette.INK)
 	if shows_ad():
 		PixelUi.framed_button(self, ad_rect(view, content_right), "..." if ad_busy else Lang.t(AD_LABEL), age,
 				live and _pressed == Target.AD, ad_busy)
