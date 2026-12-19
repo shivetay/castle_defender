@@ -17,24 +17,25 @@ static func paint(hud: Hud) -> void:
 		_goal(hud)
 	if hud.shows_portrait():
 		_portrait(hud, pressed == Hud.Target.PORTRAIT)
+	if hud.shows_shield():
+		_shield(hud, pressed == Hud.Target.SHIELD)
 	if hud.shows_tax():
-		PixelIcons.draw_chest(hud, Hud.tax_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())),
+		PixelIcons.draw_chest(hud, Hud.tax_rect(hud.row_now()),
 				pressed == Hud.Target.TAX)
 	if hud.shows_gift():
-		var gift := Hud.gift_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty()), hud.shows_tax())
+		var gift := Hud.gift_rect(hud.row_now(), hud.shows_tax())
 		PixelIcons.draw_gift(hud, gift, pressed == Hud.Target.GIFT)
 		if hud.gift == 2:
 			PixelUi.alert_dot(hud, gift)
 	if hud.shows_scout_news():
-		var eye := Hud.scout_news_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty()), hud.shows_tax(),
-				hud.shows_gift())
+		var eye := Hud.scout_news_rect(hud.row_now(), hud.shows_tax(), hud.shows_gift())
 		hud.draw_rect(eye, Color(Palette.SHADOW, 0.8))
 		PixelIcons.draw_action(hud, eye.position, PixelIcons.ACTION_SCOUT)
 		if pressed == Hud.Target.SCOUT_NEWS:
 			hud.draw_rect(eye, Color(Palette.SHADOW, PixelUi.DIM_TINT))
 	if hud.shows_ad():
 		var spent := hud.ad_seal == Hud.AdSeal.SPENT
-		PixelIcons.draw_ad_seal(hud, Hud.ad_rect(Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())),
+		PixelIcons.draw_ad_seal(hud, Hud.ad_rect(hud.portrait_now()),
 				Hud.ad_glows(Time.get_ticks_msec()), pressed == Hud.Target.AD, spent)
 	if hud.overlay:
 		pass
@@ -50,6 +51,8 @@ static func paint(hud: Hud) -> void:
 		_column(hud, pressed)
 	if not hud.overlay:
 		_hint(hud, view)
+	if hud.shows_shield() and hud.shield_open:
+		_shield_tip(hud)
 
 	PixelUi.screen_bar(hud, Rect2(0, view.y - Hud.BAR_H, view.x, Hud.BAR_H), false, hud.age)
 	PixelFont.draw_text(hud, Vector2(hud.content_left, view.y - Hud.BAR_H + 2), hud.message, Palette.INK, true)
@@ -84,13 +87,32 @@ static func _goal(hud: Hud) -> void:
 
 ## Portret władcy (#228), przyciemniony pod palcem, ze zwojem nowej poczty (#411).
 static func _portrait(hud: Hud, active: bool) -> void:
-	var pr := Hud.portrait_rect(hud.content_left, not hud.goal_text.is_empty())
+	var pr := hud.portrait_now()
 	var tex := PortraitSets.portrait_texture(hud.ruler_id, hud.portrait_set)
 	hud.draw_texture(tex, pr.position)
 	if active:
 		hud.draw_texture(tex, pr.position, Color(Palette.SHADOW, PixelUi.DIM_TINT))
 	if hud.mail_news:
 		PixelIcons.draw_scroll(hud, Hud.mail_badge_pos(pr))
+
+
+## Tarcza ochrony przed atakiem (#1234) jak za portretem władcy: zestaw portretu, a bez niego barwy epoki. Pod palcem
+## schodzi o 1 px.
+static func _shield(hud: Hud, active: bool) -> void:
+	var r := Hud.shield_rect(hud.portrait_now())
+	if active:
+		r.position.y += 1
+	PortraitSets.draw_shield(hud, r, hud.portrait_set, hud.age)
+
+
+## Dymek tarczy (#1234): tytuł i czas do końca ochrony.
+static func _shield_tip(hud: Hud) -> void:
+	var lines := hud.shield_lines()
+	var r := Hud.shield_tip_rect(hud.portrait_now(), lines)
+	PixelUi.frame(hud, r, hud.age)
+	for i in lines.size():
+		PixelFont.draw_text(hud, r.position + Hud.SHIELD_TIP_PAD + Vector2(0, i * PixelFont.LINE), lines[i],
+				Palette.THATCH[2] if i == 0 else Palette.INK, true)
 
 
 ## Kolumna przycisków trybu przy prawej krawędzi: z ikonami przy oglądaniu zamku, z napisami w budowie

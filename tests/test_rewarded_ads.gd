@@ -722,12 +722,12 @@ func test_queue_panel_ad_button() -> bool:
 	var right := 320.0 - Hud.CORNER_INSET
 	var ad := QueuePanel.ad_rect(view, right)
 	assert_true(ad.position.x >= Hud.CORNER_INSET + 70, "Reklama nie wchodzi na tekst kolejki")
-	assert_true(not ad.intersects(QueuePanel.more_rect(view, right)), "obok Dalej")
-	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 1, 0, false, true),
+	assert_true(not ad.intersects(QueuePanel.buy_rect(view, right)), "obok zakupu miejsca")
+	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 1, 0, false, false, true),
 			QueuePanel.Target.AD, "dotknięcie Reklamy")
-	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 0, 0, false, true),
+	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 0, 0, false, false, true),
 			QueuePanel.Target.NONE, "bez budowy bez przycisku")
-	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 1, 0, false, false),
+	assert_eq(QueuePanel.target_at(ad.get_center(), view, Hud.CORNER_INSET, right, QueuePanel.Tab.BUILDINGS, 1, 0, false, false, false),
 			QueuePanel.Target.NONE, "bez oferty bez przycisku")
 	return true
 

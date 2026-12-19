@@ -128,6 +128,8 @@ var tutorial_state: int = TutorialHints.State.ASK
 var tutorial_prompt: TutorialPrompt
 ## Ochrona nowego gracza (#1124): sekundy do końca z ostatniej odpowiedzi serwera albo NewcomerNet.UNKNOWN.
 var _newcomer_left := NewcomerNet.UNKNOWN
+## Obie ochrony przed atakiem dla tarczy przy portrecie (#1234).
+var _attack_shield := AttackShield.new()
 var build_panel: BuildPanel
 var queue_panel: QueuePanel
 ## Ile fal samouczka PvE (#16) gracz obronił; trwająca bitwa (null poza bitwą).
@@ -542,6 +544,7 @@ func _ready() -> void:
 	add_child(layer)
 	hud = Hud.new()
 	hud.economy = economy
+	hud.attack_shield = _attack_shield
 	layer.add_child(hud)
 	hud.message = Lang.t(KEEP_NO_ROOM if keep_missing else (MARKET_NO_ROOM if market_missing \
 			else (NOTICE_BOARD_NO_ROOM if board_missing else DEFAULT_MESSAGE)))
@@ -660,6 +663,7 @@ func _ready() -> void:
 	queue_panel.queue = queue
 	queue_panel.recruitment = recruitment
 	queue_panel.grid = grid
+	queue_panel.economy = economy
 	queue_panel.visible = false
 	layer.add_child(queue_panel)
 	queue_panel.closed.connect(_on_overlay_closed)
@@ -669,7 +673,6 @@ func _ready() -> void:
 	queue_panel.army_requested.connect(_on_army_opened)
 	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
 	queue_panel.ad_requested.connect(_on_ad_requested.bind(-1))
-	queue_panel.message.connect(func(text: String) -> void: hud.message = text)
 
 	research_panel = ResearchPanel.new()
 	research_panel.research = research
@@ -903,6 +906,7 @@ func _ready() -> void:
 	net.mail_claimed.connect(_on_mail_claimed)
 	net.tax_loaded.connect(_on_tax_loaded)
 	net.newcomer_loaded.connect(_on_newcomer_loaded)
+	net.shield_loaded.connect(_on_shield_loaded)
 	net.tax_claimed.connect(_on_tax_claimed)
 	net.tax_percent_set.connect(_on_tax_percent_set)
 	net.login_reward_loaded.connect(_on_gift_loaded)
@@ -1277,6 +1281,7 @@ func _notification(what: int) -> void:
 			_maybe_check_version()
 			if net != null:
 				net.refresh_tax()
+				net.refresh_protection()
 				net.refresh_login_reward()
 				net.refresh_wave_rewards()
 			if purchases != null:
@@ -4935,6 +4940,7 @@ func _give_up_protection() -> void:
 ## Stan ochrony nowego gracza z serwera: od niego zależą ostrzeżenia, a niepotwierdzony koniec idzie ponownie.
 func _on_newcomer_loaded(left_s: int) -> void:
 	_newcomer_left = left_s
+	_attack_shield.set_newcomer(net.user_id(), left_s, Time.get_ticks_msec())
 	settings_panel.protection_left = left_s
 	if tutorial_prompt != null:
 		tutorial_prompt.warn_protection = NewcomerNet.warns(left_s)
@@ -4949,6 +4955,11 @@ func _on_newcomer_loaded(left_s: int) -> void:
 	else:
 		_write_given_up("")
 		_write_protection_seen("")  # gracz sam zrezygnował
+
+
+## Tarcza po obronie z serwera (#1234).
+func _on_shield_loaded(left_s: int) -> void:
+	_attack_shield.set_shield(net.user_id(), left_s, Time.get_ticks_msec())
 
 
 ## Zapis tylko przy zmianie, bo stan ochrony przychodzi co kilka minut.

@@ -14,7 +14,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Hurdycja | I | kratka 1×1 tylko na gotowym Wale grodowym, który zastępuje; odcinek linii muru z 2 stanowiskami strzelców (+1 zasięgu jak z wału), sam nie strzela, piechota na nim nie staje; poziom daje wytrzymałość jak wał, bez technologii ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]], #389) | — |
 | Kopiec (motte) | II | podwyższa wieżę: wieża albo donżon przy Kopcu +1 kratka zasięgu (od poz. 3: +2, od II.4: +3, [[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]), strzelcy na Kopcu +1; wymaga O1 (#35) | — |
 | Stołp drewniany | I | strzały w promieniu; bez przebudowy z Hurdycji ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]]) | — |
-| Zasieki | II | kratka 1×1 od II.1 do II.5, wymaga O4; przechodnia jak Suchy rów, nie da się jej zburzyć; konnica atakującego traci na niej 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×), piechota i obrońca bez zmian ([[ADR/0092-czestokol-rani-konnice\|ADR 0092]], #390) | — |
+| Zasieki | II | kratka 1×1 od II.1 do II.5, odcinkami jak fosa ([[ADR/0193-odcinki-zasiekow\|ADR 0193]]), wymaga O4; przechodnia jak Suchy rów, nie da się jej zburzyć; konnica atakującego traci na niej 6/8/10/12/14 HP/s i idzie 2× wolniej (z kolczatkami 4×), piechota i obrońca bez zmian ([[ADR/0092-czestokol-rani-konnice\|ADR 0092]], #390) | — |
 | Mur kurtynowy | III | mocny mur kamienny (od poz. 11, z Ostrokołu) | Ostrokół (ta sama budowla) |
 | Baszta czworoboczna | III | wieża na murze, kusznicy (od poz. 11, ze Stołpu) | Stołp drewniany (ta sama budowla) |
 | Basteja | III | brak martwego pola (najpierw bije wroga pod murem), odporniejsza (×300% wytrzymałości), od poz. 11 po O8 | — (nowy budynek, #444) |
@@ -38,7 +38,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 
 W epoce VI Dwór nazywa się Cytadela; nie ma osobnego budynku obrony o tej nazwie ([[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]).
 
-Wał, palisada (mur), Suchy rów, Fosa zalewowa i Stok stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/1/3 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
+Wał, palisada (mur), Suchy rów, Fosa zalewowa, Zasieki ([[ADR/0193-odcinki-zasiekow|ADR 0193]]) i Stok stawia się odcinkami 1, 2 albo 3 kratek jednym zleceniem: materiały i czas ×długość, dopłata 0/1/3 złota (`BuildConfig.SEGMENT_GOLD`), poziomo w prawo albo pionowo w dół od dotkniętej kratki. Odcinek ulepsza się i rozbiera w całości, ma jeden rodzaj (suchy rów nie łączy się w odcinek z wodną ani z wałem), a w bitwie każda kratka zostaje osobnym budynkiem 1×1 (#371, fosy #665).
 
 Gra nie domyka sama luk w umocnieniach: ukończona wieża, brama ani odcinek nie dostawiają kratek. Gracz stawia każdą kratkę sam i za nią płaci, a luki wskazuje Kasztelania (#985, [[ADR/0132-bez-automatycznego-uszczelniania|ADR 0132]]).
 
