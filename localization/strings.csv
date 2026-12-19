@@ -2562,3 +2562,8 @@ Wiking: mur od epoki III,Viking: walls from age III
 Postaw 4 odcinki wału przy wrotach,Build 4 rampart sections by the gate
 Wiking nie ma ostrokołu: zamek wraca,Vikings have no stockade: castle restored
 "Wiking nie stawia ostrokołu, tylko wał. Mur ma od epoki III.","A viking builds ramparts, not stockades. Walls come in age III."
+Ochrona przed atakiem,Protected from attack
+Jeszcze %s,%s left
+"Trwa, aż zamek będzie gotowy",Lasts until your castle is ready
+"Po ataku z dużymi zniszczeniami też dostajesz ochronę, na kilka godzin. Omija ją tylko Odwet.","After an attack with heavy destruction you are also protected, for a few hours. Only an Avenge attack gets past it."
+"Dopóki trwa ochrona, przy portrecie władcy stoi jego tarcza. Dotknij jej, a zobaczysz, ile jeszcze zostało.","While you are protected, your ruler's shield stands next to the portrait. Tap it to see how much time is left."
