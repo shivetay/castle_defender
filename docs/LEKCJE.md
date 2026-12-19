@@ -52,6 +52,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Nowe źródło dokładane do wspólnej puli (skrzynia złota, magazyn) | Przejrzyj wszystkie napisy o tej puli: „w skrzyni” znaczy całość. Test ma przypadek, w którym starsze źródło daje 0, a nowe nie | L23 |
 | Nowa jednostka, budynek albo pułapka, albo kopia funkcji SQL, która czyta ich numer z zapisu | Zakres numeru w `json_int` jest szeroki (0..255) albo równy liczbie rodzajów i pilnuje go test: nie kopiujesz zakresu z dnia, gdy rodzajów było mniej. Test przechodzi przez wszystkie rodzaje, nie tylko najstarsze | L24 |
 | Odmowa serwera w kliencie (kod błędu startu, zapisu, zakupu) | Po odmowie gra nie liczy dalej tego samego lokalnie, jeśli wynik zmienia postęp, który zna serwer. Test podaje kod odmowy i sprawdza, że stan gry jest zgodny z serwerem | L25 |
+| Kontrola zapisu zamku, która porównuje armię, towary albo surowce z poprzednim zapisem | Wyzwalacze działają po kolei według nazwy: sprawdź, czy wcześniejszy (np. `castles_army_losses`) nie zmienił już `new.data`. Wydatki licz z tego, co wysłał telefon. Test pgTAP łączy zmianę serwera (straty, łup) z wydatkiem gracza w jednym zapisie | L26 |
 
 ## Wpisy
 
@@ -397,3 +398,18 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   `army_not_owned`) i brak odpowiedzi dalej dają bitwę lokalną (ADR 0016). Wygrana może wtedy odblokować zamek na telefonie,
   ale pierwsze `bot_locked` wyrównuje postęp i pętli nie ma. Znany wyjątek.
 - **Strażnik:** `tests/test_bot_refused.gd`, pada bez poprawki.
+
+### L26: szkolenie zaraz po bitwie ze stratami daje `economy_hidden` (19.12.2026, logi produkcji, #1228)
+
+- **Objaw:** trzy zapisy jednego gracza odrzucone jako `economy_hidden`, każdy to pierwszy zapis po wygranej wyprawie ze
+  stratami. Gra cofnęła zamek o 37–44 s. Błąd w liczeniu potwierdzony funkcją z produkcji; że te trzy odmowy są właśnie
+  stąd, jest bardzo prawdopodobne, ale log nie podawał surowca.
+- **Początek:** `33276048` (#428, od 0.7.0): `castles_army_losses` odejmuje poległych przed `castles_resources`, a
+  `private.other_spend` (#287) liczy koszt szkolenia ze wzrostu armii. Polegli znosili nowe jednostki tego samego rodzaju.
+- **Dlaczego przeszło:** testy strat zapisywały zamek bez wydatków, a testy bilansu bez strat. Nikt nie łączył obu w jednym
+  zapisie. Tolerancja żywności ukrywała pojedyncze przypadki.
+- **Rodzeństwo:** łączenie oddziałów (`merge_food_max`) też liczy teraz z armii wysłanej przez telefon. Czas szkolenia
+  (`train_plan`) i towary (`goods_balance`) dalej widzą armię po odjęciu poległych. Uczciwego zapisu to nie odrzuca, ale
+  zmieniony klient może odtworzyć poległych bez czasu i towarów. Znany wyjątek, do osobnej zmiany.
+- **Strażnik:** `supabase/tests/database/recruit_after_losses_test.sql`, pada bez poprawki (sprawdzone w CI).
+  `economy_hidden` zapisuje teraz w logu serwera surowiec i liczby. Poprawka: `20270503100000_recruit_after_losses.sql`.
