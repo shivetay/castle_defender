@@ -33,9 +33,10 @@ var entries: Array[WikiText.Entry] = []
 var open_index := -1
 ## Pierwszy widoczny wiersz listy albo pierwsza widoczna linia treści.
 var scroll := 0
-## Epoka gracza: hasła późniejszych epok są przygaszone.
-## Wikingowie gracza (Rulers.VIKINGS): hasło o nich widzi tylko posiadacz (#1212).
+## Wikingowie gracza (Rulers.VIKINGS) i sprzedawani teraz w Targu (#1217): tylko wtedy jest hasło o nich.
 var vikings: Array[String] = []
+var sold_vikings: Array[String] = []
+## Epoka gracza: hasła późniejszych epok są przygaszone.
 var player_age := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
@@ -46,10 +47,11 @@ var _drag := 0.0
 var _dragged := false
 
 
-## Otwiera Wiki na dziale Jednostki dla gracza w epoce `age`, który ma wikingów `owned_vikings`.
-func open(age: int, owned_vikings: Array[String] = []) -> void:
+## Otwiera Wiki na dziale Jednostki dla gracza w epoce `age`, który ma wikingów `owned_vikings`, a Targ sprzedaje `on_sale`.
+func open(age: int, owned_vikings: Array[String] = [], on_sale: Array[String] = []) -> void:
 	player_age = age
 	vikings = owned_vikings
+	sold_vikings = on_sale
 	_pressed = Target.NONE
 	select_tab(WikiText.Section.UNITS)
 	visible = true
@@ -63,7 +65,7 @@ func close() -> void:
 
 func select_tab(section: int) -> void:
 	tab = section
-	entries = WikiText.entries(section, vikings)
+	entries = WikiText.entries(section, vikings, sold_vikings)
 	open_index = -1
 	scroll = 0
 	_lines = PackedStringArray()

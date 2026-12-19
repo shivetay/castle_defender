@@ -122,6 +122,10 @@ class Offer:
 	var price_text := ""
 	var weekly_limit := 0
 	var weekly_used := 0
+	## Władca za pieniądze (#1217): id z Rulers.VIKINGS; `owned` mówi, że gracz już go ma, a `payment_pending`, że
+	## serwer czeka na zapłatę z poprzedniego razu. Pusty: paczka złota.
+	var ruler := ""
+	var payment_pending := false
 	## Chwila (ms na zegarze `now_ms` z parse_catalog), od której oferta znowu jest do odbioru; 0: teraz.
 	var ready_at_ms := 0
 	## Ikona z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: ikona domyślna typu.

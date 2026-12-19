@@ -563,6 +563,21 @@ func test_viking_unit_names() -> bool:
 	return true
 
 
+## Sprzedaż władcy (#1217): hasło widzi też gracz bez wikinga, a zdanie o zakupie jest tylko w czasie sprzedaży.
+func test_viking_sale() -> bool:
+	var none: Array[String] = []
+	var jarl: Array[String] = [Rulers.JARL]
+	var konung: Array[String] = [Rulers.KONUNG]
+	assert_true(_find(WikiText.entries(S.CLASSES), "Wikingowie") == null, "bez sprzedaży i wikinga: bez hasła")
+	var sold := _find(WikiText.entries(S.CLASSES, none, jarl), "Wikingowie")
+	assert_true(sold != null and sold.body.has(WikiText.RULER_SALE_TEXT), "sprzedaż: hasło z zakupem")
+	assert_true(_text(sold).contains("Jarl: ") and not _text(sold).contains("Konung: "), "perk sprzedawanego")
+	var owned := _find(WikiText.entries(S.CLASSES, jarl), "Wikingowie")
+	assert_true(not owned.body.has(WikiText.RULER_SALE_TEXT), "posiadacz bez sprzedaży nie czyta o zakupie")
+	assert_true(_text(_find(WikiText.entries(S.CLASSES, jarl, konung), "Wikingowie")).contains("Konung: "), "posiadany i sprzedawany")
+	return true
+
+
 ## Budynki wikinga (#1215): obie nazwy w haśle Wikingowie, a u gracza wikinga także w tytule hasła budynku.
 func test_viking_building_names() -> bool:
 	var own: Array[String] = [Rulers.JARL]

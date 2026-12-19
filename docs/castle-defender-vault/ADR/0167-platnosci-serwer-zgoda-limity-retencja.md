@@ -1,6 +1,8 @@
 # ADR 0167: Płatności na serwerze: zgoda przed zapłatą, nowe limity, zakup w każdej chwili, retencja
 
 - **Status:** przyjęty
+- **Uściślenie (19.12.2026, #1217):** pkt 2, 4 i 5 dotyczą złota. Władca za pieniądze nie ma limitu tygodnia ani sezonu
+  (kupuje się go raz), a zwrot go zabiera ([[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]])
 - **Data:** 2026-12-15
 - **Issue:** #893
 

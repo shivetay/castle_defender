@@ -1,8 +1,9 @@
 class_name PlayPurchases
 extends Node
-## Zakup złota w Google Play od dotknięcia do odpowiedzi serwera (#894, ADR 0167), nad wtyczką GodotGooglePlayBilling
+## Zakup złota albo władcy (#1217) w Google Play od dotknięcia do odpowiedzi serwera (#894, ADR 0167), nad wtyczką GodotGooglePlayBilling
 ## (BillingClient) i SupabaseClient. Kolejność: zgoda serwera (`start`) → okno Google z id konta i zgody → token do serwera
-## (`confirm`) ponawiany przez SETTLE_MS. Telefon niczego nie dolicza: złoto przychodzi z serwera z zapisem zamku.
+## (`confirm`) ponawiany przez SETTLE_MS. Telefon niczego nie dolicza: złoto przychodzi z serwera z zapisem zamku, a władca
+## ze stanem władców.
 ## Niedokończone zakupy (gra zamknięta po zapłacie, płatność w toku) wtyczka oddaje po połączeniu i po powrocie do gry.
 ## Po `connect_error` gra nie pyta Google od razu ponownie (pętla połączeń, #1127), tylko przy następnym otwarciu Targu
 ## albo powrocie. Bez wtyczki `available()` daje false i płatnych paczek nie widać.
@@ -10,8 +11,8 @@ extends Node
 ## Katalog albo ceny się zmieniły; `catalog` null: paczek nie ma.
 signal catalog_changed(catalog: BillingNet.Catalog)
 ## Wynik dla gracza: status z serwera albo kod z BillingNet.TEXT. `own`: zakup z tego dotknięcia (Targ się odblokowuje),
-## a nie dokończony z poprzedniego razu.
-signal settled(code: String, gold: int, own: bool)
+## a nie dokończony z poprzedniego razu. `product`: kupowany produkt Play.
+signal settled(code: String, gold: int, own: bool, product: String)
 
 ## RECOVERING: Google nie sprzeda paczki, póki nie skończy się jej poprzedni zakup; gra pyta o niego Google.
 enum Step { IDLE, STARTING, PAYING, RECOVERING, SETTLING }
@@ -225,14 +226,15 @@ func _drop(item: Item, code: String, gold: int = 0, silent: bool = false) -> voi
 		# złoto dokończonego zakupu dotarło wcześniej, a teraz zwolniła się paczka: można kupić ją jeszcze raz
 		_end("owned" if _recovered and code == "already" else code, gold)
 	elif not silent and not code in ["pending", "later", "canceled", "refunded"]:
-		settled.emit(code, gold, false)
+		settled.emit(code, gold, false, item.product)
 
 
 func _end(code: String, gold: int = 0) -> void:
+	var product := offer.product
 	step = Step.IDLE
 	offer = null
 	_catalog_due = true  # limity po zakupie albo odmowie z serwera
-	settled.emit(code, gold, true)
+	settled.emit(code, gold, true, product)
 
 
 # --- Google --------------------------------------------------------------------------------------

@@ -2,7 +2,8 @@
 // - `{"action": "catalog"}` → `purchase_catalog`: płatne oferty, limity, blokada; bez flagi `purchases` pusta lista;
 // - `{"action": "start", "offer_id": n}` → `purchase_start`: zgoda przed zapłatą. Telefon podaje Google `account_id`
 //   jako obfuscatedAccountId i `intent_id` jako obfuscatedProfileId; bez nich zakup nie da złota;
-// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto raz na token, consume.
+// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto albo władca (#1217) raz na
+//   token, consume.
 // Wynik liczy serwer: telefon nie podaje ceny, ilości ani stanu zakupu. Tokenu zakupu nie logujemy.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -27,6 +28,8 @@ const ERRORS: Record<string, number> = {
   purchases_blocked: 409,
   weekly_limit: 409,
   season_limit: 409,
+  already_owned: 409,
+  purchase_pending: 409,
   rate_limited: 429,
   offer_unavailable: 404,
   player_not_found: 404,
