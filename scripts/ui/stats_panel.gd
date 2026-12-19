@@ -437,7 +437,7 @@ static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, g
 static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan: DefensePlan, gens: Generals,
 		queue: BuildQueue) -> Array:
 	var out: Array = [header(Lang.t("Armia"))]
-	var training := r.orders.size()
+	var training := r.training_size()
 	# ludzie według klasy (#862, ADR 0121), a limit dalej w miejscach oddziałów
 	out.append(row(Icon.MENU, AttackPanel.ARMY_ICON, Lang.t("Żołnierze"), str(r.army_men()),
 			Lang.t(TRAINING_NOTE) % r.training_men() if training > 0 else "", Palette.VALID))

@@ -7,7 +7,7 @@ extends RefCounted
 ## (Wieża grodowa) i Fosa sucha z kamiennym dnem.
 ## Tu rysują się też wytwórcy epoki III (#462): Węglarz z mielerzem i Kopalnia rudy ze sztolnią, Kuźnia z paleniskiem
 ## i kowadłem (#463), Płatnerz ze zbroją na stojaku (#464), Warsztat kuszniczy z kuszami (#465) oraz Zielarnia z grządkami
-## ziół i opatrunkami na sznurze (#470); stoją na podwórzu z ubitej ziemi (BuildingArt.has_yard). Fosa wodna (#446) i Baszta okrągła (#444) stoją od poziomu 11 i rysują się tu
+## ziół i opatrunkami na sznurze (#470) oraz Szpital (#642); stoją na podwórzu z ubitej ziemi (BuildingArt.has_yard). Fosa wodna (#446) i Baszta okrągła (#444) stoją od poziomu 11 i rysują się tu
 ## na każdym poziomie.
 ## Rysunek dostaje poziom w epoce (1–5, czyli narastająco 11–15) i epokę materiału `age` (2 epoka III, 3 epoka IV:
 ## w epoce IV te same budowle mają rysunek III.5 w chłodnym kamieniu pod łupkiem). Stany zniszczeń dokłada
@@ -21,11 +21,12 @@ const KINDS: Array[int] = [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISA
 		BuildingTypes.Kind.TOWER, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.DRY_MOAT]
 
 
-## Wytwórcy epoki III (#462–#465, #470): Węglarz, Kopalnia rudy, Kuźnia, Płatnerz, Warsztat kuszniczy i Zielarnia. Stoją tylko od poziomu 11, więc rysują się tu na każdym
+## Wytwórcy epoki III (#462–#465, #470): Węglarz, Kopalnia rudy, Kuźnia, Płatnerz, Warsztat kuszniczy i Zielarnia,
+## a z nimi Szpital (#642). Stoją tylko od poziomu 11, więc rysują się tu na każdym
 ## poziomie (poziom w epoce 1–5).
 const PRODUCER_KINDS: Array[int] = [BuildingTypes.Kind.CHARCOAL_BURNER, BuildingTypes.Kind.ORE_MINE,
 		BuildingTypes.Kind.FORGE, BuildingTypes.Kind.ARMORER, BuildingTypes.Kind.CROSSBOW_WORKSHOP,
-		BuildingTypes.Kind.HERBALIST]
+		BuildingTypes.Kind.HERBALIST, BuildingTypes.Kind.HOSPITAL]
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj, z własnym rysunkiem na każdy poziom.
@@ -66,6 +67,8 @@ static func draw(img: Image, kind: int, level: int, mask: int, vertical: bool, s
 			_draw_crossbow_workshop(img, level, a)
 		BuildingTypes.Kind.HERBALIST:
 			_draw_herbalist(img, level, a)
+		BuildingTypes.Kind.HOSPITAL:
+			_draw_hospital(img, level, a)
 
 
 ## Wyrwa w kamiennym odcinku: połowa pikseli bloku znika, reszta to ciemne kamienie.
@@ -653,3 +656,19 @@ static func _draw_herbalist(img: Image, level: int, age: int) -> void:
 		for x: int in [3, 11]:
 			HouseKit.stamp(img, Vector2i(x, 5), ["7", "6"] as Array[String], Palette.ACCENT, herbs)
 		PixelCanvas.pennant(img, Vector2i(7, 0), BuildingArt.age_flag(age))
+
+
+## Szpital (#642, ADR 0194): jedna hala pod dachem z białym krzyżem na zielonym polu (czerwony krzyż na bieli to znak
+## chroniony). Poziomy: 1 hala, 2 płótno na sznurze, 3 stół z narzędziami i komin, 4 grządka ziół pod ścianą, 5 proporzec.
+static func _draw_hospital(img: Image, level: int, age: int) -> void:
+	_shop(img, Rect2i(1, 1, 14, 7), level, age, HouseKit.Roof.HIP, 611)
+	MedicTentArt.cross(img, Vector2i(6, 2))
+	if level >= 2:
+		HouseKit.stamp(img, Vector2i(1, 12), ["bcccccb", "bq.q.qb", "bp.q.pb"] as Array[String])
+	if level >= 3:
+		HouseKit.stamp(img, Vector2i(10, 12), ["knnk", "qpqn", "kkkk"] as Array[String])
+	if level >= 4:
+		var herbs: Array[Color] = [Palette.TERRAIN_GRASS[1], Palette.TERRAIN_GRASS[3], Palette.TERRAIN_GRASS[5], Palette.ACCENT]
+		HouseKit.stamp(img, Vector2i(2, 10), ["6768"] as Array[String], Palette.ACCENT, herbs)
+	if level == 5:
+		PixelCanvas.pennant(img, Vector2i(12, 1), BuildingArt.age_flag(age))

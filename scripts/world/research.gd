@@ -138,6 +138,12 @@ func wounded_percent() -> int:
 	return best
 
 
+## To samo po ataku (#642, ADR 0194): namiot medyka, który pojechał z wyprawą (`tent`), dodaje swoje punkty tylko
+## po wygranym (`won`). Serwer liczy tak samo (`private.attacks_army_losses`).
+func attack_wounded_percent(tent: bool, won: bool) -> int:
+	return mini(100, wounded_percent() + (RecruitmentConfig.TENT_WOUNDED_PERCENT if tent and won else 0))
+
+
 ## Chwila końca trwającego badania (unix, ms); -1, gdy nic się nie bada.
 func finish_ms() -> int:
 	return start_ms + duration_ms if is_busy() else -1

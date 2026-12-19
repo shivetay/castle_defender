@@ -127,6 +127,7 @@ const UNITS: Array = [
 	["...Ef", "..EEE", ".nEe.", ".kwk.", "mkkk."],
 	["T....", "TTt..", "y.eEf", "y.nkm", "y..k."],
 	["...nf", "..nEn", "..w..", "aw...", "raa.."],
+	["..k..", ".fif.", ".fGf.", "fEkif", "fEkif"],
 ]
 
 ## Ikony jednostek u wikinga (#1214, ADR 0192, makiety z #1210), jednostki jak w UnitLook.VIKING_NAMES: Karl (siekierka),

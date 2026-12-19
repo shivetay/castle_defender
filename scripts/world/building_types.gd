@@ -116,6 +116,8 @@ enum Kind {
 	LUNETTE,
 	## Saletrzarnia (#643, G10, ADR 0183): saletra z żywności i drewna; kamienny wytwórca epoki IV, od poziomu 16.
 	SALTPETRE_WORKS,
+	## Szpital (#642, U7, ADR 0194): szkoli Namiot medyka; jeden na zamek, od poziomu 11.
+	HOSPITAL,
 }
 ## Stan budynku zależny od wytrzymałości: cały, pęknięcia, wyrwa w blankach, gruz.
 enum State { INTACT, CRACKED, BREACHED, RUBBLE }
@@ -180,7 +182,7 @@ const NAMES: Array[String] = ["Wał grodowy", "Ostrokół", "Wrota grodowe", "St
 		"Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia", "Tablica",
 		"Warsztat machin", "Poborca podatkowy", "Zasieki", "Powroźnik", "Trofeum sezonu", "Odlewnia dział", "Bastion",
 		"Kopalnia złota", "Odlewnia złota", "Kantor", "Fałszywe stanowisko", "Zielarnia",
-		"Stok", "Kazamata", "Reduta", "Fort zewnętrzny", "Saletrzarnia"]
+		"Stok", "Kazamata", "Reduta", "Fort zewnętrzny", "Saletrzarnia", "Szpital"]
 ## Napisy na kafelkach panelu budowy (BuildPanel, ok. 57–71 px).
 const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "Rębacz", "Dwór",
 		"Łowczy", "Garbarnia", "Skórnik", "Drzewcarz", "Cięciwy", "Łukmistrz", "Grotnik", "Rymarz", "Smolarnia",
@@ -189,7 +191,7 @@ const SHORT_NAMES: Array[String] = ["Wał", "Ostrokół", "Wrota", "Stołp", "R�
 		"Ogniowa", "Młyn", "Targ", "Mielerz", "Kopalnia",
 		"Kuźnia", "Płatnerz", "Kusze", "Fosa", "Hurdycja", "Basteja", "Kapliczka", "Puszkarz", "Prochownia",
 		"Tablica", "Machiny", "Poborca", "Zasieki", "Powroźnik", "Trofeum", "Odlewnia", "Bastion", "Szyb złota",
-		"Odlewnia", "Kantor", "Makieta", "Zielarnia", "Stok", "Kazamata", "Reduta", "Fort", "Saletra"]
+		"Odlewnia", "Kantor", "Makieta", "Zielarnia", "Stok", "Kazamata", "Reduta", "Fort", "Saletra", "Szpital"]
 ## Rozmiar w kratkach (#340, ADR 0005): Koszary 3×3, budynki wojska, Magazyn i pola 3×2 (poziomo),
 ## reszta 2×2, a umocnienia 1×1 i brama 3×1. Budynek ze starszego zapisu zostaje w zapisanym prostokącie
 ## (BuildGrid.cells_of), więc ta tabela dotyczy tylko nowych budowli.
@@ -202,7 +204,7 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(1, 1), Vector2i(3, 2),
 		Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2),
-		Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)]
+		Vector2i(1, 1), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2), Vector2i(2, 2)]
 ## Rodzaje na pasku budowy, w kolejności przycisków (bez Dworu): umocnienia, gospodarka (#122),
 ## Magazyn, wytwórcy w kolejności łańcucha, na końcu budynki rekrutacji (#119), Chata tropicieli (#28, #92)
 ## i Wieża sygnałowa (#35). Częstokół (#390) stoi za Fosą wodną. Młyn (#388) stoi za Rybakiem, a Węglarz, Kopalnia rudy (#462), Kuźnia (#463),
@@ -210,14 +212,15 @@ const SIZES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 1), Vector2i(3, 1), 
 ## stoi za Cięciwiarzem, a Zielarnia (#470) za Warsztatem kuszniczym. Fosa wodna (#446) stoi za Fosą suchą, a Pomost
 ## strzelecki (#389) i Baszta okrągła (#444) za Wieżą, a Bastion (#959) za Basztą okrągłą, a za nim Kazamata, Reduta i Fort
 ## zewnętrzny (#1085); Stok (#1085) stoi za Częstokołem. Fałszywe stanowisko (#448) stoi za Kasztelanią. Warsztat oblężniczy (#662) za Strzelnicą, a Poborca podatkowy (#372), Kopalnia złota (#1036), Odlewnia złota (#1038) i Kantor (#1040) za Magazynem. Kapliczka (#391)
-## na końcu, za Wieżą sygnałową.
+## za Wieżą sygnałową, a na końcu Szpital (#642).
 const BUILD_BAR: Array[int] = [Kind.RAMPART, Kind.PALISADE, Kind.GATE, Kind.TOWER, Kind.ROUND_TOWER, Kind.BASTION, Kind.CASEMATE, Kind.REDOUBT, Kind.LUNETTE, Kind.PLATFORM, Kind.DRY_MOAT, Kind.WATER_MOAT, Kind.STAKES, Kind.GLACIS, Kind.MOUND,
 		Kind.SEAL_HOUSE, Kind.LUMBER_HUT, Kind.FARM, Kind.FISHER, Kind.MILL, Kind.FLAX_FIELD, Kind.QUARRY, Kind.WELL,
 		Kind.WAREHOUSE, Kind.TAX_COLLECTOR, Kind.GOLD_MINE, Kind.GOLD_FOUNDRY, Kind.EXCHANGE, Kind.HUNTER, Kind.TANNERY, Kind.LEATHERWORKER, Kind.POLEARM, Kind.BOWSTRING, Kind.ROPEMAKER, Kind.BOWYER,
 		Kind.FLETCHER, Kind.SADDLER, Kind.STABLE, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE,
 		Kind.FORGE, Kind.ARMORER, Kind.CROSSBOW_WORKSHOP, Kind.HERBALIST, Kind.GUNSMITH, Kind.SALTPETRE_WORKS, Kind.POWDER_HOUSE, Kind.FOUNDRY, Kind.BARRACKS,
 		Kind.WARBAND_HOUSE,
-		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL]
+		Kind.ARCHERY_RANGE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE, Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL,
+		Kind.HOSPITAL]
 
 
 ## Kategorie w panelu budowy (po teście na telefonie): zakładki zamiast jednego długiego paska.
@@ -233,7 +236,7 @@ const CATEGORIES: Array = [
 			Kind.FLETCHER, Kind.SADDLER, Kind.TAR_KILN, Kind.CHARCOAL_BURNER, Kind.ORE_MINE, Kind.FORGE, Kind.ARMORER,
 			Kind.CROSSBOW_WORKSHOP, Kind.HERBALIST, Kind.GUNSMITH, Kind.SALTPETRE_WORKS, Kind.POWDER_HOUSE, Kind.FOUNDRY],
 	[Kind.BARRACKS, Kind.WARBAND_HOUSE, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.SIEGE_WORKSHOP, Kind.SCOUT_HOUSE,
-			Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL],
+			Kind.DECOY_TOWER, Kind.SIGNAL_TOWER, Kind.CHAPEL, Kind.HOSPITAL],
 ]
 
 
@@ -361,10 +364,11 @@ static func is_unique(kind: int) -> bool:
 ## (#662, ADR 0089), do którego stoi wiele poziomów, Poborca podatkowy (#372, ADR 0090) i Odlewnia dział (#960, ADR 0130):
 ## druga nie podwoiłaby żelaza jeszcze raz, Kopalnia złota (#1036, ADR 0148), Odlewnia złota (#1038), Kantor (#1040)
 ## oraz budynki zwiadu (#392): Stanica zwiadu (Dom zwiadowców) i Wieża ogniowa, których limit trzyma na serwerze
-## `private.building_count_limit`.
+## `private.building_count_limit`, a także Szpital (#642).
 static func one_per_castle(kind: int) -> bool:
 	return kind == Kind.SIEGE_WORKSHOP or kind == Kind.TAX_COLLECTOR or kind == Kind.FOUNDRY or kind == Kind.GOLD_MINE \
-			or kind == Kind.GOLD_FOUNDRY or kind == Kind.EXCHANGE or kind == Kind.SCOUT_HOUSE or kind == Kind.SIGNAL_TOWER
+			or kind == Kind.GOLD_FOUNDRY or kind == Kind.EXCHANGE or kind == Kind.SCOUT_HOUSE or kind == Kind.SIGNAL_TOWER \
+			or kind == Kind.HOSPITAL
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):

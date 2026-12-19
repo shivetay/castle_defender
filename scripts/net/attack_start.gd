@@ -10,6 +10,8 @@ extends RefCounted
 const PATH := "/functions/v1/start_attack"
 ## Odmowa: zamek-bot powyżej postępu kampanii na serwerze (#386, ADR 0015).
 const BOT_LOCKED := "bot_locked"
+## Namiot medyka (#642) zajęty przez nierozliczony atak albo nieznany serwerowi: atak nie rusza.
+const TENT_NOT_OWNED := "tent_not_owned"
 ## Odmowa: za dużo startów ataku w ciągu 10 minut.
 const RATE_LIMITED := "rate_limited"
 ## Odmowy Odwetu (#41, ADR 0105): atak za stary, cudzy albo napastnik z innej epoki; atak już pomszczony;
@@ -31,9 +33,10 @@ const SEASON_RESET_PENDING := "season_reset_pending"
 ## (`front` 0 albo cała armia) pola nie ma, więc żądanie przejdzie też przez starszy serwer. Przy 3 i 4 falach
 ## (ADR 0172) idą też wielkości wszystkich fal `sizes` w polu `waves`.
 static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null, general: int = -1,
-		front: int = 0, sizes: Array[int] = []) -> Dictionary:
+		front: int = 0, sizes: Array[int] = [], tent: bool = false) -> Dictionary:
 	var d := {"bot_idx": bot_idx, "army": army}
 	_add_waves(d, army, front, sizes)
+	_add_tent(d, tent)
 	if plan != null:
 		d["plan"] = plan.to_server()
 		d["sim_version"] = VerifyJob.project_sim_version()
@@ -45,9 +48,10 @@ static func request_bot(bot_idx: int, army: Array = [], plan: AttackPlan = null,
 ## Treść żądania ataku na gracza (`defender_id` = uuid konta), z `front` i `sizes` jak w request_bot. Odwet (#41, ADR 0105):
 ## `revenge_of` to id ataku tego gracza na mój zamek; serwer sprawdza, że to ten napastnik, i omija jego tarczę.
 static func request_player(defender_id: String, army: Array = [], front: int = 0, revenge_of: String = "",
-		sizes: Array[int] = []) -> Dictionary:
+		sizes: Array[int] = [], tent: bool = false) -> Dictionary:
 	var d := {"defender_id": defender_id, "army": army}
 	_add_waves(d, army, front, sizes)
+	_add_tent(d, tent)
 	if not revenge_of.is_empty():
 		d["revenge_of"] = revenge_of
 	return d
@@ -59,6 +63,13 @@ static func _add_waves(d: Dictionary, army: Array, front: int, sizes: Array[int]
 		d["front"] = front
 		if not sizes.is_empty():
 			d["waves"] = sizes
+
+
+## Pole `tent` (#642) tylko z namiotem medyka: bez niego żądanie przejdzie też przez starszy serwer. Samo „tak”: czy
+## namiot jest wolny, sprawdza serwer w swojej kopii zamku.
+static func _add_tent(d: Dictionary, tent: bool) -> void:
+	if tent:
+		d["tent"] = true
 
 
 ## Czy wartość nadaje się na seed terenu albo bitwy (0..2^31-1; 0 tylko dla botów w bazie).
@@ -125,7 +136,7 @@ static func parse_response(data: Variant) -> Dictionary:
 ## Czy po odmowie startu wyprawy na zamek-bota bitwa się nie zaczyna (#1226, ADR 0016). Lokalna wygrana
 ## odblokowałaby zamek tylko na telefonie i następny start dostałby `bot_locked`. Inne błędy: bitwa bez serwera.
 static func stops_bot_battle(error: String) -> bool:
-	return error == BOT_LOCKED or error == RATE_LIMITED
+	return error == BOT_LOCKED or error == RATE_LIMITED or error == TENT_NOT_OWNED
 
 
 ## Postęp kampanii z odmowy `bot_locked` (`{"error": "bot_locked", "bots_beaten": N}`): N w zakresie
@@ -162,6 +173,8 @@ static func error_message(code: String) -> String:
 			return Lang.t("Za dużo ataków naraz. Poczekaj chwilę")
 		"army_not_owned", "attacker_no_castle", "attacker_not_found":
 			return Lang.t("Kancelaria nie zna jeszcze Twojej armii. Spróbuj za chwilę")
+		TENT_NOT_OWNED:
+			return Lang.t("Namiot jeszcze nie wrócił. Ruszysz bez niego")
 		"army_over_limit":
 			return Lang.t("Armia ponad limit miejsc. Ulepsz Dwór albo Kwatery")
 		"castle_invalid":

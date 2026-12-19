@@ -15,14 +15,19 @@ extends Node2D
 ## nic nie trafia do kamery ani do HUD.
 @warning_ignore_start("integer_division")
 
-signal confirmed(waves: Array)
+## Zatwierdzony skład: fale i czy jedzie z nimi namiot medyka (#642).
+signal confirmed(waves: Array, tent: bool)
 signal closed
 signal hint(message: String)
 
-enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, ROW = 100 }
+enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, ROW = 100 }
 
 const TITLE := "Skład wyprawy"
 const COLS := 2
+## Wiersz namiotu medyka (#642): zysk po wygranej, a bez namiotu gdzie go zrobić.
+const TENT_GAIN := "wróci %d%% rannych"
+const TENT_MISSING := "brak, zrób w Szpitalu"
+const TENT_MISSING_HINT := "Namiot medyka szkolisz w Szpitalu"
 const TILE_H := 16
 const GAP := 3
 ## Zakładki fal nad panelem, przy prawej krawędzi: wysokość celu dotyku i odstęp tekstu od ramki. Na lewo od nich
@@ -60,6 +65,11 @@ var waves: Array = AttackPick.empty_waves()
 var active := 0
 ## Limity zamku: AttackPick.caps.
 var limits: Array[int] = [0, 0, 0]
+## Wolne namioty medyka (#642) albo -1: bez wiersza namiotu (zamek przed epoką III). `tent`: gracz go zaznaczył.
+var tents := -1
+var tent := false
+## Ile procent rannych wróci z namiotem po wygranej (Research.attack_wounded_percent).
+var tent_percent := 0
 ## Pierwszy widoczny rząd kafelków (przewijanie strzałkami).
 var first_row := 0
 var content_left := float(Hud.CORNER_INSET)
@@ -71,8 +81,10 @@ var _pressed: int = Target.NONE
 
 
 ## Otwiera listę oddziałów `available` z falami `selected` (AttackPick.resolve_waves) w limitach `caps`
-## (AttackPick.caps). Aktywna jest 1. fala.
-func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[int]) -> void:
+## (AttackPick.caps). Aktywna jest 1. fala. `tent_count` i `percent`: wiersz namiotu (`tents`, `tent_percent`); namiot
+## zaznacza się za każdym razem od nowa, bo przegrany atak go zabiera.
+func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[int], tent_count: int = -1,
+		percent: int = 0) -> void:
 	recruitment = rec
 	ids = available.duplicate()
 	waves = AttackPick.empty_waves()
@@ -81,6 +93,9 @@ func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[
 			if ids.has(id) and wave_of(id) < 0:
 				(waves[i] as Array).append(id)
 	limits = caps.duplicate()
+	tents = tent_count
+	tent = false
+	tent_percent = percent
 	_select_wave(0)
 	visible = true
 	_pressed = Target.NONE
@@ -119,13 +134,20 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return Rect2(left - PANEL_OUT, PANEL_TOP, right - left + 2 * PANEL_OUT, Hud.row_y(view) - 3 - PANEL_TOP)
 
 
-static func list_bottom(view: Vector2) -> float:
-	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2
+## Dół listy kafelków; z wierszem namiotu (`with_tent`, #642) lista kończy się nad nim.
+static func list_bottom(view: Vector2, with_tent: bool = false) -> float:
+	var bottom := Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2
+	return bottom - TILE_H - GAP if with_tent else bottom
+
+
+## Wiersz namiotu medyka na dole panelu, na całą szerokość treści.
+static func tent_rect(view: Vector2, left: float, right: float) -> Rect2:
+	return Rect2(left, list_bottom(view) - TILE_H, right - left, TILE_H)
 
 
 ## Ile rzędów kafelków mieści panel.
-static func rows_fit(view: Vector2) -> int:
-	return maxi(1, int((list_bottom(view) - LIST_Y + GAP) / (TILE_H + GAP)))
+static func rows_fit(view: Vector2, with_tent: bool = false) -> int:
+	return maxi(1, int((list_bottom(view, with_tent) - LIST_Y + GAP) / (TILE_H + GAP)))
 
 
 ## Rzędy kafelków przy `n` oddziałach.
@@ -148,8 +170,8 @@ static func up_rect(right: float) -> Rect2:
 	return Rect2(right - ARROW, LIST_Y, ARROW, ARROW)
 
 
-static func down_rect(view: Vector2, right: float) -> Rect2:
-	return Rect2(right - ARROW, list_bottom(view) - ARROW, ARROW, ARROW)
+static func down_rect(view: Vector2, right: float, with_tent: bool = false) -> Rect2:
+	return Rect2(right - ARROW, list_bottom(view, with_tent) - ARROW, ARROW, ARROW)
 
 
 static func next_rect(view: Vector2, right: float) -> Rect2:
@@ -186,7 +208,7 @@ static func order_text(n: int) -> String:
 ## Cel dotyku w punkcie `p` przy `shown` widocznych kafelkach, `total` oddziałach na liście i limicie epoki `limit`
 ## (zakładki).
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, total: int,
-		limit: int = 1) -> int:
+		limit: int = 1, with_tent: bool = false) -> int:
 	for i in BattleConfig.ATTACK_WAVES:
 		if tab_rect(i, right, limit).has_point(p):
 			return Target.TAB + i
@@ -194,10 +216,12 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 		return Target.NEXT
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
-	var scroll := row_count(total) > rows_fit(view)
+	if with_tent and tent_rect(view, left, right).has_point(p):
+		return Target.TENT
+	var scroll := row_count(total) > rows_fit(view, with_tent)
 	if scroll and up_rect(right).has_point(p):
 		return Target.UP
-	if scroll and down_rect(view, right).has_point(p):
+	if scroll and down_rect(view, right, with_tent).has_point(p):
 		return Target.DOWN
 	for i in shown:
 		if tile_rect(left, right, i, scroll).has_point(p):
@@ -271,7 +295,7 @@ func _select_wave(wave: int) -> void:
 
 ## Oddziały w widocznych rzędach.
 func page_ids() -> Array[int]:
-	var fit := rows_fit(_view())
+	var fit := rows_fit(_view(), tents >= 0)
 	first_row = clampi(first_row, 0, max_first_row(rows_order.size(), fit))
 	var from := first_row * COLS
 	return rows_order.slice(from, mini(from + fit * COLS, rows_order.size()))
@@ -337,11 +361,14 @@ func _activate(t: int) -> void:
 	elif t == Target.UP:
 		first_row = maxi(0, first_row - 1)
 	elif t == Target.DOWN:
-		first_row = mini(max_first_row(rows_order.size(), rows_fit(_view())), first_row + 1)
+		first_row = mini(max_first_row(rows_order.size(), rows_fit(_view(), tents >= 0)), first_row + 1)
+	elif t == Target.TENT:
+		tent = tents > 0 and not tent
+		hint.emit(Lang.t(HINT) if tents > 0 else Lang.t(TENT_MISSING_HINT))
 	elif t == Target.NEXT:
 		if can_confirm():
 			visible = false
-			confirmed.emit(waves.duplicate(true))
+			confirmed.emit(waves.duplicate(true), tent)
 		else:
 			var empty := gap()
 			hint.emit(Lang.t(EMPTY_HINT) if empty == 0 else Lang.t(GAP_HINT) % (empty + 1))
@@ -366,7 +393,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, view, content_left, content_right, page_ids().size(), rows_order.size(),
-			limits[0])
+			limits[0], tents >= 0)
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -392,13 +419,15 @@ func _draw() -> void:
 		PixelUi.tab(self, tab_rect(i, content_right, limits[0]), tab_label(i, (waves[i] as Array).size(), limits[0]),
 				age, i == active, _pressed == Target.TAB + i)
 	var rows := page_ids()
-	var scroll := row_count(rows_order.size()) > rows_fit(view)
+	var scroll := row_count(rows_order.size()) > rows_fit(view, tents >= 0)
 	for i in rows.size():
 		var s := recruitment.squad(rows[i]) if recruitment != null else null
 		if s != null:
 			_draw_tile(tile_rect(content_left, content_right, i, scroll), rows[i], s, _pressed == Target.ROW + i, age)
 	if scroll:
 		_draw_scroll(view, age)
+	if tents >= 0:
+		_draw_tent(tent_rect(view, content_left, content_right), age)
 	if recruitment != null:
 		_draw_totals(view)
 	var next := next_rect(view, content_right)
@@ -447,6 +476,28 @@ func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, age: int
 			Palette.WOOD[3] if other else Palette.THATCH[2])
 
 
+## Wiersz namiotu medyka (#642): kwadrat wyboru z ptaszkiem, ikona, nazwa, ilu rannych wróci po wygranej i ile namiotów
+## stoi. Bez namiotu przygaszony, z napisem, gdzie go zrobić.
+func _draw_tent(r: Rect2, age: int) -> void:
+	PixelUi.frame(self, r, age, _pressed == Target.TENT, not tent)
+	var box := box_rect(r)
+	draw_rect(box, Palette.SHADOW)
+	draw_rect(box.grow(-1), PixelUi.frame_ramp(age)[0])
+	if tent:
+		PixelUi.mark(self, box.position + Vector2(2, 3), ResearchPanel.CHECK_MARK, Palette.VALID)
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+	var unit := UnitTypes.Unit.MEDIC_TENT
+	PixelIcons.draw_unit_badge(self, r.position + Vector2(BADGE_X, floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
+	var name := UnitTypes.unit_name(unit)
+	PixelFont.draw_text(self, Vector2(r.position.x + NAME_X, text_y), name, Palette.INK if tents > 0 else Palette.WOOD[3])
+	if tents <= 0:
+		PixelFont.draw_right(self, r.end.x - 4, text_y, Lang.t(TENT_MISSING), Palette.WOOD[3])
+		return
+	PixelFont.draw_text(self, Vector2(r.position.x + NAME_X + PixelFont.text_width(name) + 8, text_y),
+			Lang.t(TENT_GAIN) % tent_percent, Palette.VALID)
+	PixelFont.draw_right(self, r.end.x - 4, text_y, count_text(tents), Palette.THATCH[2])
+
+
 ## Suma wszystkich fal pod panelem: miecz i ludzie, ikona Wojska i miejsca, jabłko i żywność; pełny limit na czerwono.
 func _draw_totals(view: Vector2) -> void:
 	var sum := totals(recruitment, waves)
@@ -471,14 +522,14 @@ func _draw_totals(view: Vector2) -> void:
 ## Strzałki i pasek przewijania przy prawym brzegu listy (jak Kolejka).
 func _draw_scroll(view: Vector2, age: int) -> void:
 	var up := up_rect(content_right)
-	var down := down_rect(view, content_right)
+	var down := down_rect(view, content_right, tents >= 0)
 	PixelUi.framed_arrow_button(self, up, Vector2i.UP, age, _pressed == Target.UP)
 	PixelUi.framed_arrow_button(self, down, Vector2i.DOWN, age, _pressed == Target.DOWN)
 	var x := floorf(up.get_center().x - SCROLLBAR_W / 2.0)
 	var top := up.end.y + 2
 	var h := down.position.y - 2 - top
 	draw_rect(Rect2(x, top, SCROLLBAR_W, h), PixelUi.frame_ramp(age)[0])
-	var fit := rows_fit(view)
+	var fit := rows_fit(view, tents >= 0)
 	var total := row_count(rows_order.size())
 	var thumb := maxi(4, int(h) * fit / total)
 	var y := top + (h - thumb) * first_row / maxi(1, max_first_row(rows_order.size(), fit))

@@ -208,7 +208,7 @@ static func _kind_rank(g: BuildGrid, id: int) -> int:
 static func army_text(r: Recruitment, g: BuildGrid) -> String:
 	var text := Lang.t("Armia: %s, %d/%d") % [RecruitmentConfig.men_text(r.army_men()), r.army_size(),
 			Recruitment.army_limit(g)]
-	if not r.orders.is_empty():
+	if r.training_size() > 0:
 		text += " (+%d)" % r.training_men()
 	return text
 

@@ -2527,7 +2527,7 @@ skrót:Cyrulik,Barber
 Zioła,Herbs
 Opatrunki,Dressings
 Nie walczy. Idzie za swoimi i leczy najciężej rannego do 2 kratek od siebie.,Does not fight. Follows your men and heals the worst wounded within 2 tiles.
-Od epoki III; zioła z żywności i opatrunki z lnu dla Cyrulika,From Age III; herbs from food and dressings from flax for the Barber-surgeon
+Od epoki III; zioła z żywności i opatrunki z lnu dla Cyrulika i Namiotu medyka,From Age III; herbs from food and dressings from flax for the Barber-surgeon and the Medic tent
 Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie.,Healing in battle: follows your men and heals the worst wounded nearby.
 Leczenie w bitwie,Healing in battle
 Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie.,The Barber-surgeon does not fight. It follows the nearest fighting squad and heals the worst wounded nearby.
@@ -2592,3 +2592,23 @@ Jeszcze %s,%s left
 "Trwa, aż zamek będzie gotowy",Lasts until your castle is ready
 "Po ataku z dużymi zniszczeniami też dostajesz ochronę, na kilka godzin. Omija ją tylko Odwet.","After an attack with heavy destruction you are also protected, for a few hours. Only an Avenge attack gets past it."
 "Dopóki trwa ochrona, przy portrecie władcy stoi jego tarcza. Dotknij jej, a zobaczysz, ile jeszcze zostało.","While you are protected, your ruler's shield stands next to the portrait. Tap it to see how much time is left."
+Szpital,Hospital
+skrót:Szpital,Hospital
+Namiot medyka,Medic tent
+skrót:Namiot med.,Medic tent
+"Masz %d z %d. Jeden jedzie z atakiem, poza limitem armii.","You have %d of %d. One rides with an attack, outside the army limit."
+"Od epoki III, jeden na zamek; szkoli Namiot medyka (po wygranej wraca więcej rannych)","From Age III, one per castle; trains the Medic tent (more wounded return after a win)"
+"Nie walczy. Po wygranym ataku wraca więcej rannych, po przegranym namiot przepada.","Does not fight. After a won attack more wounded return; after a lost one the tent is gone."
+"budynek Szpital, jednostka Namiot medyka: po wygranym ataku wraca więcej rannych","building Hospital, unit Medic tent: more wounded return after a won attack"
+Najwyżej 3 namioty w zamku,At most 3 tents in the castle
+wróci %d%% rannych,%d%% wounded return
+"brak, zrób w Szpitalu","none, make one in the Hospital"
+Namiot medyka szkolisz w Szpitalu,Train the Medic tent in the Hospital
+Namiot medyka wrócił z armią,The Medic tent came back with the army
+Namiot medyka przepadł,The Medic tent is lost
+Namiot jeszcze nie wrócił. Ruszysz bez niego,The tent is not back yet. You go without it
+"Jednostka spoza armii: nie zajmuje miejsc w limicie, nie broni zamku. Głód jej nie zabiera.","A unit outside the army: takes no places in the limit and does not defend the castle. Hunger does not take it."
+Ranni po bitwie,Wounded after a battle
+"Po badaniu Zielarstwo część poległych wraca po bitwie do swojego oddziału. Ilu, podaje opis badania.","With Herbalism researched, part of the fallen return to their squad after a battle. The research says how many."
+"Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku.","The Hospital trains the Medic tent. In the Raid party you choose whether one rides with the attack. After a win more wounded return and the tent comes back to the castle."
+"Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy.","After a lost attack the tent is gone. It does not work in defence or in Watchtower waves."

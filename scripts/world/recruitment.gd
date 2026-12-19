@@ -24,13 +24,14 @@ extends RefCounted
 ## wtedy start_any() wybiera budynek danego rodzaju z najkrótszą kolejką.
 
 enum Result { OK, NO_BUILDING, NEEDS_TECH, WRONG_AGE, QUEUE_FULL, ARMY_FULL, NO_RESOURCES, NO_GOODS,
-		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED, NOTHING_TO_MERGE, LOSSES_PENDING }
+		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED, NOTHING_TO_MERGE, LOSSES_PENDING,
+		TENTS_FULL }
 
 const MESSAGES: Array[String] = ["", "Brak budynku do szkolenia", "Najpierw zbadaj technologię",
 		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „♞ … (?)”", "Brak surowców",
 		"Brak towarów", "Oddział pełny", "W oddziale jest inny rodzaj jednostek", "Tylko w epoce I",
 		"Za mało żywności na utrzymanie: dotknij „♞ … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie",
-		"Brak oddziałów do połączenia", "Najpierw serwer rozliczy straty ataku"]
+		"Brak oddziałów do połączenia", "Najpierw serwer rozliczy straty ataku", "Najwyżej 3 namioty w zamku"]
 
 ## Id „nowego oddziału” przy zleceniu szkolenia.
 const NEW_SQUAD := 0
@@ -450,10 +451,52 @@ func army_of(unit: int) -> int:
 	return n
 
 
+## Miejsca zajęte przez wyszkoloną armię, bez jednostek spoza armii (UnitTypes.SUPPORT, #642).
 func army_size() -> int:
 	var n := 0
 	for s in squads:
-		n += s.count
+		if not UnitTypes.is_support(s.unit):
+			n += s.count
+	return n
+
+
+## Miejsca zajęte przez żołnierzy w szkoleniu, też bez jednostek spoza armii.
+func training_size() -> int:
+	var n := 0
+	for o in orders:
+		if not UnitTypes.is_support(o.unit):
+			n += 1
+	return n
+
+
+## Oddział namiotów medyka (#642) z co najmniej jednym wyszkolonym albo 0.
+func tent_squad() -> int:
+	for s in squads_of(UnitTypes.Unit.MEDIC_TENT):
+		if s.count > 0:
+			return s.id
+	return 0
+
+
+## Przegrany atak zabiera namiot, który z nim pojechał (#642). Z `server` (atak `attack_id` na serwerze) strata czeka
+## w `held` na rozliczenie, jak polegli.
+func lose_tent(server: bool, attack_id: String, now_ms: int) -> void:
+	var id := tent_squad()
+	if id == 0:
+		return
+	var ids: Array[int] = [id]
+	var left: Array[int] = [squad(id).count - 1]
+	if server and not attack_id.is_empty():
+		apply_losses_held(attack_id, ids, left, now_ms)
+	else:
+		apply_losses(ids, left)
+
+
+## Namioty medyka w zamku (#642): wyszkolone, szkolone i stracone, których serwer jeszcze nie odjął (`held`).
+func tents_total() -> int:
+	var n := army_of(UnitTypes.Unit.MEDIC_TENT) + in_training(UnitTypes.Unit.MEDIC_TENT)
+	for h in held:
+		if int(h["unit"]) == UnitTypes.Unit.MEDIC_TENT:
+			n += int(h["n"])
 	return n
 
 
@@ -466,7 +509,8 @@ func men_of(unit: int) -> int:
 func army_men() -> int:
 	var n := 0
 	for s in squads:
-		n += RecruitmentConfig.men(s.unit, s.count)
+		if not UnitTypes.is_support(s.unit):
+			n += RecruitmentConfig.men(s.unit, s.count)
 	return n
 
 
@@ -474,7 +518,8 @@ func army_men() -> int:
 func training_men() -> int:
 	var n := 0
 	for o in orders:
-		n += RecruitmentConfig.men_per_unit(o.unit)
+		if not UnitTypes.is_support(o.unit):
+			n += RecruitmentConfig.men_per_unit(o.unit)
 	return n
 
 
@@ -490,7 +535,7 @@ static func army_limit(grid: BuildGrid) -> int:
 
 ## Wolne miejsca w armii (z jednostkami w szkoleniu).
 func free_army(grid: BuildGrid) -> int:
-	return maxi(0, army_limit(grid) - army_size() - orders.size())
+	return maxi(0, army_limit(grid) - army_size() - training_size())
 
 
 ## Utrzymanie armii w żywności na godzinę: wyszkoleni i szkoleni (#214).
@@ -516,7 +561,7 @@ func army_upkeep() -> int:
 ## (Economy.starved_ms) odchodzi jedna jedząca jednostka z najmłodszego oddziału, dopóki utrzymanie
 ## przekracza produkcję. Gdy armia mieści się już w produkcji, głód się zeruje. Wynik zależy tylko
 ## od czasu głodu, więc ten sam przy naliczaniu co klatkę i jednym skokiem po powrocie do gry.
-## Zwraca rodzaje jednostek, które odeszły.
+## Jednostki spoza armii (UnitTypes.SUPPORT) jedzą, ale nie odchodzą. Zwraca rodzaje jednostek, które odeszły.
 func starve(economy: Economy, grid: BuildGrid, research: Research) -> Array[int]:
 	var gone: Array[int] = []
 	var limit := upkeep_limit(grid, research)
@@ -538,7 +583,7 @@ func starve(economy: Economy, grid: BuildGrid, research: Research) -> Array[int]
 func _newest_eater() -> Squad:
 	for i in range(squads.size() - 1, -1, -1):
 		var s := squads[i]
-		if s.count > 0 and UnitTypes.upkeep(s.unit) > 0:
+		if s.count > 0 and UnitTypes.upkeep(s.unit) > 0 and not UnitTypes.is_support(s.unit):
 			return s
 	return null
 
@@ -652,6 +697,8 @@ func start(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 		for good: int in goods_cost:
 			goods.amounts[good] += int(goods_cost[good])
 		return Result.NO_RESOURCES
+	if squad_id == NEW_SQUAD and UnitTypes.is_support(unit):
+		squad_id = default_squad(unit)  # namioty stoją w jednym oddziale
 	if squad_id == NEW_SQUAD:
 		squad_id = add_squad(unit)
 	var level := grid.levels[building_id]
@@ -684,7 +731,10 @@ func check(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 	var level := grid.levels[building_id]
 	if queue_of(building_id).size() >= RecruitmentConfig.training_slots(level):
 		return Result.QUEUE_FULL
-	if free_army(grid) <= 0:
+	if UnitTypes.is_support(unit):
+		if tents_total() >= RecruitmentConfig.MAX_TENTS:
+			return Result.TENTS_FULL
+	elif free_army(grid) <= 0:
 		return Result.ARMY_FULL
 	if UnitTypes.upkeep(unit) > free_upkeep(grid, research):
 		return Result.NO_UPKEEP
