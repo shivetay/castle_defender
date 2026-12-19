@@ -477,7 +477,7 @@ func test_panel_buys_after_consent() -> bool:
 	p.ad_requested.connect(func(id: int, _r: int) -> void: other.append(id))
 	p.claim_requested.connect(func(id: int) -> void: other.append(id))
 	var view := Vector2(320, 180)
-	assert_eq(p.shown_groups().size(), 3, "darmowe, reklamy, a paczki na końcu")
+	assert_eq(p.shown_groups().size(), 3, "reklamy, darmowe, a paczki na końcu")
 	var at := _pack_at(p, 1, view)
 	p.activate(p.target_at(at, view))
 	assert_true(p.confirm_pay != null and paid.is_empty(), "cena otwiera okienko")

@@ -14,6 +14,7 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Bare frame | `frame(ci, r, age, active, disabled)` | also an empty placeholder (portrait frame on the attack card) |
 | Text button | `framed_button` | label centred, no shadow; `Hud.paint_button` is a wrapper |
 | Main action (Atakuj) | `accent_button` | fill `Palette.FLAG_ACCENTS[age]`, `INK` label; one per screen |
+| Rewarded ad button | `watch_button(ci, r, label, age, active)` | `accent_button` with the 7×7 gold play icon before the label; measure with `watch_button_width` |
 | Action button (icon instead of label) | `action_button(ci, r, icon, label, age, active, disabled, accent)` | 48×16 with 12×12 `PixelIcons.ACTION` (Zwiad, Planuj, Wróć), tooltip while pressed, `accent` for the main action |
 | Button with cost | `cost_button(ci, r, label, res, age, active, disabled, short)` | label + 7×7 resource icon (Losuj 5 + coin), `short` = number in `ACCENT` |
 | Icon button + tooltip | `framed_icon_button`, `framed_tooltip_left` | HUD column, 20×20 with 12×12 icon |

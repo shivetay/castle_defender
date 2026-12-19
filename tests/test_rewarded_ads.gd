@@ -585,7 +585,7 @@ func test_shop_cards_for_ads() -> bool:
 	assert_eq(ShopPanel.button_label(S.LIMIT, build, 0), ShopPanel.LIMIT_LABEL, "napis limitu")
 	for o: ShopNet.Offer in [build, AdNet.offer_from(_row(4, ShopNet.Kind.BOOST, {"boost_minutes": 60}))]:
 		assert_true(PixelFont.text_width(ShopPanel.detail_text(o)) <= ShopPanel.CARD_TEXT_W, "opis mieści się: %s" % o.kind)
-	assert_true(PixelFont.text_width("%s %d/%d" % [AdNet.WATCH_LABEL, 99, 99]) <= ShopPanel.CARD_TEXT_W - 4,
+	assert_true(PixelUi.watch_button_width("%s %d/%d" % [AdNet.WATCH_LABEL, 99, 99]) <= ShopPanel.CARD_TEXT_W - 4,
 			"przycisk z dużym licznikiem")
 	return true
 
