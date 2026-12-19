@@ -37,6 +37,8 @@ const TEXT := {
 	"purchases_blocked": "Zakupy zablokowane po zwrotach",
 	"weekly_limit": "Limit tej paczki w tym tygodniu",
 	"season_limit": "Limit kupionego złota w sezonie",
+	"already_owned": "Masz już tego władcę",
+	"purchase_pending": "Płatność za władcę jest w toku",
 	"offer_unavailable": "Oferta już niedostępna",
 	"player_not_found": "Kancelaria nie zna jeszcze konta",
 	"rate_limited": "Za dużo prób, poczekaj",

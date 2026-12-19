@@ -108,8 +108,6 @@ update public.feature_flags set enabled = true where key = 'purchases';
 
 -- ---- zgoda i zapłata ----
 set local role service_role;
-select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-0000001217a1', pg_temp.offer('ruler_jarl'))$$,
-  'P0001', 'offer_unavailable', 'claim_offer nie odda władcy za darmo');
 insert into ids select 'a-jarl', intent_id
   from public.purchase_start('00000000-0000-0000-0000-0000001217a1', pg_temp.offer('ruler_jarl'));
 select is((select product_id || ' ' || gold
@@ -171,6 +169,8 @@ insert into public.castles (player_id, map_seed, save_version, data) values ('00
     "economy": {"amounts": [0, 0, 0, 0]}, "research": {"done": []}, "generals": {"roster": []}}');
 insert into public.castle_rulers (player_id, ruler) values ('00000000-0000-0000-0000-0000001217a1', 'jarl');
 set local role service_role;
+select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-0000001217a1', pg_temp.offer('ruler_jarl'))$$,
+  'P0001', 'offer_unavailable', 'claim_offer nie odda władcy za darmo');
 select throws_ok($$select public.cosmetics_revoke('00000000-0000-0000-0000-0000001217f1',
     '00000000-0000-0000-0000-0000001217a1', 'ruler', 0, 'test')$$, 'P0001', 'not_revocable', 'kupionego admin nie cofnie');
 select is(public.purchase_refund('r-1'), 'refunded', 'zwrot zakupu');
