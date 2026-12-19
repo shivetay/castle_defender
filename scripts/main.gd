@@ -1942,7 +1942,7 @@ func _on_place_requested(kind: int, age: int = -1) -> void:
 	_trophy = Vector3i.ZERO
 	hud.overlay = false
 	hud.select_build_kind(kind)
-	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research)
+	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research, grid.ruler)
 	hud.build_age = age
 	hud.set_building(true)
 	hud.message = build_message(kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
@@ -3889,9 +3889,11 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 		net.flush()
 
 
-## Serwer odrzucił stan zamku spoza limitów surowców (#274): zamek wraca z serwera.
-func _on_castle_rejected() -> void:
-	hud.message = Lang.t("Kancelaria odrzuciła wieści o zamku")
+## Serwer odrzucił stan zamku spoza limitów surowców (#274) albo z ostrokołem u wikinga (#1213, `viking_wall`): zamek
+## wraca z serwera.
+func _on_castle_rejected(viking_wall: bool) -> void:
+	hud.message = Lang.t("Wiking nie ma ostrokołu: zamek wraca") if viking_wall \
+			else Lang.t("Kancelaria odrzuciła wieści o zamku")
 	if not net.is_castle_refused():
 		return
 	# na serwerze nie ma żadnego zamku do przywrócenia (LEKCJE, L8): gracz dowiaduje się, czemu dary i ataki stoją

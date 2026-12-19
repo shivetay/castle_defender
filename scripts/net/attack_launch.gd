@@ -13,7 +13,7 @@ extends RefCounted
 ## Perk władcy atakującego (#32): żądanie go nie niesie; serwer bierze go z zamku atakującego na serwerze
 ## i oddaje w odpowiedzi (`ruler_perk`: numer RulerPerks.Perk albo -1). Tak samo doktrynę zamku (#107,
 ## `doctrine`: numer CastleDoctrine.Doctrine albo -1). Władców sezonowych (#872) serwer zapisuje w ataku przy starcie
-## i oddaje jako `attacker_ruler` i `defender_ruler` (Rulers.SEASONAL albo null; nieznany to brak władcy).
+## i oddaje jako `attacker_ruler` i `defender_ruler` (Rulers.has_innate albo null; nieznany to brak władcy).
 ## Wersja symulacji (#354, ADR 0008): żądanie niesie `sim_version` z project.godot, a worker weryfikacji
 ## liczy atak packiem tej wersji. Wersję bez packa serwer odrzuca kodem `unsupported_version`.
 ## Strona startu: pierwszy start jest zawsze domyślny, więc żądanie nie niesie `side` (serwer odrzuca je jako

@@ -23,7 +23,7 @@ var ruined: Dictionary[int, bool] = {}
 ## z badań (RulerPerks.from_research): ustawiają go SaveGame.from_dict i BuildQueue.update po ukończeniu
 ## badania; nie trafia do zapisu.
 var ruler_perk: int = RulerPerks.Perk.NONE
-## Władca sezonowy zamku z perkiem wrodzonym (#872, Rulers.SEASONAL; pusty: Kasztelan albo brak). Czytają go produkcja
+## Władca zamku z perkiem wrodzonym (#872, #1213, Rulers.has_innate; pusty: Kasztelan albo brak). Czytają go produkcja
 ## (Economy.rates), czas budowy (BuildQueue) i bitwa w obronie (Battle.create_squads). Własny zamek dostaje go z profilu
 ## gracza (main), cudzy z odpowiedzi serwera przy ataku (PlayerCastle); nie trafia do zapisu.
 var ruler := ""
@@ -928,8 +928,11 @@ func is_fort_gap_any(c: Vector2i) -> bool:
 
 
 ## Rodzaj odcinka do uszczelnienia luki `c`: ten, który da się tam postawić; gdy oba, rodzaj
-## sąsiednich odcinków (albo odcinka po drugiej stronie pustek do bramy/wieży), inaczej palisada.
+## sąsiednich odcinków (albo odcinka po drugiej stronie pustek do bramy/wieży), inaczej palisada. Uszczelnianie stawia
+## odcinek od poziomu startu, więc u wikinga zawsze wał (#1213).
 func wall_kind_for_gap(c: Vector2i) -> int:
+	if Rulers.forbids(ruler, BuildingTypes.Kind.PALISADE, BuildConfig.start_level(BuildingTypes.Kind.PALISADE)):
+		return BuildingTypes.Kind.RAMPART
 	var rampart_ok := is_fort_gap(c, BuildingTypes.Kind.RAMPART)
 	var palisade_ok := is_fort_gap(c, BuildingTypes.Kind.PALISADE)
 	if rampart_ok != palisade_ok:

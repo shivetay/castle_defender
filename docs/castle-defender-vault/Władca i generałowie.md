@@ -50,9 +50,9 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 ## Władcy wikingowie (plan)
 
 - Jarl i Konung (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]) to płatni władcy ze stylem, jeszcze nie w grze. Kupuje się ich na stałe, każdego osobno; cena jest otwarta. Wybiera się ich tylko na pierwszym ekranie nowego zamku po „Zacznij od nowa”; na starcie sezonu na razie ich nie ma (decyzja z 18.12.2026, #1212).
-- Perki (TYMCZASOWE): Jarl „Nagły najazd” (lekka piechota w ataku +1 szybkości, własny wał, mur, ostrokół i brama −10% wytrzymałości), Konung „Mur tarcz” (ciężka piechota −15% obrażeń od strzał, własna klasa strzelecka −10% obrażeń, w ataku i w obronie).
+- Perki (TYMCZASOWE): Jarl „Nagły najazd” (lekka piechota w ataku +1 szybkości, własny wał, mur, ostrokół i brama −10% wytrzymałości), Konung „Mur tarcz” (ciężka piechota −15% obrażeń od strzał, własna klasa strzelecka −10% obrażeń, w ataku i w obronie). Są w grze od #1213 i działają w każdej bitwie, jak perki sezonowe: w obronie liczy się władca zamku, w ataku atakujący. Strzały to pociski jednostek i strzały wież, bez dział na wieżach.
 - Nazwy u wikinga: Kmieć to Karl, Topornik Berserk, Oszczepnik Dreng, Tarczownik Hirdman, Włócznik Wiking, Drużynnik Huskarl, Halabardnik Wareg, a Dwór Długi dom. Statystyki bez zmian.
-- W epokach I–II wiking nie buduje Ostrokołu, tylko Wał grodowy, rów, bramę i baszty. Mury ma od epoki III.
+- W epokach I–II wiking nie buduje Ostrokołu, tylko Wał grodowy, rów, bramę i baszty. Mury ma od epoki III. Kafelek muru ma wtedy kłódkę, uszczelnianie i samouczek biorą wał, a serwer odrzuca zapis z ostrokołem (`viking_palisade`).
 
 ## Nagroda top 4 sezonu
 

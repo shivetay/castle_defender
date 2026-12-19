@@ -49,6 +49,8 @@ const GOALS: Array = [
 ]
 ## Cel pierwszej Wyprawy (indeks w GOALS): jego wskazania prowadzą przez Stróżę do ataku (TutorialHints).
 const GOAL_FIRST_BOT := 6
+## Cel Check.WALLS u wikinga, który nie ma ostrokołu (ADR 0192).
+const VIKING_WALLS_TEXT := "Postaw 4 odcinki wału przy wrotach"
 
 
 ## Komunikat po wygranej 5. fali: koniec samouczka z nagrodą (i poległymi z rannymi, #108), jak inne fale
@@ -91,7 +93,14 @@ static func text(cleared: int, grid: BuildGrid, research: Research, recruitment:
 	var i := current(cleared, grid, research, recruitment, defense, bots_beaten)
 	if i < 0:
 		return Lang.t("Stróża: Oblężenie, fala %d z %d") % [cleared + 1, PveWaves.COUNT]
-	return Lang.t(GOALS[i][4] as String)
+	return goal_text(GOALS[i] as Array, grid)
+
+
+## Tekst celu `g` w zamku `grid`: wiking stawia wał zamiast ostrokołu (#1213).
+static func goal_text(g: Array, grid: BuildGrid) -> String:
+	if int(g[1]) == Check.WALLS and Rulers.is_viking(grid.ruler):
+		return Lang.t(VIKING_WALLS_TEXT)
+	return Lang.t(g[4] as String)
 
 
 static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: Recruitment,

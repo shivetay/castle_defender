@@ -138,7 +138,8 @@ var research: Research
 var economy: Economy
 ## Perk władcy (#32): Budowniczy skraca czas budowy w opisie tak jak w kolejce.
 var ruler_perk: int = RulerPerks.Perk.NONE
-## Władca sezonowy zamku (#872): Komes wydłuża budowę gospodarki, więc czas w opisie bierze go pod uwagę.
+## Władca zamku z perkiem (#872): Komes wydłuża budowę gospodarki, więc czas w opisie bierze go pod uwagę, a wiking nie
+## stawia ostrokołu (#1213, is_ruler_locked).
 var ruler := ""
 ## Epoka zamku: linia „Do:” wytwórcy pokazuje jednostki tej i wcześniejszych epok (#503), a kafelki
 ## i podzakładki tylko budynki do tej epoki (#562).
@@ -210,7 +211,7 @@ func _select_kind(kind: int) -> void:
 
 ## Epoki, od których można postawić `kind` przy tym Dworze i badaniach (#664).
 func build_ages(kind: int) -> Array[int]:
-	return BuildConfig.build_ages(kind, manor_level, research)
+	return BuildConfig.build_ages(kind, manor_level, research, ruler)
 
 
 ## Czy otwarta jest zakładka Trofea.
@@ -232,7 +233,13 @@ func can_place_trophy() -> bool:
 ## Czy Postaw stawia zaznaczony budynek: odblokowany i poniżej limitu (is_full; jak BuildQueue.Result.LIMIT
 ## i ONE_PER_CASTLE).
 func can_place() -> bool:
-	return BuildConfig.is_unlocked(selected, research) and not is_full(selected)
+	return BuildConfig.is_unlocked(selected, research) and not is_full(selected) and not is_ruler_locked(selected)
+
+
+## Czy `kind` blokuje władca (#1213): wiking przed epoką III nie stawia muru. Kafelek przygaszony z kłódką, Postaw
+## wyłączone, a tytuł podaje powód.
+func is_ruler_locked(kind: int) -> bool:
+	return build_ages(kind).is_empty() and Rulers.forbids(ruler, kind, BuildConfig.start_level(kind))
 
 
 ## Czy nowego budynku `kind` nie da się już postawić, bo doszedł do limitu (jedyny na zamek już stoi albo jest
@@ -252,6 +259,8 @@ func limit_of(kind: int) -> int:
 ## Prawy napis wstęgi: przy rodzaju z limitem liczba stojących i limit („Limit 1/4”, #959, #1025), a bez limitu
 ## i przed badaniem state_text.
 func title_state() -> String:
+	if is_ruler_locked(selected):
+		return Lang.t(BuildQueue.MESSAGES[BuildQueue.Result.VIKING_WALL])
 	var limit := limit_of(selected)
 	if limit <= 0 or not (BuildConfig.is_unlocked(selected, research) or is_full(selected)):
 		return state_text(selected, research)
@@ -804,7 +813,7 @@ func _draw() -> void:
 		PixelFont.draw_text(self, Vector2(left, GRID_Y + 3), Lang.t(EMPTY_AGE_LABEL), Palette.THATCH[2])
 	var tiles := tile_rects(left, content_right, kinds.size())
 	for i in kinds.size():
-		var locked := not BuildConfig.is_unlocked(kinds[i], research)
+		var locked := not BuildConfig.is_unlocked(kinds[i], research) or is_ruler_locked(kinds[i])
 		var full := is_full(kinds[i])
 		var on := kinds[i] == selected or _pressed == Target.TILE + i
 		var tile_age := build_age if kinds[i] == selected else default_age(kinds[i])

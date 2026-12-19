@@ -275,8 +275,9 @@ var generals: Dictionary[int, Generals.General] = {}
 ## w create_squads, atakujący przez set_ruler_perk. Perki ataku działają tylko u atakującego, a obrony
 ## tylko u obrońcy.
 var ruler_perks: Dictionary[int, int] = {}
-## Władcy sezonowi z perkiem wrodzonym (#872, Rulers.SEASONAL): strona → identyfikator. Obrońca dostaje władcę z siatki
-## zamku (BuildGrid.ruler) w create_squads, atakujący przez set_ruler. Starosta i Komes działają w obronie, Wódz w ataku.
+## Władcy z perkiem wrodzonym (#872, #1213, Rulers.has_innate): strona → identyfikator. Obrońca dostaje władcę z siatki
+## zamku (BuildGrid.ruler) w create_squads, atakujący przez set_ruler. Starosta i Komes działają w obronie, Wódz w ataku,
+## Jarl przyspiesza atak i osłabia własne mury, a Konung działa po obu stronach.
 var rulers: Dictionary[int, String] = {}
 ## Doktryny zamków (#107, CastleDoctrine.Doctrine): strona → doktryna. Obrońca dostaje ją z siatki zamku
 ## (BuildGrid.doctrine) w create_squads, atakujący przez set_doctrine. Rycerska działa tylko u atakującego,
@@ -342,7 +343,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	b.objective = objective_id
 	if RulerPerks.is_known(grid.ruler_perk):
 		b.ruler_perks[Side.DEFENDER] = grid.ruler_perk
-	if Rulers.is_seasonal(grid.ruler):
+	if Rulers.has_innate(grid.ruler):
 		b.rulers[Side.DEFENDER] = grid.ruler
 	var steward := RulerPerks.steward_hp_percent(b.ruler_perk(Side.DEFENDER))
 	if CastleDoctrine.is_known(grid.doctrine):
@@ -394,6 +395,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		if walls and CastleDoctrine.walls_bonus(s.kind):
 			@warning_ignore("integer_division")
 			s.max_hp = s.max_hp * CastleDoctrine.WALLS_HP_PERCENT / 100  # doktryna Murów (#107): +15%
+		s.max_hp = Rulers.wall_hp(s.max_hp, s.kind, b.ruler_of(Side.DEFENDER))  # Jarl (#1213): mury i brama -10%
 		s.base_hp = s.max_hp
 		s.hp = s.max_hp
 		b.structures[id] = s
@@ -599,11 +601,12 @@ func set_ruler_perk(side: int, perk: int) -> void:
 			f.hp = max_hp_of(f)
 
 
-## Władca sezonowy atakującego (#872, Rulers.SEASONAL; z serwera przy ataku na gracza, z profilu przy ataku na bota).
+## Władca atakującego z perkiem wrodzonym (#872, #1213, Rulers.has_innate; z serwera przy ataku na gracza,
+## z profilu przy ataku na bota).
 ## Wołać po create i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Wódz od razu daje oddziałom ataku
 ## +10 morale. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
 func set_ruler(side: int, id: String) -> void:
-	if side != Side.ATTACKER or not Rulers.is_seasonal(id) or rulers.has(side):
+	if side != Side.ATTACKER or not Rulers.has_innate(id) or rulers.has(side):
 		return
 	rulers[side] = id
 	var morale_bonus := Rulers.attack_morale(id)
@@ -611,7 +614,7 @@ func set_ruler(side: int, id: String) -> void:
 		add_side_morale(side, morale_bonus)
 
 
-## Władca sezonowy strony `side` albo pusty napis.
+## Władca strony `side` z perkiem wrodzonym albo pusty napis.
 func ruler_of(side: int) -> String:
 	return str(rulers.get(side, ""))
 
@@ -798,6 +801,8 @@ func _base_step(f: Fighter) -> int:
 	var speed := UnitTypes.speed(f.unit)
 	if general_perk(f.side, Generals.Perk.FAST_MARCH):
 		speed += Generals.FAST_MARCH_SPEED  # Szybki marsz (#31): +1 szybkości
+	if f.side == Side.ATTACKER:
+		speed += Rulers.attack_speed(f.unit, ruler_of(Side.ATTACKER))  # Jarl (#1213): lekka piechota +1
 	var step_len := speed * BattleConfig.SPEED_SUB_PER_TICK
 	if UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST and has_tech(f.side, "A7"):
 		@warning_ignore("integer_division")
@@ -2125,9 +2130,11 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged and enemy.unit == UnitTypes.Unit.SHIELDBEARER and general_is(enemy.side, Generals.Kind.SHIELD_MASTER):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.SHIELD_MASTER_ARROW_PERCENT / 100  # Mistrz tarcz (#826): Tarczownik od strzał
+	if ranged:
+		dmg = Rulers.arrow_damage(dmg, enemy.unit, ruler_of(enemy.side))  # Konung (#1213): ciężka piechota od strzał
 	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
 		dmg = exposed_damage(enemy, dmg)  # Stok (#1085): strzały i kule, nie granaty
-	dmg = _bow_master(f, _crossbow_master(f, dmg))
+	dmg = _innate_damage(f, _bow_master(f, _crossbow_master(f, dmg)))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
@@ -2146,6 +2153,11 @@ func _bow_master(f: Fighter, dmg: int) -> int:
 		@warning_ignore("integer_division")
 		return dmg * Generals.BOW_MASTER_PERCENT / 100
 	return dmg
+
+
+## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213: klasa strzelecka -10%, jednostki i budynki).
+func _innate_damage(f: Fighter, dmg: int) -> int:
+	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side))
 
 
 ## Mistrz oblężniczy (#789): artyleria strony, którą dowodzi, bije umocnienia (fortification) o SIEGE_MASTER_PERCENT%
@@ -2226,7 +2238,7 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 	if f.unit == UnitTypes.Unit.FIRE_RAISER and general_is(f.side, Generals.Kind.FIRE_LORD):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.FIRE_LORD_PERCENT / 100  # Mistrz ognia (#826): Podpalacz w budynki
-	dmg = _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg)))
+	dmg = _innate_damage(f, _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg))))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
@@ -4846,6 +4858,7 @@ func _tower_act(s: Structure) -> void:
 	if general_perk(best.side, Generals.Perk.CAREFUL):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
+	dmg = Rulers.arrow_damage(dmg, best.unit, ruler_of(best.side))  # Konung (#1213), jak Ostrożny bez dział
 	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
 	dmg = exposed_damage(best, mantlet_damage(best, dmg))  # Kot (#105): wieża strzela strzałami; Stok (#1085)
 	_hurt(best, _roll(dmg, _tower_percent()))

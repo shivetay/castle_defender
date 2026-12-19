@@ -37,6 +37,8 @@ const SELECT_PUSH := "revision,loot_applied,goods_applied,army_applied,doctrine_
 const REJECTED_HTTP := 422
 ## Kod odmowy w treści odpowiedzi 422, gdy w zamku jest władca spoza wyboru na sezon (#871, `ruler_locked`).
 const RULER_LOCKED := "ruler_locked"
+## Kod odmowy 422, gdy zamek wikinga ma ostrokół na poziomie 1–10 albo zlecenie na niego (#1213).
+const VIKING_PALISADE := "viking_palisade"
 ## Pole w `castles.data` z tożsamością gracza z onboardingu (#228).
 const PROFILE_KEY := "profile"
 

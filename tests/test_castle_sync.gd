@@ -377,12 +377,12 @@ func test_rejected_push_restores_from_server() -> bool:
 	var restored: Array = []
 	var rejected: Array = []
 	c.castle_restored.connect(func(save: Dictionary, _p: Dictionary) -> void: restored.append(save))
-	c.castle_rejected.connect(func() -> void: rejected.append(true))
+	c.castle_rejected.connect(func(wall: bool) -> void: rejected.append(wall))
 	_sync(c, 1)
 	_reply(c, 200, [_row(5)])
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zapis")
 	_reply(c, 422, {"code": "PT422", "message": "gold_unbacked"})
-	assert_eq(rejected.size(), 1, "gra dostaje sygnał")
+	assert_eq(rejected, [false], "gra dostaje sygnał")
 	assert_true(not c.is_castle_refused(), "zamek na serwerze jest, więc wróci na telefon")
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "ponowny odczyt zamku")
 	_reply(c, 200, [_row(5)])
@@ -395,6 +395,20 @@ func test_rejected_push_restores_from_server() -> bool:
 	return true
 
 
+## Ostrokół u wikinga (#1213, `viking_palisade`): zamek wraca z serwera, a gra zna powód.
+func test_viking_palisade_rejected_with_reason() -> bool:
+	var c := _client(5)
+	var rejected: Array = []
+	c.castle_rejected.connect(func(wall: bool) -> void: rejected.append(wall))
+	_sync(c, 1)
+	_reply(c, 200, [_row(5)])
+	_reply(c, 422, {"code": "PT422", "message": CastleSync.VIKING_PALISADE})
+	assert_eq(rejected, [true], "sygnał z powodem")
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.GET, "ponowny odczyt zamku")
+	_done(c)
+	return true
+
+
 ## Władca spoza wyboru na sezon (#871, `ruler_locked`, też HTTP 422): zamek nie wraca z serwera, a ten sam zapis
 ## nie idzie ponownie; następny zapis gry (z poprawionym władcą) idzie od tej samej rewizji.
 func test_ruler_locked_push_waits_for_fix() -> bool:
@@ -402,7 +416,7 @@ func test_ruler_locked_push_waits_for_fix() -> bool:
 	var locked: Array = []
 	var rejected: Array = []
 	c.ruler_locked.connect(func() -> void: locked.append(true))
-	c.castle_rejected.connect(func() -> void: rejected.append(true))
+	c.castle_rejected.connect(func(wall: bool) -> void: rejected.append(wall))
 	_sync(c, 1)
 	_reply(c, 200, [_row(5)])
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zapis")
@@ -427,7 +441,7 @@ func test_ruler_locked_insert_waits_for_fix() -> bool:
 	var locked: Array = []
 	var rejected: Array = []
 	c.ruler_locked.connect(func() -> void: locked.append(true))
-	c.castle_rejected.connect(func() -> void: rejected.append(true))
+	c.castle_rejected.connect(func(wall: bool) -> void: rejected.append(wall))
 	_sync(c, 1)
 	_reply_no_castle(c)
 	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.INSERT, "założenie")

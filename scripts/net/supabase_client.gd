@@ -75,7 +75,8 @@ signal wave_started(start: Dictionary, error: String)
 signal wave_finished(reward: Array[int], reward_wave: int, error: String)
 ## Serwer odrzucił zapis zamku spoza limitów surowców (#274, HTTP 422). Po tym sygnale zamek wraca
 ## z serwera (`castle_restored`), a gdy na serwerze go nie ma, synchronizacja stoi do końca sesji.
-signal castle_rejected
+## `viking_wall`: powodem jest ostrokół u wikinga (#1213, CastleSync.VIKING_PALISADE).
+signal castle_rejected(viking_wall: bool)
 ## Serwer odrzucił zapis zamku z władcą spoza wyboru na sezon (#871, `ruler_locked`, ADR 0112). Zamek nie wraca
 ## z serwera: main poprawia władcę w profilu i zapisuje zamek od nowa.
 signal ruler_locked
@@ -2557,7 +2558,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			_castle_ruler_locked()
 			return
 		if code == CastleSync.REJECTED_HTTP and (call == CastleCall.PUSH or call == CastleCall.INSERT):
-			_castle_rejected(call)
+			_castle_rejected(call, body.contains(CastleSync.VIKING_PALISADE))
 			return
 		_castle_failed(call, code)
 		if call == CastleCall.GET:
@@ -2778,13 +2779,13 @@ func _castle_conflict() -> void:
 ## Serwer odrzucił zamek spoza limitów surowców (#274). Ten sam zapis nie przejdzie, więc czytamy zamek
 ## z serwera i przywracamy go na telefon (`_force_pull`). Odrzucone założenie zamku (na serwerze nic
 ## nie ma) zatrzymuje synchronizację do końca sesji.
-func _castle_rejected(call: int) -> void:
+func _castle_rejected(call: int, viking_wall: bool) -> void:
 	_failures_castle = 0
 	_conflicts = 0
 	_base_revision = -1
 	if call == CastleCall.INSERT:
 		_refused_user = user_id()
-	castle_rejected.emit()
+	castle_rejected.emit(viking_wall)
 	if call == CastleCall.INSERT:
 		_castle_hold = true
 		_castle_dirty = false
