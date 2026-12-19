@@ -418,7 +418,7 @@ static func is_wall(kind: int) -> bool:
 
 
 ## Czy budynek stawia się odcinkami 1..BuildConfig.SEGMENT_MAX kratek jednym zleceniem: wał, palisada (#371)
-## oraz Fosa sucha i Fosa wodna (#665), Stok (#1085) i Częstokół (ADR 0193). Odcinek ulepsza się i rozbiera
+## oraz Fosa sucha i Fosa wodna (#665), Stok (#1085) i Zasieki (ADR 0193). Odcinek ulepsza się i rozbiera
 ## w całości, a w bitwie każda kratka zostaje osobnym budynkiem 1×1.
 static func has_segments(kind: int) -> bool:
 	return is_wall(kind) or is_moat(kind) or kind == Kind.STAKES or kind == Kind.GLACIS
