@@ -10,6 +10,8 @@ extends RefCounted
 const PATH := "/functions/v1/start_attack"
 ## Odmowa: zamek-bot powyżej postępu kampanii na serwerze (#386, ADR 0015).
 const BOT_LOCKED := "bot_locked"
+## Odmowa: za dużo startów ataku w ciągu 10 minut.
+const RATE_LIMITED := "rate_limited"
 ## Odmowy Odwetu (#41, ADR 0105): atak za stary, cudzy albo napastnik z innej epoki; atak już pomszczony;
 ## Odwet w ostatnich 24 h. Te same kody daje karta Odwetu z `find_targets`.
 const REVENGE_NOT_FOUND := "revenge_not_found"
@@ -120,6 +122,12 @@ static func parse_response(data: Variant) -> Dictionary:
 	return out
 
 
+## Czy po odmowie startu wyprawy na zamek-bota bitwa się nie zaczyna (#1226, ADR 0016). Lokalna wygrana
+## odblokowałaby zamek tylko na telefonie i następny start dostałby `bot_locked`. Inne błędy: bitwa bez serwera.
+static func stops_bot_battle(error: String) -> bool:
+	return error == BOT_LOCKED or error == RATE_LIMITED
+
+
 ## Postęp kampanii z odmowy `bot_locked` (`{"error": "bot_locked", "bots_beaten": N}`): N w zakresie
 ## 0..BotRoster.COUNT albo -1, gdy odpowiedź go nie niesie.
 static func locked_progress(data: Variant) -> int:
@@ -150,7 +158,7 @@ static func error_message(code: String) -> String:
 			return Lang.t("Ten zamek zaatakujesz znowu dopiero po dobie")
 		"target_out_of_range", "target_not_found", "defense_invalid":
 			return Lang.t("Ten cel jest już niedostępny. Szukaj jeszcze raz")
-		"rate_limited":
+		RATE_LIMITED:
 			return Lang.t("Za dużo ataków naraz. Poczekaj chwilę")
 		"army_not_owned", "attacker_no_castle", "attacker_not_found":
 			return Lang.t("Kancelaria nie zna jeszcze Twojej armii. Spróbuj za chwilę")

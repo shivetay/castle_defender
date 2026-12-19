@@ -51,6 +51,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Wydatek zapisany przez serwer z datą i liczony od początku zamku (`castle_epoch`: cena w Targu, opłata) | Nie przechodzi, gdy zamek czeka na zerowanie na start sezonu (`private.season_reset_waiting`), bo obciążyłby nowy zamek. Test pgTAP próbuje wydać złoto między startem sezonu a zerowaniem | L21 |
 | Nowe źródło dokładane do wspólnej puli (skrzynia złota, magazyn) | Przejrzyj wszystkie napisy o tej puli: „w skrzyni” znaczy całość. Test ma przypadek, w którym starsze źródło daje 0, a nowe nie | L23 |
 | Nowa jednostka, budynek albo pułapka, albo kopia funkcji SQL, która czyta ich numer z zapisu | Zakres numeru w `json_int` jest szeroki (0..255) albo równy liczbie rodzajów i pilnuje go test: nie kopiujesz zakresu z dnia, gdy rodzajów było mniej. Test przechodzi przez wszystkie rodzaje, nie tylko najstarsze | L24 |
+| Odmowa serwera w kliencie (kod błędu startu, zapisu, zakupu) | Po odmowie gra nie liczy dalej tego samego lokalnie, jeśli wynik zmienia postęp, który zna serwer. Test podaje kod odmowy i sprawdza, że stan gry jest zgodny z serwerem | L25 |
 
 ## Wpisy
 
@@ -383,3 +384,16 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** `supabase/tests/database/scout_units_test.sql` (rodzaje 0..63) i `tests/test_scout_server.gd`
   (`test_server_report_knows_every_unit`), który czyta najnowszą migrację z tą funkcją, więc złapie też następną kopię.
   Oba bez poprawki padają.
+
+### L25: wygrane z zamkiem-botem bez postępu i `bot_locked` w kółko (19.12.2026, logi produkcji, #1226)
+
+- **Objaw:** po dwóch odmowach `rate_limited` przy starcie wyprawy przyszły cztery `bot_locked` z rzędu w 3 minuty. Gracz
+  widzi wygrane bez łupu, punktów PvE i postępu. Przebieg odtworzono z kodu, nie na telefonie.
+- **Początek:** `e8741e23` (#413, od 0.7.0): bitwa zaczęła czekać na odpowiedź startu, a po każdej odmowie ruszała lokalnie.
+  Wyrównanie licznika (#386) zakładało, że bitwa już trwa, więc teraz cofało cel przed bitwą z zablokowanym zamkiem.
+  Wygrana z nim liczyła się jako pierwsza wygrana z cofniętym celem i znów odblokowywała zamek na telefonie.
+- **Dlaczego przeszło:** testy sprawdzały osobno kod odmowy, licznik i cel, a nie to, co gra robi po odmowie.
+- **Rodzeństwo:** atak na gracza po odmowie nie rusza (dobrze). Pozostałe odmowy wyprawy na bota (np. `castle_invalid`,
+  `army_not_owned`) i brak odpowiedzi dalej dają bitwę lokalną (ADR 0016). Wygrana może wtedy odblokować zamek na telefonie,
+  ale pierwsze `bot_locked` wyrównuje postęp i pętli nie ma. Znany wyjątek.
+- **Strażnik:** `tests/test_bot_refused.gd`, pada bez poprawki.

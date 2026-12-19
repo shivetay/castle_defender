@@ -40,8 +40,6 @@ var queued := false
 var tries := 0
 ## Ostatnie zgłoszenie skończyło się bez przyjęcia wyniku (odmowa startu albo wyniku, brak sieci).
 var _failed := false
-## Ostatni start odrzucony, bo zamek-bot jest zablokowany na serwerze (#386).
-var _locked := false
 
 
 func is_idle() -> bool:
@@ -66,7 +64,6 @@ func on_started(start: Dictionary, error: String) -> Dictionary:
 	if not error.is_empty() or id.is_empty() or int(start.get("bot_idx", -1)) != bot_idx:
 		reset()
 		_failed = true
-		_locked = error == AttackStart.BOT_LOCKED
 		return {}
 	attack_id = id
 	server_losses = start.get("server_losses", false) == true
@@ -115,16 +112,6 @@ func failed() -> bool:
 	return _failed
 
 
-## Czy ostatni start odrzucono, bo serwer nie odblokował jeszcze tego zamku-bota (#386).
-func locked() -> bool:
-	return _locked
-
-
-## Komunikat porażki do okna wyniku: przy zablokowanym bocie powód odmowy.
-func failed_message() -> String:
-	return AttackStart.error_message(AttackStart.BOT_LOCKED) if _locked else Lang.t(FAILED_MESSAGE)
-
-
 ## Zaległy wynik wyprawy z pliku (#425, PendingFinish): ta sama treść idzie na serwer jeszcze raz
 ## (serwer zwraca zapisany wynik albo rozstrzyga porzucony atak sam). Zwraca treść do wysłania.
 func resume(body: Dictionary) -> Dictionary:
@@ -146,7 +133,6 @@ func give_up() -> void:
 func clear() -> void:
 	reset()
 	_failed = false
-	_locked = false
 
 
 ## Koniec zgłoszenia; znacznik porażki zostaje do odczytu w `failed()`.

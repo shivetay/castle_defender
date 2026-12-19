@@ -78,18 +78,12 @@ func test_client_passes_server_progress() -> bool:
 	return true
 
 
-## Wyprawa odrzucona przez serwer kończy zgłoszenie jako porażka z kodem odmowy.
-func test_pve_report_keeps_locked_error() -> bool:
+## Wyprawa odrzucona przez serwer kończy zgłoszenie jako porażka.
+func test_pve_report_fails_on_locked() -> bool:
 	var p := PveReport.new()
 	p.begin(5, [[U.AXE_WARRIOR, 10]])
 	assert_true(p.on_started({"bots_beaten": 2}, AttackStart.BOT_LOCKED).is_empty(), "odmowa")
-	assert_true(p.is_idle() and p.failed() and p.locked(), "zablokowany bot")
-	assert_eq(p.failed_message(), AttackStart.error_message(AttackStart.BOT_LOCKED), "komunikat odmowy")
-	p.begin(5, [[U.AXE_WARRIOR, 10]])
-	assert_true(not p.locked(), "nowa wyprawa bez odmowy poprzedniej")
-	assert_true(p.on_started({}, "army_over_limit").is_empty(), "inna odmowa")
-	assert_true(p.failed() and not p.locked(), "inna odmowa to nie blokada")
-	assert_eq(p.failed_message(), PveReport.FAILED_MESSAGE, "zwykły komunikat porażki")
+	assert_true(p.is_idle() and p.failed(), "porażka")
 	return true
 
 
