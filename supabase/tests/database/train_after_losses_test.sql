@@ -42,10 +42,10 @@ begin
   update public.castles set data = p_data where player_id = '00000000-0000-0000-0000-0000001231a1';
   update public.attacks set attacker_squads = (select array_agg(i) from generate_series(1, cardinality(p_fallen)) i),
     attacker_army = (select jsonb_agg(jsonb_build_array(p_unit, f)) from unnest(p_fallen) f)
-  where id = '00000000-0000-0000-0000-000001231aaaa';
+  where id = '00000000-0000-0000-0000-00001231aaaa';
   delete from private.castle_army_pending where player_id = '00000000-0000-0000-0000-0000001231a1';
   insert into private.castle_army_pending (attack_id, player_id, squad_id, fallen)
-  select '00000000-0000-0000-0000-000001231aaaa', '00000000-0000-0000-0000-0000001231a1', i, f
+  select '00000000-0000-0000-0000-00001231aaaa', '00000000-0000-0000-0000-0000001231a1', i, f
   from unnest(p_fallen) with ordinality as x(f, i);
   -- kredyty od zera, a updated_at ustawia bump_revision, więc bez wyzwalaczy
   perform set_config('session_replication_role', 'replica', true);
@@ -59,7 +59,7 @@ $$;
 insert into public.castles (player_id, map_seed, save_version, data)
 values ('00000000-0000-0000-0000-0000001231a1', 12311, 12, pg_temp.castle(900, '[[1, 0, 10], [2, 0, 10], [3, 0, 10]]'));
 insert into public.attacks (id, attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army, attacker_squads)
-values ('00000000-0000-0000-0000-000001231aaaa', '00000000-0000-0000-0000-0000001231a1', 0, 1, 1, 'abandoned',
+values ('00000000-0000-0000-0000-00001231aaaa', '00000000-0000-0000-0000-0000001231a1', 0, 1, 1, 'abandoned',
   '[[0, 10], [0, 10], [0, 10]]', array[1, 2, 3]);
 
 -- ---- czas: 30 toporników to 600 s w Koszarach 1, tolerancja 300 s ----
