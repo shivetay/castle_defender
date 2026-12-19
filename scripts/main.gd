@@ -2851,11 +2851,12 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 	if _pve.state == PveReport.State.STARTING:
 		if error == AttackStart.BOT_LOCKED:
 			_apply_server_bots(int(start.get("bots_beaten", -1)))
-			hud.message = AttackStart.error_message(error)
 		_pve_send(_pve.on_started(start, error))
 		if _pve.failed():
 			_release_pve_unlock(true)  # start odrzucony już po bitwie: kampania jak bez serwera
-		if _bot_waiting:
+		if _bot_waiting and AttackStart.stops_bot_battle(error):
+			_on_bot_refused(error)
+		elif _bot_waiting:
 			_on_bot_started(start)
 		return
 	_starting = false
@@ -3113,6 +3114,15 @@ func _on_bot_started(start: Dictionary) -> void:
 	_begin_battle(b)
 
 
+## Serwer odmówił startu wyprawy (AttackStart.stops_bot_battle): bitwy nie ma, a pasek podaje powód. Gdy postęp
+## z serwera cofnął cel, otwiera się plan na właściwym zamku; inaczej plan zostaje i można spróbować później.
+func _on_bot_refused(error: String) -> void:
+	_bot_waiting = false
+	if attack_panel.visible and battle_view == null and planner.bot.index != attack_target:
+		_open_attack(attack_target)
+	hud.message = AttackStart.error_message(error)
+
+
 ## Start na serwerze nie odpowiedział w PveReport.START_WAIT_S (#413): bitwa rusza bez serwera, a spóźnioną
 ## odpowiedź pomijamy (`_bot_late`).
 func _on_bot_start_timeout(serial: int) -> void:
@@ -3227,7 +3237,7 @@ func _finish_attack(b: Battle) -> void:
 	elif first:
 		unlock = _unlock_line(bots_beaten + 1)
 	elif _pve.failed():
-		unlock = _pve.failed_message()  # serwer odrzucił start wyprawy
+		unlock = Lang.t(PveReport.FAILED_MESSAGE)  # serwer odrzucił start wyprawy
 	elif not online:
 		unlock = Lang.t(PveReport.OFFLINE_MESSAGE)
 	if first and not hold:

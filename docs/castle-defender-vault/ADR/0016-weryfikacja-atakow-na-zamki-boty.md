@@ -27,6 +27,8 @@ z serwera, więc wynik nie jest odtwarzalny po stronie serwera.
    i oddaje je w odpowiedzi. Online bitwa z botem czeka na tę odpowiedź i używa `battle_seed` z serwera.
    Bez odpowiedzi w 5 s, przy błędzie sieci albo odmowie bitwa idzie jak dotąd bez serwera (lokalny seed,
    bez łupu). Offline bez zmian.
+   **Zmiana 19.12.2026 (#1226):** po odmowie `bot_locked` albo `rate_limited` bitwa się nie zaczyna, a gracz widzi
+   powód. Lokalna wygrana odblokowywała zamek tylko na telefonie, więc następny start znów dostawał `bot_locked`.
 4. W `enforce` łup, punkty PvE i `bots_beaten` przyznaje dopiero `verified_result`. Gdy wynik workera różni się
    od telefonu (mismatch), liczy się wynik workera. Gdy job zakończy się `failed`, nagród nie ma.
 5. Kolejka weryfikacji: najpierw ataki PvP, potem boty, w każdej grupie FIFO.
