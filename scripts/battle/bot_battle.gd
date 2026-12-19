@@ -10,7 +10,7 @@ extends RefCounted
 ## zapisanego planu), badania, generał, perk władcy i doktryna zamku atakującego (#107). Fale ataku `waves`
 ## (#691, AttackPlan.waves_from; ZERO bez rezerw) i ich wielkości `sizes` przy 3 i 4 falach (ADR 0172) wpuszczają
 ## rezerwy; null, gdy łamią limity (Battle.set_waves).
-## `ruler`: władca sezonowy atakującego (#872, Wódz: morale na start).
+## `ruler`: władca atakującego z perkiem (#872, Wódz: morale na start; #1213, wikingowie).
 static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPlan, research: Research,
 		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
 		waves: Vector2i = Vector2i.ZERO, ruler: String = "", sizes: Array[int] = []) -> Battle:

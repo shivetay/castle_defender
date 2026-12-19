@@ -3882,7 +3882,8 @@ func _on_wave_finished(reward: Array[int], reward_wave: int, error: String) -> v
 ## Serwer odrzucił stan zamku spoza limitów surowców (#274) albo z ostrokołem u wikinga (#1213, `viking_wall`): zamek
 ## wraca z serwera.
 func _on_castle_rejected(viking_wall: bool) -> void:
-	hud.message = Lang.t("Wiking nie ma ostrokołu: zamek wraca" if viking_wall else "Kancelaria odrzuciła wieści o zamku")
+	hud.message = Lang.t("Wiking nie ma ostrokołu: zamek wraca") if viking_wall \
+			else Lang.t("Kancelaria odrzuciła wieści o zamku")
 	if not net.is_castle_refused():
 		return
 	# na serwerze nie ma żadnego zamku do przywrócenia (LEKCJE, L8): gracz dowiaduje się, czemu dary i ataki stoją
