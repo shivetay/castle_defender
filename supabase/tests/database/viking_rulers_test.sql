@@ -2,8 +2,8 @@
 -- Kryteria: Jarla i Konunga nadaje i cofa tylko admin, za złoto ich nie ma. Wybór tylko posiadanego (`ruler_locked`)
 -- i tylko bez zamku na serwerze (`castle_running`), także bez sezonu, do założenia zamku zmienny. Zapis zamku wikinga
 -- przyjmuje tylko tego wikinga. Wybór nie zużywa wyboru na sezon i znika z zamkiem (reset, start sezonu). Cofnięcie
--- ustawia Kasztelana do końca zamku. Atak nie dostaje władcy, którego bitwa nie zna. Gracz czyta tylko swój wybór,
--- nic nie pisze i nie woła RPC. Dane kasują się z kontem.
+-- ustawia Kasztelana do końca zamku. Atak dostaje wikinga z perkiem (#1213, reszta w `viking_perks_test.sql`). Gracz
+-- czyta tylko swój wybór, nic nie pisze i nie woła RPC. Dane kasują się z kontem.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
@@ -164,8 +164,7 @@ select is((select count(*)::int from public.season_rulers where player_id = '000
 select pg_temp.found_castle('00000000-0000-0000-0000-0000001211a1', 'jarl');
 select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-0000001211a1', 'wojewoda')$$, 'P0001',
   'castle_running', 'w trakcie zamku wikinga nie ma władcy z draftu');
-select is(private.season_ruler_of('00000000-0000-0000-0000-0000001211a1'), null,
-  'atak nie dostaje wikinga (bez perka do #1213)');
+select is(private.season_ruler_of('00000000-0000-0000-0000-0000001211a1'), 'jarl', 'atak dostaje wikinga (#1213)');
 select lives_ok($$insert into public.attacks (attacker_id, bot_idx, battle_seed)
     values ('00000000-0000-0000-0000-0000001211a1', 0, 1)$$, 'atak z zamku wikinga się zapisuje');
 delete from public.attacks where attacker_id = '00000000-0000-0000-0000-0000001211a1';
