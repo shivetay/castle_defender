@@ -25,7 +25,8 @@ z serwera, więc wynik nie jest odtwarzalny po stronie serwera.
    samej transakcji co start (`public.begin_bot_attack` = `begin_attack` + `launch_attack`), bo zamek-bot nie ma
    ukrytej obrony i drugi etap nic nie daje. Badania, poziom generała i perk bierze serwer z zamku gracza
    i oddaje je w odpowiedzi. Online bitwa z botem czeka na tę odpowiedź i używa `battle_seed` z serwera.
-   Bez odpowiedzi w 5 s, przy błędzie sieci albo odmowie bitwa idzie jak dotąd bez serwera (lokalny seed,
+   Bez odpowiedzi w 5 s, przy błędzie sieci albo odmowie innej niż `bot_locked` i `rate_limited` (zmiana niżej)
+   bitwa idzie jak dotąd bez serwera (lokalny seed,
    bez łupu). Offline bez zmian.
    **Zmiana 19.12.2026 (#1226):** po odmowie `bot_locked` albo `rate_limited` bitwa się nie zaczyna, a gracz widzi
    powód. Lokalna wygrana odblokowywała zamek tylko na telefonie, więc następny start znów dostawał `bot_locked`.

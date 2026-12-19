@@ -64,6 +64,22 @@ func test_other_errors_still_battle_locally() -> bool:
 	return true
 
 
+## Brak odpowiedzi w PveReport.START_WAIT_S: wyprawa rusza lokalnie raz, a spóźniona odmowa jej nie rusza.
+func test_timeout_battles_locally_once() -> bool:
+	var game := _waiting_game(1)
+	game._bot_start_serial = 2
+	game._on_bot_start_timeout(1)
+	assert_eq(game.battles, 0, "zegar poprzedniego startu nic nie robi")
+	game._on_bot_start_timeout(2)
+	assert_eq(game.battles, 1, "bitwa lokalna po czasie")
+	game._on_player_attack_started({"bots_beaten": 0}, AttackStart.BOT_LOCKED)
+	assert_eq(game.battles, 1, "spóźniona odmowa nie zaczyna drugiej bitwy")
+	assert_true(game.opened.is_empty(), "spóźniona odmowa nie otwiera planu")
+	assert_true(not game._bot_late, "spóźniona odpowiedź zużyta")
+	_free_game(game)
+	return true
+
+
 ## Gracz z `target` zdobytymi zamkami czeka na start wyprawy na zamek `target`.
 func _waiting_game(target: int) -> Game:
 	var game := Game.new()
