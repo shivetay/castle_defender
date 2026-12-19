@@ -4,7 +4,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
 ## Najnowsza tabela `private.research_tech` (ADR 0175: badania bez złota poza technologiami przejścia; #1085: O20–O22; #1089: A16, A18, A20, A37).
-const TABLE_MIGRATION := "res://supabase/migrations/20270501140000_age_six_artillery.sql"
+const TABLE_MIGRATION := "res://supabase/migrations/20270505100000_medic_tent.sql"
 
 
 func test_root_tech_costs_like_before() -> bool:
