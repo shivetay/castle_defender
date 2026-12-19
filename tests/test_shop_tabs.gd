@@ -202,7 +202,7 @@ func test_pins_in_profile() -> bool:
 func test_tab_layout_fits() -> bool:
 	for view in VIEWS:
 		var tabs := ShopPanel.tab_rects(view)
-		assert_eq(tabs.size(), T.size(), "zakładka na kategorię")
+		assert_eq(tabs.size(), T.RULERS, "zakładka na kategorię, bez Władców poza sprzedażą (#1217)")
 		var title := PixelUi.ribbon_rect(ShopPanel.title_owner(view), ShopPanel.TITLE, true)
 		var row := ShopPanel.row_rect(view, 0)
 		var first_ribbon := PixelUi.ribbon_rect(row, "W".repeat(24))

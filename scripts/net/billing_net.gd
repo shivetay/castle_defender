@@ -1,12 +1,14 @@
 class_name BillingNet
 extends RefCounted
-## Zakupy złota w Google Play (#894, ADR 0116, ADR 0167): kontrakt Edge Function `purchase` (katalog, zgoda przed zapłatą,
-## potwierdzenie) i odpowiedzi wtyczki GodotGooglePlayBilling (ceny, zakupy). Złoto przyznaje wyłącznie serwer po
+## Zakupy złota i władców (#1217) w Google Play (#894, ADR 0116, ADR 0167): kontrakt Edge Function `purchase` (katalog, zgoda przed zapłatą,
+## potwierdzenie) i odpowiedzi wtyczki GodotGooglePlayBilling (ceny, zakupy). Złoto i władcę przyznaje wyłącznie serwer po
 ## odczycie zakupu w Google: telefon podaje tylko ofertę i token. Treść z serwera i z wtyczki jest niezaufana.
 ## Tokenu zakupu nie logujemy.
 
 const PATH := "/functions/v1/purchase"
 const PRODUCT_MAX := 64
+## Produkt władcy: przedrostek i id z Rulers.VIKINGS (pilnuje tego serwer, `ruler_product`).
+const RULER_PRODUCT := "ruler_"
 const TOKEN_MAX := 1000
 const ACCOUNT_LENGTH := 64
 const MICROS := 1_000_000
@@ -45,6 +47,11 @@ const TEXT := {
 	"update_required": "Zaktualizuj grę",
 	"network": ShopNet.NO_CONNECTION,
 }
+## Komunikaty inne niż w TEXT, gdy kupowany jest władca.
+const RULER_TEXT := {
+	"pending": "Płatność w toku, władca dotrze po niej",
+	"later": "Zakup przyjęty, władca dotrze wkrótce",
+}
 
 
 class Catalog:
@@ -79,6 +86,14 @@ class Catalog:
 			if not part.offers.is_empty():
 				out.append(part)
 		return out
+
+	## Władcy na sprzedaż (z ceną z Google) w kolejności Rulers.VIKINGS.
+	func rulers() -> Array[String]:
+		var sold: Array[String] = []
+		for g in priced_groups():
+			for o in g.offers:
+				sold.append(o.ruler)
+		return Rulers.VIKINGS.filter(func(id: String) -> bool: return sold.has(id))
 
 	func find(product: String) -> ShopNet.Offer:
 		for g in groups:
@@ -140,11 +155,13 @@ static func parse_catalog(data: Variant) -> Catalog:
 	return out
 
 
-## Płatna paczka z wiersza katalogu albo null (złe id, produkt, ilość złota albo limit).
+## Płatna paczka złota albo władca z wiersza katalogu; null przy złym id, produkcie, ilości złota albo limicie.
 static func offer_from(r: Dictionary) -> ShopNet.Offer:
 	var o := ShopNet.Offer.new()
 	o.id = ShopNet._int(r.get("offer_id"), -1)
 	o.product = product_from(r.get("product_id"))
+	if r.get("ruler") is String:
+		return _ruler_offer(o, r)
 	o.resource = EconomyConfig.Res.GOLD
 	o.amount = ShopNet._int(r.get("gold"), 0)
 	o.weekly_limit = ShopNet._int(r.get("weekly_limit"), 0)
@@ -158,7 +175,25 @@ static func offer_from(r: Dictionary) -> ShopNet.Offer:
 	return o
 
 
-## Zgoda serwera: {intent_id, product_id, account_id, gold} albo pusty słownik, gdy odpowiedź jest zła.
+## Oferta władcy (#1217): bez złota i limitu; produkt musi należeć do tego władcy.
+static func _ruler_offer(o: ShopNet.Offer, r: Dictionary) -> ShopNet.Offer:
+	o.ruler = ruler_of(o.product)
+	if o.id <= 0 or o.ruler.is_empty() or o.ruler != r["ruler"]:
+		return null
+	o.kind = ShopNet.Kind.COSMETIC
+	o.name = Rulers.ruler_name(o.ruler)
+	o.owned = r.get("owned") == true
+	o.payment_pending = r.get("pending") == true
+	return o
+
+
+## Władca sprzedawany jako `product` albo pusty tekst (złoto, nieznany produkt).
+static func ruler_of(product: String) -> String:
+	var id := product.trim_prefix(RULER_PRODUCT)
+	return id if product.begins_with(RULER_PRODUCT) and Rulers.is_viking(id) else ""
+
+
+## Zgoda serwera: {intent_id, product_id, account_id, gold} (`gold` 0 przy władcy) albo pusty słownik, gdy odpowiedź jest zła.
 static func parse_start(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -166,9 +201,9 @@ static func parse_start(data: Variant) -> Dictionary:
 	var intent := str(d.get("intent_id", ""))
 	var account := str(d.get("account_id", ""))
 	var product := product_from(d.get("product_id"))
-	var gold := ShopNet._int(d.get("gold"), 0)
+	var gold := ShopNet._int(d.get("gold"), -1)
 	if not AdNet.is_uuid(intent) or account.length() != ACCOUNT_LENGTH or not account.is_valid_hex_number() \
-			or product.is_empty() or gold <= 0:
+			or product.is_empty() or gold < 0:
 		return {}
 	return {"intent_id": intent, "product_id": product, "account_id": account, "gold": gold}
 
@@ -263,7 +298,11 @@ static func product_from(v: Variant) -> String:
 	return text
 
 
-## Tekst wyniku; numer błędu Google w nawiasie („google:3”), żeby gracz mógł go podać w zgłoszeniu (LEKCJE, L10).
-static func text(code: String) -> String:
-	var out := str(Lang.t(str(TEXT.get(code.get_slice(":", 0), "Zakup nieudany"))))
+## Tekst wyniku zakupu `product`; numer błędu Google w nawiasie („google:3”), żeby gracz mógł go podać w zgłoszeniu (LEKCJE, L10).
+static func text(code: String, product: String = "") -> String:
+	var key := code.get_slice(":", 0)
+	var known := str(TEXT.get(key, "Zakup nieudany"))
+	if not ruler_of(product).is_empty():
+		known = str(RULER_TEXT.get(key, known))
+	var out := Lang.t(known)
 	return "%s (%s)" % [out, code.get_slice(":", 1)] if code.contains(":") else out

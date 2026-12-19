@@ -4495,7 +4495,13 @@ func _on_army_limit_info() -> void:
 ## zamyka ekran jak każdy inny.
 func _on_wiki_opened() -> void:
 	settings_panel.visible = false
-	wiki_panel.open(grid.age(), net.rulers.vikings if net != null and net.rulers != null else [] as Array[String])
+	var owned: Array[String] = []
+	if net != null and net.rulers != null:
+		owned = net.rulers.vikings
+	var sold: Array[String] = []
+	if purchases != null and purchases.catalog != null:
+		sold = purchases.catalog.rulers()
+	wiki_panel.open(grid.age(), owned, sold)
 	hud.message = WikiPanel.TITLE
 	queue_redraw()
 
@@ -5556,10 +5562,13 @@ func _on_pay_login(o: ShopNet.Offer) -> void:
 
 
 ## Wynik zakupu. Złota telefon nie dolicza: przychodzi z najbliższym zapisem zamku (`loot_applied`), więc zapis idzie od razu.
-func _on_purchase_settled(code: String, gold: int, own: bool) -> void:
+## Kupiony władca (#1217) przychodzi ze stanem władców.
+func _on_purchase_settled(code: String, gold: int, own: bool, product: String) -> void:
 	var paid := code == "granted" or (code == "already" and own)
-	var text := "%s +%d %s" % [Lang.t(ShopPanel.BOUGHT_STATUS), gold, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.GOLD]] if paid \
-			else BillingNet.text(code)
+	var ruler := BillingNet.ruler_of(product)
+	var bought := "+%d %s" % [gold, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.GOLD]] if ruler.is_empty() \
+			else Rulers.ruler_name(ruler)
+	var text := "%s %s" % [Lang.t(ShopPanel.BOUGHT_STATUS), bought] if paid else BillingNet.text(code, product)
 	if own:
 		shop_panel.pay_done(text)
 	if code == "wrong_account":
@@ -5568,6 +5577,10 @@ func _on_purchase_settled(code: String, gold: int, own: bool) -> void:
 		return
 	if paid or code != "already":
 		hud.message = text
+	if not ruler.is_empty():
+		if paid or code == "already":
+			net.load_rulers()
+		return
 	if paid or code == "already":
 		if code == "granted":
 			_purchase_gold += gold

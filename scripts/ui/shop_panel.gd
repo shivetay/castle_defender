@@ -32,6 +32,8 @@ extends Node2D
 ## Paczki złota za pieniądze (#894, ADR 0167) są w zakładce Złoto pod darmowymi i za reklamę, bez pinezki, z ceną z Google
 ## na przycisku. Przed zapłatą większe okienko podaje cenę, koniec sezonu i ile złota gracz już w nim kupił. Limit
 ## i blokada wyszarzają przycisk; bez konta Google przycisk prosi o logowanie (`login_requested`).
+## Władcy za pieniądze (#1217) mają szóstą zakładkę Władcy, widoczną tylko, gdy serwer ich sprzedaje: kafelki i okno
+## z osadą (RulerOfferCard). Kafelek otwiera okno także przy posiadanym władcy, a płaci się dopiero przyciskiem w oknie.
 
 signal closed
 signal claim_requested(offer_id: int)
@@ -51,13 +53,13 @@ signal long_text(text: String)
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
 ## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na kafelku kupionej kosmetyki; TILE + indeks
 ## w grid_offers: wybór kafelka kosmetyki.
-## CONFIRM_*: okienko potwierdzenia zakupu (Kup, Anuluj, dotknięcie poza nim); PAY - indeks w pay_offers: paczka za
-## pieniądze (id z innej tabeli niż reklamy, więc nie idzie przez CARD).
+## CONFIRM_*: okienko potwierdzenia zakupu (Kup, Anuluj, dotknięcie poza nim); PAY - indeks w pay_offers: paczka albo
+## kafelek władcy za pieniądze (id z innej tabeli niż reklamy, więc nie idzie przez CARD).
 enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CONFIRM_CANCEL = 41, CONFIRM_OUTSIDE = 42,
 		CLOSE = 100, TILE = 200, CARD = 1000, PAY = -100, PIN = -1000 }
-enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT, NO_ADS, WEEK_LIMIT, SEASON_LIMIT, BLOCKED }
-## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069).
-enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS }
+enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT, NO_ADS, WEEK_LIMIT, SEASON_LIMIT, BLOCKED, PAYMENT }
+## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069), a Władcy (#1217) są tylko w czasie sprzedaży.
+enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS, RULERS }
 
 const TITLE := "Targ"
 const CLAIM_LABEL := "Odbierz"
@@ -85,6 +87,8 @@ const PAY_USED := "Kupione w tym sezonie: %d z %d"
 const WEEK_LIMIT_LABEL := "Limit tygodnia"
 const SEASON_LIMIT_LABEL := "Limit sezonu"
 const BLOCKED_LABEL := "Zablokowane"
+const PAYMENT_LABEL := "W toku"
+const RULER_OWNED_LABEL := "Masz"
 const COSMETIC_SET_LABEL := "Zestaw portretu"
 const COSMETIC_ORNAMENT_LABEL := "Ozdoba pod portretem"
 const WEAR_LABEL := "Załóż"
@@ -99,7 +103,7 @@ const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
 const EMPTY := "Brak ofert, zajrzyj później"
 ## Napisy zakładek w kolejności Tab; Przypięte ma zamiast napisu pinezkę.
-const TAB_LABELS: Array[String] = ["", "Surowce", "Złoto", "Dekoracje", "Generałowie"]
+const TAB_LABELS: Array[String] = ["", "Surowce", "Złoto", "Dekoracje", "Generałowie", "Władcy"]
 const EMPTY_TAB := "Brak ofert w tej kategorii"
 const EMPTY_PINNED := "Przypnij ofertę pinezką na karcie"
 const PINS_FULL := "Najwyżej %d przypiętych ofert"
@@ -201,6 +205,8 @@ var confirm_offer := 0
 var _drag := 0.0
 var _dragged := false
 var _tick_left := 0.0
+## Osada w oknie władcy (#1217); powstaje przy pierwszym otwarciu okna.
+var _scene: RulerScene
 
 
 func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
@@ -211,6 +217,7 @@ func open(castle_economy: Economy, castle_queue: BuildQueue = null) -> void:
 	confirm_pay = null
 	paying = ""
 	paid = null
+	_leave_empty_rulers()
 	ads = null
 	choosing_offer = 0
 	loading = true
@@ -276,11 +283,23 @@ func set_paid(catalog: BillingNet.Catalog) -> void:
 	if confirm_pay != null:
 		var o := paid.find(confirm_pay.product) if paid != null else null
 		confirm_pay = o if o != null and o.price_text == confirm_pay.price_text and o.amount == confirm_pay.amount else null
+	_leave_empty_rulers()
 	first = clampi(first, 0, _max_first())
 	queue_redraw()
 
 
-## Okienko zakupu paczki `product` (dotknięcie ceny albo powrót z logowania); bez niej albo przy limicie nic.
+## Czy Targ pokazuje zakładkę Władcy: serwer sprzedaje władcę i jest jego cena.
+func rulers_on_sale() -> bool:
+	return not merchant and paid != null and not paid.rulers().is_empty()
+
+
+## Zakładka Władcy zniknęła z katalogiem: Targ wraca do Surowców.
+func _leave_empty_rulers() -> void:
+	if tab == Tab.RULERS and not rulers_on_sale():
+		tab = Tab.RESOURCES
+
+
+## Okienko zakupu paczki albo władcy `product` (dotknięcie ceny albo powrót z logowania); bez niej albo przy limicie nic.
 func ask_pay(product: String) -> void:
 	var o := paid.find(product) if paid != null else null
 	if o == null or o.price_text.is_empty() or pay_state(o) != CardState.READY:
@@ -351,9 +370,11 @@ func empty_text() -> String:
 	return Lang.t(EMPTY_PINNED) if tab == Tab.PINNED else Lang.t(EMPTY_TAB)
 
 
-## Zakładka oferty (#860) z jej typu: generał ze sklepu, kosmetyka w Dekoracjach, złoto, a reszta (surowce, wóz,
+## Zakładka oferty (#860) z jej typu: władca, generał ze sklepu, kosmetyka w Dekoracjach, złoto, a reszta (surowce, wóz,
 ## skrócenie, ×2) to Surowce.
 static func category(o: ShopNet.Offer) -> int:
+	if not o.ruler.is_empty():
+		return Tab.RULERS
 	if o.kind == ShopNet.Kind.GENERAL:
 		return Tab.GENERALS
 	if o.kind == ShopNet.Kind.COSMETIC:
@@ -559,12 +580,16 @@ func offer_state(o: ShopNet.Offer, now_ms: int) -> int:
 	return CardState.LIMIT if ads != null and ads.total_used_up() else st
 
 
-## Stan paczki za pieniądze (#894) według katalogu; rozstrzyga serwer, zanim gracz zapłaci.
+## Stan paczki (#894) albo władcy (#1217) za pieniądze według katalogu; rozstrzyga serwer, zanim gracz zapłaci.
 func pay_state(o: ShopNet.Offer) -> int:
 	if o.product == paying:
 		return CardState.BUSY
+	if o.owned:
+		return CardState.OWNED
 	if paid.blocked:
 		return CardState.BLOCKED
+	if not o.ruler.is_empty():
+		return CardState.PAYMENT if o.payment_pending else CardState.READY
 	if o.weekly_used >= o.weekly_limit:
 		return CardState.WEEK_LIMIT
 	return CardState.SEASON_LIMIT if paid.season_used + o.amount > paid.season_limit else CardState.READY
@@ -603,6 +628,8 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 			return Lang.t(SEASON_LIMIT_LABEL)
 		CardState.BLOCKED:
 			return Lang.t(BLOCKED_LABEL)
+		CardState.PAYMENT:
+			return Lang.t(PAYMENT_LABEL)
 		CardState.NO_ADS:
 			return Lang.t(NO_ADS_LABEL)
 		CardState.COOLDOWN:
@@ -614,7 +641,7 @@ static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 		CardState.NO_BUILD:
 			return Lang.t(NO_BUILD_LABEL)
 		CardState.OWNED:
-			return Lang.t(OWNED_LABEL)
+			return Lang.t(OWNED_LABEL if o.ruler.is_empty() else RULER_OWNED_LABEL)
 		CardState.BOUGHT:
 			return Lang.t(TAKEN_LABEL if o.ad else BOUGHT_LABEL)
 	return Lang.t(CLAIM_LABEL)
@@ -752,6 +779,14 @@ func grid_mode() -> bool:
 	return not merchant and tab == Tab.DECOR
 
 
+## Władcy na kafelkach zakładki Władcy (#1217).
+func ruler_offers() -> Array[ShopNet.Offer]:
+	var out: Array[ShopNet.Offer] = []
+	for g in shown_groups():
+		out.append_array(g.offers)
+	return out
+
+
 ## Kosmetyka siatki po kolei ze wszystkich grup zakładki.
 func grid_offers() -> Array[ShopNet.Offer]:
 	var out: Array[ShopNet.Offer] = []
@@ -793,6 +828,8 @@ static func tile_label(state: int, o: ShopNet.Offer) -> String:
 
 ## Najdalsza pierwsza grupa albo, w siatce, pierwszy rząd.
 func _max_first() -> int:
+	if tab == Tab.RULERS and not merchant:
+		return 0
 	if grid_mode():
 		var rows := ceili(grid_offers().size() / float(GRID_COLS))
 		return maxi(0, rows - grid_rows(_view().y))
@@ -831,13 +868,29 @@ static func pin_rect(card: Rect2) -> Rect2:
 
 
 ## Zakładki (#860) w szerokości rzędu kart: wąska Przypięte z pinezką, a za nią cztery kategorie równej szerokości.
-static func tab_rects(view: Vector2) -> Array[Rect2]:
+## Z zakładką Władcy (`rulers`, #1217) równe są za wąskie, więc każda ma szerokość napisu i równy zapas.
+static func tab_rects(view: Vector2, rulers: bool = false) -> Array[Rect2]:
 	var left := cards_left(view)
-	var n := Tab.size() - 1
+	if rulers:
+		return _tab_rects_by_text(left)
+	var n := Tab.size() - 2
 	var w := floorf((row_width() - PIN_TAB_W - n * TAB_GAP) / n)
 	var out: Array[Rect2] = [Rect2(left, TAB_Y, PIN_TAB_W, TAB_H)]
 	for i in n:
 		out.append(Rect2(left + PIN_TAB_W + TAB_GAP + i * (w + TAB_GAP), TAB_Y, w, TAB_H))
+	return out
+
+
+static func _tab_rects_by_text(left: float) -> Array[Rect2]:
+	var out: Array[Rect2] = [Rect2(left, TAB_Y, PIN_TAB_W, TAB_H)]
+	var n := Tab.size() - 1
+	var room := int(row_width()) - PIN_TAB_W - n * TAB_GAP
+	for i in range(1, Tab.size()):
+		room -= PixelFont.text_width(Lang.t(TAB_LABELS[i]))
+	for i in range(1, Tab.size()):
+		@warning_ignore("integer_division")
+		var w := PixelFont.text_width(Lang.t(TAB_LABELS[i])) + room / n
+		out.append(Rect2(out[i - 1].end.x + TAB_GAP, TAB_Y, w, TAB_H))
 	return out
 
 
@@ -866,6 +919,12 @@ static func choice_rect(card: Rect2, res: int) -> Rect2:
 
 ## Cel dotyku: przycisk karty (CARD + id oferty), wybór surowca ×2 (CHOICE + surowiec) albo Zamknij.
 func target_at(p: Vector2, view: Vector2) -> int:
+	if confirm_pay != null and not confirm_pay.ruler.is_empty():
+		if RulerOfferCard.buy_rect(view).has_point(p):
+			return Target.CONFIRM_BUY
+		if RulerOfferCard.cancel_rect(view).has_point(p):
+			return Target.CONFIRM_CANCEL
+		return Target.NONE if RulerOfferCard.window_rect(view).has_point(p) else Target.CONFIRM_OUTSIDE
 	if confirm_offer != 0 or confirm_pay != null:
 		var box := _confirm_size()
 		if confirm_buy_rect(view, box).has_point(p):
@@ -876,10 +935,12 @@ func target_at(p: Vector2, view: Vector2) -> int:
 	if loading or offline:
 		return Target.NONE
 	if not merchant:
-		var tabs := tab_rects(view)
+		var tabs := tab_rects(view, rulers_on_sale())
 		for i in tabs.size():
 			if tabs[i].has_point(p):
 				return Target.TAB + i
+		if tab == Tab.RULERS:
+			return _ruler_target(p, view)
 	if grid_mode():
 		return _grid_target(p, view)
 	var list := shown_groups()
@@ -910,6 +971,15 @@ func target_at(p: Vector2, view: Vector2) -> int:
 	return Target.NONE
 
 
+## Cel w zakładce Władcy: cały kafelek.
+func _ruler_target(p: Vector2, view: Vector2) -> int:
+	var list := ruler_offers()
+	for i in list.size():
+		if RulerOfferCard.tile_rect(view, i, list.size()).has_point(p):
+			return Target.PAY - pay_offers().find(list[i])
+	return Target.NONE
+
+
 ## Cel w siatce kosmetyki: przycisk kafelka (CARD + id albo WEAR po zakupie) albo reszta kafelka (TILE + indeks).
 func _grid_target(p: Vector2, view: Vector2) -> int:
 	var list := grid_offers()
@@ -931,8 +1001,7 @@ func activate(t: int) -> void:
 		confirm_pay = null
 		queue_redraw()
 		if t == Target.CONFIRM_BUY:
-			paying = pack.product
-			pay_requested.emit(pack)
+			_pay_or_explain(pack)
 		return
 	if confirm_offer != 0:
 		var id := confirm_offer
@@ -1026,7 +1095,8 @@ func activate(t: int) -> void:
 	claim_requested.emit(o.id)
 
 
-## Cena na paczce za pieniądze: logowanie Google, okienko zakupu albo powód, dla którego nie można kupić.
+## Cena na paczce za pieniądze: logowanie Google, okienko zakupu albo powód, dla którego nie można kupić. Kafelek władcy
+## zawsze otwiera okno.
 func _tap_pay(i: int) -> void:
 	var list := pay_offers()
 	if i >= list.size():
@@ -1034,7 +1104,20 @@ func _tap_pay(i: int) -> void:
 	var o := list[i]
 	choosing_offer = 0
 	status = ""
+	if not o.ruler.is_empty() or (pay_state(o) == CardState.READY and google_linked):
+		confirm_pay = o
+	else:
+		_pay_or_explain(o)
+	queue_redraw()
+
+
+## Zapłata za `o` po zgodzie gracza albo logowanie Google; gdy kupić nie można, powód.
+func _pay_or_explain(o: ShopNet.Offer) -> void:
 	match pay_state(o):
+		CardState.OWNED:
+			_tell(BillingNet.text("already_owned"))
+		CardState.PAYMENT:
+			_tell(BillingNet.text("purchase_pending"))
 		CardState.BLOCKED:
 			_tell(BillingNet.text("purchases_blocked"))
 		CardState.WEEK_LIMIT:
@@ -1042,12 +1125,11 @@ func _tap_pay(i: int) -> void:
 		CardState.SEASON_LIMIT:
 			_tell(BillingNet.text("season_limit"))
 		CardState.READY:
+			paying = o.product
 			if google_linked:
-				ask_pay(o.product)
+				pay_requested.emit(o)
 			else:
-				paying = o.product
 				login_requested.emit(o)
-	queue_redraw()
 
 
 ## Przełącza zakładkę: lista od początku, bez wyboru surowca ×2 (reklama w toku zostaje).
@@ -1152,6 +1234,8 @@ func _draw() -> void:
 			PixelFont.draw_centered(self, list, empty_text(), Palette.INK)
 		elif grid_mode():
 			_draw_grid(view)
+		elif tab == Tab.RULERS and not merchant:
+			_draw_rulers(view)
 		else:
 			_draw_groups(view)
 	if not status.is_empty() and not offline:
@@ -1163,7 +1247,11 @@ func _draw() -> void:
 				PixelFont._fit(status, status_width(view)), col)
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 	var o := find_offer(groups, confirm_offer)
-	if confirm_pay != null:
+	if confirm_pay != null and not confirm_pay.ruler.is_empty():
+		if _scene == null:
+			_scene = RulerScene.new()
+		RulerOfferCard.draw_window(self, view, confirm_pay, pay_state(confirm_pay), _pressed, _scene)
+	elif confirm_pay != null:
 		_draw_confirm(view, pay_lines(confirm_pay))
 	elif o != null:
 		_draw_confirm(view, confirm_lines(o))
@@ -1246,7 +1334,7 @@ static func leaves_rect(view: Vector2) -> Rect2:
 
 
 func _draw_tabs(view: Vector2) -> void:
-	var tabs := tab_rects(view)
+	var tabs := tab_rects(view, rulers_on_sale())
 	for i in tabs.size():
 		var active := i == tab
 		var pressed := _pressed == Target.TAB + i
@@ -1256,6 +1344,13 @@ func _draw_tabs(view: Vector2) -> void:
 					tabs[i].size - Vector2(0, PixelUi.TAB_DROP))
 			var at := r.position + ((r.size - Vector2(PixelIcons.PIN_SIZE, PixelIcons.PIN_SIZE)) / 2.0).floor()
 			PixelIcons.draw_pin(self, at + Vector2(0, 1 if pressed else 0), true)
+
+
+func _draw_rulers(view: Vector2) -> void:
+	var list := ruler_offers()
+	for i in list.size():
+		RulerOfferCard.draw_tile(self, RulerOfferCard.tile_rect(view, i, list.size()), list[i], pay_state(list[i]),
+				_pressed == Target.PAY - pay_offers().find(list[i]))
 
 
 func _draw_groups(view: Vector2) -> void:
