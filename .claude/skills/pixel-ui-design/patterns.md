@@ -22,6 +22,7 @@ their own age field; `main.gd` sets it with `Hud.age`).
 | Panel / card body | `panel(ci, r, age, active)` | border `PANEL_BORDER` (3 px), text inset `PANEL_PAD`; `active` = chosen card (light fill, `INK` outline and text) |
 | Close cross | `close_cross(ci, r, col)` | 7×7 X on a corner button (ruler, Settings); `ACCENT` = cancel an order (Kolejka) |
 | Pixel mark | `mark(ci, at, rows, col)` | 3-row string marks (`ResearchPanel.CHECK_MARK`), e.g. tick on a beaten bot castle |
+| Shelf with goods | `shelf(ci, r, age)` | dark stall with a `SHELF_H` plank; `ShopPanel.pile_positions` stacks 12×12 shop icons on it |
 | Title | `ribbon(ci, owner, title, age, centered, icon)` | rises `RIBBON_RISE` above the panel; measure with `ribbon_rect` |
 | Popup | `popup(ci, view, box, title, icon)` | backdrop + panel + ribbon |
 | Progress bar | `frame(ci, bar, age, true)` + fill rect | sunken frame, fill `FLAG_ACCENTS[age]` (or `ACCENT` for a loss), centred text with shadow (`ResultPanel` destruction bar) |

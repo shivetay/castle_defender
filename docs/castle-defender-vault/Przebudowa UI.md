@@ -168,6 +168,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - otwarta wiadomość: tytuł na wstędze, treść, pod listwą nagroda z ikonami i „⧗ czas”, wynik odbioru nad przyciskiem;
   - Zamknij to krzyżyk w prawym rogu, Wróć strzała w lewym, Odbierz `accent_button` na środku dołu (po odebraniu ciemny „Odebrane”), a na liście „Draft władców” w tym miejscu Kolejność (#871);
   - przeciąganie zostaje, doszły strzałki z paskiem jak w Kolejce; wczytywanie, brak sieci (na czerwono) i pusta skrzynka jako tekst na środku.
+- **Stragany w Targu**: karta na cały rząd albo na pół rzędu ma po lewej półkę ze stosem towaru (ikony 12×12, 1–6 sztuk, więcej przy większej ofercie), obok nazwę i ilość. Karta na cały rząd ma przycisk 92×16 z prawej zamiast paska na całą szerokość. Ikona z panelu admina zastępuje towar, pakiet miesza swoje surowce, skrócenie budowy i ×2 zachowują klepsydrę. Trzy oferty w rzędzie i generałowie bez zmian. Tak samo wóz kupca.
 
 ## Otwarte
 
