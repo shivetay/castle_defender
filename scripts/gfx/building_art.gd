@@ -218,7 +218,7 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		_draw_site(img, kind, mask, lean)
 		return img
 	var look := VikingBuildingArt.look_of(kind, level, state, style, snowy)
-	if look != null and VikingBuildingArt.draws(kind, lean if can_lean(kind) else Lean.NONE):
+	if VikingBuildingArt.draws(look, kind, lean if can_lean(kind) else Lean.NONE):
 		VikingBuildingArt.draw(img, look, kind, v)
 		_apply_state(img, kind, state, mask, level)
 		return img
@@ -236,6 +236,8 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 	if AgeViBuildingArt.draws(kind, level):
 		# obrona epoki VI (#1085): własny rysunek na każdym poziomie 26–30; Stoki łączą się w pas, a Kazamata z murem
 		AgeViBuildingArt.draw(img, kind, Ages.local_level(level), mask)
+		if look != null:
+			VikingBuildingArt.dress(img, look, kind, lean, v)
 		_apply_state(img, kind, state, mask, level)
 		if has_outline(kind):
 			_outline_and_light(img)
@@ -251,12 +253,16 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 	if kind == BuildingTypes.Kind.BASTION:
 		# Bastion (#959): grot z maski (BuildGrid.wall_mask), wyłom w grocie, bez obrysu (łączy się z kurtyną)
 		AgeVBuildingArt.draw_bastion(img, Ages.local_level(level), mask, state)
+		if look != null:
+			VikingBuildingArt.dress(img, look, kind, lean, v)
 		var rest := BuildingTypes.State.CRACKED if state == BuildingTypes.State.BREACHED else state
 		_apply_state(img, kind, rest, mask, level)
 		return img
 	if AgeVBuildingArt.draws(kind, level):
 		# budowle epoki V (#960): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
 		AgeVBuildingArt.draw(img, kind, Ages.local_level(level))
+		if look != null:
+			VikingBuildingArt.dress(img, look, kind, lean, v)
 		_apply_state(img, kind, state, mask, level)
 		_outline_and_light(img)
 		return img
@@ -272,6 +278,8 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 	if AgeIvBuildingArt.draws(kind, level):
 		# budowle epoki IV (#620): własny rysunek na każdym poziomie 16–20, bez przycięcia do III.5
 		AgeIvBuildingArt.draw(img, kind, Ages.local_level(level))
+		if look != null:
+			VikingBuildingArt.dress(img, look, kind, lean, v)
 		_apply_state(img, kind, state, mask, level)
 		_outline_and_light(img)
 		return img
@@ -291,7 +299,7 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		# kamienne budowle epoki III (#103, ADR 0026): własny rysunek na każdym poziomie 11–15
 		AgeIiiBuildingArt.draw(img, kind, Ages.local_level(level), mask, v, state, age)
 		if look != null:
-			VikingBuildingArt.dress(img, look, kind, lean)
+			VikingBuildingArt.dress(img, look, kind, lean, v)
 		_apply_state(img, kind, state, mask, state_level)
 		if has_outline(kind):
 			_outline_and_light(img)
@@ -381,7 +389,7 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 			and kind != BuildingTypes.Kind.STAKES:
 		_age_ii_marks(img, kind, age)
 	if look != null:
-		VikingBuildingArt.dress(img, look, kind, lean)
+		VikingBuildingArt.dress(img, look, kind, lean, v)
 	# poziom tylko dla Kaplicy (#391, gruz z kamienia); reszta jak dotąd, bez zmian w gruzie umocnień
 	_apply_state(img, kind, state, mask, state_level if kind == BuildingTypes.Kind.CHAPEL else 0)
 	if has_outline(kind):
@@ -1398,8 +1406,8 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 		doors = 3
 	elif kind == BuildingTypes.Kind.WAREHOUSE:
 		doors = 2
-	var ramp := roof_ramp(kind) if look == null else VikingBuildingArt.house_roof(look, kind)
-	var tex := roof_texture(kind) if look == null else VikingBuildingArt.house_tex(look, kind)
+	var ramp := roof_ramp(kind) if not VikingBuildingArt.has_roof(look) else VikingBuildingArt.house_roof(look, kind)
+	var tex := roof_texture(kind) if not VikingBuildingArt.has_roof(look) else VikingBuildingArt.house_tex(look, kind)
 	var front := _house(img, parts, ramp, tex, mirrored, 17 + kind, wall,
 			is_house(kind) and lean == Lean.NONE, 1 if level < 3 else 2, lean, doors)
 	var body: Rect2i = parts[0][0]
