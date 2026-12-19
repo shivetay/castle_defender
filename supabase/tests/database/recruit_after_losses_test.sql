@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(9);
+select plan(10);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000001228a1');
 update public.players set attack_rating = 122810, defense_rating = 122810, age = 0 where id = '00000000-0000-0000-0000-0000001228a1';
@@ -60,6 +60,9 @@ select throws_ok($$select pg_temp.push(540, '[[1, 13, 0], [2, 13, 0], [3, 13, 0]
 reset role;
 select is((select hide_credit from public.castles where player_id = '00000000-0000-0000-0000-0000001228a1'),
   '{0, 0, 0, 0}'::bigint[], 'szkolenie po stratach nie zużywa zapasu na niewidoczne wydatki');
+
+select ok(not has_function_privilege('authenticated', 'private.castle_with_fallen(jsonb, jsonb)', 'execute'),
+  'gracz nie wywoła castle_with_fallen');
 
 -- Druga bitwa zaraz po pierwszej: straty i szkolenie w kolejnym zapisie też się bilansują.
 select set_config('request.jwt.claims', '', true);
