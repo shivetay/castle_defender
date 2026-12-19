@@ -317,7 +317,7 @@ static func building_order() -> Array[int]:
 static func building_entries() -> Array[Entry]:
 	var out: Array[Entry] = []
 	for kind in building_order():
-		var e := Entry.new(BuildingTypes.name_of(kind), BuildPanel.age_of(kind))
+		var e := Entry.new(BuildingLook.own_full_name(kind), BuildPanel.age_of(kind))
 		e.body = building_body(kind)
 		out.append(e)
 	out.append(trophy_entry())
@@ -857,6 +857,10 @@ static func viking_entry(vikings: Array[String]) -> Entry:
 	e.body.append(Lang.t("Siedem jednostek ma u wikinga własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
 	for unit: int in UnitLook.VIKING_NAMES:
 		e.body.append(UnitLook.both_names(unit))
+	e.body.append(Lang.t("Budynki mają wikiński wygląd, od epoki IV tylko w dodatkach, a dwa także własną nazwę:"))
+	for kind: int in BuildingLook.VIKING_NAMES:
+		e.body.append(BuildingLook.both_names(kind))
+	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle. Tarcze i proporce mają kolory władcy."))
 	e.body.append(Lang.t("Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portretem: topory Jarla albo"
 			+ " włócznie Konunga."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")

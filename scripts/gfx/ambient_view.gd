@@ -212,7 +212,7 @@ static func smokes(kind: int, cell: Vector2i) -> bool:
 func chimney(id: int) -> Vector2i:
 	var kind := grid.kinds[id]
 	var lean := CastleView.lean_of(grid, id)
-	var used := textures.used_rect(kind, grid.levels[id], BuildingTypes.State.INTACT, 0, false, lean, grid.cells_of(id))
+	var used := textures.styled(grid.ruler).used_rect(kind, grid.levels[id], BuildingTypes.State.INTACT, 0, false, lean, grid.cells_of(id))
 	var origin := CastleView.draw_origin(grid, id)
 	return origin + BuildingArt.chimney_at(used)
 
@@ -258,13 +258,13 @@ static func villagers_out(minute: int) -> bool:
 # --- Trasy mieszkańców i straży (#36) ----------------------------------------------------------
 
 ## Klucz zabudowy: zmienia się, gdy budynek przybywa, znika, zmienia rodzaj albo poziom (proporzec
-## pojawia się na poziomie 5 i zmienia z epoką, review #286). Do tego stan zniszczeń (flagi znikają
+## pojawia się na poziomie 5 i zmienia z epoką, review #286). Do tego władca (kolor proporców wikinga, #1215) i stan zniszczeń (flagi znikają
 ## ze zburzonych budynków).
 func _layout_key() -> int:
 	var k := grid.levels.size()
 	for id in grid.levels:
 		k = (k * 31 + id * 7 + grid.levels[id] * 3 + grid.kinds[id] * 101) & 0x7fffffff
-	return (k * 131 + states.hash()) & 0x7fffffff
+	return (k * 131 + states.hash() + grid.ruler.hash()) & 0x7fffffff
 
 
 func _refresh_layout() -> void:
@@ -428,7 +428,7 @@ func _flag_spots() -> Array[Vector4i]:
 		if grid.levels[id] < 1:
 			continue
 		var lean := CastleView.lean_of(grid, id)
-		var fl := textures.flags(kind, CastleView.display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
+		var fl := textures.styled(grid.ruler).flags(kind, CastleView.display_level(grid, id), int(states.get(id, BuildingTypes.State.INTACT)),
 				grid.wall_mask(id), grid.is_vertical(id), lean, grid.cells_of(id))
 		if fl.is_empty():
 			continue

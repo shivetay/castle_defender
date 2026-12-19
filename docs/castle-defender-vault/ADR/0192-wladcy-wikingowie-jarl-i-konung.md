@@ -7,6 +7,14 @@
   −10% strzelców dotyczy jednostek i budynków. −10% Jarla obejmuje też Pomost na wale. Serwer odrzuca ostrokół na
   poziomach 1–10 i zlecenie na niego (`viking_palisade`). Próg balansu: najwyżej 5 punktów procentowych wygranych ponad
   najlepszego władcę sezonowego, osobno w ataku i w obronie (`tools/ruler_balance.gd`)
+- **Uściślenie (19.12.2026, #1215):** pkt 8 i 9. Kapliczka epoki I to u wikinga „Kamień runiczny” (na kafelku „Runy”), od epoki II zostaje
+  Kaplica. Budynki rosną z poziomem, obrys w kratkach się nie zmienia, a przy murze długi dom zostaje przybudówką.
+  Tarcza wisi na co 2. kratce wału (epoki I–II) i co 4. kratce muru (III). Budynki odkryte zwiadem rysują się w stylu
+  właściciela (władca z karty celu), a nazwy zależą tylko od własnego władcy
+- **Uściślenie (19.12.2026, #1216):** pkt 8, epoki IV–VI. Akcenty są od pierwszego poziomu epoki: głowy smoków na domach
+  z kalenicą, Dworze i Kaplicy, po dwie tarcze przy wejściu Dworu, Donżonu, bramy, Kwater i Dworu drużyny, tarcza na co 4.
+  kratce wału i muru (Stok bez tarcz), wszystkie proporce w kolorze władcy. Budowle artyleryjskie dostają tylko kolor
+  proporca; głowy ma z nich jedynie Rusznikarnia
 - **Data:** 2026-12-18
 - **Issue:** #270
 

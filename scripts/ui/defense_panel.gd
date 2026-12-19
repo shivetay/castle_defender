@@ -466,16 +466,16 @@ func _tap_cell(grid: BuildGrid, cell: Vector2i) -> String:
 		if not DefensePlan.wall_task_post(grid, cell, cls):
 			return Lang.t(WALL_HINT_RANGED) if cls == RecruitmentConfig.UnitClass.RANGED else Lang.t(WALL_HINT)
 		plan.set_post(selected_id(), cell)
-		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), Lang.t(BuildingTypes.NAMES[grid.kinds[id]])]
+		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), BuildingLook.own_name(grid.kinds[id])]
 	if not patrol and not field and DefensePlan.station_post(grid, cell) \
 			and unit_class_of(selected) == RecruitmentConfig.UnitClass.RANGED:
 		# strzelcy stają na samym murze (#20), na wieży (#232) albo na Kopcu (#35)
 		plan.set_post(selected_id(), cell)
-		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), Lang.t(BuildingTypes.NAMES[grid.kinds[id]])]
+		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), BuildingLook.own_name(grid.kinds[id])]
 	# odcinek umocnień przyciąga tylko Obronę odcinka; punkt patrolu stawia się na trawie (review #181)
 	var section := ""
 	if not patrol and not field and id != 0 and DefensePlan.is_section(grid.kinds[id]) and DefensePlan.zone(grid).has_point(cell):
-		section = Lang.t(BuildingTypes.NAMES[grid.kinds[id]])
+		section = BuildingLook.own_name(grid.kinds[id])
 		cell = DefensePlan.section_post(grid, id)
 		if cell == DefensePlan.NO_POST:
 			return Lang.t("%s: brak miejsca od środka") % section

@@ -573,7 +573,7 @@ static func civilian_texts(g: BuildGrid, goods: Goods = null) -> PackedStringArr
 				n += 1
 				sum += int(per_level[clampi(g.levels[id], 1, per_level.size()) - 1])
 		if n > 0:
-			out.append("%s ×%d: +%d %s/h" % [Lang.t(BuildingTypes.NAMES[kind]), n, sum, EconomyConfig.SHORT_NAMES[res]])
+			out.append("%s ×%d: +%d %s/h" % [BuildingLook.own_name(kind), n, sum, EconomyConfig.SHORT_NAMES[res]])
 	var by_producer := Goods.producers(g)
 	for producer: String in GoodsConfig.PRODUCERS:
 		var levels: Array = by_producer.get(producer, [])
