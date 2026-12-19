@@ -409,7 +409,9 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Dlaczego przeszło:** testy strat zapisywały zamek bez wydatków, a testy bilansu bez strat. Nikt nie łączył obu w jednym
   zapisie. Tolerancja żywności ukrywała pojedyncze przypadki.
 - **Rodzeństwo:** łączenie oddziałów (`merge_food_max`) też liczy teraz z armii wysłanej przez telefon. Czas szkolenia
-  (`train_plan`) i towary (`goods_balance`) dalej widzą armię po odjęciu poległych. Uczciwego zapisu to nie odrzuca, ale
-  zmieniony klient może odtworzyć poległych bez czasu i towarów. Znany wyjątek, do osobnej zmiany.
-- **Strażnik:** `supabase/tests/database/recruit_after_losses_test.sql`, pada bez poprawki (sprawdzone w CI).
+  (`train_plan`), towary (`goods_balance`) i zakaz jednostek epoki I (`era_i_units`) miały tę samą lukę: zmieniony klient
+  odtwarzał poległych bez czasu i towarów (#1231, `20270503120000_train_after_losses.sql`). Limit armii celowo liczy się
+  bez poległych. Id oddziału porównuj jako liczbę (`json_int`), bo `1.0` przechodzi walidację, a tekstem nie równa się `1`.
+- **Strażnik:** `supabase/tests/database/recruit_after_losses_test.sql` i `train_after_losses_test.sql`, padają bez
+  poprawek (sprawdzone w CI).
   `economy_hidden` zapisuje teraz w logu serwera surowiec i liczby. Poprawka: `20270503100000_recruit_after_losses.sql`.
