@@ -857,7 +857,7 @@ static func viking_entry(vikings: Array[String]) -> Entry:
 	e.body.append(Lang.t("Siedem jednostek ma u wikinga własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
 	for unit: int in UnitLook.VIKING_NAMES:
 		e.body.append(UnitLook.both_names(unit))
-	e.body.append(Lang.t("Do epoki III budynki mają wikiński wygląd, a dwa także własną nazwę:"))
+	e.body.append(Lang.t("Budynki mają wikiński wygląd, od epoki IV tylko w dodatkach, a dwa także własną nazwę:"))
 	for kind: int in BuildingLook.VIKING_NAMES:
 		e.body.append(BuildingLook.both_names(kind))
 	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle. Tarcze i proporce mają kolory władcy."))

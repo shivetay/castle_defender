@@ -3,7 +3,8 @@ extends RefCounted
 ## Budynki zamku wikinga w epokach I–III (#1215, ADR 0192): długie domy z głowami smoków na szczytach i tarczami przy
 ## wejściu, dachy z darni (epoka I i chaty gospodarki w II), z gontu (II) i schodkowe dachy kościołów słupowych (III),
 ## złoty dach Długiego domu. Jarl i Konung różnią się tylko kolorem tarcz i proporców. Obrys w kratkach, statystyki
-## i rodzaje się nie zmieniają, więc symulacja o tym nie wie. Place budowy, gruz i epoki IV–VI zostają zwykłe (IV–VI: #1216).
+## i rodzaje się nie zmieniają, więc symulacja o tym nie wie. Place budowy i gruz zostają zwykłe, a epoki IV–VI mają zwykłe
+## budynki z akcentami: głowy smoków, tarcze i proporce w kolorze władcy (#1216).
 ## Zimą dachy mają od razu śnieżną rampę, bo ich drewno i darń to też kolory ścian i rekwizytów, których SnowCover
 ## nie może zabielić.
 @warning_ignore_start("integer_division")
@@ -11,9 +12,9 @@ extends RefCounted
 ## Kto rządzi zamkiem: NONE to zwykłe budynki.
 enum Style { NONE, JARL, KONUNG }
 
-## Najwyższa epoka (indeks) z rysunkami wikinga.
-const LAST_AGE := 2
-## Budynki z własnym rysunkiem; reszta domów dostaje tylko dach, głowy smoków i kolor proporca.
+## Najwyższa epoka (indeks) z rysunkami i dachami wikinga; w wyższych są tylko akcenty.
+const LAST_OWN_AGE := 2
+## Budynki z własnym rysunkiem w epokach I–III; reszta domów dostaje tylko dach, głowy smoków i kolor proporca.
 const OWN_KINDS: Array[int] = [BuildingTypes.Kind.MANOR, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.GATE,
 		BuildingTypes.Kind.BARRACKS, BuildingTypes.Kind.WARBAND_HOUSE, BuildingTypes.Kind.CHAPEL]
 ## Budynki bez zmian: pola, kopalnie, studnia, rowy, kopiec, Targ i Tablica. Wał i mur dostają tylko tarcze (shield_for).
@@ -22,10 +23,19 @@ const PLAIN_KINDS: Array[int] = [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Ki
 		BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.STAKES, BuildingTypes.Kind.PLATFORM,
 		BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.DECOY_TOWER,
 		BuildingTypes.Kind.MARKET, BuildingTypes.Kind.NOTICE_BOARD]
-## Od tego poziomu epoki domy mają głowy smoków.
+## Budynki bez głów smoków w epokach IV–VI: Donżon, brama i budowle artyleryjskie. Baszt i wież strażniczych nie ma tu,
+## bo głów nie mają w żadnej epoce (dress).
+const HEADLESS_KINDS: Array[int] = [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.GATE, BuildingTypes.Kind.POWDER_HOUSE,
+		BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.GLACIS,
+		BuildingTypes.Kind.REDOUBT, BuildingTypes.Kind.LUNETTE]
+## Od tego poziomu epoki domy mają głowy smoków (w epokach IV–VI od pierwszego).
 const HEADS_LEVEL := 4
-## Co która kratka wału (epoki I–II) i muru (III) ma tarczę.
-const SHIELD_EVERY: Array[int] = [2, 2, 4]
+## Co która kratka wału i muru ma tarczę w każdej epoce.
+const SHIELD_EVERY: Array[int] = [2, 2, 4, 4, 4, 4]
+## Tarcze przy wejściu Donżonu i na wieżyczkach kamiennej bramy (3×1 i 1×3).
+const KEEP_SHIELDS: Array[Vector2i] = [Vector2i(2, 12), Vector2i(11, 12)]
+const GATE_SHIELDS: Array[Vector2i] = [Vector2i(1, 4), Vector2i(20, 4)]
+const GATE_SHIELDS_V: Array[Vector2i] = [Vector2i(3, 2), Vector2i(3, 19)]
 ## Lewy górny róg tarczy na kratce muru.
 const SHIELD_AT := Vector2i(2, 3)
 
@@ -45,9 +55,9 @@ class Look:
 	extends RefCounted
 	var style := Style.JARL
 	var snowy := false
-	## Epoka budynku (indeks 0–2).
+	## Epoka rysunku (indeks).
 	var age := 0
-	## Poziom w epoce 1–5; gdy epoka ma jeden rysunek (BuildingTextures.art_level), zawsze 5.
+	## Poziom w epoce 1–5; gdy epoka ma jeden rysunek (BuildingTextures.art_level) albo same akcenty (IV–VI), zawsze 5.
 	var level := 1
 
 	## Kolor proporców: czerwień Jarla, błękit Konunga, w każdej epoce.
@@ -81,20 +91,24 @@ static func style_of(ruler: String) -> Style:
 
 ## Wygląd wikinga dla budynku albo null, gdy rysuje się zwyczajnie. `level`: poziom rysunku (BuildingTextures.art_level).
 static func look_of(kind: int, level: int, state: int, style: Style, snowy: bool) -> Look:
-	if style == Style.NONE or level < 1 or state == BuildingTypes.State.RUBBLE or kind in PLAIN_KINDS \
-			or Ages.of_level(level) > LAST_AGE:
+	if style == Style.NONE or level < 1 or state == BuildingTypes.State.RUBBLE or kind in PLAIN_KINDS:
 		return null
 	var out := Look.new()
 	out.style = style
 	out.snowy = snowy
 	out.age = Ages.of_level(level)
-	var grows := out.age == 0 or kind == BuildingTypes.Kind.MANOR or AgeIiiBuildingArt.draws(kind, level) \
-			or (out.age == 1 and AgeIiBuildingArt.draws_levels(kind))
+	var grows := out.age <= LAST_OWN_AGE and (out.age == 0 or kind == BuildingTypes.Kind.MANOR \
+			or AgeIiiBuildingArt.draws(kind, level) or (out.age == 1 and AgeIiBuildingArt.draws_levels(kind)))
 	out.level = Ages.local_level(level) if grows else BuildingTypes.MAX_LEVEL
 	return out
 
 
 # --- Dachy domów ---------------------------------------------------------------------------
+
+## Czy domy mają dach wikinga (epoki I–III), a nie zwykły.
+static func has_roof(look: Look) -> bool:
+	return look != null and look.age <= LAST_OWN_AGE
+
 
 ## Rampa dachu domu bez własnego rysunku: darń na chatach gospodarki (I–II) i wojsku epoki I, gont wytwórców
 ## i wojska epoki II, klepki w epoce III.
@@ -115,10 +129,12 @@ static func _has_turf(look: Look, kind: int) -> bool:
 
 
 ## Znaki wikinga na rysunku zwykłego budynku: dach budynków spoza _draw_workshop, proporce w kolorze władcy,
-## głowy smoków na kalenicy, a na przybudówce długiego domu i na wieży epok I–II także tarcze.
-static func dress(img: Image, look: Look, kind: int, lean: int) -> void:
-	var roof := house_roof(look, kind)
-	if kind in [BuildingTypes.Kind.LUMBER_HUT, BuildingTypes.Kind.MILL] or AgeIiiBuildingArt.PRODUCER_KINDS.has(kind):
+## głowy smoków na kalenicy, a na przybudówce długiego domu i na wieży epok I–II także tarcze. W epokach IV–VI dach
+## zostaje, a tarcze wiszą też przy wejściu Dworu, Donżonu i bramy (`vertical`: brama 1×3).
+static func dress(img: Image, look: Look, kind: int, lean: int, vertical: bool) -> void:
+	var own := has_roof(look)
+	var roof := house_roof(look, kind) if own else _plain_roof(look, kind)
+	if own and (kind in [BuildingTypes.Kind.LUMBER_HUT, BuildingTypes.Kind.MILL] or AgeIiiBuildingArt.PRODUCER_KINDS.has(kind)):
 		for ramp: Array[Color] in [Palette.ROOF_THATCH, Palette.ROOF_GONT, Palette.ROOF_TILE_DARK]:
 			_recolor(img, ramp, roof)
 	_recolor_flags(img, look)
@@ -129,6 +145,19 @@ static func dress(img: Image, look: Look, kind: int, lean: int) -> void:
 		return
 	if kind in [BuildingTypes.Kind.WATCHTOWER, BuildingTypes.Kind.SIGNAL_TOWER]:
 		return
+	if not own and kind == BuildingTypes.Kind.MANOR:
+		_accent_hall(img, look)
+		return
+	if not own and kind == BuildingTypes.Kind.CHAPEL:
+		_head(img, look, Vector2i(1, 2), -1)
+		_head(img, look, Vector2i(6, 2), 1)
+		return
+	if not own and kind in HEADLESS_KINDS:
+		if kind == BuildingTypes.Kind.KEEP:
+			_shield_row(img, look, KEEP_SHIELDS)
+		elif kind == BuildingTypes.Kind.GATE:
+			_shield_row(img, look, GATE_SHIELDS_V if vertical else GATE_SHIELDS)
+		return
 	if OWN_KINDS.has(kind) and lean != BuildingArt.Lean.SOUTH and look.level >= 3:
 		var used := img.get_used_rect()
 		var gap := used.size.x * 2 / 3 - 4
@@ -137,7 +166,24 @@ static func dress(img: Image, look: Look, kind: int, lean: int) -> void:
 		for n in 2:
 			_shield(img, look, Vector2i(x0 + n * gap, used.end.y - 4), n)
 	if look.level >= HEADS_LEVEL:
-		_ridge_heads(img, look, roof[3])
+		_ridge_heads(img, look, roof[3], BuildingArt.shape_of(kind) == BuildingArt.Shape.PLAIN_NS)
+
+
+## Rampa zwykłego dachu w epokach IV–VI: wytwórcy epoki III i Rusznikarnia mają dach epoki, reszta własny.
+static func _plain_roof(look: Look, kind: int) -> Array[Color]:
+	if AgeIiiBuildingArt.PRODUCER_KINDS.has(kind) or AgeIvBuildingArt.KINDS.has(kind):
+		return BuildingArt.age_roof(look.age)
+	return BuildingArt.roof_ramp(kind)
+
+
+## Akcenty Dworu epok IV–VI: głowy smoków na końcach kalenicy i tarcze po bokach frontu. Dwór na poziomie 1 epoki
+## jest o piksel węższy z każdej strony.
+static func _accent_hall(img: Image, look: Look) -> void:
+	var left := clampi(img.get_used_rect().position.x, 1, 2)
+	var right := img.get_width() - 1 - left
+	_head(img, look, Vector2i(2, 5), -1)
+	_head(img, look, Vector2i(img.get_width() - 3, 5), 1)
+	_shield_row(img, look, [Vector2i(left, 10), Vector2i(right - 2, 10)])
 
 
 static func _recolor_flags(img: Image, look: Look) -> void:
@@ -160,8 +206,8 @@ static func _recolor(img: Image, from: Array[Color], to: Array[Color]) -> void:
 
 
 ## Głowy na końcach najdłuższego poziomego pasa koloru kalenicy `ridge` (co najmniej 4 px); dach z kalenicą
-## północ–południe ma jedną, na północnym szczycie.
-static func _ridge_heads(img: Image, look: Look, ridge: Color) -> void:
+## północ–południe (`north_south`) ma jedną, na północnym szczycie.
+static func _ridge_heads(img: Image, look: Look, ridge: Color, north_south: bool) -> void:
 	var best := 0
 	var at := Vector2i.ZERO
 	for y in img.get_height():
@@ -174,7 +220,7 @@ static func _ridge_heads(img: Image, look: Look, ridge: Color) -> void:
 				best = run
 				at = Vector2i(x - run, y)
 			run = 0
-	if best >= 4:
+	if best >= 4 and not north_south:
 		_head(img, look, at, -1)
 		_head(img, look, at + Vector2i(best - 1, 0), 1)
 	else:
@@ -270,11 +316,16 @@ static func _tiered_roof(img: Image, r: Rect2i, ramp: Array[Color], upper: int, 
 	return top
 
 
+static func _shield_row(img: Image, look: Look, spots: Array[Vector2i]) -> void:
+	for n in spots.size():
+		_shield(img, look, spots[n], n)
+
+
 # --- Własne rysunki --------------------------------------------------------------------------
 
-## Czy budynek ma własny rysunek; przy murze długie domy zostają przybudówkami (BuildingArt._draw_workshop i dress).
-static func draws(kind: int, lean: int) -> bool:
-	return OWN_KINDS.has(kind) and lean == BuildingArt.Lean.NONE
+## Czy budynek ma własny rysunek (epoki I–III); przy murze długie domy zostają przybudówkami (BuildingArt._draw_workshop i dress).
+static func draws(look: Look, kind: int, lean: int) -> bool:
+	return has_roof(look) and OWN_KINDS.has(kind) and lean == BuildingArt.Lean.NONE
 
 
 ## Rysuje cały (nieuszkodzony) budynek z OWN_KINDS, z obrysem i ozdobami.
@@ -355,8 +406,7 @@ static func _draw_keep(img: Image, look: Look) -> void:
 		_head(img, look, top.position + Vector2i(1, 2), -1)
 		_head(img, look, Vector2i(top.end.x - 2, top.position.y + 2), 1)
 	if lv >= 5:
-		_shield(img, look, Vector2i(2, 12), 0)
-		_shield(img, look, Vector2i(11, 12), 1)
+		_shield_row(img, look, KEEP_SHIELDS)
 
 
 ## Kwatery i Dwór drużyny: długi dom, a w budynku wysokim na 3 kratki dwa, jeden za drugim. Poziomy: 1 krótki dom,
@@ -390,7 +440,7 @@ static func _draw_gate(img: Image, look: Look, vertical: bool) -> void:
 		_recolor(img, Palette.ROOF_TILE_DARK, look.roof(STAVE))
 		_recolor_flags(img, look)
 		if lv >= 3:
-			spots.assign([Vector2i(3, 2), Vector2i(3, 19)] if vertical else [Vector2i(1, 4), Vector2i(20, 4)])
+			spots = GATE_SHIELDS_V if vertical else GATE_SHIELDS
 	elif lv < HEADS_LEVEL:
 		BuildingArt._draw_gate(img, lv, vertical)
 		if lv >= 3:
@@ -401,8 +451,7 @@ static func _draw_gate(img: Image, look: Look, vertical: bool) -> void:
 		if lv >= 5:
 			_head(img, look, Vector2i(2, 3) if vertical else Vector2i(2, 2), -1)
 			_head(img, look, Vector2i(5, 3) if vertical else Vector2i(length - 3, 2), 1)
-	for n in spots.size():
-		_shield(img, look, spots[n], n)
+	_shield_row(img, look, spots)
 
 
 ## Izba bramna epok I–II: słupy na końcach i długi dach nad przejazdem; w bramie poziomej od południa widać ścianę.
@@ -475,10 +524,10 @@ static func _draw_chapel(img: Image, look: Look) -> void:
 # --- Tarcze na murach --------------------------------------------------------------------------
 
 ## Tarcza na kratce `cell` wału, ostrokołu albo muru (do narysowania na odcinku w SHIELD_AT) albo null. Co druga kratka
-## w epokach I–II, co czwarta w III; o miejscu decyduje tylko kratka, więc zamek wygląda tak samo u każdego. Odcinek
+## w epokach I–II, co czwarta od III; o miejscu decyduje tylko kratka, więc zamek wygląda tak samo u każdego. Odcinek
 ## z wyrwą albo zburzony tarczy nie ma.
 static func shield_for(style: Style, kind: int, level: int, state: int, cell: Vector2i) -> ImageTexture:
-	if style == Style.NONE or level < 1 or Ages.of_level(level) > LAST_AGE or state >= BuildingTypes.State.BREACHED \
+	if style == Style.NONE or level < 1 or state >= BuildingTypes.State.BREACHED \
 			or not kind in [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE]:
 		return null
 	var every := SHIELD_EVERY[Ages.of_level(level)]

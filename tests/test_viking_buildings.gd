@@ -1,5 +1,5 @@
 extends TestCase
-## Budynki wikinga w epokach I–III (#1215, ADR 0192): styl z władcy zamku, te same obrazy dla tych samych danych, ten sam
+## Budynki wikinga (#1215, akcenty epok IV–VI #1216, ADR 0192): styl z władcy zamku, te same obrazy dla tych samych danych, ten sam
 ## rozmiar, zima, zniszczenia, tarcze na murach i nazwy „Długi dom” oraz „Kamień runiczny”.
 
 const K := BuildingTypes.Kind
@@ -13,7 +13,7 @@ func _img(kind: int, level: int, style: V, state: int = INTACT, snowy: bool = fa
 
 func test_same_input_same_image_and_size() -> bool:
 	for kind: int in VikingBuildingArt.OWN_KINDS + ([K.LUMBER_HUT, K.TANNERY, K.STABLE, K.TOWER] as Array[int]):
-		for level: int in [1, 3, 5, 6, 10, 11, 15]:
+		for level: int in [1, 3, 5, 6, 10, 11, 15, 16, 20, 21, 25, 26, 30]:
 			var jarl := _img(kind, level, V.JARL)
 			assert_eq(jarl.get_data(), _img(kind, level, V.JARL).get_data(), "rodzaj %d, poziom %d: ten sam obraz" % [kind, level])
 			assert_eq(jarl.get_size(), _img(kind, level, V.NONE).get_size(), "rodzaj %d, poziom %d: ten sam rozmiar" % [kind, level])
@@ -23,7 +23,7 @@ func test_same_input_same_image_and_size() -> bool:
 ## Jarl i Konung różnią się tylko kolorem tarcz i proporców, a obaj od zwykłego budynku.
 func test_style_differs_only_in_colors() -> bool:
 	for kind: int in VikingBuildingArt.OWN_KINDS:
-		for level: int in [5, 10, 15]:
+		for level: int in [5, 10, 15, 20, 25, 30]:
 			var jarl := _img(kind, level, V.JARL)
 			var konung := _img(kind, level, V.KONUNG)
 			assert_true(jarl.get_data() != _img(kind, level, V.NONE).get_data(), "rodzaj %d: inny niż zwykły" % kind)
@@ -34,18 +34,43 @@ func test_style_differs_only_in_colors() -> bool:
 	return true
 
 
-## Pola, kopalnie i mury, plac budowy, gruz i epoki IV–VI zostają zwykłe.
+## Pola, kopalnie i mury, plac budowy i gruz zostają zwykłe.
 func test_plain_buildings_stay() -> bool:
 	for kind: int in VikingBuildingArt.PLAIN_KINDS:
 		if kind != K.TROPHY:
-			assert_eq(_img(kind, 5, V.JARL).get_data(), _img(kind, 5, V.NONE).get_data(), "rodzaj %d bez zmian" % kind)
+			for level: int in [5, 20, 25, 30]:
+				assert_eq(_img(kind, level, V.JARL).get_data(), _img(kind, level, V.NONE).get_data(), "rodzaj %d bez zmian" % kind)
 	for kind: int in VikingBuildingArt.OWN_KINDS:
-		for level: int in [0, 16, 21, 26]:
-			assert_eq(_img(kind, level, V.JARL).get_data(), _img(kind, level, V.NONE).get_data(), "rodzaj %d, poziom %d" % [kind, level])
+		assert_eq(_img(kind, 0, V.JARL).get_data(), _img(kind, 0, V.NONE).get_data(), "rodzaj %d: plac budowy" % kind)
 		assert_eq(_img(kind, 5, V.JARL, BuildingTypes.State.RUBBLE).get_data(),
 				_img(kind, 5, V.NONE, BuildingTypes.State.RUBBLE).get_data(), "rodzaj %d: gruz" % kind)
 		assert_true(_img(kind, 5, V.JARL, BuildingTypes.State.BREACHED).get_data() != _img(kind, 5, V.JARL).get_data(),
 				"rodzaj %d: wyrwa" % kind)
+	return true
+
+
+## Epoki IV–VI (#1216): pod akcentami zostaje zwykły budynek, akcenty są od pierwszego poziomu epoki, a budowle
+## artyleryjskie zmieniają tylko kolor proporca, więc ich sylwetka jest ta sama.
+func test_late_ages_get_accents() -> bool:
+	for kind: int in VikingBuildingArt.OWN_KINDS + ([K.TANNERY, K.STABLE, K.FORGE, K.GUNSMITH, K.ARCHERY_RANGE] as Array[int]):
+		for level: int in [16, 21, 26]:
+			var jarl := _img(kind, level, V.JARL)
+			var plain := _img(kind, level, V.NONE)
+			var changed := 0
+			for y in jarl.get_height():
+				for x in jarl.get_width():
+					if jarl.get_pixel(x, y) != plain.get_pixel(x, y):
+						changed += 1
+			assert_true(changed >= 4, "rodzaj %d, poziom %d: widać akcenty" % [kind, level])
+			assert_true(changed * 2 < jarl.get_width() * jarl.get_height(), "rodzaj %d, poziom %d: zwykły budynek pod spodem" % [kind, level])
+	for kind: int in [K.ROUND_TOWER, K.BASTION, K.CASEMATE, K.REDOUBT, K.LUNETTE, K.POWDER_HOUSE, K.SALTPETRE_WORKS, K.FOUNDRY]:
+		var jarl := _img(kind, 30, V.JARL)
+		var plain := _img(kind, 30, V.NONE)
+		for y in jarl.get_height():
+			for x in jarl.get_width():
+				var was := plain.get_pixel(x, y)
+				if jarl.get_pixel(x, y) != was:
+					assert_true(Palette.BUILDING_FLAGS.has(was), "rodzaj %d: zmienia się tylko proporzec" % kind)
 	return true
 
 
@@ -79,6 +104,14 @@ func test_flags_and_doors() -> bool:
 				for f: Vector4i in flags:
 					assert_eq(f.w, want, "%s: kolor proporca" % ruler)
 				assert_true(tex.door(kind, level) != BuildingTextures.NO_DOOR, "%s, rodzaj %d, poziom %d: drzwi" % [ruler, kind, level])
+		for level: int in [16, 20, 21, 25, 26, 30]:
+			for kind: int in [K.MANOR, K.KEEP, K.BARRACKS]:
+				var plain := BuildingTextures.new().flags(kind, level).size()
+				var own := tex.flags(kind, level)
+				assert_eq(own.size(), plain, "%s, rodzaj %d, poziom %d: proporce jak zwykle" % [ruler, kind, level])
+				for f: Vector4i in own:
+					assert_eq(f.w, want, "%s: kolor proporca w epokach IV–VI" % ruler)
+		for level: int in [5, 10, 15]:
 			assert_eq(tex.flags(K.GATE, level).size(), 0, "%s, poziom %d: tarcze bramy to nie proporce" % [ruler, level])
 	return true
 
@@ -90,7 +123,11 @@ func test_wall_shields() -> bool:
 	assert_true(not shown.call(K.RAMPART, 1, INTACT, Vector2i(5, 4)), "kratka bez tarczy")
 	assert_true(shown.call(K.PALISADE, 11, INTACT, Vector2i(4, 4)) and not shown.call(K.PALISADE, 11, INTACT, Vector2i(6, 4)), "mur: co czwarta")
 	assert_true(not shown.call(K.RAMPART, 1, BuildingTypes.State.BREACHED, Vector2i(4, 4)), "wyrwa bez tarczy")
-	assert_true(not shown.call(K.RAMPART, 16, INTACT, Vector2i(4, 4)), "epoka IV czeka na #1216")
+	for level: int in [16, 21, 26]:
+		for kind: int in [K.RAMPART, K.PALISADE]:
+			assert_true(shown.call(kind, level, INTACT, Vector2i(4, 4)) and not shown.call(kind, level, INTACT, Vector2i(6, 4)),
+					"rodzaj %d, poziom %d: co czwarta" % [kind, level])
+	assert_true(not shown.call(K.GLACIS, 26, INTACT, Vector2i(4, 4)), "Stok bez tarcz")
 	assert_eq(VikingBuildingArt.shield_for(V.NONE, K.RAMPART, 1, INTACT, Vector2i(4, 4)), null, "zwykły zamek")
 	return true
 
