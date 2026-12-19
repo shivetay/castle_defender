@@ -278,7 +278,7 @@ var portrait_set := -1
 var attack_shield := AttackShield.new()
 ## Czy dymek tarczy jest otwarty; dotknięcie tarczy albo dymku go przełącza, a każde inne zamyka.
 var shield_open := false
-## Zlecenia budowy i szkolenia razem (licznik na przycisku Kolejka).
+## Zlecenia budowy, szkolenia i badań razem (licznik na przycisku Kolejka).
 var queue_count := 0
 ## Nowe ataki na zamek od ostatniego obejrzenia Historii (#328): czerwona kropka nad Obroną.
 var defence_alert := false
@@ -1269,7 +1269,7 @@ static func goal_rect(left: float, right: float, icons: bool = true) -> Rect2:
 	return Rect2(left, BAR_H + 2, right - w - BUTTON_GAP - left, 10)
 
 
-## Napis przycisku Kolejka: z liczbą zleceń budowy i szkolenia, gdy coś trwa.
+## Napis przycisku Kolejka: z liczbą zleceń budowy, szkolenia i badań, gdy coś trwa.
 static func queue_label(count: int) -> String:
 	return Lang.t(QUEUE_LABEL) if count <= 0 else "%s %d" % [Lang.t(QUEUE_LABEL), count]
 

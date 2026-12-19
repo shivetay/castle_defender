@@ -75,6 +75,11 @@ func is_planned(code: String) -> bool:
 	return active == code or queue.has(code)
 
 
+## Ile badań trwa i czeka razem (plakietka zakładki Badania w Kolejce, #1243).
+func planned_count() -> int:
+	return queue.size() + (1 if is_busy() else 0)
+
+
 ## Cena następnego miejsca kolejki badań albo -1, gdy kupiono już wszystkie.
 func next_slot_price() -> int:
 	return ResearchConfig.slot_price(extra_slots)
@@ -280,6 +285,14 @@ func remaining_ms(now_ms: int) -> int:
 	if not is_busy():
 		return -1
 	return maxi(0, start_ms + duration_ms - now_ms)
+
+
+## Postęp trwającego badania w promilach; -1, gdy nic się nie bada.
+func progress_permille(now_ms: int) -> int:
+	if not is_busy():
+		return -1
+	@warning_ignore("integer_division")
+	return clampi((now_ms - start_ms) * 1000 / maxi(1, duration_ms), 0, 1000)
 
 
 ## Stan do zapisu. Trwające badanie zapisuje się z kosztem i czasem z chwili rozpoczęcia.

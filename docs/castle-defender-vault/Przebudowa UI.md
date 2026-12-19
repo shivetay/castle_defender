@@ -150,12 +150,13 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - **Zwiady** (z karty Stanicy zwiadu, przycisk z okiem): ekran `ScoutPanel` na układzie Statystyk, u góry zwiad w drodze (cel, zwiadowcy, czas powrotu, pasek), pod nim raporty od najnowszego. Zwiad w drodze poza budynkiem pokazuje dalej tylko Wyprawa. Po powrocie zwiadu oko staje przy portrecie (za skrzynią Poborcy i darem) i otwiera `ScoutNotice`: cel, wynik, Atakuj (od razu Skład wyprawy na ten zamek) i Odrzuć (oko gaśnie, raport zostaje w Zwiadach). Start bitwy zużywa raport na ten cel (gracz i zamek-bot): znika ze Zwiadów, a karta celu wraca do „Bez zwiadu”. Dane o graczu serwer odsłania w planie 24 h od końca zwiadu, potem okno mówi, że plan pokaże mgłę, a karta celu i plan piszą „Bez zwiadu”. Dotknięcie obok okna tylko je zamyka.
 - **Tytuł ekranu Wojsko**: ikona rycerza zamiast słowa „Wojsko” przy liczebności i miecz zamiast „Siła” przy sile armii; ikony 7×7 w tekście (`PixelFont.MARKS`), bez tłumaczeń.
 - **Kolejka** (po Pierwszym uruchomieniu):
-  - lista w panelu epoki pod zakładkami Budynki i Jednostki (`PixelUi.tab`), liczba zleceń w czerwonej plakietce za nazwą;
+  - lista w panelu epoki pod zakładkami Budynki, Jednostki i Badania (`PixelUi.tab`), liczba zleceń w czerwonej plakietce za nazwą;
   - zlecenie to ramka epoki: trwające jasne z paskiem postępu 2 px w kolorze proporców, czekające ciemne z klepsydrą przed czasem;
   - Anuluj to czerwony krzyżyk 16×12 przy wierszu; otwiera okienko z pytaniem, zwrotem kosztu z ikonami i Tak/Nie (zamiast drugiego dotknięcia i komunikatu w pasku);
   - grupy szkolenia mają złoty nagłówek z listwą;
+  - Badania (#1243) pokazują trwające badanie z paskiem i czekające z klepsydrą; dotknięcie wiersza otwiera ekran Badania na tej technologii, a anulowanie i zakup miejsc są tylko tam; w stopce księga i kwadraciki miejsc;
   - w stopce młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), zakup miejsca to cena z monetą, np. „+156” (bez „+1”, bo „+1 156” czytało się jak 1156 złota; cena czerwona, gdy brakuje złota), na Jednostkach miecz i stan armii; Reklama (#33) stoi na lewo od zakupu;
-  - Zamknij to strzała Wróć, Dalej zastąpiły strzałki z paskiem przewijania; pusta zakładka ma napis i Buduj/Wojsko na środku panelu.
+  - Zamknij to strzała Wróć, Dalej zastąpiły strzałki z paskiem przewijania; pusta zakładka ma napis i Buduj/Wojsko/Badania na środku panelu.
 - **Wybór armii** (Skład wyprawy, po Kolejce; na `main` połączony z 4 falami z ADR 0172):
   - panel epoki ze wstęgą „Skład wyprawy” i mieczem przy lewym rogu, na prawo od niej zakładki „Fala 1 2/5” do „Fala 4” (`PixelUi.tab`);
   - oddziały to kafelki w 2 kolumnach: kwadrat z numerem fali, ikona klasy, nazwa (skrót, gdy się nie mieści), „×10” i kolejność wejścia „1.”; z aktywnej fali jasny z zielonym numerem (zamiast ptaszka), wolny ciemny z pustym kwadratem, z innej fali ciemny i przygaszony;
