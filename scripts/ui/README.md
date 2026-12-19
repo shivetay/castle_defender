@@ -10,7 +10,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `hud.gd` | Główny HUD: układ (prostokąty), stan, dotyk, tryby (oglądanie / budowa / …), skróty do paneli |
 | `hud_painter.gd` | Wygląd HUD-u: rysuje stan `Hud` zestawem `PixelUi` (ADR 0065) |
 | `build_panel.gd` | Pasek wyboru budynków |
-| `queue_panel.gd` | Kolejka budowy; przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) |
+| `queue_panel.gd` | Kolejka: budowa, szkolenie i badania (#1243); przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) |
 | `research_panel.gd` | Drzewko badań |
 | `recruit_panel.gd` | Ekran Wojsko / rekrutacja |
 | `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów; przycisk „Obóz 2: <strona> ▸” (#834) i znacznik startu na mapie (#601) |

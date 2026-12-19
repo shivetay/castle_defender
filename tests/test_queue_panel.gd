@@ -1,6 +1,6 @@
 extends TestCase
 ## Ekran Kolejka (#163): wiersze z kolejki budowy i kolejek szkolenia (kolejność, poziomy, czasy,
-## postęp, grupowanie według budynku rekrutacji), anulowanie z potwierdzeniem, cele dotyku
+## postęp, grupowanie według budynku rekrutacji) i badań (#1243), anulowanie z potwierdzeniem, cele dotyku
 ## i układ mieszczący się w 320×180.
 
 const K := BuildingTypes.Kind
@@ -81,6 +81,7 @@ func test_cancel_needs_confirmation() -> bool:
 	var panel := QueuePanel.new()
 	panel.queue = q
 	panel.recruitment = Recruitment.new()
+	panel.research = Research.new()
 	panel.grid = grid
 	panel.now_ms = T0 + 1000
 	panel.open()
@@ -178,7 +179,7 @@ func test_empty_tabs_and_layout() -> bool:
 		assert_true(PixelFont.text_width(text) <= box.size.x - 8, "„%s” mieści się" % text)
 	assert_true(PixelFont.text_width(Hud.queue_label(12)) <= Hud.BUTTON_SIZE.x - 2, "przycisk HUD z licznikiem")
 	var tabs := QueuePanel.tab_rects(b.x, b.y)
-	assert_true(tabs[1].end.x <= b.y, "zakładki w granicy treści")
+	assert_true(tabs[-1].end.x <= b.y, "zakładki w granicy treści")
 	var badge_w := PixelFont.text_width(PixelUi.badge_text(24)) + 2
 	assert_true(PixelFont.text_width("Jednostki") + 2 * (badge_w + 5) <= tabs[1].size.x, "zakładka z plakietką mieści się")
 	for kind in BuildingTypes.NAMES.size():
@@ -236,6 +237,7 @@ func test_tabs_open_and_switch() -> bool:
 	var panel := QueuePanel.new()
 	panel.queue = BuildQueue.new()
 	panel.recruitment = Recruitment.new()
+	panel.research = Research.new()
 	panel.grid = grid
 	panel.recruitment.orders.append(Recruitment.Order.new())
 	panel.open()
@@ -273,5 +275,61 @@ func test_tabs_open_and_switch() -> bool:
 	panel.activate(QueuePanel.Target.UP)
 	panel.activate(QueuePanel.Target.UP)
 	assert_eq(panel.first, 0, "w górę do początku")
+	panel.free()
+	return true
+
+
+## Badania w epoce II: `codes` po kolei, pierwsze trwa od T0, reszta czeka.
+func _research(codes: Array[String]) -> Research:
+	var r := Research.new()
+	r.extra_slots = ResearchConfig.MAX_EXTRA_SLOTS
+	for code in codes:
+		assert_eq(r.start(code, 1, _rich_economy(), T0), Research.Result.OK, "zlecenie badania %s" % code)
+	return r
+
+
+func test_research_rows_follow_queue() -> bool:
+	assert_true(QueuePanel.research_rows(Research.new(), T0).is_empty(), "bez badań pusto")
+	assert_eq(Research.new().planned_count(), 0, "bez badań licznik 0")
+	assert_eq(Research.new().progress_permille(T0), -1, "bez badań bez postępu")
+	var r := _research(["G1", "A1"] as Array[String])
+	assert_eq(r.planned_count(), 2, "trwające i czekające razem")
+	var half := r.duration_ms / 2
+	var rows := QueuePanel.research_rows(r, T0 + half)
+	assert_eq(rows.size(), 2, "wiersz na badanie")
+	assert_eq(rows[0]["title"], ResearchPanel.title_of(r, "G1", true), "kod i nazwa")
+	assert_eq(rows[0]["progress"], 500, "połowa trwającego")
+	assert_eq(rows[0]["waiting"], false, "pierwsze trwa")
+	assert_eq(rows[0]["time"], Hud.format_time(half), "czas trwającego")
+	assert_eq(rows[1]["code"], "A1", "drugie czeka")
+	assert_eq(rows[1]["waiting"], true, "klepsydra przy czekającym")
+	assert_eq(rows[1]["progress"], -1, "czekające bez paska")
+	assert_eq(rows[1]["time"], Hud.format_time(half + r.time_of("A1")), "czas do końca razem z trwającym")
+	assert_eq(r.progress_permille(T0 + r.duration_ms * 2), 1000, "postęp najwyżej 1000")
+	var most := ResearchConfig.RESEARCHERS + ResearchConfig.FREE_WAITING + ResearchConfig.MAX_EXTRA_SLOTS
+	assert_true(most <= QueuePanel.rows_fit(VIEW), "pełna kolejka badań bez przewijania")
+	return true
+
+
+func test_research_tab_opens_research() -> bool:
+	var panel := QueuePanel.new()
+	panel.queue = BuildQueue.new()
+	panel.recruitment = Recruitment.new()
+	panel.research = _research(["G1", "A1"] as Array[String])
+	panel.grid = _grid()
+	panel.now_ms = T0
+	var events: Array[String] = []
+	panel.closed.connect(func() -> void: events.append("zamknij"))
+	panel.research_requested.connect(func(code: String) -> void: events.append("badania:" + code))
+	panel.open()
+	assert_eq(panel.tab, QueuePanel.Tab.RESEARCH, "tylko badania: otwiera Badania")
+	panel.activate(QueuePanel.Target.ROW + 1)
+	assert_eq(events, ["zamknij", "badania:A1"] as Array[String], "wiersz: ekran Badania na technologii")
+	panel.research = Research.new()
+	panel.open()
+	assert_eq(panel.tab, QueuePanel.Tab.BUILDINGS, "bez zleceń: Budynki")
+	panel.activate(QueuePanel.Target.TAB + QueuePanel.Tab.RESEARCH)
+	panel.activate(QueuePanel.Target.ACTION)
+	assert_eq(events[-1], "badania:", "pusta zakładka: przycisk Badania")
 	panel.free()
 	return true
