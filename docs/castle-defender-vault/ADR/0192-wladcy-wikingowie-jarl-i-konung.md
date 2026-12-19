@@ -15,6 +15,11 @@
   z kalenicą, Dworze i Kaplicy, po dwie tarcze przy wejściu Dworu, Donżonu, bramy, Kwater i Dworu drużyny, tarcza na co 4.
   kratce wału i muru (Stok bez tarcz), wszystkie proporce w kolorze władcy. Budowle artyleryjskie dostają tylko kolor
   proporca; głowy ma z nich jedynie Rusznikarnia
+- **Uściślenie (19.12.2026, #1217):** pkt 11 i 13. Produkty `ruler_jarl` i `ruler_konung`, cena w Play Console nadal
+  otwarta. Władcę kupuje się raz na konto gry i pilnuje tego serwer, a w Google zakup zamyka się (consume) jak złoto.
+  Posiadanego, także od admina, nie da się dokupić; gdy gracz dostanie go po otwarciu płatności, Google oddaje pieniądze.
+  Władca nie zajmuje limitów złota. Zwrot zabiera tylko to, co dał zakup, i liczy się do blokady po 3 zwrotach;
+  potem można kupić ponownie. Oferty nie ma w migracji, więc sprzedaż jest ukryta, dopóki nie doda jej admin
 - **Data:** 2026-12-18
 - **Issue:** #270
 

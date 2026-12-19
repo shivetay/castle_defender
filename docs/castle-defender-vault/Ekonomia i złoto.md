@@ -103,6 +103,7 @@ Propozycja:
     ostrzega, że złoto przepadnie z końcem sezonu ([[ADR/0167-platnosci-serwer-zgoda-limity-retencja|ADR 0167]]),
   - później: generałowie tylko za pieniądze (unikalni, ale równi), władcy z puli kupieckiej i kosmetyka, jako
     trwałe odblokowania przechodzące przez sezony,
+  - Jarl i Konung (#1217, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]): dwa trwałe produkty, każdy raz na konto, poza limitami złota; zwrot zabiera władcę. Serwer jest gotowy, sprzedaż ukryta, cena otwarta,
   - poza planem: karta miesięczna, bonus za pierwszy zakup, przepustka, „bez reklam”.
 - Ceny pokazane w złocie i w walucie sklepu. Bez losowych paczek i bez sztucznych ponagleń w stylu „oferta znika za 5 min”.
 
