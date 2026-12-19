@@ -398,6 +398,7 @@ func test_good_entries() -> bool:
 ## Klasy: przewagi z tabeli ADVANTAGE i jednostki klasy.
 func test_class_entries() -> bool:
 	var classes := WikiText.entries(S.CLASSES)
+	assert_true(_find(classes, "Wikingowie") == null, "bez wikinga nie ma hasła Wikingowie do sprzedaży (#1217)")
 	var ranged := _text(_find(classes, "Klasa strzelecka"))
 	assert_true(ranged.contains("Dobrze bije: lekka, ciężka"), "strzelcy biją lekką i ciężką")
 	assert_true(ranged.contains("Kontruje ją: lekka, szybka"), "strzelców kontrują lekka i szybka")
