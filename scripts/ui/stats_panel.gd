@@ -465,7 +465,7 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 		var n := r.army_of(u)
 		var t := r.in_training(u)
 		if n > 0 or t > 0:
-			units.append(row(Icon.UNIT, u, UnitTypes.unit_name(u), str(RecruitmentConfig.men(u, n)),
+			units.append(row(Icon.UNIT, u, UnitLook.own_name(u), str(RecruitmentConfig.men(u, n)),
 					Lang.t(TRAINING_NOTE) % RecruitmentConfig.men(u, t) if t > 0 else "", Palette.VALID))
 	if not units.is_empty():
 		out.append(header(Lang.t("Jednostki")))
@@ -875,7 +875,7 @@ func _draw_row(r: Rect2, item: Array, at_index: int) -> void:
 		Icon.GOOD:
 			PixelIcons.draw_good(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), index)
 		Icon.UNIT:
-			PixelIcons.draw_unit(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), index)
+			PixelIcons.draw_unit(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), index, UnitLook.own_ruler)
 		Icon.MENU:
 			PixelIcons.draw_menu(self, at + Vector2(0, PixelFont.icon_top(PixelIcons.MENU_SIZE)), index)
 	# nagłówek sekcji od lewej krawędzi, wiersze pod nim (także bez ikony) z wcięciem

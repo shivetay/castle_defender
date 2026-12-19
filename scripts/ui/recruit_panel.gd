@@ -936,9 +936,9 @@ func _draw_tile(r: Rect2, unit: int, active: bool) -> void:
 	PixelUi.frame(self, r, PixelUi.theme_age, active, not available and not active)
 	var col: Color = Palette.INK if available or active else Palette.WOOD[2]
 	var icon_y := r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)
-	PixelIcons.draw_unit_badge(self, Vector2(r.position.x + 2, icon_y), unit)
+	PixelIcons.draw_unit_badge(self, Vector2(r.position.x + 2, icon_y), unit, UnitLook.own_ruler)
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
-	var name: String = Lang.short(UnitTypes.SHORT_NAMES[unit])
+	var name: String = UnitLook.own_short(unit)
 	var army := recruitment.army_of(unit)
 	var training := recruitment.in_training(unit)
 	# nazwa wyśrodkowana między ikoną klasy a licznikiem albo kłódką (#673)
@@ -969,7 +969,7 @@ func _draw_details() -> void:
 		extra_col = Palette.WOOD[3]
 	var state := state_text(recruitment, selected, grid, research, age)
 	# w trybie kosztu jedna linia idzie na rząd kosztu z ikonami (#673)
-	var lines := detail_lines(UnitTypes.unit_name(selected), state, cost, extra, extra_col, width, DETAIL_LINES - 1)
+	var lines := detail_lines(UnitLook.own_full_name(selected), state, cost, extra, extra_col, width, DETAIL_LINES - 1)
 	var req_at := 1 if (lines[0][2] as String) == state else 2
 	if detail_mode == DetailMode.INFO:
 		lines = lines.slice(0, 1) + info_lines(selected, width, DETAIL_LINES - 1)

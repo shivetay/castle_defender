@@ -301,6 +301,8 @@ var battle_general := -1
 var battle_squads: Array[Vector3i] = []
 ## Strona gracza w bitwie (Battle.Side): kolor ramek oddziałów na polu.
 var battle_side := Battle.Side.ATTACKER
+## Władca strony gracza w bitwie (Battle.ruler_of): u wikinga oddziały mają własne ikony (#1214).
+var battle_ruler := ""
 ## Szybka bitwa (#260): przycisk Pomiń pod tempem (tylko bitwa przez serwer, poza samouczkiem i powtórką),
 ## czy gracza na nią stać i czy czeka na drugie dotknięcie.
 var skip_shown := false

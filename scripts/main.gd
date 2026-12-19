@@ -1178,6 +1178,7 @@ func _sync_ruler() -> void:
 	var id := Rulers.innate_id(identity.ruler) if identity != null else ""
 	grid.ruler = id
 	recruitment.ruler = id
+	UnitLook.own_ruler = id
 
 
 ## Władca w profilu i w HUD-zie; z `save` zamek idzie od razu na serwer z nowym władcą.
@@ -1630,7 +1631,7 @@ func _tick() -> void:
 		scout_panel.now_ms = now
 	var trained := recruitment.update(now)
 	for unit in trained:
-		hud.message = Lang.t("Wyszkolono: %s") % UnitTypes.unit_name(unit)
+		hud.message = Lang.t("Wyszkolono: %s") % UnitLook.own_name(unit)
 	# głód na końcu, żeby „Ukończono” ani „Wyszkolono” z tej samej klatki go nie przykryły
 	if not deserted.is_empty():
 		hud.message = Lang.t("Głód: z armii odeszło %s (brak żywności)") % RecruitmentConfig.men_text(RecruitmentConfig.men_of_units(deserted))
@@ -2294,6 +2295,7 @@ func _update_battle() -> void:
 	# rząd oddziałów obok generała: w ataku strona atakującego, w obronie i powtórce obrońcy
 	hud.battle_side = Battle.Side.ATTACKER if _attacking else Battle.Side.DEFENDER
 	hud.battle_squads = b.squad_tally(hud.battle_side)
+	hud.battle_ruler = b.ruler_of(hud.battle_side)
 	var left_ms := (BattleConfig.time_limit_ticks() - b.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:
@@ -4431,7 +4433,7 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 	var now := _now_ms()
 	var result := recruitment.start_any(unit, squad_id, grid, economy, goods, research, grid.age(), now)
 	if result == Recruitment.Result.OK:
-		hud.message = Lang.t("Szkolenie: %s, oddział %s (%s)") % [Lang.short(UnitTypes.SHORT_NAMES[unit]),
+		hud.message = Lang.t("Szkolenie: %s, oddział %s (%s)") % [UnitLook.own_short(unit),
 				RecruitPanel.squad_label(recruitment, unit, recruitment.last_squad),
 				Lang.t(BuildingTypes.NAMES[grid.kinds[recruitment.last_building]])]
 		# kolejne jednostki domyślnie do tego samego oddziału, póki ma miejsce
@@ -4462,7 +4464,7 @@ func _on_merge_requested(unit: int) -> void:
 	if result != Recruitment.Result.OK:
 		hud.message = Lang.t(Recruitment.MESSAGES[result])
 		return
-	hud.message = Lang.t("Połączono: %s, oddziały %d → %d (−%d %s)") % [Lang.short(UnitTypes.SHORT_NAMES[unit]), before,
+	hud.message = Lang.t("Połączono: %s, oddziały %d → %d (−%d %s)") % [UnitLook.own_short(unit), before,
 			recruitment.squads_of(unit).size(), cost, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.FOOD]]
 	recruit_panel.select(unit)
 	_save()

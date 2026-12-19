@@ -51,6 +51,12 @@ const GOALS: Array = [
 const GOAL_FIRST_BOT := 6
 ## Cel Check.WALLS u wikinga, który nie ma ostrokołu (ADR 0192).
 const VIKING_WALLS_TEXT := "Postaw 4 odcinki wału przy wrotach"
+## Cele z jednostką, która u wikinga ma inną nazwę (#1214, UnitLook.VIKING_NAMES): tekst celu → tekst u wikinga.
+const VIKING_UNIT_TEXTS: Dictionary[String, String] = {
+	"Wyszkol 60 Toporników": "Wyszkol 60 Berserków",
+	"Wyszkol 150 Toporników": "Wyszkol 150 Berserków",
+	"Wyszkol 90 Oszczepników": "Wyszkol 90 Drengów",
+}
 
 
 ## Komunikat po wygranej 5. fali: koniec samouczka z nagrodą (i poległymi z rannymi, #108), jak inne fale
@@ -96,11 +102,14 @@ static func text(cleared: int, grid: BuildGrid, research: Research, recruitment:
 	return goal_text(GOALS[i] as Array, grid)
 
 
-## Tekst celu `g` w zamku `grid`: wiking stawia wał zamiast ostrokołu (#1213).
+## Tekst celu `g` w zamku `grid`: wiking stawia wał zamiast ostrokołu (#1213) i ma własne nazwy jednostek (#1214).
 static func goal_text(g: Array, grid: BuildGrid) -> String:
-	if int(g[1]) == Check.WALLS and Rulers.is_viking(grid.ruler):
+	var text := g[4] as String
+	if not Rulers.is_viking(grid.ruler):
+		return Lang.t(text)
+	if int(g[1]) == Check.WALLS:
 		return Lang.t(VIKING_WALLS_TEXT)
-	return Lang.t(g[4] as String)
+	return Lang.t(VIKING_UNIT_TEXTS.get(text, text) as String)
 
 
 static func is_met(g: Array, grid: BuildGrid, research: Research, recruitment: Recruitment,

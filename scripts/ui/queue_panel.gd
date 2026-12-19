@@ -164,7 +164,7 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 				progress = clampi((now - o.start_ms) * 1000 / o.duration_ms, 0, 1000)
 			out.append({
 				"header": false,
-				"title": Lang.short(UnitTypes.SHORT_NAMES[o.unit]),
+				"title": UnitLook.own_short(o.unit),
 				"squad": Lang.t("oddz.") + " " + RecruitPanel.squad_label(r, o.unit, o.squad_id),
 				"time": Hud.format_time(t - now),
 				"progress": progress,

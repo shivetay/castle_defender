@@ -398,7 +398,7 @@ func describe(i: int) -> Array[String]:
 	var text := task_text(o, castle) if o != null else default_text(castle, unit_class_of(i), age)
 	if o != null and o.task == DefensePlan.Task.GARRISON:
 		text += " " + garrison_text()
-	return ["%d. %s ×%d" % [i + 1, UnitTypes.unit_name(int(sq[0])), int(sq[1])], text]
+	return ["%d. %s ×%d" % [i + 1, UnitLook.own_name(int(sq[0])), int(sq[1])], text]
 
 
 ## Gdzie stoi oddział na stanowisku `cell` (mur, wieża albo Kopiec), małą literą do komunikatu.
@@ -596,7 +596,7 @@ static func pick_list(unit_class: int) -> Array[int]:
 
 ## Napis wstęgi listy zadań: „Zadania: 1. Topornik”.
 static func picker_title(index: int, unit: int) -> String:
-	return "%s: %d. %s" % [Lang.t(PICK_TITLE), index + 1, Lang.short(UnitTypes.SHORT_NAMES[unit])] if unit >= 0 else Lang.t(PICK_TITLE)
+	return "%s: %d. %s" % [Lang.t(PICK_TITLE), index + 1, UnitLook.own_short(unit)] if unit >= 0 else Lang.t(PICK_TITLE)
 
 
 ## Co dotknąć na mapie po wyborze zadania `task` bez miejsca (#731) dla klasy `unit_class`; pusty napis:

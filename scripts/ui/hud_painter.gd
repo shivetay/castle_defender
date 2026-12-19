@@ -143,7 +143,7 @@ static func _battle_squads(hud: Hud) -> void:
 		hud.draw_rect(badge, BattleView.side_color(hud.battle_side) if field else Palette.LOCKED[0])
 		hud.draw_rect(badge.grow(-1), Palette.SHADOW)
 		if PixelIcons.unit_region(sq.x).has_area():
-			PixelIcons.draw_unit(hud, badge.position + Vector2.ONE, sq.x)
+			PixelIcons.draw_unit(hud, badge.position + Vector2.ONE, sq.x, hud.battle_ruler)
 		else:
 			# jednostka bez ikony: pierwsza litera nazwy, jak plakietka oddziału na polu (BattleView)
 			PixelFont.draw_centered(hud, badge, Lang.short(UnitTypes.SHORT_NAMES[sq.x]).left(1), Palette.INK)

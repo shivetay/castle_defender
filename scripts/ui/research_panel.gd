@@ -780,7 +780,7 @@ static func gives_text(code: String, max_width: int) -> String:
 static func gives_names(code: String, short: bool) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for unit in TechLinks.units_of(code):
-		out.append(Lang.short(UnitTypes.SHORT_NAMES[unit]) if short else UnitTypes.unit_name(unit))
+		out.append(UnitLook.own_short(unit) if short else UnitLook.own_name(unit))
 	var effect := TechTree.effect(code)
 	for kind in TechLinks.buildings_of(code):
 		if effect.contains(BuildingTypes.NAMES[kind]):

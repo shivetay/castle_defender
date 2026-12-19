@@ -245,7 +245,7 @@ static func post(ci: CanvasItem, cell: Vector2i, unit: int, squad: int, frame: C
 	var at := cell * TerrainMap.CELL
 	ci.draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(OUTLINE, 0.7))
 	CastleView.draw_frame(ci, Rect2i(at, Vector2i.ONE * TerrainMap.CELL), frame)
-	PixelIcons.draw_unit(ci, Vector2(at + Vector2i(2, 2)), unit)
+	PixelIcons.draw_unit(ci, Vector2(at + Vector2i(2, 2)), unit, UnitLook.own_ruler)
 	badge(ci, at, str(squad), number_col)
 
 
@@ -286,7 +286,7 @@ static func trace(ci: CanvasItem, from: Vector2i, cell: Vector2i, unit: int, squ
 	var at := cell * TerrainMap.CELL
 	ci.draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(OUTLINE, 0.7))
 	dashed_frame(ci, Rect2i(at, Vector2i.ONE * TerrainMap.CELL), DECOY)
-	PixelIcons.draw_unit(ci, Vector2(at + Vector2i(2, 2)), unit)
+	PixelIcons.draw_unit(ci, Vector2(at + Vector2i(2, 2)), unit, UnitLook.own_ruler)
 	badge(ci, at, str(squad), DECOY)
 
 

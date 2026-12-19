@@ -845,7 +845,8 @@ static func gift_entry() -> Entry:
 	return e
 
 
-## Wikingowie (#1212, #1213, ADR 0192): zasady wyboru, perki, brak ostrokołu i dekoracje posiadanych władców `vikings`.
+## Wikingowie (#1212, #1213, ADR 0192): zasady wyboru, perki, brak ostrokołu, nazwy jednostek (#1214) i dekoracje
+## posiadanych władców `vikings`.
 static func viking_entry(vikings: Array[String]) -> Entry:
 	var e := Entry.new(Lang.t("Wikingowie"), -1)
 	e.body.append(Lang.t("Wikinga wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
@@ -853,6 +854,9 @@ static func viking_entry(vikings: Array[String]) -> Entry:
 	for id in vikings:
 		e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
 	e.body.append(Lang.t("Wiking nie stawia ostrokołu, tylko wał. Mur ma od epoki III."))
+	e.body.append(Lang.t("Siedem jednostek ma u wikinga własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
+	for unit: int in UnitLook.VIKING_NAMES:
+		e.body.append(UnitLook.both_names(unit))
 	e.body.append(Lang.t("Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portretem: topory Jarla albo"
 			+ " włócznie Konunga."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")

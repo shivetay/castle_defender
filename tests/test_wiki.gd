@@ -548,3 +548,14 @@ func test_tutorial_entry() -> bool:
 	assert_true(text.contains("dużo słabszych zamków"), "próg siły w doborze (#1185)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
+
+
+## Lista jednostek wikinga (#1214): obie nazwy każdej z siedmiu, a hasła jednostek zostają przy zwykłych nazwach.
+func test_viking_unit_names() -> bool:
+	var own: Array[String] = [Rulers.JARL]
+	var e := _find(WikiText.entries(S.CLASSES, own), "Wikingowie")
+	assert_true(e != null, "hasło Wikingowie")
+	for unit: int in UnitLook.VIKING_NAMES:
+		assert_true(e.body.has("%s (%s)" % [UnitLook.VIKING_NAMES[unit], UnitTypes.unit_name(unit)]), "jednostka %d na liście" % unit)
+		assert_true(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(unit)) != null, "hasło jednostki %d" % unit)
+	return true

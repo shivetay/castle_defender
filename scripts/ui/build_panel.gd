@@ -548,7 +548,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 		var fed: PackedStringArray = []
 		for u in TechLinks.units_fed_by(kind):
 			if UnitTypes.age(u) <= current_age:
-				fed.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
+				fed.append(UnitLook.own_short(u))
 		if not fed.is_empty():
 			parts.append(Lang.t("Do:") + " " + ", ".join(fed))
 		else:
@@ -566,7 +566,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 	if not units.is_empty():
 		var names: PackedStringArray = []
 		for u in units:
-			names.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
+			names.append(UnitLook.own_short(u))
 		parts.append(Lang.t("Szkoli:") + " " + ", ".join(names))
 	if DESCRIPTIONS.has(kind):
 		parts.append(Lang.t(DESCRIPTIONS[kind] as String))

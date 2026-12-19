@@ -170,7 +170,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, rows
 
 ## Opis wiersza: nazwa jednostki i liczba w oddziale, np. „Topornik: 10”.
 static func row_text(unit: int, count: int) -> String:
-	return "%s: %d" % [UnitTypes.unit_name(unit), count]
+	return "%s: %d" % [UnitLook.own_name(unit), count]
 
 
 ## Licznik pod listą dla wszystkich fal `w`, np. „Razem: 225 ludzi, miejsca 15/20, Ży 15/20”: ludzie (#862), miejsca
