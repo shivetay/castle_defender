@@ -14,7 +14,8 @@ extends RefCounted
 ## budynki produkcji i Magazyn z kupionymi miejscami).
 ## LIMIT_SLOTS_MAX i NO_GOLD_LIMIT_SLOT (#1025): zakup miejsca ponad limit rodzaju po dwóch albo bez złota.
 enum Result { OK, QUEUE_FULL, NO_RESOURCES, MAX_LEVEL, NEEDS_MANOR, ALREADY_QUEUED, NO_PLACE, NOT_FOUND, NEEDS_TECH, TRAP,
-		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT, ONE_PER_CASTLE, LIMIT, LIMIT_SLOTS_MAX, NO_GOLD_LIMIT_SLOT }
+		NO_GOLD, SLOTS_MAX, NO_GOLD_SLOT, ONE_PER_CASTLE, LIMIT, LIMIT_SLOTS_MAX, NO_GOLD_LIMIT_SLOT,
+		VIKING_WALL }
 
 ## Komunikaty dla gracza (indeks = Result).
 const MESSAGES: Array[String] = ["", "Kolejka budowy pełna", "Brak surowców", "Najwyższy poziom",
@@ -22,7 +23,7 @@ const MESSAGES: Array[String] = ["", "Kolejka budowy pełna", "Brak surowców", 
 		"Najpierw zbadaj technologię", "Tu stoi pułapka", "Za mało złota na dłuższy odcinek",
 		"Kolejka ma już wszystkie miejsca", "Za mało złota na miejsce w kolejce", "Ten budynek już stoi na zamku",
 		"Limit tych budynków przy tym Dworze", "Ten budynek ma już wszystkie dokupione miejsca",
-		"Za mało złota na miejsce ponad limit"]
+		"Za mało złota na miejsce ponad limit", "Wiking: mur od epoki III"]
 
 
 class Order:
@@ -180,6 +181,8 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	# budynek epoki II (ADR 0011) albo od wybranej epoki (ADR 0064) stoi od razu na jej pierwszym poziomie,
 	# więc wymaga Dworu w tej epoce i technologii wszystkich poziomów po drodze (Kaplica: U3)
 	var level := new_level(kind, age)
+	if Rulers.forbids(grid.ruler, kind, level):
+		return Result.VIKING_WALL  # #1213: przed epoką III wiking ma tylko wał
 	if level > BuildConfig.max_level(kind, grid.manor_level()):
 		return Result.NEEDS_MANOR
 	if not BuildConfig.new_techs_done(kind, level, research):

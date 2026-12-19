@@ -10,7 +10,8 @@ extends RefCounted
 ## (Battle.set_ruler, BuildGrid.ruler obrońcy), w łupie z PvP (BattleResult), w szkoleniu i utrzymaniu armii (Recruitment),
 ## w produkcji (Economy.rates) i w czasie budowy (BuildQueue). Te same liczby liczy serwer (migracja `*_ruler_innate_perks.sql`).
 ## Wikingowie (#270, ADR 0192): Jarl i Konung, władcy na jeden zamek. Gracz wybiera ich tylko przy nowym zamku, gdy ma
-## ich na serwerze (RulerNet.State.vikings). Perki dojdą w #1213, do tego czasu nie mają premii.
+## ich na serwerze (RulerNet.State.vikings). Perki (#1213) działają w bitwie na klasy jednostek, więc we wszystkich epokach.
+## Mur stawiają dopiero od epoki III (`forbids`); serwer odrzuca zapis z ostrokołem (migracja `*_viking_perks.sql`).
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -45,8 +46,8 @@ const INNATE := {
 	STAROSTA: "Drewno i kamień +15%, morale obrony -10",
 	KOMES: "Pułapki +20%, budowa gospodarcza +10% czasu",
 	WODZ: "Morale ataku +10 na start, łup z PvP -10%",
-	JARL: "",
-	KONUNG: "",
+	JARL: "Lekka w ataku +1 szybkości, mury i brama -10%",
+	KONUNG: "Ciężka -15% od strzał, strzelcy -10% obrażeń",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -61,6 +62,16 @@ const KOMES_BUILD_PERCENT := 110
 ## Wódz: morale oddziałów atakującego na start bitwy i łup z PvP w procentach (po Łupieżcy, przed doktryną).
 const WODZ_ATTACK_MORALE := 10
 const WODZ_LOOT_PERCENT := 90
+## Jarl, „Nagły najazd” (#1213, TYMCZASOWE): szybkość lekkiej piechoty atakującego i wytrzymałość własnego wału, muru,
+## ostrokołu, Pomostu i bramy w procentach.
+const JARL_LIGHT_SPEED := 1
+const JARL_WALL_HP_PERCENT := 90
+## Konung, „Mur tarcz” (#1213, TYMCZASOWE): obrażenia od strzał w ciężką piechotę i obrażenia własnej klasy strzeleckiej
+## w procentach, w ataku i w obronie.
+const KONUNG_ARROW_PERCENT := 85
+const KONUNG_RANGED_PERCENT := 90
+## Pierwsza epoka (0 = I), w której wiking stawia mur.
+const VIKING_WALL_AGE := 2
 
 ## Miejsca na ekranie wyboru władcy w onboardingu: dostępni władcy po kolei, reszta to puste,
 ## szare miejsca na postacie, które dojdą z #31 i #32.
@@ -103,10 +114,15 @@ static func innate_perk(id: String) -> String:
 	return str(Lang.t(str(INNATE.get(id, ""))))
 
 
+## Czy władca ma perk wrodzony, który liczy gra: sezonowy albo wiking.
+static func has_innate(id: String) -> bool:
+	return is_seasonal(id) or is_viking(id)
+
+
 ## Władca z danych (profil, odpowiedź serwera): znany identyfikator albo pusty napis. Kasztelan bez perka też jest pusty.
 static func innate_id(v: Variant) -> String:
 	var id := str(v) if v is String else ""
-	return id if is_seasonal(id) else ""
+	return id if has_innate(id) else ""
 
 
 ## Morale oddziałów atakującego z władcą `id` na start bitwy (Wódz).
@@ -165,3 +181,37 @@ static func build_ms(duration_ms: int, kind: int, id: String) -> int:
 		return duration_ms
 	@warning_ignore("integer_division")
 	return duration_ms * KOMES_BUILD_PERCENT / 100
+
+
+## Dodatkowa szybkość jednostki `unit` atakującego z władcą `id` (Jarl: lekka piechota).
+static func attack_speed(unit: int, id: String) -> int:
+	return JARL_LIGHT_SPEED if id == JARL and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.LIGHT else 0
+
+
+## Wytrzymałość `hp` budowli `kind` obrońcy z władcą `id` (Jarl: linia murów z Pomostem i brama -10%, w dół).
+static func wall_hp(hp: int, kind: int, id: String) -> int:
+	if id != JARL or not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE):
+		return hp
+	@warning_ignore("integer_division")
+	return hp * JARL_WALL_HP_PERCENT / 100
+
+
+## Obrażenia `dmg` od strzału w jednostkę `unit` strony z władcą `id` (Konung: ciężka piechota -15%, w dół).
+static func arrow_damage(dmg: int, unit: int, id: String) -> int:
+	if id != KONUNG or UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.HEAVY:
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * KONUNG_ARROW_PERCENT / 100
+
+
+## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id` (Konung: klasa strzelecka -10%, w dół).
+static func dealt_damage(dmg: int, unit: int, id: String) -> int:
+	if id != KONUNG or UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.RANGED:
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * KONUNG_RANGED_PERCENT / 100
+
+
+## Czy władca `id` nie stawia budynku `kind` na poziomie `level`: wiking nie ma ostrokołu, mur dopiero od epoki III.
+static func forbids(id: String, kind: int, level: int) -> bool:
+	return is_viking(id) and kind == BuildingTypes.Kind.PALISADE and Ages.of_level(level) < VIKING_WALL_AGE

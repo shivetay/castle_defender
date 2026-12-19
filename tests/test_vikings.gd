@@ -50,8 +50,7 @@ func test_ids_match_server() -> bool:
 	for i in Rulers.VIKINGS.size():
 		var id := Rulers.VIKINGS[i]
 		assert_true(Rulers.is_known(id) and Rulers.is_viking(id) and not Rulers.is_seasonal(id), "%s znany" % id)
-		assert_eq(Rulers.perk_text(id), Rulers.NO_PERKS, "%s bez premii do #1213" % id)
-		assert_eq(Rulers.innate_id(id), "", "%s bez perka w bitwie" % id)
+		assert_eq(Rulers.innate_id(id), id, "%s ma perk w bitwie" % id)
 		assert_true(sql.contains("('portrait_set', %d, 'Zestawy portretu', 'Wikingowie', '%s'" % [
 				PortraitSets.VIKING_FIRST + i, PortraitSets.VIKING_NAMES[i]]), "%s: zestaw jak w katalogu" % id)
 		assert_true(sql.contains("('portrait_ornament', %d, 'Ozdoby pod portretem', 'Wikingowie', '%s'" % [

@@ -465,8 +465,8 @@ static func age_start_level(kind: int, age: int) -> int:
 ## `research` (#664, ADR 0064): od epoki rodzaju (FIRST_AGE) do epoki Dworu (najwyżej epoki LAST_LEVEL), bez epok, dla których brakuje
 ## technologii poziomów od startu rodzaju do pierwszego poziomu epoki (level_techs, np. U3 dla Kaplicy).
 ## Budynek bez poziomów i budynek złota (ADR 0148, rośnie od poziomu 1 po 3 na epokę) mają tylko epokę rodzaju.
-## Pusta: budynek jeszcze nie wchodzi do gry.
-static func build_ages(kind: int, manor_level: int, research: Research) -> Array[int]:
+## Pusta: budynek jeszcze nie wchodzi do gry. `ruler`: wiking stawia mur dopiero od epoki III (Rulers.forbids).
+static func build_ages(kind: int, manor_level: int, research: Research, ruler: String = "") -> Array[int]:
 	var first := int(FIRST_AGE.get(kind, 0))
 	var top := Ages.of_level(clampi(manor_level, 1, int(LAST_LEVEL.get(kind, Ages.MAX_TOTAL_LEVEL))))
 	var out: Array[int] = []
@@ -475,7 +475,8 @@ static func build_ages(kind: int, manor_level: int, research: Research) -> Array
 			out.append(first)
 		return out
 	for age in range(first, top + 1):
-		if new_techs_done(kind, age_start_level(kind, age), research):
+		var level := age_start_level(kind, age)
+		if new_techs_done(kind, level, research) and not Rulers.forbids(ruler, kind, level):
 			out.append(age)
 	return out
 
