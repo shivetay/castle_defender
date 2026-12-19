@@ -124,9 +124,9 @@ func test_login_and_states() -> bool:
 	p.ask_pay("ruler_jarl")
 	assert_true(p.confirm_pay != null, "po logowaniu wraca okno")
 	p.free()
-	for c: Array in [[{"owned": true}, {}, C.OWNED, "Masz", "already_owned"], [{"pending": true}, {}, C.PAYMENT, "W toku", "purchase_pending"],
+	for c: Array in [[{"owned": true}, {}, C.OWNED, "Posiadasz", "already_owned"], [{"pending": true}, {}, C.PAYMENT, "W toku", "purchase_pending"],
 			[{}, {"blocked": true}, C.BLOCKED, "Zablokowane", "purchases_blocked"],
-			[{"owned": true}, {"blocked": true}, C.OWNED, "Masz", "already_owned"]]:
+			[{"owned": true}, {"blocked": true}, C.OWNED, "Posiadasz", "already_owned"]]:
 		p = _panel([_row(Rulers.JARL, c[0] as Dictionary)], c[1] as Dictionary)
 		var out: Array = []
 		p.pay_requested.connect(func(o: ShopNet.Offer) -> void: out.append(o.product))
@@ -176,7 +176,7 @@ func test_layout_and_texts_fit() -> bool:
 		for line in RulerOfferCard.INFO:
 			assert_true(PixelFont.text_width(Lang.t(line)) <= int(RulerOfferCard.WINDOW.x) - 16, "%s: %s" % [lang, line])
 			assert_true(lang == "pl" or Lang.t(line) != line, "tłumaczenie: %s" % line)
-		for label: String in ["12999,99 HUF", Lang.t("Masz"), Lang.t("W toku"), Lang.t("Zablokowane")]:
+		for label: String in ["12999,99 HUF", Lang.t("Posiadasz"), Lang.t("W toku"), Lang.t("Zablokowane")]:
 			assert_true(PixelFont.text_width(label) <= int(RulerOfferCard.BUTTON.x) - 4, "%s przycisk: %s" % [lang, label])
 		for code: String in BillingNet.RULER_TEXT:
 			assert_true(PixelFont.text_width(BillingNet.text(code, "ruler_jarl")) <= Hud.MESSAGE_MAX_WIDTH, "%s pasek %s" % [lang, code])
