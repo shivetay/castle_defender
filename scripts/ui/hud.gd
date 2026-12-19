@@ -92,11 +92,16 @@ signal tax_percent_pressed(percent: int, confirmed: bool)
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS,
 		GUARD, TAX_0, TAX_5, TAX_10, SCOUTS, SHOW_ALL }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
-enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, SCOUT_NEWS = 27, RESOURCE = 50, CARD = 100 }
+enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, SCOUT_NEWS = 27, SHIELD = 28, RESOURCE = 50, CARD = 100 }
 
 const BAR_H := 12
 ## Bok skrzyni Poborcy obok portretu (#372): najmniejszy cel dotyku 12×12.
 const TAX_SIZE := 12.0
+## Tarcza ochrony przed atakiem (#1234) tuż na prawo od portretu; odstępy w rzędzie przy portrecie i dymku od portretu.
+const SHIELD_SIZE := Vector2(14, 16)
+const ROW_GAP := 2
+## Margines tekstu w dymku tarczy.
+const SHIELD_TIP_PAD := Vector2(5, 4)
 ## Pieczęć reklamy (#33): okrąg PixelIcons.AD_SEAL_SIZE pod portretem, odstęp od portretu i rytm błysku pierścienia.
 const AD_GAP := 3
 const AD_GLOW_PERIOD_MS := 1600
@@ -269,6 +274,10 @@ var goal_text := ""
 var ruler_id := ""
 ## Zestaw portretu na pokazie (#60, ADR 0157): ramka portretu (PortraitSets), bez tarczy; -1: bez zestawu.
 var portrait_set := -1
+## Ochrona przed atakiem (#1234): tarcza przy portrecie stoi, dopóki trwa. Main podaje tu stan z serwera.
+var attack_shield := AttackShield.new()
+## Czy dymek tarczy jest otwarty; dotknięcie tarczy albo dymku go przełącza, a każde inne zamyka.
+var shield_open := false
 ## Zlecenia budowy i szkolenia razem (licznik na przycisku Kolejka).
 var queue_count := 0
 ## Nowe ataki na zamek od ostatniego obejrzenia Historii (#328): czerwona kropka nad Obroną.
@@ -317,6 +326,8 @@ func _process(_delta: float) -> void:
 	var bounds := content_bounds(get_viewport_rect().size, safe_area_in_view(get_viewport()))
 	content_left = bounds.x
 	content_right = bounds.y
+	if shield_open and not shows_shield():
+		shield_open = false
 	queue_redraw()
 
 
@@ -1031,16 +1042,17 @@ func _target_at(p: Vector2) -> int:
 			return Target.RESOURCE + res
 	if not battle and queue_text_rect(content_right, queue_text, research_text, age_text).has_point(p):
 		return Target.QUEUE
-	if shows_portrait() and portrait_rect(content_left, not goal_text.is_empty()).has_point(p):
+	if shows_shield() and (shield_rect(portrait_now()).has_point(p) or (shield_open and shield_tip_now().has_point(p))):
+		return Target.SHIELD
+	if shows_portrait() and portrait_now().has_point(p):
 		return Target.PORTRAIT
-	if shows_tax() and tax_rect(portrait_rect(content_left, not goal_text.is_empty())).has_point(p):
+	if shows_tax() and tax_rect(row_now()).has_point(p):
 		return Target.TAX
-	if shows_gift() and gift_rect(portrait_rect(content_left, not goal_text.is_empty()), shows_tax()).has_point(p):
+	if shows_gift() and gift_rect(row_now(), shows_tax()).has_point(p):
 		return Target.GIFT
-	if shows_scout_news() and scout_news_rect(portrait_rect(content_left, not goal_text.is_empty()), shows_tax(),
-			shows_gift()).has_point(p):
+	if shows_scout_news() and scout_news_rect(row_now(), shows_tax(), shows_gift()).has_point(p):
 		return Target.SCOUT_NEWS
-	if shows_ad() and ad_rect(portrait_rect(content_left, not goal_text.is_empty())).has_point(p):
+	if shows_ad() and ad_rect(portrait_now()).has_point(p):
 		return Target.AD
 	if shows_preview():
 		# kolumna trybu budowy ma pierwszeństwo przed strzałką przesuniętą pod nią
@@ -1110,6 +1122,50 @@ static func mail_badge_pos(portrait: Rect2) -> Vector2:
 
 func shows_portrait() -> bool:
 	return not ruler_id.is_empty() and not overlay and not battle
+
+
+## Portret na ekranie teraz.
+func portrait_now() -> Rect2:
+	return portrait_rect(content_left, not goal_text.is_empty())
+
+
+## Tarcza ochrony (#1234) na prawo od portretu, na wysokości jego środka.
+static func shield_rect(portrait: Rect2) -> Rect2:
+	return Rect2(Vector2(portrait.end.x + ROW_GAP, portrait.position.y + floorf((portrait.size.y - SHIELD_SIZE.y) / 2)),
+			SHIELD_SIZE)
+
+
+## Portret poszerzony o tarczę: od niego układa się reszta rzędu (skrzynia, dar, oko).
+static func with_shield(portrait: Rect2) -> Rect2:
+	return portrait.grow_side(SIDE_RIGHT, ROW_GAP + SHIELD_SIZE.x)
+
+
+## Początek rzędu przy portrecie teraz: za tarczą, gdy stoi.
+func row_now() -> Rect2:
+	return with_shield(portrait_now()) if shows_shield() else portrait_now()
+
+
+## Tarczę widać razem z portretem, dopóki serwer potwierdza ochronę.
+func shows_shield() -> bool:
+	return shows_portrait() and attack_shield.is_active(Time.get_ticks_msec())
+
+
+## Wiersze dymku tarczy: tytuł i czas do końca ochrony.
+func shield_lines() -> PackedStringArray:
+	return [Lang.t(AttackShield.TITLE), attack_shield.text(Time.get_ticks_msec())]
+
+
+## Dymek tarczy z wierszami `lines` pod portretem, od lewej krawędzi tarczy.
+static func shield_tip_rect(portrait: Rect2, lines: PackedStringArray) -> Rect2:
+	var w := 0
+	for line in lines:
+		w = maxi(w, PixelFont.text_width(line))
+	return Rect2(Vector2(shield_rect(portrait).position.x, portrait.end.y + ROW_GAP),
+			Vector2(w, lines.size() * PixelFont.LINE) + 2 * SHIELD_TIP_PAD)
+
+
+func shield_tip_now() -> Rect2:
+	return shield_tip_rect(portrait_now(), shield_lines())
 
 
 ## Skrzynia Poborcy (#372, ADR 0090): cel dotyku 12×12 tuż na prawo od portretu, na wysokości jego środka.
@@ -1223,6 +1279,8 @@ func _input(event: InputEvent) -> void:
 	var t := _target_at(touch.position)
 	if touch.pressed:
 		_pressed = t
+		if t != Target.SHIELD:
+			shield_open = false
 		if t != Target.NONE:
 			get_viewport().set_input_as_handled()
 		return
@@ -1338,6 +1396,8 @@ func _activate(t: int) -> void:
 		settings_pressed.emit()
 	elif t == Target.PORTRAIT:
 		portrait_pressed.emit()
+	elif t == Target.SHIELD:
+		shield_open = not shield_open
 	elif t == Target.TAX:
 		tax_pressed.emit()
 	elif t == Target.GIFT:

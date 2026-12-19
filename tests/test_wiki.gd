@@ -545,6 +545,7 @@ func test_tutorial_entry() -> bool:
 	assert_true(text.contains("Wyprawę na pierwszy zamek"), "pierwsza Wyprawa")
 	assert_true(text.contains("wyłączysz w Ustawieniach"), "wyłączanie")
 	assert_true(text.contains("pierwszą dobę") and text.contains("aż zamek będzie gotowy"), "ochrona nowego gracza (#1124, #1185)")
+	assert_true(text.contains("dużymi zniszczeniami") and text.contains("stoi jego tarcza"), "tarcza przy portrecie (#1234)")
 	assert_true(text.contains("dużo słabszych zamków"), "próg siły w doborze (#1185)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true

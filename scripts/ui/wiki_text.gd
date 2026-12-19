@@ -743,6 +743,8 @@ static func tutorial_entry() -> Entry:
 	e.body.append(Lang.t("Po pierwszej fali ruszasz ze Stróży na Wyprawę na pierwszy zamek kampanii. Ramka pokazuje, czego dotknąć."))
 	e.body.append(Lang.t("Cele tylko podpowiadają i niczego nie blokują. Samouczek wyłączysz w Ustawieniach."))
 	e.body.append(Lang.t("Przez pierwszą dobę od założenia zamku inni gracze Cię nie zaatakują. Potem ochrona trwa, aż zamek będzie gotowy: z wojskiem i umocnieniami, rozbudowany albo w epoce II. Kończy się wcześniej, gdy wyłączysz samouczek lub zaatakujesz gracza, i już nie wraca."))
+	e.body.append(Lang.t("Po ataku z dużymi zniszczeniami też dostajesz ochronę, na kilka godzin. Omija ją tylko Odwet."))
+	e.body.append(Lang.t("Dopóki trwa ochrona, przy portrecie władcy stoi jego tarcza. Dotknij jej, a zobaczysz, ile jeszcze zostało."))
 	e.body.append(Lang.t("Także później dobór nie daje mocnym graczom dużo słabszych zamków. Rozbudowany zamek bez obrony może jednak być celem. Gdy brakuje graczy o podobnej sile, karty celów zajmują zamki-boty."))
 	return e
 
