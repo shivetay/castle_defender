@@ -2,6 +2,7 @@
 
 - **Status:** przyjęty
 - **Uściślenie (18.12.2026, #1212):** pkt 10 na razie bez startu sezonu; wikinga wybiera się tylko po „Zacznij od nowa”
+- **Uściślenie (19.12.2026, #1214):** pkt 5 w zwiadzie i raporcie dotyczy tylko budynków; zwiad zna klasę oddziału, a raport liczby. Listę w Wiki do sprzedaży (#1217) widzi posiadacz wikinga
 - **Uściślenie (19.12.2026, #1213):** „strzały” Konunga to strzały i kule jednostek oraz strzały wież, bez dział na wieżach;
   −10% strzelców dotyczy jednostek i budynków. −10% Jarla obejmuje też Pomost na wale. Serwer odrzuca ostrokół na
   poziomach 1–10 i zlecenie na niego (`viking_palisade`). Próg balansu: najwyżej 5 punktów procentowych wygranych ponad
