@@ -144,8 +144,8 @@ static func building_rows(q: BuildQueue, now: int) -> Array[Dictionary]:
 ## Nazwa budynku w wierszu: pełna, a gdy nie mieści się przed kolumną poziomu, skrócona. `level` to poziom,
 ## do którego rośnie budynek (od 11 nazwy epoki III, BuildingTypes.name_of).
 static func row_title(kind: int, level: int = 0) -> String:
-	var name := BuildingTypes.name_of(kind, null, level)
-	return name if PixelFont.text_width(name) <= TITLE_W else BuildingTypes.short_name_of(kind, level)
+	var name := BuildingLook.own_name(kind, null, level)
+	return name if PixelFont.text_width(name) <= TITLE_W else BuildingLook.own_short(kind, level)
 
 
 ## „nowy” dla postawienia, „poz. 1→2” dla ulepszenia, „poz. 5→II.1” dla wejścia w epokę II (#34).
@@ -174,7 +174,7 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 	var seen: Dictionary[int, int] = {}
 	for id in ids:
 		var kind: int = g.kinds.get(id, -1)
-		var name := Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else "?"
+		var name := BuildingLook.own_name(kind) if kind >= 0 else "?"
 		seen[kind] = int(seen.get(kind, 0)) + 1
 		if seen[kind] > 1:
 			name += " %d" % seen[kind]
@@ -189,7 +189,7 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 				progress = clampi((now - o.start_ms) * 1000 / o.duration_ms, 0, 1000)
 			out.append({
 				"header": false,
-				"title": Lang.short(UnitTypes.SHORT_NAMES[o.unit]),
+				"title": UnitLook.own_short(o.unit),
 				"squad": Lang.t("oddz.") + " " + RecruitPanel.squad_label(r, o.unit, o.squad_id),
 				"time": Hud.format_time(t - now),
 				"progress": progress,
@@ -216,7 +216,7 @@ static func army_text(r: Recruitment, g: BuildGrid) -> String:
 ## Pytanie w okienku anulowania, np. „Anulować Wieża?”.
 static func confirm_question(q: BuildQueue, id: int) -> String:
 	var o := q.order_for(id)
-	return "" if o == null else Lang.t("Anulować %s?") % Lang.short(BuildingTypes.SHORT_NAMES[o.kind])
+	return "" if o == null else Lang.t("Anulować %s?") % BuildingLook.own_short(o.kind)
 
 
 ## Zwrot kosztu w okienku anulowania, np. „Zwrot: 120 Dr 40 Ka” (z ikonami surowców).

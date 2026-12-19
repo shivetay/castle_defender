@@ -221,8 +221,8 @@ static func order_width() -> int:
 
 ## Nazwa jednostki na kafelku: pełna, a gdy się nie mieści, skrót.
 static func tile_name(unit: int, w: float) -> String:
-	var name := UnitTypes.unit_name(unit)
-	return name if PixelFont.text_width(name) <= name_width(w) else Lang.short(UnitTypes.SHORT_NAMES[unit])
+	var name := UnitLook.own_name(unit)
+	return name if PixelFont.text_width(name) <= name_width(w) else UnitLook.own_short(unit)
 
 
 ## Suma wszystkich fal `w`: [ludzie (#862), miejsca, żywność].

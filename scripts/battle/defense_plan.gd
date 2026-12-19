@@ -473,7 +473,7 @@ static func post_problem(grid: BuildGrid, cell: Vector2i) -> String:
 		return Lang.t("Załoga nie stanie w wodzie")
 	var id := grid.building_at(cell)
 	if id != 0:
-		return Lang.t("Tu stoi %s") % Lang.t(BuildingTypes.NAMES[grid.kinds[id]])
+		return Lang.t("Tu stoi %s") % BuildingLook.own_name(grid.kinds[id])
 	return ""
 
 

@@ -90,6 +90,7 @@ static func strength_at(minute: int) -> float:
 ## Mury co WALL_EVERY kratek od strony Dworu, baszty, brama, strażnica i wieża sygnałowa w narożniku od strony Dworu,
 ## a reszta budynków przy drzwiach (BuildingTextures.door) albo, gdy rysunek drzwi nie ma, przy frontowej ścianie.
 static func spots_of(g: BuildGrid, textures: BuildingTextures, states: Dictionary = {}) -> Array[Vector3i]:
+	var styled := textures.styled(g.ruler)
 	var out: Array[Vector3i] = []
 	var manor := g.manor_id()
 	var inside := (g.buildings[manor].get_center() if manor != 0 else Vector2i.ONE * (g.terrain.size / 2)) \
@@ -116,7 +117,7 @@ static func spots_of(g: BuildGrid, textures: BuildingTextures, states: Dictionar
 		elif is_lookout(kind):
 			out.append(Vector3i(c.x + to_in.x * (px.size.x / 2 - 2), c.y + to_in.y * (px.size.y / 2 - 2), h))
 		else:
-			var at := _door_spot(g, textures, id, h)
+			var at := _door_spot(g, styled, id, h)
 			out.append(Vector3i(at.x, at.y, h))
 	return out
 

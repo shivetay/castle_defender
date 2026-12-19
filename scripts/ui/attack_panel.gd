@@ -193,7 +193,8 @@ static func draw_squad_tile(ci: CanvasItem, r: Rect2, unit: int, label: String, 
 	var mark_x := r.position.x + TILE_IN
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
 	if PixelIcons.unit_region(unit).has_area():
-		PixelIcons.draw_unit_badge(ci, Vector2(mark_x, r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
+		PixelIcons.draw_unit_badge(ci, Vector2(mark_x, r.position.y + floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit,
+				UnitLook.own_ruler)
 	else:
 		PixelFont.draw_text(ci, Vector2(mark_x, text_y), Lang.short(UnitTypes.SHORT_NAMES[unit]).left(1), Palette.INK)
 	var text_left := mark_x + PixelIcons.SIZE + 1
@@ -288,7 +289,7 @@ static func info_title(o: AttackPlan.Order, squads: Array, first: int = 1, inher
 	if o.squad < 1 or o.squad > squads.size():
 		return "%d. %s" % [n, manoeuvre]
 	var unit := int((squads[o.squad - 1] as Array)[0])
-	return "%d. %s: %s" % [n, Lang.short(UnitTypes.SHORT_NAMES[unit]), manoeuvre]
+	return "%d. %s: %s" % [n, UnitLook.own_short(unit), manoeuvre]
 
 
 ## Start i odwrót po prawej w opisie; gdy nie mieszczą się w `room` px obok nazwy, odwrót bez słowa „strat”.
@@ -884,7 +885,7 @@ static func reason_line(m: int, unit: int, why: String) -> String:
 
 ## Napis wstęgi listy manewrów: „Manewry: 1. Topornik”.
 static func picker_title(squad: int, unit: int) -> String:
-	return "%s: %d. %s" % [Lang.t(PICK_TITLE), squad, Lang.short(UnitTypes.SHORT_NAMES[unit])] if unit >= 0 else Lang.t(PICK_TITLE)
+	return "%s: %d. %s" % [Lang.t(PICK_TITLE), squad, UnitLook.own_short(unit)] if unit >= 0 else Lang.t(PICK_TITLE)
 
 
 ## Lista manewrów w panelu ze wstęgą (#673): każdy manewr w ramce epoki z nazwą i opisem; wybrany

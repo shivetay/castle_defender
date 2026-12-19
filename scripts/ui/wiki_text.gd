@@ -105,9 +105,13 @@ class Entry:
 		icon_id = id
 
 
+## Zakup władcy za pieniądze (#1217, ADR 0192) w haśle Wikingowie, tylko w czasie sprzedaży.
+const RULER_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz wikinga za pieniądze, raz na konto. Zwrot pieniędzy zabiera kupionego władcę, a zamek zostaje z Kasztelanem."
+
+
 ## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
-## (`vikings`); dla wszystkich pokaże je sprzedaż (#1217).
-static func entries(section: int, vikings: Array[String] = []) -> Array[Entry]:
+## (`vikings`) albo może go kupić (`sold`, #1217).
+static func entries(section: int, vikings: Array[String] = [], sold: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
 			return unit_entries()
@@ -115,8 +119,8 @@ static func entries(section: int, vikings: Array[String] = []) -> Array[Entry]:
 			return building_entries()
 		Section.CLASSES:
 			var out := class_entries()
-			if not vikings.is_empty():
-				out.append(viking_entry(vikings))
+			if not vikings.is_empty() or not sold.is_empty():
+				out.append(viking_entry(vikings, sold))
 			return out
 		Section.GOODS:
 			return good_entries()
@@ -317,7 +321,7 @@ static func building_order() -> Array[int]:
 static func building_entries() -> Array[Entry]:
 	var out: Array[Entry] = []
 	for kind in building_order():
-		var e := Entry.new(BuildingTypes.name_of(kind), BuildPanel.age_of(kind))
+		var e := Entry.new(BuildingLook.own_full_name(kind), BuildPanel.age_of(kind))
 		e.body = building_body(kind)
 		out.append(e)
 	out.append(trophy_entry())
@@ -847,14 +851,25 @@ static func gift_entry() -> Entry:
 	return e
 
 
-## Wikingowie (#1212, #1213, ADR 0192): zasady wyboru, perki, brak ostrokołu i dekoracje posiadanych władców `vikings`.
-static func viking_entry(vikings: Array[String]) -> Entry:
+## Wikingowie (#1212, #1213, ADR 0192): zasady wyboru, perki, brak ostrokołu, nazwy jednostek (#1214) i dekoracje
+## władców posiadanych (`vikings`) i sprzedawanych (`sold`).
+static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> Entry:
 	var e := Entry.new(Lang.t("Wikingowie"), -1)
 	e.body.append(Lang.t("Wikinga wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
 	e.body.append(Lang.t("Rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
-	for id in vikings:
-		e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	if not sold.is_empty():
+		e.body.append(Lang.t(RULER_SALE_TEXT))
+	for id in Rulers.VIKINGS:
+		if vikings.has(id) or sold.has(id):
+			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
 	e.body.append(Lang.t("Wiking nie stawia ostrokołu, tylko wał. Mur ma od epoki III."))
+	e.body.append(Lang.t("Siedem jednostek ma u wikinga własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
+	for unit: int in UnitLook.VIKING_NAMES:
+		e.body.append(UnitLook.both_names(unit))
+	e.body.append(Lang.t("Budynki mają wikiński wygląd, od epoki IV tylko w dodatkach, a dwa także własną nazwę:"))
+	for kind: int in BuildingLook.VIKING_NAMES:
+		e.body.append(BuildingLook.both_names(kind))
+	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle. Tarcze i proporce mają kolory władcy."))
 	e.body.append(Lang.t("Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portretem: topory Jarla albo"
 			+ " włócznie Konunga."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")

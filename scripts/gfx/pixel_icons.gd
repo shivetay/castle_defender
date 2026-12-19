@@ -129,6 +129,19 @@ const UNITS: Array = [
 	["...nf", "..nEn", "..w..", "aw...", "raa.."],
 ]
 
+## Ikony jednostek u wikinga (#1214, ADR 0192, makiety z #1210), jednostki jak w UnitLook.VIKING_NAMES: Karl (siekierka),
+## Berserk (głowa niedźwiedzia), Dreng (skrzyżowane oszczepy), Hirdman (okrągła tarcza w dwóch barwach), Wiking (hełm
+## z okularami), Huskarl (topór brodaty) i Wareg (dwuostrzowy topór ze złotem).
+const VIKING_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.PEASANT: ["f.e..", "fEl..", "fE.l.", "...w.", "....m"],
+	UnitTypes.Unit.AXE_WARRIOR: ["w...m", "lwwwm", "wxwxm", ".wkm.", ".f.f."],
+	UnitTypes.Unit.JAVELINEER: ["f...f", ".l.l.", "..w..", ".l.l.", "m...m"],
+	UnitTypes.Unit.SHIELDBEARER: [".aaf.", "aafff", "aEfEa", "fffaa", ".faa."],
+	UnitTypes.Unit.SPEARMAN: [".fEe.", "fEEEe", "ExExe", "fEEEe", ".a.a."],
+	UnitTypes.Unit.GAMBESON_WARRIOR: ["fEE..", "fEEl.", "fEEl.", "fE.l.", "...m."],
+	UnitTypes.Unit.HALBERDIER: ["f.T.f", "fEtEf", "f.l.f", "..w..", "..m.."],
+}
+
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
 ## wyprawiona skóra, kość, ścięgna, pióra, len, zbroja skórzana, przeszywanica, tarcza, mokre skóry,
 ## włócznia, oszczep, kopia, topór kamienny, cięciwa, łuk, łuk refleksyjny, strzały, siodło,
@@ -459,6 +472,7 @@ const SPECIAL_BADGE_COLORS: Array = [
 ]
 static var _special_badge_atlas: ImageTexture
 static var _unit_atlas: ImageTexture
+static var _viking_atlas: ImageTexture
 ## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
@@ -556,8 +570,15 @@ static func unit_region(unit: int) -> Rect2:
 	return Rect2(unit * SIZE, 0, SIZE, SIZE)
 
 
-## Rysuje ikonę jednostki `unit` lewym górnym rogiem w `pos`; dla jednostki bez ikony nic nie rysuje.
-static func draw_unit(ci: CanvasItem, pos: Vector2, unit: int) -> void:
+## Rysuje ikonę jednostki `unit` lewym górnym rogiem w `pos`; dla jednostki bez ikony nic nie rysuje. `ruler`: władca
+## strony, do której należy oddział; wiking ma własne ikony (VIKING_UNITS).
+static func draw_unit(ci: CanvasItem, pos: Vector2, unit: int, ruler: String = "") -> void:
+	if UnitLook.is_restyled(unit, ruler):
+		if _viking_atlas == null:
+			_viking_atlas = ImageTexture.create_from_image(make_atlas(VIKING_UNITS.values()))
+		ci.draw_texture_rect_region(_viking_atlas, Rect2(pos.floor(), Vector2(SIZE, SIZE)),
+				Rect2(VIKING_UNITS.keys().find(unit) * SIZE, 0, SIZE, SIZE))
+		return
 	var region := unit_region(unit)
 	if not region.has_area():
 		return
@@ -567,12 +588,12 @@ static func draw_unit(ci: CanvasItem, pos: Vector2, unit: int) -> void:
 
 
 ## Ikona jednostki na ciemnym tle SIZE+2, jak draw_class_badge.
-static func draw_unit_badge(ci: CanvasItem, pos: Vector2, unit: int) -> void:
+static func draw_unit_badge(ci: CanvasItem, pos: Vector2, unit: int, ruler: String = "") -> void:
 	if not unit_region(unit).has_area():
 		return
 	var at := pos.floor()
 	ci.draw_rect(Rect2(at - Vector2.ONE, Vector2(SIZE + 2, SIZE + 2)), Palette.SHADOW)
-	draw_unit(ci, at, unit)
+	draw_unit(ci, at, unit, ruler)
 
 
 ## Rysuje ikonę `i` z MENU lewym górnym rogiem w `pos`.

@@ -185,7 +185,7 @@ static func _producer_kind(producer: String) -> int:
 static func consumer_name(row: Array, short: bool = false) -> String:
 	var id := int(row[1])
 	if int(row[0]) == Item.UNIT:
-		return Lang.short(UnitTypes.SHORT_NAMES[id]) if short else UnitTypes.unit_name(id)
+		return UnitLook.own_short(id) if short else UnitLook.own_name(id)
 	return BuildingTypes.short_name_of(id) if short else BuildingTypes.name_of(id)
 
 
@@ -254,7 +254,7 @@ static func consumer_layout_rows(layout: Array) -> int:
 
 ## Szerokość pozycji jednostki: ikona i nazwa.
 static func unit_width(unit: int) -> int:
-	return UNIT_ICON_W + PixelFont.text_width(UnitTypes.unit_name(unit))
+	return UNIT_ICON_W + PixelFont.text_width(UnitLook.own_name(unit))
 
 
 ## Pozycje łańcuchów `chains` w szerokości `width`: [jednostka, x, wiersz, czy ze strzałką przed nią].
@@ -365,8 +365,9 @@ func _draw_units(view: Vector2) -> void:
 		if bool(item[3]):
 			PixelUi.arrow(self, Rect2(at.x - ARROW_W - ARROW_GAP, at.y, ARROW_W, PixelFont.LINE - 1), Vector2i(1, 0),
 					Palette.THATCH[2])
-		PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[0]))
-		PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), UnitTypes.unit_name(int(item[0])), Palette.INK)
+		PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[0]),
+				UnitLook.own_ruler)
+		PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), UnitLook.own_name(int(item[0])), Palette.INK)
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
 			Lang.t(HINT), Palette.WOOD[2])
 
@@ -379,7 +380,8 @@ func _draw_consumers(view: Vector2) -> void:
 		var at := top + Vector2(int(item[2]), int(item[3]) * UNIT_ROW_H)
 		match int(item[0]):
 			Item.UNIT:
-				PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[1]))
+				PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[1]),
+						UnitLook.own_ruler)
 				PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), str(item[4]), Palette.INK)
 			Item.BUILDING:
 				PixelFont.draw_text(self, at, str(item[4]), Palette.INK)

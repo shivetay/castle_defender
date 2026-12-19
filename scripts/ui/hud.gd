@@ -310,6 +310,8 @@ var battle_general := -1
 var battle_squads: Array[Vector3i] = []
 ## Strona gracza w bitwie (Battle.Side): kolor ramek oddziałów na polu.
 var battle_side := Battle.Side.ATTACKER
+## Władca strony gracza w bitwie (Battle.ruler_of): u wikinga oddziały mają własne ikony (#1214).
+var battle_ruler := ""
 ## Szybka bitwa (#260): przycisk Pomiń pod tempem (tylko bitwa przez serwer, poza samouczkiem i powtórką),
 ## czy gracza na nią stać i czy czeka na drugie dotknięcie.
 var skip_shown := false
@@ -762,8 +764,8 @@ static func demolish_confirm_text(kind: int, level: int, cells: int, lost_traps:
 	if cells > 1:
 		return Lang.t("Rozebrać cały odcinek (%d kratki)? Surowce nie wrócą") % cells
 	if lost_traps > 0:
-		return Lang.t("Rozebrać %s? Pułapek mniej: %d") % [BuildingTypes.short_name_of(kind, level), lost_traps]
-	return Lang.t("Rozebrać %s? Surowce nie wrócą") % BuildingTypes.short_name_of(kind, level)
+		return Lang.t("Rozebrać %s? Pułapek mniej: %d") % [BuildingLook.own_short(kind, level), lost_traps]
+	return Lang.t("Rozebrać %s? Surowce nie wrócą") % BuildingLook.own_short(kind, level)
 
 
 func is_card_open() -> bool:

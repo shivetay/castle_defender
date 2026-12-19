@@ -193,7 +193,7 @@ static func source_text(grid: BuildGrid, icon: int, index: int) -> String:
 			for id: int in grid.kinds:
 				if grid.kinds[id] == kind:
 					level = maxi(level, int(grid.levels.get(id, 0)))
-		names.append(BuildingTypes.name_of(kind, null, level))
+		names.append(BuildingLook.own_name(kind, null, level))
 	return ", ".join(names)
 
 
@@ -295,7 +295,7 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 	var out: Array = [[Lang.t("Start"), BattleConfig.MORALE_START]]
 	var chapel := BattleConfig.chapel_morale(grid)
 	if chapel > 0:
-		out.append([BuildingTypes.short_name_of(BuildingTypes.Kind.CHAPEL, chapel_level(grid)), chapel])
+		out.append([BuildingLook.own_short(BuildingTypes.Kind.CHAPEL, chapel_level(grid)), chapel])
 	if research != null and research.is_done("U1"):
 		out.append([TechTree.tech_name("U1"), BattleConfig.MORALE_U1_DEFENDERS])
 	if research != null and research.is_done("U3"):
@@ -465,7 +465,7 @@ static func army_rows(grid: BuildGrid, research: Research, r: Recruitment, plan:
 		var n := r.army_of(u)
 		var t := r.in_training(u)
 		if n > 0 or t > 0:
-			units.append(row(Icon.UNIT, u, UnitTypes.unit_name(u), str(RecruitmentConfig.men(u, n)),
+			units.append(row(Icon.UNIT, u, UnitLook.own_name(u), str(RecruitmentConfig.men(u, n)),
 					Lang.t(TRAINING_NOTE) % RecruitmentConfig.men(u, t) if t > 0 else "", Palette.VALID))
 	if not units.is_empty():
 		out.append(header(Lang.t("Jednostki")))
@@ -875,7 +875,7 @@ func _draw_row(r: Rect2, item: Array, at_index: int) -> void:
 		Icon.GOOD:
 			PixelIcons.draw_good(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), index)
 		Icon.UNIT:
-			PixelIcons.draw_unit(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), index)
+			PixelIcons.draw_unit(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), index, UnitLook.own_ruler)
 		Icon.MENU:
 			PixelIcons.draw_menu(self, at + Vector2(0, PixelFont.icon_top(PixelIcons.MENU_SIZE)), index)
 	# nagłówek sekcji od lewej krawędzi, wiersze pod nim (także bez ikony) z wcięciem

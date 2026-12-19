@@ -1,5 +1,5 @@
 -- Testy władców wikingów na serwerze (#1211, migracja `*_viking_rulers.sql`, ADR 0192), `supabase test db` (pgTAP).
--- Kryteria: Jarla i Konunga nadaje i cofa tylko admin, za złoto ich nie ma. Wybór tylko posiadanego (`ruler_locked`)
+-- Kryteria: Jarla i Konunga nadaje i cofa admin (zakup: `viking_sales_test.sql`), za złoto ich nie ma. Wybór tylko posiadanego (`ruler_locked`)
 -- i tylko bez zamku na serwerze (`castle_running`), także bez sezonu, do założenia zamku zmienny. Zapis zamku wikinga
 -- przyjmuje tylko tego wikinga. Wybór nie zużywa wyboru na sezon i znika z zamkiem (reset, start sezonu). Cofnięcie
 -- ustawia Kasztelana do końca zamku. Atak dostaje wikinga z perkiem (#1213, reszta w `viking_perks_test.sql`). Gracz
@@ -59,7 +59,8 @@ insert into auth.users (id) values
 
 -- ---- posiadanie ----
 select results_eq($$select item::int, name_pl, obtained from public.cosmetic_items where kind = 'ruler' order by item$$,
-  $$values (0, 'Jarl', '{admin}'::text[]), (1, 'Konung', '{admin}'::text[])$$, 'katalog: Jarl i Konung tylko od admina');
+  $$values (0, 'Jarl', '{admin,cash}'::text[]), (1, 'Konung', '{admin,cash}'::text[])$$,
+  'katalog: Jarl i Konung od admina albo za pieniądze');
 select is(private.viking_ruler_ids(), (select array_agg(lower(name_pl) order by item) from public.cosmetic_items
   where kind = 'ruler'), 'kolejność identyfikatorów zgodna z id w katalogu');
 insert into public.shop_groups (name, sort_order, active) values ('Test 1211', 1, true);

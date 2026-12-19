@@ -2404,6 +2404,8 @@ Zakupy wyłączone,Purchases are off
 Zaloguj się kontem Google,Sign in with Google
 Zakupy zablokowane po zwrotach,Purchases blocked after refunds
 Limit tej paczki w tym tygodniu,Weekly limit for this pack
+Posiadasz już tego władcę,You already own this ruler
+Płatność za władcę jest w toku,Payment for this ruler is in progress
 Limit kupionego złota w sezonie,Season limit of bought gold
 Zakup nieudany,Purchase failed
 Zakup dotarł:,Purchase arrived:
@@ -2561,6 +2563,30 @@ Wiking: mur od epoki III,Viking: walls from age III
 Postaw 4 odcinki wału przy wrotach,Build 4 rampart sections by the gate
 Wiking nie ma ostrokołu: zamek wraca,Vikings have no stockade: castle restored
 "Wiking nie stawia ostrokołu, tylko wał. Mur ma od epoki III.","A viking builds ramparts, not stockades. Walls come in age III."
+Karl,Karl
+Berserk,Berserker
+Dreng,Dreng
+Hirdman,Hirdman
+Wiking,Viking
+Huskarl,Huskarl
+Wareg,Varangian
+Wyszkol 60 Berserków,Train 60 Berserkers
+Wyszkol 150 Berserków,Train 150 Berserkers
+Wyszkol 90 Drengów,Train 90 Drengs
+Długi dom,Viking Hall
+Kamień runiczny,Rune Stone
+Runy,Runes
+"Budynki mają wikiński wygląd, od epoki IV tylko w dodatkach, a dwa także własną nazwę:","Buildings have a viking look, from Age IV only in the details, and two also have their own name:"
+"Rozmiary, koszty i działanie budynków są takie jak zwykle. Tarcze i proporce mają kolory władcy.","Building sizes, costs and effects are the same as usual. Shields and pennants use the ruler's colours."
+"Siedem jednostek ma u wikinga własną nazwę i ikonę, a statystyki i koszty jak zwykle:","Seven units have their own name and icon under a viking, with the usual stats and costs:"
+Posiadasz,Owned
+W toku,Pending
+Wybierasz go przy nowym zamku,You choose him for a new castle
+Epoki I-II: wał zamiast ostrokołu,"Ages I-II: rampart, no stockade"
+Liczby premii mogą się zmienić,Bonus numbers may change
+"Płatność w toku, władca dotrze po niej","Payment pending, ruler arrives after it"
+"Zakup przyjęty, władca dotrze wkrótce","Purchase accepted, ruler arrives soon"
+"W Targu, w zakładce Władcy, kupisz wikinga za pieniądze, raz na konto. Zwrot pieniędzy zabiera kupionego władcę, a zamek zostaje z Kasztelanem.","In the Market, in the Rulers tab, you can buy a viking for money, once per account. A refund takes the bought ruler away, and the castle stays with the Castellan."
 Ochrona przed atakiem,Protected from attack
 Jeszcze %s,%s left
 "Trwa, aż zamek będzie gotowy",Lasts until your castle is ready

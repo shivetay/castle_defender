@@ -150,7 +150,7 @@ func _draw() -> void:
 			sides.append(side)
 	var origins := layout(squads, _rows, _free)
 	for i in squads.size():
-		draw_squad(self, squads[i], sides[i], origins[i])
+		draw_squad(self, squads[i], sides[i], origins[i], battle.ruler_of(sides[i]))
 
 
 ## O7 Brona (#443, ADR 0057): na bramie, której brona opadła, w przejeździe między wieżyczkami rysuje się opuszczona
@@ -290,7 +290,7 @@ static func side_color(side: int) -> Color:
 	return Palette.SIDE_ATTACKER if side == Battle.Side.ATTACKER else Palette.SIDE_DEFENDER
 
 
-static func draw_squad(ci: CanvasItem, sq: Dictionary, side: int, top: Vector2i) -> void:
+static func draw_squad(ci: CanvasItem, sq: Dictionary, side: int, top: Vector2i, ruler: String) -> void:
 	ci.draw_rect(Rect2(top.x, top.y, BADGE, BAR_H), Palette.SHADOW)
 	ci.draw_rect(Rect2(top.x, top.y, morale_fill(sq), BAR_H), morale_color(sq))
 	var at := top + Vector2i(0, BAR_H)
@@ -299,7 +299,7 @@ static func draw_squad(ci: CanvasItem, sq: Dictionary, side: int, top: Vector2i)
 	ci.draw_rect(Rect2(at.x + 1, at.y + 1, BADGE - 2, BADGE - 2), Palette.SHADOW)
 	var unit := int(sq["unit"])
 	if PixelIcons.unit_region(unit).has_area():
-		PixelIcons.draw_unit(ci, Vector2(at + Vector2i.ONE), unit)
+		PixelIcons.draw_unit(ci, Vector2(at + Vector2i.ONE), unit, ruler)
 	else:
 		# jednostka bez ikony: pierwsza litera nazwy
 		PixelFont.draw_centered(ci, Rect2(at.x, at.y, BADGE, BADGE), Lang.short(UnitTypes.SHORT_NAMES[unit]).left(1), Palette.INK)

@@ -62,7 +62,7 @@ static func has_lights(kind: int) -> bool:
 static func roof_colors() -> Array[Color]:
 	var out: Array[Color] = []
 	for ramp: Array[Color] in [Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_MANOR, Palette.ROOF_GONT,
-			Palette.ROOF_TILE_DARK, Palette.ROOF_SLATE, Palette.THATCH]:
+			Palette.ROOF_TILE_DARK, Palette.ROOF_SLATE, Palette.THATCH, VikingBuildingArt.GOLD, VikingBuildingArt.GOLD_STAVE]:
 		out.append_array(ramp)
 	return out
 
@@ -169,7 +169,7 @@ static func spots_of(g: BuildGrid, textures: BuildingTextures, states: Dictionar
 			continue
 		var origin := CastleView.draw_origin(g, id)
 		var state := int(states.get(id, BuildingTypes.State.INTACT))
-		for s in textures.lights(kind, CastleView.display_level(g, id), state, g.wall_mask(id), g.is_vertical(id),
+		for s in textures.styled(g.ruler).lights(kind, CastleView.display_level(g, id), state, g.wall_mask(id), g.is_vertical(id),
 				CastleView.lean_of(g, id), g.cells_of(id)):
 			out.append(Vector3i(origin.x + s.x, origin.y + s.y, s.z))
 	return out

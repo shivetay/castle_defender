@@ -548,7 +548,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 		var fed: PackedStringArray = []
 		for u in TechLinks.units_fed_by(kind):
 			if UnitTypes.age(u) <= current_age:
-				fed.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
+				fed.append(UnitLook.own_short(u))
 		if not fed.is_empty():
 			parts.append(Lang.t("Do:") + " " + ", ".join(fed))
 		else:
@@ -566,7 +566,7 @@ static func describe(kind: int, current_age: int = 0, level: int = 0) -> String:
 	if not units.is_empty():
 		var names: PackedStringArray = []
 		for u in units:
-			names.append(Lang.short(UnitTypes.SHORT_NAMES[u]))
+			names.append(UnitLook.own_short(u))
 		parts.append(Lang.t("Szkoli:") + " " + ", ".join(names))
 	if DESCRIPTIONS.has(kind):
 		parts.append(Lang.t(DESCRIPTIONS[kind] as String))
@@ -614,7 +614,7 @@ static func state_text(kind: int, r: Research) -> String:
 
 ## Napis kafelka: krótka nazwa budynku na poziomie startowym `level` (np. „Mur” od epoki III, #664).
 static func tile_label(kind: int, level: int) -> String:
-	return BuildingTypes.short_name_of(kind, level)
+	return BuildingLook.own_short(kind, level)
 
 
 ## Liczba budynków rodzaju `kind` w `kinds` (BuildGrid.kinds), z placami budowy i ruinami (#672).
@@ -642,7 +642,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 	var out: Array = []
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var size := BuildingTypes.size_of(kind)
-	var title := "%s (%d×%d)" % [BuildingTypes.name_of(kind, r, lv), size.x, size.y]
+	var title := "%s (%d×%d)" % [BuildingLook.own_full_name(kind, r, lv), size.x, size.y]
 	var state := shown_state if not shown_state.is_empty() else state_text(kind, r)
 	out.append([ResearchPanel.fit_text(title, width - title_reserve - PixelFont.text_width(state) - 6), Palette.INK, state])
 	var cost := BuildConfig.new_cost(kind, lv)

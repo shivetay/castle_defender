@@ -2,10 +2,24 @@
 
 - **Status:** przyjęty
 - **Uściślenie (18.12.2026, #1212):** pkt 10 na razie bez startu sezonu; wikinga wybiera się tylko po „Zacznij od nowa”
+- **Uściślenie (19.12.2026, #1214):** pkt 5 w zwiadzie i raporcie dotyczy tylko budynków; zwiad zna klasę oddziału, a raport liczby. Listę w Wiki do sprzedaży (#1217) widzi posiadacz wikinga
 - **Uściślenie (19.12.2026, #1213):** „strzały” Konunga to strzały i kule jednostek oraz strzały wież, bez dział na wieżach;
   −10% strzelców dotyczy jednostek i budynków. −10% Jarla obejmuje też Pomost na wale. Serwer odrzuca ostrokół na
   poziomach 1–10 i zlecenie na niego (`viking_palisade`). Próg balansu: najwyżej 5 punktów procentowych wygranych ponad
   najlepszego władcę sezonowego, osobno w ataku i w obronie (`tools/ruler_balance.gd`)
+- **Uściślenie (19.12.2026, #1215):** pkt 8 i 9. Kapliczka epoki I to u wikinga „Kamień runiczny” (na kafelku „Runy”), od epoki II zostaje
+  Kaplica. Budynki rosną z poziomem, obrys w kratkach się nie zmienia, a przy murze długi dom zostaje przybudówką.
+  Tarcza wisi na co 2. kratce wału (epoki I–II) i co 4. kratce muru (III). Budynki odkryte zwiadem rysują się w stylu
+  właściciela (władca z karty celu), a nazwy zależą tylko od własnego władcy
+- **Uściślenie (19.12.2026, #1216):** pkt 8, epoki IV–VI. Akcenty są od pierwszego poziomu epoki: głowy smoków na domach
+  z kalenicą, Dworze i Kaplicy, po dwie tarcze przy wejściu Dworu, Donżonu, bramy, Kwater i Dworu drużyny, tarcza na co 4.
+  kratce wału i muru (Stok bez tarcz), wszystkie proporce w kolorze władcy. Budowle artyleryjskie dostają tylko kolor
+  proporca; głowy ma z nich jedynie Rusznikarnia
+- **Uściślenie (19.12.2026, #1217):** pkt 11 i 13. Produkty `ruler_jarl` i `ruler_konung`, cena w Play Console nadal
+  otwarta. Władcę kupuje się raz na konto gry i pilnuje tego serwer, a w Google zakup zamyka się (consume) jak złoto.
+  Posiadanego, także od admina, nie da się dokupić; gdy gracz dostanie go po otwarciu płatności, Google oddaje pieniądze.
+  Władca nie zajmuje limitów złota. Zwrot zabiera tylko to, co dał zakup, i liczy się do blokady po 3 zwrotach;
+  potem można kupić ponownie. Oferty nie ma w migracji, więc sprzedaż jest ukryta, dopóki nie doda jej admin
 - **Data:** 2026-12-18
 - **Issue:** #270
 

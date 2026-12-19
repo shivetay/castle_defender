@@ -40,7 +40,7 @@ static func resource(res: int, grid: BuildGrid, research: Research, amounts: Arr
 					@warning_ignore("integer_division")
 					ruin_loss += amount - amount * Ruins.PRODUCTION_PERCENT / 100
 		if n > 0:
-			out.append("- %s ×%d: +%d" % [Lang.t(BuildingTypes.NAMES[kind]), n, sum])
+			out.append("- %s ×%d: +%d" % [BuildingLook.own_name(kind), n, sum])
 	if ruin_loss > 0:
 		out.append(Lang.t("- ruiny po ataku: -%d") % ruin_loss)
 	var percent := research.production_percent(res) if research != null else 100
@@ -72,7 +72,7 @@ static func resource(res: int, grid: BuildGrid, research: Research, amounts: Arr
 		out.append(storage_line(grid, res))
 	var makers: PackedStringArray = []
 	for kind: int in producers(res):
-		makers.append(Lang.t(BuildingTypes.NAMES[kind]))
+		makers.append(BuildingLook.own_name(kind))
 	if not makers.is_empty():
 		out.append(Lang.t("Więcej daje: %s (postaw albo ulepsz)") % ", ".join(makers))
 	out.append(Lang.t(LOOT_LINE))
@@ -173,6 +173,6 @@ static func upkeep(grid: BuildGrid, recruitment: Recruitment, research: Research
 			UnitTypes.upkeep(UnitTypes.Unit.RIDER), UnitTypes.upkeep(UnitTypes.Unit.RAM)])
 	var names: PackedStringArray = []
 	for kind in producers(EconomyConfig.Res.FOOD):
-		names.append(Lang.t(BuildingTypes.NAMES[kind]))
+		names.append(BuildingLook.own_name(kind))
 	out.append(Lang.t("Więcej: postaw i ulepszaj %s") % ", ".join(names))
 	return out

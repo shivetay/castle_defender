@@ -398,6 +398,7 @@ func test_good_entries() -> bool:
 ## Klasy: przewagi z tabeli ADVANTAGE i jednostki klasy.
 func test_class_entries() -> bool:
 	var classes := WikiText.entries(S.CLASSES)
+	assert_true(_find(classes, "Wikingowie") == null, "bez wikinga nie ma hasła Wikingowie do sprzedaży (#1217)")
 	var ranged := _text(_find(classes, "Klasa strzelecka"))
 	assert_true(ranged.contains("Dobrze bije: lekka, ciężka"), "strzelcy biją lekką i ciężką")
 	assert_true(ranged.contains("Kontruje ją: lekka, szybka"), "strzelców kontrują lekka i szybka")
@@ -548,4 +549,42 @@ func test_tutorial_entry() -> bool:
 	assert_true(text.contains("dużymi zniszczeniami") and text.contains("stoi jego tarcza"), "tarcza przy portrecie (#1234)")
 	assert_true(text.contains("dużo słabszych zamków"), "próg siły w doborze (#1185)")
 	assert_eq(e.age, -1, "bez epoki")
+	return true
+
+
+## Lista jednostek wikinga (#1214): obie nazwy każdej z siedmiu, a hasła jednostek zostają przy zwykłych nazwach.
+func test_viking_unit_names() -> bool:
+	var own: Array[String] = [Rulers.JARL]
+	var e := _find(WikiText.entries(S.CLASSES, own), "Wikingowie")
+	assert_true(e != null, "hasło Wikingowie")
+	for unit: int in UnitLook.VIKING_NAMES:
+		assert_true(e.body.has("%s (%s)" % [UnitLook.VIKING_NAMES[unit], UnitTypes.unit_name(unit)]), "jednostka %d na liście" % unit)
+		assert_true(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(unit)) != null, "hasło jednostki %d" % unit)
+	return true
+
+
+## Sprzedaż władcy (#1217): hasło widzi też gracz bez wikinga, a zdanie o zakupie jest tylko w czasie sprzedaży.
+func test_viking_sale() -> bool:
+	var none: Array[String] = []
+	var jarl: Array[String] = [Rulers.JARL]
+	var konung: Array[String] = [Rulers.KONUNG]
+	assert_true(_find(WikiText.entries(S.CLASSES), "Wikingowie") == null, "bez sprzedaży i wikinga: bez hasła")
+	var sold := _find(WikiText.entries(S.CLASSES, none, jarl), "Wikingowie")
+	assert_true(sold != null and sold.body.has(WikiText.RULER_SALE_TEXT), "sprzedaż: hasło z zakupem")
+	assert_true(_text(sold).contains("Jarl: ") and not _text(sold).contains("Konung: "), "perk sprzedawanego")
+	var owned := _find(WikiText.entries(S.CLASSES, jarl), "Wikingowie")
+	assert_true(not owned.body.has(WikiText.RULER_SALE_TEXT), "posiadacz bez sprzedaży nie czyta o zakupie")
+	assert_true(_text(_find(WikiText.entries(S.CLASSES, jarl, konung), "Wikingowie")).contains("Konung: "), "posiadany i sprzedawany")
+	return true
+
+
+## Budynki wikinga (#1215): obie nazwy w haśle Wikingowie, a u gracza wikinga także w tytule hasła budynku.
+func test_viking_building_names() -> bool:
+	var own: Array[String] = [Rulers.JARL]
+	var e := _find(WikiText.entries(S.CLASSES, own), "Wikingowie")
+	assert_true(e.body.has("Długi dom (Dwór)") and e.body.has("Kamień runiczny (Kapliczka)"), "obie nazwy")
+	assert_true(_find(WikiText.building_entries(), "Dwór") != null, "zwykły gracz: Dwór")
+	UnitLook.own_ruler = Rulers.JARL
+	assert_true(_find(WikiText.building_entries(), "Długi dom (Dwór)") != null, "wiking: Długi dom")
+	UnitLook.own_ruler = ""
 	return true
