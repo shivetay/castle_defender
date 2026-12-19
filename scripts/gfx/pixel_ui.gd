@@ -118,6 +118,23 @@ static func accent_button(ci: CanvasItem, r: Rect2, label: String, age: int, act
 	PixelFont.draw_centered(ci, r, label, Palette.INK)
 
 
+## Główny przycisk reklamy z nagrodą (#33): jak accent_button, z ikoną odtwarzania przed napisem, całość na środku.
+static func watch_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool) -> void:
+	accent_button(ci, r, "", age, active)
+	var x := floorf(r.get_center().x - watch_button_width(label) / 2.0)
+	PixelIcons.draw_play(ci, Vector2(x, floorf(r.get_center().y - PixelIcons.PLAY_SIZE / 2.0)))
+	var text := Rect2(x + PixelIcons.PLAY_SIZE + PLAY_GAP, r.position.y, PixelFont.text_width(label), r.size.y)
+	PixelFont.draw_centered(ci, text, label, Palette.INK)
+
+
+const PLAY_GAP := 2
+
+
+## Szerokość treści watch_button: ikona, odstęp i napis.
+static func watch_button_width(label: String) -> int:
+	return PixelIcons.PLAY_SIZE + PLAY_GAP + PixelFont.text_width(label)
+
+
 ## Przycisk akcji 48×16 z ikoną 12×12 (PixelIcons.ACTION) zamiast napisu (#673): `accent` to główna akcja
 ## ekranu w kolorze proporca; wciśnięty pokazuje `label` w dymku po lewej (tip_shown, `marked`: wskazuje go
 ## ramka samouczka), nieaktywny przygasza ikonę.

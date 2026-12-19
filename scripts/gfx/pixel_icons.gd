@@ -498,6 +498,10 @@ const PIN: Array = [
 	[".fff.", ".f.f.", "ffffx", "..e..", "..e.."],
 ]
 static var _pin_atlas: ImageTexture
+## Odtwarzanie 7×7 na przycisku reklamy z nagrodą (#33): złoty trójkąt w ciemnym obrysie.
+const PLAY_SIZE := 7
+const PLAY: Array = [".kk....", ".kTkk..", ".kTTTk.", ".kTTTtk", ".kTttk.", ".ktkk..", ".kk...."]
+static var _play_atlas: ImageTexture
 static var _trap_atlas: ImageTexture
 static var _shop_atlas: ImageTexture
 static var _action_atlas: ImageTexture
@@ -889,6 +893,14 @@ static func draw_pin(ci: CanvasItem, pos: Vector2, on: bool) -> void:
 		_pin_atlas = ImageTexture.create_from_image(make_atlas(PIN, PIN_SIZE))
 	ci.draw_texture_rect_region(_pin_atlas, Rect2(pos.floor(), Vector2(PIN_SIZE, PIN_SIZE)),
 			Rect2((0 if on else 1) * PIN_SIZE, 0, PIN_SIZE, PIN_SIZE))
+
+
+## Rysuje ikonę odtwarzania (PLAY, PLAY_SIZE×PLAY_SIZE) lewym górnym rogiem w `pos`.
+static func draw_play(ci: CanvasItem, pos: Vector2) -> void:
+	if _play_atlas == null:
+		_play_atlas = ImageTexture.create_from_image(make_atlas([PLAY], PLAY_SIZE))
+	ci.draw_texture_rect_region(_play_atlas, Rect2(pos.floor(), Vector2(PLAY_SIZE, PLAY_SIZE)),
+			Rect2(0, 0, PLAY_SIZE, PLAY_SIZE))
 
 
 ## Rysuje kłódkę (LOCK, RES_SIZE×RES_SIZE) lewym górnym rogiem w `pos`.

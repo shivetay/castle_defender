@@ -130,6 +130,18 @@ func test_panel_merchant_mode() -> bool:
 	return true
 
 
+## Rząd wozu: najpierw oferty za reklamę, w obrębie rodzaju kolejność serwera.
+func test_ads_first_in_row() -> bool:
+	var panel := ShopPanel.new()
+	panel.open_merchant(Economy.new(0))
+	panel.set_merchant(ShopNet.parse_merchant([_row(1, 1), _row(2, 2), _row(3, 3, {"ad": true, "price_gold": null})],
+			ShopPanel._now_ms()), true)
+	var ids := panel.shown_groups()[0].offers.map(func(o: ShopNet.Offer) -> int: return o.id)
+	assert_eq(ids, [3, 1, 2], "reklama pierwsza")
+	panel.free()
+	return true
+
+
 ## Oferta wozu za reklamę (ADR 0174): „Obejrzyj” bez licznika, poza limitami doby Targu, raz na wizytę, a bez reklam
 ## „Niedostępne”.
 func test_ad_offer() -> bool:

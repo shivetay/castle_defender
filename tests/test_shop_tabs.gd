@@ -120,6 +120,56 @@ func test_pin_ad_card() -> bool:
 	return true
 
 
+func _ad_row(group: int, offer: int, used: int, extra: Dictionary = {}) -> Dictionary:
+	var r := _row(group, offer, 1, {"daily_limit": 2, "used_today": used, "total_today": 0, "total_limit": 30,
+			"day_ends_at": "2026-12-07T23:00:00+00:00"})
+	r.merge(extra, true)
+	return r
+
+
+## Reklamy stoją nad darmowymi, a grupa wyczerpana przy otwarciu pod nimi; do zamknięcia Targu nic nie skacze.
+func test_ads_on_top() -> bool:
+	var now := ShopPanel._now_ms()
+	var panel := ShopPanel.new()
+	panel.tab = T.RESOURCES
+	panel.open(Economy.new(0))
+	panel.set_groups(_catalog(), true)
+	var ads := AdNet.parse_catalog([_ad_row(7, 70, 2), _ad_row(8, 80, 1)], now)
+	panel.set_ads(ads, true)
+	var order := [[8, [80]], [1, [10, 12]], [3, [30]], [7, [70]]]
+	assert_eq(_ids(panel.shown_groups()), order, "wolna reklama na górze, wyczerpana pod darmowymi")
+	ads.note_granted(80, now)
+	assert_eq(_ids(panel.shown_groups()), order, "po ostatniej reklamie karty zostają na miejscu")
+	panel.set_ads(AdNet.parse_catalog([_ad_row(7, 70, 2), _ad_row(8, 80, 2)], now), true)
+	assert_eq(_ids(panel.shown_groups()), order, "odświeżony katalog nie przestawia kart")
+	panel.open(Economy.new(0))
+	panel.set_groups(_catalog(), true)
+	panel.set_ads(ads, true)
+	assert_eq(_ids(panel.shown_groups()), [[1, [10, 12]], [3, [30]], [7, [70]], [8, [80]]], "nowe otwarcie: obie na dole")
+	panel.free()
+	return true
+
+
+func test_spent_ads() -> bool:
+	var now := 1_000
+	var ads := AdNet.parse_catalog([_ad_row(7, 70, 2), _ad_row(8, 80, 1)], now)
+	assert_eq(ShopPanel.spent_ads(ads, now), [70] as Array[int], "limit oferty")
+	assert_eq(ShopPanel.spent_ads(ads, ads.day_ends_ms), [] as Array[int], "katalog z poprzedniej doby: od zera")
+	ads.total_today = ads.total_limit
+	assert_eq(ShopPanel.spent_ads(ads, now), [70, 80] as Array[int], "łączny limit")
+	var list: Array[ShopNet.Group] = ads.groups.duplicate()
+	var pack := ShopNet.Group.new()
+	var gold := ShopNet.Offer.new()
+	gold.product = "gold_50"
+	pack.id = 9
+	pack.offers = [gold] as Array[ShopNet.Offer]
+	list.append_array(_catalog().slice(0, 1))
+	list.append(pack)
+	var ids := ShopPanel.spent_below(list, [70] as Array[int]).map(func(g: ShopNet.Group) -> int: return g.id)
+	assert_eq(ids, [8, 1, 7, 9], "wyczerpana pod darmowymi, nad paczkami za pieniądze")
+	return true
+
+
 func test_start_tab() -> bool:
 	var list := _catalog()
 	assert_eq(ShopPanel.start_tab(list, [] as Array[int]), T.RESOURCES, "bez pinów: Surowce")
