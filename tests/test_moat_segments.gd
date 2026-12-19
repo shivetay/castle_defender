@@ -37,7 +37,7 @@ func _free_start(grid: BuildGrid, kind: int, length: int, vertical: bool) -> Vec
 
 
 func test_moats_have_segments() -> bool:
-	for kind: int in [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT]:
+	for kind: int in [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT, K.STAKES]:
 		assert_true(BuildingTypes.has_segments(kind), "%s ma odcinki" % BuildingTypes.name_of(kind))
 	for kind: int in [K.GATE, K.TOWER, K.PLATFORM, K.MOUND, K.ROUND_TOWER]:
 		assert_true(not BuildingTypes.has_segments(kind), "%s bez odcinków" % BuildingTypes.name_of(kind))
@@ -178,12 +178,12 @@ func test_server_pays_extra_cells_from_start_level() -> bool:
 	return true
 
 
-## Serwer przyjmuje odcinki obu fos (od `*_moat_segments.sql`): najnowsza wersja `private.segment_orders`.
+## Serwer przyjmuje odcinki obu fos (od `*_moat_segments.sql`) i Zasieków (od `*_stakes_segments.sql`): najnowsza wersja `private.segment_orders`.
 func test_server_knows_moat_segments() -> bool:
 	var sql := _latest_sql("segment_orders")
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("b.kind in (%d, %d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT, K.GLACIS]),
-			"wał, palisada, obie fosy i Stok")
+	assert_true(sql.contains("b.kind in (%d, %d, %d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT, K.STAKES, K.GLACIS]),
+			"wał, palisada, obie fosy, Zasieki i Stok")
 	var arr := "(array[%s])" % ", ".join(BuildConfig.SEGMENT_GOLD.map(func(g: int) -> String: return str(g)))
 	assert_true(sql.contains(arr + "[cardinality(s.extra_ids) + 1]"), "te same dopłaty")
 	assert_true(sql.contains("limit %d" % (BuildConfig.SEGMENT_MAX - 1)), "najwyżej 2 dodatkowe kratki")
