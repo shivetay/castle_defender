@@ -100,7 +100,7 @@ func _setup() -> void:
 	_p = PlayPurchases.new()
 	_p.setup(_net, _fake)
 	_out = []
-	_p.settled.connect(func(code: String, gold: int, own: bool) -> void: _out.append([code, gold, own]))
+	_p.settled.connect(func(code: String, gold: int, own: bool, _product: String) -> void: _out.append([code, gold, own]))
 
 
 func _free() -> void:
