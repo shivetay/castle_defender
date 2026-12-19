@@ -382,12 +382,12 @@ func test_army_hint_when_first_wave_empty() -> bool:
 	assert_eq(TutorialHints.army_picker_target(S.ARMY_TAB), ArmyPicker.Target.TAB, "zakładka 1. fali")
 	ui.army_tab = 0
 	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_ROW, "oddział do 1. fali")
-	assert_eq(TutorialHints.army_picker_target(S.ARMY_ROW), ArmyPicker.Target.ROW, "pierwszy wiersz")
+	assert_eq(TutorialHints.army_picker_target(S.ARMY_ROW), ArmyPicker.Target.ROW, "pierwszy kafelek")
 	var b := Hud.content_bounds(VIEW, Rect2())
 	for t: int in [ArmyPicker.Target.TAB, ArmyPicker.Target.ROW, ArmyPicker.Target.NEXT]:
 		var r := ArmyPicker.hint_rect(t, VIEW, b.x, b.y, 1, 1)
 		assert_eq(ArmyPicker.target_at(r.get_center(), VIEW, b.x, b.y, 1, 1, 1), t, "ramka na celu dotyku %d" % t)
-	assert_true(not ArmyPicker.hint_rect(ArmyPicker.Target.ROW, VIEW, b.x, b.y, 1, 0).has_area(), "bez wiersza bez ramki")
+	assert_true(not ArmyPicker.hint_rect(ArmyPicker.Target.ROW, VIEW, b.x, b.y, 1, 0).has_area(), "bez kafelka bez ramki")
 	ui.army_ready = true
 	assert_eq(TutorialHints.step(TutorialGoals.GOAL_FIRST_BOT, ui), S.ARMY_NEXT, "jest oddział: Dalej")
 	return true

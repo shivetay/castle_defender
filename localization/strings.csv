@@ -710,11 +710,12 @@ Więcej: postaw i ulepszaj %s,More: build and upgrade %s
 nowy,new
 poz. %s→%s,lvl %s→%s
 oddz.,sqd
-Kolejka: %d/%d,Queue: %d/%d
 "Armia: %s, %d/%d","Army: %s, %d/%d"
 +%d Zł,+%d Zł
-Anulować %s? Zwrot: %s,Cancel %s? Refund: %s
-czeka %s,waits %s
+Anulować %s?,Cancel %s?
+Zwrot: %s,Refund: %s
+Anuluj budowę,Cancel build
+"Tak, anuluj","Yes, cancel"
 tylko epoka I,Age I only
 brak: %s,missing: %s
 budynku,building
@@ -1072,7 +1073,6 @@ Tu już jest pułapka,There is a trap here already
 "%s: tuż przed bramą, od zewnątrz",%s: just outside a gate
 Wszystkie zamki zdobyte!,All castles taken!
 Fala %d %d/%d,Wave %d %d/%d
-"Razem: %s, miejsca %d/%d, Ży %d/%d","Total: %s, slots %d/%d, Ży %d/%d"
 Łup %d,Loot %d
 Obóz 2: %s,Camp 2: %s
 brak,none
@@ -1710,7 +1710,6 @@ Wczytywanie poczty...,Loading mail...
 Brak wiadomości,No messages
 Nowa,New
 Nagroda,Reward
-Wygasa za %s,Expires in %s
 Otwieram Discorda...,Opening Discord...
 Nie udało się otworzyć linku,Could not open the link
 "Dotknij portretu, by zobaczyć premie",Tap a portrait to see bonuses

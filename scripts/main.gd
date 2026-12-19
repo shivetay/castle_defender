@@ -660,6 +660,7 @@ func _ready() -> void:
 	queue_panel.queue = queue
 	queue_panel.recruitment = recruitment
 	queue_panel.grid = grid
+	queue_panel.economy = economy
 	queue_panel.visible = false
 	layer.add_child(queue_panel)
 	queue_panel.closed.connect(_on_overlay_closed)
@@ -669,7 +670,6 @@ func _ready() -> void:
 	queue_panel.army_requested.connect(_on_army_opened)
 	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
 	queue_panel.ad_requested.connect(_on_ad_requested.bind(-1))
-	queue_panel.message.connect(func(text: String) -> void: hud.message = text)
 
 	research_panel = ResearchPanel.new()
 	research_panel.research = research
