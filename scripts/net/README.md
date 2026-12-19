@@ -48,6 +48,8 @@ Skrzynia Poborcy podatkowego (#372, ADR 0090): `scripts/net/tax_net.gd` (stan `t
 
 Ochrona nowego gracza (#1124, ADR 0166, ADR 0181): `scripts/net/newcomer_net.gd` (stan `newcomer_protection_left`, rezygnacja `end_newcomer_protection`), `SupabaseClient.end_newcomer_protection`, sygnał `newcomer_loaded`; stan pobiera się po połączeniu i co 5 minut, dopóki ochrona trwa.
 
+Tarcza po obronie (#1234): `scripts/net/attack_shield.gd` (stan `shield_left`, łączy obie ochrony przed atakiem dla tarczy przy portrecie), sygnał `shield_loaded`; stan pobiera się po połączeniu, co 5 minut i po powrocie do gry (`SupabaseClient.refresh_protection`).
+
 Licznik nagród za fale Oblężenia (#1156, ADR 0104): `scripts/net/wave_rewards.gd` (stan `wave_rewards_status`), `SupabaseClient.wave_rewards` / `refresh_wave_rewards`, sygnał `wave_rewards_loaded`; stan pobiera się po połączeniu, co 15 minut, przy otwarciu okna Oblężenia, po fali i po powrocie do gry.
 
 Dar władcy (#49, ADR 0119): `scripts/net/login_reward_net.gd` (Edge Function `login_reward` z akcjami `status`, `claim`, `build`; pola koła bez wag, granice liczb z migracji), `SupabaseClient.load_login_reward` / `refresh_login_reward` / `claim_login_reward` / `apply_login_reward_build`; stan odświeża się po połączeniu, co 10 minut, po odbiorze i po powrocie do gry. Surowce, złoto i towary przychodzą z zapisem zamku (`loot_applied`, `goods_applied`), minuty przyspieszenia od razu z odpowiedzi.

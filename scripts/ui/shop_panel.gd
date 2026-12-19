@@ -5,7 +5,7 @@ extends Node2D
 ## dwie po połowie; nazwa oferty, ikona
 ## surowca, ilość i Odbierz jako główny przycisk w kolorze proporców). Po odbiorze karta odlicza odnowienie („2 h 15 min”), a gdy według telefonu surowiec
 ## nie zmieści się w magazynie, przycisk jest wyszarzony z napisem „Magazyn pełny” (rozstrzyga i tak serwer).
-## Pakiet (#577) ma w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
+## Pakiet (#577) ma na wąskiej karcie w rogu ikonę wozu i ilości w jednym wierszu, a „Magazyn pełny”, gdy nie zmieści się choć jeden
 ## surowiec. Skrócenie budowy ma ikonę klepsydry, a bez zlecenia w toku przycisk „Brak budowy”.
 ## Reklamy z nagrodą (#33, ADR 0074) to grupy pod zwykłymi ofertami (AdNet, flaga `ads`): przycisk „Obejrzyj 2/6”
 ## z licznikiem doby, „Limit na dziś” po wyczerpaniu limitu oferty albo łącznego, a przy ×2 bez surowca z panelu
@@ -16,7 +16,7 @@ extends Node2D
 ## który już służy, ma przygaszone „Służy”, a oferty z epoki wyższej niż zamek sklep nie pokazuje (ADR 0052).
 ## Zakładki kategorii (#860) pod wstęgą „Targ”: Przypięte (pinezka), Surowce, Złoto, Dekoracje i Generałowie. Kategorię
 ## liczy klient z typu oferty, a grupa z panelu admina pokazuje w zakładce tylko pasujące oferty, pod tą samą nazwą.
-## Pinezka w lewym górnym rogu karty przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
+## Pinezka przed nazwą (w lewym górnym rogu karty, a na straganie za półką) przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
 ## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
@@ -29,6 +29,7 @@ extends Node2D
 ## Dotknięcie tarczy wybiera kafelek: pod siatką nazwa elementu i rodzaj, przy kupionym z dopiskiem „Kupione”.
 ## Siatkę przewija się po rzędzie; kosmetyki nie przypina się pinezką. Cena nie kupuje od razu: okienko potwierdzenia
 ## z nazwą i „Kupić za 250 Zł?” ma Kup i Anuluj, a dotknięcie poza okienkiem też anuluje (pod spód nic nie przechodzi).
+## Jedna albo dwie oferty w rzędzie to stragany: na półce leży stos towaru, większy przy większej ofercie.
 ## Paczki złota za pieniądze (#894, ADR 0167) są w zakładce Złoto pod darmowymi i za reklamę, bez pinezki, z ceną z Google
 ## na przycisku. Przed zapłatą większe okienko podaje cenę, koniec sezonu i ile złota gracz już w nim kupił. Limit
 ## i blokada wyszarzają przycisk; bez konta Google przycisk prosi o logowanie (`login_requested`).
@@ -132,6 +133,26 @@ const NAME_Y := 7
 const PIN_W := PixelIcons.PIN_SIZE + 2
 const PIN_HIT := 12
 const AMOUNT_Y := 15
+## Stragan (szeroka karta, jedna albo dwie w rzędzie): półka z towarem po lewej. Karta na cały rząd (od STALL_FULL_W)
+## ma szerszą półkę, tekst na środku wysokości i przycisk z prawej zamiast pod tekstem. Półka na karcie na pół rzędu
+## mieści dwie ikony obok siebie, żeby „Przyspieszenie budowy” i pakiet z czterech surowców zmieściły się w wierszu.
+const STALL_FULL_W := 200
+const SHELF_W := 23
+const SHELF_FULL_W := 62
+const SHELF_GAP := 3
+const STALL_BUTTON := Vector2(92, 16)
+const STALL_NAME_Y := 11
+## Stos na półce: ikony co PILE_STEP.x px, rzędy co PILE_STEP.y px (trzeci rząd kończy się pod wstęgą grupy), najwyżej
+## PILE_MAX sztuk: piramida 3 + 2 + 1, a na wąskiej półce 2 + 2 + 2.
+const PILE_STEP := Vector2i(11, 7)
+const PILE_MAX := 6
+## Progi, od których stos rośnie o sztukę: surowce i złoto.
+const PILE_STEPS: Array[int] = [50, 100, 200, 500, 1000]
+const PILE_GOLD_STEPS: Array[int] = [10, 25, 50, 150, 400]
+## Ikona towaru na półce dla surowca (EconomyConfig.Res, klucz PixelIcons.SHOP_ICON_KEYS).
+const PILE_KEYS: Array[String] = ["log", "stone_block", "grain_sack", "coins"]
+## Oferty czasu: skrócenie budowy i ×2, z klepsydrą.
+const TIME_KINDS: Array[int] = [ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST]
 ## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
 const CLOSE_SIZE := Vector2(76, 14)
@@ -726,8 +747,93 @@ static func offer_rects(view: Vector2, row: int, offers: Array[ShopNet.Offer]) -
 ## Przycisk karty: w całej szerokości jej treści, a u generała (`general`) obok portretu, od szerokości przycisku
 ## zwykłej karty na podwójnej karcie i szerszy o tyle, o ile karta jest rozciągnięta.
 static func button_rect(card: Rect2, general: bool = false) -> Rect2:
+	if not general and is_stall(card):
+		if card.size.x >= STALL_FULL_W:
+			return Rect2(card.end.x - CARD_PAD - STALL_BUTTON.x, card.position.y + floorf((CARD_H - STALL_BUTTON.y) / 2.0),
+					STALL_BUTTON.x, STALL_BUTTON.y)
+		var left := stall_text_rect(card).position.x
+		return Rect2(left, card.position.y + CARD_H - CARD_PAD - BUTTON_H + 1, card.end.x - CARD_PAD - left, BUTTON_H)
 	var w := CARD_TEXT_W + card.size.x - (GENERAL_W if general else CARD_W)
 	return Rect2(card.position + Vector2(CARD_PAD, CARD_H - CARD_PAD - BUTTON_H + 1), Vector2(w, BUTTON_H))
+
+
+## Czy karta zwykłej oferty jest straganem: szersza niż jedno miejsce w rzędzie. Generał ma swój układ.
+static func is_stall(card: Rect2) -> bool:
+	return card.size.x > CARD_W
+
+
+## Półka z towarem po lewej stronie straganu.
+static func shelf_rect(card: Rect2) -> Rect2:
+	return Rect2(card.position + Vector2(CARD_PAD, CARD_PAD),
+			Vector2(SHELF_FULL_W if card.size.x >= STALL_FULL_W else SHELF_W, CARD_H - 2 * CARD_PAD))
+
+
+## Nazwa i ilość na straganie: obok półki, do ramki albo do przycisku z prawej.
+static func stall_text_rect(card: Rect2) -> Rect2:
+	var full := card.size.x >= STALL_FULL_W
+	var left := shelf_rect(card).end.x + SHELF_GAP
+	var right := card.end.x - CARD_PAD - (STALL_BUTTON.x + SHELF_GAP if full else 0.0)
+	return Rect2(left, card.position.y + (STALL_NAME_Y if full else NAME_Y), right - left, AMOUNT_Y - NAME_Y + PixelFont.LINE)
+
+
+## Ile sztuk leży na półce przy `amount` surowca `res`: większa oferta ma większy stos.
+static func pile_count(res: int, amount: int) -> int:
+	var n := 1
+	for step in PILE_GOLD_STEPS if res == EconomyConfig.Res.GOLD else PILE_STEPS:
+		n += int(amount >= step)
+	return n
+
+
+## Ikony stosu (indeksy PixelIcons.SHOP_ICONS) od dołu. Ikona z panelu admina zastępuje towar, a pakiet miesza surowce.
+static func pile_icons(o: ShopNet.Offer) -> Array[int]:
+	var out: Array[int] = []
+	match o.kind:
+		ShopNet.Kind.RESOURCE:
+			out.resize(pile_count(o.resource, o.amount))
+			out.fill(_pile_icon(o.resource))
+		ShopNet.Kind.BUNDLE:
+			var kinds := o.bundle.filter(func(n: int) -> bool: return n > 0).size()
+			for res in o.bundle.size():
+				if o.bundle[res] > 0:
+					@warning_ignore("integer_division")
+					for i in mini(pile_count(res, o.bundle[res]), PILE_MAX / kinds):
+						out.append(_pile_icon(res))
+		ShopNet.Kind.BOOST:
+			for res in ShopNet.BOOST_RESOURCES:
+				out.append(_pile_icon(o.resource if o.resource >= 0 else res))
+		_:
+			# skrócenie budowy: materiały na budowę
+			out = [_pile_icon(EconomyConfig.Res.STONE), _pile_icon(EconomyConfig.Res.STONE), _pile_icon(EconomyConfig.Res.WOOD)]
+	if o.icon >= 0:
+		out.fill(o.icon)
+	return out
+
+
+static func _pile_icon(res: int) -> int:
+	return PixelIcons.shop_icon_index(PILE_KEYS[res])
+
+
+## Lewe górne rogi `count` ikon 12×12 ułożonych w stos na półce `shelf`: od dolnego rzędu, każdy na środku. Każdy rząd
+## piramidy jest o sztukę krótszy, ale żaden nie jest szerszy od półki.
+static func pile_positions(shelf: Rect2, count: int) -> Array[Vector2]:
+	@warning_ignore("integer_division")
+	var fits := (int(shelf.size.x) - PixelIcons.HUD_MENU_SIZE) / PILE_STEP.x + 1
+	var base := 1
+	@warning_ignore("integer_division")
+	while base * (base + 1) / 2 < count:
+		base += 1
+	var out: Array[Vector2] = []
+	var y := shelf.end.y - PixelUi.SHELF_H - PixelIcons.HUD_MENU_SIZE + 1
+	while out.size() < count:
+		var n := mini(mini(base, fits), count - out.size())
+		var w := (n - 1) * PILE_STEP.x + PixelIcons.HUD_MENU_SIZE
+		var x := shelf.position.x + floorf((shelf.size.x - w) / 2.0)
+		for i in n:
+			out.append(Vector2(x + i * PILE_STEP.x, y))
+		y -= PILE_STEP.y
+		if base <= fits:
+			base -= 1
+	return out
 
 
 ## Portret generała ze sklepu (#599): prawy górny róg karty, od ramki.
@@ -841,10 +947,10 @@ static func shop_icon_pos(card: Rect2) -> Vector2:
 	return card.position + Vector2(card.size.x - CARD_PAD - PixelIcons.HUD_MENU_SIZE, NAME_Y - 1)
 
 
-## Szerokość nazwy oferty między pinezką a ikoną w rogu (ikona z panelu 12×12, wóz albo klepsydra 7×7, przy samym
-## surowcu bez ikony do prawej ramki).
-static func name_width(o: ShopNet.Offer, card_w: int = CARD_W) -> int:
-	var w := card_w - 2 * CARD_PAD - PIN_W
+## Szerokość nazwy oferty na wąskiej karcie między pinezką a ikoną w rogu (ikona z panelu 12×12, wóz albo
+## klepsydra 7×7, przy samym surowcu bez ikony do prawej ramki).
+static func name_width(o: ShopNet.Offer) -> int:
+	var w := CARD_TEXT_W - PIN_W
 	if o.icon >= 0:
 		return w - PixelIcons.HUD_MENU_SIZE - 2
 	if o.kind != ShopNet.Kind.RESOURCE:
@@ -857,14 +963,15 @@ static func name_left() -> int:
 	return CARD_PAD + PIN_W
 
 
-## Pinezka (#860): ikona w wierszu nazwy przy lewej ramce, cel dotyku PIN_HIT×PIN_HIT wokół niej, nad przyciskiem.
-static func pin_icon_pos(card: Rect2) -> Vector2:
-	return card.position + Vector2(CARD_PAD, NAME_Y + PixelFont.icon_top(PixelIcons.PIN_SIZE))
+## Pinezka (#860): ikona w wierszu nazwy przy lewej ramce, a na straganie za półką; cel dotyku PIN_HIT×PIN_HIT wokół niej, nad przyciskiem.
+static func pin_icon_pos(card: Rect2, general: bool = false) -> Vector2:
+	var at := stall_text_rect(card).position if is_stall(card) and not general else card.position + Vector2(CARD_PAD, NAME_Y)
+	return at + Vector2(0, PixelFont.icon_top(PixelIcons.PIN_SIZE))
 
 
-static func pin_rect(card: Rect2) -> Rect2:
-	var icon := pin_icon_pos(card)
-	return Rect2(Vector2(card.position.x + 1, icon.y - 4), Vector2(PIN_HIT, PIN_HIT))
+static func pin_rect(card: Rect2, general: bool = false) -> Rect2:
+	var icon := pin_icon_pos(card, general)
+	return Rect2(icon + Vector2(1 - CARD_PAD, -4), Vector2(PIN_HIT, PIN_HIT))
 
 
 ## Zakładki (#860) w szerokości rzędu kart: wąska Przypięte z pinezką, a za nią cztery kategorie równej szerokości.
@@ -914,7 +1021,7 @@ static func arrow_down_rect(view: Vector2) -> Rect2:
 static func choice_rect(card: Rect2, res: int) -> Rect2:
 	var b := button_rect(card)
 	var w := floorf((b.size.x - (ShopNet.BOOST_RESOURCES - 1)) / ShopNet.BOOST_RESOURCES)
-	return Rect2(b.position + Vector2(res * (w + 1), 0), Vector2(w, BUTTON_H))
+	return Rect2(b.position + Vector2(res * (w + 1), 0), Vector2(w, b.size.y))
 
 
 ## Cel dotyku: przycisk karty (CARD + id oferty), wybór surowca ×2 (CHOICE + surowiec) albo Zamknij.
@@ -959,7 +1066,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 				if button_rect(card).has_point(p):
 					return Target.PAY - pay_offers().find(g.offers[i])
 				continue
-			if not merchant and pin_rect(card).has_point(p):
+			if not merchant and pin_rect(card, g.offers[i].kind == ShopNet.Kind.GENERAL).has_point(p):
 				return pin_target(pin_key(g.offers[i]))
 			if g.offers[i].id == choosing_offer:
 				for res in ShopNet.BOOST_RESOURCES:
@@ -1377,56 +1484,83 @@ func _draw_groups(view: Vector2) -> void:
 
 
 func _draw_card(r: Rect2, o: ShopNet.Offer, state: int, now_ms: int) -> void:
-	var card_w := int(r.size.x)
-	var text_w := card_w - 2 * CARD_PAD
+	var general := o.kind == ShopNet.Kind.GENERAL
+	var pinned := not merchant and o.product.is_empty()
 	PixelUi.panel(self, r, PixelUi.theme_age)
-	if not merchant and o.product.is_empty():
-		PixelIcons.draw_pin(self, pin_icon_pos(r), pins.has(pin_key(o)))
-	var name_at := r.position + Vector2(name_left(), NAME_Y)
-	var row := r.position + Vector2(CARD_PAD, AMOUNT_Y)
-	if o.icon >= 0 and o.kind != ShopNet.Kind.GENERAL and o.kind != ShopNet.Kind.COSMETIC:
-		# ikona z panelu admina (#673) w prawym górnym rogu zamiast ikony typu; generał ma tam portret, kosmetyka podgląd
-		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)
-	match o.kind:
-		ShopNet.Kind.GENERAL:
-			var owned := state == CardState.OWNED
-			draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if owned or state == CardState.READY \
-					or state == CardState.BUSY else Palette.LOCKED[1])
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, general_text_w(card_w) - PIN_W), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), general_text_w(card_w)), Palette.THATCH[2])
-		ShopNet.Kind.BUNDLE, ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST:
-			# ikona typu w prawym górnym rogu, nazwa obok niej
-			var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
-			if o.icon < 0 and o.kind == ShopNet.Kind.BUNDLE:
-				PixelIcons.draw_wagon(self, corner)
-			elif o.icon < 0:
-				PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
-			var top := name_width(o, card_w)
-			var lines := ShopNet.bundle_lines(o.bundle, text_w, top) if o.kind == ShopNet.Kind.BUNDLE \
-					else PackedStringArray([detail_text(o)])
-			# pakiet w dwóch wierszach zajmuje miejsce nazwy (ikona wozu zostaje)
-			if lines.size() == 2:
-				PixelFont.draw_text(self, name_at, PixelFont._fit(lines[0], top), Palette.THATCH[2])
-			else:
-				PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, top), Palette.INK)
-			PixelFont.draw_text(self, row, PixelFont._fit(lines[lines.size() - 1], text_w), Palette.THATCH[2])
-		_:
-			PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_width(o, card_w)), Palette.INK)
-			PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
-			PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
+	if pinned:
+		PixelIcons.draw_pin(self, pin_icon_pos(r, general), pins.has(pin_key(o)))
+	if general:
+		_draw_general(r, o, state)
+	elif is_stall(r):
+		_draw_stall(r, o, pinned)
+	else:
+		_draw_compact(r, o)
 	if o.id == choosing_offer:
 		for res in ShopNet.BOOST_RESOURCES:
 			var c := choice_rect(r, res)
 			Hud.paint_button(self, c, "", _pressed == Target.CHOICE + res, false)
 			PixelIcons.draw_resource(self, c.position + ((c.size - Vector2(PixelIcons.RES_SIZE, PixelIcons.RES_SIZE)) / 2.0).floor(), res)
 		return
-	var button := button_rect(r, o.kind == ShopNet.Kind.GENERAL)
+	var button := button_rect(r, general)
 	var label := button_label(state, o, now_ms)
 	var pressed := _pressed == (Target.CARD + o.id if o.product.is_empty() else Target.PAY - pay_offers().find(o))
 	if state == CardState.READY:
 		PixelUi.accent_button(self, button, label, PixelUi.theme_age, pressed)
 	else:
 		Hud.paint_button(self, button, label, pressed, true)
+
+
+func _draw_general(r: Rect2, o: ShopNet.Offer, state: int) -> void:
+	var text_w := general_text_w(int(r.size.x))
+	var lit := state in [CardState.OWNED, CardState.READY, CardState.BUSY]
+	draw_texture(PortraitArt.general_texture(o.general), portrait_pos(r), Color.WHITE if lit else Palette.LOCKED[1])
+	PixelFont.draw_text(self, r.position + Vector2(name_left(), NAME_Y), PixelFont._fit(o.name, text_w - PIN_W), Palette.INK)
+	PixelFont.draw_text(self, r.position + Vector2(CARD_PAD, AMOUNT_Y), PixelFont._fit(Lang.t(Generals.MAIN_PERKS[o.general]), text_w),
+			Palette.THATCH[2])
+
+
+## Wąska karta (trzy w rzędzie): nazwa, ilość i mała ikona w prawym górnym rogu.
+func _draw_compact(r: Rect2, o: ShopNet.Offer) -> void:
+	var corner := r.position + Vector2(r.size.x - CARD_PAD - PixelIcons.MENU_SIZE, NAME_Y)
+	if o.icon >= 0:
+		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)  # ikona z panelu admina (#673) zamiast ikony typu
+	elif o.kind == ShopNet.Kind.BUNDLE:
+		PixelIcons.draw_wagon(self, corner)
+	elif o.kind in TIME_KINDS:
+		PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
+	_draw_offer_text(o, r.position + Vector2(name_left(), NAME_Y), r.position + Vector2(CARD_PAD, AMOUNT_Y), name_width(o), CARD_TEXT_W)
+
+
+## Szeroka karta (jedna albo dwie w rzędzie): stos towaru na półce, a obok nazwa i ilość.
+func _draw_stall(r: Rect2, o: ShopNet.Offer, pinned: bool) -> void:
+	var shelf := shelf_rect(r)
+	PixelUi.shelf(self, shelf, PixelUi.theme_age)
+	var icons := pile_icons(o)
+	var at := pile_positions(shelf, icons.size())
+	for i in icons.size():
+		PixelIcons.draw_shop(self, at[i] + Vector2(0, PixelIcons.shop_icon_drop(icons[i])), icons[i])
+	var text := stall_text_rect(r)
+	var indent := PIN_W if pinned else 0
+	var row := text.position + Vector2(0, AMOUNT_Y - NAME_Y)
+	var row_w := int(text.size.x)
+	if o.kind in TIME_KINDS:
+		PixelIcons.draw_menu(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.MENU_SIZE)), HOURGLASS_ICON)
+		row.x += PixelIcons.MENU_SIZE + 2
+		row_w -= PixelIcons.MENU_SIZE + 2
+	_draw_offer_text(o, text.position + Vector2(indent, 0), row, int(text.size.x) - indent, row_w)
+
+
+## Nazwa i wiersz z ilością. Pakiet w dwóch wierszach zajmuje też miejsce nazwy.
+func _draw_offer_text(o: ShopNet.Offer, name_at: Vector2, row: Vector2, name_w: int, row_w: int) -> void:
+	if o.kind != ShopNet.Kind.BUNDLE and not o.kind in TIME_KINDS:
+		PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_w), Palette.INK)
+		PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
+		PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
+		return
+	var lines := ShopNet.bundle_lines(o.bundle, row_w, name_w) if o.kind == ShopNet.Kind.BUNDLE else PackedStringArray([detail_text(o)])
+	var two := lines.size() == 2
+	PixelFont.draw_text(self, name_at, PixelFont._fit(lines[0] if two else o.name, name_w), Palette.THATCH[2] if two else Palette.INK)
+	PixelFont.draw_text(self, row, PixelFont._fit(lines[-1], row_w), Palette.THATCH[2])
 
 
 ## Siatka kosmetyki (#1069): kafelki widocznych rzędów, opis wybranego pod nimi i strzałki przewijania.

@@ -305,7 +305,7 @@ static func bot_picker_target(s: int) -> int:
 	return BotPicker.Target.NONE
 
 
-## Cel w Składzie wyprawy (ArmyPicker.Target: zakładka 1. fali, pierwszy wiersz, Dalej) albo NONE.
+## Cel w Składzie wyprawy (ArmyPicker.Target: zakładka 1. fali, pierwszy kafelek, Dalej) albo NONE.
 static func army_picker_target(s: int) -> int:
 	match s:
 		Step.ARMY_TAB:

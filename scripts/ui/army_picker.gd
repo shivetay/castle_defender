@@ -1,33 +1,47 @@
 class_name ArmyPicker
 extends Node2D
-## Skład wyprawy (#653, #659, ADR 0063) w najwyżej 4 falach (#691, ADR 0070, ADR 0172, makieta z issue): po „Planuj” na ekranie
-## celów gracz układa oddziały w falach ataku. Lista ma wszystkie oddziały poza garnizonem Dworu i zwiadem, wiersz to
-## kwadrat z numerem fali, rodzaj i liczba jednostek oraz kolejność wejścia w fali („1.”, „2.” …). Zakładki „Fala 1”
-## do „Fala 4” z licznikiem oddziałów względem limitu epoki wybierają aktywną falę. Dotknięcie wolnego oddziału dodaje
+## Skład wyprawy (#653, #659, ADR 0063) w najwyżej 4 falach (#691, ADR 0070, ADR 0172): po „Planuj” na ekranie
+## celów gracz układa oddziały w falach ataku. Lista ma wszystkie oddziały poza garnizonem Dworu i zwiadem.
+## W ramkach epoki (#673): panel ze wstęgą i mieczem, nad nim zakładki „Fala 1” do „Fala 4” z licznikiem oddziałów
+## względem limitu epoki, które wybierają aktywną falę. Oddziały to kafelki w 2 kolumnach: kwadrat z numerem fali,
+## ikona klasy, nazwa, liczba i kolejność wejścia w fali („1.”, „2.” …). Kafelek z aktywnej fali jest jasny z zielonym
+## numerem, wolny ciemny z pustym kwadratem, a z innej fali ciemny i przygaszony. Dotknięcie wolnego oddziału dodaje
 ## go na koniec aktywnej fali, oddziału z aktywnej fali go wyjmuje, a oddziału z innej fali przenosi go do aktywnej.
 ## Po przełączeniu zakładki jej oddziały są na górze listy, potem wolne, a na końcu z innych fal.
-## Ruch ponad limit epoki, armii albo żywności (AttackPick.waves_limit) nie przechodzi i daje komunikat. Licznik pod
-## listą pokazuje jednostki i żywność wszystkich fal względem limitów. Dalej oddaje fale (w PvP dopiero wtedy rusza start
-## ataku na serwerze), Wróć wraca do wyboru celu. Przy wielu oddziałach lista ma strony. Panel sam obsługuje dotyk,
-## więc nic nie trafia do kamery ani do HUD.
+## Ruch ponad limit epoki, armii albo żywności (AttackPick.waves_limit) nie przechodzi i daje komunikat w pasku.
+## Pod panelem suma wszystkich fal z ikonami: ludzie (#862), miejsca i żywność (pełny limit na czerwono). Dalej
+## w kolorze proporców oddaje fale (w PvP dopiero wtedy rusza start ataku na serwerze), Wróć (strzała) wraca do
+## wyboru celu. Przy wielu oddziałach strzałki z paskiem przewijają listę o rząd. Panel sam obsługuje dotyk, więc
+## nic nie trafia do kamery ani do HUD.
+@warning_ignore_start("integer_division")
 
 signal confirmed(waves: Array)
 signal closed
 signal hint(message: String)
 
-enum Target { NONE = -1, NEXT = 1, CLOSE = 2, PAGE = 3, TAB = 4, ROW = 100 }
+enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, ROW = 100 }
 
 const TITLE := "Skład wyprawy"
-const ROWS := 6
-const ROW_H := 12
-const GAP := 2
-## Zakładki fal w wierszu tytułu (po prawej): wysokość celu dotyku i odstęp tekstu od ramki.
-const TAB_H := 12
-const TAB_PAD := 8
-## Lista pod zakładkami: aktywna zakładka wchodzi w nią o PixelUi.TAB_JOIN px.
-const LIST_Y := Hud.BAR_H + TAB_H + PixelUi.TAB_JOIN
-## Kwadrat z numerem fali w wierszu.
+const COLS := 2
+const TILE_H := 16
+const GAP := 3
+## Zakładki fal nad panelem, przy prawej krawędzi: wysokość celu dotyku i odstęp tekstu od ramki. Na lewo od nich
+## stoi wstęga, która wystaje nad panel.
+const TAB_Y := Hud.BAR_H + 2
+const TAB_H := 13
+const TAB_PAD := 6
+const PANEL_OUT := BuildPanel.PANEL_OUT
+const PANEL_TOP := TAB_Y + TAB_H
+const LIST_Y := PANEL_TOP + PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 3
+## Kwadrat z numerem fali na kafelku i początek ikony klasy, nazwy.
 const BOX := 10
+const BADGE_X := 16
+const NAME_X := 26
+## Strzałki przewijania 12×12 z paskiem między nimi (jak Kolejka).
+const ARROW := 12
+const SCROLLBAR_W := 2
+## Suma fal pod panelem: ikona, liczba, odstęp do następnej.
+const LIMIT_GAP := 8
 const NEXT_LABEL := "Dalej"
 const CLOSE_LABEL := "Wróć"
 const HINT := "Dotknij oddział: do fali albo z fali"
@@ -38,7 +52,7 @@ const FULL_HINT := "Fala %d pełna: najpierw wyjmij z niej oddział"
 var recruitment: Recruitment
 ## Oddziały do wyboru (id w kolejności zamku).
 var ids: Array[int] = []
-## Te same oddziały w kolejności wierszy (_select_wave).
+## Te same oddziały w kolejności kafelków (_select_wave).
 var rows_order: Array[int] = []
 ## Fale (#691): ATTACK_WAVES list id w kolejności dotknięć (kolejność wejścia w fali).
 var waves: Array = AttackPick.empty_waves()
@@ -46,7 +60,8 @@ var waves: Array = AttackPick.empty_waves()
 var active := 0
 ## Limity zamku: AttackPick.caps.
 var limits: Array[int] = [0, 0, 0]
-var page := 0
+## Pierwszy widoczny rząd kafelków (przewijanie strzałkami).
+var first_row := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
@@ -99,14 +114,42 @@ func fit_bounds(view: Vector2, safe: Rect2) -> bool:
 	return true
 
 
-static func page_count(n: int) -> int:
-	@warning_ignore("integer_division")
-	return maxi(1, (n + ROWS - 1) / ROWS)
+## Panel listy od PANEL_TOP do rzędu przycisków.
+static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
+	return Rect2(left - PANEL_OUT, PANEL_TOP, right - left + 2 * PANEL_OUT, Hud.row_y(view) - 3 - PANEL_TOP)
 
 
-## Wiersz `i` strony listy.
-static func row_rect(left: float, right: float, i: int) -> Rect2:
-	return Rect2(left, LIST_Y + i * (ROW_H + GAP), right - left, ROW_H)
+static func list_bottom(view: Vector2) -> float:
+	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2
+
+
+## Ile rzędów kafelków mieści panel.
+static func rows_fit(view: Vector2) -> int:
+	return maxi(1, int((list_bottom(view) - LIST_Y + GAP) / (TILE_H + GAP)))
+
+
+## Rzędy kafelków przy `n` oddziałach.
+static func row_count(n: int) -> int:
+	return (n + COLS - 1) / COLS
+
+
+static func max_first_row(n: int, fit: int) -> int:
+	return maxi(0, row_count(n) - fit)
+
+
+## Kafelek `i` widocznej części listy; przy przewijanej liście (`scroll`) kolumny są węższe o strzałki.
+static func tile_rect(left: float, right: float, i: int, scroll: bool = false) -> Rect2:
+	var span := right - left - (ARROW + 2 if scroll else 0)
+	var w := floorf((span - (COLS - 1) * GAP) / COLS)
+	return Rect2(left + (i % COLS) * (w + GAP), LIST_Y + (i / COLS) * (TILE_H + GAP), w, TILE_H)
+
+
+static func up_rect(right: float) -> Rect2:
+	return Rect2(right - ARROW, LIST_Y, ARROW, ARROW)
+
+
+static func down_rect(view: Vector2, right: float) -> Rect2:
+	return Rect2(right - ARROW, list_bottom(view) - ARROW, ARROW, ARROW)
 
 
 static func next_rect(view: Vector2, right: float) -> Rect2:
@@ -117,27 +160,22 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
-static func page_rect(view: Vector2, left: float) -> Rect2:
-	return Rect2(Vector2(left, Hud.row_y(view)), Hud.BUTTON_SIZE)
-
-
 ## Napis zakładki fali `i`, np. „Fala 1 2/3”: oddziały fali względem limitu epoki.
 static func tab_label(i: int, count: int, limit: int) -> String:
 	return Lang.t("Fala %d %d/%d") % [i + 1, count, limit]
 
 
-## Zakładka fali `i` w wierszu tytułu przy prawej krawędzi treści. Szerokość z najdłuższego napisu (pełna fala),
-## więc zakładki nie skaczą przy dotknięciach.
+## Zakładka fali `i` przy prawej krawędzi treści. Szerokość z najdłuższego napisu (pełna fala), więc zakładki nie
+## skaczą przy dotknięciach.
 static func tab_rect(i: int, right: float, limit: int) -> Rect2:
 	var w := PixelFont.text_width(tab_label(1, limit, limit)) + TAB_PAD
 	var after := BattleConfig.ATTACK_WAVES - 1 - i
-	var x := right - (after + 1) * w - after * Hud.BUTTON_GAP
-	return Rect2(x, Hud.BAR_H, w, TAB_H)
+	return Rect2(right - (after + 1) * w - after * Hud.BUTTON_GAP, TAB_Y, w, TAB_H)
 
 
-## Kwadrat z numerem fali w wierszu `r`.
+## Kwadrat z numerem fali na kafelku `r`.
 static func box_rect(r: Rect2) -> Rect2:
-	return Rect2(r.position + Vector2(1, 1), Vector2(BOX, BOX))
+	return Rect2(r.position + Vector2(3, floorf((r.size.y - BOX) / 2.0)), Vector2(BOX, BOX))
 
 
 ## Kolejność wejścia w fali (od 1), np. „1.” (font nie ma znaku #).
@@ -145,13 +183,9 @@ static func order_text(n: int) -> String:
 	return "%d." % n
 
 
-## Wiersz licznika nad przyciskami.
-static func counter_y(view: Vector2) -> float:
-	return Hud.row_y(view) - PixelFont.LINE - 2
-
-
-## Cel dotyku w punkcie `p` przy `rows` wierszach na stronie, `pages` stronach i limicie epoki `limit` (zakładki).
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, rows: int, pages: int,
+## Cel dotyku w punkcie `p` przy `shown` widocznych kafelkach, `total` oddziałach na liście i limicie epoki `limit`
+## (zakładki).
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, total: int,
 		limit: int = 1) -> int:
 	for i in BattleConfig.ATTACK_WAVES:
 		if tab_rect(i, right, limit).has_point(p):
@@ -160,25 +194,41 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, rows
 		return Target.NEXT
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
-	if pages > 1 and page_rect(view, left).has_point(p):
-		return Target.PAGE
-	for i in rows:
-		if row_rect(left, right, i).has_point(p):
+	var scroll := row_count(total) > rows_fit(view)
+	if scroll and up_rect(right).has_point(p):
+		return Target.UP
+	if scroll and down_rect(view, right).has_point(p):
+		return Target.DOWN
+	for i in shown:
+		if tile_rect(left, right, i, scroll).has_point(p):
 			return Target.ROW + i
 	return Target.NONE
 
 
-## Opis wiersza: nazwa jednostki i liczba w oddziale, np. „Topornik: 10”.
-static func row_text(unit: int, count: int) -> String:
-	return "%s: %d" % [UnitLook.own_name(unit), count]
+## Liczba miejsc w oddziale na kafelku, np. „×10”.
+static func count_text(count: int) -> String:
+	return "×%d" % count
 
 
-## Licznik pod listą dla wszystkich fal `w`, np. „Razem: 225 ludzi, miejsca 15/20, Ży 15/20”: ludzie (#862), miejsca
-## i żywność względem limitów.
-## PixelFont rysuje skrót „Ży” ikoną żywności.
-static func counter_text(rec: Recruitment, w: Array, caps: Array[int]) -> String:
-	var units := 0
+## Miejsce na nazwę na kafelku szerokości `w`: do liczby i kolejności wejścia.
+static func name_width(w: float) -> int:
+	return int(w) - NAME_X - 4 - PixelFont.text_width(count_text(99)) - order_width()
+
+
+static func order_width() -> int:
+	return PixelFont.text_width(order_text(99)) + 4
+
+
+## Nazwa jednostki na kafelku: pełna, a gdy się nie mieści, skrót.
+static func tile_name(unit: int, w: float) -> String:
+	var name := UnitLook.own_name(unit)
+	return name if PixelFont.text_width(name) <= name_width(w) else UnitLook.own_short(unit)
+
+
+## Suma wszystkich fal `w`: [ludzie (#862), miejsca, żywność].
+static func totals(rec: Recruitment, w: Array) -> Array[int]:
 	var men := 0
+	var units := 0
 	var upkeep := 0
 	for wave: Array in w:
 		for id: int in wave:
@@ -187,16 +237,31 @@ static func counter_text(rec: Recruitment, w: Array, caps: Array[int]) -> String
 				units += s.count
 				men += RecruitmentConfig.men(s.unit, s.count)
 				upkeep += s.count * UnitTypes.upkeep(s.unit)
-	return Lang.t("Razem: %s, miejsca %d/%d, Ży %d/%d") % [RecruitmentConfig.men_text(men), units, caps[1], upkeep,
-			caps[2]]
+	return [men, units, upkeep] as Array[int]
 
 
-## Przełącza aktywną falę i układa od nowa listę od pierwszej strony: najpierw oddziały tej fali w kolejności
-## wejścia, potem wolne, na końcu z innych fal. Dotknięcie oddziału nie zmienia kolejności, więc wiersze nie
-## skaczą pod palcem.
+## Napis `i` pod panelem: ludzie bez limitu („225 ludzi”), miejsca i żywność względem limitu („15/20”).
+static func total_text(sum: Array[int], caps: Array[int], i: int) -> String:
+	return RecruitmentConfig.men_text(sum[0]) if i == 0 else "%d/%d" % [sum[i], caps[i]]
+
+
+## Szerokość sumy pod panelem (ikona 12 px przy ludziach i miejscach, 7 px przy żywności).
+static func totals_width(sum: Array[int], caps: Array[int]) -> int:
+	var w := 0
+	for i in 3:
+		w += _total_icon_size(i) + 2 + PixelFont.text_width(total_text(sum, caps, i)) + (LIMIT_GAP if i < 2 else 0)
+	return w
+
+
+static func _total_icon_size(i: int) -> int:
+	return PixelIcons.RES_SIZE if i == 2 else PixelIcons.HUD_MENU_SIZE
+
+
+## Przełącza aktywną falę i układa od nowa listę od góry: najpierw oddziały tej fali w kolejności wejścia, potem
+## wolne, na końcu z innych fal. Dotknięcie oddziału nie zmienia kolejności, więc kafelki nie skaczą pod palcem.
 func _select_wave(wave: int) -> void:
 	active = wave
-	page = 0
+	first_row = 0
 	rows_order.assign(waves[active] as Array)
 	rows_order.append_array(ids.filter(func(id: int) -> bool: return wave_of(id) < 0))
 	for i in waves.size():
@@ -204,10 +269,12 @@ func _select_wave(wave: int) -> void:
 			rows_order.append_array(waves[i] as Array)
 
 
-## Oddziały na bieżącej stronie.
+## Oddziały w widocznych rzędach.
 func page_ids() -> Array[int]:
-	var from := clampi(page, 0, page_count(ids.size()) - 1) * ROWS
-	return rows_order.slice(from, mini(from + ROWS, rows_order.size()))
+	var fit := rows_fit(_view())
+	first_row = clampi(first_row, 0, max_first_row(rows_order.size(), fit))
+	var from := first_row * COLS
+	return rows_order.slice(from, mini(from + fit * COLS, rows_order.size()))
 
 
 ## Fala oddziału `id` (od 0) albo -1, gdy nie idzie.
@@ -267,8 +334,10 @@ func _activate(t: int) -> void:
 			hint.emit(why if not why.is_empty() else Lang.t(HINT))
 	elif t >= Target.TAB and t < Target.TAB + waves.size():
 		_select_wave(t - Target.TAB)
-	elif t == Target.PAGE:
-		page = (page + 1) % page_count(ids.size())
+	elif t == Target.UP:
+		first_row = maxi(0, first_row - 1)
+	elif t == Target.DOWN:
+		first_row = mini(max_first_row(rows_order.size(), rows_fit(_view())), first_row + 1)
 	elif t == Target.NEXT:
 		if can_confirm():
 			visible = false
@@ -296,7 +365,7 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, view, content_left, content_right, page_ids().size(), page_count(ids.size()),
+	var t := target_at(touch.position, view, content_left, content_right, page_ids().size(), rows_order.size(),
 			limits[0])
 	if touch.pressed:
 		_pressed = t
@@ -313,56 +382,108 @@ func _input(event: InputEvent) -> void:
 # --- Rysowanie ---------------------------------------------------------------------------------
 
 func _draw() -> void:
-	var view := get_viewport_rect().size
-	draw_rect(Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H), Color(Palette.SHADOW, PixelUi.DIM_PANEL))
-	PixelFont.draw_text(self, Vector2(content_left, Hud.BAR_H + 2), Lang.t(TITLE), Palette.THATCH[2])
+	var view := _view()
+	var age := PixelUi.theme_age
+	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
+	var box := panel_rect(view, content_left, content_right)
+	PixelUi.panel(self, box, age)
+	PixelUi.ribbon(self, box, Lang.t(TITLE), age, false, PixelIcons.BATTLE_SWORD)
 	for i in waves.size():
 		PixelUi.tab(self, tab_rect(i, content_right, limits[0]), tab_label(i, (waves[i] as Array).size(), limits[0]),
-				PixelUi.theme_age, i == active, _pressed == Target.TAB + i)
+				age, i == active, _pressed == Target.TAB + i)
 	var rows := page_ids()
+	var scroll := row_count(rows_order.size()) > rows_fit(view)
 	for i in rows.size():
 		var s := recruitment.squad(rows[i]) if recruitment != null else null
 		if s != null:
-			_draw_row(row_rect(content_left, content_right, i), rows[i], s, _pressed == Target.ROW + i)
-	var counter := counter_text(recruitment, waves, limits) if recruitment != null else ""
-	PixelFont.draw_text(self, Vector2(content_left, counter_y(view)), counter, Palette.THATCH[2])
-	var pages := page_count(ids.size())
-	if pages > 1:
-		Hud.paint_button(self, page_rect(view, content_left), "%d/%d" % [page + 1, pages], _pressed == Target.PAGE, false)
-	Hud.paint_button(self, next_rect(view, content_right), Lang.t(NEXT_LABEL), _pressed == Target.NEXT, not can_confirm())
-	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
-	var hint := hint_rect(hint_target, view, content_left, content_right, limits[0], page_ids().size())
-	if hint.has_area():
-		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())  # samouczek (#57)
+			_draw_tile(tile_rect(content_left, content_right, i, scroll), rows[i], s, _pressed == Target.ROW + i, age)
+	if scroll:
+		_draw_scroll(view, age)
+	if recruitment != null:
+		_draw_totals(view)
+	var next := next_rect(view, content_right)
+	if can_confirm():
+		PixelUi.accent_button(self, next, Lang.t(NEXT_LABEL), age, _pressed == Target.NEXT)
+	else:
+		PixelUi.framed_button(self, next, Lang.t(NEXT_LABEL), age, false, true)
+	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), age,
+			_pressed == Target.CLOSE, false)
+	var marked := hint_rect(hint_target, view, content_left, content_right, limits[0], rows.size(), scroll)
+	if marked.has_area():
+		TutorialHints.draw_frame(self, marked, Time.get_ticks_msec())  # samouczek (#57)
 
 
-## Prostokąt celu `t` do podświetlenia przez samouczek (#57): zakładka, wiersz albo Dalej; pusty dla reszty
-## i dla wiersza, którego nie ma na stronie (`rows`).
-static func hint_rect(t: int, view: Vector2, left: float, right: float, limit: int, rows: int) -> Rect2:
+## Prostokąt celu `t` do podświetlenia przez samouczek (#57): zakładka, kafelek albo Dalej; pusty dla reszty
+## i dla kafelka, którego nie widać (`shown`).
+static func hint_rect(t: int, view: Vector2, left: float, right: float, limit: int, shown: int,
+		scroll: bool = false) -> Rect2:
 	if t == Target.NEXT:
 		return next_rect(view, right)
 	if t >= Target.TAB and t < Target.TAB + BattleConfig.ATTACK_WAVES:
 		return tab_rect(t - Target.TAB, right, limit)
-	if t >= Target.ROW and t - Target.ROW < rows:
-		return row_rect(left, right, t - Target.ROW)
+	if t >= Target.ROW and t - Target.ROW < shown:
+		return tile_rect(left, right, t - Target.ROW, scroll)
 	return Rect2()
 
 
-## Wiersz oddziału `id` (makieta #691): w aktywnej fali zielony z numerem fali w kwadracie VALID, w innej fali
-## przygaszony z numerem INK na ciemnym kwadracie, wolny z pustym kwadratem; po prawej kolejność wejścia w fali.
-func _draw_row(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool) -> void:
+## Kafelek oddziału `id`: w aktywnej fali jasny z numerem fali w kwadracie VALID, w innej fali ciemny, przygaszony,
+## z numerem INK na ciemnym kwadracie, wolny ciemny z pustym kwadratem; po prawej kolejność wejścia w fali.
+func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, age: int) -> void:
 	var at := wave_of(id)
 	var mine := at >= 0 and at == active
 	var other := at >= 0 and not mine
-	var text_col := Palette.WOOD[3] if other else Palette.INK  # inna fala: przygaszony napis (makieta)
-	draw_rect(r, ResearchPanel.tile_color(mine, pressed))
+	PixelUi.frame(self, r, age, pressed, not mine and not pressed)
+	var col: Color = Palette.WOOD[3] if other else Palette.INK
 	var box := box_rect(r)
-	draw_rect(box, Palette.WOOD[0])
+	draw_rect(box, Palette.SHADOW)
+	draw_rect(box.grow(-1), Palette.VALID if mine else PixelUi.frame_ramp(age)[0])
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
 	if at >= 0:
-		var inner := box.grow(-1)
-		draw_rect(inner, Palette.VALID if mine else Palette.SHADOW)
 		PixelFont.draw_centered(self, box, str(at + 1), Palette.SHADOW if mine else Palette.INK)
-		PixelFont.draw_right(self, r.end.x - 3, r.position.y + 2, order_text(order_of(id)), text_col)
-	var w := int(r.size.x) - BOX - 6 - PixelFont.text_width(order_text(99))
-	PixelFont.draw_text(self, r.position + Vector2(BOX + 4, 2), ResearchPanel.fit_text(row_text(s.unit, s.count), w),
-			text_col)
+		PixelFont.draw_right(self, r.end.x - 4, text_y, order_text(order_of(id)), col)
+	PixelIcons.draw_unit_badge(self, r.position + Vector2(BADGE_X, floorf((r.size.y - PixelIcons.SIZE) / 2.0)), s.unit)
+	PixelFont.draw_text(self, Vector2(r.position.x + NAME_X, text_y), tile_name(s.unit, r.size.x), col)
+	PixelFont.draw_right(self, r.end.x - 4 - order_width(), text_y, count_text(s.count),
+			Palette.WOOD[3] if other else Palette.THATCH[2])
+
+
+## Suma wszystkich fal pod panelem: miecz i ludzie, ikona Wojska i miejsca, jabłko i żywność; pełny limit na czerwono.
+func _draw_totals(view: Vector2) -> void:
+	var sum := totals(recruitment, waves)
+	var y := Hud.row_y(view)
+	var x := content_left
+	for i in 3:
+		var icon := _total_icon_size(i)
+		var at := Vector2(x, y + floorf((Hud.BUTTON_SIZE.y - icon) / 2.0))
+		match i:
+			0:
+				PixelIcons.draw_battle(self, at, PixelIcons.BATTLE_SWORD)
+			1:
+				PixelIcons.draw_hud_menu(self, at, 2)
+			_:
+				PixelIcons.draw_resource(self, at, EconomyConfig.Res.FOOD)
+		x += icon + 2
+		var text := total_text(sum, limits, i)
+		PixelFont.draw_text(self, Vector2(x, y + 4), text, Palette.ACCENT if i > 0 and sum[i] >= limits[i] else Palette.INK)
+		x += PixelFont.text_width(text) + LIMIT_GAP
+
+
+## Strzałki i pasek przewijania przy prawym brzegu listy (jak Kolejka).
+func _draw_scroll(view: Vector2, age: int) -> void:
+	var up := up_rect(content_right)
+	var down := down_rect(view, content_right)
+	PixelUi.framed_arrow_button(self, up, Vector2i.UP, age, _pressed == Target.UP)
+	PixelUi.framed_arrow_button(self, down, Vector2i.DOWN, age, _pressed == Target.DOWN)
+	var x := floorf(up.get_center().x - SCROLLBAR_W / 2.0)
+	var top := up.end.y + 2
+	var h := down.position.y - 2 - top
+	draw_rect(Rect2(x, top, SCROLLBAR_W, h), PixelUi.frame_ramp(age)[0])
+	var fit := rows_fit(view)
+	var total := row_count(rows_order.size())
+	var thumb := maxi(4, int(h) * fit / total)
+	var y := top + (h - thumb) * first_row / maxi(1, max_first_row(rows_order.size(), fit))
+	draw_rect(Rect2(x, y, SCROLLBAR_W, thumb), Palette.THATCH[2])
+
+
+func _view() -> Vector2:
+	return get_viewport_rect().size if is_inside_tree() else Vector2(320, 180)

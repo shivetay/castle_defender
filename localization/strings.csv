@@ -710,11 +710,12 @@ Więcej: postaw i ulepszaj %s,More: build and upgrade %s
 nowy,new
 poz. %s→%s,lvl %s→%s
 oddz.,sqd
-Kolejka: %d/%d,Queue: %d/%d
 "Armia: %s, %d/%d","Army: %s, %d/%d"
 +%d Zł,+%d Zł
-Anulować %s? Zwrot: %s,Cancel %s? Refund: %s
-czeka %s,waits %s
+Anulować %s?,Cancel %s?
+Zwrot: %s,Refund: %s
+Anuluj budowę,Cancel build
+"Tak, anuluj","Yes, cancel"
 tylko epoka I,Age I only
 brak: %s,missing: %s
 budynku,building
@@ -1072,7 +1073,6 @@ Tu już jest pułapka,There is a trap here already
 "%s: tuż przed bramą, od zewnątrz",%s: just outside a gate
 Wszystkie zamki zdobyte!,All castles taken!
 Fala %d %d/%d,Wave %d %d/%d
-"Razem: %s, miejsca %d/%d, Ży %d/%d","Total: %s, slots %d/%d, Ży %d/%d"
 Łup %d,Loot %d
 Obóz 2: %s,Camp 2: %s
 brak,none
@@ -1710,7 +1710,6 @@ Wczytywanie poczty...,Loading mail...
 Brak wiadomości,No messages
 Nowa,New
 Nagroda,Reward
-Wygasa za %s,Expires in %s
 Otwieram Discorda...,Opening Discord...
 Nie udało się otworzyć linku,Could not open the link
 "Dotknij portretu, by zobaczyć premie",Tap a portrait to see bonuses
@@ -2588,3 +2587,8 @@ Liczby premii mogą się zmienić,Bonus numbers may change
 "Płatność w toku, władca dotrze po niej","Payment pending, ruler arrives after it"
 "Zakup przyjęty, władca dotrze wkrótce","Purchase accepted, ruler arrives soon"
 "W Targu, w zakładce Władcy, kupisz wikinga za pieniądze, raz na konto. Zwrot pieniędzy zabiera kupionego władcę, a zamek zostaje z Kasztelanem.","In the Market, in the Rulers tab, you can buy a viking for money, once per account. A refund takes the bought ruler away, and the castle stays with the Castellan."
+Ochrona przed atakiem,Protected from attack
+Jeszcze %s,%s left
+"Trwa, aż zamek będzie gotowy",Lasts until your castle is ready
+"Po ataku z dużymi zniszczeniami też dostajesz ochronę, na kilka godzin. Omija ją tylko Odwet.","After an attack with heavy destruction you are also protected, for a few hours. Only an Avenge attack gets past it."
+"Dopóki trwa ochrona, przy portrecie władcy stoi jego tarcza. Dotknij jej, a zobaczysz, ile jeszcze zostało.","While you are protected, your ruler's shield stands next to the portrait. Tap it to see how much time is left."

@@ -141,6 +141,8 @@ signal tax_claimed(claim: Dictionary, error: String)
 signal tax_percent_set(percent: int, error: String)
 ## Ochrona nowego gracza (#1124): sekundy do jej końca według serwera (0: nie ma jej albo właśnie się skończyła).
 signal newcomer_loaded(left_s: int)
+## Tarcza po obronie (#1234): sekundy do jej końca według serwera (0: nie ma jej).
+signal shield_loaded(left_s: int)
 ## Licznik nagród za fale Oblężenia (#1156) dotarł z serwera: `wave_rewards()`.
 signal wave_rewards_loaded
 ## Dar władcy (#49, ADR 0119): stan z serwera albo `ok` = false (brak sieci, błąd, dar niedostępny).
@@ -298,6 +300,13 @@ var _newcomer_user := ""
 var _newcomer_next_ticks := 0
 ## Konto, którego ochrona już się skończyła: jej stan się nie zmieni, więc gra go nie pobiera.
 var _newcomer_ended_user := ""
+## Tarcza po obronie (#1234) idzie osobnym połączeniem, naraz jedno żądanie.
+var _shield: HTTPRequest
+var _shield_busy := false
+## Konto, w którego imieniu poszło ostatnie żądanie; nowe konto pyta od razu.
+var _shield_user := ""
+## Najwcześniejsze następne pobranie (Time.get_ticks_msec): po połączeniu od razu, potem co AttackShield.REFRESH_S.
+var _shield_next_ticks := 0
 ## Licznik nagród za fale (#1156) idzie osobnym połączeniem, naraz jedno żądanie.
 var _wave_rewards_http: HTTPRequest
 var _wave_rewards_busy := false
@@ -424,6 +433,8 @@ var mail_requests: Array[Dictionary] = []
 var tax_requests: Array[Dictionary] = []
 ## Testy: ścieżki żądań ochrony nowego gracza (#1124) poza `sent_requests`, bo stan pobiera się sam po połączeniu.
 var newcomer_requests: Array[String] = []
+## Testy: ile razy gra pytała o tarczę po obronie (#1234), poza `sent_requests`, bo pobiera się sama.
+var shield_requests := 0
 ## Testy: ile razy gra pytała o licznik nagród za fale (#1156), poza `sent_requests`, bo pobiera się sam.
 var wave_rewards_requests := 0
 ## Testy: żądania Daru władcy (#49) poza `sent_requests` (action, body).
@@ -537,6 +548,10 @@ func _ready() -> void:
 	_newcomer.timeout = TIMEOUT_S
 	add_child(_newcomer)
 	_newcomer.request_completed.connect(_on_newcomer_completed)
+	_shield = HTTPRequest.new()
+	_shield.timeout = TIMEOUT_S
+	add_child(_shield)
+	_shield.request_completed.connect(_on_shield_completed)
 	_wave_rewards_http = HTTPRequest.new()
 	_wave_rewards_http.timeout = TIMEOUT_S
 	add_child(_wave_rewards_http)
@@ -615,6 +630,9 @@ func _process(delta: float) -> void:
 	if state == State.ONLINE and _newcomer_call == NewcomerCall.NONE and ticks >= _newcomer_next_ticks \
 			and _newcomer_ended_user != user_id():
 		_newcomer_send(NewcomerCall.LEFT, NewcomerNet.LEFT_PATH)
+	if state == State.ONLINE and not _shield_busy and not user_id().is_empty() \
+			and (ticks >= _shield_next_ticks or _shield_user != user_id()):
+		_shield_send()
 	if state == State.ONLINE and not _wave_rewards_busy and ticks >= _wave_rewards_next_ticks:
 		_wave_rewards_send()
 	if state == State.ONLINE and _gift_call == LoginRewardNet.Action.NONE and ticks >= _gift_next_ticks:
@@ -1826,6 +1844,39 @@ func _newcomer_send(call: int, path: String) -> bool:
 func _on_newcomer_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	note_status(code)
 	handle_newcomer(_newcomer_call, result, code, body.get_string_from_utf8())
+
+
+## Stan obu ochron przed atakiem od razu, np. po powrocie do gry: zegar telefonu w uśpieniu stoi.
+func refresh_protection() -> void:
+	_newcomer_next_ticks = 0
+	_shield_next_ticks = 0
+
+
+## Obsługa odpowiedzi o tarczy po obronie (#1234; bez sieci, wołana też z testów).
+func handle_shield(result: int, code: int, body: String) -> void:
+	_shield_busy = false
+	_shield_next_ticks = Time.get_ticks_msec() + AttackShield.REFRESH_S * 1000
+	if _shield_user != user_id() or outcome_of(result, code) != Outcome.OK:
+		return
+	var left := AttackShield.parse_left(SupabaseConfig.parse_json(body))
+	if left != NewcomerNet.UNKNOWN:
+		shield_loaded.emit(left)
+
+
+func _shield_send() -> void:
+	_shield_busy = true
+	_shield_user = user_id()
+	if fake_transport:
+		shield_requests += 1
+		return
+	var err := _shield.request(config.url + AttackShield.LEFT_PATH, rest_headers(), HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		handle_shield(HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+
+
+func _on_shield_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_shield(result, code, body.get_string_from_utf8())
 
 
 ## Ostatni licznik nagród za fale (#1156) obecnego konta albo null, gdy gra go jeszcze nie zna.

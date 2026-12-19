@@ -38,7 +38,10 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 | #699 | `feat/ustawienia-w-ramkach-epok` | #698 | Ustawienia: okienko z ikonami, flagi języków, potwierdzenia jako okienka |
 | #700 | `feat/ranking-w-ramkach-epok` | #699 | Ranking: panel z zakładkami, wiersze w ramkach z tarczą, medale |
 | #701 | `feat/raport-w-ramkach-epok` | #700 | Raport bitwy: pasek zniszczeń, kafelki celów, wiersze z ikonami |
-| — | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
+| #702 | `feat/pierwsze-uruchomienie-w-ramkach-epok` | #701 | Pierwsze uruchomienie: władcy na kafelkach z herbem, pola w ramkach |
+| #703 | `feat/kolejka-w-ramkach-epok` | #702 | Kolejka: lista w panelu z zakładkami, Anuluj w okienku, miejsca kolejki |
+| #706 | `feat/wybor-armii-w-ramkach-epok` | #703 | Wybór armii: kafelki oddziałów w 2 kolumnach, limity z ikonami |
+| — | `feat/poczta-w-ramkach-epok` | #706 | Poczta: okienko epoki z listem, wiersze w ramkach, Odbierz w kolorze proporców |
 
 ## Decyzje po kolei
 
@@ -146,11 +149,31 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
 - **Wiki** (#803, z Ustawień): ekran `WikiPanel` jak Tablica, zakładki Jednostki, Budynki, Klasy, Towary, Generałowie; hasła liczone z danych gry przez `WikiText`, wszystkie epoki (późniejsze przygaszone), hasła jednostek bez liczb: epoka, gdzie się szkoli, ciąg produkcyjny (towar, wytwórca, z czego), kogo bije i kto kontruje.
 - **Zwiady** (z karty Stanicy zwiadu, przycisk z okiem): ekran `ScoutPanel` na układzie Statystyk, u góry zwiad w drodze (cel, zwiadowcy, czas powrotu, pasek), pod nim raporty od najnowszego. Zwiad w drodze poza budynkiem pokazuje dalej tylko Wyprawa. Po powrocie zwiadu oko staje przy portrecie (za skrzynią Poborcy i darem) i otwiera `ScoutNotice`: cel, wynik, Atakuj (od razu Skład wyprawy na ten zamek) i Odrzuć (oko gaśnie, raport zostaje w Zwiadach). Start bitwy zużywa raport na ten cel (gracz i zamek-bot): znika ze Zwiadów, a karta celu wraca do „Bez zwiadu”. Dane o graczu serwer odsłania w planie 24 h od końca zwiadu, potem okno mówi, że plan pokaże mgłę, a karta celu i plan piszą „Bez zwiadu”. Dotknięcie obok okna tylko je zamyka.
 - **Tytuł ekranu Wojsko**: ikona rycerza zamiast słowa „Wojsko” przy liczebności i miecz zamiast „Siła” przy sile armii; ikony 7×7 w tekście (`PixelFont.MARKS`), bez tłumaczeń.
+- **Kolejka** (po Pierwszym uruchomieniu):
+  - lista w panelu epoki pod zakładkami Budynki i Jednostki (`PixelUi.tab`), liczba zleceń w czerwonej plakietce za nazwą;
+  - zlecenie to ramka epoki: trwające jasne z paskiem postępu 2 px w kolorze proporców, czekające ciemne z klepsydrą przed czasem;
+  - Anuluj to czerwony krzyżyk 16×12 przy wierszu; otwiera okienko z pytaniem, zwrotem kosztu z ikonami i Tak/Nie (zamiast drugiego dotknięcia i komunikatu w pasku);
+  - grupy szkolenia mają złoty nagłówek z listwą;
+  - w stopce młotek i kwadraciki miejsc kolejki (zajęte złote, wolne ciemne), zakup miejsca to cena z monetą, np. „+156” (bez „+1”, bo „+1 156” czytało się jak 1156 złota; cena czerwona, gdy brakuje złota), na Jednostkach miecz i stan armii; Reklama (#33) stoi na lewo od zakupu;
+  - Zamknij to strzała Wróć, Dalej zastąpiły strzałki z paskiem przewijania; pusta zakładka ma napis i Buduj/Wojsko na środku panelu.
+- **Wybór armii** (Skład wyprawy, po Kolejce; na `main` połączony z 4 falami z ADR 0172):
+  - panel epoki ze wstęgą „Skład wyprawy” i mieczem przy lewym rogu, na prawo od niej zakładki „Fala 1 2/5” do „Fala 4” (`PixelUi.tab`);
+  - oddziały to kafelki w 2 kolumnach: kwadrat z numerem fali, ikona klasy, nazwa (skrót, gdy się nie mieści), „×10” i kolejność wejścia „1.”; z aktywnej fali jasny z zielonym numerem (zamiast ptaszka), wolny ciemny z pustym kwadratem, z innej fali ciemny i przygaszony;
+  - pod panelem suma wszystkich fal z ikonami (miecz: ludzie, ikona Wojska: miejsca, jabłko: żywność), pełny limit na czerwono; limit oddziałów pokazują zakładki;
+  - Dalej to `accent_button` (ciemny, gdy któraś fala w środku albo pierwsza jest pusta), Wróć to strzała; strony „1/2” zastąpiły strzałki z paskiem, przewijanie o rząd;
+  - komunikat o przekroczonym limicie zostaje w pasku na dole.
+- **Poczta** (na koniec stosu):
+  - okienko epoki na przyciemnionym zamku (jak Ustawienia), wyśrodkowana wstęga „Poczta” z listem z czerwoną pieczęcią (`BATTLE_LETTER`);
+  - wiersze w ramkach: nowa jasna z czerwoną kropką, z nagrodą do odebrania jasna z monetą i złotym „Nagroda”, przeczytana ciemna, odebrana ciemna z zielonym ptaszkiem; zwój przed tytułem zniknął;
+  - otwarta wiadomość: tytuł na wstędze, treść, pod listwą nagroda z ikonami i „⧗ czas”, wynik odbioru nad przyciskiem;
+  - Zamknij to krzyżyk w prawym rogu, Wróć strzała w lewym, Odbierz `accent_button` na środku dołu (po odebraniu ciemny „Odebrane”), a na liście „Draft władców” w tym miejscu Kolejność (#871);
+  - przeciąganie zostaje, doszły strzałki z paskiem jak w Kolejce; wczytywanie, brak sieci (na czerwono) i pusta skrzynka jako tekst na środku.
+- **Stragany w Targu**: karta na cały rząd albo na pół rzędu ma po lewej półkę ze stosem towaru (ikony 12×12, 1–6 sztuk, więcej przy większej ofercie), obok nazwę i ilość. Karta na cały rząd ma przycisk 92×16 z prawej zamiast paska na całą szerokość. Ikona z panelu admina zastępuje towar, pakiet miesza swoje surowce, skrócenie budowy i ×2 zachowują klepsydrę. Trzy oferty w rzędzie i generałowie bez zmian. Tak samo wóz kupca.
 
 ## Otwarte
 
 - Portret generała w karcie Ataku (miejsce 24×32 czeka).
-- Glify fontu: brak „Ń” i strzałki „→” w `PixelFont`.
+- Glify fontu: brak „Ń” w `PixelFont`.
 - Do sprawdzenia na telefonie: czytelność kreski 1 px przy oddaleniu 0,5×, trafianie w kartę
   generała i w kafelki dolnego panelu.
 - Pozostałe ekrany spoza stosu (np. Raport) przechodzą na zestaw w osobnych krokach,
