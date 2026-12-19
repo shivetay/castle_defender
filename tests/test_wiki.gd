@@ -559,3 +559,15 @@ func test_viking_unit_names() -> bool:
 		assert_true(e.body.has("%s (%s)" % [UnitLook.VIKING_NAMES[unit], UnitTypes.unit_name(unit)]), "jednostka %d na liście" % unit)
 		assert_true(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(unit)) != null, "hasło jednostki %d" % unit)
 	return true
+
+
+## Budynki wikinga (#1215): obie nazwy w haśle Wikingowie, a u gracza wikinga także w tytule hasła budynku.
+func test_viking_building_names() -> bool:
+	var own: Array[String] = [Rulers.JARL]
+	var e := _find(WikiText.entries(S.CLASSES, own), "Wikingowie")
+	assert_true(e.body.has("Długi dom (Dwór)") and e.body.has("Kamień runiczny (Kapliczka)"), "obie nazwy")
+	assert_true(_find(WikiText.building_entries(), "Dwór") != null, "zwykły gracz: Dwór")
+	UnitLook.own_ruler = Rulers.JARL
+	assert_true(_find(WikiText.building_entries(), "Długi dom (Dwór)") != null, "wiking: Długi dom")
+	UnitLook.own_ruler = ""
+	return true

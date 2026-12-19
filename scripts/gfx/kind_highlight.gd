@@ -68,7 +68,7 @@ func clear() -> void:
 ## (`zoom_level` w procentach).
 func refresh(zoom_level: int) -> void:
 	_step = maxi(1, floori(100.0 / zoom_level))
-	var key: Array = [kind, _step, states.hash()]
+	var key: Array = [kind, _step, states.hash(), grid.ruler]
 	for id in ids_of(grid, kind):
 		key.append_array([id, grid.levels[id], grid.buildings[id]])
 	if key != _key:

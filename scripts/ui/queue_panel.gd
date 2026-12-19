@@ -118,8 +118,8 @@ static func building_rows(q: BuildQueue, now: int) -> Array[Dictionary]:
 ## Nazwa budynku w wierszu: pełna, a gdy nie mieści się przed kolumną poziomu, skrócona. `level` to poziom,
 ## do którego rośnie budynek (od 11 nazwy epoki III, BuildingTypes.name_of).
 static func row_title(kind: int, level: int = 0) -> String:
-	var name := BuildingTypes.name_of(kind, null, level)
-	return name if PixelFont.text_width(name) <= TITLE_W else BuildingTypes.short_name_of(kind, level)
+	var name := BuildingLook.own_name(kind, null, level)
+	return name if PixelFont.text_width(name) <= TITLE_W else BuildingLook.own_short(kind, level)
 
 
 ## „nowy” dla postawienia, „poz. 1→2” dla ulepszenia, „poz. 5→II.1” dla wejścia w epokę II (#34).
@@ -148,7 +148,7 @@ static func unit_rows(r: Recruitment, g: BuildGrid, now: int) -> Array[Dictionar
 	var seen: Dictionary[int, int] = {}
 	for id in ids:
 		var kind: int = g.kinds.get(id, -1)
-		var name := Lang.t(BuildingTypes.NAMES[kind]) if kind >= 0 else "?"
+		var name := BuildingLook.own_name(kind) if kind >= 0 else "?"
 		seen[kind] = int(seen.get(kind, 0)) + 1
 		if seen[kind] > 1:
 			name += " %d" % seen[kind]
@@ -201,7 +201,7 @@ static func confirm_text(q: BuildQueue, id: int) -> String:
 	var o := q.order_for(id)
 	if o == null:
 		return ""
-	return Lang.t("Anulować %s? Zwrot: %s") % [Lang.short(BuildingTypes.SHORT_NAMES[o.kind]), Hud.cost_text(o.cost)]
+	return Lang.t("Anulować %s? Zwrot: %s") % [BuildingLook.own_short(o.kind), Hud.cost_text(o.cost)]
 
 
 # --- Układ ----------------------------------------------------------------------------------------

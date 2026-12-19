@@ -25,6 +25,7 @@ Dane i logika świata zamku (poza bitwą i UI). Tu żyje **ekonomia**, budowa i 
 | `attack_pick.gd` | Skład wyprawy wybrany przez gracza: limity, kolejność zamku, zapis (#653, #659, ADR 0063) |
 | `unit_types.gd` | Klasy jednostek, statystyki, koszty |
 | `unit_look.gd` | Nazwy jednostek według władcy: siedem wikińskich (#1214), ikony w `PixelIcons.VIKING_UNITS` |
+| `building_look.gd` | Nazwy budynków gracza wikinga: „Długi dom” i „Kamień runiczny” (#1215), rysunki w `VikingBuildingArt` |
 | `scouting.gd` / `scout_config.gd` | Zwiad (#28): misja z Chaty tropicieli, wynik z seeda, raporty |
 | `target_refresh.gd` | Płatne odświeżenie celów Wyprawy (#313): cena 5, 5, 7, 9…, licznik dzienny do północy |
 | `save_game.gd` | Zapis/odczyt stanu zamku |

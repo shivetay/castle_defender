@@ -359,6 +359,8 @@ var _bot_start_serial := 0
 var _bot_late := false
 ## Zwiad na gracza czeka na odpowiedź `scout` (#28): cel i długość z ekranu celów.
 var _scout_target: TargetSearch.Target
+## Władca gracza, do którego poszedł start ataku (z karty celu): odpowiedź serwera go nie podaje, a plan rysuje jego styl.
+var _start_ruler := ""
 var _scout_duration := 0
 ## Do kolejnego pytania serwera o raport zwiadu na gracza (s).
 var _scout_poll_s := 0.0
@@ -501,7 +503,8 @@ func _ready() -> void:
 	var keep_missing := grid.keep_id() == 0
 	_refresh_terrain()
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain))
-	textures.warm_up()
+	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
+	textures.styled(identity.ruler if identity != null else "").warm_up()
 	castle_layer = CastleLayer.new()
 	add_child(castle_layer)
 	animations = CastleAnimations.new()
@@ -804,7 +807,6 @@ func _ready() -> void:
 	new_season_panel.look_pick_requested.connect(_on_look_pick)
 	info_popup = InfoPopup.new()
 	layer.add_child(info_popup)  # dostaje dotyk przed panelami
-	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
 	hud.portrait_pressed.connect(_on_portrait_pressed)
 	hud.tax_pressed.connect(_on_tax_pressed)
 	hud.tax_percent_pressed.connect(_on_tax_percent_pressed)
@@ -1613,7 +1615,7 @@ func _tick() -> void:
 	if not deserted.is_empty():
 		_save()
 	for o in done:
-		hud.message = Lang.t("Ukończono: %s, poziom %s") % [BuildingTypes.name_of(o.kind, research, o.level),
+		hud.message = Lang.t("Ukończono: %s, poziom %s") % [BuildingLook.own_name(o.kind, research, o.level),
 				BuildConfig.short_level(o.kind, o.level)]
 		# Dwór rośnie tylko przebudową na nową epokę (ADR 0123)
 		if o.kind == BuildingTypes.Kind.MANOR:
@@ -1793,7 +1795,7 @@ func _refresh_preview() -> void:
 func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	var blocker := p.blocker(grid)
 	if blocker != 0:
-		return Lang.t("Tu stoi %s") % Lang.t(BuildingTypes.NAMES[grid.kinds[blocker]])
+		return Lang.t("Tu stoi %s") % BuildingLook.own_name(grid.kinds[blocker])
 	if result == BuildQueue.Result.NEEDS_TECH and BuildConfig.is_unlocked(p.kind, research):
 		# technologia poziomu po drodze do epoki budowy (#664), np. U3 dla Kaplicy
 		var level := BuildQueue.new_level(p.kind, p.age)
@@ -1801,11 +1803,11 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 		for lv in range(BuildConfig.start_level(p.kind), level + 1):
 			for code in BuildQueue.missing_techs(p.kind, lv, research):
 				techs.append(code)
-		return Lang.t("%s wymaga technologii %s") % [BuildingTypes.name_of(p.kind, research, level), ", ".join(techs)]
+		return Lang.t("%s wymaga technologii %s") % [BuildingLook.own_name(p.kind, research, level), ", ".join(techs)]
 	if result == BuildQueue.Result.NEEDS_TECH:
 		return _tech_hint(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and _lacks_water(p.anchor, p.kind):
-		return Lang.t(WATER_HINT) % Lang.t(BuildingTypes.NAMES[p.kind])
+		return Lang.t(WATER_HINT) % BuildingLook.own_name(p.kind)
 	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.PLATFORM:
 		return Lang.t(PLATFORM_HINT)
 	return queue.message(result)
@@ -1841,7 +1843,7 @@ func _on_preview_confirmed() -> void:
 	_preview = null
 	_cursor_ok = true
 	_cursor = grid.segment_rect(queue.placed_id)
-	hud.message = Lang.t("Budowa: %s, %s") % [BuildingTypes.name_of(p.kind, research, queue.orders.back().level),
+	hud.message = Lang.t("Budowa: %s, %s") % [BuildingLook.own_name(p.kind, research, queue.orders.back().level),
 			Hud.format_time(queue.orders.back().duration_ms)]
 	_save()
 	_schedule_gift_build()
@@ -1980,10 +1982,10 @@ func _on_build_panel_closed() -> void:
 static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0,
 		ruler: String = "") -> String:
 	if kind == BuildingTypes.Kind.TROPHY:
-		return Lang.t("%s: bez kosztu, staje od razu") % Lang.t(BuildingTypes.NAMES[kind])
+		return Lang.t("%s: bez kosztu, staje od razu") % BuildingLook.own_name(kind)
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.has_segments(kind) else 1
-	return "%s: %s, %s" % [BuildingTypes.name_of(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
+	return "%s: %s, %s" % [BuildingLook.own_name(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
 			Hud.format_time(BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler) * n)]
 
 
@@ -2005,7 +2007,7 @@ func _lacks_water(cell: Vector2i, kind: int) -> bool:
 ## Komunikat o brakującej technologii, np. „Chata myśliwego: zbadaj G18 Łowiectwo”.
 func _tech_hint(kind: int) -> String:
 	var tech := BuildConfig.required_tech(kind)
-	return Lang.t("%s: zbadaj %s %s") % [Lang.t(BuildingTypes.NAMES[kind]), tech, TechTree.tech_name(tech)]
+	return Lang.t("%s: zbadaj %s %s") % [BuildingLook.own_name(kind), tech, TechTree.tech_name(tech)]
 
 
 func _select(id: int) -> void:
@@ -2032,7 +2034,7 @@ func _show_kind(kind: int) -> void:
 	_deselect()
 	highlight.show_kind(kind)
 	camera.show_rect(KindHighlight.bounds_of(grid, ids), HIGHLIGHT_INSET)
-	hud.message = Lang.t(HIGHLIGHT_MESSAGE) % [BuildingTypes.name_of(kind, research, grid.top_level(kind)), ids.size()]
+	hud.message = Lang.t(HIGHLIGHT_MESSAGE) % [BuildingLook.own_name(kind, research, grid.top_level(kind)), ids.size()]
 
 
 ## Pokaż w panelu budowy (#1224): panel już się schował, a tryb budowy (panel otwarty przez Zmień) się kończy.
@@ -2841,6 +2843,8 @@ func _send_player_start(target: TargetSearch.Target, front: int, sizes: Array[in
 	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of, sizes):
 		_starting = false
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+	else:
+		_start_ruler = target.ruler
 
 
 func _on_player_attack_started(start: Dictionary, error: String) -> void:
@@ -2877,6 +2881,7 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 	if pc == null:
 		hud.message = Lang.t("Zamek gracza jest nieczytelny. Wybierz inny cel")
 		return
+	pc.target.grid.ruler = Rulers.innate_id(_start_ruler)  # styl budynków odkrytych zwiadem (#1215)
 	_open_target(pc.target, pc)
 	hud.message = Lang.t("Zamek gracza: zaplanuj atak w %d min") % PlayerCastle.PLAN_LIMIT_MIN
 
@@ -4185,7 +4190,7 @@ func _on_queue_cancel(id: int) -> void:
 	var o := queue.order_for(id)
 	if o == null:
 		return
-	var title := Lang.t(BuildingTypes.NAMES[o.kind])
+	var title := BuildingLook.own_name(o.kind)
 	queue.cancel(grid, economy, id, _now_ms())
 	hud.message = Lang.t("Anulowano: %s, surowce wróciły") % title
 	if grid.market_id() == 0:
@@ -4219,7 +4224,7 @@ func _on_build_slot_requested(kind: int) -> void:
 		hud.message = queue.message(result)
 		return
 	build_panel.building_slots = queue.building_slots
-	hud.message = Lang.t("Nowe miejsce za %d Zł: %s, limit %d") % [price, BuildingTypes.name_of(kind),
+	hud.message = Lang.t("Nowe miejsce za %d Zł: %s, limit %d") % [price, BuildingLook.own_name(kind),
 			queue.count_limit(grid, kind)]
 	_save()
 	queue_redraw()
@@ -4435,7 +4440,7 @@ func _on_train_requested(unit: int, squad_id: int) -> void:
 	if result == Recruitment.Result.OK:
 		hud.message = Lang.t("Szkolenie: %s, oddział %s (%s)") % [UnitLook.own_short(unit),
 				RecruitPanel.squad_label(recruitment, unit, recruitment.last_squad),
-				Lang.t(BuildingTypes.NAMES[grid.kinds[recruitment.last_building]])]
+				BuildingLook.own_name(grid.kinds[recruitment.last_building])]
 		# kolejne jednostki domyślnie do tego samego oddziału, póki ma miejsce
 		var keep := recruitment.free_in_squad(recruitment.last_squad) > 0
 		recruit_panel.target_squad = recruitment.last_squad if keep else recruitment.default_squad(unit)
@@ -6052,7 +6057,7 @@ func _refresh_card() -> void:
 		_card_ruin_s = ruin_second(ruins.remaining_ms(_selected_id, now))
 	hud.card_needs = upgrade_needs(kind, level, grid.manor_level(), pending, research)
 	hud.card_needs_ok = upgrade_needs_ok(kind, level, grid.manor_level(), pending, research)
-	var title := segment_title(BuildingTypes.name_of(kind, research, level), length)
+	var title := segment_title(BuildingLook.own_full_name(kind, research, level), length)
 	if kind == BuildingTypes.Kind.TROPHY:
 		var t := grid.trophies.get(_selected_id, Vector3i.ZERO) as Vector3i
 		title = TrophyNet.title(t.x, t.z)
@@ -6316,7 +6321,7 @@ func _on_seal_pressed() -> void:
 	var result := queue.order_build(grid, economy, cell, kind, _now_ms(), research)
 	if result == BuildQueue.Result.OK:
 		seal_check.prune(grid)
-		hud.message = Lang.t("Uszczelnianie: %s, %s") % [Lang.t(BuildingTypes.NAMES[kind]),
+		hud.message = Lang.t("Uszczelnianie: %s, %s") % [BuildingLook.own_name(kind),
 				Hud.format_time(_build_time(kind, BuildConfig.start_level(kind), grid.ruler_perk, grid.ruler))]
 		_save()
 	elif result == BuildQueue.Result.NEEDS_TECH:
@@ -6340,7 +6345,7 @@ func _on_demolish_armed() -> void:
 ## Środkowy przycisk karty: Anuluj dla budynku w kolejce, inaczej Rozbierz (Dworu i donżonu nie można).
 func _on_middle_button() -> void:
 	_tick()
-	var title := Lang.t(BuildingTypes.NAMES[grid.kinds[_selected_id]])
+	var title := BuildingLook.own_name(grid.kinds[_selected_id])
 	var trophy := grid.kinds[_selected_id] == BuildingTypes.Kind.TROPHY
 	if queue.has_order(_selected_id):
 		queue.cancel(grid, economy, _selected_id, _now_ms())
@@ -6415,7 +6420,7 @@ func _draw_facing_ghost(frame: Rect2i) -> void:
 	if _preview == null or _selected_id != 0 or not frame.has_area() or not BuildingTypes.points_out(_preview.kind):
 		return
 	var level := BuildQueue.new_level(_preview.kind, _preview.age)
-	var tex := textures.draw_building(_preview.kind, level, BuildingTypes.State.INTACT, _preview.facing_on(grid))
+	var tex := textures.styled(grid.ruler).draw_building(_preview.kind, level, BuildingTypes.State.INTACT, _preview.facing_on(grid))
 	draw_texture(tex, Vector2(frame.position * TerrainMap.CELL), Color(1, 1, 1, PREVIEW_GHOST_ALPHA))
 
 

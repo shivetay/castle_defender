@@ -188,10 +188,12 @@ const LAST_DRAWN_LEVEL := 15
 const LAST_ART_LEVEL := 20
 
 
+## `style` i `snowy`: budynki wikinga (VikingBuildingArt, #1215) i ich dachy pod śniegiem; bez stylu `snowy` nic nie zmienia.
 static func make_image(kind: int, level: int, state: int, mask: int = 0, vertical: bool = false,
-		lean: int = Lean.NONE, cells: Vector2i = Vector2i.ZERO) -> Image:
+		lean: int = Lean.NONE, cells: Vector2i = Vector2i.ZERO,
+		style: VikingBuildingArt.Style = VikingBuildingArt.Style.NONE, snowy: bool = false) -> Image:
 	if level <= 0 or not BuildConfig.is_gold_building(kind):
-		return _make_image(kind, level, state, mask, vertical, lean, cells)
+		return _make_image(kind, level, state, mask, vertical, lean, cells, style, snowy)
 	# budynek złota (#1036, ADR 0148) ma 3 poziomy na epokę: rysunek z poziomu tej samej epoki w skali 5 poziomów
 	# (w epoce I co drugi: 1, 3, 5), a w rogu tyle sztab złota, ile poziomów epoki, bo poziomy epok II–V nie różnią się
 	# rysunkiem bryły; epoki V i VI mają bryłę IV.5 (LAST_ART_LEVEL), więc ich sztaby są wyższe o rząd na epokę
@@ -200,7 +202,7 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 	for i in BuildConfig.level_age(kind, level) - 3:
 		bar.push_front("Gg")
 	var img := _make_image(kind, Ages.total_level(BuildConfig.level_age(kind, level), local * 2 - 1), state, mask,
-			vertical, lean, cells)
+			vertical, lean, cells, style, snowy)
 	if state != BuildingTypes.State.RUBBLE:
 		for i in local:
 			HouseKit.stamp(img, Vector2i(1 + 3 * i, img.get_height() - 1 - bar.size()), bar)
@@ -208,12 +210,17 @@ static func make_image(kind: int, level: int, state: int, mask: int = 0, vertica
 
 
 static func _make_image(kind: int, level: int, state: int, mask: int, vertical: bool, lean: int,
-		cells: Vector2i) -> Image:
+		cells: Vector2i, style: VikingBuildingArt.Style, snowy: bool) -> Image:
 	var v := vertical and kind == BuildingTypes.Kind.GATE
 	var sz := image_size(kind, v, cells)
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
 	if level <= 0:
 		_draw_site(img, kind, mask, lean)
+		return img
+	var look := VikingBuildingArt.look_of(kind, level, state, style, snowy)
+	if look != null and VikingBuildingArt.draws(kind, lean if can_lean(kind) else Lean.NONE):
+		VikingBuildingArt.draw(img, look, kind, v)
+		_apply_state(img, kind, state, mask, level)
 		return img
 	if kind == BuildingTypes.Kind.TROPHY:
 		# Trofeum sezonu (#822, ADR 0109): poziom rysunku niesie ligę i miejsce zwycięzcy (trophy_level), bez epok
@@ -283,6 +290,8 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 	if AgeIiiBuildingArt.draws(kind, level):
 		# kamienne budowle epoki III (#103, ADR 0026): własny rysunek na każdym poziomie 11–15
 		AgeIiiBuildingArt.draw(img, kind, Ages.local_level(level), mask, v, state, age)
+		if look != null:
+			VikingBuildingArt.dress(img, look, kind, lean)
 		_apply_state(img, kind, state, mask, state_level)
 		if has_outline(kind):
 			_outline_and_light(img)
@@ -346,23 +355,23 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 				AgeIiBuildingArt.draw_wayside_shrine(img, lv)
 		BuildingTypes.Kind.TAX_COLLECTOR:
 			# Poborca (#372) ma jeden poziom: od razu izba z kominem i drugim oknem (warsztat poziomu 3), nie wiata
-			_draw_workshop(img, kind, 3, ln, mirror)
+			_draw_workshop(img, kind, 3, ln, mirror, look)
 		BuildingTypes.Kind.STAKES:
 			# tylko epoka II (poziomy 6–10, BuildConfig.LAST_LEVEL)
 			AgeIiBuildingArt.draw_stakes(img, Ages.local_level(level))
 		BuildingTypes.Kind.GOLD_FOUNDRY:
-			_draw_workshop(img, kind, lv, ln, mirror)
+			_draw_workshop(img, kind, lv, ln, mirror, look)
 			# Mennica (#1039): poziomy 7+ budynku złota rysują się w epoce III i dalej (make_image), a zamiast pieca
 			# i form stoją prasa menniczna i skrzynie monet
 			if age >= 2:
 				_draw_mint_press(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
 		BuildingTypes.Kind.EXCHANGE:
-			_draw_workshop(img, kind, lv, ln, mirror)
+			_draw_workshop(img, kind, lv, ln, mirror, look)
 			# Bank (#1041): zamiast lady kantora kamienny skarbiec z kolumnami i okutymi drzwiami, przed nim skrzynie monet
 			if bank:
 				_draw_bank_vault(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
 		_:
-			_draw_workshop(img, kind, lv, ln, mirror)
+			_draw_workshop(img, kind, lv, ln, mirror, look)
 	if mirror:
 		# połacie narysowano już z odwróconym światłem (HouseKit.roof, `flip`), więc po odbiciu jasne są od zachodu
 		img.flip_x()
@@ -371,6 +380,8 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 	if age > 0 and kind != BuildingTypes.Kind.MANOR and kind != BuildingTypes.Kind.CHAPEL \
 			and kind != BuildingTypes.Kind.STAKES:
 		_age_ii_marks(img, kind, age)
+	if look != null:
+		VikingBuildingArt.dress(img, look, kind, lean)
 	# poziom tylko dla Kaplicy (#391, gruz z kamienia); reszta jak dotąd, bez zmian w gruzie umocnień
 	_apply_state(img, kind, state, mask, state_level if kind == BuildingTypes.Kind.CHAPEL else 0)
 	if has_outline(kind):
@@ -1355,7 +1366,7 @@ static func yard_rect(kind: int, sz: Vector2i) -> Rect2i:
 ## 4 najwyższa z większym rekwizytem, 5 z proporcem w rogu dachu i tarczą przy wejściu.
 ## `mirrored`: obraz zostanie odbity w poziomie (przybudówka przy murze z prawej).
 static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.NONE,
-		mirrored: bool = false) -> void:
+		mirrored: bool = false, look: VikingBuildingArt.Look = null) -> void:
 	var size := img.get_size()
 	# większy budynek (#340): bryła rośnie o nadmiar ponad 2×2, rekwizyt zostaje przy prawej krawędzi
 	var extra := size - Vector2i(16, 16)
@@ -1387,7 +1398,9 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 		doors = 3
 	elif kind == BuildingTypes.Kind.WAREHOUSE:
 		doors = 2
-	var front := _house(img, parts, roof_ramp(kind), roof_texture(kind), mirrored, 17 + kind, wall,
+	var ramp := roof_ramp(kind) if look == null else VikingBuildingArt.house_roof(look, kind)
+	var tex := roof_texture(kind) if look == null else VikingBuildingArt.house_tex(look, kind)
+	var front := _house(img, parts, ramp, tex, mirrored, 17 + kind, wall,
 			is_house(kind) and lean == Lean.NONE, 1 if level < 3 else 2, lean, doors)
 	var body: Rect2i = parts[0][0]
 	if shape == Shape.HEARTH and lean == Lean.NONE:

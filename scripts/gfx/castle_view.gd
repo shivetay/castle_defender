@@ -22,7 +22,7 @@ class Drawing:
 		points.append(p)
 
 
-## Rysunek budynku `id` z tekstur z `textures`.
+## Rysunek budynku `id` z tekstur z `plain`.
 ## `states` (id → BuildingTypes.State) to stan zniszczeń w trwającej bitwie (BattleView.states_of);
 ## budynek spoza słownika jest cały. Bez tego zburzony odcinek muru wyglądał w bitwie na cały,
 ## a jednostki przechodziły przez wyłom, którego nie było widać. Poza własnym stanem rysunek zależy tylko od stanu
@@ -30,9 +30,11 @@ class Drawing:
 ## `hidden` (id → true) to budynki pominięte, np. zakryte mgłą w planie ataku (#28).
 ## `banner`: liga proporca Kwatery weteranów na Donżonie (#817, ADR 0113), -1 bez proporca. Własny zamek bierze ją
 ## z odblokowań i wyboru w Skarbcu, zamek innego gracza z jego pokazu (`showcase.legacy`, #832); bot nie ma proporca.
-static func drawing_of(grid: BuildGrid, textures: BuildingTextures, id: int, states: Dictionary = {},
+## Styl budynków (wiking, #1215) idzie za władcą zamku (BuildGrid.ruler).
+static func drawing_of(grid: BuildGrid, plain: BuildingTextures, id: int, states: Dictionary = {},
 		hidden: Dictionary = {}, banner: int = -1) -> Drawing:
 	var out := Drawing.new()
+	var textures := plain.styled(grid.ruler)
 	var kind := display_kind(grid, id)
 	var level := display_level(grid, id)
 	var state := int(states.get(id, BuildingTypes.State.INTACT))
@@ -45,6 +47,9 @@ static func drawing_of(grid: BuildGrid, textures: BuildingTextures, id: int, sta
 	out.shadow = textures.shadow(kind, level, state, mask, vertical, lean, cells)
 	_add_wall_stubs(out, grid, textures, id, states, hidden)
 	out.add(textures.draw_building(kind, level, state, mask, vertical, lean, cells, banner), out.at)
+	var shield := VikingBuildingArt.shield_for(textures.style, kind, level, state, grid.buildings[id].position)
+	if shield != null:
+		out.add(shield, out.at + Vector2(VikingBuildingArt.SHIELD_AT))
 	_add_eaves(out, grid, textures, id, states, hidden)
 	return out
 

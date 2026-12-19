@@ -18,6 +18,11 @@ var festive := false:
 			festive = on
 			_clear()
 
+## Budynki wikinga (#1215): styl całego cache, ustawia go tylko styled().
+var style := VikingBuildingArt.Style.NONE
+## Osobne cache stylów wikingów: własny zamek i cel ataku mogą mieć naraz różne.
+var _styled: Dictionary[int, BuildingTextures] = {}
+
 var _cache: Dictionary[int, ImageTexture] = {}
 ## Zamalowana część obrazu każdej tekstury (do przyklejania budynków do murów, #149).
 var _used: Dictionary[int, Rect2i] = {}
@@ -39,6 +44,22 @@ var _grounds: Dictionary[int, ImageTexture] = {}
 var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 ## Lampki świąteczne (#729) z tym samym kluczem co tekstura.
 var _lights: Dictionary[int, Array] = {}
+
+
+## Tekstury zamku władcy `ruler`: te same albo osobny cache w stylu wikinga, z tym samym motywem zimy. Rysowanie zamku
+## (CastleView.drawing_of), światła i proporce biorą je same z BuildGrid.ruler.
+func styled(ruler: String) -> BuildingTextures:
+	var want := VikingBuildingArt.style_of(ruler)
+	if want == style or style != VikingBuildingArt.Style.NONE:
+		return self
+	var out: BuildingTextures = _styled.get(want)
+	if out == null:
+		out = BuildingTextures.new()
+		out.style = want
+		_styled[want] = out
+	out.winter = winter
+	out.festive = festive
+	return out
 
 
 ## Poziom rysunku: 0–5 jak poziom w epoce I, a wszystkie poziomy kolejnej epoki to jeden rysunek
@@ -132,7 +153,7 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 	var k := key(kind, lv, state, m, v, ln, cells, b)
 	var tex: ImageTexture = _cache.get(k)
 	if tex == null:
-		var img := BuildingArt.make_image(kind, lv, state, m, v, ln, BuildingArt.footprint(kind, cells))
+		var img := BuildingArt.make_image(kind, lv, state, m, v, ln, BuildingArt.footprint(kind, cells), style, winter)
 		BuildingArt.draw_veteran_banner(img, b)
 		_used[k] = img.get_used_rect()
 		_flags[k] = find_flags(img)

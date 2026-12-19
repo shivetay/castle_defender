@@ -28,7 +28,7 @@ func show_castle(grid: BuildGrid, textures: BuildingTextures, under: Dictionary[
 		states: Dictionary = {}, hidden: Dictionary = {}, banner: int = -1) -> bool:
 	# hasze słowników, a nie licznik zmian: poziomy budynków zmienia też BuildQueue, wprost w siatce
 	var key: Array = [grid.get_instance_id(), grid.buildings.hash(), grid.kinds.hash(), grid.levels.hash(),
-			grid.facings.hash(), grid.trophies.hash(), grid.decoy_level, textures.get_instance_id(), textures.winter, textures.festive,
+			grid.facings.hash(), grid.trophies.hash(), grid.decoy_level, grid.ruler, textures.get_instance_id(), textures.winter, textures.festive,
 			under.hash(), hidden.hash(), banner]
 	if key == _key:
 		if states == _states:

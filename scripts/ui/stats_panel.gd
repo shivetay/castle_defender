@@ -193,7 +193,7 @@ static func source_text(grid: BuildGrid, icon: int, index: int) -> String:
 			for id: int in grid.kinds:
 				if grid.kinds[id] == kind:
 					level = maxi(level, int(grid.levels.get(id, 0)))
-		names.append(BuildingTypes.name_of(kind, null, level))
+		names.append(BuildingLook.own_name(kind, null, level))
 	return ", ".join(names)
 
 
@@ -295,7 +295,7 @@ static func morale_parts(grid: BuildGrid, research: Research, plan: DefensePlan,
 	var out: Array = [[Lang.t("Start"), BattleConfig.MORALE_START]]
 	var chapel := BattleConfig.chapel_morale(grid)
 	if chapel > 0:
-		out.append([BuildingTypes.short_name_of(BuildingTypes.Kind.CHAPEL, chapel_level(grid)), chapel])
+		out.append([BuildingLook.own_short(BuildingTypes.Kind.CHAPEL, chapel_level(grid)), chapel])
 	if research != null and research.is_done("U1"):
 		out.append([TechTree.tech_name("U1"), BattleConfig.MORALE_U1_DEFENDERS])
 	if research != null and research.is_done("U3"):
