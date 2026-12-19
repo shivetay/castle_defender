@@ -15,6 +15,7 @@ const MISSION_HEADER := "W drodze"
 const REPORTS_HEADER := "Raporty"
 const NO_MISSION := "Nikt nie jest w drodze"
 const NO_REPORTS := "Brak raportów"
+const MORE_LABEL := "Dalej"
 const WAITING := "Zwiad wrócił: czekam na raport"
 
 const MISSION_H := 18
@@ -134,6 +135,11 @@ static func more_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.research_rect(view, right)
 
 
+## Pierwszy raport po Dalej: następna strona, po ostatniej znów pierwsza.
+static func next_first(count: int, fit: int, start: int) -> int:
+	return 0 if start + fit >= count else start + fit
+
+
 ## Cel pod punktem przy `count` raportach; Dalej tylko, gdy nie mieszczą się na stronie. Dotyk panelu nic nie robi.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, count: int) -> int:
 	if close_rect(view, right).has_point(p):
@@ -177,7 +183,7 @@ func activate(t: int) -> void:
 			close()
 		Target.MORE:
 			var view := get_viewport_rect().size if is_inside_tree() else Vector2(320, 180)
-			first = QueuePanel.next_first(scouting.reports.size(), rows_fit(view), first)
+			first = next_first(scouting.reports.size(), rows_fit(view), first)
 
 
 # --- Rysowanie ------------------------------------------------------------------------------------
@@ -204,7 +210,7 @@ func _draw() -> void:
 	for slot in mini(fit, list.size() - first):
 		_draw_report(row_rect(content_left, content_right, slot), list[first + slot])
 	if list.size() > fit:
-		PixelUi.framed_button(self, more_rect(view, content_right), Lang.t(QueuePanel.MORE_LABEL), ta,
+		PixelUi.framed_button(self, more_rect(view, content_right), Lang.t(MORE_LABEL), ta,
 				_pressed == Target.MORE, false)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(StatsPanel.CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)

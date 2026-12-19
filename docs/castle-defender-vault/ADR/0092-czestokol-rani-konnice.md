@@ -1,6 +1,6 @@
 # ADR 0092: Częstokół rani i spowalnia konnicę atakującego
 
-- **Status:** przyjęty
+- **Status:** przyjęty; stawianie pojedynczo (punkt 1) zastąpione przez [[ADR/0193-odcinki-zasiekow|ADR 0193]]
 - **Data:** 2026-12-04
 - **Issue:** #390 (z #102; uzupełnia [[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]])
 

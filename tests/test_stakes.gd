@@ -9,6 +9,7 @@ const U := UnitTypes.Unit
 const R := EconomyConfig.Res
 const SIDE := Battle.Side
 const T0 := 1_000_000
+const MAIN := preload("res://scripts/main.gd")
 const MIGRATION := "res://supabase/migrations/20261208100000_stakes.sql"
 
 
@@ -96,7 +97,7 @@ func test_building_data() -> bool:
 			"za Fosą wodną")
 	assert_true(BuildingTypes.is_passable(K.STAKES), "przechodni")
 	assert_true(not BuildingTypes.is_moat(K.STAKES), "to nie fosa")
-	assert_true(not BuildingTypes.has_segments(K.STAKES), "tylko pojedyncze kratki")
+	assert_true(BuildingTypes.has_segments(K.STAKES), "odcinki 1-3 kratek (ADR 0193)")
 	assert_eq(BuildConfig.start_level(K.STAKES), Ages.total_level(1, 1), "od poziomu 1 epoki II")
 	assert_eq(BuildConfig.max_level(K.STAKES, 20), 10, "najwyżej II.5, także przy Dworze epoki IV")
 	assert_eq(BuildConfig.max_level(K.STAKES, 8), 8, "nie ponad Dwór")
@@ -136,6 +137,52 @@ func test_order_needs_o4_and_age_two() -> bool:
 	assert_eq(q.order_build(grid, e, cell, K.STAKES, T0, _research(["O4"])), BuildQueue.Result.OK, "z O4 tak")
 	assert_eq(q.orders[0].level, 6, "zlecenie od razu na II.1")
 	assert_eq(before - e.amounts[R.WOOD], 170, "koszt II.1")
+	return true
+
+
+## Odcinek 3 kratek (ADR 0193): jedno zlecenie od razu na II.1, materiały i czas ×3 plus 3 zł, potem ulepszenie całości.
+func test_order_segment() -> bool:
+	var q := BuildQueue.new()
+	var e := _rich()
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	grid.place(grid.manor_spot(grid.terrain.size), K.MANOR, 7)
+	var c := Vector2i(-1, -1)
+	for y in grid.terrain.size:
+		for x in grid.terrain.size:
+			if c.x < 0 and not grid.segment_cells(Vector2i(x, y), K.STAKES, 3, false).is_empty():
+				c = Vector2i(x, y)
+	assert_true(c.x >= 0, "jest miejsce na odcinek")
+	var before := e.amounts.duplicate()
+	assert_eq(q.order_build(grid, e, c, K.STAKES, T0, _research(["O4"]), 3, false), BuildQueue.Result.OK, "zlecone")
+	assert_eq(q.orders.size(), 1, "jedno zlecenie")
+	assert_eq(q.orders[0].level, 6, "od razu na II.1")
+	assert_eq(q.orders[0].duration_ms, 3 * BuildConfig.time_ms(K.STAKES, 6), "czas ×3")
+	var paid: Array[int] = []
+	for res in before.size():
+		paid.append(int(before[res]) - int(e.amounts[res]))
+	assert_eq(paid, [510, 0, 255, 3] as Array[int], "materiały ×3 i 3 zł")
+	var ids := grid.segment_ids(grid.building_at(c))
+	assert_eq(ids.size(), 3, "kratki w jednym odcinku")
+	var now := T0 + q.orders[0].duration_ms
+	q.update(now, grid, e)
+	for id in ids:
+		assert_eq(grid.levels[id], 6, "ukończona kratka")
+	assert_eq(q.order_upgrade(grid, e, ids[1], now, _research(["O4"])), BuildQueue.Result.OK, "ulepszenie odcinka")
+	assert_eq(q.orders[0].extra_ids.size(), 2, "ulepszenie obejmuje 3 kratki")
+	return true
+
+
+func test_hud_shows_segment_buttons() -> bool:
+	var hud := Hud.new()
+	hud.selected_kind = K.STAKES
+	hud.set_building(true)
+	assert_true(hud.shows_segment(), "przyciski odcinka przy Zasiekach")
+	hud.segment_length = 3
+	assert_eq(hud.build_length(), 3, "wybrane 3 kratki")
+	hud.free()
+	var msg := MAIN.build_message(K.STAKES, RulerPerks.Perk.NONE, 3)
+	assert_true(msg.contains(Hud.cost_text(BuildConfig.new_cost(K.STAKES, 6, 3))), "koszt odcinka w komunikacie")
+	assert_true(PixelFont.text_width(msg) <= Hud.MESSAGE_MAX_WIDTH, "komunikat mieści się w pasku")
 	return true
 
 

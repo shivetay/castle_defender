@@ -106,7 +106,7 @@ func test_pin_ad_card() -> bool:
 	panel.claim_requested.connect(func(id: int) -> void: asked.append(id))
 	panel.ad_requested.connect(func(id: int, res: int) -> void: asked.append([id, res]))
 	var view := Vector2(320, 180)
-	var card := ShopPanel.card_rect(view, 0, 0)
+	var card := ShopPanel.offer_rects(view, 0, panel.shown_groups()[0].offers)[0]
 	var t := panel.target_at(ShopPanel.pin_rect(card).get_center(), view)
 	assert_eq(t, ShopPanel.pin_target(-2004), "dotyk pinezki reklamy")
 	panel.activate(t)
@@ -236,7 +236,7 @@ func test_pin_on_card_layout() -> bool:
 	var panel := ShopPanel.new()
 	panel.open(Economy.new(0))
 	panel.set_groups(_catalog(), true)
-	var first := ShopPanel.card_rect(view, 0, 0)
+	var first := ShopPanel.offer_rects(view, 0, panel.shown_groups()[0].offers)[0]
 	assert_eq(panel.target_at(ShopPanel.pin_rect(first).get_center(), view), ShopPanel.pin_target(10), "dotyk pinezki")
 	assert_eq(panel.target_at(ShopPanel.button_rect(first).get_center(), view), ShopPanel.Target.CARD + 10,
 			"przycisk karty dalej działa")

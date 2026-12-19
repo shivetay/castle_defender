@@ -1,6 +1,6 @@
 extends TestCase
 ## Ekran Skład wyprawy (#653, #659, ADR 0063) w najwyżej 4 falach (#691, ADR 0070, ADR 0172): oddziały do fal w limitach, zakładki
-## fal, licznik, strony listy i cele dotyku. Bez rysowania: sama logika panelu i układ w 320×180.
+## fal, suma z ikonami, przewijanie i cele dotyku. Bez rysowania: sama logika panelu i układ w 320×180.
 
 const U := UnitTypes.Unit
 const VIEW := Vector2(320, 180)
@@ -85,12 +85,13 @@ func test_fresh_army_fills_third_wave() -> bool:
 	var p := _picker(rec, AttackPick.new().resolve_waves(rec, [] as Array[int], caps), caps)
 	assert_eq(p.waves, [[1, 2, 3, 4, 5], [], [], []], "na początku tylko fala 1")
 	p._activate(ArmyPicker.Target.TAB + 1)
-	assert_eq(p.page_ids(), [6, 7, 8, 9, 10, 11] as Array[int], "pusta fala: najpierw wolne")
+	assert_eq(p.page_ids().slice(0, 4), [6, 7, 8, 9] as Array[int], "pusta fala: najpierw wolne")
 	p._activate(ArmyPicker.Target.ROW)
-	assert_eq(p.page_ids()[0], 6, "wiersze nie skaczą po dotknięciu")
-	p.page = 1
+	assert_eq(p.page_ids()[0], 6, "kafelki nie skaczą po dotknięciu")
+	p._activate(ArmyPicker.Target.DOWN)
+	assert_eq(p.first_row, 1, "lista przewinięta")
 	p._activate(ArmyPicker.Target.TAB + 2)
-	assert_eq(p.page, 0, "zakładka wraca na 1. stronę")
+	assert_eq(p.first_row, 0, "zakładka wraca na górę listy")
 	p._activate(ArmyPicker.Target.ROW + 1)
 	p._activate(ArmyPicker.Target.ROW)
 	assert_eq(p.waves, [[1, 2, 3, 4, 5], [6], [8, 7], []], "wolne oddziały w fali 3")
@@ -125,64 +126,89 @@ func test_tabs_switch_and_confirm() -> bool:
 	return true
 
 
-func test_counter_fits_and_counts() -> bool:
+func test_totals_fit_and_count() -> bool:
 	var rec := Recruitment.new()
 	var a := rec.add_squad(U.AXE_WARRIOR, 10)
 	var b := rec.add_squad(U.BALLISTA, 1)
-	var text := ArmyPicker.counter_text(rec, [[a], [b]], [8, 999, 999] as Array[int])
-	assert_eq(text, "Razem: 151 ludzi, miejsca 11/999, Ży 26/999", "ludzie (#862), miejsca i żywność obu fal (ADR 0145: ×2)")
-	assert_true(PixelFont.text_width(text) <= int(RIGHT - LEFT), "licznik mieści się w 320 px")
+	var caps: Array[int] = [8, 999, 999]
+	var sum := ArmyPicker.totals(rec, [[a], [b]])
+	assert_eq(sum, [151, 11, 26] as Array[int], "ludzie (#862), miejsca i żywność obu fal (ADR 0145: ×2)")
+	assert_eq(ArmyPicker.total_text(sum, caps, 0), "151 ludzi", "ludzie bez limitu")
+	assert_eq(ArmyPicker.total_text(sum, caps, 1), "11/999", "miejsca względem limitu")
+	var room := ArmyPicker.next_rect(VIEW, RIGHT).position.x - LEFT
+	assert_true(ArmyPicker.totals_width([9999, 999, 9999] as Array[int], [8, 999, 9999] as Array[int]) < room,
+			"suma nie wchodzi pod Dalej")
 	for t: String in [ArmyPicker.HINT, ArmyPicker.EMPTY_HINT, ArmyPicker.GAP_HINT, ArmyPicker.FULL_HINT]:
 		assert_true(PixelFont.text_width(t) <= int(RIGHT - LEFT), "podpowiedź mieści się: %s" % t)
 	return true
 
 
-## Zakładki „Fala N L/L” przy najwyższym limicie epoki: cel dotyku co najmniej 12×12, bez nakładania na tytuł
-## i na siebie, nad listą, w granicach treści.
+## Zakładki „Fala N L/L” przy najwyższym limicie epoki, po polsku i angielsku: cel dotyku co najmniej 12×12, bez
+## nakładania na wstęgę i na siebie, nad listą, w granicach treści.
 func test_tabs_layout() -> bool:
 	var limit := 8
-	var title_end := LEFT + PixelFont.text_width(ArmyPicker.TITLE)
-	var last_end := title_end
-	for i in BattleConfig.ATTACK_WAVES:
-		var r := ArmyPicker.tab_rect(i, RIGHT, limit)
-		assert_true(r.size.x >= 12 and r.size.y >= 12, "zakładka co najmniej 12×12")
-		assert_true(r.position.x > last_end, "zakładka za tytułem i za poprzednią")
-		assert_true(r.end.y + PixelUi.TAB_JOIN <= ArmyPicker.row_rect(LEFT, RIGHT, 0).position.y, "nad listą")
-		assert_true(PixelFont.text_width(ArmyPicker.tab_label(i, limit, limit)) <= int(r.size.x) - 2, "napis się mieści")
-		assert_eq(ArmyPicker.target_at(r.get_center(), VIEW, LEFT, RIGHT, 0, 1, limit), ArmyPicker.Target.TAB + i,
-				"dotyk w falę %d" % (i + 1))
-		last_end = r.end.x
-	assert_true(last_end <= RIGHT, "w granicach treści")
-	var row := ArmyPicker.row_rect(LEFT, RIGHT, 0)
-	var box := ArmyPicker.box_rect(row)
-	assert_true(row.encloses(box), "kwadrat fali w wierszu")
-	assert_true(PixelFont.text_width(ArmyPicker.order_text(16)) < row.size.x / 4, "kolejność wąska")
+	Lang.load_translations()
+	for locale: String in ["en", "pl"]:
+		Lang.locale = locale
+		var last_end := PixelUi.ribbon_rect(ArmyPicker.panel_rect(VIEW, LEFT, RIGHT), Lang.t(ArmyPicker.TITLE), false,
+				PixelIcons.BATTLE_SWORD).end.x
+		for i in BattleConfig.ATTACK_WAVES:
+			var r := ArmyPicker.tab_rect(i, RIGHT, limit)
+			assert_true(r.size.x >= 12 and r.size.y >= 12, "zakładka co najmniej 12×12")
+			assert_true(r.position.x > last_end, "%s: zakładka za wstęgą i za poprzednią" % locale)
+			assert_true(r.end.y + PixelUi.TAB_JOIN <= ArmyPicker.LIST_Y, "nad listą")
+			assert_true(PixelFont.text_width(ArmyPicker.tab_label(i, limit, limit)) <= int(r.size.x) - 4, "napis się mieści")
+			assert_eq(ArmyPicker.target_at(r.get_center(), VIEW, LEFT, RIGHT, 0, 1, limit), ArmyPicker.Target.TAB + i,
+					"dotyk w falę %d" % (i + 1))
+			last_end = r.end.x
+		assert_true(last_end <= RIGHT, "w granicach treści")
 	return true
 
 
-func test_pages_and_touch_targets() -> bool:
+## Kafelki w 2 kolumnach w panelu, strzałki tylko przy przepełnionej liście, przewijanie o rząd.
+func test_scroll_and_touch_targets() -> bool:
+	var fit := ArmyPicker.rows_fit(VIEW)
+	assert_true(fit >= 4, "co najmniej 4 rzędy (jest %d)" % fit)
 	var rec := Recruitment.new()
-	for i in ArmyPicker.ROWS + 2:
+	for i in fit * ArmyPicker.COLS + 3:
 		rec.add_squad(U.AXE_WARRIOR, 1)
-	var p := _picker(rec, [] as Array[int], [8, 99, 99] as Array[int])
-	assert_eq(ArmyPicker.page_count(p.ids.size()), 2, "8 oddziałów na 2 stronach")
-	assert_eq(p.page_ids().size(), ArmyPicker.ROWS, "pełna pierwsza strona")
-	p.page = 1
-	assert_eq(p.page_ids(), p.rows_order.slice(ArmyPicker.ROWS), "reszta na drugiej")
-	var row := ArmyPicker.row_rect(LEFT, RIGHT, ArmyPicker.ROWS - 1)
-	assert_true(row.size.y >= 12, "wiersz co najmniej 12 px")
-	assert_true(row.end.y < ArmyPicker.counter_y(VIEW), "lista nad licznikiem")
-	assert_true(ArmyPicker.counter_y(VIEW) + PixelFont.LINE <= Hud.row_y(VIEW), "licznik nad przyciskami")
-	assert_eq(ArmyPicker.target_at(row.get_center(), VIEW, LEFT, RIGHT, ArmyPicker.ROWS, 2),
-			ArmyPicker.Target.ROW + ArmyPicker.ROWS - 1, "dotyk w wiersz")
+	var p := _picker(rec, [], [8, 99, 99] as Array[int])
+	assert_eq(p.page_ids().size(), fit * ArmyPicker.COLS, "pełny ekran kafelków")
+	assert_eq(ArmyPicker.max_first_row(p.ids.size(), fit), 2, "dwa rzędy do przewinięcia")
+	for i in 3:
+		p._activate(ArmyPicker.Target.DOWN)
+	assert_eq(p.first_row, 2, "w dół do końca")
+	assert_eq(p.page_ids(), p.rows_order.slice(2 * ArmyPicker.COLS), "reszta po przewinięciu")
+	p._activate(ArmyPicker.Target.UP)
+	assert_eq(p.first_row, 1, "w górę o rząd")
+	var inner := ArmyPicker.panel_rect(VIEW, LEFT, RIGHT).grow(-PixelUi.PANEL_BORDER)
+	var last := ArmyPicker.tile_rect(LEFT, RIGHT, fit * ArmyPicker.COLS - 1, true)
+	assert_true(last.size.y >= 12 and inner.encloses(last), "kafelek ≥ 12 px w panelu")
+	assert_true(last.encloses(ArmyPicker.box_rect(last)), "kwadrat fali na kafelku")
+	for r: Rect2 in [ArmyPicker.up_rect(RIGHT), ArmyPicker.down_rect(VIEW, RIGHT)]:
+		assert_true(inner.encloses(r) and not r.intersects(last), "strzałka obok kafelków")
+	assert_true(not ArmyPicker.tile_rect(LEFT, RIGHT, 0, true).intersects(ArmyPicker.tile_rect(LEFT, RIGHT, 1, true)),
+			"kolumny się nie stykają")
+	assert_eq(ArmyPicker.target_at(last.get_center(), VIEW, LEFT, RIGHT, fit * ArmyPicker.COLS, p.ids.size()),
+			ArmyPicker.Target.ROW + fit * ArmyPicker.COLS - 1, "dotyk w kafelek")
+	assert_eq(ArmyPicker.target_at(ArmyPicker.down_rect(VIEW, RIGHT).get_center(), VIEW, LEFT, RIGHT, 0, p.ids.size()),
+			ArmyPicker.Target.DOWN, "strzałka w dół")
+	assert_eq(ArmyPicker.target_at(ArmyPicker.up_rect(RIGHT).get_center(), VIEW, LEFT, RIGHT, 0, 2),
+			ArmyPicker.Target.NONE, "krótka lista bez strzałek")
 	assert_eq(ArmyPicker.target_at(ArmyPicker.next_rect(VIEW, RIGHT).get_center(), VIEW, LEFT, RIGHT, 0, 1),
 			ArmyPicker.Target.NEXT, "Dalej")
-	assert_eq(ArmyPicker.target_at(ArmyPicker.page_rect(VIEW, LEFT).get_center(), VIEW, LEFT, RIGHT, 0, 1),
-			ArmyPicker.Target.NONE, "bez stron nie ma przycisku strony")
 	p.free()
 	return true
 
 
-func test_row_text() -> bool:
-	assert_eq(ArmyPicker.row_text(U.AXE_WARRIOR, 5), "%s: 5" % UnitTypes.unit_name(U.AXE_WARRIOR), "rodzaj i liczba")
+## Nazwa każdej jednostki mieści się na najwęższym kafelku przed liczbą i kolejnością, po polsku i angielsku.
+func test_tile_names_fit() -> bool:
+	var w := ArmyPicker.tile_rect(LEFT, RIGHT, 0, true).size.x
+	Lang.load_translations()
+	for locale: String in ["en", "pl"]:
+		Lang.locale = locale
+		for unit in UnitTypes.count():
+			var name := ArmyPicker.tile_name(unit, w)
+			assert_true(PixelFont.text_width(name) <= ArmyPicker.name_width(w), "%s: „%s” mieści się" % [locale, name])
+	assert_eq(ArmyPicker.count_text(5), "×5", "liczba w oddziale")
 	return true
