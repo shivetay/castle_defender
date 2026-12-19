@@ -415,3 +415,15 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** `supabase/tests/database/recruit_after_losses_test.sql` i `train_after_losses_test.sql`, padają bez
   poprawek (sprawdzone w CI).
   `economy_hidden` zapisuje teraz w logu serwera surowiec i liczby. Poprawka: `20270503100000_recruit_after_losses.sql`.
+
+### L27: nowy wygląd ofert w Targu nie trafił do wydania (19.12.2026, zgłoszenie)
+
+- **Objaw:** w 0.26.0 szerokie oferty mają wielki przycisk i pusty bok, choć PR ze straganami (#1180) jest scalony.
+- **Początek:** #1180 scalił się do `feat/platnosci-klient` 17.12 o 11:32, a ta gałąź poszła dalej (#1178) już o 10:21.
+  Zmiana została na gałęzi, z której nic już nie szło do `main`.
+- **Dlaczego przeszło:** GitHub pokazuje taki PR jako scalony, a nic nie sprawdza, czy commit doszedł do `main`. Zasada
+  „stos scala się od góry” jest w `CLAUDE.md` od #559, ale pilnuje jej tylko człowiek.
+- **Rodzeństwo:** przejrzano 682 scalone PR-y od 12.11.2026. Tak samo przepadł #703 (Kolejka, wybór armii i poczta
+  w ramkach epoki), do osobnego przeniesienia. #550, #744, #970 i #1115 trafiły na `main` kolejnymi PR-ami.
+- **Strażnik:** układu straganu pilnują `test_stall_layout` i `test_pile_icons`. Automatu, który wykryje scalony PR poza
+  `main`, jeszcze nie ma; błąd potwierdzono przez `git merge-base --is-ancestor` i zrzuty przed i po.
