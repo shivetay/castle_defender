@@ -851,7 +851,7 @@ static func arrow_dir(t: int) -> Vector2i:
 	return Vector2i.ZERO
 
 
-## Czy w trybie budowy widać przyciski odcinka (wybrany wał, palisada albo fosa, #371, #665).
+## Czy w trybie budowy widać przyciski odcinka (wybrane umocnienie z BuildingTypes.has_segments, #371, #665).
 func shows_segment() -> bool:
 	return building and BuildingTypes.has_segments(selected_kind)
 
@@ -900,7 +900,7 @@ static func age_label(age: int) -> String:
 	return Ages.age_name(age)
 
 
-## Długość odcinka do zlecenia: wybrana dla wału, palisady i fosy, 1 dla innych budynków.
+## Długość odcinka do zlecenia: wybrana przy BuildingTypes.has_segments, 1 dla innych budynków.
 func build_length() -> int:
 	return segment_length if shows_segment() else 1
 
