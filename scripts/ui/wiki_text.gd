@@ -185,10 +185,14 @@ static func unit_body(unit: int) -> PackedStringArray:
 	var next := UnitTypes.successor(unit)
 	if next >= 0:
 		out.append(Lang.t("Rozwija się w: %s.") % UnitTypes.unit_name(next))
-	out.append(squad_line(unit))
+	if not UnitTypes.is_support(unit):
+		out.append(squad_line(unit))
 	out.append_array(chain_lines(unit))
-	out.append_array(counter_lines(unit))
-	if UnitTypes.SCOUT_ONLY.has(unit):
+	if not UnitTypes.is_support(unit):
+		out.append_array(counter_lines(unit))
+	if UnitTypes.is_support(unit):
+		out.append(Lang.t("Jednostka spoza armii: nie zajmuje miejsc w limicie, nie broni zamku. Głód jej nie zabiera."))
+	elif UnitTypes.SCOUT_ONLY.has(unit):
 		out.append(Lang.t("Tylko zwiad: nie idzie do ataku i nie broni zamku."))
 	elif not UnitTypes.in_defense(unit):
 		out.append(Lang.t("Tylko w ataku: nie broni zamku."))
@@ -540,6 +544,11 @@ static func class_entries() -> Array[Entry]:
 	healer.body.append(Lang.t("W ataku umie tylko Szturm frontalny. Działa też w obronie."))
 	healer.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.HEALERS)))
 	out.append(healer)
+	var wounded := Entry.new(Lang.t("Ranni po bitwie"), -1)
+	wounded.body.append(Lang.t("Po badaniu Zielarstwo część poległych wraca po bitwie do swojego oddziału. Ilu, podaje opis badania."))
+	wounded.body.append(Lang.t("Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku."))
+	wounded.body.append(Lang.t("Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy."))
+	out.append(wounded)
 	var bayonet := Entry.new(Lang.t("Bagnet"), -1)
 	bayonet.body.append(Lang.t("Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie."))
 	bayonet.body.append(Lang.t("Nie działa ze stanowiska na murze ani przeciw wrogom na murze."))

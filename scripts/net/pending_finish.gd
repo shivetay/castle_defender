@@ -22,6 +22,8 @@ var body: Dictionary = {}
 var fallen := 0
 ## Ranni w ludziach (#862), którzy wrócili do oddziałów (#108), do okna wyniku; plik sprzed #108 bez pola: 0.
 var healed := 0
+## Czy z armią pojechał namiot medyka (#642), do okna wyniku; plik sprzed #642 bez pola: nie.
+var tent := false
 ## Wynik wyprawy na zamek-bota (#425): wraca na serwer drogą rankingu PvE, bez okna wyniku i bez ruin.
 var bot := false
 ## Numer zamku-bota tej wyprawy (#417, ADR 0023): odblokowanie wstrzymane do odpowiedzi serwera przetrwa
@@ -41,7 +43,7 @@ func blocks_start(online: bool) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "healed": healed, "bot": bot,
+	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "healed": healed, "tent": tent, "bot": bot,
 			"bot_idx": bot_idx}
 
 
@@ -68,6 +70,7 @@ static func from_dict(d: Dictionary) -> PendingFinish:
 	p.fallen = maxi(0, int(f)) if f is int or f is float else 0
 	var h: Variant = d.get("healed", 0)
 	p.healed = maxi(0, int(h)) if h is int or h is float else 0
+	p.tent = d.get("tent", false) is bool and bool(d.get("tent", false))
 	return p
 
 

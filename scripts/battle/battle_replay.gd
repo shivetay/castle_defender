@@ -13,6 +13,8 @@ var result: BattleResult
 var loot: Array[int] = []
 ## Koniec ataku (unix s).
 var at_s := 0
+## Czy z atakującym jechał namiot medyka (#642): sam rysunek przy jego starcie.
+var tent := false
 
 
 ## Powtórka z odpowiedzi `attack_replay` (po AttackReplay.parse_response) albo null, gdy kopia, plan albo fale
@@ -39,6 +41,7 @@ static func from_response(d: Dictionary) -> BattleReplay:
 	r.result = d.get("result") as BattleResult
 	r.loot.assign(d.get("loot", []) as Array)
 	r.at_s = int(d.get("at_s", 0))
+	r.tent = d.get("tent") == true
 	return r if r.result != null else null
 
 

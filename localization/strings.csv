@@ -916,8 +916,8 @@ Przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.,"Near him, climbing a ladde
 "Machina naciągowa z 3-8 kratek: najpierw ostrokoły i drewno, obszar 3×3 (jednostki 50%), co 3 s.","Torsion engine, 3-8 tiles: stockades and wood first, 3×3 area (units 50%), every 3 s."
 "Bije budynki wewnątrz murów z 3-9 kratek, obszar 3×3 (jednostki 50%), co 4 s.","Hits buildings inside the walls from 3-9 tiles, 3×3 area (units 50%), every 4 s."
 "Kamień 80 z 4-12 kratek co 6 s. Bije tylko mury, ostrokoły i wrota.","Stone 80 from 4-12 tiles every 6 s. Hits only walls, stockades and gates."
-Nie walczy. Jedzie pod mur i przyjmuje ostrzał (wejście na mur wkrótce).,Does not fight. Rolls to the wall and draws fire (wall boarding soon).
-Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.,Fights in melee like light infantry (sapping soon). A Mantlet shields him from arrows.
+Nie walczy. Wiezie pod mur 6 piechurów i wysadza ich za murem.,Does not fight. Carries 6 infantry to the wall and lands them behind it.
+"Bije wręcz, a podkopem wali odcinek muru. Kot osłania go przed strzałami.",Fights in melee and brings down a wall section by sapping. A Mantlet shields him from arrows.
 "Pika z 2 kratek, ×2 przeciw konnicy. Łamie szarżę. Następca Halabardnika.","Pike from 2 tiles, ×2 against cavalry. Breaks charges. Succeeds the Halberdier."
 "Hakownica z 5 kratek, mocny strzał, ale wolne przeładowanie. Następca Kusznika.","Hook gun from 5 tiles, strong shot but slow reload. Succeeds the Crossbowman."
 "Tani najemnik z toporem: po drabinie o 30% szybciej, ×1,5 przeciw drewnu. Następca Topornika.","Cheap mercenary with an axe: 30% faster up ladders, ×1.5 against wood. Succeeds the Axeman."
@@ -1010,7 +1010,7 @@ zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
 "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia",Artillery tower (from lvl 16): a cannon when a Powder house stands
 budynek Barbakan (wkrótce),building Barbican (soon)
-Mur obniżony (od poz. 16): -40% obrażeń od kul (efekt wkrótce),Low wall (from lvl 16): -40% damage from shot (effect soon)
+Mur obniżony (od poz. 16): -40% obrażeń od kul,Low wall (from lvl 16): -40% damage from shot
 "+20% drewna, warunek przejścia I → II","+20% wood, needed for I → II"
 +15% żywności,+15% food
 budynek Chata łowczego,building Huntsman's lodge
@@ -2526,7 +2526,7 @@ skrót:Cyrulik,Barber
 Zioła,Herbs
 Opatrunki,Dressings
 Nie walczy. Idzie za swoimi i leczy najciężej rannego do 2 kratek od siebie.,Does not fight. Follows your men and heals the worst wounded within 2 tiles.
-Od epoki III; zioła z żywności i opatrunki z lnu dla Cyrulika,From Age III; herbs from food and dressings from flax for the Barber-surgeon
+Od epoki III; zioła z żywności i opatrunki z lnu dla Cyrulika i Namiotu medyka,From Age III; herbs from food and dressings from flax for the Barber-surgeon and the Medic tent
 Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie.,Healing in battle: follows your men and heals the worst wounded nearby.
 Leczenie w bitwie,Healing in battle
 Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie.,The Barber-surgeon does not fight. It follows the nearest fighting squad and heals the worst wounded nearby.
@@ -2603,4 +2603,24 @@ Tempo,Speed
 Obrażenia,Damage
 Kolce (O3),Spikes (O3)
 Wytrzymałość,Durability
+Szpital,Hospital
+skrót:Szpital,Hospital
+Namiot medyka,Medic tent
+skrót:Namiot med.,Medic tent
+"Masz %d z %d. Jeden jedzie z atakiem, poza limitem armii.","You have %d of %d. One rides with an attack, outside the army limit."
+"Od epoki III, jeden na zamek; szkoli Namiot medyka (po wygranej wraca więcej rannych)","From Age III, one per castle; trains the Medic tent (more wounded return after a win)"
+"Nie walczy. Po wygranym ataku wraca więcej rannych, po przegranym namiot przepada.","Does not fight. After a won attack more wounded return; after a lost one the tent is gone."
+"budynek Szpital, jednostka Namiot medyka: po wygranym ataku wraca więcej rannych","building Hospital, unit Medic tent: more wounded return after a won attack"
+Najwyżej 3 namioty w zamku,At most 3 tents in the castle
+wróci %d%% rannych,%d%% wounded return
+"brak, zrób w Szpitalu","none, make one in the Hospital"
+Namiot medyka szkolisz w Szpitalu,Train the Medic tent in the Hospital
+Namiot medyka wrócił z armią,The Medic tent came back with the army
+Namiot medyka przepadł,The Medic tent is lost
+Namiot jeszcze nie wrócił. Ruszysz bez niego,The tent is not back yet. You go without it
+"Jednostka spoza armii: nie zajmuje miejsc w limicie, nie broni zamku. Głód jej nie zabiera.","A unit outside the army: takes no places in the limit and does not defend the castle. Hunger does not take it."
+Ranni po bitwie,Wounded after a battle
+"Po badaniu Zielarstwo część poległych wraca po bitwie do swojego oddziału. Ilu, podaje opis badania.","With Herbalism researched, part of the fallen return to their squad after a battle. The research says how many."
+"Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku.","The Hospital trains the Medic tent. In the Raid party you choose whether one rides with the attack. After a win more wounded return and the tent comes back to the castle."
+"Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy.","After a lost attack the tent is gone. It does not work in defence or in Watchtower waves."
 "W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców.","Attackers in the water are exposed: the defender's arrows and cannonballs hit them harder, more with each moat level. Foes on a Carpenter's footbridge are not exposed. It works best within range of towers and shooters."

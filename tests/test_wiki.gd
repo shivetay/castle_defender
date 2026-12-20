@@ -209,7 +209,8 @@ func test_unit_entry_numbers() -> bool:
 	assert_true(buckler.contains("W zamku epoki IV zamiast tego: Miecz 1, Puklerz żelazny 1."), "koszt w epoce IV")
 	var digits := RegEx.create_from_string("[0-9]")
 	for e in WikiText.entries(S.UNITS):
-		assert_true(_text(e).contains("Oddział: do ") and (_text(e).contains("Koszt miejsca: ")
+		var tent := e.title == UnitTypes.unit_name(U.MEDIC_TENT)  # poza armią, bez oddziału (#642)
+		assert_true((tent or _text(e).contains("Oddział: do ")) and (_text(e).contains("Koszt miejsca: ")
 				or _text(e).contains("Koszt sztuki: ")), "%s: oddział i koszt" % e.title)
 		for line in e.body:
 			if line.begins_with("Oddział:") or line.begins_with("Koszt ") or line.begins_with("W zamku epoki"):
@@ -238,6 +239,9 @@ func test_unit_special_counters() -> bool:
 	var healer := _text(_find(units, UnitTypes.unit_name(U.BARBER_SURGEON)))
 	assert_true(healer.contains("leczy najciężej rannego") and healer.contains("Kaplica"), "Cyrulik: leczenie i Kaplica (#470)")
 	assert_true(not healer.contains("Kapliczka"), "Kapliczka go nie szkoli")
+	var tent := _text(_find(units, UnitTypes.unit_name(U.MEDIC_TENT)))
+	assert_true(tent.contains("Szpital") and tent.contains("spoza armii") and tent.contains("Złoto 25"), "Namiot medyka: Szpital, poza armią, złoto (#642)")
+	assert_true(not tent.contains("Oddział:") and not tent.contains("Dobrze bije"), "namiot bez oddziału i bez walki")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.RAM))).contains("bez przewag"), "Taran: machina")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.TRACKER))).contains("Tylko zwiad"), "Tropiciel: zwiad")
 	return true
@@ -425,6 +429,9 @@ func test_class_entries() -> bool:
 			"machiny Strzelca wyborowego bez Cieśli i Górnika (#964)")
 	var healing := _text(_find(classes, "Leczenie w bitwie"))
 	assert_true(healing.contains("jeden Cyrulik") and healing.contains("Nie leczy Cyrulików, machin"), "hasło Leczenie w bitwie (#470)")
+	var wounded := _text(_find(classes, "Ranni po bitwie"))
+	assert_true(wounded.contains("Zielarstwo") and wounded.contains("Namiot medyka") and wounded.contains("przepada"),
+			"hasło Ranni po bitwie (#642)")
 	var targets := _text(_find(classes, "Cele w ataku"))
 	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców") and targets.contains("donżon"),
 			"hasło Cele w ataku: baszta, Gospodarka i Wytwórcy, donżon (ADR 0185)")

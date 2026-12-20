@@ -108,7 +108,7 @@ static func producers(res: int) -> Array[int]:
 static func army(grid: BuildGrid, recruitment: Recruitment, research: Research = null) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var limit := Recruitment.army_limit(grid)
-	var used := recruitment.army_size() + recruitment.orders.size()
+	var used := recruitment.army_size() + recruitment.training_size()
 	# ludzie według klasy (#862, ADR 0121); limit liczy miejsca w oddziałach
 	out.append(Lang.t("W armii %s, w szkoleniu %s") % [RecruitmentConfig.men_text(recruitment.army_men()),
 			RecruitmentConfig.men_text(recruitment.training_men())])

@@ -667,7 +667,7 @@ w sekcji „Następny etap”.
   Kolejka budowy kończy budowy i badanie w porządku czasu, więc premia liczy się od chwili zbadania.
   Badanie wymaga też gotowego budynku badań swojej gałęzi (#165, `ResearchConfig.BRANCH_BUILDINGS`):
   Atak bada się w Koszarach, Obronę, Gospodarkę, Użyteczne i Specjalne w Dworze, bo Targu, Kaplicy,
-  Szpitala, Arsenału, Wieży sygnałowej i Sztabu jeszcze nie ma. Dom zwiadowców przejmie Specjalne
+  Arsenału, Wieży sygnałowej i Sztabu jeszcze nie ma, a Szpital (#642) tylko szkoli. Dom zwiadowców przejmie Specjalne
   od epoki II, ale nie S3, które go odblokowuje. Ekran badań pokazuje brakujący budynek na czerwono.
 - `scripts/world/goods_config.gd` (`GoodsConfig`): 22 towary epok I–II (skóry, kość, ścięgna, pióra, len,
   zbroje, przeszywanice, tarcze, mokre skóry na Taran, broń drzewcowa, cięciwy, łuki, strzały, siodła,
@@ -1228,6 +1228,11 @@ w sekcji „Następny etap”.
   walczącym oddziałem i co sekundę leczy o 3 najciężej ranną jednostkę w promieniu 2 kratek. Nie leczy Cyrulików, machin
   ani wozów. Migracja `barber_surgeon` idzie przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji
   przed APK.
+- **Szpital i namiot medyka** (#642, ADR 0194, liczby tymczasowe): po U7 (epoka III, wymaga U2 i U13) staje jeden Szpital,
+  który szkoli namioty medyka za drewno, złoto, zioła i opatrunki. Zamek ma ich najwyżej 3, poza limitem armii. W Składzie
+  wyprawy gracz zaznacza, czy namiot jedzie z atakiem: po wygranej wraca 25% poległych zamiast 10%, a po przegranej namiot
+  przepada. Symulacja go nie zna (bez nowego `sim_version`), a rannych i stratę liczy serwer. Migracja `medic_tent`
+  i Edge Functions `start_attack` oraz `attack_replay` idą przed wydaniem gry.
 - **Fałszywe ślady i Fałszywe stanowiska** (#448, ADR 0188): po S4 (epoka II) gracz wskazuje na ekranie Obrona kratkę,
   na której zwiad wroga zobaczy wybrany oddział. Po S6 (epoka III) stawia do 2 makiet, które zwiad i atakujący widzą jak
   Baszty, a każda daje 2 fałszywe pułapki. Raport zwiadu ma prawdziwy poziom budynku. Migracja `false_positions` idzie

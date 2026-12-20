@@ -109,6 +109,8 @@ Deno.serve(async (req) => {
     // #872: władcy sezonowi obu stron z chwili startu (null: powtórka jak dotąd)
     attacker_ruler: rulers.attacker_ruler,
     defender_ruler: rulers.defender_ruler,
+    // #642: z atakiem jechał namiot medyka (sam rysunek w powtórce)
+    tent: row.tent === true,
     result: row.result ?? {},
     loot: row.loot ?? [0, 0, 0, 0],
     finished_at: row.finished_at,

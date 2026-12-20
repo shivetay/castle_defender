@@ -16,10 +16,10 @@ select plan(53);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 51, '51 rodzajów jednostek');
+select is(private.unit_count(), 52, '52 rodzaje jednostek');
 select is((select array_agg(private.unit_class(u) order by u) from generate_series(47, 50) u), '{-1, -1, -1, -1}'::integer[], 'inżynieria');
-select is((select array_agg(private.unit_carry(u) order by u) from generate_series(47, 51) u), '{0, 0, 0, 0, 0}'::integer[], 'udźwig 0');
-select is((select array_agg(private.unit_upkeep(u) order by u) from generate_series(47, 51) u), '{8, 8, 6, 4, 0}'::integer[],
+select is((select array_agg(private.unit_carry(u) order by u) from generate_series(47, 50) u), '{0, 0, 0, 0}'::integer[], 'udźwig 0');
+select is((select array_agg(private.unit_upkeep(u) order by u) from generate_series(47, 50) u), '{8, 8, 6, 4}'::integer[],
   'utrzymanie w żywności na godzinę');
 select is((select array_agg(private.train_ms(u, 1) order by u) from generate_series(47, 50) u),
   '{120000, 120000, 120000, 120000}'::bigint[], 'szkolenie 120 s na poziomie 1');
