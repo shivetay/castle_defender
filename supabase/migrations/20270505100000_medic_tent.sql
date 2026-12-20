@@ -1021,8 +1021,8 @@ begin
                 or (v_kind = 51 and private.json_int(v_squads -> j -> 1, 0, 1000) is distinct from 51) then
               continue;
             end if;
-          -- bez wykluczenia po id: oddział z kolejki ma już tylko to, co zostało, a powtórzone id (spreparowany
-          -- zapis, serwer ich nie odrzuca) nie chowa jednostek przed resztą poległych
+          -- bez wykluczenia po id: oddział z kolejki ma już tylko to, co zostało, a zapis z powtórzonym id
+          -- odrzuca potem castles_check_army (castle_army_problem)
           elsif v_kind is null
               or private.json_int(v_squads -> j -> 1, 0, 1000) is distinct from v_kind
               or (v_id = any (v_garrison)) <> v_pass then
