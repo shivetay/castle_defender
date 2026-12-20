@@ -835,6 +835,10 @@ begin
 end;
 $$;
 revoke all on function private.castle_army_problem(jsonb) from public, anon, authenticated;
+-- begin_attack (service_role) sprawdza wojsko tą funkcją, a limit namiotów liczy army_paid z army_owned: sam odczyt
+-- podanego zapisu, dla gracza dalej zamknięty
+grant execute on function private.army_paid(jsonb) to service_role;
+grant execute on function private.army_owned(jsonb) to service_role;
 
 -- ---- namiot w ataku ----
 

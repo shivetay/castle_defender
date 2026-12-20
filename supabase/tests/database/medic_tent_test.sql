@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(70);
+select plan(71);
 
 -- Zamek epoki III: Dwór III.1, budynki `p_more`, oddziały, towary {towar: ilość} i badania ponad progi epok.
 create function pg_temp.castle(p_more jsonb default '[]', p_squads jsonb default '[]', p_goods jsonb default '{}',
@@ -291,6 +291,7 @@ select throws_ok($$select * from public.begin_bot_attack('00000000-0000-0000-000
   '42501', null, 'ani begin_bot_attack');
 select throws_ok($$select * from public.attack_replay('00000000-0000-0000-0000-0000000642a2', '00000000-0000-0000-0000-0000000642a2')$$,
   '42501', null, 'ani attack_replay');
+select throws_ok($$select private.army_paid('{}')$$, '42501', null, 'ani nie woła army_paid');
 select throws_ok($$delete from private.castle_army_pending$$, '42501', null, 'ani nie skasuje czekającej straty');
 reset role;
 
