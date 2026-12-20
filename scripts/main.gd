@@ -366,8 +366,9 @@ var _bot_late := false
 var _late_tent := false
 ## Zwiad na gracza czeka na odpowiedź `scout` (#28): cel i długość z ekranu celów.
 var _scout_target: TargetSearch.Target
-## Władca gracza, do którego poszedł start ataku (z karty celu): odpowiedź serwera go nie podaje, a plan rysuje jego styl.
-var _start_ruler := ""
+## Gracz, do którego poszedł start ataku (karta celu): odpowiedź serwera nie podaje władcy, a plan rysuje jego styl;
+## przy odmowie „cel niedostępny” jego karta szarzeje.
+var _start_target: TargetSearch.Target = null
 var _scout_duration := 0
 ## Do kolejnego pytania serwera o raport zwiadu na gracza (s).
 var _scout_poll_s := 0.0
@@ -2865,7 +2866,7 @@ func _send_player_start(target: TargetSearch.Target, front: int, sizes: Array[in
 		_starting = false
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 	else:
-		_start_ruler = target.ruler
+		_start_target = target
 
 
 func _on_player_attack_started(start: Dictionary, error: String) -> void:
@@ -2897,12 +2898,14 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 		return
 	if not error.is_empty():
 		hud.message = AttackStart.error_message(error)
+		if AttackStart.target_gone(error):
+			target_picker.mark_gone(_start_target)
 		return
 	var pc := PlayerCastle.from_start(start, _player_army, _now_s(), grid.age())
 	if pc == null:
 		hud.message = Lang.t("Zamek gracza jest nieczytelny. Wybierz inny cel")
 		return
-	pc.target.grid.ruler = Rulers.innate_id(_start_ruler)  # styl budynków odkrytych zwiadem (#1215)
+	pc.target.grid.ruler = Rulers.innate_id(_start_target.ruler if _start_target != null else "")  # styl budynków odkrytych zwiadem (#1215)
 	_open_target(pc.target, pc)
 	hud.message = Lang.t("Zamek gracza: zaplanuj atak w %d min") % PlayerCastle.PLAN_LIMIT_MIN
 

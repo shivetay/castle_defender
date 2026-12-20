@@ -195,6 +195,48 @@ func test_plan_enabled_for_players() -> bool:
 	return true
 
 
+## Karta celu, na którego serwer odmówił ataku (target_out_of_range i pokrewne): szara, z napisem „Cel niedostępny”,
+## bez Planuj i Zwiadu na niej; nowa lista z serwera zaczyna od czystych kart.
+func test_gone_target_card() -> bool:
+	var w := int(TargetPicker.card_width(LEFT, RIGHT))
+	var p := TargetPicker.new()
+	var sent: Array = []
+	p.player_chosen.connect(func(t: TargetSearch.Target) -> void: sent.append(["atak", t.player_id]))
+	p.scout_requested.connect(func(t: TargetSearch.Target, _d: int) -> void: sent.append(["zwiad", t.player_id]))
+	p.scout_enabled = true
+	p.open(2, true)
+	p.set_players([_player()] as Array[TargetSearch.Target], true)
+	var player := p.targets[0]
+	assert_true(not p.is_gone(player), "świeża karta dostępna")
+	p.mark_gone(player)
+	assert_true(p.is_gone(player), "karta po odmowie serwera")
+	assert_true(not p.is_gone(p.targets[1]), "inne karty bez zmian")
+	assert_true(not p.plan_enabled(), "Planuj szary na niedostępnym celu")
+	assert_true(not p.scout_ready(), "Zwiad szary na niedostępnym celu")
+	p._activate(T.PLAN)
+	p.scout_time_open = true
+	p._activate(T.SCOUT)
+	assert_eq(sent, [], "niedostępny cel nie idzie do serwera")
+	p._activate(T.CARD + 1)
+	assert_true(p.plan_enabled() and p.scout_ready(), "inna karta działa")
+	var line: Array = TargetPicker.card_lines(player, w, Vector2i(Scouting.Mark.INTEL, 100), true)[3]
+	assert_eq(line[1], TargetPicker.GONE_TEXT, "napis zamiast zwiadu")
+	assert_true((line[0] as Vector2).x + PixelFont.text_width(line[1] as String) <= w, "napis mieści się")
+	for l: Array in TargetPicker.card_lines(player, w, Vector2i(Scouting.Mark.NONE, 0), true):
+		assert_eq(l[2], TargetPicker.GONE_COLOR, "cała karta szara")
+	p.mark_gone(TargetSearch.bot_target(2))
+	assert_true(not p.is_gone(TargetSearch.bot_target(2)), "bot nigdy nie znika")
+	p.begin_refresh()
+	p.set_players([_player()] as Array[TargetSearch.Target], true)
+	assert_true(not p.is_gone(p.targets[0]), "nowa lista: karta znów dostępna")
+	p.mark_gone(p.targets[0])
+	p.open(2, true)
+	p.set_players([_player()] as Array[TargetSearch.Target], true)
+	assert_true(not p.is_gone(p.targets[0]), "ponowne otwarcie czyści stan")
+	p.free()
+	return true
+
+
 ## Przycisk „Nowe” (#313): nad Botami, z dala od Planuj i od innych przycisków, z ceną w napisie,
 ## także przy odsłoniętym czasie zwiadu.
 func test_refresh_button_layout() -> bool:

@@ -130,6 +130,17 @@ func test_server_error_message_is_not_network() -> bool:
 	return true
 
 
+## Odmowy „cel niedostępny” szarzeją kartę celu; inne (tarcza, doba, armia, sieć) jej nie ruszają.
+func test_target_gone_codes() -> bool:
+	for code: String in ["target_out_of_range", "target_not_found", "defense_invalid"]:
+		assert_true(AttackStart.target_gone(code), code)
+		assert_eq(AttackStart.error_message(code), "Ten cel jest już niedostępny. Szukaj jeszcze raz", code)
+	for code: String in ["target_shielded", "target_busy", "target_recent", "army_not_owned",
+			SupabaseClient.NETWORK_ERROR, SupabaseClient.SERVER_ERROR, ""]:
+		assert_true(not AttackStart.target_gone(code), code)
+	return true
+
+
 ## #639: koniec sezonu ma własny komunikat, który mieści się w pasku.
 func test_season_closing_message() -> bool:
 	var msg := AttackStart.error_message(AttackStart.SEASON_CLOSING)
