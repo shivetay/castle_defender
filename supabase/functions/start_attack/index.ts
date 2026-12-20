@@ -18,6 +18,8 @@
 // #1147 (ADR 0172): od 3 fal żądanie niesie też `waves` (liczby oddziałów w falach), a odpowiedź je oddaje.
 // #601 (ADR 0084): pole `side` (0..3) to pierwsza strona startu na zamek-bota. Od ADR 0127 pierwszy start jest zawsze
 // domyślny i baza odrzuca każde `side` jako `bad_side`; odpowiedź oddaje zapisaną stronę (`side`, bez klucza: domyślna).
+// #642 (ADR 0194): pole `tent` mówi tylko, czy z atakiem jedzie namiot medyka. Wolny namiot w zamku sprawdza baza
+// (`tent_not_owned`), a rannych i stratę namiotu liczy serwer z przyjętego wyniku.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { attackRulers } from "../_shared/attack_rulers.ts";
@@ -29,7 +31,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "waves", "side", "revenge_of"]);
+const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "waves", "side", "revenge_of", "tent"]);
 // jak w launch_attack: AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99 (MAX_GENERAL z _shared/generals.ts)
 const MAX_ORDERS = 8;
 // #1147: BattleConfig.ATTACK_WAVES
@@ -60,6 +62,8 @@ const ERRORS: Record<string, number> = {
   target_not_found: 404,
   attacker_not_found: 404,
   army_not_owned: 400,
+  // #642: w kopii zamku na serwerze nie ma wolnego namiotu medyka (jedzie już z innym atakiem albo przepadł)
+  tent_not_owned: 409,
   bad_army: 400,
   bad_target: 400,
   self_attack: 400,
@@ -163,6 +167,12 @@ Deno.serve(async (req) => {
     waves = b.waves as number[];
   }
 
+  // #642: namiot medyka przy każdym celu; bez pola (starszy klient) nie jedzie
+  if (b.tent !== undefined && typeof b.tent !== "boolean") {
+    return json({ error: "bad_tent" }, 400);
+  }
+  const tent = b.tent === true;
+
   // #413: plan tylko przy zamku-bocie; kształt i zakresy rozkazów sprawdza check_plan w bazie
   const withPlan = b.plan !== undefined;
   if ((withPlan || b.general !== undefined || b.sim_version !== undefined || b.side !== undefined) && botIdx == null) {
@@ -216,6 +226,7 @@ Deno.serve(async (req) => {
       p_front: front,
       p_side: side,
       p_waves: waves,
+      p_tent: tent,
     })
     : await admin.rpc("begin_attack", {
       p_attacker: attackerId,
@@ -226,6 +237,7 @@ Deno.serve(async (req) => {
       p_front: front,
       p_revenge: revengeOf,
       p_waves: waves,
+      p_tent: tent,
     });
   if (error) {
     const code = known(error);

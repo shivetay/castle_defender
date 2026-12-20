@@ -7,6 +7,7 @@ extends RefCounted
 ## i technologie produkcji żelaza epoki III (#461): G22 Węglarstwo i G23 Górnictwo rudy (budynki od #462), A48 (Kuźnia od #463), A49 (Płatnerz od #464), A50–A51, A8 Kusza z korbą (Warsztat kuszniczy od #465, Pawężnik od #466)
 ## i A23 Halabarda (Halabardnik, #466)
 ## i U13 Zielarnia z wymaganiami U2 Zielarstwo (I) i U3 Wiara (II); U13 działa od #470 (Zielarnia i Cyrulik, ADR 0190),
+## U7 Szpital działa od #642 (Szpital i Namiot medyka, ADR 0194),
 ## U2 działa od #108 (ranni po bitwie, WOUNDED_PERCENT), a U3 od #391 (+10 morale, Kaplica, ADR 0059);
 ## technologie manewrów i zadań obrony epoki III (#106, ADR 0030): A11 Pozorowany odwrót, O26 Odwody, O27 Ostatnia linia.
 ## Technologie z notatki Drzewko technologiczne
@@ -193,6 +194,7 @@ const TECHS: Array = [
 	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "+10 morale załogi, Kapliczka staje się Kaplicą"],
 	["U5", "Kodeks rycerski", Branch.UTILITY, 2, false, ["U3"], "morale załogi nie spada poniżej 40, aż oddział straci 75% ludzi"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie"],
+	["U7", "Szpital", Branch.UTILITY, 2, false, ["U2", "U13"], "budynek Szpital, jednostka Namiot medyka: po wygranym ataku wraca więcej rannych"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "umiejętność władcy: +15 morale załogi"],
 	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "umiejętność władcy: +20 morale załogi"],

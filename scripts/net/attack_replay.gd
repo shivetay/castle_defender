@@ -20,7 +20,7 @@ static func request(attack_id: String) -> Dictionary:
 ## Odpowiedź serwera jako słownik dla BattleReplay.from_response albo pusty, gdy czegoś brakuje.
 ## Klucze: id, map_seed, battle_seed, castle, defense, army, plan (surowy), techs, result (BattleResult),
 ## loot, at_s, a z falami ataku (#691, ADR 0172) surowe front, squad_limit i waves (sprawdza BattleReplay, AttackPlan.waves_from)
-## i surowa strona startu `side` (#601, sprawdza AttackPlan.from_server).
+## i surowa strona startu `side` (#601, sprawdza AttackPlan.from_server). `tent`: czy atakujący miał namiot medyka (#642, sam rysunek).
 static func parse_response(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -41,7 +41,7 @@ static func parse_response(data: Variant) -> Dictionary:
 			"general": d.get("general"), "ruler_perk": d.get("ruler_perk"), "doctrine": d.get("doctrine"),
 			"attacker_ruler": d.get("attacker_ruler"), "defender_ruler": d.get("defender_ruler"),
 			"front": d.get("front"), "squad_limit": d.get("squad_limit"), "waves": d.get("waves"), "side": d.get("side"),
-			"side2": d.get("side2"), "result": result,
+			"side2": d.get("side2"), "tent": d.get("tent") == true, "result": result,
 			"loot": DefenseLog.parse_loot(d.get("loot")), "at_s": maxi(0, at_s)}
 
 

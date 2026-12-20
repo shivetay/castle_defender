@@ -7,10 +7,10 @@ const U := UnitTypes.Unit
 const T := DefensePlan.Task
 
 
-func test_attack_skips_scouts_only() -> bool:
+func test_attack_skips_scouts_and_support() -> bool:
 	for unit in UnitTypes.UNITS.size():
-		var scout := unit == U.TRACKER or unit == U.SCOUT
-		assert_eq(UnitTypes.in_attack(unit), not scout, "%s w ataku" % UnitTypes.unit_name(unit))
+		var outside := unit == U.TRACKER or unit == U.SCOUT or unit == U.MEDIC_TENT
+		assert_eq(UnitTypes.in_attack(unit), not outside, "%s w ataku" % UnitTypes.unit_name(unit))
 	return true
 
 
@@ -18,7 +18,7 @@ func test_defense_matrix() -> bool:
 	var hidden: Array[int] = [U.TRACKER, U.SCOUT, U.WAGON, U.DIGGER, U.FIRE_RAISER, U.RAM, U.MANTLET,
 			U.BALLISTA, U.PERRIER, U.MANGONEL, U.TREBUCHET, U.SIEGE_TOWER, U.FIRE_MASTER,
 			U.FIELD_GUN, U.CULVERIN, U.BOMBARD, U.WAR_WAGON,
-			U.TWELVE_POUNDER, U.HOWITZER, U.HORSE_ARTILLERY, U.ROCKETS]
+			U.TWELVE_POUNDER, U.HOWITZER, U.HORSE_ARTILLERY, U.ROCKETS, U.MEDIC_TENT]
 	for unit in UnitTypes.UNITS.size():
 		assert_eq(UnitTypes.in_defense(unit), not hidden.has(unit), "%s w obronie" % UnitTypes.unit_name(unit))
 	for unit: int in [U.CARPENTER, U.LADDERMAN, U.MINER, U.AXE_WARRIOR, U.PEASANT]:

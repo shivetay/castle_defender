@@ -40,6 +40,9 @@ const TEXT_W := int(SIZE.x) - 2 * PAD - TEXT_X
 ## Odstęp Poległych od Rannych w jednym wierszu.
 const PART_GAP := 8
 const BUTTON_GAP := 4
+## Namiot medyka po ataku (#642): po wygranym wraca, po przegranym przepada.
+const TENT_BACK := "Namiot medyka wrócił z armią"
+const TENT_LOST := "Namiot medyka przepadł"
 const BUTTON := Vector2(64, 16)
 const BOTTOM_PAD := 6
 ## Medalion generała (#597): od lewego marginesu na wysokości wyniku, a za nim odstęp do wyniku i paska.
@@ -69,6 +72,8 @@ var got: Array[int] = []
 var fallen := 0
 ## Ranni, którzy po bitwie wrócili do oddziałów (#108, U2 Zielarstwo); 0: bez linii.
 var healed := 0
+## Z atakiem pojechał namiot medyka (#642): osobny wiersz, czy wrócił.
+var tent := false
 ## Generał strony gracza (Generals.Kind) z portretem w rogu okna (#597) albo -1.
 var general := -1
 ## Np. „Odblokowany: 2. Bobrowa Wola”; pusty, gdy nic się nie odblokowało.
@@ -88,12 +93,13 @@ var _pressed := false
 
 
 func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String, scout: String = "",
-		healed_count: int = 0, general_kind: int = -1) -> void:
+		healed_count: int = 0, general_kind: int = -1, with_tent: bool = false) -> void:
 	result = r
 	general = general_kind
 	got = gained
 	fallen = fallen_count
 	healed = healed_count
+	tent = with_tent
 	unlock_text = unlock
 	scout_text = scout
 	killed = r.defenders_killed
@@ -197,7 +203,7 @@ static func goal_rect(p: Rect2, i: int) -> Rect2:
 ## jednostki (`lost_count`, #992) w kolejnym; puste wiersze znikają.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
 		as_defender: bool = false, scout: String = "", healed_count: int = 0, killed_count: int = 0,
-		lost_count: int = 0) -> Array:
+		lost_count: int = 0, with_tent: bool = false) -> Array:
 	var out: Array = []
 	if not scout.is_empty():
 		out.append([PixelIcons.ACTION_SCOUT, [[scout, Palette.THATCH[2]]]])
@@ -211,11 +217,15 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 		losses.append([Lang.t("Ranni wrócili: %d") % healed_count, Palette.VALID])
 	if not losses.is_empty():
 		out.append([-1, losses])
+	if with_tent:
+		out.append([-1, [[Lang.t(TENT_BACK) if r.won else Lang.t(TENT_LOST), Palette.VALID if r.won else Palette.ACCENT]]])
 	if killed_count > 0 or lost_count > 0:
 		out.append([-1, [[Lang.t("Zabici wrogowie: %d") % killed_count, Palette.VALID],
 				[Lang.t("Stracone jednostki: %d") % lost_count, Palette.ACCENT]]])
 	if not unlock.is_empty():
 		out.append([PixelIcons.ACTION_MAP if not as_defender and is_unlock(unlock) else -1, [[unlock, Palette.INK]]])
+	if out.size() > MAX_LINES:
+		out.remove_at(0)  # komplet z namiotem nie mieści się nad paskiem: odpada wiersz zwiadu, gracz widział go w planie
 	return out
 
 
@@ -275,7 +285,7 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	var age := PixelUi.theme_age
-	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost)
+	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost, tent)
 	var p := panel_rect(view, report.size())
 	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
 	PixelUi.popup(self, view, p, title(result, defender),
@@ -304,7 +314,8 @@ func _draw() -> void:
 
 
 func _line_count() -> int:
-	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost).size()
+	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost,
+			tent).size()
 
 
 ## Pasek zniszczeń: wklęsła ramka, wypełnienie w kolorze proporca (u obrońcy czerwone) i procent na środku.
