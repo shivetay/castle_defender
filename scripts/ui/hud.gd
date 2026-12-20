@@ -17,7 +17,7 @@ extends Node2D
 ## - karta budynku: stan, koszt ulepszenia oraz Ulepsz, Rozbierz (Anuluj dla zlecenia; bez Rozbierz przy
 ##   budynkach, których nie da się rozebrać, #770), przy Dworze Generałowie i Statystyki, przy Strażnicy
 ##   Oblężenie, Wyprawa i Ranking, przy Komendzie umocnień Sprawdź i Domknij (#199), i Zamknij, wyśrodkowane
-##   nad paskiem komunikatu; budynek wojskowy ma „?” w prawym górnym rogu (jednostki budynku, #770).
+##   nad paskiem komunikatu; budynek z poziomami ma „?” w prawym górnym rogu (tabela poziomów, #1247).
 ## Pod portretem władcy okrągła pieczęć reklamy (#33): jedno dotknięcie od razu pokazuje reklamę z nagrodą.
 ## Dotknięcia przycisków nie trafiają do kamery. Gdy otwarty jest ekran
 ## na całą mapę (np. drzewko badań, `overlay`), HUD rysuje tylko górny i dolny pasek.
@@ -71,7 +71,7 @@ signal tax_pressed
 signal gift_pressed
 ## Pieczęć reklamy pod portretem (#33): reklama z nagrodą od razu, za pierwszą wolną ofertę z katalogu.
 signal ad_pressed
-## Dotknięto „?” na karcie budynku wojskowego (#770): okienko z jednostkami budynku.
+## Dotknięto „?” na karcie budynku (#770, #1247): okienko z tabelą poziomów i jednostkami albo odbiorcami.
 signal help_pressed
 ## Statystyki z karty Dworu (#564): panel gospodarki, zbrojowni i wojska.
 signal stats_pressed
@@ -123,7 +123,7 @@ const FPS_WIDTH := 40
 ## Najszerszy komunikat, który mieści się w dolnym pasku obok FPS na ekranie 320 px.
 const MESSAGE_MAX_WIDTH := 320 - 2 * CORNER_INSET - FPS_WIDTH
 const CARD_LABELS: Array[String] = ["Ulepsz", "Rozbierz", "Zamknij"]
-## „?” w prawym górnym rogu karty budynku wojskowego (#770): kwadrat 12×12 (minimum celu z CLAUDE.md).
+## „?” w prawym górnym rogu karty budynku (#770): kwadrat 12×12 (minimum celu z CLAUDE.md).
 const HELP_LABEL := "?"
 const HELP_SIZE := 12
 ## Kwatera weteranów (#817, ADR 0113): przycisk w rzędzie karty Donżonu, zaraz przed X, u gracza z odblokowaną
@@ -229,7 +229,7 @@ var demolish_confirm := false
 ## Karta bez Rozbierz (#770): budynek, którego nie da się rozebrać (BuildingTypes.is_unique), poza budową
 ## w toku (wtedy środkowy przycisk to Anuluj).
 var card_no_demolish := false
-## „?” na karcie (#770): budynek szkoli jednostki dostępne w epoce gracza albo wytwórca ma odbiorców (#803).
+## „?” na karcie (#770): budynek ma tabelę poziomów (#1247), jednostki z epoki gracza albo odbiorców (#803).
 var card_help := false
 ## Karta Dworu (#31, #564): Generałowie i Statystyki.
 var card_generals := false

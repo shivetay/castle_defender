@@ -24,7 +24,8 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `siege_prompt.gd` | Okno przed falą Oblężenia: skład fali i nagroda, Zacznij / Wróć (#753) |
 | `attack_warning.gd` | Ostrzeżenie chronionego nowego gracza przed atakiem na gracza: Atakuj / Wróć (#1124) |
 | `defense_notice.gd` | Okienko o nowych atakach po połączeniu: Historia / OK (#328) |
-| `info_popup.gd` / `info_text.gd` | Karty info i teksty |
+| `info_popup.gd` / `info_text.gd` | Karty info i teksty; „?” z karty budynku z zakładkami Poziomy i Jednostki albo Odbiorcy |
+| `level_info.gd` | Tabela poziomów budynku (#1247): co daje każdy poziom epoki, liczone z danych gry |
 | `settings_panel.gd` | Ustawienia w okienku epoki z ikonami: język (flagi), dźwięk, samouczek, powiadomienia, konto Google, Discord, Zacznij od nowa; potwierdzenia jako okienka (#177, #673) |
 | `game_language.gd` | Język gry (#64): telefon po polsku → PL, każdy inny → EN; wybór z Ustawień w profilu gracza (`language`) ma pierwszeństwo; ustawia `TranslationServer` |
 | `lang.gd` | Tłumaczenie napisów (#64): `Lang.t(pl)` i `Lang.short(pl)` (skróty, klucz `skrót:`); klucz to polski tekst, EN z `localization/strings.csv`; brak EN → polski |

@@ -3,9 +3,11 @@ extends Control
 ## Okienko z informacją nad całym ekranem (po teście na telefonie): tytuł, linie tekstu łamane na
 ## szerokość okienka i podpowiedź „Dotknij, aby zamknąć”. Otwarte łapie wszystkie dotknięcia,
 ## a puszczenie palca je zamyka. Treść liczy InfoText.
-## Druga odmiana (#770, „?” na karcie budynku wojskowego): zamiast tekstu jednostki budynku z epoki gracza
+## „?” na karcie budynku otwiera odmiany z treścią budynku, każda w swojej zakładce (Tab). Pierwsza to tabela poziomów
+## (#1247, LevelInfo): co daje każdy poziom epoki, z podświetlonym obecnym i zielonym następnym.
+## Druga odmiana (#770, budynek wojskowy): jednostki budynku z epoki gracza
 ## i wcześniejszych, ułożone w łańcuchy ewolucji (ADR 0038) z ikonami i strzałkami.
-## Trzecia odmiana (#803, „?” na karcie wytwórcy): odbiorcy towarów wytwórcy w epoce gracza, czyli jednostki z ikoną
+## Trzecia odmiana (#803, wytwórca): odbiorcy towarów wytwórcy w epoce gracza, czyli jednostki z ikoną
 ## i liczbą sztuk każdego towaru w koszcie szkolenia, a potem wytwórcy, którzy biorą jego towary jako półprodukt.
 
 signal closed
@@ -22,6 +24,23 @@ var lines: PackedStringArray = []
 var units: Array = []
 ## Okienko odbiorców wytwórcy (#803): pozycje z consumer_layout; puste przy pozostałych odmianach.
 var consumers: Array = []
+## Tabela poziomów (#1247) i lewe brzegi jej kolumn; null przy oknach bez „?”.
+var levels: LevelInfo.Table
+var columns: Array[int] = []
+## Zakładki okienka budynku; przy jednej treści pusta, więc okienko ma wyśrodkowany tytuł.
+var tabs: Array[int] = []
+var tab: int = Tab.LEVELS
+
+enum Tab { LEVELS, UNITS, CONSUMERS }
+const TAB_LABELS := {Tab.LEVELS: "Poziomy", Tab.UNITS: "Jednostki", Tab.CONSUMERS: "Odbiorcy"}
+const TAB_H := 14
+## Zakładka wystaje nad okienko o tyle px (reszta wchodzi na jego ramkę).
+const TAB_RISE := 13
+const TAB_GAP := 2
+const TAB_INSET := 6
+## Wiersz tabeli poziomów: linia fontu i 2 px na podświetlenie; nagłówek ma tyle samo.
+const LEVEL_ROW_H := PixelFont.LINE + 2
+const COLUMN_GAP := 5
 
 ## Pozycja jednostki w okienku: ikona na ciemnym tle (PixelIcons.SIZE + 2), odstęp, nazwa; strzałka ewolucji
 ## przed następcą (ARROW_W px i odstęp). Następca, który nie mieści się w wierszu, schodzi do następnego
@@ -52,8 +71,7 @@ func _ready() -> void:
 
 
 func open(new_title: String, new_lines: PackedStringArray) -> void:
-	units = []
-	consumers = []
+	_clear()
 	title = new_title
 	lines = wrapped(new_lines)
 	# bezpiecznik: nadmiar linii nie wypycha okienka poza paski (treść z InfoText mieści się dużo niżej)
@@ -64,18 +82,14 @@ func open(new_title: String, new_lines: PackedStringArray) -> void:
 	queue_redraw()
 
 
-## Okienko jednostek budynku `kind` w epoce `age` (#770): tytuł „<Budynek>: jednostki” i łańcuchy ewolucji.
-func open_units(kind: int, age: int) -> void:
-	title = units_title(kind)
-	lines = PackedStringArray()
+func _clear() -> void:
+	units = []
 	consumers = []
-	units = unit_layout(unit_chains(kind, age), WIDTH - 2 * PAD)
-	visible = true
-	queue_redraw()
-
-
-static func units_title(kind: int) -> String:
-	return Lang.t("%s: jednostki") % BuildingTypes.name_of(kind)
+	tab = Tab.LEVELS
+	levels = null
+	columns = []
+	tabs = []
+	lines = PackedStringArray()
 
 
 ## Łańcuchy ewolucji jednostek budynku `kind` z epoki `age` i wcześniejszych (#770): każdy to jednostki od
@@ -99,31 +113,68 @@ static func has_units(kind: int, age: int) -> bool:
 	return not unit_chains(kind, age).is_empty()
 
 
-## Okienko „?” budynku `kind` w epoce `age`: jednostki budynku wojskowego (#770) albo odbiorcy wytwórcy (#803).
-func open_help(kind: int, age: int) -> void:
-	if has_units(kind, age):
-		open_units(kind, age)
-	else:
-		open_consumers(kind, age)
-
-
-## Czy karta budynku `kind` w epoce `age` ma „?”: szkoli jednostki albo jest wytwórcą z odbiorcami.
-static func has_help(kind: int, age: int) -> bool:
-	return has_units(kind, age) or not consumer_rows(kind, age).is_empty()
-
-
-## Okienko odbiorców wytwórcy `kind` w epoce `age` (#803): tytuł „<Wytwórca>: odbiorcy”, jednostki i wytwórcy.
-func open_consumers(kind: int, age: int) -> void:
-	title = consumers_title(kind)
-	lines = PackedStringArray()
-	units = []
-	consumers = consumer_layout(consumer_rows(kind, age), WIDTH - 2 * PAD)
+## Okienko „?” budynku `kind` na poziomie `level` w zamku `grid`: tabela poziomów (#1247), a za nią jednostki budynku
+## wojskowego (#770) albo odbiorcy wytwórcy (#803). `focus`: wagi skupienia produkcji (Goods.focus).
+func open_help(kind: int, level: int, grid: BuildGrid, research: Research, focus: Array[int]) -> void:
+	_clear()
+	title = BuildingLook.own_full_name(kind, research, level)
+	var width := WIDTH - 2 * PAD
+	var found := help_tabs(kind, grid.age())
+	if found.has(Tab.LEVELS):
+		levels = LevelInfo.table(kind, level, grid, research, focus)
+		columns = level_columns(levels, width)
+	if found.has(Tab.UNITS):
+		units = unit_layout(unit_chains(kind, grid.age()), width)
+	if found.has(Tab.CONSUMERS):
+		consumers = consumer_layout(consumer_rows(kind, grid.age()), width)
+	tab = found[0]
+	if found.size() > 1:
+		tabs = found
 	visible = true
 	queue_redraw()
 
 
-static func consumers_title(kind: int) -> String:
-	return Lang.t("%s: odbiorcy") % BuildingTypes.name_of(kind)
+## Zakładki „?” budynku `kind` w epoce `age`; pusta: karta bez „?”.
+static func help_tabs(kind: int, age: int) -> Array[int]:
+	var out: Array[int] = []
+	if LevelInfo.has_table(kind):
+		out.append(Tab.LEVELS)
+	if has_units(kind, age):
+		out.append(Tab.UNITS)
+	elif not consumer_rows(kind, age).is_empty():
+		out.append(Tab.CONSUMERS)
+	return out
+
+
+## Szerokość kolumny `i` tabeli `t`: najszersza komórka i nagłówek. Nagłówek towarów stoi nad kilkoma kolumnami
+## (następne mają pusty), więc ich nie poszerza.
+static func level_column_width(t: LevelInfo.Table, i: int) -> int:
+	var spans := i + 1 < t.heads.size() and t.heads[i + 1].is_empty()
+	var w := 0 if spans else PixelFont.text_width(t.heads[i])
+	for row: Array in t.rows:
+		w = maxi(w, (row[i] as LevelInfo.Cell).width())
+	return w
+
+
+## Lewe brzegi kolumn tabeli `t` w szerokości `width`: wolne miejsce dzieli się po równo między kolumny. Gdy wszystkie
+## się nie mieszczą, odpadają ostatnie (wytrzymałość wytwórców z wieloma towarami).
+static func level_columns(t: LevelInfo.Table, width: int) -> Array[int]:
+	var count := 0
+	var used := 0
+	for i in t.heads.size():
+		var w := level_column_width(t, i) + (COLUMN_GAP if i > 0 else 0)
+		if used + w > width:
+			break
+		used += w
+		count += 1
+	var out: Array[int] = []
+	@warning_ignore("integer_division")
+	var slack := (width - used) / maxi(count, 1)
+	var x := 0
+	for i in count:
+		out.append(x)
+		x += level_column_width(t, i) + COLUMN_GAP + slack
+	return out
 
 
 ## Towary, które wytwórca `producer` (klucz GoodsConfig.PRODUCER_NAMES) robi albo bierze (`outputs` false) w epoce
@@ -335,31 +386,99 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return
 	get_viewport().set_input_as_handled()
-	if not touch.pressed:
-		SoundFx.click()
-		close()
+	if touch.pressed:
+		return
+	SoundFx.click()
+	var box := _box(get_viewport_rect().size)
+	for i in tabs.size():
+		if tab_rect(box, tabs, i).has_point(touch.position):
+			tab = tabs[i]
+			queue_redraw()
+			return
+	close()
+
+
+## Zakładka `i` z `shown` nad prawym górnym rogiem okienka `box`.
+static func tab_rect(box: Rect2, shown: Array[int], i: int) -> Rect2:
+	var right := box.end.x - TAB_INSET
+	for j in range(shown.size() - 1, i, -1):
+		right -= _tab_width(shown[j]) + TAB_GAP
+	var w := _tab_width(shown[i])
+	return Rect2(right - w, box.position.y - TAB_RISE, w, TAB_H)
+
+
+static func _tab_width(which: int) -> int:
+	return PixelFont.text_width(Lang.t(TAB_LABELS[which] as String)) + 12
+
+
+## Ile linii tekstu zajmuje tabela `t` z nagłówkiem; do box_rect.
+static func level_lines(t: LevelInfo.Table) -> int:
+	@warning_ignore("integer_division")
+	return ((t.rows.size() + 1) * LEVEL_ROW_H + PixelFont.LINE - 1) / PixelFont.LINE
+
+
+## Okienko z zakładkami wysokie na `count` linii, wyśrodkowane razem z zakładkami nad nim.
+static func tabbed_rect(view: Vector2, count: int) -> Rect2:
+	var r := box_rect(view, count)
+	r.position.y = floorf((view.y - r.size.y + TAB_RISE) / 2.0)
+	return r
+
+
+## Prostokąt otwartego okienka. Z zakładkami wysokość bierze najwyższą z nich, więc przełączanie nic nie przesuwa.
+func _box(view: Vector2) -> Rect2:
+	var count := maxi(lines.size(), maxi(unit_lines(layout_rows(units)), unit_lines(consumer_layout_rows(consumers))))
+	if levels != null:
+		count = maxi(count, level_lines(levels))
+	return box_rect(view, count) if tabs.is_empty() else tabbed_rect(view, count)
 
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	if not units.is_empty():
-		_draw_units(view)
-		return
-	if not consumers.is_empty():
-		_draw_consumers(view)
-		return
-	var r := box_rect(view, lines.size())
-	PixelUi.popup(self, view, r, title)
+	var r := _box(view)
+	if tabs.is_empty():
+		PixelUi.popup(self, view, r, title)
+	else:
+		PixelUi.popup(self, view, r)
+		PixelUi.ribbon(self, r, title, PixelUi.theme_age)
+		for i in tabs.size():
+			PixelUi.tab(self, tab_rect(r, tabs, i), Lang.t(TAB_LABELS[tabs[i]] as String), PixelUi.theme_age,
+					tabs[i] == tab, false)
+	var top := r.position + Vector2(PAD, PAD + 10)
 	for i in lines.size():
-		PixelFont.draw_text(self, r.position + Vector2(PAD, PAD + 10 + i * PixelFont.LINE), lines[i], Palette.WOOD[3])
+		PixelFont.draw_text(self, top + Vector2(0, i * PixelFont.LINE), lines[i], Palette.WOOD[3])
+	if levels != null and tab == Tab.LEVELS:
+		_draw_levels(top)
+	elif tab == Tab.UNITS:
+		_draw_units(top)
+	elif tab == Tab.CONSUMERS:
+		_draw_consumers(top)
 	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
 			Lang.t(HINT), Palette.WOOD[2])
 
 
-func _draw_units(view: Vector2) -> void:
-	var r := box_rect(view, unit_lines(layout_rows(units)))
-	PixelUi.popup(self, view, r, title)
-	var top := r.position + Vector2(PAD, PAD + 10)
+## Tabela poziomów (#1247): nagłówki, obecny poziom na jasnym pasku, następny zielony; oba też z napisem.
+func _draw_levels(top: Vector2) -> void:
+	for c in columns.size():
+		PixelFont.draw_text(self, top + Vector2(columns[c], 0), levels.heads[c], Palette.THATCH[2])
+	for i in levels.rows.size():
+		var y := top.y + (i + 1) * LEVEL_ROW_H
+		var col := Palette.WOOD[3]
+		if i == levels.now:
+			draw_rect(Rect2(top.x - 3, y - 1, WIDTH - 2 * PAD + 6, LEVEL_ROW_H), PixelUi.frame_ramp(PixelUi.theme_age)[1])
+			col = Palette.INK
+		elif i == levels.next:
+			col = Palette.VALID
+		for c in columns.size():
+			var cell: LevelInfo.Cell = levels.rows[i][c]
+			var x := top.x + columns[c]
+			if cell.icon_kind == Hud.OUTPUT_RES:
+				PixelIcons.draw_resource(self, Vector2(x, y + PixelFont.icon_top(PixelIcons.RES_SIZE)), cell.icon)
+			elif cell.icon_kind == Hud.OUTPUT_GOOD:
+				PixelIcons.draw_good(self, Vector2(x, y + PixelFont.icon_top(PixelIcons.SIZE)), cell.icon)
+			PixelFont.draw_text(self, Vector2(x + cell.width() - PixelFont.text_width(cell.text), y), cell.text, col)
+
+
+func _draw_units(top: Vector2) -> void:
 	for item: Array in units:
 		var at := top + Vector2(int(item[1]), int(item[2]) * UNIT_ROW_H)
 		if bool(item[3]):
@@ -368,14 +487,9 @@ func _draw_units(view: Vector2) -> void:
 		PixelIcons.draw_unit_badge(self, at + Vector2(1, PixelFont.icon_top(PixelIcons.SIZE)), int(item[0]),
 				UnitLook.own_ruler)
 		PixelFont.draw_text(self, at + Vector2(UNIT_ICON_W, 0), UnitLook.own_name(int(item[0])), Palette.INK)
-	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
-			Lang.t(HINT), Palette.WOOD[2])
 
 
-func _draw_consumers(view: Vector2) -> void:
-	var r := box_rect(view, unit_lines(consumer_layout_rows(consumers)))
-	PixelUi.popup(self, view, r, title)
-	var top := r.position + Vector2(PAD, PAD + 10)
+func _draw_consumers(top: Vector2) -> void:
 	for item: Array in consumers:
 		var at := top + Vector2(int(item[2]), int(item[3]) * UNIT_ROW_H)
 		match int(item[0]):
@@ -388,5 +502,3 @@ func _draw_consumers(view: Vector2) -> void:
 			Item.GOOD:
 				PixelIcons.draw_good(self, at + Vector2(0, PixelFont.icon_top(PixelIcons.SIZE)), int(item[1]))
 				PixelFont.draw_text(self, at + Vector2(GOOD_ICON_W, 0), str(item[4]), Palette.WOOD[3])
-	PixelFont.draw_centered(self, Rect2(r.position.x, r.end.y - PAD - PixelFont.LINE, r.size.x, PixelFont.LINE),
-			Lang.t(HINT), Palette.WOOD[2])

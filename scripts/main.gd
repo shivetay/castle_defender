@@ -4297,12 +4297,13 @@ func _on_legacy_loaded(ok: bool) -> void:
 	queue_redraw()
 
 
-## „?” na karcie (#770, #803): jednostki budynku wojskowego do epoki gracza albo odbiorcy towarów wytwórcy.
+## „?” na karcie: tabela poziomów (#1247), a w drugiej zakładce jednostki budynku wojskowego do epoki gracza (#770) albo
+## odbiorcy towarów wytwórcy (#803).
 ## Karta zostaje.
 func _on_card_help() -> void:
 	if not grid.buildings.has(_selected_id):
 		return
-	info_popup.open_help(grid.kinds[_selected_id], grid.age())
+	info_popup.open_help(grid.kinds[_selected_id], grid.levels[_selected_id], grid, research, goods.focus)
 
 
 # --- Generałowie (#31) -------------------------------------------------------------------------------
@@ -6045,7 +6046,7 @@ func _refresh_card() -> void:
 	var middle_enabled := pending or not BuildingTypes.is_unique(kind)
 	hud.card_generals = level >= 1 and kind == BuildingTypes.Kind.MANOR
 	hud.card_no_demolish = not pending and BuildingTypes.is_unique(kind)
-	hud.card_help = level >= 1 and InfoPopup.has_help(kind, grid.age())
+	hud.card_help = level >= 1 and not InfoPopup.help_tabs(kind, grid.age()).is_empty()
 	hud.card_pve = level >= 1 and kind == BuildingTypes.Kind.WATCHTOWER
 	hud.card_seal = level >= 1 and kind == BuildingTypes.Kind.SEAL_HOUSE
 	hud.card_scouts = level >= 1 and kind == BuildingTypes.Kind.SCOUT_HOUSE
@@ -6142,14 +6143,8 @@ static func card_output(kind: int, level: int, research: Research = null, age: i
 			out.append([Hud.OUTPUT_RES, EconomyConfig.Res.GOLD, Lang.t("+%d%% złota") % TaxCollector.BANK_PERCENT])
 		return out
 	if EconomyConfig.BUILDING_PRODUCTION.has(kind):
-		var prod: Array = EconomyConfig.BUILDING_PRODUCTION[kind]
-		var res := int(prod[0])
-		var per_level: Array = prod[1]
-		var amount := int(per_level[clampi(level, 1, per_level.size()) - 1])
-		if research != null:
-			@warning_ignore("integer_division")
-			amount = amount * research.production_percent(res) / 100
-		out.append([Hud.OUTPUT_RES, res, "+%d/h" % amount])
+		out.append([Hud.OUTPUT_RES, int((EconomyConfig.BUILDING_PRODUCTION[kind] as Array)[0]),
+				"+%d/h" % LevelInfo.production(kind, level, research)])
 	var producer: String = GoodsConfig.PRODUCER_KINDS.get(kind, "")
 	if producer.is_empty():
 		return out

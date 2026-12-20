@@ -156,7 +156,12 @@ static func chapel_morale(grid: BuildGrid) -> int:
 	for id: int in grid.buildings:
 		if grid.kinds[id] == BuildingTypes.Kind.CHAPEL:
 			best = maxi(best, int(grid.levels.get(id, 0)))
-	return mini(best * CHAPEL_MORALE_PER_LEVEL, CHAPEL_MORALE_MAX)
+	return chapel_level_morale(best)
+
+
+## Morale załogi z Kapliczki albo Kaplicy na poziomie `level` (narastająco).
+static func chapel_level_morale(level: int) -> int:
+	return mini(level * CHAPEL_MORALE_PER_LEVEL, CHAPEL_MORALE_MAX)
 
 
 ## Kara morale załogi za podatek Poborcy (#1037): −TAX_MORALE_PER_PERCENT za każdy punkt `grid.tax_percent`
