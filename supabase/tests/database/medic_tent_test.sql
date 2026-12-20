@@ -224,7 +224,7 @@ select is(pg_temp.save('[[1, 0, 10], [2, 0, 10], [9, 51, 1]]') -> 2, '[9, 51, 0]
 -- spreparowany zapis: powtórzone id nie wyśle namiotu, a id namiotu oddane żołnierzom nie chowa straty
 select pg_temp.army('[[1, 0, 10], [2, 0, 10], [1, 51, 1]]');
 set local role service_role;
-select is(pg_temp.bot(8, true), 'tent_not_owned', 'namiot o id innego oddziału nie jedzie');
+select is(pg_temp.bot(8, true), 'castle_invalid', 'zamek z powtórzonym id oddziału nie atakuje');
 reset role;
 select pg_temp.army('[[1, 0, 10], [2, 0, 10], [7, 51, 1]]');
 set local role service_role;
