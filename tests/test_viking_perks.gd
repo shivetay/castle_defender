@@ -9,7 +9,7 @@ const R := BuildQueue.Result
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 const REPLAY := preload("res://tests/test_replay.gd")
-const PALISADE_SQL := "res://supabase/migrations/20270503110000_viking_perks.sql"
+const PALISADE_SQL := "res://supabase/migrations/20270506110000_viking_perks.sql"
 
 
 ## Dwór III.1 z kawałkiem umocnień nad nim; władca obrońcy z siatki.
