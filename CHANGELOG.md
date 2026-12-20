@@ -11,6 +11,15 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.28.0] - 2026-12-20
+
+### Naprawione
+
+- Wdrożenie na test: migracja perków wikingów znów się wgrywa (#1276)
+- Karta celu: tytuł, herb i odznaka w osobnej linii, pełny nick gracza (#1277)
+- Armia idzie na donżon, gdy go zobaczy, a od połowy bitwy przestaje burzyć zabudowę (#1278)
+- Karta celu szarzeje, gdy serwer mówi „cel niedostępny” (#1279)
+
 ## [0.27.0] - 2026-12-20
 
 ### Dodane
