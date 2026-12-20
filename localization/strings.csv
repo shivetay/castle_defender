@@ -918,8 +918,8 @@ Przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.,"Near him, climbing a ladde
 "Machina naciągowa z 3-8 kratek: najpierw ostrokoły i drewno, obszar 3×3 (jednostki 50%), co 3 s.","Torsion engine, 3-8 tiles: stockades and wood first, 3×3 area (units 50%), every 3 s."
 "Bije budynki wewnątrz murów z 3-9 kratek, obszar 3×3 (jednostki 50%), co 4 s.","Hits buildings inside the walls from 3-9 tiles, 3×3 area (units 50%), every 4 s."
 "Kamień 80 z 4-12 kratek co 6 s. Bije tylko mury, ostrokoły i wrota.","Stone 80 from 4-12 tiles every 6 s. Hits only walls, stockades and gates."
-Nie walczy. Jedzie pod mur i przyjmuje ostrzał (wejście na mur wkrótce).,Does not fight. Rolls to the wall and draws fire (wall boarding soon).
-Bije wręcz jak lekka piechota (podkop wkrótce). Kot osłania go przed strzałami.,Fights in melee like light infantry (sapping soon). A Mantlet shields him from arrows.
+Nie walczy. Wiezie pod mur 6 piechurów i wysadza ich za murem.,Does not fight. Carries 6 infantry to the wall and lands them behind it.
+"Bije wręcz, a podkopem wali odcinek muru. Kot osłania go przed strzałami.",Fights in melee and brings down a wall section by sapping. A Mantlet shields him from arrows.
 "Pika z 2 kratek, ×2 przeciw konnicy. Łamie szarżę. Następca Halabardnika.","Pike from 2 tiles, ×2 against cavalry. Breaks charges. Succeeds the Halberdier."
 "Hakownica z 5 kratek, mocny strzał, ale wolne przeładowanie. Następca Kusznika.","Hook gun from 5 tiles, strong shot but slow reload. Succeeds the Crossbowman."
 "Tani najemnik z toporem: po drabinie o 30% szybciej, ×1,5 przeciw drewnu. Następca Topornika.","Cheap mercenary with an axe: 30% faster up ladders, ×1.5 against wood. Succeeds the Axeman."
@@ -1012,7 +1012,7 @@ zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
 "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia",Artillery tower (from lvl 16): a cannon when a Powder house stands
 budynek Barbakan (wkrótce),building Barbican (soon)
-Mur obniżony (od poz. 16): -40% obrażeń od kul (efekt wkrótce),Low wall (from lvl 16): -40% damage from shot (effect soon)
+Mur obniżony (od poz. 16): -40% obrażeń od kul,Low wall (from lvl 16): -40% damage from shot
 "+20% drewna, warunek przejścia I → II","+20% wood, needed for I → II"
 +15% żywności,+15% food
 budynek Chata łowczego,building Huntsman's lodge
