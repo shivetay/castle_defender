@@ -437,8 +437,9 @@ func test_class_entries() -> bool:
 	assert_true(wounded.contains("Zielarstwo") and wounded.contains("Namiot medyka") and wounded.contains("przepada"),
 			"hasło Ranni po bitwie (#642)")
 	var targets := _text(_find(classes, "Cele w ataku"))
-	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców") and targets.contains("donżon"),
-			"hasło Cele w ataku: baszta, Gospodarka i Wytwórcy, donżon (ADR 0185)")
+	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców")
+			and targets.contains("zobaczą donżon") and targets.contains("w połowie bitwy"),
+			"hasło Cele w ataku: baszta, Gospodarka i Wytwórcy, donżon (ADR 0185, ADR 0197)")
 	var end := _text(_find(classes, "Koniec bitwy"))
 	assert_true(end.contains("10 s") and end.contains("3:00") and end.contains("polegną") and end.contains("ucieka"),
 			"hasło Koniec bitwy: zdobycie, czas, polegli i odwrót (#1155)")

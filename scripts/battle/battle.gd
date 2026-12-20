@@ -85,8 +85,12 @@ class Fighter:
 	var deploy := 0
 	var stood := Vector2i(-1, -1)
 	## Gospodarka i Wytwórcy w polu widzenia (#1195): id budynku, który atakujący burzy, gdy nie ma już wroga
-	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie albo jednostka się wycofa.
+	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie, jednostka się wycofa, zobaczy donżon albo minie
+	## ECONOMY_LIMIT_S (ADR 0197).
 	var economy := 0
+	## Czy jednostka widziała już cel bitwy (donżon): od tej chwili nie bierze Gospodarki ani Wytwórców, także gdy
+	## obejście muru odsunie ją od donżonu (ADR 0197).
+	var saw_objective := false
 	## Mokry proch (#1273): ile ticków jednostka jeszcze nie strzela po fosie wodnej zamku ze Śluzą.
 	var wet := 0
 
@@ -1729,9 +1733,10 @@ func _default_act(f: Fighter) -> void:
 	if f.side == Side.ATTACKER and BattleConfig.SIEGE_TOWERS.has(f.unit):
 		_siege_tower_act(f, null)
 		return
+	_note_objective(f)
 	# kolejność celów atakującego (#756, ADR 0094): wróg w zasięgu ciosu → baszta, która go ostrzeliwuje →
-	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia (#1195) → marsz na cel bitwy (umocnienie na ścieżce
-	# burzy po drodze)
+	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia, póki nie widać donżonu i nie minęło ECONOMY_LIMIT_S
+	# (#1195, ADR 0197) → marsz na cel bitwy (umocnienie na ścieżce burzy po drodze)
 	var enemy := _enemy_for(f)
 	if _strike_near(f, enemy) or _attack_tower(f):
 		return
@@ -2920,6 +2925,7 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		_siege_tower_act(f, t if _breach_kind(t.kind) else null)
 		return
 	# kolejność celów jak bez rozkazu (#756, ADR 0094); baszty tylko, gdy celem jest donżon z automatu
+	_note_objective(f)
 	var enemy := _enemy_for(f)
 	if _strike_near(f, enemy):
 		return
@@ -3008,8 +3014,13 @@ func _attack_tower(f: Fighter) -> bool:
 ## już wroga w polu widzenia (#1195): trzymany w `Fighter.economy`, póki stoi, a bez niego najbliższy żywy w polu
 ## widzenia (zasięg + AGGRO_EXTRA, do najbliższej kratki budynku); przy równej odległości niższe id. Null dla obrońcy,
 ## konnicy, jednostek specjalnych, machin i jednostek, które nie biją budynków, albo gdy żadnego nie widać.
+## Null (i koniec trzymanego celu) także dla jednostki, która zobaczyła już cel bitwy, i od ECONOMY_LIMIT_S (ADR 0197).
 func economy_target(f: Fighter) -> Structure:
 	if f.side != Side.ATTACKER or not _tower_breaker(f.unit) or BattleConfig.NO_BUILDING_UNITS.has(f.unit):
+		return null
+	_note_objective(f)
+	if f.saw_objective or tick >= BattleConfig.ECONOMY_LIMIT_S * BattleConfig.TICK_HZ:
+		f.economy = 0
 		return null
 	if f.economy != 0:
 		var held: Structure = structures.get(f.economy, null)
@@ -3018,7 +3029,7 @@ func economy_target(f: Fighter) -> Structure:
 		f.economy = 0
 	var best: Structure = null
 	var best_d := 0
-	var sight := (maxi(1, range_of(f)) + BattleConfig.AGGRO_EXTRA) * BattleConfig.SUB
+	var sight := _sight(f)
 	for id in _economy_ids():
 		var s := structures[id]
 		if s.hp <= 0:
@@ -3032,6 +3043,21 @@ func economy_target(f: Fighter) -> Structure:
 	if best != null:
 		f.economy = best.id
 	return best
+
+
+## Pole widzenia jednostki w podjednostkach SUB: zasięg + AGGRO_EXTRA (#1195).
+func _sight(f: Fighter) -> int:
+	return (maxi(1, range_of(f)) + BattleConfig.AGGRO_EXTRA) * BattleConfig.SUB
+
+
+## Zapamiętuje, że atakujący piechur albo strzelec zobaczył cel bitwy (ADR 0197), w każdym ticku jego wyboru celu,
+## także w pościgu za wrogiem, żeby po walce nie wracał do chat.
+func _note_objective(f: Fighter) -> void:
+	if f.saw_objective or f.side != Side.ATTACKER or not _tower_breaker(f.unit):
+		return
+	var goal := _objective_structure()
+	var sight := _sight(f)
+	f.saw_objective = goal != null and _rect_dist2(f, goal.rect) <= sight * sight
 
 
 ## Czy rodzaj budynku stoi w zakładce Gospodarka albo Wytwórcy panelu budowy (#1195). Dwór nie stoi w żadnej.
