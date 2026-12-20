@@ -1,6 +1,7 @@
 extends TestCase
 ## Nagrody przy nicku u innych (#832, ADR 0108): pole `showcase` w Rankingu, karcie celu i historii obron,
-## linia z herbem, odznaką i tytułem przed nickiem oraz proporzec obrońcy na Donżonie w planie ataku.
+## linia z herbem, odznaką i tytułem przed nickiem (na karcie celu w osobnej linii pod siłą) oraz proporzec
+## obrońcy na Donżonie w planie ataku.
 
 const U := UnitTypes.Unit
 const VIEW := Vector2(320, 180)

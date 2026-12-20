@@ -65,6 +65,10 @@ func test_card_frame_and_crest() -> bool:
 		var box := Rect2(at, Vector2(PixelFont.text_width(line[1] as String), PixelFont.LINE))
 		assert_true(inner.encloses(box), "„%s” w ramce" % line[1])
 		assert_true(not box.intersects(crest), "„%s” obok tarczy" % line[1])
+	var awards := Rect2(card.position + Vector2(TargetPicker.SIDE_X, TargetPicker.SHOWCASE_Y - ShowcaseLine.CREST_RISE),
+			Vector2(w - TargetPicker.SIDE_X - TargetPicker.PAD, ShowcaseLine.CREST.y))
+	assert_true(inner.encloses(awards), "nagrody na pokaz w ramce")
+	assert_true(not awards.intersects(crest), "nagrody na pokaz obok tarczy")
 	return true
 
 
