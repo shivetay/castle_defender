@@ -670,8 +670,6 @@ Rozebrać %s? Surowce nie wrócą,Demolish %s? No refund
 polegli: %d,fallen: %d
 Pominąć bitwę za %d Zł? Dotknij jeszcze raz,Skip the battle for %d Zł? Tap again
 Za mało złota: szybka bitwa kosztuje %d Zł,Not enough gold: quick battle costs %d Zł
-%s: jednostki,%s: units
-%s: odbiorcy,%s: users
 Zapas: %d z %d (magazyn),Stock: %d of %d (storage)
 "Zapas: %d, bez limitu magazynu","Stock: %d, no storage limit"
 Produkcja: %+d na godzinę,Production: %+d per hour
@@ -2593,6 +2591,18 @@ Jeszcze %s,%s left
 "Trwa, aż zamek będzie gotowy",Lasts until your castle is ready
 "Po ataku z dużymi zniszczeniami też dostajesz ochronę, na kilka godzin. Omija ją tylko Odwet.","After an attack with heavy destruction you are also protected, for a few hours. Only an Avenge attack gets past it."
 "Dopóki trwa ochrona, przy portrecie władcy stoi jego tarcza. Dotknij jej, a zobaczysz, ile jeszcze zostało.","While you are protected, your ruler's shield stands next to the portrait. Tap it to see how much time is left."
+Poziomy,Levels
+Odbiorcy,Users
+Poziom,Level
+teraz,now
+dalej,next
+Daje,Gives
+Daje/h,Gives/h
+Pojemność,Capacity
+Tempo,Speed
+Obrażenia,Damage
+Kolce (O3),Spikes (O3)
+Wytrzymałość,Durability
 Szpital,Hospital
 skrót:Szpital,Hospital
 Namiot medyka,Medic tent

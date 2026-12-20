@@ -1,7 +1,7 @@
 extends TestCase
 ## Karta budynku (#770): bez przycisków, które nigdy nie zadziałają (Ulepsz bez poziomów, Rozbierz przy
 ## budynkach unikalnych), bez Szkol na budynkach wojskowych, krzyżyk Zamknij na karcie Strażnicy i „?”
-## z okienkiem jednostek budynku do epoki gracza. Na karcie wytwórcy „?” pokazuje odbiorców jego towarów (#803):
+## z jednostkami budynku do epoki gracza (tabela poziomów: test_level_info). Na karcie wytwórcy „?” pokazuje odbiorców jego towarów (#803):
 ## jednostki z liczbą sztuk z kosztu szkolenia i wytwórców, którzy biorą towar jako półprodukt.
 
 const MAIN := preload("res://scripts/main.gd")
@@ -110,7 +110,7 @@ func test_unit_chains_up_to_player_age() -> bool:
 			"epoka IV: dwa łańcuchy")
 	assert_true(not InfoPopup.has_units(K.FORGE, 1), "Kuźnia w epoce II nic nie szkoli")
 	assert_true(InfoPopup.has_units(K.FORGE, 2), "Kuźnia w epoce III: machiny")
-	assert_true(not InfoPopup.has_units(K.LUMBER_HUT, 3), "Chata rębacza bez „?”")
+	assert_true(not InfoPopup.has_units(K.LUMBER_HUT, 3), "Chata rębacza bez jednostek")
 	for age in Ages.COUNT:
 		for chain: Array in InfoPopup.unit_chains(K.BARRACKS, age):
 			for u: int in chain:
@@ -135,7 +135,6 @@ func test_unit_layout_fits() -> bool:
 	var layout := InfoPopup.unit_layout([[U.ARCHER, U.REFLEX_ARCHER]], width)
 	assert_eq(layout.size(), 2, "dwie pozycje")
 	assert_true(bool((layout[1] as Array)[3]), "strzałka przed następcą")
-	assert_eq(InfoPopup.units_title(K.ARCHERY_RANGE), "Plac łuczniczy: jednostki", "tytuł")
 	return true
 
 
@@ -179,10 +178,10 @@ func test_consumer_rows_buildings() -> bool:
 	for row: Array in InfoPopup.consumer_rows(K.CHARCOAL_BURNER, 2):
 		charcoal.append(int(row[1]))
 	assert_true(charcoal.has(K.ORE_MINE) and not charcoal.has(K.POWDER_HOUSE), "epoka III: Kopalnia, bez Prochowni")
-	assert_true(InfoPopup.has_help(K.HUNTER, 0), "„?” na karcie myśliwego")
-	assert_true(InfoPopup.has_help(K.ARCHERY_RANGE, 0), "„?” na karcie Strzelnicy")
-	assert_true(not InfoPopup.has_help(K.LUMBER_HUT, 3), "Chata rębacza bez „?”")
-	assert_eq(InfoPopup.consumers_title(K.HUNTER), "Chata łowczego: odbiorcy", "tytuł")
+	var T := InfoPopup.Tab
+	assert_eq(InfoPopup.help_tabs(K.HUNTER, 0), [T.LEVELS, T.CONSUMERS] as Array[int], "myśliwy: poziomy i odbiorcy")
+	assert_eq(InfoPopup.help_tabs(K.ARCHERY_RANGE, 0), [T.LEVELS, T.UNITS] as Array[int], "Strzelnica: poziomy i jednostki")
+	assert_eq(InfoPopup.help_tabs(K.LUMBER_HUT, 3), [T.LEVELS] as Array[int], "Chata rębacza: same poziomy")
 	return true
 
 

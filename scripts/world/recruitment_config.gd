@@ -151,7 +151,12 @@ static func class_of(kind: int) -> int:
 
 ## Ile jednostek mieści garnizon Dworu zamku `grid` (#81), z poziomu Dworu jak army_limit.
 static func garrison_capacity(grid: BuildGrid) -> int:
-	return GARRISON_PER_MANOR_LEVEL * Ages.bonus_level(grid.manor_level())
+	return garrison_places(grid.manor_level())
+
+
+## Miejsca w garnizonie Dworu na poziomie `manor_level` (narastająco).
+static func garrison_places(manor_level: int) -> int:
+	return GARRISON_PER_MANOR_LEVEL * Ages.bonus_level(manor_level)
 
 
 ## Miejsca w armii, które daje Dwór na poziomie `manor_level` (narastająco): za każdy poziom
