@@ -175,7 +175,8 @@ var traps: Array[TrapState] = []
 ## blokuje drogi i nie da się jej zburzyć, tylko spowalnia atakujących, a z O3 ich rani.
 var moat: Dictionary[Vector2i, int] = {}
 ## Fosa wodna obrońcy (#446, ADR 0037): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
-## po niej wpław (WATER_MOAT_SPEED_PERCENT), Taran atakującego jej nie przejedzie, a kolców O3 w niej nie ma.
+## po niej wpław (WATER_MOAT_SPEED_PERCENT) i dostaje więcej od strzał i kul (exposed_damage), Taran atakującego jej nie
+## przejedzie, a kolców O3 w niej nie ma.
 var water_moat: Dictionary[Vector2i, int] = {}
 ## Częstokół obrońcy (#390, O4, ADR 0092): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi,
 ## ale rani i spowalnia tylko konnicę atakującego (UnitClass.FAST).
@@ -2133,7 +2134,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged:
 		dmg = Rulers.arrow_damage(dmg, enemy.unit, ruler_of(enemy.side))  # Konung (#1213): ciężka piechota od strzał
 	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
-		dmg = exposed_damage(enemy, dmg)  # Stok (#1085): strzały i kule, nie granaty
+		dmg = exposed_damage(enemy, dmg)  # Stok (#1085) i fosa wodna (#1271): strzały i kule, nie granaty
 	dmg = _innate_damage(f, _bow_master(f, _crossbow_master(f, dmg)))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
@@ -2296,13 +2297,20 @@ func ricochet(from: Vector2i, hit: Vector2i) -> bool:
 	return false
 
 
-## Obrażenia `dmg` od strzały albo kuli obrońcy w `t`: atakujący na Stoku (#1085) jest odsłonięty i dostaje
-## o BattleConfig.glacis_exposed_percent(poziom)% więcej.
+## Obrażenia `dmg` od strzały albo kuli obrońcy w `t`: atakujący na Stoku (#1085) i w fosie wodnej (#1271, ADR 0195) jest
+## odsłonięty i dostaje o BattleConfig.glacis_exposed_percent / water_moat_exposed_percent(poziom)% więcej. Kładka Cieśli
+## (#105) znosi premię fosy.
 func exposed_damage(t: Fighter, dmg: int) -> int:
-	if t.side != Side.ATTACKER or t.aboard != 0 or not glacis.has(t.cell()):
+	if t.side != Side.ATTACKER or t.aboard != 0:
 		return dmg
+	var c := t.cell()
+	var percent := 0
+	if glacis.has(c):
+		percent = BattleConfig.glacis_exposed_percent(glacis[c])
+	elif water_moat.has(c) and not bridges.has(c):
+		percent = BattleConfig.water_moat_exposed_percent(water_moat[c])
 	@warning_ignore("integer_division")
-	return dmg * (100 + BattleConfig.glacis_exposed_percent(glacis[t.cell()])) / 100
+	return dmg * (100 + percent) / 100
 
 
 ## Procent obrażeń kuli strony `side` w budynek `s`: materiał z O13 i O15 obrońcy (mur obniżony, Kurtyna ziemna),

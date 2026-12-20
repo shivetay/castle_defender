@@ -29,6 +29,8 @@ const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 
 ## Machikuły (#445, ADR 0187): reguła walki w haśle Muru, baszt i Bramy.
 const MACHICOLATION_TEXT := "Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
+## Premia za poziom Fosy zalewowej (#1271, ADR 0195).
+const WATER_MOAT_TEXT := "W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców."
 ## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
 const AGE_VI_DEFENSE_TEXTS := {
 	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
@@ -408,6 +410,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.BASTION:
 		out.append(Lang.t(BASTION_TEXT))
 		out.append(Lang.t(CROSSFIRE_TEXT))
+	if kind == BuildingTypes.Kind.WATER_MOAT:
+		out.append(Lang.t(WATER_MOAT_TEXT))
 	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
 		out.append(Lang.t(text))
 	if BuildingTypes.has_machicolations(kind):

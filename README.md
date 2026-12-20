@@ -368,7 +368,8 @@ w sekcji „Następny etap”.
   od III.1 po O10, ulepszany do III.5, stoi wszędzie. Taran atakującego jej nie przejedzie (jego siatka dróg ma
   kratkę fosy zamkniętą, więc fosa przed bramą odcina go od bramy), a pozostali atakujący idą po niej wpław z 25%
   szybkości (`BattleConfig.WATER_MOAT_SPEED_PERCENT`). Obrońca, także konnica w Wypadzie i w polu, przechodzi ją bez
-  spowolnienia (osobna siatka dróg konnicy obrońcy). Nie rani (kolce O3 są tylko w suchej), nie da się jej zburzyć,
+  spowolnienia (osobna siatka dróg konnicy obrońcy). Atakujący w wodzie dostaje od strzał i kul obrońcy o 10% (III.1)
+  do 29% (VI.5) więcej, poza kładką Cieśli (#1271, ADR 0195). Nie rani (kolce O3 są tylko w suchej), nie da się jej zburzyć,
   nie płonie i nie liczy się do Siły celu PvP. Koszt III.1 320/640/480 (Dr/Ka/Ży), 10 s poziomu bazowego, czas
   jak umocnienia (III.1 ok. 53 min). Rysunek z wody i wapienia ma skarpę od strony bez sąsiedniej fosy (maska
   N/E/S/W, łączy się z fosą wodną i suchą), inny na każdym poziomie i w 4 stanach. Migracja `water_moat` uczy serwer
