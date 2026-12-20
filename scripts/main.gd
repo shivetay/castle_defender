@@ -2730,8 +2730,6 @@ func _on_scout_sent(send: Dictionary, error: String) -> void:
 		return
 	if not error.is_empty():
 		hud.message = ScoutNet.error_message(error)
-		if AttackStart.target_gone(error):
-			target_picker.mark_gone(t)
 		return
 	_tick()
 	scouting.start_remote(str(send["id"]), t.key(), t.castle_name, _scout_duration,

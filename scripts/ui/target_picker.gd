@@ -188,7 +188,7 @@ func scout_ready() -> bool:
 	return scout_enabled and t != null and not is_gone(t)
 
 
-## Serwer odmówił ataku albo zwiadu na gracza `t` jako na niedostępny cel: karta szarzeje do nowej listy.
+## Serwer odmówił ataku na gracza `t` jako na niedostępny cel: karta szarzeje do nowej listy.
 ## Bot nie znika, bo jego dostępność zna sam telefon.
 func mark_gone(t: TargetSearch.Target) -> void:
 	if t == null or t.is_bot:

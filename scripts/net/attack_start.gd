@@ -157,8 +157,9 @@ static func terrain_map(map_seed: int) -> TerrainMap:
 	return TerrainMap.generate(WorldSeed.first_playable(map_seed))
 
 
-## Odmowa `start_attack` albo `scout` mówi, że gracza-celu już nie ma na liście (poza zasięgiem doboru,
-## bez zamku albo z nieczytelną obroną): jego karta szarzeje (TargetPicker.mark_gone).
+## Odmowa `start_attack` mówi, że gracza-celu już nie ma na liście (poza zasięgiem doboru, bez zamku albo
+## z nieczytelną obroną): jego karta szarzeje (TargetPicker.mark_gone). Odmowa zwiadu karty nie rusza, bo
+## `begin_scout` daje `target_out_of_range` także na tarczę, dobę i zajęty cel (ADR 0162).
 static func target_gone(code: String) -> bool:
 	return code in ["target_out_of_range", "target_not_found", "defense_invalid"]
 

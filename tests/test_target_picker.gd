@@ -195,7 +195,7 @@ func test_plan_enabled_for_players() -> bool:
 	return true
 
 
-## Karta celu, którego serwer już nie da (target_out_of_range i pokrewne): szara, z napisem „Cel niedostępny”,
+## Karta celu, na którego serwer odmówił ataku (target_out_of_range i pokrewne): szara, z napisem „Cel niedostępny”,
 ## bez Planuj i Zwiadu na niej; nowa lista z serwera zaczyna od czystych kart.
 func test_gone_target_card() -> bool:
 	var w := int(TargetPicker.card_width(LEFT, RIGHT))
