@@ -82,9 +82,11 @@ func test_widths() -> bool:
 	assert_true(name_y - ShowcaseLine.CREST_RISE + ShowcaseLine.CREST.y <= (lines[2][0] as Vector2).y,
 			"herb nad nazwą zamku")
 	var card := TargetPicker.card_lines(TargetSearch.Target.new(), 100)
-	var card_y := (card[TargetPicker.NAME_LINE][0] as Vector2).y
-	assert_true(card_y - ShowcaseLine.CREST_RISE >= PixelUi.PANEL_BORDER, "herb na karcie pod ramką")
-	assert_true(card_y - ShowcaseLine.CREST_RISE + ShowcaseLine.CREST.y <= (card[1][0] as Vector2).y, "herb nad siłą")
+	var crest_y := TargetPicker.SHOWCASE_Y - ShowcaseLine.CREST_RISE
+	assert_true(crest_y >= (card[1][0] as Vector2).y + PixelFont.LINE, "herb na karcie pod siłą")
+	assert_true(crest_y + ShowcaseLine.CREST.y <= (card[2][0] as Vector2).y, "herb nad nazwą zamku")
+	var side := int(TargetPicker.card_width(12.0, 348.0)) - TargetPicker.SIDE_X - TargetPicker.PAD
+	assert_eq(ShowcaseLine.layout(Showcase.parse(FULL), "", side)["title"], "Cesarski", "tytuł na karcie przy 360 px")
 	var detail_y := 1 + PixelFont.LINE
 	assert_true(detail_y - ReplayPanel.DETAIL_RISE >= 1 + PixelFont.CAP_TOP + PixelFont.CAP_H, "herb pod cyframi daty")
 	assert_true(detail_y - ReplayPanel.DETAIL_RISE + ShowcaseLine.CREST.y <= ReplayPanel.ROW_H, "herb w wierszu raportu")
