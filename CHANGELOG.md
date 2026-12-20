@@ -11,6 +11,40 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.27.0] - 2026-12-20
+
+### Dodane
+
+- Zwiad: zasięg rośnie z poziomem, jeden budynek zwiadu na zamek (#392) (#1200)
+- Machikuły: kamienie ranią wrogów pod murem, basztą i bramą (#445) (#1201)
+- Prawo targowe: +2% złota Poborcy i Kopalni (#449) (#1202)
+- Fałszywe ślady i Fałszywe stanowiska: zwiad wroga widzi nieprawdę (#448) (#1203)
+- Kodeks rycerski i Trójpolówka: nowe badania epoki III (#606) (#1207)
+- Wypad konnicy: wybór bramy na mapie, gdy zamek ma ich kilka (#1205) (#1208)
+- Cyrulik i Zielarnia: leczenie oddziałów w bitwie (#470) (#1218)
+- Wikingowie: serwer zna władców Jarla i Konunga (#1211) (#1220)
+- Epoka VI: szkielet z Cytadelą, poziomami 26–30 i przejściem V → VI (#1084) (#1179)
+- Jarl i Konung: portrety, dekoracje i wybór przy nowym zamku (#1212) (#1223)
+- Zamek: przycisk pokazujący wszystkie budynki wybranego rodzaju (#1224) (#1225)
+- Jarl i Konung: perki w bitwie i wał zamiast ostrokołu (#1213) (#1230)
+- Tarcza przy portrecie władcy pokazuje, ile jeszcze trwa ochrona (#1234) (#1239)
+- Zasieki: stawianie odcinkami do 3 kratek (#1240)
+- Jarl i Konung: wikińskie nazwy i ikony jednostek (#1214) (#1233)
+- Targ: oferty za reklamę na górze, z ikoną odtwarzania (#1244)
+- Kolejka: zakładka Badania z trwającym i czekającymi badaniami (#1243) (#1245)
+- Szpital w epoce III i namiot medyka (#642) (#1246)
+- Karta budynku: „?” pokazuje, co daje każdy poziom (#1247) (#1270)
+- Śluza moczy wrogom proch, a Fosa zalewowa wzmacnia strzały i kule z każdym poziomem (#1273, #1271) (#1274)
+
+### Naprawione
+
+- Zwiad: raport pokazuje też nowsze jednostki, od Pawężnika i Halabardnika (#1219)
+- Zbrojownia: widać, że towar jest pełny i produkcja stoi (#1222)
+- Wyprawa: po odmowie serwera bitwa z zamkiem-botem się nie zaczyna (#1226) (#1227)
+- Targ: szerokie oferty jako stragany z towarem na półce (#1236)
+- Kolejka, Skład wyprawy i Poczta w ramkach epoki (#1238)
+- Opisy: Mur obniżony, Wieża oblężnicza i Górnik bez nieaktualnego „wkrótce” (#1248)
+
 ## [0.26.0] - 2026-12-18
 
 ### Dodane
