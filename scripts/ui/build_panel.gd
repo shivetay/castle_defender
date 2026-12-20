@@ -116,7 +116,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.FOUNDRY: "Od epoki V; podwaja żelazo z Kopalni rudy",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
-	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej",
+	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej, a w wodzie mocniej obrywa od strzał i kul",
 	BuildingTypes.Kind.SLUICE: "Od epoki IV, jedna na zamek, przy Fosie zalewowej: wróg w wodzie moczy proch i nie strzela",
 	BuildingTypes.Kind.STAKES: "Rani konnicę wroga i spowalnia ją 2×; do II.5",
 	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",

@@ -801,7 +801,7 @@ Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and lea
 "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek.","A finished Cannon foundry doubles iron from every Ore mine: 2 iron from the same stone and charcoal. Only one per castle."
 "Większy limit drewna, kamienia i żywności","Higher limit for wood, stone and food"
 Rów: wróg idzie w nim 2× wolniej,Ditch: foes cross it 2× slower
-"Taran nie przejedzie, piechota 4× wolniej","Rams cannot cross, infantry 4× slower"
+"Taran nie przejedzie, piechota 4× wolniej, a w wodzie mocniej obrywa od strzał i kul","Rams cannot cross, infantry 4× slower and takes more damage from arrows and shot in the water"
 Rani konnicę wroga i spowalnia ją 2×; do II.5,Wounds enemy cavalry and slows it 2×; up to II.5
 Na wale: 2 łuczników z premią zasięgu,On the rampart: 2 archers with a range bonus
 "Stołp przy nim strzela dalej, strzelcy +1","A tower next to it shoots further, shooters +1"
