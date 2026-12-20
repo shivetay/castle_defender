@@ -148,7 +148,7 @@ const TECHS: Array = [
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Basteja", Branch.DEFENSE, 2, false, ["O6"], "budynek Basteja: odporniejsza, najpierw bije wroga pod murem"],
 	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem"],
-	["O10", "Fosa zalewowa", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław"],
+	["O10", "Fosa zalewowa", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław; od epoki IV Śluza: moczy wrogom proch"],
 	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
 	["O11", "Otwory strzelnicze", Branch.DEFENSE, 3, false, ["A12"], "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia"],

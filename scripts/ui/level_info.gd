@@ -23,6 +23,7 @@ const SPEED_HEAD := "Tempo"
 const MORALE_HEAD := "Morale"
 const RANGE_HEAD := "Zasięg"
 const DAMAGE_HEAD := "Obrażenia"
+const WET_POWDER_HEAD := "Mokry proch"
 const SPIKES_HEAD := "Kolce (O3)"
 const HP_HEAD := "Wytrzymałość"
 
@@ -172,6 +173,11 @@ static func _columns(kind: int, level: int, goods: Array[int], grid: BuildGrid, 
 			out.append([SPIKES_HEAD, Cell.new("%d/s" % BattleConfig.moat_spike_damage(level))])
 		BuildingTypes.Kind.WATER_MOAT:
 			out.append([DAMAGE_HEAD, Cell.new("+%d%%" % BattleConfig.water_moat_exposed_percent(level))])
+		BuildingTypes.Kind.SLUICE:
+			@warning_ignore("integer_division")
+			var tenths := BattleConfig.wet_powder_ticks(level) * 10 / BattleConfig.TICK_HZ
+			@warning_ignore("integer_division")
+			out.append([WET_POWDER_HEAD, Cell.new("%d.%d s" % [tenths / 10, tenths % 10])])
 		BuildingTypes.Kind.STAKES:
 			out.append([DAMAGE_HEAD, Cell.new("%d/s" % BattleConfig.stakes_damage(level))])
 		BuildingTypes.Kind.GLACIS:

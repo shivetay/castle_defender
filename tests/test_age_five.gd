@@ -345,8 +345,8 @@ func test_manor_age_five_art() -> bool:
 func test_other_buildings_look_like_iv_5() -> bool:
 	for kind in BuildingTypes.count():
 		# Dwór V, Kurtyna ziemna (mur od poziomu 21, #958, test_earth_curtain) i Odlewnia dział (#960, test_foundry)
-		# mają własny rysunek epoki V
-		if kind == K.MANOR or kind == K.TROPHY or AgeVBuildingArt.draws_wall(kind, 21) or AgeVBuildingArt.draws(kind, 21) or AgeViBuildingArt.KINDS.has(kind):
+		# mają własny rysunek epoki V, a Śluza (#1273) na każdym poziomie (test_sluice)
+		if kind == K.MANOR or kind == K.SLUICE or kind == K.TROPHY or AgeVBuildingArt.draws_wall(kind, 21) or AgeVBuildingArt.draws(kind, 21) or AgeViBuildingArt.KINDS.has(kind):
 			continue
 		var iv := BuildingArt.make_image(kind, 20, BuildingTypes.State.INTACT, 0b1010)
 		for level in range(21, 26):

@@ -46,6 +46,8 @@ func test_numbers_match_game() -> bool:
 	assert_eq(_texts(_table(K.BARRACKS, 1, grid), "Armia").slice(0, 2), ["+4", "+8"] as Array[String], "miejsca Kwater")
 	assert_eq(_texts(_table(K.WATER_MOAT, 11, grid), "Obrażenia"), ["+10%", "+11%", "+12%", "+13%", "+14%", "+15%"] as Array[String],
 			"Fosa zalewowa: premia strzał i kul (#1271)")
+	assert_eq(_texts(_table(K.SLUICE, 16, grid), "Mokry proch").slice(0, 3), ["3.0 s", "3.2 s", "3.4 s"] as Array[String],
+			"Śluza: jak długo schnie proch (#1273)")
 	var manor := _table(K.MANOR, 5, grid)
 	assert_eq(manor.next, 1, "Dwór: następna epoka")
 	assert_eq(_texts(manor, "Armia")[0], "+%d" % RecruitmentConfig.manor_army(5), "armia Dworu")

@@ -1228,6 +1228,10 @@ w sekcji „Następny etap”.
   walczącym oddziałem i co sekundę leczy o 3 najciężej ranną jednostkę w promieniu 2 kratek. Nie leczy Cyrulików, machin
   ani wozów. Migracja `barber_surgeon` idzie przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji
   przed APK.
+- **Śluza** (#1273, ADR 0196, liczby tymczasowe): po O10 od epoki IV staje jedna Śluza bokiem przy Fosie zalewowej. Póki stoi,
+  atakujący strzelcy z prochem nie strzelają w wodzie i jeszcze 3,0–5,8 s po wyjściu (zależnie od poziomu), tylko biją wręcz.
+  Łuki, kusze i działa strzelają dalej, a kładka Cieśli chroni proch. Migracja `sluice` idzie przed wydaniem gry, a wydanie
+  dostaje nowy `sim_version` i pack weryfikacji przed APK.
 - **Szpital i namiot medyka** (#642, ADR 0194, liczby tymczasowe): po U7 (epoka III, wymaga U2 i U13) staje jeden Szpital,
   który szkoli namioty medyka za drewno, złoto, zioła i opatrunki. Zamek ma ich najwyżej 3, poza limitem armii. W Składzie
   wyprawy gracz zaznacza, czy namiot jedzie z atakiem: po wygranej wraca 25% poległych zamiast 10%, a po przegranej namiot

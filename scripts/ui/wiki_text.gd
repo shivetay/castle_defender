@@ -31,6 +31,10 @@ const MACHICOLATION_TEXT := "Machikuły (O9): od epoki III kamienie z tego umocn
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
 ## Premia za poziom Fosy zalewowej (#1271, ADR 0195).
 const WATER_MOAT_TEXT := "W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców."
+## Śluza (#1273, ADR 0196): miejsce, mokry proch i co na niego pomaga.
+const SLUICE_TEXTS: Array[String] = ["Postawisz ją tylko bokiem przy Fosie zalewowej.",
+		"Działa na całą Fosę zalewową zamku. Z mokrym prochem wróg nie strzela i nie rzuca granatów, tylko bije wręcz, a po wyjściu z wody proch jeszcze schnie: im wyższy poziom, tym dłużej. Łuki, kusze i działa strzelają dalej.",
+		"Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem."]
 ## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
 const AGE_VI_DEFENSE_TEXTS := {
 	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
@@ -304,6 +308,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Szyk rozproszony: mniej obrażeń od machin i dział."))
 	if BattleConfig.GRENADE_UNITS.has(unit):
 		out.append(Lang.t("Granat: trafia cel i wszystko tuż obok niego."))
+	if BattleConfig.WET_POWDER_UNITS.has(unit):
+		out.append(Lang.t("Mokry proch: w Fosie zalewowej zamku ze Śluzą nie strzela, dopóki proch nie wyschnie."))
 	return out
 
 
@@ -412,6 +418,10 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(CROSSFIRE_TEXT))
 	if kind == BuildingTypes.Kind.WATER_MOAT:
 		out.append(Lang.t(WATER_MOAT_TEXT))
+	if kind == BuildingTypes.Kind.SLUICE:
+		for text in SLUICE_TEXTS:
+			out.append(Lang.t(text))
+		out.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.WET_POWDER_UNITS)))
 	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
 		out.append(Lang.t(text))
 	if BuildingTypes.has_machicolations(kind):

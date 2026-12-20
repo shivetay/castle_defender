@@ -17,12 +17,12 @@ const LAST_OWN_AGE := 2
 ## Budynki z własnym rysunkiem w epokach I–III; reszta domów dostaje tylko dach, głowy smoków i kolor proporca.
 const OWN_KINDS: Array[int] = [BuildingTypes.Kind.MANOR, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.GATE,
 		BuildingTypes.Kind.BARRACKS, BuildingTypes.Kind.WARBAND_HOUSE, BuildingTypes.Kind.CHAPEL]
-## Budynki bez zmian: pola, kopalnie, studnia, rowy, kopiec, Targ i Tablica. Wał i mur dostają tylko tarcze (shield_for).
+## Budynki bez zmian: pola, kopalnie, studnia, rowy, kopiec, Targ, Tablica i Śluza. Wał i mur dostają tylko tarcze (shield_for).
 const PLAIN_KINDS: Array[int] = [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM, BuildingTypes.Kind.WELL,
 		BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.ORE_MINE, BuildingTypes.Kind.GOLD_MINE, BuildingTypes.Kind.DRY_MOAT,
 		BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.STAKES, BuildingTypes.Kind.PLATFORM,
 		BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.DECOY_TOWER,
-		BuildingTypes.Kind.MARKET, BuildingTypes.Kind.NOTICE_BOARD]
+		BuildingTypes.Kind.MARKET, BuildingTypes.Kind.NOTICE_BOARD, BuildingTypes.Kind.SLUICE]
 ## Budynki bez głów smoków w epokach IV–VI: Donżon, brama i budowle artyleryjskie. Baszt i wież strażniczych nie ma tu,
 ## bo głów nie mają w żadnej epoce (dress).
 const HEADLESS_KINDS: Array[int] = [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.GATE, BuildingTypes.Kind.POWDER_HOUSE,

@@ -158,9 +158,31 @@ func on_rampart(rect: Rect2i) -> bool:
 	return true
 
 
-## Czy budynek `kind` może stanąć w prostokącie `rect` poza regułami can_place: Pomost strzelecki tylko na wale.
+## Czy budynek `kind` może stanąć w prostokącie `rect` poza regułami can_place: Pomost strzelecki tylko na wale, a Śluza
+## (#1273) bokiem przy Fosie zalewowej. Zapis tego nie sprawdza, więc Śluza zostaje, gdy gracz rozbierze fosę.
 func _spot_ok(rect: Rect2i, kind: int) -> bool:
+	if kind == BuildingTypes.Kind.SLUICE:
+		return moat_side(rect) != 0
 	return kind != BuildingTypes.Kind.PLATFORM or on_rampart(rect)
+
+
+## Bok prostokąta `rect` (bit BuildingTypes.N/E/S/W), do którego przylega Fosa zalewowa, także w budowie; 0, gdy żaden.
+## Z kilku boków wygrywa południe, potem wschód, zachód i północ. `hidden`: jak w wall_mask.
+func moat_side(rect: Rect2i, hidden: Dictionary = {}) -> int:
+	var sides: Array = [
+		[BuildingTypes.S, Rect2i(rect.position.x, rect.end.y, rect.size.x, 1)],
+		[BuildingTypes.E, Rect2i(rect.end.x, rect.position.y, 1, rect.size.y)],
+		[BuildingTypes.W, Rect2i(rect.position.x - 1, rect.position.y, 1, rect.size.y)],
+		[BuildingTypes.N, Rect2i(rect.position.x, rect.position.y - 1, rect.size.x, 1)],
+	]
+	for side: Array in sides:
+		var edge := side[1] as Rect2i
+		for y in range(edge.position.y, edge.end.y):
+			for x in range(edge.position.x, edge.end.x):
+				var id := building_at(Vector2i(x, y))
+				if id != 0 and kinds[id] == BuildingTypes.Kind.WATER_MOAT and not hidden.has(id):
+					return int(side[0])
+	return 0
 
 
 ## Stawia budynek i zwraca jego id albo 0, gdy miejsce jest niedozwolone.
@@ -1076,13 +1098,15 @@ func upgrade(id: int) -> bool:
 ## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) i sucha liczą jako
 ## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask), a Stok (#1085) sąsiednie Stoki. Bastion (#959) i Fort
 ## zewnętrzny (#1085) zamiast maski mają kierunek
-## grotu (facing_of), od którego zależy jego rysunek. `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
+## grotu (facing_of), od którego zależy jego rysunek, a Śluza (#1273) bok z fosą (moat_side). `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
 ## jako sąsiadów, bo jej brzeg zdradzałby dalszy ciąg.
 func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
 		return 0
 	if BuildingTypes.points_out(kinds[id]):
 		return facing_of(id)
+	if kinds[id] == BuildingTypes.Kind.SLUICE:
+		return moat_side(buildings[id], hidden)
 	var c := buildings[id].position
 	var mask := 0
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]

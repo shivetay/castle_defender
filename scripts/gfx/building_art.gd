@@ -52,7 +52,7 @@ static func can_lean(kind: int) -> bool:
 ## i wytwórcy epoki III z #462–#465 i #470, Szpital (#642) oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
 ## Kapliczka i Kaplica (#391) oraz Częstokół (#390) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
 ## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt, a obrona epoki VI (#1085)
-## w AgeViBuildingArt. Fałszywe stanowisko (#448): _draw_decoy.
+## w AgeViBuildingArt. Śluza (#1273): SluiceArt. Fałszywe stanowisko (#448): _draw_decoy.
 static func has_own_art(kind: int) -> bool:
 	return AgeViBuildingArt.KINDS.has(kind) or kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.SIGNAL_TOWER,
@@ -61,7 +61,8 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
 			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.NOTICE_BOARD,
 			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION,
-			BuildingTypes.Kind.DECOY_TOWER, BuildingTypes.Kind.HERBALIST, BuildingTypes.Kind.HOSPITAL]
+			BuildingTypes.Kind.DECOY_TOWER, BuildingTypes.Kind.HERBALIST, BuildingTypes.Kind.HOSPITAL,
+			BuildingTypes.Kind.SLUICE]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).
@@ -231,6 +232,12 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		# Fałszywe stanowisko (#448): makieta z desek, ten sam rysunek w każdej epoce
 		_draw_decoy(img)
 		_apply_state(img, kind, state, mask)
+		_outline_and_light(img)
+		return img
+	if SluiceArt.draws(kind, level):
+		# Śluza (#1273): własny rysunek na każdym poziomie 16–30, kanał zwrócony do fosy (maska)
+		SluiceArt.draw(img, level, mask)
+		_apply_state(img, kind, state, mask, level)
 		_outline_and_light(img)
 		return img
 	if AgeViBuildingArt.draws(kind, level):
@@ -1864,7 +1871,8 @@ static func _apply_state(img: Image, kind: int, state: int, mask: int, level: in
 	# Węglarz (#462) rysuje się w AgeIiiBuildingArt, ale jest z drewna: gruz z belek, nie z wapienia
 	var stone := AgeIiiBuildingArt.draws(kind, level) and kind != BuildingTypes.Kind.CHARCOAL_BURNER
 	# murowana Kaplica (#391) od poziomu 6
-	stone = stone or (kind == BuildingTypes.Kind.CHAPEL and Ages.of_level(level) >= 1) or kind == BuildingTypes.Kind.CASEMATE
+	stone = stone or (kind == BuildingTypes.Kind.CHAPEL and Ages.of_level(level) >= 1) or kind == BuildingTypes.Kind.CASEMATE \
+			or kind == BuildingTypes.Kind.SLUICE
 	match state:
 		BuildingTypes.State.CRACKED:
 			_draw_cracks(img, kind)
