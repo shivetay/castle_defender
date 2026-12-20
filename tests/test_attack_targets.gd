@@ -317,6 +317,20 @@ func test_objective_in_sight_before_economy() -> bool:
 	return true
 
 
+## Donżon zauważony w pościgu za wrogiem też się liczy (review #1278): po walce jednostka nie wraca do chat.
+func test_objective_seen_while_chasing() -> bool:
+	var c := _economy_castle(K.LUMBER_HUT, 1)
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	var d := _first(b, Battle.Side.DEFENDER)
+	_put(f, _under(b, c[1], 1))
+	_put(d, _under(b, c[1], 5))
+	b.step()
+	assert_eq(f.target, d.id, "atakujący goni wroga")
+	assert_true(f.saw_objective, "w pościgu zapamiętał donżon")
+	return true
+
+
 ## Od ECONOMY_LIMIT_S sekund bitwy nikt nie bierze Gospodarki, a trzymany cel przepada (ADR 0197).
 func test_economy_ends_at_time_limit() -> bool:
 	var c := _economy_castle()
