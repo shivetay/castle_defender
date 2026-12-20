@@ -157,6 +157,12 @@ static func terrain_map(map_seed: int) -> TerrainMap:
 	return TerrainMap.generate(WorldSeed.first_playable(map_seed))
 
 
+## Odmowa `start_attack` albo `scout` mówi, że gracza-celu już nie ma na liście (poza zasięgiem doboru,
+## bez zamku albo z nieczytelną obroną): jego karta szarzeje (TargetPicker.mark_gone).
+static func target_gone(code: String) -> bool:
+	return code in ["target_out_of_range", "target_not_found", "defense_invalid"]
+
+
 ## Komunikat dla gracza po odmowie `start_attack` (#240), kod z SupabaseClient.edge_error. Teksty
 ## mieszczą się w pasku komunikatu (font 8 px, 320 px).
 static func error_message(code: String) -> String:

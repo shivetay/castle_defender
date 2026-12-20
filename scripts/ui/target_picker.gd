@@ -73,6 +73,9 @@ const MARK_Y := CASTLE_Y + PixelFont.LINE + 1
 const CARD_H := MARK_Y + PixelFont.LINE + PAD
 ## Kolor stanu zwiadu na karcie, po Scouting.Mark: bez zwiadu, w drodze, z danymi, bez danych.
 const MARK_COLORS: Array[Color] = [Palette.WOOD[3], Palette.THATCH[2], Palette.VALID, Palette.ACCENT]
+## Karta celu, którego serwer już nie da (AttackStart.target_gone): szara, z tym napisem w linii zwiadu
+const GONE_TEXT := "Cel niedostępny"
+const GONE_COLOR := Palette.WOOD[3]
 ## Pierwsza linia stanu zwiadu (#28) pod kartami.
 const SCOUT_Y := CARD_Y + CARD_H + 3
 
@@ -98,6 +101,8 @@ var scout_missing: PackedStringArray = []
 var scout_ad: int = AdNet.PvpAd.HIDDEN
 ## Stan zwiadu na kartach (#576, ustawia main): klucz celu → (Scouting.Mark, procent zamku).
 var scout_marks: Dictionary[String, Vector2i] = {}
+## Klucze celów-graczy, które serwer odrzucił jako niedostępne; czyści je nowa lista z serwera
+var _gone: Dictionary[String, bool] = {}
 ## Losuj (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
 var refresh_cost := TargetRefresh.BASE_COST
 var refresh_online := false
@@ -119,6 +124,7 @@ func open(beaten_count: int, online: bool, current_age: int = BotRoster.AGES - 1
 	beaten = beaten_count
 	age = current_age
 	targets = TargetSearch.fill([] as Array[TargetSearch.Target], beaten, age)
+	_gone.clear()
 	search = Search.SEARCHING if online else Search.OFFLINE
 	selected = 0
 	scout_time_open = false
@@ -142,6 +148,7 @@ func set_players(players: Array[TargetSearch.Target], ok: bool, limited: bool = 
 	search = Search.DONE if ok else (Search.LIMITED if limited else Search.FAILED)
 	if ok:
 		targets = TargetSearch.fill(players, beaten, age)
+		_gone.clear()
 		selected = 0
 	queue_redraw()
 
@@ -168,9 +175,30 @@ func is_refreshing() -> bool:
 	return _refreshing
 
 
-## Planuj (#490) działa na każdym wybranym celu: bot to atak PvE, gracz to atak PvP (#240).
+## Planuj (#490) działa na każdym wybranym celu: bot to atak PvE, gracz to atak PvP (#240); oprócz
+## celu, którego serwer już nie da.
 func plan_enabled() -> bool:
-	return selected_target() != null
+	var t := selected_target()
+	return t != null and not is_gone(t)
+
+
+## Zwiad da się wysłać, gdy main na to pozwala, a wybrany cel nie jest niedostępny.
+func scout_ready() -> bool:
+	var t := selected_target()
+	return scout_enabled and t != null and not is_gone(t)
+
+
+## Serwer odmówił ataku albo zwiadu na gracza `t` jako na niedostępny cel: karta szarzeje do nowej listy.
+## Bot nie znika, bo jego dostępność zna sam telefon.
+func mark_gone(t: TargetSearch.Target) -> void:
+	if t == null or t.is_bot:
+		return
+	_gone[t.key()] = true
+	queue_redraw()
+
+
+func is_gone(t: TargetSearch.Target) -> bool:
+	return t != null and _gone.has(t.key())
 
 
 ## Losuj da się nacisnąć w sieci, ze złotem na cenę i gdy nic się nie szuka.
@@ -325,9 +353,17 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, time
 
 ## Linie tekstu karty [pozycja względem karty, tekst, kolor], przycięte do szerokości karty:
 ## imię i siła obok tarczy z portretem, nazwa zamku pod nią.
-static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i(Scouting.Mark.NONE, 0)) -> Array:
+static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i(Scouting.Mark.NONE, 0),
+		gone: bool = false) -> Array:
 	var side := w - SIDE_X - PAD
 	var m := clampi(mark.x, 0, MARK_COLORS.size() - 1)
+	if gone:
+		return [
+			[Vector2(SIDE_X, PAD + 4), fit(t.player_name, side), GONE_COLOR],
+			[Vector2(SIDE_X, PAD + 14), fit(strength_text(t), side), GONE_COLOR],
+			[Vector2(PAD, CASTLE_Y), fit(castle_text(t), w - 2 * PAD), GONE_COLOR],
+			[Vector2(PAD, MARK_Y), fit(Lang.t(GONE_TEXT), w - 2 * PAD), GONE_COLOR],
+		]
 	return [
 		[Vector2(SIDE_X, PAD + 4), fit(t.player_name, side), Palette.INK],
 		[Vector2(SIDE_X, PAD + 14), fit(strength_text(t), side), Palette.THATCH[2]],
@@ -375,13 +411,15 @@ func _activate(t: int) -> void:
 			scout_changed.emit()
 		else:
 			var target := selected_target()
-			if target != null and scout_enabled:
+			if is_gone(target):
+				pass  # karta mówi, że cel niedostępny: zwiad by przepadł na serwerze
+			elif target != null and scout_enabled:
 				scout_requested.emit(target, scout_duration)
 			elif target != null:
 				scout_blocked.emit()
 	elif t == Target.PLAN:
 		var target := selected_target()
-		if target == null:
+		if target == null or is_gone(target):
 			return
 		if target.is_bot:
 			bot_chosen.emit(target.bot_idx)
@@ -453,7 +491,7 @@ func _draw() -> void:
 			PixelIcons.draw_mark(self, at, PixelFont.MARKS.find(PixelFont.TIME_MARK))
 	if scout_shown:
 		PixelUi.action_button(self, scout_rect(view, content_left, scout_time_open), PixelIcons.ACTION_SCOUT,
-				Lang.t(SCOUT_LABEL), age, _pressed == Target.SCOUT, not scout_enabled, false, hint_target == Target.SCOUT)
+				Lang.t(SCOUT_LABEL), age, _pressed == Target.SCOUT, not scout_ready(), false, hint_target == Target.SCOUT)
 	# Losuj to dwie strzałki z ceną w złocie (prośba właścicielki), nazwa zostaje w REFRESH_LABEL dla komunikatów
 	PixelUi.icon_cost_button(self, refresh_rect(view, content_left),
 			func(at: Vector2, col: Color) -> void: PixelIcons.draw_refresh(self, at, col),
@@ -497,19 +535,21 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float) -> Rect2
 ## Karta celu w ramce epoki (#673): wybrana (albo wciśnięta) jasna z tekstem w INK; stany zwiadu
 ## z danymi i bez danych zostają w swoich kolorach.
 func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
-	var active := i == selected or _pressed == Target.CARD + i
+	var gone := is_gone(t)
+	var active := not gone and (i == selected or _pressed == Target.CARD + i)
 	PixelUi.panel(self, r, PixelUi.theme_age, active)
 	RulerLook.draw_card_crest(self, crest_rect(r), t.ruler, t.showcase.portrait_set, t.showcase.portrait_ornament,
 			PixelUi.theme_age)
 	var o := r.position
-	var lines := card_lines(t, int(r.size.x), scout_mark(t))
+	var lines := card_lines(t, int(r.size.x), scout_mark(t), gone)
 	for k in lines.size():
 		var line: Array = lines[k]
 		var col := line[2] as Color
 		if active and col != Palette.VALID and col != Palette.ACCENT:
 			col = Palette.INK
 		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, col)
-	ShowcaseLine.draw(self, o + Vector2(SIDE_X, SHOWCASE_Y), t.showcase, "", int(r.size.x) - SIDE_X - PAD, Palette.INK)
+	ShowcaseLine.draw(self, o + Vector2(SIDE_X, SHOWCASE_Y), t.showcase, "", int(r.size.x) - SIDE_X - PAD,
+			GONE_COLOR if gone else Palette.INK)
 	if t.is_bot:
 		# znacznik zamku-bota w prawym górnym rogu (epoka II jak na liście botów: czerwony)
 		draw_rect(Rect2(r.end.x - PAD - 2, r.position.y + PAD, 2, 2),
