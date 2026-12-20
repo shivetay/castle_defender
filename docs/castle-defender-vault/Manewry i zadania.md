@@ -8,7 +8,7 @@ Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limi
 
 ## Manewry ataku
 
-Kolejność celów atakującego bez rozkazu i w Szturmie frontalnym / Oskrzydleniu bez wskazanego budynku: wróg w zasięgu ciosu → baszta, w której zasięgu stoi (piechota i strzelcy, nie konnica) → wróg w polu widzenia → budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (piechota i strzelcy, [[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]) → marsz na donżon, a umocnienie na ścieżce burzy po drodze ([[ADR/0094-priorytety-celow-atakujacego|ADR 0094]]).
+Kolejność celów atakującego bez rozkazu i w Szturmie frontalnym / Oskrzydleniu bez wskazanego budynku: wróg w zasięgu ciosu → baszta, w której zasięgu stoi (piechota i strzelcy, nie konnica) → wróg w polu widzenia → budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (piechota i strzelcy, [[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]; tylko póki jednostka nie zobaczy donżonu i nie minie 90 s bitwy, [[ADR/0197-donzon-przed-gospodarka-i-polowa-bitwy|ADR 0197]]) → marsz na donżon, a umocnienie na ścieżce burzy po drodze ([[ADR/0094-priorytety-celow-atakujacego|ADR 0094]]).
 Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s / po zadaniu innego oddziału), odwrót (np. przy 50% strat).
 
 | Manewr | Co robi oddział | Od epoki |

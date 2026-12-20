@@ -1,7 +1,8 @@
 extends TestCase
 ## Priorytety celów atakującego (#756, ADR 0094): piechota i strzelcy burzą basztę, która ich ostrzeliwuje,
 ## zanim pójdą dalej na donżon. Kolejność: wróg w zasięgu ciosu → baszta, w której zasięgu stoją → wróg
-## w polu widzenia → marsz na donżon (umocnienie na ścieżce burzą jak dotąd).
+## w polu widzenia → Gospodarka i Wytwórcy w polu widzenia, póki nie widać donżonu i nie minęło ECONOMY_LIMIT_S
+## (ADR 0185, ADR 0197) → marsz na donżon (umocnienie na ścieżce burzą jak dotąd).
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
@@ -159,13 +160,14 @@ func test_same_seed_same_result_with_tower() -> bool:
 
 # --- Gospodarka i Wytwórcy w polu widzenia (#1195) ---------------------------------------------------------------
 
-## Dwór (cel) i Chata rębacza na południe od niego, od strony wejścia: [siatka, id celu, id chaty].
-func _economy_castle(kind: int = K.LUMBER_HUT) -> Array:
+## Dwór (cel) i Chata rębacza na południe od niego, od strony wejścia: [siatka, id celu, id chaty]. `gap`: od ilu
+## kratek pod Dworem szukać miejsca; domyślnie tak daleko, że spod chaty celu nie widać.
+func _economy_castle(kind: int = K.LUMBER_HUT, gap: int = 12) -> Array:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 3)
 	var r: Rect2i = grid.buildings[objective]
 	var hut := 0
-	for dy in range(1, 12):
+	for dy in range(gap, gap + 11):
 		hut = grid.place_kind(Vector2i(r.position.x, r.end.y - 1 + dy), kind, 3)
 		if hut != 0:
 			break
@@ -295,6 +297,54 @@ func test_orders_and_economy_target() -> bool:
 		_put(f, _under(b, c[2], 2))
 		b.step()
 		assert_eq(f.economy != 0, row[2] as bool, "manewr %d, wskazany cel: %s" % [row[0], explicit])
+	return true
+
+
+## Donżon w polu widzenia ma pierwszeństwo przed chatą (ADR 0197), także gdy jednostka już ją burzy.
+func test_objective_in_sight_before_economy() -> bool:
+	var c := _economy_castle(K.LUMBER_HUT, 1)
+	for unit: int in [U.AXE_WARRIOR, U.ARCHER]:
+		var b := Battle.create(c[0], c[1], {unit: 1}, {}, SPAWN, 1)
+		var f := _first(b, Battle.Side.ATTACKER)
+		_put(f, _under(b, c[1], 1))
+		f.economy = c[2]
+		assert_true(b.economy_target(f) == null, "jednostka %d przy donżonie nie bierze chaty" % unit)
+		assert_eq(f.economy, 0, "wcześniejszy cel porzucony")
+		# obejście muru może ją odsunąć od donżonu: nie wraca wtedy do chat
+		_put(f, _under(b, c[1], 12))
+		f.economy = c[2]
+		assert_true(b.economy_target(f) == null, "kto raz zobaczył donżon, nie wraca do chat")
+	return true
+
+
+## Od ECONOMY_LIMIT_S sekund bitwy nikt nie bierze Gospodarki, a trzymany cel przepada (ADR 0197).
+func test_economy_ends_at_time_limit() -> bool:
+	var c := _economy_castle()
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	_put(f, _under(b, c[2], 1))
+	b.tick = BattleConfig.ECONOMY_LIMIT_S * BattleConfig.TICK_HZ - 1
+	assert_true(b.economy_target(f) != null, "tuż przed limitem chata jest celem")
+	b.tick += 1
+	assert_true(b.economy_target(f) == null, "od limitu chata nie jest celem")
+	assert_eq(f.economy, 0, "trzymany cel porzucony")
+	return true
+
+
+## Gęsta zabudowa przed donżonem nie wyczerpuje limitu czasu bitwy bez obrońców (ADR 0197).
+func test_dense_economy_does_not_run_out_the_clock() -> bool:
+	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var objective := grid.place(grid.manor_spot(64), K.MANOR, 10)
+	var r: Rect2i = grid.buildings[objective]
+	var huts := 0
+	for dy in range(2, 26):
+		for dx in range(-12, 13, 3):
+			if huts < 30 and grid.place_kind(Vector2i(r.position.x + dx, r.end.y - 1 + dy), K.LUMBER_HUT, 10) != 0:
+				huts += 1
+	assert_eq(huts, 30, "30 chat stoi")
+	var b := Battle.create(grid, objective, {U.AXE_WARRIOR: 10}, {}, SPAWN, 3)
+	b.run()
+	assert_eq(b.winner, Battle.Winner.ATTACKER, "atakujący zdążył na donżon (powód końca %d)" % b.end_reason)
 	return true
 
 

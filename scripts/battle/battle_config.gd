@@ -9,6 +9,9 @@ const TICK_HZ := 30
 const SUB := 256
 ## Limit czasu bitwy (notatka: 60–180 s); po nim wygrywa obrońca.
 const TIME_LIMIT_S := 180
+## Od tej sekundy bitwy atakujący nie burzy już Gospodarki ani Wytwórców z własnego wyboru i idzie na donżon
+## (ADR 0197): druga połowa limitu zostaje na dojście i zdobycie.
+const ECONOMY_LIMIT_S := 90
 ## Szybkość z notatki Jednostki (1–6) to ćwierć kratki na sekundę za punkt: 6 = 1,5 kratki/s.
 const SPEED_SUB_PER_TICK := SUB / 4 / TICK_HZ
 ## Odstęp między uderzeniami jednostki (1 na sekundę).

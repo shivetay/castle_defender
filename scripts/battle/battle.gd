@@ -85,8 +85,12 @@ class Fighter:
 	var deploy := 0
 	var stood := Vector2i(-1, -1)
 	## Gospodarka i Wytwórcy w polu widzenia (#1195): id budynku, który atakujący burzy, gdy nie ma już wroga
-	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie albo jednostka się wycofa.
+	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie, jednostka się wycofa, zobaczy donżon albo minie
+	## ECONOMY_LIMIT_S (ADR 0197).
 	var economy := 0
+	## Czy jednostka widziała już cel bitwy (donżon): od tej chwili nie bierze Gospodarki ani Wytwórców, także gdy
+	## obejście muru odsunie ją od donżonu (ADR 0197).
+	var saw_objective := false
 	## Mokry proch (#1273): ile ticków jednostka jeszcze nie strzela po fosie wodnej zamku ze Śluzą.
 	var wet := 0
 
@@ -1730,8 +1734,8 @@ func _default_act(f: Fighter) -> void:
 		_siege_tower_act(f, null)
 		return
 	# kolejność celów atakującego (#756, ADR 0094): wróg w zasięgu ciosu → baszta, która go ostrzeliwuje →
-	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia (#1195) → marsz na cel bitwy (umocnienie na ścieżce
-	# burzy po drodze)
+	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia, póki nie widać donżonu i nie minęło ECONOMY_LIMIT_S
+	# (#1195, ADR 0197) → marsz na cel bitwy (umocnienie na ścieżce burzy po drodze)
 	var enemy := _enemy_for(f)
 	if _strike_near(f, enemy) or _attack_tower(f):
 		return
@@ -3008,8 +3012,16 @@ func _attack_tower(f: Fighter) -> bool:
 ## już wroga w polu widzenia (#1195): trzymany w `Fighter.economy`, póki stoi, a bez niego najbliższy żywy w polu
 ## widzenia (zasięg + AGGRO_EXTRA, do najbliższej kratki budynku); przy równej odległości niższe id. Null dla obrońcy,
 ## konnicy, jednostek specjalnych, machin i jednostek, które nie biją budynków, albo gdy żadnego nie widać.
+## Null (i koniec trzymanego celu) także dla jednostki, która zobaczyła już cel bitwy, i od ECONOMY_LIMIT_S (ADR 0197).
 func economy_target(f: Fighter) -> Structure:
 	if f.side != Side.ATTACKER or not _tower_breaker(f.unit) or BattleConfig.NO_BUILDING_UNITS.has(f.unit):
+		return null
+	var sight := (maxi(1, range_of(f)) + BattleConfig.AGGRO_EXTRA) * BattleConfig.SUB
+	if not f.saw_objective:
+		var goal := _objective_structure()
+		f.saw_objective = goal != null and _rect_dist2(f, goal.rect) <= sight * sight
+	if f.saw_objective or tick >= BattleConfig.ECONOMY_LIMIT_S * BattleConfig.TICK_HZ:
+		f.economy = 0
 		return null
 	if f.economy != 0:
 		var held: Structure = structures.get(f.economy, null)
@@ -3018,7 +3030,6 @@ func economy_target(f: Fighter) -> Structure:
 		f.economy = 0
 	var best: Structure = null
 	var best_d := 0
-	var sight := (maxi(1, range_of(f)) + BattleConfig.AGGRO_EXTRA) * BattleConfig.SUB
 	for id in _economy_ids():
 		var s := structures[id]
 		if s.hp <= 0:
