@@ -29,7 +29,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
 | Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend` albo osobna funkcja jak `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
-| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; pilnuje tego CI w PR-ze (`tools/check_migration_order.py`). Gdy po ostatnim CI na `main` weszła inna migracja, puść CI ponownie przed merge'em | L3, L18 |
+| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; pilnuje tego CI w PR-ze (`tools/check_migration_order.py`). Gdy po ostatnim CI na `main` weszła inna migracja, puść CI ponownie przed merge'em, także gdy dwa PR-y z migracjami scalasz jeden po drugim | L3, L18, L28 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Żądanie, które serwer sprawdza w zapisie zamku (atak, zwiad, zakup) | `flush()` tylko wysyła zapis, nie czeka na niego: żądanie idzie dopiero po zapisie (`CastleWait`). Stan, który idzie do bitwy, zapamiętaj przy starcie i z nim licz straty, bo szkolenie kończy się także w trakcie planu i bitwy | L6 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
@@ -427,3 +427,18 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   w ramkach epoki), do osobnego przeniesienia. #550, #744, #970 i #1115 trafiły na `main` kolejnymi PR-ami.
 - **Strażnik:** układu straganu pilnują `test_stall_layout` i `test_pile_icons`. Automatu, który wykryje scalony PR poza
   `main`, jeszcze nie ma; błąd potwierdzono przez `git merge-base --is-ancestor` i zrzuty przed i po.
+
+### L28: migracja z niższym numerem scalona 19 sekund po wyższej (20.12.2026, wdrożenie na test)
+
+- **Objaw:** „Wdrożenie Supabase” na test padało od 19.12 w sześciu przebiegach po merge'u: `supabase db push` żądał
+  `--include-all` dla `20270503110000_viking_perks.sql`, bo na projekcie była już `20270503120000`. Nie wgrało się też
+  pięć późniejszych migracji ani Edge Functions.
+- **Początek:** `ef87ed11` (#1230), scalony 19 sekund po `17151ecf` (#1227) z wyższym numerem. Tag `v0.27.0` ma stary numer;
+  gry to nie dotyczy, bo migracje wgrywa się z `main`. Produkcja nie miała jeszcze żadnej z tych migracji.
+- **Dlaczego przeszło:** powtórka L18. `check_migration_order.py` porównuje z `main` z chwili CI, a CI w #1230 skończyło się
+  przed merge'em #1227. O czerwonym wdrożeniu na test nic nie przypomina, więc trwało dobę.
+- **Rodzeństwo:** pozostałe brakujące migracje (`20270503130000`–`20270506100000`) mają numery wyższe niż ostatnia na
+  projekcie testowym. Żadna nie używa funkcji ani ograniczeń z `viking_perks`, więc może wejść ostatnia.
+- **Strażnik:** nowego automatu nie ma. `check_migration_order.py` pada na stanie po obu merge'ach, ale tego okna między CI
+  a merge'em nie zamknie; zrobi to dopiero wymaganie aktualnej gałęzi przy merge'u (ochrona `main`), czyli decyzja
+  właścicielki. Poprawka: migracja dostała numer `20270506110000`.
