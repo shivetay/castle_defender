@@ -30,7 +30,7 @@ func test_layout_fits_and_targets() -> bool:
 				assert_true(t.end.x <= b.y, "w granicach treści")
 			for kind in kinds:
 				assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[kind])
-						<= BuildPanel.tile_rects(BuildPanel.grid_left(b.x, cat), b.y, 1)[0].size.x - 2,
+						<= BuildPanel.tile_rects(BuildPanel.grid_left(b.x, cat), b.y, kinds.size())[0].size.x - 2,
 						"napis „%s” mieści się" % BuildingTypes.SHORT_NAMES[kind])
 	var tiles := BuildPanel.tile_rects(b.x, b.y, 1)
 	for tab_label: String in BuildingTypes.CATEGORY_NAMES:
@@ -381,8 +381,19 @@ func test_lock_icon_and_tile_room() -> bool:
 	for kind in BuildingTypes.BUILD_BAR:
 		var cat := BuildingTypes.category(kind)
 		var w := BuildPanel.tile_rects(BuildPanel.grid_left(b.x, cat), b.y, 1)[0].size.x
-		assert_true(PixelFont.text_width(BuildingTypes.SHORT_NAMES[kind]) <= w - BuildPanel.LOCK_W - 1,
+		assert_true(BuildPanel.lock_fits(BuildingTypes.SHORT_NAMES[kind], w),
 				"„%s” mieści się obok kłódki" % BuildingTypes.SHORT_NAMES[kind])
+	return true
+
+
+## 17 umocnień epoki VI (#1273) stoi w pięciu kolumnach i czterech rzędach, a do 16 budynków układ jest bez zmian.
+func test_fifth_column_only_above_sixteen() -> bool:
+	assert_eq(BuildPanel.tile_cols(16), 4, "16 w czterech kolumnach")
+	assert_eq(BuildPanel.tile_cols(17), 5, "17 w pięciu")
+	var b := Hud.content_bounds(VIEW, Rect2())
+	var w := BuildPanel.tile_rects(b.x, b.y, 17)[0].size.x
+	assert_true(BuildPanel.lock_fits(BuildingTypes.SHORT_NAMES[K.SLUICE], w), "Śluza z kłódką")
+	assert_true(not BuildPanel.lock_fits(BuildingTypes.SHORT_NAMES[K.SEAL_HOUSE], w), "Kasztelania bez kłódki")
 	return true
 
 

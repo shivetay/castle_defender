@@ -491,6 +491,21 @@ const MOAT_SPEED_PERCENT := 50
 ## Fosa wodna (#446, ADR 0037): atakujący idzie po niej wpław z tylu procentami szybkości (4× wolniej), na każdym
 ## poziomie tak samo. Taran atakującego jej nie przejedzie. TYMCZASOWE.
 const WATER_MOAT_SPEED_PERCENT := 25
+## Atakujący w fosie wodnej dostaje od strzał i kul obrońcy o WATER_MOAT_EXPOSED_PERCENT% więcej na III.1 i o
+## WATER_MOAT_EXPOSED_STEP punkt procentowy więcej z każdym poziomem, do 29% na VI.5 (#1271, ADR 0195). TYMCZASOWE.
+const WATER_MOAT_EXPOSED_PERCENT := 10
+const WATER_MOAT_EXPOSED_STEP := 1
+## Śluza (#1273, ADR 0196): póki stoi, atakujący z bronią na proch (WET_POWDER_UNITS) moczy go w fosie wodnej. Z mokrym
+## prochem nie strzela, tylko bije wręcz (Battle.wet_melee), jeszcze WET_POWDER_TICKS ticków po wyjściu z wody na IV.1
+## (3 s) i o WET_POWDER_STEP_TICKS (0,2 s) dłużej z każdym poziomem, do 5,8 s na VI.5. Artyleria strzela dalej. TYMCZASOWE.
+const WET_POWDER_UNITS: Array[int] = [UnitTypes.Unit.ARQUEBUSIER, UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER,
+		UnitTypes.Unit.HAJDUK, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR, UnitTypes.Unit.GRENADIER,
+		UnitTypes.Unit.FIRE_MASTER]
+const WET_POWDER_TICKS := 90
+const WET_POWDER_STEP_TICKS := 6
+## Uderzenie kolbą przy mokrym prochu zadaje tyle procent obrażeń strzału; szabla Hajduka i bagnet (A17) biją jak zawsze. TYMCZASOWE.
+const WET_POWDER_RANGE := 1
+const WET_POWDER_MELEE_PERCENT := 50
 ## O3 Fosa z kolcami: co sekundę tyle HP traci atakujący na kratce fosy, według poziomu fosy 1–30
 ## (6–10 to epoka II: #387, ADR 0013; 11–15 epoka III: ADR 0022; 16–20 epoka IV: ADR 0060; 21–25 epoka V: ADR 0126;
 ## 26–30 epoka VI: ADR 0182).
@@ -525,6 +540,18 @@ static func stakes_damage(level: int) -> int:
 ## Obrażenia kolców fosy na poziomie `level` (O3).
 static func moat_spike_damage(level: int) -> int:
 	return MOAT_SPIKE_DAMAGE[clampi(level, 1, MOAT_SPIKE_DAMAGE.size()) - 1]
+
+
+## Premia strzał i kul obrońcy w atakującego w fosie wodnej poziomu `level` (narastająco) w procentach (#1271).
+static func water_moat_exposed_percent(level: int) -> int:
+	var first := BuildConfig.start_level(BuildingTypes.Kind.WATER_MOAT)
+	return WATER_MOAT_EXPOSED_PERCENT + WATER_MOAT_EXPOSED_STEP * maxi(0, level - first)
+
+
+## Ile ticków po wyjściu z wody schnie proch przy Śluzie poziomu `level` (narastająco) (#1273).
+static func wet_powder_ticks(level: int) -> int:
+	var first := BuildConfig.start_level(BuildingTypes.Kind.SLUICE)
+	return WET_POWDER_TICKS + WET_POWDER_STEP_TICKS * maxi(0, level - first)
 
 
 ## Premia strzał i kul obrońcy w atakującego na Stoku poziomu `level` (narastająco) w procentach (#1085).

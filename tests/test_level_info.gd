@@ -44,6 +44,10 @@ func test_numbers_match_game() -> bool:
 	assert_eq(_texts(hut, "Wytrzymałość")[2], str(BattleConfig.building_hp(K.LUMBER_HUT, 3)), "wytrzymałość jak w bitwie")
 	assert_eq(_table(K.TOWER, 1, grid).heads, PackedStringArray(["Poziom", "Wytrzymałość"]), "baszta: sama wytrzymałość")
 	assert_eq(_texts(_table(K.BARRACKS, 1, grid), "Armia").slice(0, 2), ["+4", "+8"] as Array[String], "miejsca Kwater")
+	assert_eq(_texts(_table(K.WATER_MOAT, 11, grid), "Obrażenia"), ["+10%", "+11%", "+12%", "+13%", "+14%", "+15%"] as Array[String],
+			"Fosa zalewowa: premia strzał i kul (#1271)")
+	assert_eq(_texts(_table(K.SLUICE, 16, grid), "Mokry proch").slice(0, 3), ["3.0 s", "3.2 s", "3.4 s"] as Array[String],
+			"Śluza: jak długo schnie proch (#1273)")
 	var manor := _table(K.MANOR, 5, grid)
 	assert_eq(manor.next, 1, "Dwór: następna epoka")
 	assert_eq(_texts(manor, "Armia")[0], "+%d" % RecruitmentConfig.manor_army(5), "armia Dworu")
@@ -84,10 +88,10 @@ func test_research_raises_production() -> bool:
 
 
 func test_no_table_without_effect() -> bool:
-	for kind in [K.WATER_MOAT, K.KEEP, K.MARKET, K.WATCHTOWER, K.TAX_COLLECTOR, K.TROPHY]:
-		assert_true(not LevelInfo.has_table(kind), BuildingTypes.name_of(kind))
+	for kind in [K.KEEP, K.MARKET, K.WATCHTOWER, K.TAX_COLLECTOR, K.TROPHY]:
+		assert_true(not BuildingTypes.has_levels(kind), BuildingTypes.name_of(kind))
 	for kind: int in K.values():
-		if LevelInfo.has_table(kind):
+		if BuildingTypes.has_levels(kind):
 			assert_true(_table(kind, BuildConfig.start_level(kind), _castle(5)).heads.size() >= 2,
 					"%s: jest co pokazać" % BuildingTypes.name_of(kind))
 	return true
@@ -102,7 +106,7 @@ func test_tables_fit() -> bool:
 		for age in Ages.COUNT:
 			var grid := _castle(Ages.total_level(age, 5))
 			for kind: int in K.values():
-				if not LevelInfo.has_table(kind) or int(BuildConfig.FIRST_AGE.get(kind, 0)) > age:
+				if not BuildingTypes.has_levels(kind) or int(BuildConfig.FIRST_AGE.get(kind, 0)) > age:
 					continue
 				var level := mini(BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL), BuildConfig.max_level(kind, grid.manor_level()))
 				if kind == K.MANOR:

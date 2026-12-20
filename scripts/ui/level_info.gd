@@ -2,7 +2,7 @@ class_name LevelInfo
 extends RefCounted
 ## Tabela poziomów budynku („?” na karcie, #1247): co daje każdy poziom bieżącej epoki i pierwszy poziom następnej.
 ## Same liczby z danych gry, bez rysowania (InfoPopup). Kolumny to tylko to, co poziom naprawdę zmienia, więc
-## baszta ma samą wytrzymałość, a Fosa wodna (żaden skutek poziomu) nie ma tabeli. Koszt i czas stoją na karcie.
+## baszta ma samą wytrzymałość. Koszt i czas stoją na karcie.
 
 ## Ikona komórki: bez ikony albo rodzaj ikony rzędu „Daje:” (Hud.OUTPUT_RES, Hud.OUTPUT_GOOD).
 const NO_ICON := -1
@@ -23,6 +23,7 @@ const SPEED_HEAD := "Tempo"
 const MORALE_HEAD := "Morale"
 const RANGE_HEAD := "Zasięg"
 const DAMAGE_HEAD := "Obrażenia"
+const WET_POWDER_HEAD := "Mokry proch"
 const SPIKES_HEAD := "Kolce (O3)"
 const HP_HEAD := "Wytrzymałość"
 
@@ -51,11 +52,6 @@ class Table:
 	var rows: Array = []
 	var now := -1
 	var next := -1
-
-
-## Czy budynek `kind` ma tabelę: ma poziomy i poziom coś w nim zmienia.
-static func has_table(kind: int) -> bool:
-	return BuildingTypes.has_levels(kind) and kind != BuildingTypes.Kind.WATER_MOAT
 
 
 ## Poziomy w tabeli budynku `kind` na poziomie `level`: cała jego epoka i pierwszy poziom następnej, a Dwór (jeden poziom
@@ -175,6 +171,13 @@ static func _columns(kind: int, level: int, goods: Array[int], grid: BuildGrid, 
 			out.append([RANGE_HEAD, Cell.new("+%d" % BattleConfig.mound_range_bonus(level))])
 		BuildingTypes.Kind.DRY_MOAT:
 			out.append([SPIKES_HEAD, Cell.new("%d/s" % BattleConfig.moat_spike_damage(level))])
+		BuildingTypes.Kind.WATER_MOAT:
+			out.append([DAMAGE_HEAD, Cell.new("+%d%%" % BattleConfig.water_moat_exposed_percent(level))])
+		BuildingTypes.Kind.SLUICE:
+			@warning_ignore("integer_division")
+			var tenths := BattleConfig.wet_powder_ticks(level) * 10 / BattleConfig.TICK_HZ
+			@warning_ignore("integer_division")
+			out.append([WET_POWDER_HEAD, Cell.new("%d.%d s" % [tenths / 10, tenths % 10])])
 		BuildingTypes.Kind.STAKES:
 			out.append([DAMAGE_HEAD, Cell.new("%d/s" % BattleConfig.stakes_damage(level))])
 		BuildingTypes.Kind.GLACIS:

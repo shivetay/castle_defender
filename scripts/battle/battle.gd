@@ -87,6 +87,8 @@ class Fighter:
 	## Gospodarka i Wytwórcy w polu widzenia (#1195): id budynku, który atakujący burzy, gdy nie ma już wroga
 	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie albo jednostka się wycofa.
 	var economy := 0
+	## Mokry proch (#1273): ile ticków jednostka jeszcze nie strzela po fosie wodnej zamku ze Śluzą.
+	var wet := 0
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -175,7 +177,8 @@ var traps: Array[TrapState] = []
 ## blokuje drogi i nie da się jej zburzyć, tylko spowalnia atakujących, a z O3 ich rani.
 var moat: Dictionary[Vector2i, int] = {}
 ## Fosa wodna obrońcy (#446, ADR 0037): kratka → poziom. Jak sucha nie jest budynkiem bitwy, ale atakujący idzie
-## po niej wpław (WATER_MOAT_SPEED_PERCENT), Taran atakującego jej nie przejedzie, a kolców O3 w niej nie ma.
+## po niej wpław (WATER_MOAT_SPEED_PERCENT) i dostaje więcej od strzał i kul (exposed_damage), Taran atakującego jej nie
+## przejedzie, a kolców O3 w niej nie ma.
 var water_moat: Dictionary[Vector2i, int] = {}
 ## Częstokół obrońcy (#390, O4, ADR 0092): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi,
 ## ale rani i spowalnia tylko konnicę atakującego (UnitClass.FAST).
@@ -183,6 +186,8 @@ var stakes: Dictionary[Vector2i, int] = {}
 ## Stok obrońcy (#1085, O20, ADR 0180): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi. Kula nad nim
 ## rykoszetuje (ricochet), a atakujący na nim dostaje więcej od strzał i kul obrońcy (exposed_damage).
 var glacis: Dictionary[Vector2i, int] = {}
+## Śluza obrońcy (#1273, ADR 0196): id budynku bitwy albo 0. Stoi jedna na zamek, a moczy proch na całej fosie wodnej (_soak).
+var sluice := 0
 ## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
 ## nie ranią. Postęp budowy: kratka → ile ticków już pracowano (raz na tick, ilu by Cieśli nie było) i tick
 ## ostatniej pracy. Wszystko wchodzi do skrótu stanu.
@@ -399,6 +404,8 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		s.base_hp = s.max_hp
 		s.hp = s.max_hp
 		b.structures[id] = s
+		if s.kind == BuildingTypes.Kind.SLUICE:
+			b.sluice = id
 	b._link_mounds()
 	b._setup_astar()
 	b._spawn = spawn
@@ -823,6 +830,8 @@ func _base_step(f: Fighter) -> int:
 ## Zasięg ataku jednostki w kratkach: z UnitTypes, a łuki strony z A2 Łuk kompozytowy +20% (#12). Jednostka z salwą
 ## (BattleConfig.VOLLEY_UNITS, #961) po pierwszym uderzeniu walczy wręcz.
 func range_of(f: Fighter) -> int:
+	if f.wet > 0:
+		return BattleConfig.WET_POWDER_RANGE  # mokry proch (#1273): tylko wręcz
 	if f.charged and BattleConfig.VOLLEY_UNITS.has(f.unit):
 		return BattleConfig.VOLLEY_MELEE_RANGE
 	var r := UnitTypes.attack_range(f.unit)
@@ -1137,6 +1146,8 @@ func checksum() -> int:
 		h = _mix(h, f.stun * 1024 + f.fire)
 		if f.deploy != 0:
 			h = _mix(h, f.deploy)  # tylko działa epoki VI (#1089): stare sumy bez zmian
+		if f.wet != 0:
+			h = _mix(h, f.wet + 1273)  # tylko przy Śluzie (#1273): stare sumy bez zmian
 		h = _mix(h, f.post.x * 256 + f.post.y)
 	for id: int in structures:
 		h = _mix(h, id)
@@ -1434,6 +1445,8 @@ func _free_cell_near(c: Vector2i, n: int) -> Vector2i:
 func _act(f: Fighter) -> void:
 	if f.cooldown > 0:
 		f.cooldown -= 1
+	if sluice != 0:
+		_soak(f)
 	if f.stun > 0:
 		f.stun -= 1  # w wilczym dole (#100): ani kroku, ani ciosu
 		return
@@ -1490,6 +1503,28 @@ func _act(f: Fighter) -> void:
 		_wall_act(f)
 		return
 	_default_act(f)
+
+
+## Mokry proch (#1273, ADR 0196): atakujący z bronią na proch moczy go na kratce fosy wodnej, póki Śluza stoi, i suszy
+## po wyjściu. Kładka Cieśli (#105) trzyma go nad wodą, a zburzona Śluza kończy efekt od razu.
+func _soak(f: Fighter) -> void:
+	if f.side != Side.ATTACKER or not BattleConfig.WET_POWDER_UNITS.has(f.unit):
+		return
+	var s := structures[sluice]
+	if s.hp <= 0:
+		f.wet = 0
+	elif f.aboard == 0 and water_moat.has(f.cell()) and not bridges.has(f.cell()):
+		f.wet = BattleConfig.wet_powder_ticks(s.level)
+	elif f.wet > 0:
+		f.wet -= 1
+
+
+## Obrażenia `dmg` jednostki z mokrym prochem (#1273): kolba WET_POWDER_MELEE_PERCENT%, szabla Hajduka bez zmian.
+static func wet_melee(unit: int, dmg: int) -> int:
+	if BattleConfig.VOLLEY_UNITS.has(unit):
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * BattleConfig.WET_POWDER_MELEE_PERCENT / 100
 
 
 ## Rozstawianie działa epoki VI (#1089, ADR 0184): ruch od ostatniego ticku liczy je od nowa, postój odlicza. Póki trwa,
@@ -2019,7 +2054,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 			enemy = shield
 			bayonet = _with_bayonet(f, enemy)  # osłona może stać o 1 kratkę, choć cel stał dalej
 	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS if bayonet else reload_of(f)
-	if BattleConfig.AREA_UNITS.has(f.unit) or _with_canister(f, enemy):
+	if (BattleConfig.AREA_UNITS.has(f.unit) and f.wet == 0) or _with_canister(f, enemy):
 		_area_hit(f, enemy.cell(), enemy)  # Perriera i Mangonela (#105), kartacze (#1089): obszar 3×3 wokół celu
 		return
 	var dmg := unit_damage(f, enemy)
@@ -2030,7 +2065,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		_ignite_arrow_target(enemy)
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
 	_hurt(enemy, _roll(dmg, perk_unit_percent(f, enemy)))
-	f.charged = true
+	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
 	if shot:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
 
@@ -2103,6 +2138,8 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if bayonet:
 		@warning_ignore("integer_division")
 		dmg = dmg * BattleConfig.BAYONET_PERCENT / 100
+	elif f.wet > 0:
+		dmg = wet_melee(f.unit, dmg)
 	if BattleConfig.ARTILLERY.has(f.unit):
 		dmg = artillery_damage(enemy, dmg)
 	if BattleConfig.CHARGE_UNITS.has(f.unit) and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
@@ -2133,7 +2170,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged:
 		dmg = Rulers.arrow_damage(dmg, enemy.unit, ruler_of(enemy.side))  # Konung (#1213): ciężka piechota od strzał
 	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
-		dmg = exposed_damage(enemy, dmg)  # Stok (#1085): strzały i kule, nie granaty
+		dmg = exposed_damage(enemy, dmg)  # Stok (#1085) i fosa wodna (#1271): strzały i kule, nie granaty
 	dmg = _innate_damage(f, _bow_master(f, _crossbow_master(f, dmg)))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
@@ -2209,12 +2246,12 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 	if f.cooldown > 0 or f.deploy > 0 or BattleConfig.NO_BUILDING_UNITS.has(f.unit) or _spares(f.unit, s):
 		return  # Harcownik (#817) budynków nie bije, a Haubica i Rakiety donżonu (#1089)
 	f.cooldown = reload_of(f)
-	if BattleConfig.AREA_UNITS.has(f.unit):
+	if BattleConfig.AREA_UNITS.has(f.unit) and f.wet == 0:
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
 	s.hp -= _roll(structure_hit(f, s), perk_structure_percent(f, s))
-	f.charged = true  # szarża to pierwsze uderzenie w ogóle, także w umocnienie
+	f.charged = f.charged or f.wet == 0  # szarża to pierwsze uderzenie w ogóle, także w umocnienie; mokry proch: jak w _strike_unit
 	if record_fx:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
 		var hy := clampi(f.y, s.rect.position.y * BattleConfig.SUB, s.rect.end.y * BattleConfig.SUB - 1)
@@ -2229,6 +2266,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 ## (#600: Taran w bramę), Mistrz oblężniczy i Mistrz kuszników (#789), morale, Zdobywca i rycerskość.
 func structure_hit(f: Fighter, s: Structure) -> int:
 	var dmg := ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))
+	if f.wet > 0:
+		dmg = wet_melee(f.unit, UnitTypes.attack(f.unit))  # kolba (#1273), bez garnka z ogniem i granatu
 	if BattleConfig.AXE_UNITS.has(f.unit) and BuildingTypes.is_wooden_at(s.kind, s.level) and has_tech(f.side, "A1"):
 		@warning_ignore("integer_division")
 		dmg = dmg * doctrine_percent(f.side, "A1", BattleConfig.A1_WOOD_PERCENT) / 100
@@ -2296,13 +2335,20 @@ func ricochet(from: Vector2i, hit: Vector2i) -> bool:
 	return false
 
 
-## Obrażenia `dmg` od strzały albo kuli obrońcy w `t`: atakujący na Stoku (#1085) jest odsłonięty i dostaje
-## o BattleConfig.glacis_exposed_percent(poziom)% więcej.
+## Obrażenia `dmg` od strzały albo kuli obrońcy w `t`: atakujący na Stoku (#1085) i w fosie wodnej (#1271, ADR 0195) jest
+## odsłonięty i dostaje o BattleConfig.glacis_exposed_percent / water_moat_exposed_percent(poziom)% więcej. Kładka Cieśli
+## (#105) znosi premię fosy.
 func exposed_damage(t: Fighter, dmg: int) -> int:
-	if t.side != Side.ATTACKER or t.aboard != 0 or not glacis.has(t.cell()):
+	if t.side != Side.ATTACKER or t.aboard != 0:
 		return dmg
+	var c := t.cell()
+	var percent := 0
+	if glacis.has(c):
+		percent = BattleConfig.glacis_exposed_percent(glacis[c])
+	elif water_moat.has(c) and not bridges.has(c):
+		percent = BattleConfig.water_moat_exposed_percent(water_moat[c])
 	@warning_ignore("integer_division")
-	return dmg * (100 + BattleConfig.glacis_exposed_percent(glacis[t.cell()])) / 100
+	return dmg * (100 + percent) / 100
 
 
 ## Procent obrażeń kuli strony `side` w budynek `s`: materiał z O13 i O15 obrońcy (mur obniżony, Kurtyna ziemna),

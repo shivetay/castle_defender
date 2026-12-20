@@ -801,7 +801,7 @@ Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and lea
 "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek.","A finished Cannon foundry doubles iron from every Ore mine: 2 iron from the same stone and charcoal. Only one per castle."
 "Większy limit drewna, kamienia i żywności","Higher limit for wood, stone and food"
 Rów: wróg idzie w nim 2× wolniej,Ditch: foes cross it 2× slower
-"Taran nie przejedzie, piechota 4× wolniej","Rams cannot cross, infantry 4× slower"
+"Taran nie przejedzie, piechota 4× wolniej, a w wodzie mocniej obrywa od strzał i kul","Rams cannot cross, infantry 4× slower and takes more damage from arrows and shot in the water"
 Rani konnicę wroga i spowalnia ją 2×; do II.5,Wounds enemy cavalry and slows it 2×; up to II.5
 Na wale: 2 łuczników z premią zasięgu,On the rampart: 2 archers with a range bonus
 "Stołp przy nim strzela dalej, strzelcy +1","A tower next to it shoots further, shooters +1"
@@ -1005,7 +1005,7 @@ obrońcy na stanowisku -25% obrażeń od strzał,posted defenders -25% arrow dam
 "Brama z broną: po wyłamaniu opada brona (+50% HP), raz","Portcullis gate: when broken the portcullis drops (+50% HP), once"
 "budynek Basteja: odporniejsza, najpierw bije wroga pod murem","building Round bastion: tougher, hits foes at the wall first"
 "Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem","Wall, towers and Gate from lvl 11: stones hurt foes at the wall"
-"budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław","building Flooded moat: rams cannot cross, infantry swims"
+"budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław; od epoki IV Śluza: moczy wrogom proch","building Flooded moat: rams cannot cross, infantry swims; from age IV the Sluice: wets foes' powder"
 zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
 "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia",Artillery tower (from lvl 16): a cannon when a Powder house stands
@@ -2623,3 +2623,13 @@ Ranni po bitwie,Wounded after a battle
 "Po badaniu Zielarstwo część poległych wraca po bitwie do swojego oddziału. Ilu, podaje opis badania.","With Herbalism researched, part of the fallen return to their squad after a battle. The research says how many."
 "Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku.","The Hospital trains the Medic tent. In the Raid party you choose whether one rides with the attack. After a win more wounded return and the tent comes back to the castle."
 "Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy.","After a lost attack the tent is gone. It does not work in defence or in Watchtower waves."
+"W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców.","Attackers in the water are exposed: the defender's arrows and cannonballs hit them harder, more with each moat level. Foes on a Carpenter's footbridge are not exposed. It works best within range of towers and shooters."
+Śluza,Sluice
+skrót:Śluza,Sluice
+Mokry proch,Wet powder
+"Od epoki IV, jedna na zamek, przy Fosie zalewowej: wróg w wodzie moczy proch i nie strzela","From age IV, one per castle, next to a Flooded moat: foes in the water wet their powder and cannot shoot"
+Śluzę stawiasz bokiem przy Fosie zalewowej,The Sluice must stand side by side with a Flooded moat
+Postawisz ją tylko bokiem przy Fosie zalewowej.,You can only place it side by side with a Flooded moat.
+"Działa na całą Fosę zalewową zamku. Z mokrym prochem wróg nie strzela i nie rzuca granatów, tylko bije wręcz, a po wyjściu z wody proch jeszcze schnie: im wyższy poziom, tym dłużej. Łuki, kusze i działa strzelają dalej.","It works on the castle's whole Flooded moat. With wet powder a foe cannot shoot or throw grenades, only fight hand to hand, and after leaving the water the powder still has to dry: the higher the level, the longer. Bows, crossbows and cannons keep shooting."
+"Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem.",The effect ends when the Sluice falls. A Carpenter's footbridge lets foes cross with dry powder.
+"Mokry proch: w Fosie zalewowej zamku ze Śluzą nie strzela, dopóki proch nie wyschnie.",Wet powder: in the Flooded moat of a castle with a Sluice it cannot shoot until the powder dries.

@@ -29,6 +29,8 @@ const TAB_Y := ResearchPanel.TAB_Y
 const TAB_H := ResearchPanel.TAB_H
 const GRID_Y := ResearchPanel.GRID_Y
 const TILE_COLS := 4
+## Najwięcej rzędów kafelków nad szczegółami, przy celu dotyku AGE_TAB_MIN_H (tile_cols, _row_fit).
+const MAX_ROWS := 4
 const TILE_H := ResearchPanel.TILE_H
 const GAP := ResearchPanel.GAP
 const DETAIL_Y := ResearchPanel.DETAIL_Y
@@ -114,7 +116,8 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.FOUNDRY: "Od epoki V; podwaja żelazo z Kopalni rudy",
 	BuildingTypes.Kind.WAREHOUSE: "Większy limit drewna, kamienia i żywności",
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
-	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej",
+	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej, a w wodzie mocniej obrywa od strzał i kul",
+	BuildingTypes.Kind.SLUICE: "Od epoki IV, jedna na zamek, przy Fosie zalewowej: wróg w wodzie moczy proch i nie strzela",
 	BuildingTypes.Kind.STAKES: "Rani konnicę wroga i spowalnia ją 2×; do II.5",
 	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",
 	BuildingTypes.Kind.MOUND: "Stołp przy nim strzela dalej, strzelcy +1",
@@ -399,16 +402,23 @@ static func age_tab_label(age: int) -> String:
 	return Ages.age_name(age).get_slice(" ", 1)
 
 
-## Kafelki budynków po TILE_COLS w rzędzie; gdy rzędów jest więcej niż trzy, są niższe (_row_fit).
+## Kolumny kafelków: TILE_COLS, a gdy `count` budynków nie mieści się w MAX_ROWS rzędach (Umocnienia w epoce VI ze Śluzą,
+## #1273), o jedną więcej.
+static func tile_cols(count: int) -> int:
+	return TILE_COLS if count <= TILE_COLS * MAX_ROWS else TILE_COLS + 1
+
+
+## Kafelki budynków po tile_cols w rzędzie; gdy rzędów jest więcej niż trzy, są niższe (_row_fit).
 static func tile_rects(left: float, right: float, count: int) -> Array[Rect2]:
-	var w := floorf((right - left - (TILE_COLS - 1) * GAP) / TILE_COLS)
+	var cols := tile_cols(count)
+	var w := floorf((right - left - (cols - 1) * GAP) / cols)
 	@warning_ignore("integer_division")
-	var fit := _row_fit((count + TILE_COLS - 1) / TILE_COLS)
+	var fit := _row_fit((count + cols - 1) / cols)
 	var out: Array[Rect2] = []
 	for i in count:
 		@warning_ignore("integer_division")
-		var row := i / TILE_COLS
-		out.append(Rect2(left + (i % TILE_COLS) * (w + GAP), GRID_Y + row * (fit.x + fit.y), w, fit.x))
+		var row := i / cols
+		out.append(Rect2(left + (i % cols) * (w + GAP), GRID_Y + row * (fit.x + fit.y), w, fit.x))
 	return out
 
 
@@ -618,6 +628,11 @@ static func tile_label(kind: int, level: int) -> String:
 	return BuildingLook.own_short(kind, level)
 
 
+## Czy napis `label` mieści się obok kłódki na kafelku szerokości `width`.
+static func lock_fits(label: String, width: float) -> bool:
+	return PixelFont.text_width(label) <= width - LOCK_W - 1
+
+
 ## Liczba budynków rodzaju `kind` w `kinds` (BuildGrid.kinds), z placami budowy i ruinami (#672).
 static func built_count(kinds: Dictionary[int, int], kind: int) -> int:
 	var n := 0
@@ -823,10 +838,11 @@ func _draw() -> void:
 			PixelUi.framed_button(self, tiles[i], label, theme, on, false)
 			continue
 		# zablokowany albo przy limicie: przygaszony; bez badania z kłódką przy lewej krawędzi i napisem w reszcie kafelka
+		# (w pięciu kolumnach najdłuższy napis nie mieści się obok kłódki, wtedy jest bez niej)
 		var r := tiles[i]
 		PixelUi.frame(self, r, theme, on, not on)
 		var text := r
-		if locked:
+		if locked and lock_fits(label, r.size.x):
 			PixelIcons.draw_lock(self, r.position + Vector2(LOCK_IN, floorf((r.size.y - PixelIcons.RES_SIZE) / 2.0)))
 			text = Rect2(r.position.x + LOCK_W, r.position.y, r.size.x - LOCK_W, r.size.y)
 		PixelFont.draw_centered(self, text, label, Palette.INK if on else Palette.WOOD[2], on)

@@ -70,7 +70,7 @@ func styled(ruler: String) -> BuildingTextures:
 ## (#620, AgeIvBuildingArt) mają własny rysunek na każdym poziomie 16–20, a pozostałe budynki jeden rysunek epoki IV
 ## (poziom 16: układ III.5 w chłodnym kamieniu pod łupkiem, #667). Poziomy epok V i VI (21–30) mają rysunek IV.5
 ## (BuildingArt.LAST_ART_LEVEL, #956), Dwór V i VI własny na każdym poziomie, a Kurtyna ziemna (#958), Odlewnia dział (#960)
-## i Bastion (#959, AgeVBuildingArt) własny na każdym poziomie epoki V i w epoce VI rysunek V.5 (#1084).
+## i Bastion (#959, AgeVBuildingArt) własny na każdym poziomie epoki V i w epoce VI rysunek V.5 (#1084). Śluza (#1273) ma własny na każdym poziomie 16–30.
 static func art_level(level: int, kind: int = -1) -> int:
 	var lv := clampi(level, 0, Ages.MAX_TOTAL_LEVEL)
 	# Trofeum sezonu (#822): poziom rysunku niesie ligę i miejsce zwycięzcy (BuildingArt.trophy_level), bez epok
@@ -79,7 +79,7 @@ static func art_level(level: int, kind: int = -1) -> int:
 	# budynek złota (#1036, ADR 0148): każdy z 18 poziomów ma własny rysunek (sztaby złota poziomów epoki)
 	if BuildConfig.is_gold_building(kind):
 		return clampi(level, 0, BuildConfig.GOLD_LEVELS_PER_AGE * Ages.COUNT)
-	if AgeViBuildingArt.draws(kind, lv):
+	if AgeViBuildingArt.draws(kind, lv) or SluiceArt.draws(kind, lv):
 		return lv
 	if AgeVBuildingArt.draws_wall(kind, lv) or AgeVBuildingArt.draws(kind, lv):
 		return mini(lv, AgeVBuildingArt.LAST_LEVEL)

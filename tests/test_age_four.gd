@@ -269,8 +269,8 @@ func test_other_buildings_share_one_age_four_art() -> bool:
 		# Dwór, budowle epoki IV (Rusznikarnia, #620, AgeIvBuildingArt) i Mur obniżony (#613) mają własny rysunek
 		# na każdym poziomie (test_lowered_wall); trofeum (#822, #877) ma poziomy rysunku z ligi i miejsca, bez epok;
 		# Odlewnia dział (#960) stoi dopiero od 21 i ma rysunek epoki V (test_foundry), a obrona epoki VI od 26 (#1085); budynek złota (#1036) kończy się
-		# na 15 (test_gold_mine)
-		if kind == K.MANOR or kind == K.TROPHY or BuildConfig.is_gold_building(kind) or AgeIvBuildingArt.draws(kind, 16) \
+		# na 15 (test_gold_mine), a Śluza (#1273) ma rysunek na każdym poziomie (test_sluice)
+		if kind == K.MANOR or kind == K.SLUICE or kind == K.TROPHY or BuildConfig.is_gold_building(kind) or AgeIvBuildingArt.draws(kind, 16) \
 				or AgeIvBuildingArt.draws_wall(kind, 16) or AgeVBuildingArt.draws(kind, 21) or AgeViBuildingArt.KINDS.has(kind):
 			continue
 		var iii := BuildingArt.make_image(kind, 15, BuildingTypes.State.INTACT, 0b1010)

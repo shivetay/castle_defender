@@ -137,7 +137,7 @@ func open_help(kind: int, level: int, grid: BuildGrid, research: Research, focus
 ## Zakładki „?” budynku `kind` w epoce `age`; pusta: karta bez „?”.
 static func help_tabs(kind: int, age: int) -> Array[int]:
 	var out: Array[int] = []
-	if LevelInfo.has_table(kind):
+	if BuildingTypes.has_levels(kind):
 		out.append(Tab.LEVELS)
 	if has_units(kind, age):
 		out.append(Tab.UNITS)
