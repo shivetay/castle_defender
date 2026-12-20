@@ -552,7 +552,7 @@ func _draw_pennant(at: Vector2, league: int) -> void:
 		draw_rect(Rect2(at.x + 1, at.y + y, w, 1), Palette.LEAGUE_SHADES[league] if y >= 3 else Palette.LEAGUES[league])
 
 
-## Podgląd „Inni widzą”: nick z nagrodami z pokazu serwera, tak jak w Rankingu i na karcie celu (ShowcaseLine).
+## Podgląd „Inni widzą”: nick z nagrodami z pokazu serwera, tak jak w Rankingu (ShowcaseLine).
 func _draw_preview(r: Rect2) -> void:
 	PixelFont.draw_text(self, Vector2(r.position.x, r.position.y + ShowcaseLine.CREST_RISE), Lang.t(PREVIEW_LABEL),
 			Palette.WOOD[3])

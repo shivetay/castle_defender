@@ -1,8 +1,9 @@
 class_name ShowcaseLine
 extends RefCounted
 ## Linia z nickiem i nagrodami na pokaz (#832, ADR 0108): mały herb, odznaka 7×8 i tytuł w kolorze ligi przed nickiem.
-## Ten sam wygląd w Rankingu, na karcie celu, w raporcie obrony i w podglądzie „Inni widzą” Skarbca. Gdy linia się
-## nie mieści, znika tytuł, a nick zostaje (przycięty, gdy trzeba). Bez celów dotyku.
+## Ten sam wygląd w Rankingu, w raporcie obrony i w podglądzie „Inni widzą” Skarbca. Gdy linia się nie mieści, znika
+## tytuł, a nick zostaje (przycięty, gdy trzeba). Na karcie celu nagrody mają osobną linię, bez nicku (pusty `nick`).
+## Bez celów dotyku.
 
 ## Mały herb: 2 px nad linią tekstu, 3 px pod nią (linia 8 px).
 const CREST := Vector2(9, 11)

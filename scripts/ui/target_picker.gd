@@ -63,8 +63,8 @@ const CREST_SIZE := Vector2(PortraitArt.SIZE + 6, 32)
 const PORTRAIT_INSET := Vector2(3, 4)
 ## Imię i siła na prawo od tarczy.
 const SIDE_X := PAD + int(CREST_SIZE.x) + 3
-## Indeks linii z nickiem w card_lines (rysowana z nagrodami na pokaz, ShowcaseLine).
-const NAME_LINE := 0
+## Wiersz nagród na pokaz (herb, odznaka, tytuł; #832, ADR 0108) pod siłą, obok tarczy: nick ma całą swoją linię.
+const SHOWCASE_Y := PAD + 24
 ## Wiersz nazwy zamku, pod tarczą.
 const CASTLE_Y := PAD + int(CREST_SIZE.y) + 2
 ## Wiersz stanu zwiadu (#576), pod nazwą zamku.
@@ -508,11 +508,8 @@ func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 		var col := line[2] as Color
 		if active and col != Palette.VALID and col != Palette.ACCENT:
 			col = Palette.INK
-		if k == NAME_LINE:
-			# nick obrońcy z herbem, odznaką i tytułem na pokaz (#832, ADR 0108)
-			ShowcaseLine.draw(self, o + (line[0] as Vector2), t.showcase, t.player_name, int(r.size.x) - SIDE_X - PAD, col)
-		else:
-			PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, col)
+		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, col)
+	ShowcaseLine.draw(self, o + Vector2(SIDE_X, SHOWCASE_Y), t.showcase, "", int(r.size.x) - SIDE_X - PAD, Palette.INK)
 	if t.is_bot:
 		# znacznik zamku-bota w prawym górnym rogu (epoka II jak na liście botów: czerwony)
 		draw_rect(Rect2(r.end.x - PAD - 2, r.position.y + PAD, 2, 2),
