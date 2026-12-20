@@ -1,7 +1,7 @@
 extends TestCase
 ## Fosa wodna (#446, O10, ADR 0037): odcinek 1×1 epoki III, stawiany od poziomu 11 po O10, stoi wszędzie.
 ## W bitwie Taran atakującego jej nie przejedzie, reszta atakujących idzie po niej wpław (25% szybkości),
-## a obrońca (także konnica Wypadu i w polu) przechodzi ją bez spowolnienia. Nie rani i nie da się jej zburzyć.
+## a obrońca (także konnica Wypadu i w polu) przechodzi ją bez spowolnienia. Atakujący w wodzie dostaje więcej od strzał i kul (#1271). Nie rani i nie da się jej zburzyć.
 ## Rysunek łączy się z sąsiednią fosą (maska N/E/S/W), 5 poziomów i 4 stany. Serwer zna te same liczby
 ## (migracja `*_water_moat.sql`).
 
@@ -166,6 +166,31 @@ func test_slows_attackers_only() -> bool:
 	dry.place(Rect2i(c, Vector2i.ONE), K.DRY_MOAT, 11)
 	assert_eq(_step_from(_battle(dry, [[U.AXE_WARRIOR, 1]], []), SIDE.ATTACKER, c),
 			free * BattleConfig.MOAT_SPEED_PERCENT / 100, "Suchy rów dalej 2× wolniej")
+	return true
+
+
+## Atakujący w wodzie dostaje od strzał i kul obrońcy więcej, z każdym poziomem (#1271, ADR 0195). Kładka znosi premię,
+## a obrońca i atakujący obok fosy są bez zmian.
+func test_exposed_in_water() -> bool:
+	assert_eq(BattleConfig.water_moat_exposed_percent(11), 10, "III.1: +10%")
+	for level in range(12, Ages.MAX_TOTAL_LEVEL + 1):
+		assert_eq(BattleConfig.water_moat_exposed_percent(level), BattleConfig.water_moat_exposed_percent(level - 1) + 1,
+				"poziom %d: o 1 punkt więcej" % level)
+	assert_eq(BattleConfig.water_moat_exposed_percent(Ages.MAX_TOTAL_LEVEL), 29, "VI.5: +29%")
+	var grid := _castle()
+	var c := _crossing(grid)
+	grid.place(Rect2i(c, Vector2i.ONE), K.WATER_MOAT, 15)
+	var b := _battle(grid, [[U.AXE_WARRIOR, 1]], [[U.ARCHER, 1]])
+	var foe := _side(b, SIDE.ATTACKER)[0]
+	var archer := _side(b, SIDE.DEFENDER)[0]
+	_put(foe, c + Vector2i.LEFT)
+	assert_eq(b.exposed_damage(foe, 100), 100, "obok fosy bez zmian")
+	_put(foe, c)
+	assert_eq(b.exposed_damage(foe, 100), 114, "III.5: +14%")
+	_put(archer, c)
+	assert_eq(b.exposed_damage(archer, 100), 100, "obrońca w wodzie nie jest odsłonięty")
+	b.bridges[c] = true
+	assert_eq(b.exposed_damage(foe, 100), 100, "na kładce bez premii")
 	return true
 
 

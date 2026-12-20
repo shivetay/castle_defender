@@ -24,7 +24,7 @@ przejściem. Woda w terenie jest w bitwie nieprzechodnia. Wywiad z właścicielk
    Fosa sucha dalej daje 50%. Fosa wodna nie rani, a kolce O3 działają tylko w suchej.
 4. **Obrońca przechodzi własną fosę wodną bez spowolnienia**, także konnica w wypadzie i w polu (osobna siatka dróg
    konnicy obrońcy z kratką fosy wolną).
-5. **Poziom zmienia tylko rysunek i koszt.** Spowolnienie jest stałe. Rysunek z palety (woda i wapień), z kamienną
+5. **Poziom zmienia tylko rysunek i koszt** (od #1271 także premię strzał i kul, [[ADR/0195-premia-fosy-zalewowej-za-poziom|ADR 0195]]). Spowolnienie jest stałe. Rysunek z palety (woda i wapień), z kamienną
    skarpą od strony, z której nie ma sąsiedniej fosy (maska N/E/S/W jak u murów; łączy się z fosą wodną i suchą),
    inny na każdym z 5 poziomów i w 4 stanach.
 6. **Koszt bazowy** (tymczasowy) to 10 drewna, 20 kamienia i 15 żywności, czas 10 s. Fosa wodna liczy czas jak

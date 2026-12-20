@@ -283,6 +283,8 @@ func test_building_entries() -> bool:
 	assert_true(bastion.contains("Kot i Wóz wojenny osłaniają"), "osłony przed machikułami (ADR 0187)")
 	assert_true(not _text(_find(buildings, BuildingTypes.name_of(K.RAMPART))).contains("Machikuły"), "Wał bez machikuł")
 	assert_true(not bastion.contains("między 3×2 a 2×3"), "Bastion nie obraca się jak 3×2")
+	var water := _text(_find(buildings, BuildingTypes.name_of(K.WATER_MOAT)))
+	assert_true(water.contains("odsłonięty") and water.contains("Na kładce Cieśli"), "Fosa zalewowa: premia za poziom (#1271)")
 	# obrona epoki VI (#1085, ADR 0180)
 	for row: Array in [[K.GLACIS, "odsłonięty", "Glacis"], [K.CASEMATE, "z każdej strony", "Kazamaty sklepione"],
 			[K.REDOUBT, "bez Prochowni", "Reduty"], [K.LUNETTE, "grot sam patrzy od Dworu", "Reduty"]]:
