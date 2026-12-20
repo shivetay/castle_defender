@@ -8,8 +8,8 @@ const C := RecruitmentConfig.UnitClass
 
 
 func test_mvp_units_and_their_classes() -> bool:
-	assert_eq(UnitTypes.count(), 51,
-			"13 jednostek MVP (Plan MVP), Kmieć epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz wojenny (#627), Rycerz (#469), Harcownik (#817), Hajduk (#961), Gwardzista (#962), Muszkieter (#963), Strzelec wyborowy (#964), Cyrulik (#470), Fizylier, Woltyżer i Grenadier (#1087), artyleria epoki VI (#1089)")
+	assert_eq(UnitTypes.count(), 52,
+			"13 jednostek MVP (Plan MVP), Kmieć epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz wojenny (#627), Rycerz (#469), Harcownik (#817), Hajduk (#961), Gwardzista (#962), Muszkieter (#963), Strzelec wyborowy (#964), Cyrulik (#470), Fizylier, Woltyżer i Grenadier (#1087), artyleria epoki VI (#1089), Namiot medyka (#642)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,
@@ -68,7 +68,9 @@ func test_technologies_match_the_tree() -> bool:
 func test_costs_use_goods_without_metal() -> bool:
 	for unit in UnitTypes.count():
 		for res: int in UnitTypes.resource_cost(unit):
-			assert_true(res in [EconomyConfig.Res.WOOD, EconomyConfig.Res.STONE, EconomyConfig.Res.FOOD],
+			# jedyny wyjątek to Namiot medyka (#642): 25 złota, decyzja właścicielki (ADR 0194)
+			assert_true(res in [EconomyConfig.Res.WOOD, EconomyConfig.Res.STONE, EconomyConfig.Res.FOOD]
+					or (unit == U.MEDIC_TENT and res == EconomyConfig.Res.GOLD),
 					"%s: bez metalu i złota" % UnitTypes.unit_name(unit))
 		for good: int in UnitTypes.goods_cost(unit):
 			assert_true(good >= 0 and good < GoodsConfig.count(), "%s: znany towar" % UnitTypes.unit_name(unit))

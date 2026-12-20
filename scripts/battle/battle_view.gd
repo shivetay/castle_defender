@@ -53,11 +53,20 @@ var states: Dictionary = {}
 ## Wiersz odznaki (klucz oddziału → przesunięcie w wierszach) i ile klatek miejsce niżej jest wolne.
 var _rows: Dictionary = {}
 var _free: Dictionary = {}
+## Namiot medyka (#642): lewy górny róg na mapie (px) i czy w ogóle stoi. Bitwa go nie zna.
+var tent_at := Vector2i.ZERO
+var tent_shown := false
 
 
 func _ready() -> void:
 	if battle != null:
 		battle.record_fx = true
+
+
+## Stawia namiot medyka przy kratce startu `spawn` na mapie o boku `side` kratek.
+func show_tent(spawn: Vector2i, side: int) -> void:
+	tent_at = MedicTentArt.origin(spawn, side)
+	tent_shown = true
 
 
 func _physics_process(delta: float) -> void:
@@ -134,6 +143,8 @@ static func states_of(b: Battle) -> Dictionary:
 func _draw() -> void:
 	if battle == null:
 		return
+	if tent_shown:
+		draw_texture(MedicTentArt.texture(), Vector2(tent_at))
 	effects.draw(self, battle, fx_tick)
 	draw_mines(self, battle)
 	draw_portcullis(self, battle)

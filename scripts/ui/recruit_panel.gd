@@ -392,8 +392,11 @@ static func time_upkeep_text(unit: int, ruler: String = "") -> String:
 	return Lang.t("%s, utrzym. %d Ży/h") % [time, UnitTypes.upkeep(unit)]
 
 
-## Oddziały do wyboru dla jednostki: NEW_SQUAD, a za nim jej oddziały w kolejności założenia.
+## Oddziały do wyboru dla jednostki: NEW_SQUAD, a za nim jej oddziały w kolejności założenia. Jednostka spoza armii (#642)
+## nie ma wyboru: trafia do swojego jedynego oddziału.
 static func squad_options(r: Recruitment, unit: int) -> Array[int]:
+	if UnitTypes.is_support(unit):
+		return [] as Array[int]
 	var out: Array[int] = [Recruitment.NEW_SQUAD]
 	for sq in r.squads_of(unit):
 		out.append(sq.id)
@@ -410,6 +413,11 @@ static func squad_label(r: Recruitment, unit: int, squad_id: int) -> String:
 		if list[i].id == squad_id:
 			return "%d: %d/%d" % [i + 1, list[i].count + r.pending_for(squad_id), RecruitmentConfig.SQUAD_SIZE]
 	return "?"
+
+
+## Napis w miejscu rzędu oddziałów jednostki spoza armii (#642): ile jest wyszkolonych i że limit armii jej nie liczy.
+static func support_text(r: Recruitment, unit: int) -> String:
+	return Lang.t("Masz %d z %d. Jeden jedzie z atakiem, poza limitem armii.") % [r.army_of(unit), RecruitmentConfig.MAX_TENTS]
 
 
 ## Górna krawędź dolnych przycisków: dolny brzeg w tym samym miejscu co przyciski HUD-u.
@@ -534,7 +542,7 @@ static func limit_rect(left: float, right: float) -> Rect2:
 ## ludzie wyszkoleni i w szkoleniu (#862), w nawiasie zajęte miejsca względem limitu i utrzymanie (Ży/h)
 ## względem produkcji żywności. Znak zapytania mówi, że licznik da się dotknąć.
 static func title_text(r: Recruitment, g: BuildGrid, res: Research = null) -> String:
-	return PixelFont.KNIGHT_MARK + " %d (%d/%d) Ży %d/%d (?)" % [r.army_men() + r.training_men(), r.army_size() + r.orders.size(),
+	return PixelFont.KNIGHT_MARK + " %d (%d/%d) Ży %d/%d (?)" % [r.army_men() + r.training_men(), r.army_size() + r.training_size(),
 			Recruitment.army_limit(g), r.upkeep_used(), Recruitment.upkeep_limit(g, res)]
 
 
@@ -853,7 +861,7 @@ func garrison() -> Array[int]:
 
 ## Czy pokazać Połącz: wybrana jednostka jest na liście, a jej oddziały da się połączyć.
 func can_merge() -> bool:
-	return units().has(selected) and recruitment.can_merge(selected, garrison())
+	return units().has(selected) and not UnitTypes.is_support(selected) and recruitment.can_merge(selected, garrison())
 
 
 ## Wynik próby szkolenia wybranej jednostki do `target_squad`, bez zmiany stanu. Przycisk Szkol
@@ -1038,6 +1046,9 @@ static func resource_items(cost: Array[int], amounts: Array[int]) -> Array:
 
 ## Rząd wyboru oddziału: Nowy i oddziały wybranej jednostki; pełne są przygaszone.
 func _draw_squads() -> void:
+	if UnitTypes.is_support(selected):
+		PixelFont.draw_text(self, Vector2(content_left + TEXT_IN, SQUAD_Y + 2), support_text(recruitment, selected), Palette.THATCH[2])
+		return
 	var options := squad_options(recruitment, selected)
 	var merge := can_merge()
 	var rects := squad_rects(content_left, content_right, options.size(), merge)

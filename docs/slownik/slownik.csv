@@ -66,6 +66,7 @@ building.gold_foundry,budynki,Odlewnia złota,Odlewnia,Gold foundry,Foundry,OK,E
 building.exchange,budynki,Kantor,Kantor,Exchange,Exchange,OK,EN draft,30,40,,#1040 (od poz. 13 Bank, #1041)
 building.decoy_tower,budynki,Fałszywe stanowisko,Makieta,Decoy tower,Decoy,OK,EN draft,91,51,,#448
 building.herbalist,budynki,Zielarnia,Zielarnia,Herb garden,Herbs,OK,EN draft,42,52,,#470
+building.hospital,budynki,Szpital,Szpital,Hospital,Hospital,OK,EN draft,0,0,,#642
 building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
 building.glacis,budynki,Stok,Stok,Glacis,Glacis,OK,EN draft,18,28,,epoka VI (#1085)
 building.casemate,budynki,Kazamata,Kazamata,Casemate,Casemate,OK,EN draft,39,39,,epoka VI (#1085)
@@ -168,6 +169,7 @@ unit.twelve_pounder,jednostki,Działo 12-funtowe,Działo 12,Twelve-pounder,12-po
 unit.howitzer,jednostki,Haubica,Haubica,Howitzer,Howitzer,OK,EN draft,33,38,,
 unit.horse_artillery,jednostki,Artyleria konna,Art. konna,Horse artillery,Horse art.,OK,EN draft,43,43,,
 unit.rockets,jednostki,Rakiety,Rakiety,Rockets,Rockets,OK,EN draft,31,33,,
+unit.medic_tent,jednostki,Namiot medyka,Namiot med.,Medic tent,Medic tent,OK,EN draft,0,0,,#642
 class.0,klasy,lekka,,light,,OK,EN draft,24,22,,
 class.1,klasy,ciężka,,heavy,,OK,EN draft,28,24,,
 class.2,klasy,strzelecka,,ranged,,OK,EN draft,48,29,,
@@ -314,6 +316,7 @@ tech.u1,badania,Wiec grodowy,,Fort assembly,,OK,EN draft,57,61,,
 tech.u2,badania,Zielarstwo,,Herbalism,,OK,EN draft,48,44,,
 tech.u3,badania,Wiara,,Faith,,OK,EN draft,24,22,,
 tech.u5,badania,Kodeks rycerski,,Code of chivalry,,OK,EN draft,70,74,,#606
+tech.u7,badania,Szpital,,Hospital,,OK,EN draft,0,0,,#642
 tech.u13,badania,Zielarnia,,Herb garden,,OK,EN draft,42,52,,
 tech.u14,badania,Ukochany władca,,Beloved ruler,,OK,EN draft,72,63,,
 tech.u15,badania,Ukochany władca II,,Beloved ruler II,,OK,EN draft,83,74,,

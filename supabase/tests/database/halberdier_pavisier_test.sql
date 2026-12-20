@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(32);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 51, '51 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46)');
+select is(private.unit_count(), 52, '52 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46)');
 select is(array[private.unit_carry(16), private.unit_carry(17)], '{5, 5}'::integer[], 'udźwig jak piechota');
 select is(array[private.unit_upkeep(16), private.unit_upkeep(17)], '{2, 2}'::integer[], 'utrzymanie 2/h (ADR 0145)');
 select is(array[private.unit_class(16), private.unit_class(17)], '{1, 1}'::integer[], 'obaj w klasie ciężkiej');
@@ -48,7 +48,7 @@ select is(private.castle_army_problem(jsonb_set(pg_temp.army('["O1", "G1", "A7",
     '{grid,buildings,0,2}', '10')), 'unit_age', 'Pawężnik w epoce II odrzucony');
 select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A21", "A8", "G4", "G30", "G31"]', '[[1, 3, 5]]')),
   null::text, 'Tarczownik po A8 dalej przechodzi (ewolucja tylko w kliencie)');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 51, 5]]')), 'bad_army',
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 52, 5]]')), 'bad_army',
   'rodzaj 51 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy, 43 Cyrulik, 44–46 piechota epoki VI, 47–50 artyleria epoki VI)');
 
 -- ---- bilans towarów (ADR 0035) ----

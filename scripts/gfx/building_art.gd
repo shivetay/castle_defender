@@ -49,7 +49,7 @@ static func can_lean(kind: int) -> bool:
 
 
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
-## i wytwórcy epoki III z #462–#465 i #470 oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
+## i wytwórcy epoki III z #462–#465 i #470, Szpital (#642) oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
 ## Kapliczka i Kaplica (#391) oraz Częstokół (#390) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
 ## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt, a obrona epoki VI (#1085)
 ## w AgeViBuildingArt. Fałszywe stanowisko (#448): _draw_decoy.
@@ -61,7 +61,7 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
 			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.NOTICE_BOARD,
 			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION,
-			BuildingTypes.Kind.DECOY_TOWER, BuildingTypes.Kind.HERBALIST]
+			BuildingTypes.Kind.DECOY_TOWER, BuildingTypes.Kind.HERBALIST, BuildingTypes.Kind.HOSPITAL]
 
 
 ## Strona przybudówki z kierunku do muru (BuildGrid.wall_side).

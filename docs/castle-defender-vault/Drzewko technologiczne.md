@@ -168,7 +168,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | U4 | Rogi bojowe | II | zadania obrony reagują 20% szybciej | U1 |
 | U5 | Kodeks rycerski | III | morale oddziału załogi nie spada poniżej 40, dopóki oddział nie straci 75% ludzi; potem resztka może się wycofać (#606, [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu\|ADR 0189]]) | U3 |
 | U6 | Drugi plac budowy | III | 2 budowy jednocześnie | U4 |
-| U7 | Szpital | IV | budynek Szpital, 30% rannych wraca | U2, U5 |
+| U7 | Szpital | III | budynek Szpital, który szkoli namiot medyka: zabrany na wygrany atak dodaje 15 punktów do procentu rannych; 30% rannych da Szpital od poziomu 16 w #617 (#642, [[ADR/0194-szpital-i-namiot-medyka\|ADR 0194]]) | U2, U13 |
 | U8 | Chorągwie | IV | +10 morale oddziałów ataku | U5 |
 | U9 | Musztra | V | manewry wykonywane 15% szybciej | U8 |
 | U10 | Kwatermistrzostwo | V | drugie miejsce na badania | U6 |
