@@ -178,15 +178,17 @@ select is((select s.until from public.shields s where s.player_id = '00000000-00
 select is(private.defense_shield_hours('00000000-0000-0000-0000-0000000644e1'), 8, 'bez Niezłomnego 8 h');
 
 -- ---- Pogromca murów w łupie ----
--- Pogromca murów jak Łupieżca (+15% łupu z PvP): ten sam atak w wyniku workera, z kopią zamku z zapasami
+-- Pogromca murów jak Łupieżca (+15% łupu z PvP): ten sam atak w wyniku workera, z kopią zamku z zapasami.
+-- Zapasy są małe, żeby łup nie doszedł do udźwigu armii (2 × 10 ludzi unosi 100): bez perka 300 × 50% × 20% × 60%
+-- = 18 każdego surowca (72), z perkiem 18 × 115 / 100 = 20 (80). Przy 1000 oba łupy ucina udźwig do 25.
 create function pg_temp.loot(p_perk integer) returns integer[] language sql as $$
   select private.attack_loot(jsonb_populate_record(t, jsonb_build_object('attacker_ruler_perk', p_perk,
-      'castle_snapshot', pg_temp.aged(16, '[]') || '{"economy": {"amounts": [1000, 1000, 1000, 1000]}}'::jsonb)),
+      'castle_snapshot', pg_temp.aged(16, '[]') || '{"economy": {"amounts": [300, 300, 300, 300]}}'::jsonb)),
     true, 60, '[10, 10]')
   from public.attacks t where t.id = '00000000-0000-0000-0000-00000644aaa1'
 $$;
 select is(pg_temp.loot(14), pg_temp.loot(1), 'Pogromca murów: łup jak Łupieżca');
-select isnt(pg_temp.loot(14), pg_temp.loot(-1), 'Pogromca murów: więcej łupu niż bez perka');
+select is(pg_temp.loot(14), array[20, 20, 20, 20], 'Pogromca murów: łup +15% (bez perka 18 każdego surowca)');
 
 select * from finish();
 rollback;
