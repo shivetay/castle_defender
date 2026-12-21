@@ -890,6 +890,12 @@ static func season_entry() -> Entry:
 
 	season.body.append(Lang.t("Ozdobę widać w okienku władcy i na karcie celu. Gdy masz zestaw albo ozdobę, wybierzesz"
 			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
+	# tytuły gracza (#1292, ADR 0207): osobno od tytułu ligi ze Skarbca
+	season.body.append(Lang.t("Na ekranie %s, w zakładce %s, wybierasz tytuł gracza, np. „%s”. Widać go złotą linią"
+			+ " w okienku władcy i na karcie celu.") % [Lang.t(RulerLookPanel.TITLE),
+			Lang.t(RulerLookPanel.TAB_LABELS[RulerLookPanel.Tab.TITLES]), PlayerTitles.title_name(0)])
+	season.body.append(Lang.t("Tytuł gracza dostajesz za ligę, w której kończysz sezon, razem z tytułami lig niższych,"
+			+ " albo od admina. Zostaje na zawsze i niczego w walce nie zmienia. Tytuł ligi ze Skarbca to osobna nagroda."))
 	season.body.append(Lang.t("Nagrody ligi dostajesz po minimum ataków w sezonie. Bez ataków w ostatnich dniach liga spada."))
 	season.body.append(Lang.t("Odznakę ligi widać w panelu władcy i w Rankingu. Wygrane w tygodniu dają skrzynkę w poczcie."))
 	season.body.append(Lang.t("Ranking każdej epoki jest osobny. Wybierasz ją z lewej strony i widzisz też epoki przed sobą."))
