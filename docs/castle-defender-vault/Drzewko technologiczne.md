@@ -82,7 +82,7 @@ Technologie odblokowują budynki rekrutacji i wytwórców z [[Klasy jednostek i 
 | A50 | Szermierka z puklerzem | III | jednostka Puklerznik | A48 |
 | A51 | Rycerstwo | III | jednostka Rycerz, następca Kopijnika (#469) | A49, A22 |
 | A52 | Zaciąg drabów | IV | jednostka Drab, następca Topornika (#623) | A48 |
-| A53 | Strzelcy konni | IV | jednostka Strzelec konny | A8, A7 |
+| A53 | Strzelcy konni | IV | jednostka Strzelec konny ([[ADR/0198-strzelec-konny-strzal-w-ruchu\|ADR 0198]]) | A8, A7 |
 | A54 | Ogniomistrzostwo | IV | jednostka Ogniomistrz: garnki z prochem i smołą (#625, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) | A12, A3 |
 | A55 | Puszkarstwo | IV | budynek Puszkarz; jednostka Hakownik, następca Kusznika (#622) | A12, A48 |
 | A56 | Hajducy | V | jednostka Hajduk, następca Puklerznika (#961, [[ADR/0131-hajduk-salwa-potem-szabla|ADR 0131]]) | A55 |
