@@ -298,6 +298,12 @@ static func counter_lines(unit: int) -> PackedStringArray:
 	out.append(Lang.t("Kontruje ją: %s.") % _join(weak))
 	if UnitTypes.ANTI_CAVALRY.has(unit):
 		out.append(Lang.t("Drzewce: mocno bije konnicę."))
+	if BattleConfig.CHARGE_UNBREAKABLE.has(unit):
+		out.append(Lang.t("Szarża: pierwsze uderzenie bije mocniej, a Pikinier jej nie łamie."))
+	elif BattleConfig.CHARGE_UNITS.has(unit):
+		out.append(Lang.t("Szarża: pierwsze uderzenie bije mocniej, ale Pikinier ją łamie."))
+	if BattleConfig.CHARGE_STOPPERS.has(unit):
+		out.append(Lang.t("Łamie szarżę konnicy, poza husarią."))
 	if UnitTypes.ARMOR_PIERCING.has(unit):
 		out.append(Lang.t("Bełt przebija pancerz: mocno bije ciężką piechotę."))
 	if BattleConfig.VOLLEY_UNITS.has(unit):
@@ -541,6 +547,12 @@ static func class_entries() -> Array[Entry]:
 	pole.body.append(Lang.t("Jednostki z drzewcem mocno biją konnicę, choć same są lekką albo ciężką piechotą."))
 	pole.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.ANTI_CAVALRY)))
 	out.append(pole)
+	var charge := Entry.new(Lang.t("Szarża"), -1)
+	charge.body.append(Lang.t("Konnica z kopią pierwszym uderzeniem w bitwie bije dwa razy mocniej. Potem walczy zwyczajnie."))
+	charge.body.append(Lang.t("Szarżę łamie: %s. Wtedy pierwsze uderzenie jest zwykłe, a szarża przepada.") % _join(_names(BattleConfig.CHARGE_STOPPERS)))
+	charge.body.append(Lang.t("Szyk pik łamie: %s. Drzewce dalej mocno ją biją.") % _join(_names(BattleConfig.CHARGE_UNBREAKABLE)))
+	charge.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.CHARGE_UNITS)))
+	out.append(charge)
 	var bolt := Entry.new(Lang.t("Bełty"), -1)
 	bolt.body.append(Lang.t("Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piechotę."))
 	bolt.body.append(Lang.t("Jednostki: %s.") % _join(_names(UnitTypes.ARMOR_PIERCING)))

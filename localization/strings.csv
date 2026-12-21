@@ -2682,3 +2682,15 @@ umiejętność władcy: +20 morale załogi i +10 morale oddziałów w ataku,rule
 "Kupiec, badania -15% czasu","Merchant, -15% research time"
 "+20 morale załogi, +10 w ataku","+20 garrison morale, +10 attack"
 "Umiejętność władcy Charyzma (epoka IV) daje załodze twojego zamku +%d morale, a twoim oddziałom w ataku +%d morale na start bitwy.","The Charisma ruler skill (age IV) gives your castle's garrison +%d morale and your squads in attack +%d morale at the start of the battle."
+Husarz,Hussar
+skrót:Husarz,Hussar
+Kopia husarska,Hussar lance
+jednostka Husarz (następca Rycerza): szarży nie łamie Pikinier,unit Hussar (succeeds the Knight): Pikemen cannot break its charge
+"Husaria z kopią z 2 kratek. Szarża ×2, której Pikinier nie łamie. Następca Rycerza.","Hussar with a lance, 2 tiles. A ×2 charge that Pikemen cannot break. Succeeds the Knight."
+"Szarża: pierwsze uderzenie bije mocniej, a Pikinier jej nie łamie.","Charge: the first strike hits harder, and Pikemen cannot break it."
+"Szarża: pierwsze uderzenie bije mocniej, ale Pikinier ją łamie.","Charge: the first strike hits harder, but Pikemen break it."
+"Łamie szarżę konnicy, poza husarią.","Breaks cavalry charges, except the hussars'."
+Szarża,Charge
+Konnica z kopią pierwszym uderzeniem w bitwie bije dwa razy mocniej. Potem walczy zwyczajnie.,Lance cavalry hits twice as hard with its first strike in battle. Then it fights as usual.
+"Szarżę łamie: %s. Wtedy pierwsze uderzenie jest zwykłe, a szarża przepada.","Charges are broken by: %s. Then the first strike is a normal one and the charge is lost."
+"Szyk pik łamie: %s. Drzewce dalej mocno ją biją.","Pike lines are broken by: %s. Polearms still hit it hard."

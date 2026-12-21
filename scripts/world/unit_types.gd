@@ -43,6 +43,7 @@ enum Unit {
 	TWELVE_POUNDER, HOWITZER, HORSE_ARTILLERY, ROCKETS,
 	MEDIC_TENT,
 	MOUNTED_CROSSBOWMAN,
+	HUSSAR,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -211,6 +212,12 @@ const UNITS: Array = [
 	# przeładowuje jak Kusznik (SLOW_RELOAD_UNITS), bez przebicia pancerza. Nie jest ewolucją. Żywność i bełty TYMCZASOWE.
 	["Strzelec konny", C.FAST, 3, 100, 15, 6, 5, "A53", K.STABLE, {R.FOOD: 20},
 			{G.HORSE: 1, G.SADDLE: 1, G.CROSSBOW: 1, G.BOLT: 10}],
+	# Szybka epoki V (#1254, ADR 0204): statystyki z notatki Jednostki. Koń ze Stajni, siodło od Rymarza, napierśnik
+	# od Płatnerza, kopia od Drzewcarza i szabla (miecz z Kuźni). Kopia z 2 kratek to dalej walka wręcz (RANGED_MIN_RANGE).
+	# Szarża ×2 jak u Rycerza, ale Pikinier jej nie łamie (BattleConfig.CHARGE_UNBREAKABLE). Ewolucja Rycerza (EVOLUTIONS).
+	# Żywność i towary TYMCZASOWE.
+	["Husarz", C.FAST, 4, 200, 34, 2, 5, "A26", K.STABLE, {R.FOOD: 25},
+			{G.HORSE: 1, G.SADDLE: 1, G.BREASTPLATE: 1, G.LANCE: 1, G.SWORD: 1}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -225,11 +232,11 @@ const AGE_GOODS_COST := {
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
 ## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), Cyrulik 5 (#470, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE), jej artyleria 0 (#1089),
-## Namiot medyka 0 (#642), Strzelec konny 10 jak konnica (#624).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_mounted_crossbowman.sql`),
+## Namiot medyka 0 (#642), Strzelec konny 10 jak konnica (#624), Husarz 15 (#1254, decyzja właścicielki, TYMCZASOWE).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_hussar.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -239,9 +246,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Mangonela 12, Trebusz 16, Wieża oblężnicza 20. Proch: Taraśnica 8, Kolubryna 12, Bombarda 16 (#626), Wóz bojowy 8
 ## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter, Strzelec wyborowy i Cyrulik (#470) 2 jak piechota,
 ## Fizylier, Woltyżer i Grenadier też (#1087). Działo 12-funtowe i Haubica 8, Artyleria konna 6, Rakiety 4 (#1089),
-## Namiot medyka 2 (#642), Strzelec konny 4 jak konnica (#624). Decyzja balansowa właścicielki, TYMCZASOWE.
+## Namiot medyka 2 (#642), Strzelec konny 4 jak konnica (#624), Husarz 6 (#1254). Decyzja balansowa właścicielki,
+## TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -257,6 +265,7 @@ const MIN_BUILDING_LEVEL := {Unit.BARBER_SURGEON: 6}
 ## od A51 (#469, ADR 0091). Puklerznik → Hajduk od A56 (#961, ADR 0131). Pikinier → Gwardzista z partyzaną od A57
 ## (#962, ADR 0134). Hakownik → Muszkieter od A15 (#963, ADR 0135), więc Kusznik → Hakownik → Muszkieter to łańcuch.
 ## Epoka VI (#1087, ADR 0179): Muszkieter → Fizylier od A17, Hajduk → Woltyżer od A29, Gwardzista → Grenadier od A19.
+## Rycerz konny → Husarz od A26 (#1254, ADR 0204), więc Kopijnik → Rycerz → Husarz to łańcuch.
 ## Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
@@ -272,6 +281,7 @@ const EVOLUTIONS: Dictionary = {
 	Unit.MUSKETEER: Unit.FUSILIER,
 	Unit.HAJDUK: Unit.VOLTIGEUR,
 	Unit.GUARDSMAN: Unit.GRENADIER,
+	Unit.KNIGHT: Unit.HUSSAR,
 }
 
 ## Krótkie nazwy na kafelkach ekranu Wojsko (szerokość ok. 60 px).
@@ -281,7 +291,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
 		"Muszkieter", "Strz. wyb.", "Cyrulik", "Fizylier", "Woltyżer", "Grenadier",
-		"Działo 12", "Haubica", "Art. konna", "Rakiety", "Namiot med.", "Strz. konny"]
+		"Działo 12", "Haubica", "Art. konna", "Rakiety", "Namiot med.", "Strz. konny", "Husarz"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -338,6 +348,7 @@ const ROLES: Array[String] = [
 	"Z 5-15 kratek co 6 s, obszar 3×3: rozrzut do 2 kratek, podpala drewno za murami.",
 	"Nie walczy. Po wygranym ataku wraca więcej rannych, po przegranym namiot przepada.",
 	"Konny kusznik z 6 kratek: strzela w biegu i najpierw nęka strzelców. Bełt co 2 s.",
+	"Husaria z kopią z 2 kratek. Szarża ×2, której Pikinier nie łamie. Następca Rycerza.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.

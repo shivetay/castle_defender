@@ -207,11 +207,14 @@ const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_AR
 const BOLT_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.MOUNTED_CROSSBOWMAN]
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
-## Szarża: ×2 obrażeń w pierwszym uderzeniu. Kopijnik i Rycerz konny (#469, ADR 0091).
+## Szarża: ×2 obrażeń w pierwszym uderzeniu. Kopijnik, Rycerz konny (#469, ADR 0091) i Husarz (#1254, ADR 0204).
 const CHARGE_PERCENT := 200
-const CHARGE_UNITS: Array[int] = [UnitTypes.Unit.LANCER, UnitTypes.Unit.KNIGHT]
+const CHARGE_UNITS: Array[int] = [UnitTypes.Unit.LANCER, UnitTypes.Unit.KNIGHT, UnitTypes.Unit.HUSSAR]
 ## Na tych jednostkach szarża się łamie (#622, ADR 0072): pierwsze uderzenie bez CHARGE_PERCENT, a szarża przepada.
 const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
+## Szarży tych jednostek CHARGE_STOPPERS nie łamią (#1254, ADR 0204): Husarz łamie szyk Pikinierów. Drzewce dalej
+## biją go ×2 (UnitTypes.ANTI_CAVALRY).
+const CHARGE_UNBREAKABLE: Array[int] = [UnitTypes.Unit.HUSSAR]
 ## Salwa, potem szabla (#961, ADR 0131): te jednostki pierwszy raz uderzają z zasięgu z UnitTypes (Hajduk: rusznica
 ## z 4 kratek), a po pierwszym uderzeniu w jednostkę albo budynek (Battle.Fighter.charged) walczą wręcz z zasięgiem
 ## VOLLEY_MELEE_RANGE. Jedna salwa na jednostkę w bitwie. Ostrzału (AttackPlan) nie umieją. TYMCZASOWE.
@@ -273,6 +276,9 @@ const MOUNTED_SHOOTERS: Array[int] = [UnitTypes.Unit.MOUNTED_CROSSBOWMAN]
 ## jednostki 52, więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja
 ## `*_mounted_crossbowman.sql`).
 const MOUNTED_CROSSBOWMAN_SIM_VERSION := 2900
+## Pierwsza wersja symulacji z Husarzem (#1254, ADR 0204): wydanie 0.29.0, jak Strzelec konny. Starszy pack nie zna
+## jednostki 53, więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_hussar.sql`).
+const HUSSAR_SIM_VERSION := 2900
 ## Jednostki, które nie biją budynków (#817): ani na drodze, ani jako cel manewru.
 const NO_BUILDING_UNITS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
 ## Pierwsza wersja symulacji z Harcownikiem (kod wersji gry, ADR 0008): wydanie 0.12.0. Starszy pack nie zna jednostki

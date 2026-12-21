@@ -2216,7 +2216,8 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = wet_melee(f.unit, dmg)
 	if BattleConfig.ARTILLERY.has(f.unit):
 		dmg = artillery_damage(enemy, dmg)
-	if BattleConfig.CHARGE_UNITS.has(f.unit) and not f.charged and not BattleConfig.CHARGE_STOPPERS.has(enemy.unit):
+	if BattleConfig.CHARGE_UNITS.has(f.unit) and not f.charged and (BattleConfig.CHARGE_UNBREAKABLE.has(f.unit)
+			or not BattleConfig.CHARGE_STOPPERS.has(enemy.unit)):
 		dmg = dmg * BattleConfig.CHARGE_PERCENT / 100
 		if general_is(f.side, Generals.Kind.CAVALRY_MASTER):
 			@warning_ignore("integer_division")
