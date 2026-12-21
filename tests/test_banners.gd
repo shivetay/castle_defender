@@ -7,7 +7,7 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
-const MIGRATION := "res://supabase/migrations/20270507100000_banners.sql"
+const MIGRATION := "res://supabase/migrations/20270509100000_banners.sql"
 const PGTAP := "res://supabase/tests/database/banners_test.sql"
 
 

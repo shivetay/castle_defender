@@ -2,14 +2,14 @@
 -- zna U8 z epoką IV i wymaganiem U5 (te same liczby co TechTree.TECHS i ResearchConfig, testy gry
 -- `tests/test_army_research_goods_sanity.gd` i `tests/test_banners.gd`), U8 nie jest doktryną, kosztuje bez złota,
 -- w zamku epoki III jest odrzucona (`research_age`), bez U5 też (`research_locked`). Właściciel zamku epoki IV zapisze
--- U8, obcy gracz cudzego zamku nie zmieni, a gracz nie woła funkcji serwera. Premię morale liczy tylko bitwa
--- (powtórka), więc baza jej nie zna. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa: liczą
--- tylko swoje konta.
+-- U8 po czasie badania (wcześniej `research_too_fast`), obcy gracz cudzego zamku nie zmieni, a gracz nie woła funkcji
+-- serwera. Premię morale liczy tylko bitwa (powtórka), więc baza jej nie zna. Testy biegną też na projekcie w chmurze,
+-- w transakcji, która się cofa: liczą tylko swoje konta.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(14);
+select plan(15);
 
 -- ---- drzewko i koszt ----
 select is(private.tech_tree() -> 'U8', '[3, ["U5"]]'::jsonb, 'U8 Chorągwie: epoka IV, wymaga U5');
@@ -75,6 +75,9 @@ select throws_ok($$update public.castles set data = pg_temp.castle(15, '["U5", "
   where player_id = '00000000-0000-0000-0000-0000000a6095'$$, 'PT422', 'research_age', 'U8 w zamku epoki III odrzucona');
 select lives_ok($$update public.castles set data = pg_temp.castle(16, '["U5"]')
   where player_id = '00000000-0000-0000-0000-0000000a6095'$$, 'gracz zapisuje zamek po przebudowie Dworu na IV.1');
+select throws_ok($$update public.castles set data = pg_temp.castle(16, '["U5", "U8"]')
+  where player_id = '00000000-0000-0000-0000-0000000a6095'$$, 'PT422', 'research_too_fast',
+  'U8 zaraz po poprzednim zapisie odrzucona: badanie trwa 7,4 h');
 reset role;
 -- U8 trwa 7,4 h (ADR 0125)
 select pg_temp.age_castle(interval '8 hours');
