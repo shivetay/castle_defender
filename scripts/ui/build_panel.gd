@@ -118,6 +118,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.DRY_MOAT: "Rów: wróg idzie w nim 2× wolniej",
 	BuildingTypes.Kind.WATER_MOAT: "Taran nie przejedzie, piechota 4× wolniej, a w wodzie mocniej obrywa od strzał i kul",
 	BuildingTypes.Kind.SLUICE: "Od epoki IV, jedna na zamek, przy Fosie zalewowej: wróg w wodzie moczy proch i nie strzela",
+	BuildingTypes.Kind.BARBICAN: "Od epoki IV, jeden na zamek, przed Bramą: zburzony staje się szyją, w której wróg zwalnia i traci HP",
 	BuildingTypes.Kind.STAKES: "Rani konnicę wroga i spowalnia ją 2×; do II.5",
 	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",
 	BuildingTypes.Kind.MOUND: "Stołp przy nim strzela dalej, strzelcy +1",

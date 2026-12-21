@@ -1009,7 +1009,7 @@ obrońcy na stanowisku -25% obrażeń od strzał,posted defenders -25% arrow dam
 zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
 "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia",Artillery tower (from lvl 16): a cannon when a Powder house stands
-budynek Barbakan (wkrótce),building Barbican (soon)
+"budynek Barbakan: przedbramie, zburzone staje się szyją pod ostrzałem bramy","building Barbican: a forework that, once destroyed, becomes a neck under the gate's fire"
 Mur obniżony (od poz. 16): -40% obrażeń od kul,Low wall (from lvl 16): -40% damage from shot
 "+20% drewna, warunek przejścia I → II","+20% wood, needed for I → II"
 +15% żywności,+15% food
@@ -2635,3 +2635,9 @@ Postawisz ją tylko bokiem przy Fosie zalewowej.,You can only place it side by s
 "Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem.",The effect ends when the Sluice falls. A Carpenter's footbridge lets foes cross with dry powder.
 "Mokry proch: w Fosie zalewowej zamku ze Śluzą nie strzela, dopóki proch nie wyschnie.",Wet powder: in the Flooded moat of a castle with a Sluice it cannot shoot until the powder dries.
 Cel niedostępny,Target gone
+skrót:Barbakan,Barbican
+"Od epoki IV, jeden na zamek, przed Bramą: zburzony staje się szyją, w której wróg zwalnia i traci HP","From age IV, one per castle, in front of a Gate: once destroyed it becomes a neck where foes slow down and lose HP"
+"Barbakan stawiasz przed Bramą, od zewnątrz","The Barbican must stand in front of a Gate, on the outside"
+"Postawisz go tylko przed Bramą, od zewnątrz, dłuższym bokiem przy niej.","You can only place it in front of a Gate, on the outside, with its long side against it."
+"Taran najpierw rozbija Barbakan, a dopiero potem bramę. Własna konnica przejeżdża przez niego jak przez bramę.","A ram breaks the Barbican first and only then the gate. Your own cavalry rides through it like through the gate."
+"Zburzony staje się szyją: wróg idzie po niej wolniej i co sekundę traci część zdrowia od obrońców bramy. Szyja działa, dopóki brama stoi.","Once destroyed it becomes a neck: foes move slower on it and lose some health every second to the gate's defenders. The neck works as long as the gate stands."

@@ -293,6 +293,10 @@ func test_building_entries() -> bool:
 	assert_true(sluice.contains("bokiem przy Fosie zalewowej") and sluice.contains("nie strzela") \
 			and sluice.contains("Kładka Cieśli") and sluice.contains("Muszkieter"),
 			"Śluza: miejsce, mokry proch, kontra i jednostki (#1273)")
+	var barbican := _text(_find(buildings, BuildingTypes.name_of(K.BARBICAN)))
+	assert_true(barbican.contains("przed Bramą, od zewnątrz") and barbican.contains("Taran najpierw") \
+			and barbican.contains("szyją") and barbican.contains("dopóki brama stoi"),
+			"Barbakan: miejsce, Taran i szyja (#615)")
 	# obrona epoki VI (#1085, ADR 0180)
 	for row: Array in [[K.GLACIS, "odsłonięty", "Glacis"], [K.CASEMATE, "z każdej strony", "Kazamaty sklepione"],
 			[K.REDOUBT, "bez Prochowni", "Reduty"], [K.LUNETTE, "grot sam patrzy od Dworu", "Reduty"]]:

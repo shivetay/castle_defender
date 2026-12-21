@@ -1,7 +1,7 @@
 extends TestCase
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione.
 ## Są w drzewku z epoką IV i wymaganiami z notatki, O11 i O13 działają w bitwie (#629, #612),
-## a budynek O12 wejdzie w #615. Blokuje je epoka zamku i nie są doktrynami. O14 Szkoła włoska (#956)
+## a O12 daje budynek Barbakan (#615, test_barbican), więc sama nie jest technologią bitwy. Blokuje je epoka zamku i nie są doktrynami. O14 Szkoła włoska (#956)
 ## sprawdza tests/test_age_five.gd.
 ## Drzewko serwera (`private.tech_tree`) pilnuje tests/test_army_research_goods_sanity.gd.
 
@@ -38,11 +38,10 @@ func test_tree_ages_and_requirements() -> bool:
 		if code == "O11":
 			assert_true(TechTree.effect(code).contains("Prochownia"), "O11: działo strzela przy Prochowni (#629)")
 		elif code == "O12":
-			assert_true(TechTree.effect(code).ends_with("wkrótce)"), "O12: budynek wejdzie w #615")
-		else:
-			assert_true(not TechTree.effect(code).contains("wkrótce"), "O13 ma już efekt (#612)")
+			assert_true(TechTree.effect(code).begins_with("budynek Barbakan"), "O12: budynek Barbakan (#615)")
+		assert_true(not TechTree.effect(code).contains("wkrótce"), "%s ma już efekt (#612, #615)" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
-		assert_eq(Battle.battle_tech_codes().has(code), code != "O12", "%s w bitwie: O11 (działo, #614, #629) i O13 (tabela kul, #612)" % code)
+		assert_eq(Battle.battle_tech_codes().has(code), code != "O12", "%s w bitwie: O11 (działo, #614, #629) i O13 (tabela kul, #612); O12 działa przez budynek" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia produkcji" % code)
 		assert_eq(ResearchConfig.research_building(code), BuildingTypes.Kind.MANOR, "%s bada Dwór" % code)
 
