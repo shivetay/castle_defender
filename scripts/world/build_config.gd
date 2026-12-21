@@ -105,6 +105,8 @@ const BASE_COST := {
 	K.HOSPITAL: [100, 60, 40, 0],
 	# Śluza (#1273, ADR 0196): od poziomu 16, jedna na zamek. TYMCZASOWE
 	K.SLUICE: [100, 120, 40, 0],
+	# Barbakan (#615, ADR 0200): od poziomu 16, jeden na zamek; głównie kamień. TYMCZASOWE
+	K.BARBICAN: [80, 150, 40, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -120,7 +122,7 @@ const BASE_TIME_S := {
 	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30, K.HERBALIST: 50,
 	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
-	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60,
+	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -139,7 +141,7 @@ const REQUIRED_TECH := {
 	K.GOLD_FOUNDRY: "G31", K.EXCHANGE: "G33", K.DECOY_TOWER: "S6",
 	K.HERBALIST: "U13",
 	K.GLACIS: "O20", K.CASEMATE: "O21", K.REDOUBT: "O22", K.LUNETTE: "O22",
-	K.SALTPETRE_WORKS: "G10", K.HOSPITAL: "U7", K.SLUICE: "O10",
+	K.SALTPETRE_WORKS: "G10", K.HOSPITAL: "U7", K.SLUICE: "O10", K.BARBICAN: "O12",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -159,7 +161,7 @@ const FIRST_AGE := {
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
 	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3, K.DECOY_TOWER: 2, K.HERBALIST: 2,
 	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
-	K.SALTPETRE_WORKS: 3, K.HOSPITAL: 2, K.SLUICE: 3,
+	K.SALTPETRE_WORKS: 3, K.HOSPITAL: 2, K.SLUICE: 3, K.BARBICAN: 3,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0182). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.

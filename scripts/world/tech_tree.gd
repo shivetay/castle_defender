@@ -49,7 +49,7 @@ extends RefCounted
 ## przeciw kamieniowi, BattleConfig.A14_STONE_PERCENT).
 ## A25 Tabor wozowy (#627, ADR 0080): Wóz bojowy z Kuźni i Osłona wozem (AttackPlan.COVER_WAGON_TECH).
 ## Technologie Obrony epoki IV (#611): O11 Otwory strzelnicze, O12 Barbakan i O13 Mury obniżone i pogrubione,
-## O11 daje działo w Baszcie artyleryjskiej (#629), O13 odporność muru na kule (#612), a O12 czeka na Barbakan (#615).
+## O11 daje działo w Baszcie artyleryjskiej (#629), O13 odporność muru na kule (#612), a O12 budynek Barbakan (#615).
 ## Konnica na machiny (#692, ADR 0087): A64 Łowcy machin (manewr) i O30 Wycieczki na machiny (zadanie obrony), epoka II.
 ## O4 Częstokół (#390, ADR 0092, epoka II, wymaga O3) stawia Częstokół, który rani i spowalnia konnicę atakującego.
 ## Pozostałe technologie epoki IV (#609): G12 Kopalnie (+25% kamienia, wymaga G4, zwykła technologia, nie doktryna)
@@ -153,7 +153,7 @@ const TECHS: Array = [
 	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
 	["O11", "Otwory strzelnicze", Branch.DEFENSE, 3, false, ["A12"], "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia"],
-	["O12", "Barbakan", Branch.DEFENSE, 3, false, ["O7"], "budynek Barbakan (wkrótce)"],
+	["O12", "Barbakan", Branch.DEFENSE, 3, false, ["O7"], "budynek Barbakan: przedbramie, zburzone staje się szyją pod ostrzałem bramy"],
 	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "Mur obniżony (od poz. 16): -40% obrażeń od kul"],
 	["O14", "Szkoła włoska", Branch.DEFENSE, 3, true, ["O11", "O13"], "warunek przejścia IV → V, bastiony w epoce V"],
 	["O15", "Okładziny ziemne", Branch.DEFENSE, 4, false, ["O14"], "Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul"],

@@ -35,6 +35,10 @@ const WATER_MOAT_TEXT := "W ataku wróg w wodzie jest odsłonięty: strzały i k
 const SLUICE_TEXTS: Array[String] = ["Postawisz ją tylko bokiem przy Fosie zalewowej.",
 		"Działa na całą Fosę zalewową zamku. Z mokrym prochem wróg nie strzela i nie rzuca granatów, tylko bije wręcz, a po wyjściu z wody proch jeszcze schnie: im wyższy poziom, tym dłużej. Łuki, kusze i działa strzelają dalej.",
 		"Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem."]
+## Barbakan (#615, ADR 0200): miejsce, Taran i szyja po zburzeniu.
+const BARBICAN_TEXTS: Array[String] = ["Postawisz go tylko przed Bramą, od zewnątrz, dłuższym bokiem przy niej.",
+		"Taran najpierw rozbija Barbakan, a dopiero potem bramę. Własna konnica przejeżdża przez niego jak przez bramę.",
+		"Zburzony staje się szyją: wróg idzie po niej wolniej i co sekundę traci część zdrowia od obrońców bramy. Szyja działa, dopóki brama stoi."]
 ## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
 const AGE_VI_DEFENSE_TEXTS := {
 	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
@@ -424,6 +428,9 @@ static func building_body(kind: int) -> PackedStringArray:
 		for text in SLUICE_TEXTS:
 			out.append(Lang.t(text))
 		out.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.WET_POWDER_UNITS)))
+	if kind == BuildingTypes.Kind.BARBICAN:
+		for text in BARBICAN_TEXTS:
+			out.append(Lang.t(text))
 	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
 		out.append(Lang.t(text))
 	if BuildingTypes.has_machicolations(kind):

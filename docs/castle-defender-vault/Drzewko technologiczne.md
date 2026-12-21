@@ -110,7 +110,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O26 | Odwody | III | zadanie obrony Rezerwa ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O6 |
 | O27 | Ostatnia linia | III | zadanie obrony Odwrót do donżonu ([[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | O26 |
 | O11 | Otwory strzelnicze | IV | działa w basztach: Baszta artyleryjska (Basteja od poz. 16, #614) ma z O11 działo, które strzela przy żywej Prochowni (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]]) | A12 |
-| O12 | Barbakan | IV | budynek Barbakan (w drzewku od #611, budynek w #615) | O7 |
+| O12 | Barbakan | IV | budynek Barbakan (w drzewku od #611, budynek w #615, [[ADR/0200-barbakan-szyja-przed-brama|ADR 0200]]) | O7 |
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V (w drzewku od #956, na razie tylko przejście, [[ADR/0126-epoka-v-szkielet-i-przejscie\|ADR 0126]]) | O11, O13 |
 | O15 | Okładziny ziemne | V | Kurtyna ziemna z okładziną (Mur od poz. 21): kule zadają 45%, A14 bez premii (#958, [[ADR/0129-kurtyna-ziemna-w-tabeli-kul\|ADR 0129]]) | O14 |

@@ -76,7 +76,7 @@ func _init(map: TerrainMap) -> void:
 ## na odcinkach wału i palisady (po teście na telefonie): place() je wtedy zastępuje. Tak samo wieża
 ## (replaces_walls). Pomost strzelecki (#389) zastępuje tylko gotowy Wał ziemny, a place() stawia go wyłącznie
 ## na nim (on_rampart). Na pustej trawie can_place go przepuszcza, bo tak wczytuje się zapis, w którym
-## wału pod Pomostem już nie ma.
+## wału pod Pomostem już nie ma. Barbakan (#615) też staje na drodze: przedbramie zamyka drogę do bramy.
 func can_place(rect: Rect2i, kind: int = -1) -> bool:
 	if rect.size.x <= 0 or rect.size.y <= 0:
 		return false
@@ -95,6 +95,8 @@ func can_place(rect: Rect2i, kind: int = -1) -> bool:
 					continue
 				return false
 			if terrain.is_buildable(c):
+				continue
+			if kind == BuildingTypes.Kind.BARBICAN and terrain.get_tile(c) == TerrainMap.Tile.PATH:
 				continue
 			if gate_across == Vector2i.ZERO or terrain.get_tile(c) != TerrainMap.Tile.PATH \
 					or road_axis(c) != gate_across:
@@ -158,11 +160,14 @@ func on_rampart(rect: Rect2i) -> bool:
 	return true
 
 
-## Czy budynek `kind` może stanąć w prostokącie `rect` poza regułami can_place: Pomost strzelecki tylko na wale, a Śluza
-## (#1273) bokiem przy Fosie zalewowej. Zapis tego nie sprawdza, więc Śluza zostaje, gdy gracz rozbierze fosę.
+## Czy budynek `kind` może stanąć w prostokącie `rect` poza regułami can_place: Pomost strzelecki tylko na wale, Śluza
+## (#1273) bokiem przy Fosie zalewowej, a Barbakan (#615) przed Bramą od zewnątrz (barbican_gate). Zapis tego nie sprawdza,
+## więc Śluza zostaje, gdy gracz rozbierze fosę, a Barbakan, gdy rozbierze bramę.
 func _spot_ok(rect: Rect2i, kind: int) -> bool:
 	if kind == BuildingTypes.Kind.SLUICE:
 		return moat_side(rect) != 0
+	if kind == BuildingTypes.Kind.BARBICAN:
+		return barbican_gate(rect) != 0
 	return kind != BuildingTypes.Kind.PLATFORM or on_rampart(rect)
 
 
@@ -183,6 +188,56 @@ func moat_side(rect: Rect2i, hidden: Dictionary = {}) -> int:
 				if id != 0 and kinds[id] == BuildingTypes.Kind.WATER_MOAT and not hidden.has(id):
 					return int(side[0])
 	return 0
+
+
+## Przedpole Bramy `gate` na Barbakan (#615, ADR 0200): pas 2 kratek wzdłuż całego dłuższego boku bramy, po stronie dalszej
+## od Dworu (bez Dworu od donżonu, jak default_facing). Pusty prostokąt, gdy nie ma bramy ani obu budynków albo ich środek
+## leży w linii bramy.
+func barbican_rect(gate: int) -> Rect2i:
+	var center := manor_id()
+	if center == 0:
+		center = keep_id()
+	if center == 0 or not buildings.has(gate) or kinds[gate] != BuildingTypes.Kind.GATE:
+		return Rect2i()
+	var g := buildings[gate]
+	# środki na połówkach kratek, w liczbach całkowitych
+	var mid := buildings[center].position * 2 + buildings[center].size
+	var at := g.position * 2 + g.size
+	var depth := BuildingTypes.size_of(BuildingTypes.Kind.BARBICAN).y
+	if g.size.x > g.size.y:
+		if mid.y > at.y:
+			return Rect2i(g.position.x, g.position.y - depth, g.size.x, depth)
+		if mid.y < at.y:
+			return Rect2i(g.position.x, g.end.y, g.size.x, depth)
+	elif g.size.y > g.size.x:
+		if mid.x > at.x:
+			return Rect2i(g.position.x - depth, g.position.y, depth, g.size.y)
+		if mid.x < at.x:
+			return Rect2i(g.end.x, g.position.y, depth, g.size.y)
+	return Rect2i()
+
+
+## Id Bramy (także w budowie), której przedpole (barbican_rect) to dokładnie `rect`, albo 0 (#615).
+func barbican_gate(rect: Rect2i) -> int:
+	if not rect.has_area():
+		return 0
+	for id: int in kinds:
+		if kinds[id] == BuildingTypes.Kind.GATE and barbican_rect(id) == rect:
+			return id
+	return 0
+
+
+## Bok prostokąta `rect` Barbakanu (bit BuildingTypes.N/E/S/W), przy którym stoi jego Brama (barbican_gate); 0 bez bramy.
+func gate_side(rect: Rect2i) -> int:
+	var gate := barbican_gate(rect)
+	if gate == 0:
+		return 0
+	var g := buildings[gate]
+	if g.position.y >= rect.end.y:
+		return BuildingTypes.S
+	if g.end.y <= rect.position.y:
+		return BuildingTypes.N
+	return BuildingTypes.E if g.position.x >= rect.end.x else BuildingTypes.W
 
 
 ## Stawia budynek i zwraca jego id albo 0, gdy miejsce jest niedozwolone.
@@ -648,6 +703,8 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false, rotated: 
 	var size := BuildingTypes.placed_size(kind, rotated)
 	if BuildingTypes.is_wall(kind):
 		return _wall_candidates(c, kind)
+	if kind == BuildingTypes.Kind.BARBICAN:
+		return _barbican_candidates(c, size)
 	if kind != BuildingTypes.Kind.GATE:
 		# wieża łączy się z linią umocnień, więc staje w niej, a nie obok; Dwór i donżon stoją od startu
 		if stick and not BuildingTypes.is_tower(kind) and not BuildingTypes.is_outwork(kind) \
@@ -683,6 +740,18 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false, rotated: 
 			slid.append(s)
 	slid.append_array(out)
 	return slid
+
+
+## Kandydaci Barbakanu (#615): przedpole bramy (barbican_rect), na które padło dotknięcie, w obrocie bramy, a po nim
+## zwykła pozycja od dotkniętej kratki. Bramy w stałej kolejności, więc wynik zależy tylko od siatki.
+func _barbican_candidates(c: Vector2i, size: Vector2i) -> Array[Rect2i]:
+	for id: int in kinds:
+		if kinds[id] != BuildingTypes.Kind.GATE:
+			continue
+		var front := barbican_rect(id)
+		if front.has_point(c):
+			return [front, Rect2i(c, size)] as Array[Rect2i]
+	return [Rect2i(c, size)] as Array[Rect2i]
 
 
 ## Położenie `rect` (wieża albo brama stawiana przez gracza) przesunięte o kratkę do bramy albo wieży, od której
@@ -1098,7 +1167,8 @@ func upgrade(id: int) -> bool:
 ## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) i sucha liczą jako
 ## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask), a Stok (#1085) sąsiednie Stoki. Bastion (#959) i Fort
 ## zewnętrzny (#1085) zamiast maski mają kierunek
-## grotu (facing_of), od którego zależy jego rysunek, a Śluza (#1273) bok z fosą (moat_side). `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
+## grotu (facing_of), od którego zależy jego rysunek, Śluza (#1273) bok z fosą (moat_side), a Barbakan (#615) bok z bramą
+## (gate_side). `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
 ## jako sąsiadów, bo jej brzeg zdradzałby dalszy ciąg.
 func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	if not buildings.has(id) or not BuildingTypes.has_mask(kinds[id]):
@@ -1107,6 +1177,8 @@ func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 		return facing_of(id)
 	if kinds[id] == BuildingTypes.Kind.SLUICE:
 		return moat_side(buildings[id], hidden)
+	if kinds[id] == BuildingTypes.Kind.BARBICAN:
+		return gate_side(buildings[id])
 	var c := buildings[id].position
 	var mask := 0
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
