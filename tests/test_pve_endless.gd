@@ -75,12 +75,12 @@ func test_last_age_stays_at_cap() -> bool:
 	return true
 
 
-## Epoka V w falach (#966, ADR 0141): skład V to Hajduk, Muszkieter, Gwardzista i Rycerz (do Rajtara, #965), a towary
+## Epoka V w falach (#966, ADR 0141): skład V to Hajduk, Muszkieter, Gwardzista i Rajtar (#965), a towary
 ## to surowce III–IV i proch. Dopóki przebudowy Dworu na V nie da się zlecić (Ages.OPEN_COUNT), żadna fala nie ma
 ## jednostek ani towarów epoki V: pułap stoi w epoce IV.
 func test_age_five_waves_wait_for_open_age() -> bool:
 	var five: Array = PveWaves.AGE_BASES[4]
-	assert_eq(five, [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.KNIGHT, 1]], "skład epoki V")
+	assert_eq(five, [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1]], "skład epoki V")
 	assert_true((PveWaves.ENDLESS_GOODS[4] as Array).has(GoodsConfig.Good.POWDER), "towary epoki V z prochem")
 	assert_eq(PveWaves.open_ages(), mini(PveWaves.AGE_BASES.size(), Ages.OPEN_COUNT), "fale do epok otwartych")
 	if Ages.OPEN_COUNT > 4:
