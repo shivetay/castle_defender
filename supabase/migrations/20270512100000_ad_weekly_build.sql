@@ -33,7 +33,7 @@ alter table public.shop_offers add constraint shop_offers_ad check (coalesce(
       or (kind = 8 and cosmetic_kind = 'ruler' and weekly_limit is null))), false)
 );
 
--- Jak w `*_merchant_ads.sql`, plus wóz bez odnowienia reklamy (wóz ma „raz na wizytę”).
+-- Jak w `*_purchases.sql`, plus wóz bez odnowienia reklamy (wóz ma „raz na wizytę”).
 create or replace function private.shop_offer_merchant_check()
 returns trigger
 language plpgsql
@@ -50,6 +50,9 @@ begin
   if coalesce(v_merchant, false) and new.seal then
     raise exception 'merchant_no_seal' using errcode = 'P0001';
   end if;
+  if coalesce(v_merchant, false) and new.play_product_id is not null then
+    raise exception 'merchant_no_purchases' using errcode = 'P0001';
+  end if;
   if coalesce(v_merchant, false) and new.ad and new.cooldown_minutes is not null then
     raise exception 'merchant_no_cooldown' using errcode = 'P0001';
   end if;
@@ -62,7 +65,7 @@ $$;
 
 drop trigger shop_offers_merchant on public.shop_offers;
 create trigger shop_offers_merchant
-  before insert or update of group_id, ad, seal, kind, price_gold, cooldown_minutes on public.shop_offers
+  before insert or update of group_id, ad, seal, kind, price_gold, play_product_id, cooldown_minutes on public.shop_offers
   for each row execute function private.shop_offer_merchant_check();
 
 -- Chwila, od której oferta za reklamę z odnowieniem znowu jest do wzięcia; null: bez odnowienia albo jeszcze nie brana.
@@ -78,6 +81,7 @@ as $$
 $$;
 
 revoke all on function private.ad_ready_at(uuid, bigint, integer) from public, anon, authenticated;
+grant execute on function private.ad_ready_at(uuid, bigint, integer) to service_role;
 
 -- ---------------------------------------------------------------------------------------------
 -- Nonce: jak w `*_merchant_ads.sql`, plus odnowienie
