@@ -13,6 +13,7 @@ extends Node2D
 ## drafcie top 4.
 ## Wygląd (#60, ADR 0158): pod tarczą ozdoba z pokazu (PortraitOrnaments), a dotknięcie dużego portretu otwiera
 ## ekran „Wygląd władcy” (RulerLookPanel).
+## Tytuł gracza (#1292, ADR 0208): złota linia pod tarczą, nad graczem i zamkiem, tylko gdy gracz wybrał tytuł.
 
 signal closed
 signal mail_pressed
@@ -70,6 +71,8 @@ var action_label := ""
 var portrait_set := -1
 ## Ozdoba pod portretem na pokazie (#60, ADR 0158, PortraitOrnaments); -1: bez ozdoby.
 var portrait_ornament := -1
+## Tytuł gracza na pokazie (#1292, PlayerTitles); -1: bez tytułu.
+var player_title := PlayerTitles.NONE
 var _pressed: int = Target.NONE
 
 
@@ -179,10 +182,13 @@ static func effect_line(r: Research, castle_age: int) -> String:
 	return Lang.t(RulerPerks.DESC[p]) if RulerPerks.is_known(p) else ""
 
 
-## Linie pod portretem: [tekst, kolor]. Gracz i zamek, liga z Elo w trwającym sezonie (#640) i perk wrodzony
-## (gdy władca go ma).
-static func head_lines(line: String, innate: String, league_text: String = "") -> Array[Array]:
-	var out: Array[Array] = [[line, Palette.THATCH[2]]]
+## Linie pod portretem: [tekst, kolor]. Tytuł gracza (#1292, gdy wybrany), gracz i zamek, liga z Elo w trwającym
+## sezonie (#640) i perk wrodzony (gdy władca go ma).
+static func head_lines(line: String, innate: String, league_text: String = "", title: String = "") -> Array[Array]:
+	var out: Array[Array] = []
+	if not title.is_empty():
+		out.append([title, Palette.GOLD[1]])
+	out.append([line, Palette.THATCH[2]])
 	if not league_text.is_empty():
 		out.append([league_text, Palette.INK])
 	if not innate.is_empty():
@@ -209,8 +215,14 @@ static func info_lines(line: String, innate: String, r: Research, castle_age: in
 
 ## Okienko dla obecnych linii władcy na ekranie `view`.
 func box_for(view: Vector2) -> Rect2:
-	return box_rect(view, head_lines(player_line, innate_text, league_line).size(), perk_lines(research, age).size(),
+	return box_rect(view, head_lines(player_line, innate_text, league_line, title_text()).size(),
+			perk_lines(research, age).size(),
 			not action_label.is_empty(), has_ornament())
+
+
+## Nazwa tytułu gracza do linii pod tarczą; pusta bez tytułu albo dla nieznanego id.
+func title_text() -> String:
+	return PlayerTitles.title_name(player_title)
 
 
 ## Czy pod tarczą jest ozdoba, którą klient umie narysować.
@@ -286,7 +298,7 @@ func _draw() -> void:
 	if research == null:
 		return
 	var view := get_viewport_rect().size
-	var head := head_lines(player_line, innate_text, league_line)
+	var head := head_lines(player_line, innate_text, league_line, title_text())
 	var perk := perk_lines(research, age)
 	var box := box_for(view)
 	PixelUi.popup(self, view, box, ruler_name)
