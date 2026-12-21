@@ -466,6 +466,8 @@ func test_class_entries() -> bool:
 			and morale.contains("75%"), "hasło Morale z Kodeksem rycerskim (#606)")
 	assert_true(morale.contains("Chorągwie") and morale.contains("+10 morale") and morale.contains("W obronie nie działa"),
 			"hasło Morale z Chorągwiami (#609)")
+	assert_true(morale.contains("Charyzma") and morale.contains("+%d morale" % RulerPerks.CHARISMA_MORALE)
+			and morale.contains("+%d morale na start" % RulerPerks.CHARISMA_ATTACK_MORALE), "hasło Morale z Charyzmą (#644)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")

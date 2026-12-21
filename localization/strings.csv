@@ -2669,3 +2669,16 @@ skrót:Barbakan,Barbican
 Do końca budowy: %s,Until the build ends: %s
 Reszta skrócenia przepadnie,The rest of the speed-up is lost
 Oferta jeszcze się nie odnowiła,The offer has not renewed yet
+Pogromca murów,Wall breaker
+Niezłomny,Steadfast
+Uczony,Scholar
+Charyzma,Charisma
+umiejętność władcy: Oblegający i +15% obrażeń w budynki w ataku,ruler skill: Besieger and +15% damage to buildings in attack
+umiejętność władcy: budynki +20% wytrzymałości i tarcza po przegranej obronie 12 h,ruler skill: buildings +20% durability and a 12 h shield after a lost defence
+umiejętność władcy: Kupiec i badania -15% czasu,ruler skill: Merchant and -15% research time
+umiejętność władcy: +20 morale załogi i +10 morale oddziałów w ataku,ruler skill: +20 garrison morale and +10 morale for attacking squads
+"Oblegający, budynki +15% obrażeń","Besieger, +15% building dmg"
+"Budynki +20%, tarcza 12 h","Buildings +20%, 12 h shield"
+"Kupiec, badania -15% czasu","Merchant, -15% research time"
+"+20 morale załogi, +10 w ataku","+20 garrison morale, +10 attack"
+"Umiejętność władcy Charyzma (epoka IV) daje załodze twojego zamku +%d morale, a twoim oddziałom w ataku +%d morale na start bitwy.","The Charisma ruler skill (age IV) gives your castle's garrison +%d morale and your squads in attack +%d morale at the start of the battle."
