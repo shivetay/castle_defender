@@ -48,8 +48,8 @@ select is(private.castle_army_problem(jsonb_set(pg_temp.army('["O1", "G1", "A7",
     '{grid,buildings,0,2}', '10')), 'unit_age', 'Pawężnik w epoce II odrzucony');
 select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A21", "A8", "G4", "G30", "G31"]', '[[1, 3, 5]]')),
   null::text, 'Tarczownik po A8 dalej przechodzi (ewolucja tylko w kliencie)');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 52, 5]]')), 'bad_army',
-  'rodzaj 51 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy, 43 Cyrulik, 44–46 piechota epoki VI, 47–50 artyleria epoki VI)');
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 53, 5]]')), 'bad_army',
+  'rodzaj 53 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy, 43 Cyrulik, 44–46 piechota epoki VI, 47–50 artyleria epoki VI, 51 Namiot medyka, 52 Strzelec konny)');
 
 -- ---- bilans towarów (ADR 0035) ----
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (8, 25, 26))
