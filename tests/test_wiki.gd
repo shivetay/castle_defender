@@ -439,8 +439,9 @@ func test_class_entries() -> bool:
 	var healing := _text(_find(classes, "Leczenie w bitwie"))
 	assert_true(healing.contains("jeden Cyrulik") and healing.contains("Nie leczy Cyrulików, machin"), "hasło Leczenie w bitwie (#470)")
 	var wounded := _text(_find(classes, "Ranni po bitwie"))
-	assert_true(wounded.contains("Zielarstwo") and wounded.contains("Namiot medyka") and wounded.contains("przepada"),
-			"hasło Ranni po bitwie (#642)")
+	assert_true(wounded.contains("Zielarstwo") and wounded.contains("Namiot medyka") and wounded.contains("przepada")
+			and wounded.contains("Szpital rozbudowany do epoki IV"),
+			"hasło Ranni po bitwie (#642, #617)")
 	var targets := _text(_find(classes, "Cele w ataku"))
 	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców")
 			and targets.contains("zobaczą donżon") and targets.contains("w połowie bitwy"),

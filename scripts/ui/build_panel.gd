@@ -125,7 +125,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3), szkoli Cyrulika",
-	BuildingTypes.Kind.HOSPITAL: "Od epoki III, jeden na zamek; szkoli Namiot medyka (po wygranej wraca więcej rannych)",
+	BuildingTypes.Kind.HOSPITAL: "Od epoki III, jeden na zamek; szkoli Namiot medyka. Od poziomu 16 wraca 30% rannych",
 	BuildingTypes.Kind.SCOUT_HOUSE: "Tropiciele: zwiad z ekranu Wyprawy",
 	BuildingTypes.Kind.DECOY_TOWER: "Makieta: w zwiadzie wygląda jak baszta, nie strzela; daje 2 fałszywe pułapki",
 	BuildingTypes.Kind.SIEGE_WORKSHOP: "Jeden na zamek; machiny i większy limit pułapek",

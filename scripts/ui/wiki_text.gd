@@ -566,6 +566,7 @@ static func class_entries() -> Array[Entry]:
 	wounded.body.append(Lang.t("Po badaniu Zielarstwo część poległych wraca po bitwie do swojego oddziału. Ilu, podaje opis badania."))
 	wounded.body.append(Lang.t("Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku."))
 	wounded.body.append(Lang.t("Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy."))
+	wounded.body.append(Lang.t("Szpital rozbudowany do epoki IV sam zwraca więcej rannych, po ataku i po obronie przed falą. Z namiotem po wygranej wraca ich jeszcze więcej."))
 	out.append(wounded)
 	var bayonet := Entry.new(Lang.t("Bagnet"), -1)
 	bayonet.body.append(Lang.t("Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie."))

@@ -86,6 +86,11 @@ const MAX_TENTS := 3
 ## Ile punktów procentowych dodaje namiot medyka do rannych z technologii po wygranym ataku (Research.wounded_percent).
 ## Serwer liczy to samo (`private.attacks_army_losses`). TYMCZASOWE.
 const TENT_WOUNDED_PERCENT := 15
+## Szpital od poziomu budynku HOSPITAL_WOUNDED_LEVEL (#617, ADR 0199) zwraca HOSPITAL_WOUNDED_PERCENT poległych, jak
+## technologia z TechTree.WOUNDED_PERCENT: liczy się najwyższy procent (Research.wounded_percent). Serwer zna te same
+## liczby (`private.wounded_percent`). TYMCZASOWE.
+const HOSPITAL_WOUNDED_LEVEL := 16
+const HOSPITAL_WOUNDED_PERCENT := 30
 ## Jak długo gra pamięta poległych czekających na rozliczenie z serwera (#427): doba, licząc do pierwszego udanego
 ## zapisu zamku po niej (Recruitment.expire_held, ADR 0161).
 const HELD_TTL_MS := 86400000

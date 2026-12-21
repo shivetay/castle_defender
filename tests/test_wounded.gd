@@ -31,9 +31,9 @@ func _army() -> Recruitment:
 func test_tech_table_and_effect() -> bool:
 	assert_eq(TechTree.WOUNDED_PERCENT, {"U2": 10}, "na razie tylko U2: 10%")
 	assert_true(not TechTree.effect("U2").contains("wkrótce"), "U2 ma już efekt")
-	assert_eq(_research([]).wounded_percent(), 0, "bez U2 nikt nie wraca")
-	assert_eq(_research(["U1", "G1"] as Array[String]).wounded_percent(), 0, "inne technologie nie leczą")
-	assert_eq(_research(["U2"] as Array[String]).wounded_percent(), 10, "U2: 10%")
+	assert_eq(_research([]).wounded_percent(null), 0, "bez U2 nikt nie wraca")
+	assert_eq(_research(["U1", "G1"] as Array[String]).wounded_percent(null), 0, "inne technologie nie leczą")
+	assert_eq(_research(["U2"] as Array[String]).wounded_percent(null), 10, "U2: 10%")
 	return true
 
 
