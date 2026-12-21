@@ -61,7 +61,7 @@ const HINT := "Wybierz oddział i dotknij kratki w strefie"
 const AT_KEEP := "przy donżonie"
 ## Podpowiedzi Obrony murów (#399): piechota tylko na wał i palisadę, strzelcy też na wieżę i Kopiec.
 const WALL_HINT := "Obrona murów: dotknij wału lub ostrokołu"
-const WALL_HINT_RANGED := "Obrona murów: dotknij muru, wieży lub kopca"
+const WALL_HINT_RANGED := "Obrona murów: mur, wieża, kopiec, droga kryta"
 ## Wstęga listy zadań (#731), jak AttackPanel.PICK_TITLE.
 const PICK_TITLE := "Zadania"
 ## Dopisek przy zadaniu domyślnym oddziału bez ustawionego zadania (#731).
@@ -368,6 +368,8 @@ static func task_text(o: DefensePlan.Order, g: BuildGrid = null) -> String:
 		return Lang.t("Na murze")
 	if station and g != null and DefensePlan.station_post(g, o.post):
 		var on := g.building_at(o.post)
+		if on != 0 and g.kinds[on] == BuildingTypes.Kind.COVERED_WAY:
+			return Lang.t("Przed fosą")
 		return Lang.t("Na kopcu") if on != 0 and g.kinds[on] == BuildingTypes.Kind.MOUND else Lang.t("Na wieży")
 	return Lang.t(DefensePlan.TASK_NAMES[o.task])
 
@@ -401,10 +403,12 @@ func describe(i: int) -> Array[String]:
 	return ["%d. %s ×%d" % [i + 1, UnitLook.own_name(int(sq[0])), int(sq[1])], text]
 
 
-## Gdzie stoi oddział na stanowisku `cell` (mur, wieża albo Kopiec), małą literą do komunikatu.
+## Gdzie stoi oddział na stanowisku `cell` (mur, wieża, Kopiec albo Droga kryta), małą literą do komunikatu.
 static func station_where(grid: BuildGrid, cell: Vector2i) -> String:
 	if DefensePlan.wall_post(grid, cell):
 		return Lang.t("na murze")
+	if grid.kinds[grid.building_at(cell)] == BuildingTypes.Kind.COVERED_WAY:
+		return Lang.t("przed fosą")
 	return Lang.t("na kopcu") if grid.kinds[grid.building_at(cell)] == BuildingTypes.Kind.MOUND else Lang.t("na wieży")
 
 
@@ -461,7 +465,7 @@ func _tap_cell(grid: BuildGrid, cell: Vector2i) -> String:
 			return why
 		return _sortie_through(grid, id)
 	if o != null and o.task == DefensePlan.Task.WALL:
-		# Obrona murów (#399): strzelcy na mur, wieżę albo Kopiec, piechota tylko na wał i palisadę
+		# Obrona murów (#399): strzelcy na mur, wieżę, Kopiec albo Drogę krytą, piechota tylko na wał i palisadę
 		var cls := unit_class_of(selected)
 		if not DefensePlan.wall_task_post(grid, cell, cls):
 			return Lang.t(WALL_HINT_RANGED) if cls == RecruitmentConfig.UnitClass.RANGED else Lang.t(WALL_HINT)
@@ -469,7 +473,7 @@ func _tap_cell(grid: BuildGrid, cell: Vector2i) -> String:
 		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), BuildingLook.own_name(grid.kinds[id])]
 	if not patrol and not field and DefensePlan.station_post(grid, cell) \
 			and unit_class_of(selected) == RecruitmentConfig.UnitClass.RANGED:
-		# strzelcy stają na samym murze (#20), na wieży (#232) albo na Kopcu (#35)
+		# strzelcy stają na samym murze (#20), na wieży (#232), na Kopcu (#35) albo na Drodze krytej (#1257)
 		plan.set_post(selected_id(), cell)
 		return Lang.t("Oddział %d: %s, %s") % [selected + 1, station_where(grid, cell), BuildingLook.own_name(grid.kinds[id])]
 	# odcinek umocnień przyciąga tylko Obronę odcinka; punkt patrolu stawia się na trawie (review #181)

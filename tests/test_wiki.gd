@@ -317,6 +317,10 @@ func test_building_entries() -> bool:
 	assert_true(barbican.contains("przed Bramą, od zewnątrz") and barbican.contains("Taran najpierw") \
 			and barbican.contains("szyją") and barbican.contains("dopóki brama stoi"),
 			"Barbakan: miejsce, Taran i szyja (#615)")
+	var covered := _text(_find(buildings, BuildingTypes.name_of(K.COVERED_WAY)))
+	assert_true(covered.contains("dotykać fosy bokiem") and covered.contains("Na kratce stoi dwóch")
+			and covered.contains("Odwrót do donżonu wycofują się przez bramę") and covered.contains("Nie da się jej zburzyć"),
+			"Droga kryta: miejsce, strzelcy, odwrót (#1257)")
 	var ravelin := _text(_find(buildings, BuildingTypes.name_of(K.RAVELIN)))
 	assert_true(ravelin.contains("grot sam patrzy od Dworu") and ravelin.contains("kule wroga słabiej biją Mur, Bramę i baszty")
 			and ravelin.contains("Gdy padnie, osłona znika") and ravelin.contains("Prochowni") and ravelin.contains("od V.5 na 3")

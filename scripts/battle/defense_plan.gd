@@ -399,7 +399,7 @@ static func can_man_walls(unit_class: int) -> bool:
 
 
 ## Czy kratka `cell` to miejsce Obrony murów dla klasy `unit_class` (#399, ADR 0017): strzelcy (i klasa
-## -1) na stanowisku strzelców (station_post: mur, wieża, Kopiec), piechota lekka i ciężka tylko na wale
+## -1) na stanowisku strzelców (station_post: mur, wieża, Kopiec, Droga kryta), piechota lekka i ciężka tylko na wale
 ## albo palisadzie (wall_post), inne klasy nigdzie.
 static func wall_task_post(grid: BuildGrid, cell: Vector2i, unit_class: int) -> bool:
 	if unit_class < 0 or unit_class == RecruitmentConfig.UnitClass.RANGED:
@@ -538,8 +538,8 @@ static func wall_post(grid: BuildGrid, cell: Vector2i) -> bool:
 	return id != 0 and BuildingTypes.is_wall(grid.kinds[id]) and grid.levels[id] >= 1
 
 
-## Czy kratka `cell` to stanowisko strzelców: mur (wall_post), gotowa wieża drewniana (#232), Kopiec (#35)
-## albo Pomost strzelecki (#389) w strefie obrony. Na donżonie strzelcy stają sami, gdy oddział stoi przy donżonie.
+## Czy kratka `cell` to stanowisko strzelców: mur (wall_post), gotowa wieża drewniana (#232), Kopiec (#35),
+## Pomost strzelecki (#389) albo Droga kryta (#1257) w strefie obrony. Na donżonie strzelcy stają sami, gdy oddział stoi przy donżonie.
 static func station_post(grid: BuildGrid, cell: Vector2i) -> bool:
 	if wall_post(grid, cell):
 		return true
@@ -547,7 +547,7 @@ static func station_post(grid: BuildGrid, cell: Vector2i) -> bool:
 		return false
 	var id := grid.building_at(cell)
 	return id != 0 and (BuildingTypes.is_tower(grid.kinds[id]) or grid.kinds[id] == BuildingTypes.Kind.MOUND \
-			or grid.kinds[id] == BuildingTypes.Kind.PLATFORM) and grid.levels[id] >= 1
+			or grid.kinds[id] == BuildingTypes.Kind.PLATFORM or grid.kinds[id] == BuildingTypes.Kind.COVERED_WAY) and grid.levels[id] >= 1
 
 
 ## Czy budynek rodzaju `kind` to odcinek obrony (wał, palisada, Pomost strzelecki, brama, wieża).

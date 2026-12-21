@@ -193,6 +193,12 @@ var stakes: Dictionary[Vector2i, int] = {}
 ## Stok obrońcy (#1085, O20, ADR 0180): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi. Kula nad nim
 ## rykoszetuje (ricochet), a atakujący na nim dostaje więcej od strzał i kul obrońcy (exposed_damage).
 var glacis: Dictionary[Vector2i, int] = {}
+## Droga kryta obrońcy (#1257, O16, ADR 0209): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi.
+## Osłania od strzał strzelców obrońcy, którzy na niej stoją (covered_way_damage); atakującemu nic nie daje.
+var covered_way: Dictionary[Vector2i, int] = {}
+## Oddziały z Drogi krytej, do których podszedł wróg przy zadaniu Odwrót do donżonu (_check_covered_way): true, gdy się
+## wycofują, false, gdy nie mają którędy i walczą dalej. Wchodzi do skrótu stanu.
+var _withdrawn: Dictionary[int, bool] = {}
 ## Śluza obrońcy (#1273, ADR 0196): id budynku bitwy albo 0. Stoi jedna na zamek, a moczy proch na całej fosie wodnej (_soak).
 var sluice := 0
 ## Barbakan obrońcy (#615, ADR 0200): id budynku bitwy → id Bramy bitwy, przed którą stoi (BuildGrid.barbican_gate). Taran
@@ -380,11 +386,12 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 					b._cells[y * grid.terrain.size + x] = 0
 			continue
 		if BuildingTypes.is_passable(grid.kinds[id]):
-			# fosa (#35, #446) to rów, Częstokół (#390) pale, a Stok (#1085) nasyp: kratka jest wolna dla drogi i działa
+			# fosa (#35, #446) to rów, Częstokół (#390) pale, Stok (#1085) nasyp, a Droga kryta (#1257) ścieżka: kratka jest wolna dla drogi i działa
 			# na tego, kto na niej stoi
 			var wet := grid.kinds[id] == BuildingTypes.Kind.WATER_MOAT
 			var stake := grid.kinds[id] == BuildingTypes.Kind.STAKES
 			var slope := grid.kinds[id] == BuildingTypes.Kind.GLACIS
+			var covered := grid.kinds[id] == BuildingTypes.Kind.COVERED_WAY
 			for y in range(grid.buildings[id].position.y, grid.buildings[id].end.y):
 				for x in range(grid.buildings[id].position.x, grid.buildings[id].end.x):
 					if wet:
@@ -393,6 +400,8 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 						b.stakes[Vector2i(x, y)] = grid.levels[id]
 					elif slope:
 						b.glacis[Vector2i(x, y)] = grid.levels[id]
+					elif covered:
+						b.covered_way[Vector2i(x, y)] = grid.levels[id]
 					else:
 						b.moat[Vector2i(x, y)] = grid.levels[id]
 					b._cells[y * grid.terrain.size + x] = 0
@@ -916,6 +925,8 @@ func step() -> void:
 		_check_walls_fallen()
 	_near_stale = true
 	_stepping = true
+	if _has_retreat and not covered_way.is_empty() and tick % BattleConfig.COVERED_WAY_CHECK_TICKS == 0:
+		_check_covered_way()
 	for f in fighters:
 		if f.alive():
 			_act(f)
@@ -1223,6 +1234,11 @@ func checksum() -> int:
 	for c: Vector2i in glacis:  # bez Stoku (#1085) stare sumy bez zmian
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, glacis[c] + 1085)
+	for c: Vector2i in covered_way:  # bez Drogi krytej (#1257) stare sumy bez zmian
+		h = _mix(h, c.x * 256 + c.y)
+		h = _mix(h, covered_way[c] + 1257)
+	for sq: int in _withdrawn:
+		h = _mix(h, sq * 2 + (1 if _withdrawn[sq] else 0) + 1257)
 	for c: Vector2i in neck:  # tylko po zburzeniu Barbakanu (#615): stare sumy bez zmian
 		h = _mix(h, c.x * 256 + c.y + 615)
 		h = _mix(h, neck[c])
@@ -1341,7 +1357,8 @@ func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector
 	var taken: Dictionary[Vector2i, bool] = {}
 	var rally_n := 0
 	# stanowiska na murze (#20): kratki linii wału i palisady od miejsca oddziału, w stałej kolejności;
-	# na wieży i donżonie (#232) kratki budynku; na kratce Pomostu strzeleckiego (#389) PLATFORM_SLOTS strzelców
+	# na wieży i donżonie (#232) kratki budynku; na kratce Pomostu strzeleckiego (#389) PLATFORM_SLOTS strzelców,
+	# a na kratce Drogi krytej (#1257) COVERED_WAY_SLOTS (nie jest budynkiem bitwy, więc Fighter.wall zostaje 0)
 	var wall_cells: Dictionary[Vector2i, Array] = {}
 	var wall_used: Dictionary[Vector2i, int] = {}
 	for k in units.size():
@@ -1412,10 +1429,13 @@ func _place_fighter(f: Fighter, cell: Vector2i, at: Vector2i, anchor: Vector2i, 
 ## odcinka, którego miejsce to kratka żywego wału albo palisady (#20), wieży drewnianej (#232) albo Kopca (#35),
 ## a także strzelec przy donżonie (_keep_station). Inni stają pod murem.
 ## Obrona murów (#399, ADR 0017) stawia tak samo strzelców, a piechotę lekką i ciężką tylko na wale i palisadzie.
+## Droga kryta (#1257) to stanowisko tylko strzelców, z tymi samymi zadaniami.
 func _wall_station(side: int, squad: int, unit: int, anchor: Vector2i) -> bool:
 	if side != Side.DEFENDER:
 		return false
 	var cls := UnitTypes.unit_class(unit)
+	if covered_way.has(anchor):
+		return cls == RecruitmentConfig.UnitClass.RANGED and defence.has(squad) and _station_task(defence[squad].task)
 	var s := _structure_at(anchor)
 	if s == null:
 		return false
@@ -1425,15 +1445,22 @@ func _wall_station(side: int, squad: int, unit: int, anchor: Vector2i) -> bool:
 		return false
 	var task: int = defence[squad].task
 	if cls == RecruitmentConfig.UnitClass.RANGED:
-		return (task == DefensePlan.Task.HOLD or task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) \
+		return _station_task(task) \
 				and (BuildingTypes.is_wall_line(s.kind) or BuildingTypes.is_tower(s.kind) or s.kind == BuildingTypes.Kind.MOUND)
 	return (task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT) and BuildingTypes.is_wall(s.kind) \
 			and (cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY)
 
 
+## Czy z zadaniem `task` strzelcy stają na stanowisku: Obrona odcinka, Obrona murów i Odwrót do donżonu.
+static func _station_task(task: int) -> bool:
+	return task == DefensePlan.Task.HOLD or task == DefensePlan.Task.WALL or task == DefensePlan.Task.RETREAT
+
+
 ## Ilu obrońców staje na kratce `c` linii muru: na Pomoście strzeleckim (#389, ADR 0043) PLATFORM_SLOTS
-## strzelców i żadna piechota (`ranged` false), na innych stanowiskach jeden.
+## strzelców i żadna piechota (`ranged` false), na Drodze krytej (#1257) COVERED_WAY_SLOTS, na innych stanowiskach jeden.
 func _station_slots(c: Vector2i, ranged: bool) -> int:
+	if covered_way.has(c):
+		return BattleConfig.COVERED_WAY_SLOTS
 	var s := _structure_at(c)
 	if s == null or s.kind != BuildingTypes.Kind.PLATFORM:
 		return 1
@@ -1454,8 +1481,9 @@ func _keep_station(side: int, squad: int, unit: int, anchor: Vector2i, home: Vec
 
 ## Kratki stanowisk od `start`: na wieży, donżonie i Kopcu kratki budynku wierszami (#232, #35), na murze linia
 ## wału, palisady i Pomostów strzeleckich (#389) połączona z `start` (bokami), od `start` wszerz, sąsiedzi
-## w stałej kolejności N, E, S, W.
+## w stałej kolejności N, E, S, W. Od kratki Drogi krytej (#1257) tak samo połączone kratki Drogi krytej.
 func _wall_line(start: Vector2i) -> Array:
+	var trench := covered_way.has(start)
 	var st := _structure_at(start)
 	if st != null and (BuildingTypes.is_tower(st.kind) or st.kind == BuildingTypes.Kind.KEEP \
 			or st.kind == BuildingTypes.Kind.MOUND):
@@ -1476,7 +1504,7 @@ func _wall_line(start: Vector2i) -> Array:
 				continue
 			seen[n] = true
 			var s := _structure_at(n)
-			if s != null and BuildingTypes.is_wall_line(s.kind):
+			if covered_way.has(n) if trench else s != null and BuildingTypes.is_wall_line(s.kind):
 				out.append(n)
 	return out
 
@@ -2290,6 +2318,8 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	if ranged and enemy.wall != 0:
 		dmg = station_arrow_damage(dmg, enemy.side == Side.DEFENDER and has_tech(Side.DEFENDER, "O5"),
 				enemy.side == Side.DEFENDER and has_tech(Side.DEFENDER, "O6"))
+	elif ranged:
+		dmg = covered_way_damage(enemy, dmg)
 	if not ranged and enemy.unit == UnitTypes.Unit.GAMBESON_WARRIOR:
 		dmg = dmg * BattleConfig.GAMBESON_MELEE_PERCENT / 100
 	if _infantry(f.unit) and general_is(f.side, Generals.Kind.CHIEF):
@@ -2312,6 +2342,16 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = exposed_damage(enemy, dmg)  # Stok (#1085) i fosa wodna (#1271): strzały i kule, nie granaty
 	dmg = _innate_damage(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, dmg))))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
+
+
+## Strzały i kule w strzelca obrońcy na Drodze krytej (#1257, ADR 0209): BattleConfig.covered_way_arrow_percent. O5 i O6 jej
+## nie wzmacniają, a wręcz bije się go bez osłony. Atakujący i inne klasy obrońcy nie mają z niej nic.
+func covered_way_damage(enemy: Fighter, dmg: int) -> int:
+	if enemy.side != Side.DEFENDER or not covered_way.has(enemy.cell()) \
+			or UnitTypes.unit_class(enemy.unit) != RecruitmentConfig.UnitClass.RANGED:
+		return dmg
+	@warning_ignore("integer_division")
+	return dmg * BattleConfig.covered_way_arrow_percent(covered_way[enemy.cell()]) / 100
 
 
 ## Mistrz kuszników (#789): Kusznik i Strzelec konny (#624) strony, którą dowodzi, biją o CROSSBOW_MASTER_PERCENT%
@@ -4156,6 +4196,48 @@ func _check_walls_fallen() -> void:
 			return
 
 
+## Czy `f` to strzelec obrońcy ze stanowiskiem na Drodze krytej (#1257). Po odwrocie jego miejsce jest już przy donżonie.
+func _on_covered_way(f: Fighter) -> bool:
+	return covered_way.has(f.post) and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.RANGED
+
+
+## Odwrót z Drogi krytej (#1257, ADR 0209): oddział z zadaniem Odwrót do donżonu schodzi z niej, zanim padną mury, gdy
+## atakujący (nie wycofany, nie Wóz) stanie najwyżej COVERED_WAY_WITHDRAW_CELLS kratki od któregoś z jego strzelców. Bez
+## drogi do donżonu (zamknięty pierścień bez bramy) oddział zostaje i walczy. Rozstrzyga się raz na oddział.
+func _check_covered_way() -> void:
+	var keep := _objective_structure()
+	if keep == null:
+		return
+	for f in fighters:
+		if f.side != Side.DEFENDER or not f.alive() or _withdrawn.has(f.squad) or not _on_covered_way(f) \
+				or not defence.has(f.squad) or defence[f.squad].task != DefensePlan.Task.RETREAT or routed(f):
+			continue
+		for o: Fighter in _foes(Side.DEFENDER):
+			if o.aboard != 0 or o.unit == UnitTypes.Unit.WAGON or routed(o):
+				continue
+			var d := (o.cell() - f.cell()).abs()
+			if maxi(d.x, d.y) <= BattleConfig.COVERED_WAY_WITHDRAW_CELLS:
+				_withdrawn[f.squad] = not _rider_astar.get_id_path(f.cell(), _inner_cell(keep, f.cell())).is_empty()
+				break
+
+
+## Marsz z Drogi krytej do donżonu (#1257): bez walki, przez własną bramę (siatka wypadu konnicy). True, póki trwa; przy
+## donżonie (i gdy nie ma którędy iść) dalej liczy się zwykły odwrót (_fall_back_act), który ustawia Fighter.post.
+func _withdraw_act(f: Fighter) -> bool:
+	var keep := _objective_structure()
+	if keep == null or f.wall != 0:
+		return false
+	if not _fallback.has(f.id):
+		_fallback[f.id] = _inner_cell(keep, f.cell())
+	var to := _fallback[f.id]
+	if f.post == to or f.cell() == to:
+		return false
+	f.target = 0
+	_walk(f, to, to.x * BattleConfig.SUB + BattleConfig.SUB / 2, to.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
+			_rider_astar)
+	return not f.path.is_empty()
+
+
 ## Odwrót do donżonu po upadku murów: obrońca schodzi z muru, strzelec wchodzi na donżon (wolna kratka donżonu,
 ## wierszami), a reszta i strzelcy bez miejsca bronią kratki tuż przy donżonie (najbliższej, ustalanej raz),
 ## jak Obrona odcinka; stojąc w pasie przy donżonie blokują zdobycie.
@@ -4616,6 +4698,10 @@ func _defend(f: Fighter, o: DefensePlan.Order) -> void:
 	if o.task == DefensePlan.Task.RESERVE:
 		_reserve_act(f)
 		return
+	if o.task == DefensePlan.Task.RETREAT and _withdrawn.get(f.squad, false):
+		if not _withdraw_act(f):
+			_fall_back_act(f)
+		return
 	if o.task == DefensePlan.Task.RETREAT and _walls_fallen:
 		_fall_back_act(f)
 		return
@@ -4881,7 +4967,7 @@ func _hold_section(f: Fighter) -> void:
 			f.target = enemy.id
 			_strike_unit(f, enemy)
 			return
-		if near:
+		if near and not _on_covered_way(f):  # z Drogi krytej (#1257) strzelcy nie wychodzą
 			f.target = enemy.id
 			_walk(f, enemy.cell(), enemy.x, enemy.y, false)
 			return

@@ -122,10 +122,10 @@ static func spots_of(g: BuildGrid, textures: BuildingTextures, states: Dictionar
 	return out
 
 
-## Czy budynek ma pochodnię: bez fos, częstokołu, Stoku (#1085), kopca i pola lnu (nikt tam nie mieszka ani nie stoi na straży).
+## Czy budynek ma pochodnię: bez fos, częstokołu, Stoku (#1085), Drogi krytej (#1257), kopca i pola lnu (nikt tam nie mieszka ani nie stoi na straży).
 static func lit(kind: int) -> bool:
 	return not (BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.STAKES, BuildingTypes.Kind.GLACIS,
-			BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FLAX_FIELD])
+			BuildingTypes.Kind.COVERED_WAY, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FLAX_FIELD])
 
 
 ## Baszty (z Fałszywym stanowiskiem, #448), dzieła zewnętrzne (#1085), brama, strażnica i wieża sygnałowa: światło na

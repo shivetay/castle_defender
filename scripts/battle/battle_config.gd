@@ -494,6 +494,16 @@ const GLACIS_EXPOSED_STEP := 5
 ## i ze Stokiem). Drugi Rawelin nie wzmacnia osłony. Bez losowości. TYMCZASOWE.
 const RAVELIN_BALL_PERCENT := 75
 const RAVELIN_COVER_CELLS := 3
+## Droga kryta (#1257, O16, ADR 0209): strzelec obrońcy na jej kratce dostaje od strzał i kul COVERED_WAY_ARROW_PERCENT% na V.1
+## i o COVERED_WAY_ARROW_STEP punktów mniej z każdym poziomem epoki V (44% na V.5, w epoce VI tyle samo). Na kratce stoi
+## COVERED_WAY_SLOTS strzelców. Z Odwrotem do donżonu oddział wycofuje się, gdy wróg podejdzie na COVERED_WAY_WITHDRAW_CELLS
+## kratki do któregoś z nich. TYMCZASOWE.
+const COVERED_WAY_ARROW_PERCENT := 60
+const COVERED_WAY_ARROW_STEP := 4
+const COVERED_WAY_SLOTS := 2
+const COVERED_WAY_WITHDRAW_CELLS := 2
+## Co tyle ticków bitwa sprawdza, czy wróg podszedł do Drogi krytej (Battle._check_covered_way).
+const COVERED_WAY_CHECK_TICKS := 5
 ## Ogień stromy (#1085, ADR 0180) przez sklepienie Kazamaty zadaje CASEMATE_STEEP_PERCENT%. Trebusz i Bombarda w baszty
 ## i tak nie biją (WALL_ONLY), więc liczą się Mangonela i Haubica (#1089). TYMCZASOWE.
 const STEEP_FIRE_UNITS: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD,
@@ -610,6 +620,12 @@ static func wet_powder_ticks(level: int) -> int:
 ## Premia strzał i kul obrońcy w atakującego na Stoku poziomu `level` (narastająco) w procentach (#1085).
 static func glacis_exposed_percent(level: int) -> int:
 	return GLACIS_EXPOSED_PERCENT + GLACIS_EXPOSED_STEP * (Ages.local_level(level) - 1)
+
+
+## Ile procent strzały albo kuli dostaje strzelec obrońcy na Drodze krytej poziomu `level` (narastająco) (#1257).
+static func covered_way_arrow_percent(level: int) -> int:
+	var step := clampi(level - BuildConfig.start_level(BuildingTypes.Kind.COVERED_WAY), 0, Ages.LEVELS_PER_AGE - 1)
+	return COVERED_WAY_ARROW_PERCENT - COVERED_WAY_ARROW_STEP * step
 
 
 ## Zasięg działa w budynku `kind` w kratkach od środka: Fort zewnętrzny (#1085) LUNETTE_GUN_RANGE, reszta TOWER_GUN_RANGE.

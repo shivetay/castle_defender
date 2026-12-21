@@ -4,7 +4,8 @@ extends RefCounted
 ## kolory wyłącznie z palety AGE_V (darń, ceglana czerwień kurtyn, jasny piaskowiec) i ciemnych brązów wspólnych
 ## z epokami I–IV, faktura z PixelCanvas.hash2. Rysuje się tu Kurtyna ziemna z okładziną (mur od poziomu 21) i Odlewnia
 ## dział (#960), która stoi tylko od poziomu 21, więc ma własny rysunek na każdym poziomie V.1–V.5, Bastion (#959,
-## draw_bastion) z grotem w jedną z 8 stron i Rawelin (#1256, draw_ravelin) z grotem od Dworu. Rysunek dostaje poziom w epoce (1–5); stany zniszczeń, obrys i gruz dokłada
+## draw_bastion) z grotem w jedną z 8 stron Rawelin (#1256, draw_ravelin) z grotem od Dworu i Droga kryta
+## (#1257, draw_covered_way) z maską fos. Rysunek dostaje poziom w epoce (1–5); stany zniszczeń, obrys i gruz dokłada
 ## BuildingArt.
 
 ## Ostatni poziom z własnym rysunkiem budowli epoki V (V.5); w epoce VI (26–30) wyglądają tak samo (ADR 0182).
@@ -14,8 +15,9 @@ const WALL_T := 6
 ## Krycie cienia wału na ziemi od południa: wał jest niski, więc cień zamiast lica.
 const SHADOW_ALPHA := 0.45
 ## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5): Odlewnia dział (#960), Bastion (#959, który
-## z grotem i stanem rysuje draw_bastion, a nie draw) i Rawelin (#1256, draw_ravelin).
-const KINDS: Array[int] = [BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION, BuildingTypes.Kind.RAVELIN]
+## z grotem i stanem rysuje draw_bastion, a nie draw) Rawelin (#1256, draw_ravelin) i Droga kryta (#1257, draw_covered_way).
+const KINDS: Array[int] = [BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION, BuildingTypes.Kind.RAVELIN,
+		BuildingTypes.Kind.COVERED_WAY]
 ## Wielki piec Odlewni (#960): kwadratowy szyb z cegły w prawej części, `FURNACE` px boku.
 const FURNACE := 7
 ## Bastion (#959, ADR 0139): bok rysunku 2×2 i wielokąty korony w pikselach ×2 (środek piksela to nieparzysta liczba).
@@ -33,11 +35,63 @@ const RAVELIN_TIP_S: Array[Vector2i] = [Vector2i(0, 0), Vector2i(32, 0), Vector2
 const RAVELIN_TIP_SE: Array[Vector2i] = [Vector2i(0, 0), Vector2i(18, 0), Vector2i(30, 30), Vector2i(0, 18)]
 ## Ziarno faktury darni Rawelinu (PixelCanvas.hash2).
 const RAVELIN_SEED := 1256
+## Ziarno faktury ścieżki i przedpiersia Drogi krytej (PixelCanvas.hash2).
+const COVERED_WAY_SEED := 1257
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj (Odlewnia dział na każdym poziomie).
 static func draws(kind: int, level: int) -> bool:
 	return level >= 1 and KINDS.has(kind)
+
+
+## Droga kryta (#1257, ADR 0209) z góry, 1×1: ścieżka z ubitej ziemi, od strony fosy (`moats`: bity BuildingTypes.N/E/S/W)
+## ceglana przeciwskarpa, a po przeciwnej stronie przedpiersie z darni. W kratce narożnej bez fosy zostaje sama ścieżka, więc
+## odcinki łączą się bez szpary. Poziomy w epoce: 1 ścieżka i przedpiersie, 2 deski ławki strzeleckiej i kładka pod nogi,
+## 3 palisada na przedpiersiu i szersza kładka, 4 piaskowcowy gzyms przeciwskarpy, 5 kosze z ziemią na przedpiersiu i na ścieżce.
+static func draw_covered_way(img: Image, level: int, moats: int) -> void:
+	var n := BuildingArt.CELL
+	for y in n:
+		for x in n:
+			img.set_pixel(x, y, Palette.EARTH[3] if PixelCanvas.hash2(x, y, COVERED_WAY_SEED) % 4 == 0 else Palette.EARTH[2])
+	if level >= 2:
+		img.fill_rect(Rect2i(3, 3, 2, 2 if level >= 3 else 1), Palette.TIMBER[2])
+	if level >= 5:
+		img.fill_rect(Rect2i(3, 5, 2, 1), Palette.SANDSTONE[0])
+	var sides: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
+	for i in sides.size():
+		if moats & sides[i] != 0 or moats & sides[(i + 2) % 4] == 0:
+			continue
+		for a in n:
+			var turf := Palette.TURF[1] if PixelCanvas.hash2(a, i, COVERED_WAY_SEED) % 3 != 0 else Palette.TURF[0]
+			_way_px(img, i, a, 0, Palette.TURF[0])
+			_way_px(img, i, a, 1, turf)
+			if level >= 2:
+				_way_px(img, i, a, 2, Palette.TIMBER[2] if a % 4 != 3 else Palette.TIMBER[1])
+			if level >= 3 and a % 2 == 0:
+				_way_px(img, i, a, 0, Palette.TIMBER[3])
+			if level >= 5 and a % 4 == 1:
+				_way_px(img, i, a, 1, Palette.SANDSTONE[0])
+	for i in sides.size():
+		if moats & sides[i] == 0:
+			continue
+		for a in n:
+			var brick := Palette.BRICK_RED[2] if a % 3 != 0 else Palette.BRICK_RED[1]
+			_way_px(img, i, a, 0, Palette.BRICK_RED[0])
+			_way_px(img, i, a, 1, Palette.SANDSTONE[a % 2] if level >= 4 else brick)
+
+
+## Piksel Drogi krytej: `a` wzdłuż boku nr `side` (N, E, S, W), `depth` pikseli od krawędzi do środka.
+static func _way_px(img: Image, side: int, a: int, depth: int, col: Color) -> void:
+	var last := BuildingArt.CELL - 1
+	match side:
+		0:
+			img.set_pixel(a, depth, col)
+		1:
+			img.set_pixel(last - depth, a, col)
+		2:
+			img.set_pixel(a, last - depth, col)
+		3:
+			img.set_pixel(depth, a, col)
 
 
 ## Bastion (#959, ADR 0139) z góry, z grotem w stronę `facing` (BuildingTypes.Facing): pięciokątny wał z darnią na

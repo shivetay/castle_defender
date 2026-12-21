@@ -109,6 +109,8 @@ const BASE_COST := {
 	K.BARBICAN: [80, 150, 40, 0],
 	# Rawelin (#1256, ADR 0207): od poziomu 21, dzieło przed kurtyną. TYMCZASOWE
 	K.RAVELIN: [120, 100, 60, 6],
+	# Droga kryta (#1257, ADR 0209): od poziomu 21, koszt kratki. TYMCZASOWE
+	K.COVERED_WAY: [15, 20, 10, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -124,7 +126,7 @@ const BASE_TIME_S := {
 	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30, K.HERBALIST: 50,
 	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
-	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60, K.RAVELIN: 50,
+	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60, K.RAVELIN: 50, K.COVERED_WAY: 10,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -144,6 +146,7 @@ const REQUIRED_TECH := {
 	K.HERBALIST: "U13",
 	K.GLACIS: "O20", K.CASEMATE: "O21", K.REDOUBT: "O22", K.LUNETTE: "O22",
 	K.SALTPETRE_WORKS: "G10", K.HOSPITAL: "U7", K.SLUICE: "O10", K.BARBICAN: "O12", K.RAVELIN: "O16",
+	K.COVERED_WAY: "O16",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -164,6 +167,7 @@ const FIRST_AGE := {
 	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3, K.DECOY_TOWER: 2, K.HERBALIST: 2,
 	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
 	K.SALTPETRE_WORKS: 3, K.HOSPITAL: 2, K.SLUICE: 3, K.BARBICAN: 3, K.RAVELIN: 4,
+	K.COVERED_WAY: 4,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0182). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
@@ -171,12 +175,14 @@ const BASTION_LIMIT_FIRST := 2
 ## Limit Fałszywych stanowisk na zamek od epoki III (#448, ADR 0188).
 const DECOY_LIMIT := 2
 ## Limity obrony na poziomach Dworu epoki rodzaju (#959, #1085), indeks = poziom w epoce − 1; przed tą epoką 0, po niej
-## ostatnia liczba. Kazamata jak Bastion, Reduta i Fort zewnętrzny 1, od VI.3 2, na VI.5 3, a Rawelin (#1256) tak samo w epoce V. Dwór gracza przeskakuje od razu
+## ostatnia liczba. Kazamata jak Bastion, Reduta i Fort zewnętrzny 1, od VI.3 2, na VI.5 3, a Rawelin (#1256) tak samo w epoce V. Droga kryta (#1257)
+## ma limit w kratkach, więc odcinek liczy się każdą swoją kratką (BuildQueue.check_build). Dwór gracza przeskakuje od razu
 ## na ostatni poziom epoki (ADR 0123), więc pośrednie liczby dotyczą zamków-botów. Fałszywe stanowisko (#448) ma stałe
 ## DECOY_LIMIT. TYMCZASOWE.
 const DEFENSE_LIMITS := {
 	K.BASTION: [BASTION_LIMIT_FIRST, 3, 4, 5, 6], K.CASEMATE: [2, 3, 4, 5, 6],
 	K.REDOUBT: [1, 1, 2, 2, 3], K.LUNETTE: [1, 1, 2, 2, 3], K.RAVELIN: [1, 1, 2, 2, 3],
+	K.COVERED_WAY: [6, 8, 10, 12, 14],
 	K.DECOY_TOWER: [DECOY_LIMIT],
 }
 ## Limit wytwórców (ADR 0150): 4 w każdej epoce Dworu, plus te same miejsca za złoto co w gospodarce. TYMCZASOWE.
@@ -236,11 +242,12 @@ const TIME_MULT: Array[int] = [1, 3, 10, 30, 90, 130, 180, 240, 320, 420,
 ## ×110, 135, 165, 205, 255; epoka III: 255 + (TIME_MULT − 420) / 2, czyli ×320, 395, 485, 595, 720
 ## (ADR 0022). Czas na przejściu nie spada i dalej rośnie z każdym poziomem. Epoka I bez zmian. Fosa wodna
 ## (#446) stoi od poziomu 11, więc III.1 to 10 s × 320. Pomost strzelecki (#389) i Częstokół (#390, II.1 to 10 s × 110)
-## liczą czas jak umocnienia.
+## liczą czas jak umocnienia, tak samo Stok (#1085) i Droga kryta (#1257, V.1 to 10 s × 2145).
 ## TYMCZASOWE (decyzje właścicielki #262, PR #384, #104, #607, #956 i #1084). Epoka IV: 720 + (TIME_MULT − 1350) / 2, czyli
 ## ×870, 1045, 1245, 1495, 1795 (ADR 0060); epoka V: 1795 + (TIME_MULT − 3500) / 2, czyli ×2145, 2570, 3070, 3670,
 ## 4395 (ADR 0126); epoka VI: 4395 + (TIME_MULT − 8700) / 2, czyli ×4545, 5195, 5895, 6695, 7545 (ADR 0182).
-const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES, K.GLACIS]
+const FORT_KINDS: Array[int] = [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.GATE, K.WATER_MOAT, K.PLATFORM, K.STAKES, K.GLACIS,
+		K.COVERED_WAY]
 const FORT_TIME_PERCENT := 50
 
 ## Dwór (poziom zamku, ADR 0123): jeden poziom na epokę. Stoi od startu na poziomie 5 (ostatni poziom epoki I),

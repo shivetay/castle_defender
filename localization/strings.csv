@@ -1209,7 +1209,7 @@ Wybierz pułapkę i dotknij kratki,Pick a trap and tap a tile
 Wybierz oddział i dotknij kratki w strefie,Pick a squad and tap a tile in the zone
 przy donżonie,at the keep
 Obrona murów: dotknij wału lub ostrokołu,Man the walls: tap a rampart or stockade
-"Obrona murów: dotknij muru, wieży lub kopca","Man the walls: tap a wall, tower or mound"
+"Obrona murów: mur, wieża, kopiec, droga kryta","Man the walls: wall, tower, mound, covered way"
 Zadania,Tasks
 (domyślne),(default)
 Brak,None
@@ -2351,7 +2351,7 @@ Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
 Cytadela,Citadel
 Rawelin,Ravelin
 System fortów zewnętrznych,Outer fort system
-budynek Rawelin: osłania pobliski mur przed kulami,building Ravelin: shields the nearby wall from shot
+budynki Rawelin i Droga kryta: osłona muru i strzelców,buildings Ravelin and Covered way: cover for walls and shooters
 warunek przejścia V → VI,needed for V → VI
 Karabin,Carbine
 Granat,Grenade
@@ -2738,3 +2738,13 @@ skrót:Rawelin,Ravelin
 "Póki stoi, kule wroga słabiej biją Mur, Bramę i baszty blisko niego. Drugi Rawelin obok nie osłania mocniej. Gdy padnie, osłona znika.","While it stands, enemy shot hits the Wall, Gate and towers near it less hard. A second Ravelin nearby does not shield more. When it falls, the shield is gone."
 "Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z działa.","It shoots arrows and, once Gunports is researched and a Powder house is ready, a gun."
 "Dwór epoki V pozwala na 1 Rawelin, od V.3 na 2, a od V.5 na 3.","An age V Manor allows 1 Ravelin, 2 from V.3 and 3 from V.5."
+Droga kryta,Covered way
+skrót:Droga kryta,Cov. way
+Przed fosą,Before the moat
+przed fosą,before the moat
+Drogę krytą stawiasz bokiem przy fosie,The Covered way must stand side by side with a moat
+"Przy fosie, od zewnątrz: 2 strzelców na kratce, strzały i kule biją ich słabiej","By the moat, outside: 2 shooters per tile, arrows and shot hit them less hard"
+Postawisz ją tylko przy Suchym rowie albo Fosie zalewowej: odcinek musi dotykać fosy bokiem. Limit z poziomu Dworu liczy się w kratkach.,You can place it only by a Dry ditch or a Flooded moat: the segment must touch the moat with a side. The limit from the Manor level counts tiles.
+"W planie obrony ustaw na niej strzelców z zadaniem Obrona odcinka, Obrona murów albo Odwrót do donżonu. Na kratce stoi dwóch. Strzały i kule wroga biją ich słabiej, z każdym poziomem epoki V bardziej, ale wręcz bije się ich normalnie.","In the defence plan, post shooters on it with Hold the line, Man the walls or Fall back to keep. Two stand on each tile. Enemy arrows and shot hit them less hard, more so with every age V level, but melee hits them as usual."
+"Strzelcy nie schodzą z niej do wroga. Z zadaniem Odwrót do donżonu wycofują się przez bramę, gdy wróg podejdzie blisko, a z innymi walczą do końca. Bez bramy w murach nie mają którędy wrócić.","Shooters do not leave it to chase the enemy. With Fall back to keep they withdraw through the gate when the enemy comes close, and with other tasks they fight to the end. Without a gate in the walls they have no way back."
+Wróg przechodzi po niej bez zwalniania i nie ma na niej osłony. Nie da się jej zburzyć.,The enemy crosses it without slowing down and gets no cover on it. It cannot be destroyed.
