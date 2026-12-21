@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(37);
+select plan(40);
 
 -- Zamek z Dworem na poziomie `p_manor` (16: epoka IV), przejściami epok I–IV i badaniami `p_done`.
 create function pg_temp.aged(p_manor integer, p_done jsonb) returns jsonb language sql as $$
@@ -136,6 +136,8 @@ select is_empty($$update public.castles set data = pg_temp.castle(16, '["G34", "
 select throws_ok($$select private.research_scholar_ms(1000)$$, '42501', null, 'gracz nie wywoła research_scholar_ms');
 select throws_ok($$select private.defense_shield_hours('00000000-0000-0000-0000-0000000644b1')$$, '42501', null,
   'gracz nie wywoła defense_shield_hours');
+select throws_ok($$select private.research_scholar_discount_ms('{}', '{}')$$, '42501', null,
+  'gracz nie wywoła research_scholar_discount_ms');
 reset role;
 
 -- ---- Niezłomny: tarcza po przegranej obronie 12 h zamiast 8 h ----
@@ -189,6 +191,21 @@ create function pg_temp.loot(p_perk integer) returns integer[] language sql as $
 $$;
 select is(pg_temp.loot(14), pg_temp.loot(1), 'Pogromca murów: łup jak Łupieżca');
 select is(pg_temp.loot(14), array[20, 20, 20, 20], 'Pogromca murów: łup +15% (bez perka 18 każdego surowca)');
+
+-- ---- Niezłomny w wyniku workera ----
+-- `apply_attack_outcome` (tryb enforce) daje tarczę z tego samego `private.defense_shield_hours` co `end_attack`
+delete from public.shields where player_id = '00000000-0000-0000-0000-0000000644d1';
+set local session_replication_role = replica;
+insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot,
+    attacker_army, status, verification, verified_result)
+  values ('00000000-0000-0000-0000-00000644aaa3', '00000000-0000-0000-0000-0000000644c1',
+    '00000000-0000-0000-0000-0000000644d1', 6444, 1, '{}', pg_temp.aged(16, '["O23", "O24", "O28", "O31"]'),
+    '[[0, 10], [0, 10]]', 'finished', 'verified',
+    '{"won": true, "percent": 60, "stars": [false, true, true], "survivors": [10, 10], "destroyed_ids": []}');
+set local session_replication_role = origin;
+select ok(private.apply_attack_outcome('00000000-0000-0000-0000-00000644aaa3'), 'wynik workera przyjęty');
+select is((select s.until from public.shields s where s.player_id = '00000000-0000-0000-0000-0000000644d1'),
+  now() + interval '12 hours', 'Niezłomny: tarcza 12 h z wyniku workera');
 
 select * from finish();
 rollback;
