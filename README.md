@@ -1282,6 +1282,9 @@ w sekcji „Następny etap”.
   nowy `sim_version` i pack weryfikacji przed APK. Spichlerz chroniony (G11) zostaje w #609.
 - **Prawo targowe** (#449, ADR 0148): technologia G7 (epoka III, po G5) daje +2% złota Poborcy i Kopalni, dodawane do
   podatku i Banku, a G15 jej wymaga. Migracja `market_law` idzie przed wydaniem gry, a gra przed otwarciem epoki V.
+- **Cechy rzemieślnicze i Manufaktury** (#1249, #1251, ADR 0209): G9 (epoka III, po G7) skraca budowę o 10%, a G14 (epoka V,
+  po G9) dokłada 3% (razem 13%); wynik mnoży się z perkiem Budowniczy. Zlecenia z kolejki się nie skracają. Migracja
+  `guilds_manufactories` idzie przed wydaniem gry, bo bez niej serwer odrzuca szybsze budowy.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
   i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
