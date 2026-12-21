@@ -11,7 +11,7 @@ select plan(17);
 -- ---- startowa oferta z migracji ----
 select is((select o.kind::text || ':' || o.build_minutes || ':' || o.cooldown_minutes || ':' || o.daily_limit || ':' || o.ad
   from public.shop_offers o join public.shop_groups g on g.id = o.group_id
-  where g.name = 'Raz w tygodniu' and o.name = 'Tygodniowe przyspieszenie'),
+  where g.name = 'Raz w tygodniu' and o.name = 'Przyspieszenie tygodnia'),
   '2:240:10080:1:true', 'startowa oferta: skrócenie o 240 min, raz na 7 dni, za reklamę');
 
 delete from public.shop_offers;

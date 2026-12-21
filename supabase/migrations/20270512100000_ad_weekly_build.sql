@@ -401,4 +401,4 @@ with g as (
 )
 insert into public.shop_offers (group_id, slot, name, name_en, kind, ad, daily_limit, cooldown_minutes, build_minutes,
   active)
-select g.id, 1, 'Tygodniowe przyspieszenie', 'Weekly speed-up', 2, true, 1, 10080, 240, true from g;
+select g.id, 1, 'Przyspieszenie tygodnia', 'Weekly speed-up', 2, true, 1, 10080, 240, true from g;

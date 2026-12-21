@@ -15,7 +15,7 @@ ale oferta za reklamę miała tylko limit doby, a CHECK wymagał pustego `cooldo
 
 1. **Odnowienie przy reklamie**: oferta Targu za reklamę może mieć `cooldown_minutes` (60..43200) obok `daily_limit`.
    Liczy się od ostatniej nagrody (`ad_rewards.granted_at`), na zegarze serwera, a nie od stałego dnia tygodnia.
-2. **Startowa oferta** z migracji: grupa „Raz w tygodniu” z ofertą „Tygodniowe przyspieszenie” (rodzaj 2, 240 min,
+2. **Startowa oferta** z migracji: grupa „Raz w tygodniu” z ofertą „Przyspieszenie tygodnia” (rodzaj 2, 240 min,
    `daily_limit` 1, odnowienie 10080 min). Panel admina może ją zmienić albo dodać kolejne takie oferty.
 3. **Łączny limit doby**: reklama liczy się do niego jak każda oferta Targu.
 4. **Jedna nagroda**: odnowienie sprawdza `ad_start` (błąd `cooldown`) i jeszcze raz `ad_grant` pod blokadą wiersza
