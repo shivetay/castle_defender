@@ -2644,3 +2644,6 @@ Strzał w ruchu,Shooting on the move
 "Konny strzelec strzela w biegu: strzał go nie zatrzymuje, staje dopiero przy swoim celu.","A mounted shooter fires at full gallop: a shot does not stop it, it halts only at its own target."
 "Z wrogów, których widzi, wybiera najpierw strzelców. Bez wrogów idzie jak inna konnica.","Of the enemies it sees it picks archers first. With no enemies it rides like other cavalry."
 "Nie odskakuje przed zwarciem, więc drzewce mocno go biją. Działa w ataku i w obronie.","It does not pull back before melee, so polearms hit it hard. Works in attack and in defence."
+Chorągwie,Banners
++10 morale oddziałów ataku,+10 morale for attacking squads
+"Badanie Chorągwie (epoka IV) daje wszystkim twoim oddziałom w ataku +%d morale na start bitwy. W obronie nie działa.","The Banners research (age IV) gives all your squads in attack +%d morale at the start of the battle. It does not work in defence."

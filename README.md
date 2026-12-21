@@ -1250,6 +1250,9 @@ w sekcji „Następny etap”.
   40, dopóki oddział nie straci 75% ludzi (liczba tymczasowa); potem resztka może się wycofać. G8 (po G5) daje +25%
   żywności, także w limicie utrzymania armii. Migracja `code_three_field` idzie przed wydaniem gry, a wydanie dostaje nowy
   `sim_version` i pack weryfikacji przed APK.
+- **Chorągwie** (#609): technologia U8 (epoka IV, po U5) daje wszystkim oddziałom atakującego +10 morale na start bitwy,
+  w PvP i w ataku na boty; załoga zamku nic nie dostaje. Migracja `banners` idzie przed wydaniem gry, a wydanie dostaje
+  nowy `sim_version` i pack weryfikacji przed APK. Spichlerz chroniony (G11) zostaje w #609.
 - **Prawo targowe** (#449, ADR 0148): technologia G7 (epoka III, po G5) daje +2% złota Poborcy i Kopalni, dodawane do
   podatku i Banku, a G15 jej wymaga. Migracja `market_law` idzie przed wydaniem gry, a gra przed otwarciem epoki V.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
