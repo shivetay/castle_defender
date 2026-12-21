@@ -115,7 +115,7 @@ select throws_ok(
   'P0001', 'unsupported_version', 'zatwierdzenie planu z Rajtarem bez wersji symulacji: unsupported_version');
 select lives_ok(
   $$insert into public.attacks (attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army, sim_version)
-    values ('00000000-0000-0000-0000-0000000c0966', 0, 1, 1, 'abandoned', '[[52, 1], [0, 5]]', 2800)$$,
+    values ('00000000-0000-0000-0000-0000000c0966', 0, 1, 1, 'abandoned', '[[37, 1], [0, 5]]', 2800)$$,
   'armia bez Rajtara ze starszą wersją przechodzi');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----

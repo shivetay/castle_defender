@@ -49,7 +49,7 @@ const ENDLESS_DAILY_REWARDS := 5
 const ENDLESS_MIN_S := 30
 ## Składy bazowe fal po samouczku, po epokach (I–VI): 8 lekkiej piechoty, 3 strzelców, 3 ciężkiej piechoty, 1 konny.
 ## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0126) przesuwa
-## pułap wzrostu fal na siebie; od #966 ma własne jednostki, a konnym zostaje Rycerz do czasu Rajtara (#965).
+## pułap wzrostu fal na siebie; od #966 ma własne jednostki, a konnym jest Rajtar (#965).
 ## Fale idą tylko przez epoki otwarte dla gracza (`open_ages`, Ages.OPEN_COUNT): dopóki przebudowy Dworu na V nie da się
 ## zlecić, pułap stoi w epoce IV i nikt nie dostaje jednostek ani prochu epoki V (#966, ADR 0141).
 const AGE_BASES: Array = [
@@ -57,9 +57,9 @@ const AGE_BASES: Array = [
 	[[U.SPEARMAN, 8], [U.REFLEX_ARCHER, 3], [U.GAMBESON_WARRIOR, 3], [U.LANCER, 1]],
 	[[U.BUCKLER_SWORDSMAN, 8], [U.CROSSBOWMAN, 3], [U.HALBERDIER, 3], [U.KNIGHT, 1]],
 	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
-	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.KNIGHT, 1]],
+	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1]],
 	# epoka VI (#1084): jednostki epoki V do czasu #1092
-	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.KNIGHT, 1]],
+	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1]],
 ]
 ## Obrona, którą gracz może mieć w danym momencie samouczka (wzorzec do testu balansu): na start
 ## Dwór 1 i Koszary 1 dają limit 12, a Chłop to jedyna jednostka bez badań; potem toporniki (A39),

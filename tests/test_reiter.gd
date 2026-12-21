@@ -207,6 +207,28 @@ func test_no_caracole_on_wall_or_for_other_cavalry() -> bool:
 	return true
 
 
+## Z mokrym prochem (#1273) Rajtar bije kolbą i nie odjeżdża: karakol tylko po strzale (review #1297).
+func test_no_caracole_with_wet_powder() -> bool:
+	var b := _battle([[U.REITER, 1]], [[U.AXE_WARRIOR, 1]])
+	var r := _side(b, SIDE.ATTACKER)[0]
+	var axe := _side(b, SIDE.DEFENDER)[0]
+	r.hp = 10000
+	axe.hp = 10000
+	var c := _open_row(b, 6)
+	_put(r, c + Vector2i(3, 0))
+	_put(axe, c + Vector2i(5, 0))
+	r.wet = 100
+	r.cooldown = 0
+	b._strike_unit(r, axe)
+	assert_true(axe.hp < 10000, "cios kolbą trafia")
+	assert_true(not b._jump_to.has(r.id), "z mokrym prochem nie odjeżdża")
+	r.wet = 0
+	r.cooldown = 0
+	b._strike_unit(r, axe)
+	assert_true(b._jump_to.has(r.id) or b._jump_cell(r, axe).x < 0, "po strzale suchym prochem odjeżdża")
+	return true
+
+
 ## Drzewce biją Rajtara ×2 jak każdą konnicę.
 func test_polearms_counter() -> bool:
 	assert_eq(UnitTypes.advantage_percent(U.PIKEMAN, U.REITER), UnitTypes.advantage_percent(U.PIKEMAN, U.KNIGHT),

@@ -2179,7 +2179,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 	var caracole := BattleConfig.CARACOLE_UNITS.has(f.unit)
 	shot = shot or (caracole and f.wet == 0)  # pistolet Rajtara (#965) strzela z 2 kratek
 	_hurt(enemy, _roll(dmg, perk_unit_percent(f, enemy)))
-	if caracole:
+	if caracole and shot:  # karakol tylko po strzale; z mokrym prochem bije kolbą i zostaje
 		_caracole_turn(f, enemy)
 	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
 	if shot:
