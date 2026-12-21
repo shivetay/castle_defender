@@ -98,6 +98,8 @@ const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatk
 const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem."
 ## Prawo targowe (#449, G7): premia złota (TaxCollector.MARKET_PERCENT), w hasłach Poborcy i Kopalni.
 const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
+## Cechy rzemieślnicze i Manufaktury (#1249, #1251, BuildConfig.TECH_TIME_CUT), w haśle Dworu.
+const BUILD_TIME_TEXT := "Badanie Cechy rzemieślnicze (epoka III) skraca budowę i ulepszanie budynków, także Dworu, o %d%%, a Manufaktury (epoka V) dokładają %d%%. Zlecenia złożone wcześniej trwają tyle co dotąd."
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
@@ -380,6 +382,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	out.append("%s, %s." % [Ages.age_name(BuildPanel.age_of(kind)), group])
 	if BuildPanel.DESCRIPTIONS.has(kind):
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
+	if kind == BuildingTypes.Kind.MANOR:
+		out.append(Lang.t(BUILD_TIME_TEXT) % [BuildConfig.TECH_TIME_CUT["G9"], BuildConfig.TECH_TIME_CUT["G14"]])
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
 		out.append(Lang.t(PURCHASE_TEXT))

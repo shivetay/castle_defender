@@ -72,6 +72,9 @@ Koszt poziomu 1: 20 Dr i 5 Ży, czas 10 s. W epoce II czas umocnień to połowa 
 
 ## Typowe czasy budowy (z kodu)
 
+Czasy bez premii. Cechy rzemieślnicze (G9) skracają je o 10%, z Manufakturami (G14) o 13%, a wynik mnoży się z perkiem
+Budowniczy ([[ADR/0209-krotsza-budowa-z-technologii|ADR 0209]]).
+
 Zwykłe budynki mają czas poziomu 1 od 30 s (Studnia, Pole lnu) do 90 s (Donżon); Wieża 60 s,
 Chata rębacza 45 s. Dwór ma własną tabelę.
 
