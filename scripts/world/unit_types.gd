@@ -226,7 +226,7 @@ const AGE_GOODS_COST := {
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
 ## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), Cyrulik 5 (#470, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE), jej artyleria 0 (#1089),
 ## Namiot medyka 0 (#642), Strzelec konny 10 jak konnica (#624).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_medic_tent.sql`),
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_mounted_crossbowman.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
 		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10]
