@@ -1,14 +1,14 @@
 -- Testy Rawelinu (#1256, ADR 0207, migracja `*_ravelin.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: Rawelin (rodzaj 66) wymaga O16, kosztuje i buduje się od poziomu 21 z krzywej gry, ma 7 pól i 2×2 bez
--- nakładania, a limit z poziomu Dworu: 1 na V.1, 2 od V.3, 3 od V.5. Zamek epoki IV go nie postawi. Siła obrony liczy go
--- jak dzieło zewnętrzne. Właściciel stawia go za pełną cenę; za darmo, bez O16 i w cudzym zamku się nie da, a gracz nie
--- woła funkcji serwera. Te same liczby liczy `tests/test_ravelin.gd`. Testy biegną też na projekcie w chmurze,
--- w transakcji, która się cofa.
+-- Kryteria: Rawelin (rodzaj 66) wymaga O16, kosztuje i buduje się od poziomu 21 z krzywej gry (także całe zlecenie,
+-- L22), ma 7 pól i 2×2 bez nakładania, a limit z poziomu Dworu: 1 na V.1, 2 od V.3, 3 od V.5. Zamek epoki IV go nie
+-- postawi. Siła obrony liczy go jak dzieło zewnętrzne. Właściciel stawia go za pełną cenę; za darmo, bez O16 i w cudzym
+-- zamku się nie da, a gracz nie woła funkcji serwera. Te same liczby liczy `tests/test_ravelin.gd`. Testy biegną też na
+-- projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(27);
+select plan(30);
 
 -- Epoka V jest zamknięta dla graczy (`private.open_ages`, ADR 0182), a ten test sprawdza jej treść: otwiera ją w swojej
 -- transakcji.
@@ -66,6 +66,8 @@ select is(private.castle_buildings_problem(pg_temp.castle('[[7, 66, 21, 2, 2, 1,
 select is(private.castle_buildings_problem(pg_temp.castle('[[7, 66, 21, 2, 2, 2, 2, 4]]')), 'bad_building', 'ósme pole (grot) odrzucone');
 select is(private.castle_buildings_problem(pg_temp.castle('[[7, 66, 21, 2, 2, 2, 2], [8, 1, 1, 3, 3, 1, 1]]')), 'bad_building',
   'na kratce muru odrzucony');
+select is(private.castle_buildings_problem(pg_temp.castle('[[7, 66, 22, 2, 2, 2, 2]]')), 'building_over_manor',
+  'Rawelin V.2 przy Dworze V.1 odrzucony');
 
 -- ---- limity (z placem budowy) ----
 -- Dwór 30 to epoka VI: jej przejście wymaga O19 (`age_locked`)
@@ -101,6 +103,12 @@ create function pg_temp.ravelin(p_amounts jsonb, p_done jsonb default pg_temp.al
   select pg_temp.castle('[[10, 66, 0, 20, 20, 2, 2]]', 21, p_done, p_amounts, '[{"building_id": 10, "kind": 66, "level": 21, "start_ms": 0}]')
 $$;
 grant execute on function pg_temp.push(jsonb), pg_temp.ravelin(jsonb, jsonb) to authenticated;
+
+-- ---- całe zlecenie w bilansie (L22): jeden poziom 21, cały koszt, bez poziomów 1–20 ----
+select is((select f.spend from private.build_flow(pg_temp.castle('[]'), pg_temp.ravelin('[0, 0, 0, 0]')) f),
+  '{28560, 23800, 14280, 1428}'::bigint[], 'zlecenie: jeden poziom, cały koszt');
+select is((select f.spend || f.refund from private.build_flow(pg_temp.ravelin('[0, 0, 0, 0]'),
+    pg_temp.castle('[[10, 66, 21, 20, 20, 2, 2]]')) f), '{0, 0, 0, 0, 0, 0, 0, 0}'::bigint[], 'ukończenie niczego nie dolicza');
 
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000125601", "role": "authenticated"}', true);
 select pg_temp.start(pg_temp.castle('[]', 21, pg_temp.all_done(), '[30000, 30000, 30000, 2000]'));
