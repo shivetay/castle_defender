@@ -193,14 +193,15 @@ select is(pg_temp.loot(14), pg_temp.loot(1), 'Pogromca murów: łup jak Łupież
 select is(pg_temp.loot(14), array[20, 20, 20, 20], 'Pogromca murów: łup +15% (bez perka 18 każdego surowca)');
 
 -- ---- Niezłomny w wyniku workera ----
--- `apply_attack_outcome` (tryb enforce) daje tarczę z tego samego `private.defense_shield_hours` co `end_attack`
+-- `apply_attack_outcome` (tryb enforce) daje tarczę z tego samego `private.defense_shield_hours` co `end_attack`.
+-- Atak `finished` ma już wynik klienta i czas końca (CHECK `attacks_finished_has_result` działa też w trybie replica).
 delete from public.shields where player_id = '00000000-0000-0000-0000-0000000644d1';
 set local session_replication_role = replica;
 insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot,
-    attacker_army, status, verification, verified_result)
+    attacker_army, status, result, finished_at, verification, verified_result)
   values ('00000000-0000-0000-0000-00000644aaa3', '00000000-0000-0000-0000-0000000644c1',
     '00000000-0000-0000-0000-0000000644d1', 6444, 1, '{}', pg_temp.aged(16, '["O23", "O24", "O28", "O31"]'),
-    '[[0, 10], [0, 10]]', 'finished', 'verified',
+    '[[0, 10], [0, 10]]', 'finished', '{"won": true, "percent": 60, "stars": [false, true, true]}', now(), 'verified',
     '{"won": true, "percent": 60, "stars": [false, true, true], "survivors": [10, 10], "destroyed_ids": []}');
 set local session_replication_role = origin;
 select ok(private.apply_attack_outcome('00000000-0000-0000-0000-00000644aaa3'), 'wynik workera przyjęty');
