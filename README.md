@@ -274,8 +274,8 @@ w sekcji „Następny etap”.
   (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
 - Technologie Obrony epoki IV (#611): w gałęzi Obrona są O11 Otwory strzelnicze (po A12), O12 Barbakan (po O7)
   i O13 Mury obniżone i pogrubione (po O11), ze zwykłym kosztem i czasem epoki IV. O11 daje Baszcie artyleryjskiej
-  działo (#614, #629), O13 odporność Muru obniżonego na kule (#612, #613), a Barbakan
-  z O12 jeszcze czeka (#615). O14 Szkoła włoska
+  działo (#614, #629), O13 odporność Muru obniżonego na kule (#612, #613), a O12 budynek
+  Barbakan (#615). O14 Szkoła włoska
   przyjdzie z epoką V (#46). Migracja `defense_techs_age_four` podmienia drzewko na serwerze (na projekcie od 4.12.2026).
 - Baszta artyleryjska (#614, rondel): Baszta okrągła od poziomu 16 nazywa się Baszta artyleryjska (kafelek „Rondel”)
   i ma własny rysunek IV.1–IV.5: gruby obwód z otworami strzelniczymi, platforma z działem, ceglany pas, łupkowy daszek
@@ -1232,6 +1232,11 @@ w sekcji „Następny etap”.
   atakujący strzelcy z prochem nie strzelają w wodzie i jeszcze 3,0–5,8 s po wyjściu (zależnie od poziomu), tylko biją wręcz.
   Łuki, kusze i działa strzelają dalej, a kładka Cieśli chroni proch. Migracja `sluice` idzie przed wydaniem gry, a wydanie
   dostaje nowy `sim_version` i pack weryfikacji przed APK.
+- **Barbakan** (#615, ADR 0199, liczby tymczasowe): po O12 od epoki IV staje jeden Barbakan 3×2 dłuższym bokiem przed Bramą
+  od zewnątrz, także na drodze; dotknięcie przedpola bramy stawia go dokładnie przed nią. Póki stoi, jest przeszkodą z HP
+  rodzaju 250%, a Taran rozbija go przed bramą. Zburzony staje się szyją: atakujący idzie po niej z połową szybkości i co
+  sekundę traci 2% pełnego HP, dopóki brama stoi. Własna konnica przejeżdża przez niego jak przez bramę. Migracja `barbican`
+  idzie przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
 - **Szpital i namiot medyka** (#642, ADR 0194, liczby tymczasowe): po U7 (epoka III, wymaga U2 i U13) staje jeden Szpital,
   który szkoli namioty medyka za drewno, złoto, zioła i opatrunki. Zamek ma ich najwyżej 3, poza limitem armii. W Składzie
   wyprawy gracz zaznacza, czy namiot jedzie z atakiem: po wygranej wraca 25% poległych zamiast 10%, a po przegranej namiot
