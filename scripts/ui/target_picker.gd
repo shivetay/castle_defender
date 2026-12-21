@@ -69,7 +69,7 @@ const SHOWCASE_Y := PAD + 24
 const CASTLE_Y := PAD + int(CREST_SIZE.y) + 2
 ## Wiersz stanu zwiadu (#576), pod nazwą zamku.
 const MARK_Y := CASTLE_Y + PixelFont.LINE + 1
-## Tytuł gracza (#1292, ADR 0207), pod stanem zwiadu: złota linia, gdy gracz celu wybrał tytuł.
+## Tytuł gracza (#1292, ADR 0208), pod stanem zwiadu: złota linia, gdy gracz celu wybrał tytuł.
 const PLAYER_TITLE_Y := MARK_Y + PixelFont.LINE + 1
 ## Tarcza, pod nią nazwa zamku, stan zwiadu (#576) i tytuł gracza (#1292).
 const CARD_H := PLAYER_TITLE_Y + PixelFont.LINE + PAD

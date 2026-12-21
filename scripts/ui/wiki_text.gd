@@ -890,7 +890,7 @@ static func season_entry() -> Entry:
 
 	season.body.append(Lang.t("Ozdobę widać w okienku władcy i na karcie celu. Gdy masz zestaw albo ozdobę, wybierzesz"
 			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
-	# tytuły gracza (#1292, ADR 0207): osobno od tytułu ligi ze Skarbca
+	# tytuły gracza (#1292, ADR 0208): osobno od tytułu ligi ze Skarbca
 	season.body.append(Lang.t("Na ekranie %s, w zakładce %s, wybierasz tytuł gracza, np. „%s”. Widać go złotą linią"
 			+ " w okienku władcy i na karcie celu.") % [Lang.t(RulerLookPanel.TITLE),
 			Lang.t(RulerLookPanel.TAB_LABELS[RulerLookPanel.Tab.TITLES]), PlayerTitles.title_name(0)])

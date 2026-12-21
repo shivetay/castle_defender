@@ -13,7 +13,7 @@ extends Node2D
 ## drafcie top 4.
 ## Wygląd (#60, ADR 0158): pod tarczą ozdoba z pokazu (PortraitOrnaments), a dotknięcie dużego portretu otwiera
 ## ekran „Wygląd władcy” (RulerLookPanel).
-## Tytuł gracza (#1292, ADR 0207): złota linia pod tarczą, nad graczem i zamkiem, tylko gdy gracz wybrał tytuł.
+## Tytuł gracza (#1292, ADR 0208): złota linia pod tarczą, nad graczem i zamkiem, tylko gdy gracz wybrał tytuł.
 
 signal closed
 signal mail_pressed

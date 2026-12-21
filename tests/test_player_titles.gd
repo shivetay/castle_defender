@@ -1,5 +1,5 @@
 extends TestCase
-## Tytuły gracza (#1292, #1294, ADR 0207): dane (PlayerTitles), pokaz i stan Skarbca, żądanie wyboru, zakładka
+## Tytuły gracza (#1292, #1294, ADR 0208): dane (PlayerTitles), pokaz i stan Skarbca, żądanie wyboru, zakładka
 ## „Tytuły” (RulerTitles) z zakładkami na ekranie „Wygląd władcy”, złota linia w okienku władcy i na karcie celu
 ## oraz układ i teksty PL/EN w 320×180.
 

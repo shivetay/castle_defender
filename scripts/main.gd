@@ -5310,7 +5310,7 @@ func _portrait_ornament() -> int:
 	return state.shown_ornament() if state != null else -1
 
 
-## Własny tytuł gracza (#1292, ADR 0207) ze stanu Skarbca, także z pliku offline; -1 bez tytułu.
+## Własny tytuł gracza (#1292, ADR 0208) ze stanu Skarbca, także z pliku offline; -1 bez tytułu.
 func _player_title() -> int:
 	var state := _treasury_state()
 	return state.shown_player_title() if state != null else -1

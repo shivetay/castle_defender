@@ -1,6 +1,6 @@
 class_name PlayerTitles
 extends RefCounted
-## Tytuły gracza (#1292, ADR 0207): kosmetyka pod imieniem władcy, bez wpływu na statystyki. Id jak w katalogu
+## Tytuły gracza (#1292, ADR 0208): kosmetyka pod imieniem władcy, bez wpływu na statystyki. Id jak w katalogu
 ## `cosmetic_items` (rodzaj `player_title`): 0..5 ligowe (id = liga, przyznaje rozliczenie sezonu razem z tytułami
 ## niższych lig), 100+ specjalne (od admina; Pionier także za Sezon 1). To co innego niż tytuł ligi „Złoty”/„Cesarski”
 ## przed nickiem (ADR 0108, Showcase.title_league).

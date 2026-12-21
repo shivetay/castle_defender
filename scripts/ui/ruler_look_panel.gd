@@ -4,7 +4,7 @@ extends Node2D
 ## pod portretem z kolekcji gracza z podglądem w rozmiarze okienka władcy i karty celu (RulerLook). Ekran na całą
 ## mapę jak Skarbiec: panel ze wstęgą przy lewym rogu i Wróć w prawym dolnym rogu. Wybór zapisuje serwer (Edge
 ## Function `showcase`, jedno żądanie na zmianę); offline kolekcja jest widoczna z pliku, a zmiana zablokowana.
-## Zakładki nad panelem przy prawym rogu (#1292, ADR 0207): „Portret” (zestaw i ozdoba, RulerLook) i „Tytuły”
+## Zakładki nad panelem przy prawym rogu (#1292, ADR 0208): „Portret” (zestaw i ozdoba, RulerLook) i „Tytuły”
 ## (tytuł gracza, RulerTitles). Ekran otwiera się na „Portret”.
 
 signal closed

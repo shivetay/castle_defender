@@ -20,7 +20,7 @@ const SLOT_TITLE := "title"
 const SLOT_PENNANT := "pennant"
 const SLOT_PORTRAIT := "portrait"
 const SLOT_ORNAMENT := "ornament"
-## Tytuł gracza (#1292, ADR 0207); `title` to dalej ukrycie tytułu ligi.
+## Tytuł gracza (#1292, ADR 0208); `title` to dalej ukrycie tytułu ligi.
 const SLOT_PLAYER_TITLE := "player_title"
 
 ## Rodzaje odznak (indeks = Badge.kind): odznaka ligi, „Pionier”, top 10 PvE epoki.
@@ -74,7 +74,7 @@ class State:
 	var portrait_ornaments: Array[int] = []
 	## Wybrana ozdoba (-1: bez ozdoby; ozdoba nie ma domyślnej).
 	var ornament_pick := -1
-	## Tytuły gracza w kolekcji (#1292, ADR 0207): id rosnąco, bez powtórzeń.
+	## Tytuły gracza w kolekcji (#1292, ADR 0208): id rosnąco, bez powtórzeń.
 	var player_titles: Array[int] = []
 	## Wybrany tytuł gracza (-1: bez tytułu; tytuł nie ma domyślnego).
 	var player_title_pick := -1

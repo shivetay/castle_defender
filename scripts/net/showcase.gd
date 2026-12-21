@@ -12,7 +12,7 @@ const LEGACY_MAX := 16
 const PORTRAIT_SET_MAX := 255
 ## Najwyższe id ozdoby pod portretem, jak w `_shared/showcase.ts` (#60, ADR 0158).
 const PORTRAIT_ORNAMENT_MAX := 255
-## Najwyższe id tytułu gracza, jak w `_shared/showcase.ts` (#1292, ADR 0207).
+## Najwyższe id tytułu gracza, jak w `_shared/showcase.ts` (#1292, ADR 0208).
 const PLAYER_TITLE_MAX := 255
 
 ## Herb: sezon (od 1) i liga (0 Drewniana..5 Cesarska); liga -1: bez herbu.
@@ -34,7 +34,7 @@ var portrait_set := -1
 ## Ozdoba pod portretem (#60, ADR 0158); -1: bez ozdoby (brak klucza). Id, którego klient nie zna
 ## (PortraitOrnaments.valid), się nie rysuje.
 var portrait_ornament := -1
-## Tytuł gracza pod imieniem władcy (#1292, ADR 0207); -1: bez tytułu (brak klucza). Id, którego klient nie zna
+## Tytuł gracza pod imieniem władcy (#1292, ADR 0208); -1: bez tytułu (brak klucza). Id, którego klient nie zna
 ## (PlayerTitles.valid), się nie pokazuje.
 var player_title := -1
 

@@ -1,6 +1,6 @@
 class_name RulerTitles
 extends RefCounted
-## Zakładka „Tytuły” na ekranie „Wygląd władcy” (#1292, #1294, ADR 0207): wybór tytułu gracza z kolekcji (stan
+## Zakładka „Tytuły” na ekranie „Wygląd władcy” (#1292, #1294, ADR 0208): wybór tytułu gracza z kolekcji (stan
 ## Skarbca). Po lewej podgląd: tarcza władcy jak w okienku władcy, a pod nią tytuł złotą linią (niezdobyty: warunek).
 ## Po prawej lista wierszy (PlayerTitles.rows): „Bez tytułu”, posiadane i szare niezdobyte ligowe z odznaką ligi.
 ## Tytuły specjalne widać dopiero po nadaniu. Gdy wierszy jest więcej niż ROWS, lista ma strony: ostatni wiersz
