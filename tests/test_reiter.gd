@@ -97,8 +97,8 @@ func test_tech_a27() -> bool:
 	assert_eq(TechTree.age("A27"), 4, "epoka V")
 	assert_eq(TechTree.requires("A27"), ["A15"] as Array[String], "wymaga A15 Muszkiet")
 	assert_true(not TechTree.is_key("A27") and not TechTree.is_doctrine("A27"), "zwykła technologia")
-	assert_true(TechTree.effect("A27").contains("Rajtar") and TechTree.effect("A27").contains("Dragon wkrótce"),
-			"A27 odblokowuje Rajtara, Dragon jeszcze nie")
+	assert_true(TechTree.effect("A27").contains("Rajtar") and TechTree.effect("A27").contains("Dragon"),
+			"A27 odblokowuje Rajtara (od #1255 też Dragona)")
 	assert_eq(ResearchConfig.tech_cost("A27")[R.GOLD], 0, "bez złota (ADR 0175)")
 	return true
 
@@ -254,7 +254,7 @@ func test_server_tables_and_version_gate() -> bool:
 	assert_true(BattleConfig.REITER_SIM_VERSION >= BattleConfig.HUSSAR_SIM_VERSION, "nie starsza niż Husarz")
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek")
+	assert_true(sql.contains("UNIT_COUNT = 55"), "55 jednostek z Rajtarem (od #1255 najnowsze tabele w `*_dragoon.sql`)")
 	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
 	assert_true(sql.contains("REITER_SIM_VERSION = %d" % BattleConfig.REITER_SIM_VERSION)
 			and sql.contains("sim_version < %d" % BattleConfig.REITER_SIM_VERSION), "bramka wersji symulacji")

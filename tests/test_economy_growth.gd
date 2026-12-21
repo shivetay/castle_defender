@@ -6,8 +6,8 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#965: Rajtar, ADR 0205).
-const UNITS_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
+## Najnowsze koszty i utrzymanie jednostek (#1255: Dragon, ADR 0206).
+const UNITS_MIGRATION := "res://supabase/migrations/20270516100000_dragoon.sql"
 ## Najnowsza wersja `private.consumption_max` (#965: drewno pistoletu).
 const MILL_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #1085 z obroną epoki VI).

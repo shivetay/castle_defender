@@ -67,6 +67,8 @@ class Fighter:
 	var squad := 0
 	## Kopijnik już zaszarżował (szarża działa tylko w pierwszym uderzeniu).
 	var charged := false
+	## Dragon zsiadł przy pierwszym strzale i walczy pieszo (#1255, BattleConfig.DISMOUNT_UNITS).
+	var dismounted := false
 	## Oddział jednostki się złamał i ona wraca na start (#98).
 	var retreating := false
 	## Plan ataku (#18): ile punktów trasy oddziału jednostka już minęła, ile ticków wspina się
@@ -841,7 +843,7 @@ func step_of(f: Fighter) -> int:
 
 ## Krok ruchu bez Osłony (#106): z UnitTypes, generała i technologii.
 func _base_step(f: Fighter) -> int:
-	var speed := UnitTypes.speed(f.unit)
+	var speed := BattleConfig.DISMOUNTED_SPEED if f.dismounted else UnitTypes.speed(f.unit)
 	if general_perk(f.side, Generals.Perk.FAST_MARCH):
 		speed += Generals.FAST_MARCH_SPEED  # Szybki marsz (#31): +1 szybkości
 	if f.side == Side.ATTACKER and general_is(Side.ATTACKER, Generals.Kind.CONDOTTIERO):
@@ -849,7 +851,7 @@ func _base_step(f: Fighter) -> int:
 	if f.side == Side.ATTACKER:
 		speed += Rulers.attack_speed(f.unit, ruler_of(Side.ATTACKER))  # Jarl (#1213): lekka piechota +1
 	var step_len := speed * BattleConfig.SPEED_SUB_PER_TICK
-	if UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST and has_tech(f.side, "A7"):
+	if _mounted(f) and has_tech(f.side, "A7"):
 		@warning_ignore("integer_division")
 		step_len = step_len * BattleConfig.A7_CAVALRY_SPEED_PERCENT / 100
 	if _knightly(f):
@@ -1073,7 +1075,8 @@ func alive_count(side: int) -> int:
 
 
 ## Oddziały jednej strony do rysowania (#15): dla każdego oddziału z żywymi jednostkami
-## {squad, unit, alive, hp, max_hp, x, y, morale}, gdzie x, y to średnia pozycja żywych w podjednostkach.
+## {squad, unit, alive, hp, max_hp, x, y, morale, dismounted}, gdzie x, y to średnia pozycja żywych w podjednostkach,
+## a dismounted mówi, że któraś żywa jednostka zsiadła (Dragon, #1255): odznaka pokazuje wtedy pieszą ikonę.
 func squads_view(side: int) -> Array[Dictionary]:
 	var by_squad := {}
 	var order: Array[int] = []
@@ -1082,13 +1085,14 @@ func squads_view(side: int) -> Array[Dictionary]:
 			continue
 		if not by_squad.has(f.squad):
 			by_squad[f.squad] = {"squad": f.squad, "unit": f.unit, "alive": 0, "hp": 0, "max_hp": 0, "x": 0, "y": 0,
-					"morale": squad_morale(side, f.squad)}
+					"morale": squad_morale(side, f.squad), "dismounted": false}
 			order.append(f.squad)
 		var v: Dictionary = by_squad[f.squad]
 		v["max_hp"] = int(v["max_hp"]) + max_hp_of(f)
 		if f.alive():
 			v["alive"] = int(v["alive"]) + 1
 			v["hp"] = int(v["hp"]) + f.hp
+			v["dismounted"] = bool(v["dismounted"]) or f.dismounted
 			v["x"] = int(v["x"]) + f.x
 			v["y"] = int(v["y"]) + f.y
 	var out: Array[Dictionary] = []
@@ -1181,6 +1185,8 @@ func checksum() -> int:
 		h = _mix(h, f.hp)
 		h = _mix(h, f.squad)
 		h = _mix(h, 1 if f.charged else 0)
+		if f.dismounted:
+			h = _mix(h, 3)  # tylko u Dragona (#1255): stare sumy bez zmian
 		h = _mix(h, f.wp * 2 + (1 if f.climbed else 0))
 		h = _mix(h, f.climb)
 		if f.aboard != 0 or f.bailed:
@@ -2053,7 +2059,7 @@ func _structure_at(c: Vector2i) -> Structure:
 ## Ruch w stronę punktu, najpierw w osi z większą różnicą (całe podjednostki).
 func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 	var step_len := step_of(f)
-	if f.side == Side.ATTACKER and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST and _in_caltrops(f.cell()):
+	if f.side == Side.ATTACKER and _mounted(f) and _in_caltrops(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * TrapConfig.CALTROPS_SLOW_PERCENT / 100)
 	if f.side == Side.ATTACKER and bridges.has(f.cell()):
@@ -2177,6 +2183,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		_caracole_turn(f, enemy)
 	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
 	if shot:
+		_dismount(f)
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
 
 
@@ -2240,9 +2247,24 @@ func reload_ticks(unit: int) -> int:
 	return BattleConfig.ATTACK_COOLDOWN_TICKS
 
 
+## Czy `f` jedzie konno: klasa szybka i nie zsiadł (Dragon, #1255). Pieszego Dragona nie spowalnia kolczatka ani
+## Częstokół i nie przyspiesza A7.
+func _mounted(f: Fighter) -> bool:
+	return UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST and not f.dismounted
+
+
+## Dragon (BattleConfig.DISMOUNT_UNITS, #1255, ADR 0206) zsiada na stałe przy pierwszym strzale.
+func _dismount(f: Fighter) -> void:
+	if BattleConfig.DISMOUNT_UNITS.has(f.unit):
+		f.dismounted = true
+
+
 ## Obrażenia uderzenia `f` w `enemy` przed rozrzutem: przewagi klas (#87) i cechy jednostek (#15, #92).
 func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	var dmg := UnitTypes.damage(f.unit, enemy.unit)
+	if enemy.dismounted and UnitTypes.ANTI_CAVALRY.has(f.unit):
+		@warning_ignore("integer_division")
+		dmg = dmg * 100 / UnitTypes.ANTI_CAVALRY_PERCENT  # pieszy Dragon (#1255): drzewce bez ×2
 	var bayonet := _with_bayonet(f, enemy)
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet
 	if bayonet:
@@ -2377,6 +2399,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
 	s.hp -= _roll(structure_hit(f, s), perk_structure_percent(f, s))
 	f.charged = f.charged or f.wet == 0  # szarża to pierwsze uderzenie w ogóle, także w umocnienie; mokry proch: jak w _strike_unit
+	if ranged:
+		_dismount(f)
 	if record_fx:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
 		var hy := clampi(f.y, s.rect.position.y * BattleConfig.SUB, s.rect.end.y * BattleConfig.SUB - 1)
@@ -5310,8 +5334,7 @@ func _stakes_wound() -> void:
 
 ## Czy `f` to konnica atakującego (UnitClass.FAST) na kratce Częstokołu, poza pokładem machiny.
 func _on_stakes(f: Fighter) -> bool:
-	return f.side == Side.ATTACKER and f.aboard == 0 and stakes.has(f.cell()) \
-			and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST
+	return f.side == Side.ATTACKER and f.aboard == 0 and stakes.has(f.cell()) and _mounted(f)
 
 
 ## Obrażenia kolców fosy poziomu `level` na sekundę; ze Strażnikiem motte (#600) o MOTTE_SPIKE_PERCENT% więcej.

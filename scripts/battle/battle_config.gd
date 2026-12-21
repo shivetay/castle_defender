@@ -287,6 +287,15 @@ const CARACOLE_RIDE_TICKS := 2 * TICK_HZ
 ## Pierwsza wersja symulacji z Rajtarem (#965, ADR 0205): wydanie 0.29.0, jak Husarz. Starszy pack nie zna jednostki 54,
 ## więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_reiter.sql`).
 const REITER_SIM_VERSION := 2900
+## Zsiadanie Dragona (#1255, ADR 0206), TYMCZASOWE: przy pierwszym strzale (w jednostkę albo budynek) zsiada na stałe
+## (Battle.Fighter.dismounted). Pieszo idzie z szybkością DISMOUNTED_SPEED (jak Muszkieter) bez premii A7 dla konnicy,
+## drzewce nie biją go ×2 (UnitTypes.ANTI_CAVALRY), a Częstokół i kolczatka nie działają na niego jak na konnicę.
+## Klasa w danych zostaje szybka.
+const DISMOUNT_UNITS: Array[int] = [UnitTypes.Unit.DRAGOON]
+const DISMOUNTED_SPEED := 2
+## Pierwsza wersja symulacji z Dragonem (#1255, ADR 0206): wydanie 0.29.0, jak Rajtar. Starszy pack nie zna jednostki 55,
+## więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_dragoon.sql`).
+const DRAGOON_SIM_VERSION := 2900
 ## Jednostki, które nie biją budynków (#817): ani na drodze, ani jako cel manewru.
 const NO_BUILDING_UNITS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
 ## Pierwsza wersja symulacji z Harcownikiem (kod wersji gry, ADR 0008): wydanie 0.12.0. Starszy pack nie zna jednostki
@@ -536,7 +545,7 @@ const NECK_HP_PERCENT := 2
 ## (3 s) i o WET_POWDER_STEP_TICKS (0,2 s) dłużej z każdym poziomem, do 5,8 s na VI.5. Artyleria strzela dalej. TYMCZASOWE.
 const WET_POWDER_UNITS: Array[int] = [UnitTypes.Unit.ARQUEBUSIER, UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER,
 		UnitTypes.Unit.HAJDUK, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR, UnitTypes.Unit.GRENADIER,
-		UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.REITER]
+		UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON]
 const WET_POWDER_TICKS := 90
 const WET_POWDER_STEP_TICKS := 6
 ## Uderzenie kolbą przy mokrym prochu zadaje tyle procent obrażeń strzału; szabla Hajduka i bagnet (A17) biją jak zawsze. TYMCZASOWE.
