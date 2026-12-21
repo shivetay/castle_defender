@@ -9,7 +9,7 @@ set search_path = public, extensions;
 select plan(26);
 
 -- ---- koszt i czas od poziomu 16 ----
-select is(private.build_cost(65, 16), '{7440, 14880, 3720, 0}'::bigint[], 'Barbakan IV.1: 9300 procent kosztu bazowego');
+select is(private.build_cost(65, 16), '{7440, 13950, 3720, 0}'::bigint[], 'Barbakan IV.1: 9300 procent kosztu bazowego');
 select is(private.build_cost(63, 11), '{3200, 1920, 1280, 0}'::bigint[], 'Szpital bez zmian');
 select is(private.build_cost(64, 16), '{9300, 11160, 3720, 0}'::bigint[], 'Śluza bez zmian');
 select is(private.build_time_ms(65, 16), 99000000::bigint, 'Barbakan IV.1: 60 s × 1650');
@@ -57,7 +57,7 @@ select is(private.castle_buildings_problem(jsonb_insert(pg_temp.castle(16), '{gr
   'bad_building', 'drugi Barbakan odrzucony, także plac budowy');
 
 -- ---- całe zlecenie w bilansie (L22) ----
-select is((select f.spend from private.build_flow(pg_temp.castle(null), pg_temp.castle(0)) f), '{7440, 14880, 3720, 0}'::bigint[],
+select is((select f.spend from private.build_flow(pg_temp.castle(null), pg_temp.castle(0)) f), '{7440, 13950, 3720, 0}'::bigint[],
   'zlecenie: jeden poziom, cały koszt');
 select is((select f.spend || f.refund from private.build_flow(pg_temp.castle(0), pg_temp.castle(16)) f),
   '{0, 0, 0, 0, 0, 0, 0, 0}'::bigint[], 'ukończenie niczego nie dolicza');
@@ -89,7 +89,7 @@ select pg_temp.start(pg_temp.castle(null, '[18000, 18000, 18000, 0]'));
 set local role authenticated;
 select throws_ok($$select pg_temp.push(pg_temp.castle(0, '[18000, 18000, 18000, 0]'))$$, 'PT422', 'economy_too_fast',
   'Barbakan bez zapłaty odrzucony');
-select lives_ok($$select pg_temp.push(pg_temp.castle(0, '[10560, 3120, 14280, 0]'))$$, 'opłacony Barbakan przechodzi');
+select lives_ok($$select pg_temp.push(pg_temp.castle(0, '[10560, 4050, 14280, 0]'))$$, 'opłacony Barbakan przechodzi');
 select is((select data -> 'grid' -> 'buildings' -> 2 from public.castles where player_id = '00000000-0000-0000-0000-0000000615a1'),
   '[10, 65, 0, 20, 20, 3, 2]'::jsonb, 'plac budowy Barbakanu w zamku właściciela');
 select is_empty($$update public.castles set data = pg_temp.castle(0)
@@ -100,7 +100,7 @@ reset role;
 
 select pg_temp.start(pg_temp.castle(null, '[18000, 18000, 18000, 0]', pg_temp.all_done() - 'O12'));
 set local role authenticated;
-select throws_ok($$select pg_temp.push(pg_temp.castle(0, '[10560, 3120, 14280, 0]', pg_temp.all_done() - 'O12'))$$,
+select throws_ok($$select pg_temp.push(pg_temp.castle(0, '[10560, 4050, 14280, 0]', pg_temp.all_done() - 'O12'))$$,
   'PT422', 'building_locked', 'opłacony Barbakan bez O12 odrzucony');
 reset role;
 set local role anon;

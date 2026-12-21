@@ -106,7 +106,7 @@ const BASE_COST := {
 	# Śluza (#1273, ADR 0196): od poziomu 16, jedna na zamek. TYMCZASOWE
 	K.SLUICE: [100, 120, 40, 0],
 	# Barbakan (#615, ADR 0199): od poziomu 16, jeden na zamek; głównie kamień. TYMCZASOWE
-	K.BARBICAN: [80, 160, 40, 0],
+	K.BARBICAN: [80, 150, 40, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {

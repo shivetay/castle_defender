@@ -19,7 +19,8 @@ dotąd najpierw przeszkodą, a potem przechodnim polem.
   taran rozbija najpierw barbakan.
 - Po zburzeniu jego pola stają się **szyją**: przechodnim przesmykiem, w którym wróg idzie z prędkością 50% i co sekundę
   traci 2% maksymalnego HP od obrońców bramy. Szyja działa, dopóki brama przy barbakanie stoi.
-- Koszt na poziomie 16: `[80, 160, 40, 0]` (drewno, kamień, żywność, złoto), czas 60 s. Liczby są tymczasowe, do strojenia.
+- Koszt na poziomie 16: `[80, 150, 40, 0]` (drewno, kamień, żywność, złoto), czas 60 s. Kamień 150, a nie 160, żeby koszt
+  poziomów 20–30 mieścił się w magazynie z jednym Magazynem (ADR 0022). Liczby są tymczasowe, do strojenia.
 - Bitwa się zmienia, więc wydanie z Barbakanem dostaje nowy `sim_version`. Pole sumy kontrolnej miesza się tylko wtedy,
   gdy barbakan jest na mapie (stare sumy bez zmian).
 - Bez flagi w panelu admina. Generał „Starosta barbakanu” i Rawelin (#112) są poza tą decyzją.

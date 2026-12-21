@@ -87,7 +87,7 @@ func test_building() -> bool:
 	assert_true(not BuildingTypes.is_wooden_at(K.BARBICAN, 16), "z kamienia, nie płonie")
 	assert_eq(BuildConfig.start_level(K.BARBICAN), 16, "od IV.1")
 	assert_eq(BuildConfig.required_tech(K.BARBICAN), "O12", "po O12")
-	assert_eq(BuildConfig.cost(K.BARBICAN, 16), [7440, 14880, 3720, 0] as Array[int], "koszt IV.1")
+	assert_eq(BuildConfig.cost(K.BARBICAN, 16), [7440, 13950, 3720, 0] as Array[int], "koszt IV.1")
 	assert_eq(BuildConfig.time_ms(K.BARBICAN, 16), 99000000, "czas IV.1")
 	assert_eq(int(BattleConfig.KIND_HP_PERCENT[K.BARBICAN]), 250, "HP rodzaju 250% (Brama 200%)")
 	return true
@@ -321,7 +321,7 @@ func test_art_each_level_side_and_state() -> bool:
 
 func test_server_knows_the_barbican() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(sql.contains("\"65\": [80, 160, 40, 0]"), "koszt")
+	assert_true(sql.contains("\"65\": [80, 150, 40, 0]"), "koszt")
 	assert_true(sql.contains("\"65\": \"O12\""), "technologia")
 	assert_true(sql.contains("b.kind in (43, 44, 62, 64, 65) and b.level between 1 and 15"), "od poziomu 16")
 	assert_true(sql.contains("where b.kind = 65) > 1"), "jeden na zamek")
