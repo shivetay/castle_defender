@@ -38,7 +38,7 @@ comment on table public.entitlements is
 insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained) values
   ('player_title', 0, 'Tytuły', 'Ligowe', 'Pan Palisady', 'Lord of the Palisade', '{league,admin}'),
   ('player_title', 1, 'Tytuły', 'Ligowe', 'Kamieniarz Grodu', 'Stonewright', '{league,admin}'),
-  ('player_title', 2, 'Tytuły', 'Ligowe', 'Żelazna Brama', 'The Iron Gate', '{league,admin}'),
+  ('player_title', 2, 'Tytuły', 'Ligowe', 'Żelazna Brama', 'Iron Gate', '{league,admin}'),
   ('player_title', 3, 'Tytuły', 'Ligowe', 'Postrach Oblężeń', 'Terror of Sieges', '{league,admin}'),
   ('player_title', 4, 'Tytuły', 'Ligowe', 'Złoty Kasztelan', 'Golden Castellan', '{league,admin}'),
   ('player_title', 5, 'Tytuły', 'Ligowe', 'Władca Twierdz', 'Master of Fortresses', '{league,admin}'),
