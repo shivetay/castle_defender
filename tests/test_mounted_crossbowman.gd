@@ -197,7 +197,8 @@ func test_server_tables_and_version_gate() -> bool:
 	assert_true(BattleConfig.MOUNTED_CROSSBOWMAN_SIM_VERSION > BattleConfig.HARCOWNIK_SIM_VERSION, "nowsza niż Harcownik")
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek")
+	# 53 rodzaje w tej migracji; od #1254 (Husarz) najnowsze tabele są w *_hussar.sql
+	assert_true(sql.contains("UNIT_COUNT = 53"), "liczba jednostek")
 	assert_true(sql.contains("MOUNTED_CROSSBOWMAN_SIM_VERSION = %d" % BattleConfig.MOUNTED_CROSSBOWMAN_SIM_VERSION)
 			and sql.contains("sim_version < %d" % BattleConfig.MOUNTED_CROSSBOWMAN_SIM_VERSION), "bramka wersji symulacji")
 	assert_true(sql.contains("[3, \"A53\", %d]" % K.STABLE), "reguła: epoka IV, A53, Stajnia")
