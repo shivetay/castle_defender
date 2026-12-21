@@ -115,7 +115,8 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	# perk władcy z badań (#308): Gospodarny liczy się w produkcji, Budowniczy w czasie budowy. Stary wpis
 	# `ruler` z perkiem wybranym z listy (#32) się pomija.
 	s.grid.ruler_perk = RulerPerks.from_research(s.research, s.grid.age())
-	# kolejka po perku: wczytanie wydłuża stare zlecenie Dworu do obecnego czasu z perkiem (#1028)
+	s.grid.build_time_cut = BuildConfig.time_cut(s.research)
+	# kolejka po perku i technologiach: wczytanie wydłuża stare zlecenie Dworu do obecnego czasu z nimi (#1028)
 	s.queue = BuildQueue.new()
 	s.skipped += s.queue.load_data(d.get("queue", {}) as Dictionary, s.grid, now_ms)
 	# zasięg strefy obrony z O25 Wysunięte straże (#342)

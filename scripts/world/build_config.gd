@@ -291,6 +291,10 @@ const MANOR_TIME_S: Array[int] = [0, 0, 0, 0, 0,
 		0, 0, 0, 0, 86 * 3600,
 		0, 0, 0, 0, 140 * 3600]
 
+## Technologie, które skracają budowę, w punktach procentowych (ADR 0209): G9 Cechy rzemieślnicze (#1249) i G14
+## Manufaktury (#1251). Sumują się ze sobą, a wynik mnoży się z perkiem Budowniczy i z Komesem (BuildQueue.time_ms).
+const TECH_TIME_CUT: Dictionary[String, int] = {"G9": 10, "G14": 3}
+
 ## Nowy budynek postawiony od razu w późniejszej epoce (#664, #950) buduje się tyle, co poziom wejścia tej epoki
 ## razy NEW_BUILDING_TIME_PERCENT / 100, a nie sumę wszystkich poziomów od startu rodzaju (Wieża od IV.1: 55 h zamiast
 ## 127,6 h). Koszt dalej jest sumą (new_cost). Serwer liczy to samo (`private.new_building_ms`). TYMCZASOWE.
@@ -419,6 +423,16 @@ static func segment_cost(kind: int, level: int, length: int) -> Array[int]:
 	if level == start_level(kind):
 		out[EconomyConfig.Res.GOLD] += SEGMENT_GOLD[n - 1]
 	return out
+
+
+## Skrócenie czasu budowy ze zbadanych technologii w procentach (TECH_TIME_CUT): 0, 10 albo 13. Serwer liczy tak samo
+## (`private.build_time_cut`).
+static func time_cut(research: Research) -> int:
+	var cut := 0
+	for code: String in TECH_TIME_CUT:
+		if research != null and research.is_done(code):
+			cut += TECH_TIME_CUT[code]
+	return cut
 
 
 ## Czas budowy poziomu `level` (narastająco) w milisekundach.

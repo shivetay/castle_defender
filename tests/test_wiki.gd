@@ -401,6 +401,9 @@ func test_building_entries() -> bool:
 		assert_true(entry.contains("Od poziomu V.1 (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle")
 				and entry.contains("Bank dokłada 20% złota") and entry.contains("(+10% podatku i Bank to +30%)")
 				and entry.contains("bierze tylko 90% złota"), "Bank w hasłach Kantora, Kopalni i Poborcy (#1041)")
+	assert_true(_text(_find(buildings, BuildingTypes.name_of(K.MANOR))).contains(
+			"skraca budowę i ulepszanie budynków, także Dworu, o 10%, a Manufaktury (epoka V) dokładają 3%"),
+			"Cechy i Manufaktury w haśle Dworu (#1249, #1251)")
 	for entry: String in [gold_mine, collector]:
 		assert_true(entry.contains("Prawo targowe (epoka III) dokłada 2% złota"), "Prawo targowe w hasłach Kopalni i Poborcy (#449)")
 	assert_true(collector.contains("0% / +5% / +10%") and collector.contains("(+10% to -10)")

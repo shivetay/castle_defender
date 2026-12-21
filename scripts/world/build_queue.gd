@@ -302,9 +302,12 @@ static func missing_techs(kind: int, level: int, research: Research) -> Array[St
 ## (BuildConfig.new_time_ms, #664, #950); perk władcy Budowniczy (#32) skraca cały czas o 10% w chwili zlecenia,
 ## więc zmiana perka nie przelicza budów, które już czekają w kolejce.
 ## Czas budowy `base_ms` rodzaju `kind` z perkiem władcy `perk` (Budowniczy -10%, #32) i władcą `ruler` (Komes: Gospodarka
-## +10%, #872), w dół do pełnych ms. Ten sam czas pokazują karty i panel budowy.
-static func time_ms(base_ms: int, kind: int, perk: int = RulerPerks.Perk.NONE, ruler: String = "") -> int:
-	return Rulers.build_ms(RulerPerks.build_time_ms(base_ms, perk), kind, ruler)
+## +10%, #872), w dół do pełnych ms. `cut`: skrócenie z technologii w procentach (BuildConfig.time_cut, #1249, #1251),
+## mnoży się z perkiem i władcą. Ten sam czas pokazują karty i panel budowy.
+static func time_ms(base_ms: int, kind: int, perk: int = RulerPerks.Perk.NONE, ruler: String = "", cut: int = 0) -> int:
+	@warning_ignore("integer_division")
+	var ms := RulerPerks.build_time_ms(base_ms, perk) * (100 - cut) / 100
+	return Rulers.build_ms(ms, kind, ruler)
 
 
 func _append(building_id: int, kind: int, level: int, cost: Array[int], now_ms: int, grid: BuildGrid,
@@ -316,7 +319,7 @@ func _append(building_id: int, kind: int, level: int, cost: Array[int], now_ms: 
 	o.cost = cost
 	o.new_building = fresh
 	var base := BuildConfig.new_time_ms(kind, level) if fresh else BuildConfig.time_ms(kind, level)
-	o.duration_ms = time_ms(base, kind, grid.ruler_perk, grid.ruler)
+	o.duration_ms = time_ms(base, kind, grid.ruler_perk, grid.ruler, grid.build_time_cut)
 	if orders.is_empty():
 		o.start_ms = now_ms
 	orders.append(o)
@@ -383,6 +386,8 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 			research.update(at)
 			# technologia perka władcy (#308) działa od chwili ukończenia
 			grid.ruler_perk = RulerPerks.from_research(research, grid.age())
+			# Cechy i Manufaktury (#1249, #1251) skracają zlecenia złożone po ukończeniu badania
+			grid.build_time_cut = BuildConfig.time_cut(research)
 			# O25 Wysunięte straże (#342) poszerza strefę obrony od chwili ukończenia
 			grid.reach_level = DefensePlan.reach_level(research)
 			continue
@@ -575,7 +580,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		# (private.build_time_ms): wydłuża się do obecnego czasu z perkiem i władcą, ale nigdy się nie skraca
 		if o.kind == BuildingTypes.Kind.MANOR:
 			o.duration_ms = maxi(o.duration_ms,
-					time_ms(BuildConfig.time_ms(o.kind, o.level), o.kind, grid.ruler_perk, grid.ruler))
+					time_ms(BuildConfig.time_ms(o.kind, o.level), o.kind, grid.ruler_perk, grid.ruler, grid.build_time_cut))
 		o.start_ms = int(e.get("start_ms", -1)) if orders.is_empty() else -1
 		if orders.is_empty() and o.start_ms < 0:
 			o.start_ms = now_ms
