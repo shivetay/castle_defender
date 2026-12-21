@@ -17,7 +17,8 @@ pancerz ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]]).
 ## Decyzja
 
 - Strzelec konny (`UnitTypes.Unit.MOUNTED_CROSSBOWMAN`, jednostka 52) to osobna jednostka klasy szybkiej epoki IV
-  po A53, szkolona w Stajni (Masztalni) za Rycerzem. Nie jest ewolucją. HP 100, atak 15, zasięg 6, szybkość 5.
+  po A53, szkolona w Stajni (Masztalni), na końcu jej listy jak każda nowa jednostka bez poprzednika. Nie jest
+  ewolucją. HP 100, atak 15, zasięg 6, szybkość 5.
 - **Strzał w ruchu:** w każdym kroku symulacji, gdy kusza jest gotowa i wróg jest w zasięgu, strzela, a ruch tego
   kroku i tak wykonuje. Jedzie do swojego celu i staje dopiero na odległość strzału od niego
   (`BattleConfig.MOUNTED_SHOOTERS`).

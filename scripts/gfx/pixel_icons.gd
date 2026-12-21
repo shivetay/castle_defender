@@ -74,7 +74,7 @@ const CLASSES: Array = [
 ## na zielonym tle), #470, oraz piechota epoki VI z granatem mundurów (#1087): fizylier (czako nad karabinem z bagnetem),
 ## woltyżer (zielony pióropusz i ukośny karabin) i grenadier (bermyca i granat z lontem). Artyleria epoki VI (#1089):
 ## działo 12-funtowe (gruba lufa na wielkim kole), haubica (krótka lufa w górę), artyleria konna (głowa konia przed
-## działem) i rakieta (głowica na kiju, iskry pod nią).
+## działem) i rakieta (głowica na kiju, iskry pod nią). Strzelec konny (#624): kusza nad podkową.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -128,6 +128,7 @@ const UNITS: Array = [
 	["T....", "TTt..", "y.eEf", "y.nkm", "y..k."],
 	["...nf", "..nEn", "..w..", "aw...", "raa.."],
 	["..k..", ".fif.", ".fGf.", "fEkif", "fEkif"],
+	["fEwEe", "f.w.e", "..k..", "fE.Ee", ".Eee."],
 ]
 
 ## Ikony jednostek u wikinga (#1214, ADR 0192, makiety z #1210), jednostki jak w UnitLook.VIKING_NAMES: Karl (siekierka),

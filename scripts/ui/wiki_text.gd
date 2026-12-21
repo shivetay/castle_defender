@@ -300,6 +300,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Salwa: pierwszy strzał z dystansu, potem walka wręcz."))
 	if BattleConfig.SNIPER_UNITS.has(unit):
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
+	if BattleConfig.MOUNTED_SHOOTERS.has(unit):
+		out.append(Lang.t("Strzał w ruchu: strzela w biegu, najpierw w strzelców."))
 	if BattleConfig.HEALERS.has(unit):
 		out.append(Lang.t("Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie."))
 	if BattleConfig.BAYONET_UNITS.has(unit):
@@ -547,6 +549,12 @@ static func class_entries() -> Array[Entry]:
 	sniper.body.append(Lang.t("Bez nich bije najbliższego wroga jak inni. Działa w ataku i w obronie."))
 	sniper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SNIPER_UNITS)))
 	out.append(sniper)
+	var harrier := Entry.new(Lang.t("Strzał w ruchu"), -1)
+	harrier.body.append(Lang.t("Konny strzelec strzela w biegu: strzał go nie zatrzymuje, staje dopiero przy swoim celu."))
+	harrier.body.append(Lang.t("Z wrogów, których widzi, wybiera najpierw strzelców. Bez wrogów idzie jak inna konnica."))
+	harrier.body.append(Lang.t("Nie odskakuje przed zwarciem, więc drzewce mocno go biją. Działa w ataku i w obronie."))
+	harrier.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.MOUNTED_SHOOTERS)))
+	out.append(harrier)
 	var healer := Entry.new(Lang.t("Leczenie w bitwie"), -1)
 	healer.body.append(Lang.t("Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie."))
 	healer.body.append(Lang.t("Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów."))
