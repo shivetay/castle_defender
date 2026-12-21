@@ -1,4 +1,4 @@
--- Testy Barbakanu (#615, ADR 0199, migracja `*_barbican.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Barbakanu (#615, ADR 0200, migracja `*_barbican.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: Barbakan (rodzaj 65) wymaga O12, kosztuje i buduje się od poziomu 16 z krzywej gry, jest jeden i nie stoi
 -- w zamku epoki III. Właściciel stawia go za pełną cenę; za darmo, bez O12 i w cudzym zamku się nie da, a gracz nie woła
 -- funkcji serwera. Te same liczby liczy `tests/test_barbican.gd`. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.

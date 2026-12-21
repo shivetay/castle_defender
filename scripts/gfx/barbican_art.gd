@@ -1,6 +1,6 @@
 class_name BarbicanArt
 extends RefCounted
-## Barbakan (3×2, #615, ADR 0199) z góry: grube kamienne mury w podkowę wokół brukowanego przedbramia, otwartego ku Bramie,
+## Barbakan (3×2, #615, ADR 0200) z góry: grube kamienne mury w podkowę wokół brukowanego przedbramia, otwartego ku Bramie,
 ## a w murze od pola zewnętrzna furta z desek. Rysunek zwraca się ku bramie (BuildGrid.gate_side): obraz 24×16 ma bramę
 ## od północy albo południa, a obrócony 16×24 od wschodu albo zachodu. Poziomy w epoce: 1 mury i furta, 2 blanki od pola,
 ## 3 jasne krawędzie kamienia, 4 baszty w narożnikach od pola, 5 dachy baszt i proporzec. Epoki V i VI mają ten sam układ

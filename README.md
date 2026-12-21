@@ -1237,7 +1237,7 @@ w sekcji „Następny etap”.
   atakujący strzelcy z prochem nie strzelają w wodzie i jeszcze 3,0–5,8 s po wyjściu (zależnie od poziomu), tylko biją wręcz.
   Łuki, kusze i działa strzelają dalej, a kładka Cieśli chroni proch. Migracja `sluice` idzie przed wydaniem gry, a wydanie
   dostaje nowy `sim_version` i pack weryfikacji przed APK.
-- **Barbakan** (#615, ADR 0199, liczby tymczasowe): po O12 od epoki IV staje jeden Barbakan 3×2 dłuższym bokiem przed Bramą
+- **Barbakan** (#615, ADR 0200, liczby tymczasowe): po O12 od epoki IV staje jeden Barbakan 3×2 dłuższym bokiem przed Bramą
   od zewnątrz, także na drodze; dotknięcie przedpola bramy stawia go dokładnie przed nią. Póki stoi, jest przeszkodą z HP
   rodzaju 250%, a Taran rozbija go przed bramą. Zburzony staje się szyją: atakujący idzie po niej z połową szybkości i co
   sekundę traci 2% pełnego HP, dopóki brama stoi. Własna konnica przejeżdża przez niego jak przez bramę. Migracja `barbican`

@@ -1,5 +1,5 @@
 extends TestCase
-## Barbakan (#615, O12, ADR 0199): budynek 3×2 epoki IV, jeden na zamek, dłuższym bokiem przy Bramie od zewnątrz.
+## Barbakan (#615, O12, ADR 0200): budynek 3×2 epoki IV, jeden na zamek, dłuższym bokiem przy Bramie od zewnątrz.
 ## Póki stoi, jest przeszkodą z HP rodzaju 250%, a Taran rozbija go przed bramą. Po zburzeniu jego kratki to szyja:
 ## atakujący idzie po niej wolniej i co sekundę traci część wytrzymałości, póki stoi Brama, przed którą stał.
 ## Serwer zna te same liczby (migracja `*_barbican.sql`).
@@ -8,7 +8,7 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const SIDE := Battle.Side
 const T0 := 1_000_000
-const MIGRATION := "res://supabase/migrations/20270507100000_barbican.sql"
+const MIGRATION := "res://supabase/migrations/20270510100000_barbican.sql"
 
 
 func _castle() -> BuildGrid:

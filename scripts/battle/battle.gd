@@ -192,7 +192,7 @@ var stakes: Dictionary[Vector2i, int] = {}
 var glacis: Dictionary[Vector2i, int] = {}
 ## Śluza obrońcy (#1273, ADR 0196): id budynku bitwy albo 0. Stoi jedna na zamek, a moczy proch na całej fosie wodnej (_soak).
 var sluice := 0
-## Barbakan obrońcy (#615, ADR 0199): id budynku bitwy → id Bramy bitwy, przed którą stoi (BuildGrid.barbican_gate). Taran
+## Barbakan obrońcy (#615, ADR 0200): id budynku bitwy → id Bramy bitwy, przed którą stoi (BuildGrid.barbican_gate). Taran
 ## rozbija go przed tą bramą (_ram_act), a konnica obrońcy jedzie przez niego jak przez bramę (_walk).
 var _barbican_gate: Dictionary[int, int] = {}
 ## Szyja (#615): kratki zburzonego Barbakanu → id jego Bramy. Atakujący idzie po nich wolniej i co sekundę traci HP, póki
@@ -5199,7 +5199,7 @@ func _moat_spikes() -> void:
 			_hurt(f, spike_damage(moat[c]))
 
 
-## Szyja Barbakanu (#615, ADR 0199): co sekundę każdy żywy atakujący na kratce szyi (poza pokładem machiny) traci
+## Szyja Barbakanu (#615, ADR 0200): co sekundę każdy żywy atakujący na kratce szyi (poza pokładem machiny) traci
 ## BattleConfig.NECK_HP_PERCENT% pełnej wytrzymałości, co najmniej 1, w stałej kolejności jednostek. Strzałę widać od bramy.
 func _neck_wound() -> void:
 	for f in fighters:

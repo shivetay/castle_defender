@@ -1,4 +1,4 @@
-# ADR 0199: Barbakan i szyja przed bramą
+# ADR 0200: Barbakan i szyja przed bramą
 
 - **Status:** przyjęty
 - **Data:** 2026-12-21
@@ -21,8 +21,8 @@ dotąd najpierw przeszkodą, a potem przechodnim polem.
   traci 2% maksymalnego HP od obrońców bramy. Szyja działa, dopóki brama przy barbakanie stoi.
 - Koszt na poziomie 16: `[80, 150, 40, 0]` (drewno, kamień, żywność, złoto), czas 60 s. Kamień 150, a nie 160, żeby koszt
   poziomów 20–30 mieścił się w magazynie z jednym Magazynem (ADR 0022). Liczby są tymczasowe, do strojenia.
-- Bitwa się zmienia, więc wydanie z Barbakanem dostaje nowy `sim_version`. Pole sumy kontrolnej miesza się tylko wtedy,
-  gdy barbakan jest na mapie (stare sumy bez zmian).
+- Bitwa się zmienia, więc wydanie z Barbakanem dostaje nowy `sim_version`. Pole sumy kontrolnej miesza się dopiero wtedy,
+  gdy barbakan zostanie zburzony i powstanie szyja (stare sumy bez zmian).
 - Bez flagi w panelu admina. Generał „Starosta barbakanu” i Rawelin (#112) są poza tą decyzją.
 
 ## Rozważane opcje

@@ -190,7 +190,7 @@ func moat_side(rect: Rect2i, hidden: Dictionary = {}) -> int:
 	return 0
 
 
-## Przedpole Bramy `gate` na Barbakan (#615, ADR 0199): pas 2 kratek wzdłuż całego dłuższego boku bramy, po stronie dalszej
+## Przedpole Bramy `gate` na Barbakan (#615, ADR 0200): pas 2 kratek wzdłuż całego dłuższego boku bramy, po stronie dalszej
 ## od Dworu (bez Dworu od donżonu, jak default_facing). Pusty prostokąt, gdy nie ma bramy ani obu budynków albo ich środek
 ## leży w linii bramy.
 func barbican_rect(gate: int) -> Rect2i:

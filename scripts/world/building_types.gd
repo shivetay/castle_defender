@@ -120,7 +120,7 @@ enum Kind {
 	HOSPITAL,
 	## Śluza (#1273, O10, ADR 0196): przy Fosie zalewowej; moczy proch strzelców wroga w wodzie. Jedna na zamek, od poziomu 16.
 	SLUICE,
-	## Barbakan (#615, O12, ADR 0199): przedbramie 3×2 dłuższym bokiem przy Bramie od zewnątrz. Po zburzeniu jego kratki to
+	## Barbakan (#615, O12, ADR 0200): przedbramie 3×2 dłuższym bokiem przy Bramie od zewnątrz. Po zburzeniu jego kratki to
 	## szyja, w której wróg zwalnia i traci HP, póki brama stoi. Jeden na zamek, od poziomu 16.
 	BARBICAN,
 }

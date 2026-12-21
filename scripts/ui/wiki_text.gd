@@ -35,7 +35,7 @@ const WATER_MOAT_TEXT := "W ataku wróg w wodzie jest odsłonięty: strzały i k
 const SLUICE_TEXTS: Array[String] = ["Postawisz ją tylko bokiem przy Fosie zalewowej.",
 		"Działa na całą Fosę zalewową zamku. Z mokrym prochem wróg nie strzela i nie rzuca granatów, tylko bije wręcz, a po wyjściu z wody proch jeszcze schnie: im wyższy poziom, tym dłużej. Łuki, kusze i działa strzelają dalej.",
 		"Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem."]
-## Barbakan (#615, ADR 0199): miejsce, Taran i szyja po zburzeniu.
+## Barbakan (#615, ADR 0200): miejsce, Taran i szyja po zburzeniu.
 const BARBICAN_TEXTS: Array[String] = ["Postawisz go tylko przed Bramą, od zewnątrz, dłuższym bokiem przy niej.",
 		"Taran najpierw rozbija Barbakan, a dopiero potem bramę. Własna konnica przejeżdża przez niego jak przez bramę.",
 		"Zburzony staje się szyją: wróg idzie po niej wolniej i co sekundę traci część zdrowia od obrońców bramy. Szyja działa, dopóki brama stoi."]

@@ -63,7 +63,7 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.
 	BuildingTypes.Kind.MOUND: 300,
-	## Barbakan (#615, ADR 0199): przedbramie mocniejsze od Bramy. TYMCZASOWE.
+	## Barbakan (#615, ADR 0200): przedbramie mocniejsze od Bramy. TYMCZASOWE.
 	BuildingTypes.Kind.BARBICAN: 250,
 }
 ## Zdobycie donżonu (#120): piechota atakującego stoi przy nim tyle sekund bez obrońców w pobliżu.
@@ -510,7 +510,7 @@ const WATER_MOAT_SPEED_PERCENT := 25
 ## WATER_MOAT_EXPOSED_STEP punkt procentowy więcej z każdym poziomem, do 29% na VI.5 (#1271, ADR 0195). TYMCZASOWE.
 const WATER_MOAT_EXPOSED_PERCENT := 10
 const WATER_MOAT_EXPOSED_STEP := 1
-## Szyja Barbakanu (#615, ADR 0199): po zburzeniu Barbakanu atakujący na jego kratkach idzie z NECK_SPEED_PERCENT%
+## Szyja Barbakanu (#615, ADR 0200): po zburzeniu Barbakanu atakujący na jego kratkach idzie z NECK_SPEED_PERCENT%
 ## szybkości i co sekundę traci NECK_HP_PERCENT% pełnej wytrzymałości (co najmniej 1), póki stoi Brama, przed którą stał
 ## Barbakan. Na każdym poziomie tak samo. TYMCZASOWE.
 const NECK_SPEED_PERCENT := 50

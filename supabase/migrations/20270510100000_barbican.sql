@@ -1,4 +1,4 @@
--- Barbakan (#615, ADR 0199). Liczby TYMCZASOWE.
+-- Barbakan (#615, ADR 0200). Liczby TYMCZASOWE.
 --
 -- Barbakan (BARBICAN = 65): budynek 3×2 od epoki IV (poziom 16) po O12, jeden na zamek. Koszt bazowy 80/150/40, czas bazowy
 -- 60 s. Stoi dłuższym bokiem przed Bramą od zewnątrz; tego serwer nie sprawdza, jak fosy przy Śluzie: Barbakan gdzie indziej
@@ -406,7 +406,7 @@ begin
   if (select count(*) from private.castle_levels(p_castle) b where b.kind = 64) > 1 then
     return 'bad_building';
   end if;
-  -- Barbakan (BARBICAN = 65, #615, ADR 0199): najwyżej jeden, z placem budowy i ruiną
+  -- Barbakan (BARBICAN = 65, #615, ADR 0200): najwyżej jeden, z placem budowy i ruiną
   if (select count(*) from private.castle_levels(p_castle) b where b.kind = 65) > 1 then
     return 'bad_building';
   end if;
