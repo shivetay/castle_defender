@@ -36,6 +36,7 @@ const WATER_HINT := "%s musi stać tuż przy rzece"
 ## Pomost strzelecki (#389) staje tylko na gotowym odcinku Wału ziemnego.
 const PLATFORM_HINT := "Hurdycję stawiasz na gotowym wale grodowym"
 const SLUICE_HINT := "Śluzę stawiasz bokiem przy Fosie zalewowej"
+const BARBICAN_HINT := "Barbakan stawiasz przed Bramą, od zewnątrz"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
 ## Krycie Bastionu i Fortu zewnętrznego w ramce podglądu (#959, _draw_facing_ghost): grot widać, a teren pod spodem też.
@@ -1826,6 +1827,8 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 		return Lang.t(PLATFORM_HINT)
 	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.SLUICE:
 		return Lang.t(SLUICE_HINT)
+	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.BARBICAN:
+		return Lang.t(BARBICAN_HINT)
 	return queue.message(result)
 
 
