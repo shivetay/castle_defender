@@ -51,9 +51,11 @@ select is(pg_temp.sets('00000000-0000-0000-0000-0000000060a1'), '{0,1,2,3,4}'::i
   'Złota: zestawy Złotej i wszystkich niższych lig');
 select is(pg_temp.sets('00000000-0000-0000-0000-0000000060b1'), '{0,1}'::integer[], 'Kamienna: Drewniana i Kamienna');
 select is(pg_temp.sets('00000000-0000-0000-0000-0000000060c1'), '{}'::integer[], 'bez minimum udziału nic');
-select ok(not exists (select 1 from public.entitlements where source <> 'league'), 'źródło: liga');
+select ok(not exists (select 1 from public.entitlements where kind = 'portrait_set' and source <> 'league'),
+  'źródło: liga');
 select lives_ok($$select private.grant_season_rewards(1)$$, 'drugie przyznanie bez błędu');
-select is((select count(*)::int from public.entitlements), 7, 'drugie przyznanie niczego nie dubluje');
+select is((select count(*)::int from public.entitlements where kind = 'portrait_set'), 7,
+  'drugie przyznanie niczego nie dubluje');
 
 -- ---- pokaz bez wyboru ----
 set local role service_role;
@@ -116,7 +118,8 @@ set local role authenticated;
 select pg_temp.as_player('00000000-0000-0000-0000-0000000060a1');
 select is(public.my_showcase(), current_setting('test.expect')::jsonb,
   'my_showcase daje to samo co private.player_showcase');
-select is((select count(*)::int from public.entitlements), 5, 'właściciel czyta swoje odblokowania');
+select is((select count(*)::int from public.entitlements where kind = 'portrait_set'), 5,
+  'właściciel czyta swoje odblokowania');
 select pg_temp.as_player('00000000-0000-0000-0000-0000000060b1');
 select is((select count(*)::int from public.entitlements where player_id = '00000000-0000-0000-0000-0000000060a1'), 0,
   'obcy gracz nie czyta cudzych odblokowań');
@@ -132,7 +135,7 @@ select throws_ok($$update public.player_showcase_picks set portrait_set = 5$$, '
 select throws_ok($$select public.showcase_pick('00000000-0000-0000-0000-0000000060b1', 'portrait', null, null, null, 1)$$,
   '42501', null, 'gracz nie woła showcase_pick');
 select pg_temp.as_admin();
-select is((select count(*)::int from public.entitlements), 7, 'admin czyta wszystkie odblokowania');
+select is((select count(*)::int from public.entitlements where kind = 'portrait_set'), 7, 'admin czyta wszystkie odblokowania');
 reset role;
 set local role anon;
 select throws_ok($$select * from public.entitlements$$, '42501', null, 'anon nie czyta odblokowań');
@@ -158,12 +161,13 @@ insert into public.seasons (starts_at, ends_at) values (now() - interval '2 days
 update public.seasons set status = 'cancelled' where number = 3;
 select private.season_tick();
 select private.grant_season_rewards(3);
-select is((select count(*)::int from public.entitlements), 7, 'anulowany sezon nic nie daje');
+select is((select count(*)::int from public.entitlements where kind = 'portrait_set'), 7, 'anulowany sezon nic nie daje');
 
 -- ---- usunięcie konta ----
 delete from auth.users where id = '00000000-0000-0000-0000-0000000060a1';
 select is(pg_temp.sets('00000000-0000-0000-0000-0000000060a1'), '{}'::integer[], 'zestawy kasują się z kontem');
-select is((select count(*)::int from public.entitlements), 2, 'zestawy innych graczy zostają');
+select is((select count(*)::int from public.entitlements where kind = 'portrait_set'), 2,
+  'zestawy innych graczy zostają');
 
 select * from finish();
 rollback;
