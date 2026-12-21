@@ -174,7 +174,9 @@ func test_server_constants_match_game() -> bool:
 	var perks := PackedStringArray()
 	for code in RulerPerks.tech_codes():
 		perks.append("'%s'" % code)
-	assert_true(sql.contains("array[%s]" % ", ".join(perks)), "perki władcy jak RulerPerks.tech_codes")
+	# lista perków rośnie z perkami epoki IV (#644): najnowsza wersja `castle_research_problem`
+	var perks_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270513100000_ruler_perks_age_four.sql")
+	assert_true(perks_sql.contains("array[%s]" % ", ".join(perks)), "perki władcy jak RulerPerks.tech_codes")
 	for owned in ResearchConfig.MAX_EXTRA_SLOTS:
 		assert_eq(ResearchConfig.slot_price(owned), BuildConfig.slot_price(owned), "ceny jak private.queue_slots_gold")
 	return true
