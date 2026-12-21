@@ -96,6 +96,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.TOWER: "Strzela do atakujących (strzały ze zbrojowni)",
 	BuildingTypes.Kind.ROUND_TOWER: "Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)",
 	BuildingTypes.Kind.BASTION: "Pięciokątny wał z dwoma działami; kurtyna łączy się z nim tylko od szyi, grot obracasz przy stawianiu",
+	BuildingTypes.Kind.RAVELIN: "Dzieło przed murem: póki stoi, kule słabiej biją pobliski Mur, Bramę i baszty",
 	BuildingTypes.Kind.GLACIS: "Łagodny nasyp przed murem: kule nad nim rykoszetują, a wróg na nim jest odsłonięty",
 	BuildingTypes.Kind.CASEMATE: "Sklepiona baszta z trzema działami; mangonela słabo ją kruszy",
 	BuildingTypes.Kind.REDOUBT: "Szaniec przed murami: działo z własnym zapasem prochu",

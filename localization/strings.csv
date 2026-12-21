@@ -2351,7 +2351,7 @@ Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
 Cytadela,Citadel
 Rawelin,Ravelin
 System fortów zewnętrznych,Outer fort system
-budynek Rawelin (wkrótce),building Ravelin (soon)
+budynek Rawelin: osłania pobliski mur przed kulami,building Ravelin: shields the nearby wall from shot
 warunek przejścia V → VI,needed for V → VI
 Karabin,Carbine
 Granat,Grenade
@@ -2718,3 +2718,9 @@ Zsiadanie,Dismount
 "Dragon dojeżdża konno, a przy pierwszym strzale zsiada i do końca bitwy walczy pieszo.","The Dragoon rides in on horseback, dismounts at its first shot and fights on foot until the battle ends."
 "Pieszo idzie wolno jak muszkieter, ale drzewce nie biją go już mocniej niż piechotę.","On foot it walks as slowly as a musketeer, but polearms no longer hit it harder than infantry."
 "Częstokół, kolczatka, wieże i doktryna Rycerska traktują go jak piechotę. Odznaka oddziału pokazuje pieszego.","Stakes, caltrops, towers and the Knightly doctrine treat it as infantry. The squad badge shows it on foot."
+skrót:Rawelin,Ravelin
+"Dzieło przed murem: póki stoi, kule słabiej biją pobliski Mur, Bramę i baszty","An outwork before the wall: while it stands, shot hits the nearby Wall, Gate and towers less hard"
+"Stoi osobno przed murami, a grot sam patrzy od Dworu. Kurtyna się z nim nie łączy i nie ma tu stanowisk strzelców.","It stands alone in front of the walls, and its tip always points away from the Manor. The curtain does not join it and it has no posts for shooters."
+"Póki stoi, kule wroga słabiej biją Mur, Bramę i baszty blisko niego. Drugi Rawelin obok nie osłania mocniej. Gdy padnie, osłona znika.","While it stands, enemy shot hits the Wall, Gate and towers near it less hard. A second Ravelin nearby does not shield more. When it falls, the shield is gone."
+"Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z działa.","It shoots arrows and, once Gunports is researched and a Powder house is ready, a gun."
+"Dwór epoki V pozwala na 1 Rawelin, od V.3 na 2, a od V.5 na 3.","An age V Manor allows 1 Ravelin, 2 from V.3 and 3 from V.5."

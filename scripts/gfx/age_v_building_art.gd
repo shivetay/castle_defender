@@ -3,8 +3,8 @@ extends RefCounted
 ## Budowle epoki V (#958, ADR 0126, ADR 0129) w rzucie z góry, w stylu budynków z #667 (ADR 0071): światło z lewej góry,
 ## kolory wyłącznie z palety AGE_V (darń, ceglana czerwień kurtyn, jasny piaskowiec) i ciemnych brązów wspólnych
 ## z epokami I–IV, faktura z PixelCanvas.hash2. Rysuje się tu Kurtyna ziemna z okładziną (mur od poziomu 21) i Odlewnia
-## dział (#960), która stoi tylko od poziomu 21, więc ma własny rysunek na każdym poziomie V.1–V.5, i Bastion (#959,
-## draw_bastion) z grotem w jedną z 8 stron. Rysunek dostaje poziom w epoce (1–5); stany zniszczeń, obrys i gruz dokłada
+## dział (#960), która stoi tylko od poziomu 21, więc ma własny rysunek na każdym poziomie V.1–V.5, Bastion (#959,
+## draw_bastion) z grotem w jedną z 8 stron i Rawelin (#1256, draw_ravelin) z grotem od Dworu. Rysunek dostaje poziom w epoce (1–5); stany zniszczeń, obrys i gruz dokłada
 ## BuildingArt.
 
 ## Ostatni poziom z własnym rysunkiem budowli epoki V (V.5); w epoce VI (26–30) wyglądają tak samo (ADR 0182).
@@ -13,9 +13,9 @@ const LAST_LEVEL := 25
 const WALL_T := 6
 ## Krycie cienia wału na ziemi od południa: wał jest niski, więc cień zamiast lica.
 const SHADOW_ALPHA := 0.45
-## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5): Odlewnia dział (#960) i Bastion (#959, który
-## z grotem i stanem rysuje draw_bastion, a nie draw).
-const KINDS: Array[int] = [BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION]
+## Rodzaje, które rysują się tu na każdym poziomie (poziom w epoce 1–5): Odlewnia dział (#960), Bastion (#959, który
+## z grotem i stanem rysuje draw_bastion, a nie draw) i Rawelin (#1256, draw_ravelin).
+const KINDS: Array[int] = [BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION, BuildingTypes.Kind.RAVELIN]
 ## Wielki piec Odlewni (#960): kwadratowy szyb z cegły w prawej części, `FURNACE` px boku.
 const FURNACE := 7
 ## Bastion (#959, ADR 0139): bok rysunku 2×2 i wielokąty korony w pikselach ×2 (środek piksela to nieparzysta liczba).
@@ -27,6 +27,12 @@ const BASTION_TIP_SE: Array[Vector2i] = [Vector2i(0, 0), Vector2i(18, 0), Vector
 		Vector2i(0, 18)]
 ## Ziarno faktury darni Bastionu (PixelCanvas.hash2).
 const BASTION_SEED := 959
+## Rawelin (#1256, ADR 0207): trójkąt w pikselach ×2 jak BASTION_TIP_*. Grot na Pd: podstawa (szyja) na całej górnej
+## krawędzi, czoła zbiegają się w (16, 30). Grot narożny na Pd-Wsch: szyja w lewym górnym rogu, czoła do (30, 30).
+const RAVELIN_TIP_S: Array[Vector2i] = [Vector2i(0, 0), Vector2i(32, 0), Vector2i(16, 30)]
+const RAVELIN_TIP_SE: Array[Vector2i] = [Vector2i(0, 0), Vector2i(18, 0), Vector2i(30, 30), Vector2i(0, 18)]
+## Ziarno faktury darni Rawelinu (PixelCanvas.hash2).
+const RAVELIN_SEED := 1256
 
 
 ## Czy rodzaj `kind` na poziomie `level` (narastająco) rysuje się tutaj (Odlewnia dział na każdym poziomie).
@@ -103,11 +109,84 @@ static func draw_bastion(img: Image, level: int, facing: int, state: int) -> voi
 					img.set_pixel(x, y, Palette.SHADOW)
 
 
+## Rawelin (#1256, ADR 0207) z góry, z grotem w stronę `facing`: trójkątny wał z darnią na koronie i ceglaną okładziną
+## czół, od szyi goły stok ziemny; pod czołami od południa 2 px lica skarpy. Poziomy w epoce: 1 wał z okładziną,
+## 2 piaskowcowy gzyms, 3 strzelnice w przedpiersiu i działo przy grocie, 4 piaskowcowy grot i pomost z desek w majdanie,
+## 5 wartownia przy szyi i proporzec epoki V. Stany zniszczeń, obrys i gruz dokłada BuildingArt.
+static func draw_ravelin(img: Image, level: int, facing: int) -> void:
+	var f := posmod(facing, BuildingTypes.FACING_DIRS.size())
+	var tip_dir := BuildingTypes.FACING_DIRS[f]
+	var m := ravelin_mask(f)
+	var n := BASTION_SIZE
+	for y in n:
+		for x in n:
+			if not _in(m, x, y) and _in(m, x, y - 1) and not _gorge_edge(tip_dir, x, y - 1):
+				img.set_pixel(x, y, Palette.BRICK_RED[0] if (x + y) % 2 == 0 else Palette.BRICK_RED[1])
+	var tip := Vector2i(-1, -1)
+	var best := -BASTION_SIZE * 4
+	var sum := Vector2i.ZERO
+	var count := 0
+	for y in n:
+		for x in n:
+			if not _in(m, x, y):
+				continue
+			var reach := x * tip_dir.x + y * tip_dir.y
+			if reach > best:
+				best = reach
+				tip = Vector2i(x, y)
+			sum += Vector2i(x, y)
+			count += 1
+			img.set_pixel(x, y, _ravelin_pixel(m, tip_dir, level, x, y))
+	@warning_ignore("integer_division")
+	var center := Vector2i(sum.x / count, sum.y / count)
+	if level >= 3:
+		_gun(img, center, tip_dir)  # działo ku grotowi
+	if level >= 4:
+		img.set_pixel(tip.x, tip.y, Palette.SANDSTONE[1])
+		img.set_pixel(tip.x - tip_dir.x, tip.y - tip_dir.y, Palette.SANDSTONE[0])
+	if level >= 5:
+		# wartownia przy szyi i proporzec epoki V
+		var hut := center - tip_dir * 3 - Vector2i(1, 1)
+		PixelCanvas.rect(img, Rect2i(hut, Vector2i(3, 2)), Palette.SLATE[2])
+		PixelCanvas.pennant(img, _pennant_at(tip_dir), BuildingArt.age_flag(4))
+
+
+## Kolor piksela korony Rawelinu według odległości od brzegu: okładzina, gzyms, przedpiersie z darni, majdan.
+static func _ravelin_pixel(m: PackedByteArray, tip_dir: Vector2i, level: int, x: int, y: int) -> Color:
+	var d := _depth(m, x, y)
+	var gorge := _gorge_edge(tip_dir, x, y)
+	if d == 0 and gorge:
+		return Palette.EARTH[1] if (x + y) % 2 == 1 else Palette.EARTH[2]  # stok szyi, bez okładziny
+	if d == 0:
+		if _in(m, x, y + 1) and _in(m, x + 1, y):
+			return Palette.BRICK_RED[2]
+		return Palette.BRICK_RED[1] if (x + y) % 3 != 0 else Palette.BRICK_RED[0]
+	if d == 1 and not gorge and level >= 2:
+		return Palette.SANDSTONE[1] if (x + y) % 2 == 0 else Palette.SANDSTONE[0]  # gzyms
+	if d <= 2:
+		if level >= 3 and d == 2 and (x + 2 * y) % 4 == 0:
+			return Palette.BUILDING_OUTLINE  # strzelnica w przedpiersiu
+		return Palette.TURF[0] if PixelCanvas.hash2(x, y, RAVELIN_SEED) % 3 != 0 else Palette.TURF[1]
+	if level >= 4:
+		return Palette.TIMBER[3] if (y >> 1) % 2 == 0 else Palette.TIMBER[2]  # pomost z desek
+	return Palette.EARTH[2] if (x + y) % 2 == 1 else Palette.EARTH[3]  # majdan z ubitej ziemi
+
+
+## Korona Rawelinu z grotem `facing` (#1256): jak bastion_mask, z trójkąta RAVELIN_TIP_S albo RAVELIN_TIP_SE.
+static func ravelin_mask(facing: int) -> PackedByteArray:
+	return _turned_mask(RAVELIN_TIP_SE if facing % 2 == 1 else RAVELIN_TIP_S, facing)
+
+
 ## Korona Bastionu z grotem `facing` jako tablica BASTION_SIZE² (1: piksel wału), z wielokąta BASTION_TIP_S
 ## albo BASTION_TIP_SE obróconego o 90° zgodnie z ruchem wskazówek zegara tyle razy, ile trzeba.
 static func bastion_mask(facing: int) -> PackedByteArray:
+	return _turned_mask(BASTION_TIP_SE if facing % 2 == 1 else BASTION_TIP_S, facing)
+
+
+## Wielokąt `poly` z grotem na Pd (grot prosty) albo Pd-Wsch (grot narożny) obrócony do grotu `facing` jako tablica
+## BASTION_SIZE² (1: piksel wału).
+static func _turned_mask(poly: Array[Vector2i], facing: int) -> PackedByteArray:
 	var corner := facing % 2 == 1
-	var poly := BASTION_TIP_SE if corner else BASTION_TIP_S
 	var base := BuildingTypes.Facing.SE if corner else BuildingTypes.Facing.S
 	@warning_ignore("integer_division")
 	var turns := posmod(facing - base, 8) / 2

@@ -201,6 +201,9 @@ var _barbican_gate: Dictionary[int, int] = {}
 ## Szyja (#615): kratki zburzonego Barbakanu → id jego Bramy. Atakujący idzie po nich wolniej i co sekundę traci HP, póki
 ## brama stoi (_in_neck). Wchodzi do skrótu stanu.
 var neck: Dictionary[Vector2i, int] = {}
+## Osłona Rawelinu (#1256, ADR 0207): id Muru, Bramy albo baszty obrońcy → id Rawelinów, które ją osłaniają (ravelin_covers).
+## Liczona raz przy starcie; czy Rawelin stoi, mówi jego HP, które już jest w skrócie stanu.
+var _ravelin_cover: Dictionary[int, Array] = {}
 ## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
 ## nie ranią. Postęp budowy: kratka → ile ticków już pracowano (raz na tick, ilu by Cieśli nie było) i tick
 ## ostatniej pracy. Wszystko wchodzi do skrótu stanu.
@@ -424,6 +427,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 			var gate := grid.barbican_gate(b.structures[id].rect)
 			if b.structures.has(gate):
 				b._barbican_gate[id] = gate
+	b._link_ravelins()
 	b._link_mounds()
 	b._setup_astar()
 	b._spawn = spawn
@@ -580,7 +584,7 @@ func _fortify() -> void:
 # --- Generałowie (#31) ------------------------------------------------------------------------------
 
 ## Czy budynek `kind` to umocnienie dla generałów epoki III (#789): wał, palisada, Pomost, brama, baszta albo dzieło
-## zewnętrzne (#1085: Reduta, Fort zewnętrzny).
+## zewnętrzne (#1085: Reduta, Fort zewnętrzny; #1256: Rawelin).
 static func fortification(kind: int) -> bool:
 	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind) \
 			or BuildingTypes.is_outwork(kind)
@@ -2456,7 +2460,8 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 
 ## Obrażenia `dmg` strzelca `f` w budynek `s` według tabeli kul (#612, ADR 0076): działa (BattleConfig.BALL_UNITS)
 ## dostają procent materiału celu, a strona z A14 Kule żeliwne więcej przeciw kamieniowi; kula znad Stoku (#1085, ricochet)
-## zadaje GLACIS_BALL_PERCENT% tego. Inne jednostki bez zmian.
+## zadaje GLACIS_BALL_PERCENT% tego, a w budynek pod osłoną stojącego Rawelinu (#1256, ravelin_cover) RAVELIN_BALL_PERCENT%.
+## Inne jednostki bez zmian.
 func ball_damage(f: Fighter, s: Structure, dmg: int) -> int:
 	if not BattleConfig.BALL_UNITS.has(f.unit):
 		return dmg
@@ -2464,8 +2469,49 @@ func ball_damage(f: Fighter, s: Structure, dmg: int) -> int:
 	var out := dmg * ball_percent(f.side, s) / 100
 	if ricochet(f.cell(), impact_cell(f, s.rect)):
 		@warning_ignore("integer_division")
-		return out * BattleConfig.GLACIS_BALL_PERCENT / 100
+		out = out * BattleConfig.GLACIS_BALL_PERCENT / 100
+	if ravelin_cover(s):
+		@warning_ignore("integer_division")
+		out = out * BattleConfig.RAVELIN_BALL_PERCENT / 100
 	return out
+
+
+## Czy budynek `kind` może stać pod osłoną Rawelinu (#1256, ADR 0207): Mur, Brama albo baszta w linii muru.
+static func ravelin_covers(kind: int) -> bool:
+	return kind == BuildingTypes.Kind.PALISADE or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
+
+
+## Czy budynek `s` jest teraz pod osłoną Rawelinu (#1256, ADR 0207): stoi przy nim (_link_ravelins) co najmniej jeden
+## Rawelin, który jeszcze nie padł. Kilka Rawelinów liczy się raz.
+func ravelin_cover(s: Structure) -> bool:
+	for id: int in _ravelin_cover.get(s.id, []):
+		if structures[id].hp > 0:
+			return true
+	return false
+
+
+## Osłona Rawelinów obrońcy (#1256): budynek z ravelin_covers, który ma kratkę najwyżej BattleConfig.RAVELIN_COVER_CELLS
+## kratek od kratki Rawelinu, trafia do _ravelin_cover. Kolejność id jest stała (rosnąco).
+func _link_ravelins() -> void:
+	var ravelins: Array[int] = []
+	for id: int in structures:
+		if structures[id].kind == BuildingTypes.Kind.RAVELIN:
+			ravelins.append(id)
+	if ravelins.is_empty():
+		return
+	ravelins.sort()
+	var ids: Array[int] = []
+	ids.assign(structures.keys())
+	ids.sort()
+	for id: int in ids:
+		var s: Structure = structures[id]
+		if not ravelin_covers(s.kind):
+			continue
+		for r: int in ravelins:
+			if structures[r].rect.grow(BattleConfig.RAVELIN_COVER_CELLS).intersects(s.rect):
+				if not _ravelin_cover.has(id):
+					_ravelin_cover[id] = []
+				_ravelin_cover[id].append(r)
 
 
 ## Czy kula z kratki `from` w kratkę `hit` rykoszetuje na Stoku (#1085, ADR 0180): któraś z GLACIS_REACH ostatnich kratek
@@ -5124,10 +5170,10 @@ func gun_slots(s: Structure) -> int:
 	return int(BattleConfig.GUN_SLOTS.get(s.kind, BattleConfig.ARTILLERY_TOWER_GUN_SLOTS))
 
 
-## Czy budynek `kind` strzela strzałami sam, bez załogi: baszta w linii muru (is_tower) albo Fort zewnętrzny (#1085).
-## Wspólne dla bitwy i planu obrony (DefensePanel.tower_reach).
+## Czy budynek `kind` strzela strzałami sam, bez załogi: baszta w linii muru (is_tower), Fort zewnętrzny (#1085) albo Rawelin
+## (#1256). Wspólne dla bitwy i planu obrony (DefensePanel.tower_reach).
 static func shoots_arrows(kind: int) -> bool:
-	return BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.LUNETTE
+	return BuildingTypes.is_tower(kind) or kind == BuildingTypes.Kind.LUNETTE or kind == BuildingTypes.Kind.RAVELIN
 
 
 ## Czy obrońca ma czym nabijać działa (#629, ADR 0081): stoi żywy budynek z BattleConfig.TOWER_GUN_SUPPLY_KINDS

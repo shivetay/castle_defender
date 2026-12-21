@@ -65,6 +65,8 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.MOUND: 300,
 	## Barbakan (#615, ADR 0200): przedbramie mocniejsze od Bramy. TYMCZASOWE.
 	BuildingTypes.Kind.BARBICAN: 250,
+	## Rawelin (#1256, ADR 0207): ziemne dzieło przed kurtyną, jak Reduta. TYMCZASOWE.
+	BuildingTypes.Kind.RAVELIN: 300,
 }
 ## Zdobycie donżonu (#120): piechota atakującego stoi przy nim tyle sekund bez obrońców w pobliżu.
 const CAPTURE_S := 10
@@ -455,12 +457,13 @@ const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERI
 ## Każde miejsce to jedna kula na przeładowanie. TYMCZASOWE.
 const ARTILLERY_TOWER_GUN_SLOTS := 1
 ## Miejsca na działa z O11 obrońcy w budynkach, które mają je na każdym poziomie (Battle.gun_slots): Bastion (#959, ADR 0139),
-## Kazamata, Reduta i Fort zewnętrzny (#1085, ADR 0180). TYMCZASOWE.
+## Kazamata, Reduta i Fort zewnętrzny (#1085, ADR 0180) oraz Rawelin (#1256, ADR 0207). TYMCZASOWE.
 const GUN_SLOTS := {
 	BuildingTypes.Kind.BASTION: 2,
 	BuildingTypes.Kind.CASEMATE: 3,
 	BuildingTypes.Kind.REDOUBT: 1,
 	BuildingTypes.Kind.LUNETTE: 1,
+	BuildingTypes.Kind.RAVELIN: 1,
 }
 ## O17 Krzyżowy ogień (#959): strzały i kule z Bastionu zadają tyle procent obrażeń, a Bastion bez celu z priorytetu
 ## bierze najpierw wroga pod murem (jak Baszta okrągła, brak martwych pól). TYMCZASOWE.
@@ -486,6 +489,11 @@ const GLACIS_BALL_PERCENT := 75
 const GLACIS_REACH := 3
 const GLACIS_EXPOSED_PERCENT := 15
 const GLACIS_EXPOSED_STEP := 5
+## Rawelin (#1256, O16, ADR 0207): póki stoi, kula w Mur, Bramę albo basztę (Battle.ravelin_covers), która ma kratkę najwyżej
+## RAVELIN_COVER_CELLS kratek od Rawelinu (Battle.ravelin_cover), zadaje RAVELIN_BALL_PERCENT% (mnoży się z materiałem
+## i ze Stokiem). Drugi Rawelin nie wzmacnia osłony. Bez losowości. TYMCZASOWE.
+const RAVELIN_BALL_PERCENT := 75
+const RAVELIN_COVER_CELLS := 3
 ## Ogień stromy (#1085, ADR 0180) przez sklepienie Kazamaty zadaje CASEMATE_STEEP_PERCENT%. Trebusz i Bombarda w baszty
 ## i tak nie biją (WALL_ONLY), więc liczą się Mangonela i Haubica (#1089). TYMCZASOWE.
 const STEEP_FIRE_UNITS: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD,
@@ -610,7 +618,7 @@ static func tower_gun_range(kind: int) -> int:
 
 
 ## Materiał budynku `kind` na poziomie `level` (narastająco) dla tabeli kul (#612, ADR 0076): drewno według
-## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, Reduta i Fort zewnętrzny (#1085), każda fosa (sucha i wodna, w każdej epoce) oraz wał
+## BuildingTypes.is_wooden_at; ziemia to Kopiec, Pole lnu, Reduta i Fort zewnętrzny (#1085), Rawelin (#1256), każda fosa (sucha i wodna, w każdej epoce) oraz wał
 ## przed epoką III; mur od EARTH_CURTAIN_MIN_LEVEL z O15 obrońcy (`earth_curtain`) to Kurtyna ziemna, a mur
 ## od LOWERED_WALL_MIN_LEVEL z O13 obrońcy (`lowered`) to mur obniżony; reszta to kamień.
 static func material_of(kind: int, level: int, lowered: bool, earth_curtain: bool = false) -> HitMaterial:
