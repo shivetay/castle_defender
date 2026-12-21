@@ -1,4 +1,4 @@
--- Testy tytułów gracza (#1292, #1293, ADR 0207, migracja `*_player_titles.sql`), uruchamiane przez
+-- Testy tytułów gracza (#1292, #1293, ADR 0208, migracja `*_player_titles.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP).
 -- Kryteria: katalog ma tytuły ligowe 0..5 i trzy specjalne (100 Wielki Tester, 101 Pionier, 102 Kronikarz) z nazwami
 -- PL/EN i sposobem zdobycia. Rozliczenie sezonu daje graczowi z minimum udziału tytuł ligi i wszystkich niższych,
@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(33);
+select plan(37);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -39,6 +39,8 @@ select ok((select bool_and(category = 'Tytuły' and subcategory = 'Ligowe' and o
 select ok((select bool_and(subcategory = 'Specjalne' and obtained = '{admin}'::text[])
     from public.cosmetic_items where kind = 'player_title' and item in (100, 102)),
   'Wielki Tester i Kronikarz: tylko od admina');
+select is((select subcategory || ' ' || obtained::text from public.cosmetic_items where kind = 'player_title' and item = 101),
+  'Specjalne {league,admin}', 'Pionier: specjalny, z ligi (Sezon 1) i od admina');
 
 -- ---- Sezon 1 rozliczony ----
 select pg_temp.as_server();
@@ -99,11 +101,12 @@ select is(public.showcase_state('00000000-0000-0000-0000-0000001292a1') -> 'pick
 select ok(not ((public.showcase_pick('00000000-0000-0000-0000-0000001292a1', 'player_title', null, null, true)
     -> 'showcase') ? 'player_title'), 'hidden zdejmuje tytuł');
 
--- admin nadaje Wielkiego Testera (tu wprost jako serwer), gracz go wybiera, admin odbiera
-reset role;
-insert into public.entitlements (player_id, kind, item, source)
-values ('00000000-0000-0000-0000-0000001292a1', 'player_title', 100, 'admin');
-set local role service_role;
+-- admin nadaje Wielkiego Testera ścieżką panelu admina (cosmetics_grant), gracz go wybiera, admin odbiera
+select is(public.cosmetics_grant(null, '00000000-0000-0000-0000-0000001292a1', 'player_title', 100, 'Testy zamkniete')
+    -> 'entitlements' @> '[{"kind": "player_title", "item": 100, "source": "admin"}]'::jsonb, true,
+  'cosmetics_grant nadaje tytuł od admina');
+select throws_ok($$select public.cosmetics_grant(null, '00000000-0000-0000-0000-0000001292a1', 'player_title', 6,
+    'Brak w katalogu')$$, 'P0001', 'not_grantable', 'cosmetics_grant: tytułu spoza katalogu nie nada');
 select is(public.showcase_pick('00000000-0000-0000-0000-0000001292a1', 'player_title', null, null, null, null, null,
     100) -> 'showcase' -> 'player_title', '100'::jsonb, 'tytuł od admina można wybrać');
 reset role;
@@ -130,6 +133,13 @@ select is((select count(*)::int from public.entitlements where player_id = '0000
 select throws_ok($$insert into public.entitlements (player_id, kind, item, source)
     values ('00000000-0000-0000-0000-0000001292b1', 'player_title', 5, 'league')$$, '42501', null,
   'gracz nie dopisze sobie tytułu');
+reset role;
+set local role anon;
+select throws_ok($$select count(*) from public.entitlements where kind = 'player_title'$$, '42501', null,
+  'anon nie czyta tytułów');
+reset role;
+set local role authenticated;
+select pg_temp.as_player('00000000-0000-0000-0000-0000001292b1');
 select throws_ok($$update public.player_showcase_picks set player_title = 5$$, '42501', null,
   'gracz nie zmieni wyboru tytułu sam');
 select throws_ok($$select public.showcase_pick('00000000-0000-0000-0000-0000001292b1', 'player_title', null, null,
