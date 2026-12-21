@@ -58,8 +58,8 @@ const AGE_BASES: Array = [
 	[[U.BUCKLER_SWORDSMAN, 8], [U.CROSSBOWMAN, 3], [U.HALBERDIER, 3], [U.KNIGHT, 1]],
 	[[U.MERCENARY, 8], [U.ARQUEBUSIER, 3], [U.PIKEMAN, 3], [U.KNIGHT, 1]],
 	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1]],
-	# epoka VI (#1084): jednostki epoki V do czasu #1092
-	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1]],
+	# epoka VI (#1084): jednostki epoki V do czasu #1092, konnym Dragon (#1255)
+	[[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.DRAGOON, 1]],
 ]
 ## Obrona, którą gracz może mieć w danym momencie samouczka (wzorzec do testu balansu): na start
 ## Dwór 1 i Koszary 1 dają limit 12, a Chłop to jedyna jednostka bez badań; potem toporniki (A39),

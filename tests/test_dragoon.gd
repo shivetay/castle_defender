@@ -170,6 +170,13 @@ func test_other_cavalry_stays_mounted() -> bool:
 	return true
 
 
+## Fale PvE: Dragon to konny epoki VI (do czasu #1092), Rajtar epoki V; liczby bez zmian, więc serwer bez migracji.
+func test_in_pve_waves() -> bool:
+	assert_eq(PveWaves.AGE_BASES[5], [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.DRAGOON, 1]], "skład epoki VI")
+	assert_eq((PveWaves.AGE_BASES[4] as Array)[3], [U.REITER, 1], "konny epoki V to Rajtar")
+	return true
+
+
 ## Ta sama bitwa z Dragonami po obu stronach: ten sam seed daje ten sam przebieg.
 func test_battle_is_deterministic() -> bool:
 	var sums: Array[int] = []
