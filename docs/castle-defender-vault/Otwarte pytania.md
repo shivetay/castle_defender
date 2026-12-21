@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Rawelin (21.12.2026, #1256): nowy budynek 2×2 poza linią muru od V.1 po O16, nie przebudowa Barbakanu; póki stoi, kule w Mur, Bramę i baszty do 3 kratek od niego zadają 75%; ×300%, strzały i z O11 działo; limit 1–3 z Dworu; koszt 120/100/60/6, 50 s; liczby TYMCZASOWE. [[ADR/0207-rawelin-oslona-kurtyny|ADR 0207]].
 - Husarz (21.12.2026, #1254): ewolucja Rycerza po A26 (wymaga A22), szarża ×2, której Pikinier nie łamie; Gwardzista dalej kontruje go drzewcem; 25 żywności, koń, siodło, napierśnik, kopia i miecz, utrzymanie 6/h, udźwig 15 (liczby tymczasowe). [[ADR/0204-husarz-szarza-lamie-szyk-pik|ADR 0204]].
 - Rajtar (21.12.2026, #965): ewolucja Strzelca konnego po A27 (wymaga A15), karakol po każdym strzale, nowy towar Pistolet u Puszkarza od poziomu 21; 22 żywności, koń, siodło, 2 pistolety, 10 kul, 2 prochu, utrzymanie 4/h, udźwig 10 (liczby tymczasowe). [[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego|ADR 0205]].
 - Dragon (21.12.2026, #1255): osobna jednostka po A27, zsiada przy pierwszym strzale (pieszo szybkość 2, bez ×2 od drzewców), klasa szybka w danych; 22 żywności, koń, siodło, muszkiet, 10 kul, 2 prochu (liczby tymczasowe). [[ADR/0206-dragon-zsiada-przy-pierwszym-strzale|ADR 0206]].
