@@ -1259,6 +1259,11 @@ w sekcji „Następny etap”.
   rodzaju 250%, a Taran rozbija go przed bramą. Zburzony staje się szyją: atakujący idzie po niej z połową szybkości i co
   sekundę traci 2% pełnego HP, dopóki brama stoi. Własna konnica przejeżdża przez niego jak przez bramę. Migracja `barbican`
   idzie przed wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
+- **Rawelin** (#1256, ADR 0207, liczby tymczasowe): po O16 od epoki V staje trójkątne dzieło 2×2 przed kurtyną, z grotem od
+  Dworu jak Fort zewnętrzny. Póki stoi, kule w Mur, Bramę i baszty najwyżej 3 kratki od niego zadają 75%; drugi Rawelin
+  osłony nie wzmacnia, a po jego upadku osłona znika. Ma 300% HP rodzaju, jest z ziemi, strzela z łuków, a z O11 ma jedno
+  działo przy żywej Prochowni. Limit z Dworu: 1 na V.1, 2 od V.3, 3 od V.5. Barbakan zostaje. Migracja `ravelin` idzie przed
+  wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
 - **Szpital i namiot medyka** (#642, ADR 0194, liczby tymczasowe): po U7 (epoka III, wymaga U2 i U13) staje jeden Szpital,
   który szkoli namioty medyka za drewno, złoto, zioła i opatrunki. Zamek ma ich najwyżej 3, poza limitem armii. W Składzie
   wyprawy gracz zaznacza, czy namiot jedzie z atakiem: po wygranej wraca 25% poległych zamiast 10%, a po przegranej namiot

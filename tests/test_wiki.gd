@@ -310,6 +310,10 @@ func test_building_entries() -> bool:
 	assert_true(barbican.contains("przed Bramą, od zewnątrz") and barbican.contains("Taran najpierw") \
 			and barbican.contains("szyją") and barbican.contains("dopóki brama stoi"),
 			"Barbakan: miejsce, Taran i szyja (#615)")
+	var ravelin := _text(_find(buildings, BuildingTypes.name_of(K.RAVELIN)))
+	assert_true(ravelin.contains("grot sam patrzy od Dworu") and ravelin.contains("kule wroga słabiej biją Mur, Bramę i baszty")
+			and ravelin.contains("Gdy padnie, osłona znika") and ravelin.contains("Prochowni") and ravelin.contains("od V.5 na 3")
+			and ravelin.contains("Wymaga badania: Rawelin"), "Rawelin: miejsce, osłona, działo, limit i badanie (#1256)")
 	# obrona epoki VI (#1085, ADR 0180)
 	for row: Array in [[K.GLACIS, "odsłonięty", "Glacis"], [K.CASEMATE, "z każdej strony", "Kazamaty sklepione"],
 			[K.REDOUBT, "bez Prochowni", "Reduty"], [K.LUNETTE, "grot sam patrzy od Dworu", "Reduty"]]:

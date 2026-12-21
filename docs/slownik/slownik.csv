@@ -69,6 +69,7 @@ building.herbalist,budynki,Zielarnia,Zielarnia,Herb garden,Herbs,OK,EN draft,42,
 building.hospital,budynki,Szpital,Szpital,Hospital,Hospital,OK,EN draft,0,0,,#642
 building.sluice,budynki,Śluza,Śluza,Sluice,Sluice,OK,EN draft,0,0,,#1273
 building.barbican,budynki,Barbakan,Barbakan,Barbican,Barbican,OK,EN draft,0,0,,#615
+building.ravelin,budynki,Rawelin,Rawelin,Ravelin,Ravelin,OK,EN draft,0,0,,epoka V (#1256)
 building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
 building.glacis,budynki,Stok,Stok,Glacis,Glacis,OK,EN draft,18,28,,epoka VI (#1085)
 building.casemate,budynki,Kazamata,Kazamata,Casemate,Casemate,OK,EN draft,39,39,,epoka VI (#1085)

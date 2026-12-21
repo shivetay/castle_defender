@@ -107,6 +107,8 @@ const BASE_COST := {
 	K.SLUICE: [100, 120, 40, 0],
 	# Barbakan (#615, ADR 0200): od poziomu 16, jeden na zamek; głównie kamień. TYMCZASOWE
 	K.BARBICAN: [80, 150, 40, 0],
+	# Rawelin (#1256, ADR 0207): od poziomu 21, dzieło przed kurtyną. TYMCZASOWE
+	K.RAVELIN: [120, 100, 60, 6],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -122,7 +124,7 @@ const BASE_TIME_S := {
 	K.TAX_COLLECTOR: 60, K.STAKES: 10, K.ROPEMAKER: 40, K.FOUNDRY: 65, K.BASTION: 60, K.GOLD_MINE: 50,
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30, K.HERBALIST: 50,
 	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
-	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60,
+	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60, K.RAVELIN: 50,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -141,7 +143,7 @@ const REQUIRED_TECH := {
 	K.GOLD_FOUNDRY: "G31", K.EXCHANGE: "G33", K.DECOY_TOWER: "S6",
 	K.HERBALIST: "U13",
 	K.GLACIS: "O20", K.CASEMATE: "O21", K.REDOUBT: "O22", K.LUNETTE: "O22",
-	K.SALTPETRE_WORKS: "G10", K.HOSPITAL: "U7", K.SLUICE: "O10", K.BARBICAN: "O12",
+	K.SALTPETRE_WORKS: "G10", K.HOSPITAL: "U7", K.SLUICE: "O10", K.BARBICAN: "O12", K.RAVELIN: "O16",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -161,7 +163,7 @@ const FIRST_AGE := {
 	K.WATER_MOAT: 2, K.ROUND_TOWER: 2, K.GUNSMITH: 3, K.POWDER_HOUSE: 3, K.STAKES: 1, K.ROPEMAKER: 1,
 	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3, K.DECOY_TOWER: 2, K.HERBALIST: 2,
 	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
-	K.SALTPETRE_WORKS: 3, K.HOSPITAL: 2, K.SLUICE: 3, K.BARBICAN: 3,
+	K.SALTPETRE_WORKS: 3, K.HOSPITAL: 2, K.SLUICE: 3, K.BARBICAN: 3, K.RAVELIN: 4,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0182). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.
@@ -169,12 +171,13 @@ const BASTION_LIMIT_FIRST := 2
 ## Limit Fałszywych stanowisk na zamek od epoki III (#448, ADR 0188).
 const DECOY_LIMIT := 2
 ## Limity obrony na poziomach Dworu epoki rodzaju (#959, #1085), indeks = poziom w epoce − 1; przed tą epoką 0, po niej
-## ostatnia liczba. Kazamata jak Bastion, Reduta i Fort zewnętrzny 1, od VI.3 2, na VI.5 3. Dwór gracza przeskakuje od razu
+## ostatnia liczba. Kazamata jak Bastion, Reduta i Fort zewnętrzny 1, od VI.3 2, na VI.5 3, a Rawelin (#1256) tak samo w epoce V. Dwór gracza przeskakuje od razu
 ## na ostatni poziom epoki (ADR 0123), więc pośrednie liczby dotyczą zamków-botów. Fałszywe stanowisko (#448) ma stałe
 ## DECOY_LIMIT. TYMCZASOWE.
 const DEFENSE_LIMITS := {
 	K.BASTION: [BASTION_LIMIT_FIRST, 3, 4, 5, 6], K.CASEMATE: [2, 3, 4, 5, 6],
-	K.REDOUBT: [1, 1, 2, 2, 3], K.LUNETTE: [1, 1, 2, 2, 3], K.DECOY_TOWER: [DECOY_LIMIT],
+	K.REDOUBT: [1, 1, 2, 2, 3], K.LUNETTE: [1, 1, 2, 2, 3], K.RAVELIN: [1, 1, 2, 2, 3],
+	K.DECOY_TOWER: [DECOY_LIMIT],
 }
 ## Limit wytwórców (ADR 0150): 4 w każdej epoce Dworu, plus te same miejsca za złoto co w gospodarce. TYMCZASOWE.
 const CRAFT_LIMIT: Array[int] = [4, 4, 4, 4, 4, 4]
