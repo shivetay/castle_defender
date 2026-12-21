@@ -68,7 +68,9 @@ select is(private.castle_buildings_problem(pg_temp.castle('[[7, 66, 21, 2, 2, 2,
   'na kratce muru odrzucony');
 
 -- ---- limity (z placem budowy) ----
-select is((select array_agg(private.castle_buildings_problem(pg_temp.castle(pg_temp.row_of(v.n), v.manor)) is null order by v.ord)
+-- Dwór 30 to epoka VI: jej przejście wymaga O19 (`age_locked`)
+select is((select array_agg(private.castle_buildings_problem(pg_temp.castle(pg_temp.row_of(v.n), v.manor,
+      case when v.manor >= 26 then pg_temp.all_done() || '["O19"]'::jsonb else pg_temp.all_done() end)) is null order by v.ord)
     from (values (1, 1, 21), (2, 2, 21), (3, 2, 23), (4, 3, 24), (5, 3, 25), (6, 4, 25), (7, 3, 30), (8, 4, 30)) v(ord, n, manor)),
   '{t, f, t, f, t, f, t, f}'::boolean[], 'limity: 1 na V.1, 2 od V.3, 3 od V.5 i w epoce VI');
 select is(private.castle_buildings_problem(pg_temp.castle('[[7, 66, 0, 2, 2, 2, 2]]', 20)),
