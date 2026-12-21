@@ -42,7 +42,8 @@ select ok(has_function_privilege('service_role', 'private.wounded_percent(jsonb)
   'serwer woła procent rannych');
 
 -- ---- start ataku: procent z kopii zamku na serwerze ----
--- Zamek epoki III jak w `medic_tent_test.sql` (przechodzi zapis), potem serwer ustawia mu bez wyzwalaczy Dwór i Szpital 16.
+-- Zamek epoki III jak w `medic_tent_test.sql` (przechodzi zapis), z A12 i jego wymaganiami (przejście III → IV), potem
+-- serwer ustawia mu bez wyzwalaczy Dwór i Szpital 16.
 create function pg_temp.full(manor int, hospital int) returns jsonb language sql as $$
   select jsonb_build_object(
     'profile', jsonb_build_object('castle_name', 'Szpital'),
@@ -52,7 +53,8 @@ create function pg_temp.full(manor int, hospital int) returns jsonb language sql
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'queue', jsonb_build_object('orders', '[]'::jsonb),
     'research', jsonb_build_object('done',
-      '["O1", "G1", "G4", "G6", "A2", "A7", "A43", "G18", "G19", "G30", "G31", "U1", "U2", "U3", "U13", "U7", "G2", "G20"]'::jsonb),
+      '["O1", "G1", "G4", "G6", "A1", "A2", "A6", "A7", "A9", "A12", "A43", "G18", "G19", "G30", "G31", "U1", "U2", "U3", "U13", "U7",
+        "G2", "G20"]'::jsonb),
     'recruitment', jsonb_build_object('squads', '[[1, 0, 10], [2, 0, 10]]'::jsonb, 'orders', '[]'::jsonb),
     'goods', jsonb_build_object('amounts', to_jsonb(array(select 0 from generate_series(0, 43)))))
 $$;
@@ -83,6 +85,7 @@ insert into public.castles (player_id, map_seed, save_version, data)
 -- serwer ustawia zamek bez wyzwalaczy (stan zaufany): Dwór IV.1 i Szpital 16
 select set_config('session_replication_role', 'replica', true);
 update public.castles set data = pg_temp.full(16, 16) where player_id = '00000000-0000-0000-0000-0000000617a1';
+update public.players set age = 3 where id = '00000000-0000-0000-0000-0000000617a1';
 select set_config('session_replication_role', 'origin', true);
 
 delete from private.attack_verifications;
