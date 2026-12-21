@@ -27,7 +27,7 @@ extends RefCounted
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
 ## i A55 Rusznikarstwo. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622), A52 Draba (#623),
-## A54 Ogniomistrza (#625, ADR 0077), a Strzelec konny wejdzie w #624. G10 Saletra (epoka IV, wymaga A12) stawia
+## A54 Ogniomistrza (#625, ADR 0077), a A53 Strzelca konnego (#624, ADR 0198). G10 Saletra (epoka IV, wymaga A12) stawia
 ## Prochownię (#616, ADR 0077).
 ## G28 Podatki (#372, ADR 0090, epoka I, bez wymagań) stawia Poborcę podatkowego.
 ## G30 Kopalnia złota (#1036, ADR 0148, epoka I, ★ I → II, wymaga G4) stawia Kopalnię złota; pierwsze ogniwo łańcucha
@@ -112,7 +112,7 @@ const TECHS: Array = [
 	["A30", "Sztuka minierska", Branch.ATTACK, 2, false, ["A6"], "jednostka Górnik, manewr Podkop"],
 	["A24", "Pika", Branch.ATTACK, 3, false, ["A23"], "jednostka Pikinier (następca Halabardnika)"],
 	["A52", "Zaciąg drabów", Branch.ATTACK, 3, false, ["A48"], "jednostka Drab (następca Topornika)"],
-	["A53", "Strzelcy konni", Branch.ATTACK, 3, false, ["A8", "A7"], "jednostka Strzelec konny (efekt wkrótce)"],
+	["A53", "Strzelcy konni", Branch.ATTACK, 3, false, ["A8", "A7"], "jednostka Strzelec konny"],
 	["A54", "Ogniomistrzostwo", Branch.ATTACK, 3, false, ["A12", "A3"], "jednostka Ogniomistrz: garnki z prochem i smołą"],
 	["A55", "Puszkarstwo", Branch.ATTACK, 3, false, ["A12", "A48"], "budynek Puszkarz, jednostka Hakownik (następca Kusznika)"],
 	["A13", "Bombardy", Branch.ATTACK, 3, false, ["A12"], "jednostki Taraśnica i Bombarda"],

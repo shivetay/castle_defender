@@ -184,9 +184,10 @@ const SHIELD_WALL_PERCENT := 60
 const SHIELD_WALL_UNITS: Array[int] = [UnitTypes.Unit.SHIELDBEARER, UnitTypes.Unit.PAVISIER]
 ## Wolne przeładowanie (#467, ADR 0041): te jednostki uderzają co SLOW_RELOAD_PERCENT% ATTACK_COOLDOWN_TICKS.
 ## Hakownik też (#622, ADR 0072), a Muszkieter jak Hakownik (#963, ADR 0135) i Strzelec wyborowy jak Muszkieter
-## (#964, ADR 0136), a od #1087 (ADR 0179) Fizylier i Woltyżer.
+## (#964, ADR 0136), a od #1087 (ADR 0179) Fizylier i Woltyżer, a od #624 (ADR 0198) Strzelec konny z kuszą.
 const SLOW_RELOAD_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.ARQUEBUSIER,
-		UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR]
+		UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR,
+		UnitTypes.Unit.MOUNTED_CROSSBOWMAN]
 const SLOW_RELOAD_PERCENT := 200
 ## A17 Bagnet (#1087, ADR 0179): te jednostki biją wroga o 1 kratkę wręcz, o BAYONET_PERCENT% mocniej i bez wolnego
 ## przeładowania (Battle._with_bayonet). Nie ze stanowiska na murze ani w cel na stanowisku. TYMCZASOWE.
@@ -198,8 +199,8 @@ const SKIRMISH_LINE_UNITS: Array[int] = [UnitTypes.Unit.VOLTIGEUR]
 const SKIRMISH_LINE_PERCENT := 70
 ## Strzelcy obrońcy, którzy strzelają strzałami ze zbrojowni: bez strzał przeładowują 2× dłużej (#504).
 const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
-## Strzelcy obrońcy na bełtach ze zbrojowni: bez bełtów przeładowują 2× dłużej (#504).
-const BOLT_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN]
+## Strzelcy obrońcy na bełtach ze zbrojowni: bez bełtów przeładowują 2× dłużej (#504). Strzelec konny też (#624).
+const BOLT_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.MOUNTED_CROSSBOWMAN]
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
 ## Szarża: ×2 obrażeń w pierwszym uderzeniu. Kopijnik i Rycerz konny (#469, ADR 0091).
@@ -259,6 +260,15 @@ const SKIRMISHERS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
 const SKIRMISH_TRIGGER_CELLS := 1
 const SKIRMISH_JUMP_CELLS := 2
 const SKIRMISH_COOLDOWN_TICKS := 4 * TICK_HZ
+## Strzelec konny (#624, ADR 0198): strzał w ruchu. W każdym kroku, w którym kusza jest gotowa, a jego ruch nie był
+## strzałem, bije najbliższego wroga w zasięgu (Battle._shoot_on_the_move), więc strzał nie zatrzymuje jazdy. Z celów
+## w polu widzenia wybiera najpierw strzelca (klasa strzelecka), potem najbliższego wroga (Battle._enemy_for); bez
+## wrogów idzie jak konnica. Nie odskakuje.
+const MOUNTED_SHOOTERS: Array[int] = [UnitTypes.Unit.MOUNTED_CROSSBOWMAN]
+## Pierwsza wersja symulacji ze Strzelcem konnym (kod wersji gry, ADR 0008): wydanie 0.29.0. Starszy pack nie zna
+## jednostki 52, więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja
+## `*_mounted_crossbowman.sql`).
+const MOUNTED_CROSSBOWMAN_SIM_VERSION := 2900
 ## Jednostki, które nie biją budynków (#817): ani na drodze, ani jako cel manewru.
 const NO_BUILDING_UNITS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
 ## Pierwsza wersja symulacji z Harcownikiem (kod wersji gry, ADR 0008): wydanie 0.12.0. Starszy pack nie zna jednostki

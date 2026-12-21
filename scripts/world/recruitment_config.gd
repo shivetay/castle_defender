@@ -40,10 +40,10 @@ const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 3
 ## Rycerz konny 75 (#469), Harcownik 45 jak Jeździec (#817), Hajduk 35 (#961),
 ## Gwardzista 80 (#962), Muszkieter 80 jak Gwardzista (#963), Strzelec wyborowy 80 jak Muszkieter (#964),
 ## Cyrulik 60 jak Ogniomistrz (#470), Fizylier, Woltyżer i Grenadier po 100 (#1087), artyleria epoki VI po 120 (#1089),
-## Namiot medyka 600 (#642).
+## Namiot medyka 600 (#642), Strzelec konny 60 (#624).
 const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30, 20, 25, 75,
 		60, 80, 100, 120, 150, 30, 70, 75, 25, 60, 120, 120, 120, 90, 75, 45, 35, 80, 80, 80, 60, 100, 100, 100,
-		120, 120, 120, 120, 600]
+		120, 120, 120, 120, 600, 60]
 ## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i budynków klas z ARMY_PER_LEVEL (#89, #81, ADR 0168).
 ## Każdy poziom Dworu daje tyle miejsc, ile wpis jego epoki (indeks = epoka): 10 w epoce I, 8 w epoce II
 ## (#262), 6 w epoce III (ADR 0022), 5 w epoce IV (ADR 0060), 4 w epoce V (ADR 0126) i 3 w epoce VI (ADR 0182),
