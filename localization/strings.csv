@@ -204,6 +204,10 @@ Mistrz ognia,Fire master
 Mistrz pułapek,Trap master
 Mistrz taranów,Ram master
 Mistrz tarcz,Shield master
+Działomistrz,Gun master
+Hetman taboru,Wagon hetman
+Kondotier,Condottiero
+Starosta barbakanu,Barbican warden
 Mistrz łuku,Bow master
 Mokre skóry,Wet hides
 Mszany Gród,Mossy Fort
@@ -584,6 +588,10 @@ skrót:M. obl.,M. siege
 skrót:M. ognia,M. fire
 skrót:M. tar.,M. ram
 skrót:M. tarcz,M. shield
+skrót:Działom.,Gun m.
+skrót:Hetman,Hetman
+skrót:Kondot.,Condott.
+skrót:Starosta,B. ward.
 skrót:M. łuku,M. bow
 skrót:Machiny,Siege
 skrót:Magazyn,Store
@@ -1286,6 +1294,11 @@ Kusze +15% obrażeń,Crossbows +15% damage
 Żagwiarz +25% obrażeń w budynki,Firebrand +25% damage to buildings
 Wrota +25% wytrzymałości,Gates +25% durability
 Tarczownik -20% od strzał,Shieldbearer -20% from arrows
+Artyleria i działa +15% zasięgu,Artillery and guns +15% range
+Strzelcy za Wozem +20% obrażeń,Shooters behind Wagon +20% damage
+"Atak +1 szybk., piechota +5%","Attack +1 speed, infantry +5%"
+Barbakan i Brama +20% wytrz.,Barbican and Gate +20% dur.
+Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie.,The Wagon hetman's bonus goes only to shooters sheltered by a War wagon: at most the 4 nearest to each wagon.
 Wszyscy +1 szybkości,All +1 speed
 Wszyscy -15% od strzał,All -15% from arrows
 +10 morale za budynek/machinę,+10 morale per building/engine

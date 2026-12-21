@@ -740,6 +740,8 @@ static func good_entries() -> Array[Entry]:
 const GENERAL_UNIQUE := "Nagroda top 4 sezonu: zdobywa się go w drafcie, na stałe."
 const GENERAL_SHOP := "Do kupienia w Targu."
 const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
+## Reguła spoza danych (#111, ADR 0201): które oddziały dostają premię Hetmana taboru (Battle.war_wagon_covers).
+const GENERAL_WAGON_HETMAN := "Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie."
 ## Złoto na poziom 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
 const GENERAL_PVP_GOLD := "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
 const GENERAL_PERK_THEMES := "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto."
@@ -762,6 +764,8 @@ static func general_entries() -> Array[Entry]:
 			specs.append(Lang.t(Generals.SPEC_NAMES[spec]))
 		e.body.append(Lang.t("%s, najlepszy w: %s.") % [Ages.age_name(Generals.KIND_AGE[kind]), _join(specs)])
 		e.body.append(Lang.t("Perk: %s.") % Lang.t(Generals.MAIN_PERKS[kind]))
+		if kind == Generals.Kind.WAGON_HETMAN:
+			e.body.append(Lang.t(GENERAL_WAGON_HETMAN))
 		e.body.append(Lang.t("Temat perków: %s.") % Lang.t(Generals.THEME_NAMES[Generals.KIND_THEME[kind]]))
 		e.body.append(_general_source(kind))
 		out.append(e)
