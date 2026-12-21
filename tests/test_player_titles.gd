@@ -57,6 +57,7 @@ func test_catalog_like_server() -> bool:
 	_en()
 	assert_eq(PlayerTitles.title_name(100), "Grand Tester", "EN")
 	assert_eq(PlayerTitles.title_name(3), "Terror of Sieges", "EN ligowy")
+	assert_eq(PlayerTitles.title_name(2), "Iron Gate", "Żelazna Brama jak zamek bota: jeden klucz w strings.csv")
 	for id in _all_ids():
 		assert_true(PlayerTitles.title_name(id) != PlayerTitles.LEAGUE_NAMES[id] if PlayerTitles.is_league(id)
 				else PlayerTitles.title_name(id) != PlayerTitles.SPECIAL_NAMES[id - PlayerTitles.SPECIAL_FIRST],
@@ -104,6 +105,8 @@ func test_requests() -> bool:
 	assert_eq(TreasuryNet.player_title_request(4), {"action": "pick", "slot": "player_title", "title": 4}, "wybór")
 	assert_eq(TreasuryNet.player_title_request(-1), {"action": "pick", "slot": "player_title", "hidden": true},
 			"bez tytułu")
+	for bad: int in [6, 99, 103, 256, 1000]:
+		assert_eq(TreasuryNet.player_title_request(bad), TreasuryNet.player_title_request(-1), "id %d spoza katalogu: bez tytułu" % bad)
 	return true
 
 

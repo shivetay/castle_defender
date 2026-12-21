@@ -199,9 +199,9 @@ static func ornament_request(ornament: int) -> Dictionary:
 	return {"action": "pick", "slot": SLOT_ORNAMENT, "ornament": ornament}
 
 
-## Tytuł gracza `id` (#1292); -1: bez tytułu.
+## Tytuł gracza `id` (#1292); -1 i id spoza katalogu (PlayerTitles.valid): bez tytułu.
 static func player_title_request(id: int) -> Dictionary:
-	if id < 0:
+	if not PlayerTitles.valid(id):
 		return {"action": "pick", "slot": SLOT_PLAYER_TITLE, "hidden": true}
 	return {"action": "pick", "slot": SLOT_PLAYER_TITLE, "title": id}
 
