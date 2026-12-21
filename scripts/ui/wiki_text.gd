@@ -39,6 +39,11 @@ const SLUICE_TEXTS: Array[String] = ["Postawisz ją tylko bokiem przy Fosie zale
 const BARBICAN_TEXTS: Array[String] = ["Postawisz go tylko przed Bramą, od zewnątrz, dłuższym bokiem przy niej.",
 		"Taran najpierw rozbija Barbakan, a dopiero potem bramę. Własna konnica przejeżdża przez niego jak przez bramę.",
 		"Zburzony staje się szyją: wróg idzie po niej wolniej i co sekundę traci część zdrowia od obrońców bramy. Szyja działa, dopóki brama stoi."]
+## Rawelin (#1256, ADR 0207): miejsce, osłona muru przed kulami, uzbrojenie i limit.
+const RAVELIN_TEXTS: Array[String] = ["Stoi osobno przed murami, a grot sam patrzy od Dworu. Kurtyna się z nim nie łączy i nie ma tu stanowisk strzelców.",
+		"Póki stoi, kule wroga słabiej biją Mur, Bramę i baszty blisko niego. Drugi Rawelin obok nie osłania mocniej. Gdy padnie, osłona znika.",
+		"Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z działa.",
+		"Dwór epoki V pozwala na 1 Rawelin, od V.3 na 2, a od V.5 na 3."]
 ## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
 const AGE_VI_DEFENSE_TEXTS := {
 	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
@@ -440,6 +445,9 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.WET_POWDER_UNITS)))
 	if kind == BuildingTypes.Kind.BARBICAN:
 		for text in BARBICAN_TEXTS:
+			out.append(Lang.t(text))
+	if kind == BuildingTypes.Kind.RAVELIN:
+		for text in RAVELIN_TEXTS:
 			out.append(Lang.t(text))
 	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
 		out.append(Lang.t(text))

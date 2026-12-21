@@ -2351,7 +2351,7 @@ Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
 Cytadela,Citadel
 Rawelin,Ravelin
 System fortów zewnętrznych,Outer fort system
-budynek Rawelin (wkrótce),building Ravelin (soon)
+budynek Rawelin: osłania pobliski mur przed kulami,building Ravelin: shields the nearby wall from shot
 warunek przejścia V → VI,needed for V → VI
 Karabin,Carbine
 Granat,Grenade
@@ -2732,3 +2732,9 @@ Tytuły,Titles
 Pionier,Pioneer
 "Na ekranie %s, w zakładce %s, wybierasz tytuł gracza, np. „%s”. Widać go złotą linią w okienku władcy i na karcie celu.","On the %s screen, in the %s tab, you pick a player title, e.g. ""%s"". It shows as a gold line in the ruler window and on the target card."
 "Tytuł gracza dostajesz za ligę, w której kończysz sezon, razem z tytułami lig niższych, albo od admina. Zostaje na zawsze i niczego w walce nie zmienia. Tytuł ligi ze Skarbca to osobna nagroda.","You earn a player title for the league you finish the season in, along with the titles of lower leagues, or from the admin. It stays forever and changes nothing in battle. The league title from the Treasury is a separate reward."
+skrót:Rawelin,Ravelin
+"Dzieło przed murem: póki stoi, kule słabiej biją pobliski Mur, Bramę i baszty","An outwork before the wall: while it stands, shot hits the nearby Wall, Gate and towers less hard"
+"Stoi osobno przed murami, a grot sam patrzy od Dworu. Kurtyna się z nim nie łączy i nie ma tu stanowisk strzelców.","It stands alone in front of the walls, and its tip always points away from the Manor. The curtain does not join it and it has no posts for shooters."
+"Póki stoi, kule wroga słabiej biją Mur, Bramę i baszty blisko niego. Drugi Rawelin obok nie osłania mocniej. Gdy padnie, osłona znika.","While it stands, enemy shot hits the Wall, Gate and towers near it less hard. A second Ravelin nearby does not shield more. When it falls, the shield is gone."
+"Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z działa.","It shoots arrows and, once Gunports is researched and a Powder house is ready, a gun."
+"Dwór epoki V pozwala na 1 Rawelin, od V.3 na 2, a od V.5 na 3.","An age V Manor allows 1 Ravelin, 2 from V.3 and 3 from V.5."

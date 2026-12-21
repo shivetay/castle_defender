@@ -28,7 +28,7 @@ const PLAIN_KINDS: Array[int] = [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Ki
 ## bo głów nie mają w żadnej epoce (dress).
 const HEADLESS_KINDS: Array[int] = [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.GATE, BuildingTypes.Kind.POWDER_HOUSE,
 		BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.GLACIS,
-		BuildingTypes.Kind.REDOUBT, BuildingTypes.Kind.LUNETTE]
+		BuildingTypes.Kind.REDOUBT, BuildingTypes.Kind.LUNETTE, BuildingTypes.Kind.RAVELIN]
 ## Od tego poziomu epoki domy mają głowy smoków (w epokach IV–VI od pierwszego).
 const HEADS_LEVEL := 4
 ## Co która kratka wału i muru ma tarczę w każdej epoce.

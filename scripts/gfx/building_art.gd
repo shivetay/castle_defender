@@ -51,7 +51,7 @@ static func can_lean(kind: int) -> bool:
 ## Pozostałe budynki MVP (#35), rysowane w MvpBuildingArt, budynki epoki II z #102 (AgeIiBuildingArt)
 ## i wytwórcy epoki III z #462–#465 i #470, Szpital (#642) oraz Fosa wodna z #446 i Baszta okrągła z #444 (AgeIiiBuildingArt).
 ## Kapliczka i Kaplica (#391) oraz Częstokół (#390) też rysują się w AgeIiBuildingArt, a Rusznikarnia (#620) i Prochownia (#616)
-## w AgeIvBuildingArt. Odlewnia dział (#960) i Bastion (#959) rysują się w AgeVBuildingArt, a obrona epoki VI (#1085)
+## w AgeIvBuildingArt. Odlewnia dział (#960), Bastion (#959) i Rawelin (#1256) rysują się w AgeVBuildingArt, a obrona epoki VI (#1085)
 ## w AgeViBuildingArt. Śluza (#1273): SluiceArt, a Barbakan (#615): BarbicanArt. Fałszywe stanowisko (#448): _draw_decoy.
 static func has_own_art(kind: int) -> bool:
 	return AgeViBuildingArt.KINDS.has(kind) or kind in [BuildingTypes.Kind.DRY_MOAT, BuildingTypes.Kind.WATER_MOAT, BuildingTypes.Kind.MOUND, BuildingTypes.Kind.FARM,
@@ -61,6 +61,7 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
 			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.NOTICE_BOARD,
 			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION,
+			BuildingTypes.Kind.RAVELIN,
 			BuildingTypes.Kind.DECOY_TOWER, BuildingTypes.Kind.HERBALIST, BuildingTypes.Kind.HOSPITAL,
 			BuildingTypes.Kind.SLUICE, BuildingTypes.Kind.BARBICAN]
 
@@ -270,6 +271,14 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 			VikingBuildingArt.dress(img, look, kind, lean, v)
 		var rest := BuildingTypes.State.CRACKED if state == BuildingTypes.State.BREACHED else state
 		_apply_state(img, kind, rest, mask, level)
+		return img
+	if kind == BuildingTypes.Kind.RAVELIN:
+		# Rawelin (#1256): grot z maski (BuildGrid.wall_mask, zawsze od Dworu), stoi osobno, więc z obrysem
+		AgeVBuildingArt.draw_ravelin(img, Ages.local_level(level), mask)
+		if look != null:
+			VikingBuildingArt.dress(img, look, kind, lean, v)
+		_apply_state(img, kind, state, mask, level)
+		_outline_and_light(img)
 		return img
 	if AgeVBuildingArt.draws(kind, level):
 		# budowle epoki V (#960): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
@@ -1859,7 +1868,7 @@ static func shadow_offset(kind: int) -> Vector2i:
 	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET,
 			BuildingTypes.Kind.NOTICE_BOARD, BuildingTypes.Kind.BASTION, BuildingTypes.Kind.REDOUBT,
-			BuildingTypes.Kind.LUNETTE]:
+			BuildingTypes.Kind.LUNETTE, BuildingTypes.Kind.RAVELIN]:
 		return Vector2i(1, 1)
 	if BuildingTypes.is_tower(kind) or kind in [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.WATCHTOWER,
 			BuildingTypes.Kind.SIGNAL_TOWER]:
