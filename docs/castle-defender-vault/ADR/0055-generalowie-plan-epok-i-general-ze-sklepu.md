@@ -1,6 +1,6 @@
 # ADR 0055: Generałowie: 3 na epokę, generał ze sklepu za złoto, imię i portret
 
-- **Status:** przyjęty; generałów tylko za pieniądze dodaje [[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]; od epoki IV 2 zwykłych i 2 ze sklepu: [[ADR/0201-generalowie-epoki-iv-dwoch-zwyklych-dwoch-ze-sklepu|ADR 0201]]
+- **Status:** przyjęty; generałów tylko za pieniądze dodaje [[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]; od epoki IV 2 zwykłych i 2 ze sklepu oraz imiona słowiańskie albo frankijskie: [[ADR/0201-generalowie-epoki-iv-dwoch-zwyklych-dwoch-ze-sklepu|ADR 0201]]
 - **Data:** 2026-12-02
 - **Issue:** #589
 
