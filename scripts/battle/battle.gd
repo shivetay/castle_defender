@@ -192,6 +192,12 @@ var stakes: Dictionary[Vector2i, int] = {}
 var glacis: Dictionary[Vector2i, int] = {}
 ## Śluza obrońcy (#1273, ADR 0196): id budynku bitwy albo 0. Stoi jedna na zamek, a moczy proch na całej fosie wodnej (_soak).
 var sluice := 0
+## Barbakan obrońcy (#615, ADR 0199): id budynku bitwy → id Bramy bitwy, przed którą stoi (BuildGrid.barbican_gate). Taran
+## rozbija go przed tą bramą (_ram_act), a konnica obrońcy jedzie przez niego jak przez bramę (_walk).
+var _barbican_gate: Dictionary[int, int] = {}
+## Szyja (#615): kratki zburzonego Barbakanu → id jego Bramy. Atakujący idzie po nich wolniej i co sekundę traci HP, póki
+## brama stoi (_in_neck). Wchodzi do skrótu stanu.
+var neck: Dictionary[Vector2i, int] = {}
 ## Kładki Cieśli (#105, ADR 0046): kratki fosy (suchej albo wodnej), na których atakujący już nie zwalnia, a kolce O3
 ## nie ranią. Postęp budowy: kratka → ile ticków już pracowano (raz na tick, ilu by Cieśli nie było) i tick
 ## ostatniej pracy. Wszystko wchodzi do skrótu stanu.
@@ -410,6 +416,11 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		b.structures[id] = s
 		if s.kind == BuildingTypes.Kind.SLUICE:
 			b.sluice = id
+	for id: int in b.structures:
+		if b.structures[id].kind == BuildingTypes.Kind.BARBICAN:
+			var gate := grid.barbican_gate(b.structures[id].rect)
+			if b.structures.has(gate):
+				b._barbican_gate[id] = gate
 	b._link_mounds()
 	b._setup_astar()
 	b._spawn = spawn
@@ -883,6 +894,8 @@ func step() -> void:
 		_moat_spikes()
 	if not stakes.is_empty() and tick % BattleConfig.TICK_HZ == 0:
 		_stakes_wound()
+	if not neck.is_empty() and tick % BattleConfig.TICK_HZ == 0:
+		_neck_wound()
 	if tick % (BattleConfig.MACHICOLATION_EVERY_S * BattleConfig.TICK_HZ) == 0 and has_tech(Side.DEFENDER, "O9"):
 		_machicolations()
 	if tick % (RulerPerks.HEALER_EVERY_S * BattleConfig.TICK_HZ) == 0 and RulerPerks.heals(ruler_perk(Side.ATTACKER)):
@@ -1173,6 +1186,9 @@ func checksum() -> int:
 	for c: Vector2i in glacis:  # bez Stoku (#1085) stare sumy bez zmian
 		h = _mix(h, c.x * 256 + c.y)
 		h = _mix(h, glacis[c] + 1085)
+	for c: Vector2i in neck:  # tylko po zburzeniu Barbakanu (#615): stare sumy bez zmian
+		h = _mix(h, c.x * 256 + c.y + 615)
+		h = _mix(h, neck[c])
 	for c: Vector2i in bridges:
 		h = _mix(h, c.x * 256 + c.y + 65536)
 	for c: Vector2i in _bridge_work:
@@ -1231,7 +1247,8 @@ func _setup_astar() -> void:
 			if _terrain.get_tile(c) == TerrainMap.Tile.WATER or obstacles.has(c):
 				_ram_astar.set_point_solid(c, true)
 				_rider_astar.set_point_solid(c, true)
-			elif id != 0 and structures.has(id) and structures[id].kind != BuildingTypes.Kind.GATE:
+			elif id != 0 and structures.has(id) and structures[id].kind != BuildingTypes.Kind.GATE \
+					and not _barbican_gate.has(id):
 				_ram_astar.set_point_solid(c, true)
 				_rider_astar.set_point_solid(c, true)
 			elif water_moat.has(c):
@@ -1918,8 +1935,9 @@ func _walk(f: Fighter, goal: Vector2i, px: int, py: int, breach: bool, grid: ASt
 	elif next != goal:
 		return  # brak drogi
 	var blocker := _structure_at(next)
-	if blocker != null and f.side == Side.DEFENDER and grid == _rider_astar and blocker.kind == BuildingTypes.Kind.GATE:
-		blocker = null  # wypad konnicy (#20): własna brama to przejście
+	if blocker != null and f.side == Side.DEFENDER and grid == _rider_astar \
+			and (blocker.kind == BuildingTypes.Kind.GATE or _barbican_gate.has(blocker.id)):
+		blocker = null  # wypad konnicy (#20): własna brama i Barbakan przed nią (#615) to przejście
 	if blocker != null:
 		# budynek na drodze: z sąsiedniej kratki burzy go atakujący z atakiem
 		if breach and UnitTypes.attack(f.unit) > 0 \
@@ -1966,6 +1984,9 @@ func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 	elif f.side == Side.ATTACKER and moat.has(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * BattleConfig.MOAT_SPEED_PERCENT / 100)
+	elif f.side == Side.ATTACKER and _in_neck(f.cell()):
+		@warning_ignore("integer_division")
+		step_len = maxi(1, step_len * BattleConfig.NECK_SPEED_PERCENT / 100)  # szyja Barbakanu (#615)
 	if _on_stakes(f):
 		# Częstokół (#390): konnica atakującego wolniej, razem z kolczatkami (50% × 50%)
 		@warning_ignore("integer_division")
@@ -2287,11 +2308,11 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
-## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy. Garnek
+## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy i Barbakan (#615). Garnek
 ## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT). Ogień stromy (STEEP_FIRE_UNITS) słabiej bije
 ## Kazamatę, a granat mocniej Kazamatę i Redutę (#1085, ADR 0180).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
-	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE:
+	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE and kind != BuildingTypes.Kind.BARBICAN:
 		return 0
 	if BattleConfig.WALL_ONLY.has(unit) and not _breach_kind(kind):
 		return 0  # Trebusz (#105) i Bombarda (#626) biją tylko mury, palisady i bramy
@@ -2392,6 +2413,7 @@ func _ram_act(f: Fighter, target_gate: Structure = null) -> void:
 	var gate := target_gate if target_gate != null and target_gate.hp > 0 else _nearest_gate(f)
 	if gate == null:
 		return
+	gate = _barbican_before(gate)
 	var gx := (gate.rect.position.x * 2 + gate.rect.size.x) * BattleConfig.SUB / 2
 	var gy := (gate.rect.position.y * 2 + gate.rect.size.y) * BattleConfig.SUB / 2
 	var reach := (maxi(gate.rect.size.x, gate.rect.size.y) + 2) * BattleConfig.SUB / 2
@@ -2412,6 +2434,14 @@ func _ram_act(f: Fighter, target_gate: Structure = null) -> void:
 		f.path_index += 1
 		return
 	_move_toward(f, tx, ty)
+
+
+## Żywy Barbakan przed Bramą `gate` (#615): Taran rozbija go najpierw; bez niego sama brama.
+func _barbican_before(gate: Structure) -> Structure:
+	for id: int in _barbican_gate:
+		if _barbican_gate[id] == gate.id and structures[id].hp > 0:
+			return structures[id]
+	return gate
 
 
 func _nearest_gate(f: Fighter) -> Structure:
@@ -2452,6 +2482,10 @@ func _destroy(s: Structure) -> void:
 			_ram_astar.set_point_solid(Vector2i(x, y), false)
 			_rider_astar.set_point_solid(Vector2i(x, y), false)
 			_retreat_astar.set_point_solid(Vector2i(x, y), false)
+	if _barbican_gate.has(s.id):
+		for y in range(s.rect.position.y, s.rect.end.y):
+			for x in range(s.rect.position.x, s.rect.end.x):
+				neck[Vector2i(x, y)] = _barbican_gate[s.id]  # przedbramie staje się szyją (#615)
 	for f in fighters:
 		f.repath_in = 0  # wyłom zmienia najkrótszą drogę
 	if BattleConfig.POWDER_BLAST_KINDS.has(s.kind) and not s.exploded:
@@ -5138,6 +5172,23 @@ func _moat_spikes() -> void:
 		var c := f.cell()
 		if moat.has(c) and not bridges.has(c):  # na kładce Cieśli (#105) kolce nie ranią
 			_hurt(f, spike_damage(moat[c]))
+
+
+## Szyja Barbakanu (#615, ADR 0199): co sekundę każdy żywy atakujący na kratce szyi (poza pokładem machiny) traci
+## BattleConfig.NECK_HP_PERCENT% pełnej wytrzymałości, co najmniej 1, w stałej kolejności jednostek. Strzałę widać od bramy.
+func _neck_wound() -> void:
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0 or not _in_neck(f.cell()):
+			continue
+		@warning_ignore("integer_division")
+		_hurt(f, maxi(1, max_hp_of(f) * BattleConfig.NECK_HP_PERCENT / 100))
+		var origin := structure_origin(structures[neck[f.cell()]].rect)
+		_record(Fx.SHOT, FX_TOWER, origin.x, origin.y, f.x, f.y)
+
+
+## Czy kratka `c` to szyja zburzonego Barbakanu, którego Brama jeszcze stoi (#615).
+func _in_neck(c: Vector2i) -> bool:
+	return neck.has(c) and structures[neck[c]].hp > 0
 
 
 ## Częstokół (#390, ADR 0092): co sekundę każda żywa konnica atakującego na kratce Częstokołu traci

@@ -63,6 +63,8 @@ const KIND_HP_PERCENT := {
 	BuildingTypes.Kind.KEEP: 600,
 	## Kopiec (#35): usypana ziemia, trudna do rozkopania.
 	BuildingTypes.Kind.MOUND: 300,
+	## Barbakan (#615, ADR 0199): przedbramie mocniejsze od Bramy. TYMCZASOWE.
+	BuildingTypes.Kind.BARBICAN: 250,
 }
 ## Zdobycie donżonu (#120): piechota atakującego stoi przy nim tyle sekund bez obrońców w pobliżu.
 const CAPTURE_S := 10
@@ -498,6 +500,11 @@ const WATER_MOAT_SPEED_PERCENT := 25
 ## WATER_MOAT_EXPOSED_STEP punkt procentowy więcej z każdym poziomem, do 29% na VI.5 (#1271, ADR 0195). TYMCZASOWE.
 const WATER_MOAT_EXPOSED_PERCENT := 10
 const WATER_MOAT_EXPOSED_STEP := 1
+## Szyja Barbakanu (#615, ADR 0199): po zburzeniu Barbakanu atakujący na jego kratkach idzie z NECK_SPEED_PERCENT%
+## szybkości i co sekundę traci NECK_HP_PERCENT% pełnej wytrzymałości (co najmniej 1), póki stoi Brama, przed którą stał
+## Barbakan. Na każdym poziomie tak samo. TYMCZASOWE.
+const NECK_SPEED_PERCENT := 50
+const NECK_HP_PERCENT := 2
 ## Śluza (#1273, ADR 0196): póki stoi, atakujący z bronią na proch (WET_POWDER_UNITS) moczy go w fosie wodnej. Z mokrym
 ## prochem nie strzela, tylko bije wręcz (Battle.wet_melee), jeszcze WET_POWDER_TICKS ticków po wyjściu z wody na IV.1
 ## (3 s) i o WET_POWDER_STEP_TICKS (0,2 s) dłużej z każdym poziomem, do 5,8 s na VI.5. Artyleria strzela dalej. TYMCZASOWE.
