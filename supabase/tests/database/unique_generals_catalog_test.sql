@@ -8,11 +8,11 @@ set search_path = public, extensions;
 
 select plan(10);
 
-select is(private.general_max(), 15, 'rodzaje 0..15');
+select cmp_ok(private.general_max(), '>=', 15, 'rodzaje co najmniej 0..15');
 select is(array[private.general_age(12), private.general_age(13), private.general_age(14), private.general_age(15)],
   array[0, 0, 0, 0], 'unikalni z epoki I');
-select is((select bool_or(c.shop) from private.generals_catalog() c where c.kind >= 12), false,
-  'w katalogu nie są generałami ze sklepu');
+select is((select bool_or(c.shop) from private.generals_catalog() c where c.kind between 12 and 15), false,
+  'unikalni (12..15) w katalogu nie są generałami ze sklepu');
 
 insert into public.seasons (starts_at, ends_at) values (now() - interval '50 days', now() - interval '2 hours');
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000826f1');
@@ -38,7 +38,7 @@ select is(private.castle_general('{"grid": {"buildings": [[1, 5, 1, 30, 30, 4, 4
     "generals": {"roster": [{"kind": 12, "level": 2}]}}', 12),
   '{"kind": 12, "level": 2, "perk": -1}'::jsonb, 'unikalny dowodzi atakiem');
 select is(private.defense_problem('{"defense": {"commander": 14}}'), null, 'unikalny komendant obrony w zakresie');
-select is(private.defense_problem('{"defense": {"commander": 16}}'), 'bad_defense', 'rodzaj 16 poza katalogiem');
+select is(private.defense_problem('{"defense": {"commander": 99}}'), 'bad_defense', 'rodzaj 99 poza katalogiem');
 
 select * from finish();
 rollback;

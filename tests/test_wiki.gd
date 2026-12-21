@@ -160,6 +160,14 @@ func test_general_source() -> bool:
 	return true
 
 
+## Hetman taboru (#111): hasło mówi, którzy strzelcy dostają premię; inni generałowie tego zdania nie mają.
+func test_wagon_hetman_rule() -> bool:
+	var entries := WikiText.entries(S.GENERALS)
+	assert_true(_text(_find(entries, "Hetman taboru")).contains(WikiText.GENERAL_WAGON_HETMAN), "reguła przy Hetmanie")
+	assert_true(not _text(_find(entries, "Kondotier")).contains(WikiText.GENERAL_WAGON_HETMAN), "nie przy Kondotierze")
+	return true
+
+
 ## Tematy perków generałów (#1184): każdy generał podaje swój temat, a dział mówi o wyborze i opłacie za zmianę.
 func test_general_perk_themes() -> bool:
 	var entries := WikiText.entries(S.GENERALS)

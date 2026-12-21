@@ -530,22 +530,24 @@ func _assault_squads(side: int) -> Array[int]:
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
 ## palisada i Kopiec z komendantem Budowniczym kopców (#31), a baszta przy Kopcu i Kopiec ze Strażnikiem motte
 ## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789), a brama ze Strażnikiem bramy (#826), a budynki
-## poza umocnieniami i Kopcem z perkiem Mocne domy (#1184). Zawsze od
+## poza umocnieniami i Kopcem z perkiem Mocne domy (#1184), a Barbakan i brama ze Starostą barbakanu (#111). Zawsze od
 ## bazowej wytrzymałości, więc ponowne wywołanie nie mnoży premii drugi raz (review #187).
 func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
 	var motte := general_is(Side.DEFENDER, Generals.Kind.MOTTE_WARDEN)
 	var castellan := general_is(Side.DEFENDER, Generals.Kind.CASTELLAN)
 	var warden := general_is(Side.DEFENDER, Generals.Kind.GATE_WARDEN)
+	var barbican_warden := general_is(Side.DEFENDER, Generals.Kind.BARBICAN_WARDEN)
 	var houses := general_perk(Side.DEFENDER, Generals.Perk.STRONG_HOUSES)
 	for id: int in structures:
 		var st := structures[id]
 		var motte_part := motte and is_motte(st)
 		var castellan_part := castellan and fortification(st.kind)
 		var gate_part := warden and st.kind == BuildingTypes.Kind.GATE
+		var barbican_part := barbican_warden and (st.kind == BuildingTypes.Kind.GATE or st.kind == BuildingTypes.Kind.BARBICAN)
 		var house_part := houses and not fortification(st.kind) and st.kind != BuildingTypes.Kind.MOUND
 		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part or castellan_part
-				or gate_part or house_part):
+				or gate_part or house_part or barbican_part):
 			continue
 		st.max_hp = st.base_hp
 		if house_part:
@@ -554,6 +556,9 @@ func _fortify() -> void:
 		if gate_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.GATE_WARDEN_HP_PERCENT / 100
+		if barbican_part:
+			@warning_ignore("integer_division")
+			st.max_hp = st.max_hp * Generals.BARBICAN_WARDEN_HP_PERCENT / 100
 		if castellan_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.CASTELLAN_HP_PERCENT / 100
@@ -827,6 +832,8 @@ func _base_step(f: Fighter) -> int:
 	var speed := UnitTypes.speed(f.unit)
 	if general_perk(f.side, Generals.Perk.FAST_MARCH):
 		speed += Generals.FAST_MARCH_SPEED  # Szybki marsz (#31): +1 szybkości
+	if f.side == Side.ATTACKER and general_is(Side.ATTACKER, Generals.Kind.CONDOTTIERO):
+		speed += Generals.CONDOTTIERO_SPEED  # Kondotier (#111): oddziały ataku +1 szybkości
 	if f.side == Side.ATTACKER:
 		speed += Rulers.attack_speed(f.unit, ruler_of(Side.ATTACKER))  # Jarl (#1213): lekka piechota +1
 	var step_len := speed * BattleConfig.SPEED_SUB_PER_TICK
@@ -846,7 +853,8 @@ func _base_step(f: Fighter) -> int:
 	return step_len
 
 
-## Zasięg ataku jednostki w kratkach: z UnitTypes, a łuki strony z A2 Łuk kompozytowy +20% (#12). Jednostka z salwą
+## Zasięg ataku jednostki w kratkach: z UnitTypes, a łuki strony z A2 Łuk kompozytowy +20% (#12), a artyleria strony
+## z Działomistrzem +15%, co najmniej +1 kratka (#111, Generals.gunner_range). Jednostka z salwą
 ## (BattleConfig.VOLLEY_UNITS, #961) po pierwszym uderzeniu walczy wręcz.
 func range_of(f: Fighter) -> int:
 	if f.wet > 0:
@@ -857,6 +865,8 @@ func range_of(f: Fighter) -> int:
 	if (f.unit == UnitTypes.Unit.ARCHER or f.unit == UnitTypes.Unit.REFLEX_ARCHER) and has_tech(f.side, "A2"):
 		@warning_ignore("integer_division")
 		r = r * doctrine_percent(f.side, "A2", BattleConfig.A2_RANGE_PERCENT) / 100
+	if BattleConfig.ARTILLERY.has(f.unit) and general_is(f.side, Generals.Kind.MASTER_GUNNER):
+		r = Generals.gunner_range(r)
 	return r
 
 
@@ -2211,6 +2221,9 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = dmg * BattleConfig.GAMBESON_MELEE_PERCENT / 100
 	if _infantry(f.unit) and general_is(f.side, Generals.Kind.CHIEF):
 		dmg = dmg * Generals.CHIEF_DAMAGE_PERCENT / 100  # Wódz drużyny (#31): piechota +10%
+	if f.side == Side.ATTACKER and _infantry(f.unit) and general_is(f.side, Generals.Kind.CONDOTTIERO):
+		@warning_ignore("integer_division")
+		dmg = dmg * Generals.CONDOTTIERO_INFANTRY_PERCENT / 100  # Kondotier (#111): piechota ataku +5%
 	if ranged and f.side == Side.DEFENDER and f.wall != 0 and general_is(f.side, Generals.Kind.MOTTE_WARDEN) \
 			and is_motte(structures.get(f.wall) as Structure):
 		@warning_ignore("integer_division")
@@ -2224,7 +2237,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = Rulers.arrow_damage(dmg, enemy.unit, ruler_of(enemy.side))  # Konung (#1213): ciężka piechota od strzał
 	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
 		dmg = exposed_damage(enemy, dmg)  # Stok (#1085) i fosa wodna (#1271): strzały i kule, nie granaty
-	dmg = _innate_damage(f, _bow_master(f, _crossbow_master(f, dmg)))
+	dmg = _innate_damage(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, dmg))))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
@@ -2244,6 +2257,15 @@ func _bow_master(f: Fighter, dmg: int) -> int:
 	if BattleConfig.BOW_MASTER_UNITS.has(f.unit) and general_is(f.side, Generals.Kind.BOW_MASTER):
 		@warning_ignore("integer_division")
 		return dmg * Generals.BOW_MASTER_PERCENT / 100
+	return dmg
+
+
+## Hetman taboru (#111): strzelec atakującego osłaniany przez Wóz wojenny (war_wagon_covers) bije o WAGON_HETMAN_PERCENT%
+## mocniej (jednostki i budynki). Najpierw generał, bo szukanie wozu kosztuje.
+func _wagon_hetman(f: Fighter, dmg: int) -> int:
+	if f.side == Side.ATTACKER and general_is(f.side, Generals.Kind.WAGON_HETMAN) and war_wagon_covers(f):
+		@warning_ignore("integer_division")
+		return dmg * Generals.WAGON_HETMAN_PERCENT / 100
 	return dmg
 
 
@@ -2332,7 +2354,7 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 	if f.unit == UnitTypes.Unit.FIRE_RAISER and general_is(f.side, Generals.Kind.FIRE_LORD):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.FIRE_LORD_PERCENT / 100  # Mistrz ognia (#826): Podpalacz w budynki
-	dmg = _innate_damage(f, _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg))))
+	dmg = _innate_damage(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg)))))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
@@ -5046,9 +5068,18 @@ func gun_supplied() -> bool:
 	return false
 
 
+## Zasięg działa w budynku obrońcy `s` w kratkach (BattleConfig.tower_gun_range), z komendantem Działomistrzem +15%,
+## co najmniej +1 kratka (#111, Generals.gunner_range).
+func gun_range(s: Structure) -> int:
+	var r := BattleConfig.tower_gun_range(s.kind)
+	if general_is(Side.DEFENDER, Generals.Kind.MASTER_GUNNER):
+		return Generals.gunner_range(r)
+	return r
+
+
 ## Cel działa w baszcie `s` (#629, ADR 0081) albo null: bez miejsca na działo albo bez Prochowni (poza
 ## OWN_POWDER_KINDS) nikt; inaczej
-## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w pierścieniu TOWER_GUN_MIN_RANGE–tower_gun_range
+## najbliższa machina atakującego (BattleConfig.TOWER_GUN_PRIORITY) w pierścieniu TOWER_GUN_MIN_RANGE–gun_range
 ## kratek od środka baszty (#751),
 ## a bez niej najbliższy atakujący (bez jadących w Wieży oblężniczej). Przy remisie wcześniejszy na liście jednostek.
 ## Osłona (#106) przejmuje kulę jak strzałę wieży.
@@ -5056,7 +5087,7 @@ func gun_target(s: Structure) -> Fighter:
 	if gun_slots(s) <= 0 or not (BattleConfig.OWN_POWDER_KINDS.has(s.kind) or gun_supplied()):
 		return null
 	var origin := structure_origin(s.rect)
-	var r := BattleConfig.tower_gun_range(s.kind) * BattleConfig.SUB
+	var r := gun_range(s) * BattleConfig.SUB
 	var m := BattleConfig.TOWER_GUN_MIN_RANGE * BattleConfig.SUB
 	var best: Fighter = null
 	var best_d := 0

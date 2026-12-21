@@ -368,6 +368,10 @@ general.bow_master,generałowie,Mistrz łuku,M. łuku,Bow master,M. bow,OK,EN dr
 general.fire_lord,generałowie,Mistrz ognia,M. ognia,Fire master,M. fire,OK,EN draft,34,29,,
 general.gate_warden,generałowie,Strażnik bramy,Str. br.,Gate warden,G. ward.,OK,EN draft,30,32,,
 general.shield_master,generałowie,Mistrz tarcz,M. tarcz,Shield master,M. shield,OK,EN draft,34,39,,
+general.master_gunner,generałowie,Działomistrz,Działom.,Gun master,Gun m.,OK,EN draft,,,,#111
+general.wagon_hetman,generałowie,Hetman taboru,Hetman,Wagon hetman,Hetman,OK,EN draft,,,,#111
+general.condottiero,generałowie,Kondotier,Kondot.,Condottiero,Condott.,OK,EN draft,,,,#111
+general.barbican_warden,generałowie,Starosta barbakanu,Starosta,Barbican warden,B. ward.,OK,EN draft,,,,#111
 general_perk.0,generałowie,Szybki marsz,,Forced march,,OK,EN draft,56,58,,
 general_perk.1,generałowie,Ostrożny,,Cautious,,OK,EN draft,37,37,,
 general_perk.2,generałowie,Natchniony,,Inspired,,OK,EN draft,46,37,,
