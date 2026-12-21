@@ -117,6 +117,9 @@ class Offer:
 	var ad := false
 	var daily_limit := 0
 	var used_today := 0
+	## Odnowienie oferty za reklamę w minutach (ADR 0202, np. raz na 7 dni); po nagrodzie `ready_at_ms` mówi, kiedy wróci.
+	## 0: bez odnowienia, tylko limit doby.
+	var cooldown_minutes := 0
 	## Paczka złota za pieniądze (#894): produkt Google Play, cena z Google („12,99 PLN”) i limit na tydzień.
 	var product := ""
 	var price_text := ""

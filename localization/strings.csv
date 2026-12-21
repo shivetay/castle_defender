@@ -2653,3 +2653,6 @@ skrót:Barbakan,Barbican
 "Postawisz go tylko przed Bramą, od zewnątrz, dłuższym bokiem przy niej.","You can only place it in front of a Gate, on the outside, with its long side against it."
 "Taran najpierw rozbija Barbakan, a dopiero potem bramę. Własna konnica przejeżdża przez niego jak przez bramę.","A ram breaks the Barbican first and only then the gate. Your own cavalry rides through it like through the gate."
 "Zburzony staje się szyją: wróg idzie po niej wolniej i co sekundę traci część zdrowia od obrońców bramy. Szyja działa, dopóki brama stoi.","Once destroyed it becomes a neck: foes move slower on it and lose some health every second to the gate's defenders. The neck works as long as the gate stands."
+Do końca budowy: %s,Until the build ends: %s
+Reszta skrócenia przepadnie,The rest of the speed-up is lost
+Oferta jeszcze się nie odnowiła,The offer has not renewed yet

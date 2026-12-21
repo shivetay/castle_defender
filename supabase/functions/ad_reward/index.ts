@@ -38,6 +38,8 @@ const ERRORS: Record<string, number> = {
   too_many_pending: 429,
   // oferta wozu kupca odebrana już w tej wizycie (ADR 0174)
   bought: 409,
+  // oferta z odnowieniem jeszcze się nie odnowiła (ADR 0202)
+  cooldown: 409,
   offer_unavailable: 404,
   player_not_found: 404,
 };

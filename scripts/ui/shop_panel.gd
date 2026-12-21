@@ -77,6 +77,9 @@ const PRICE_LABEL := "%d Zł"
 const CONFIRM_QUESTION := "Kupić za %d Zł?"
 const CONFIRM_BUY_LABEL := "Kup"
 const CONFIRM_CANCEL_LABEL := "Anuluj"
+## Okienko przed reklamą skrócenia z odnowieniem (ADR 0202), gdy budowie zostało mniej niż daje skrócenie.
+const WASTE_LEFT := "Do końca budowy: %s"
+const WASTE_LOST := "Reszta skrócenia przepadnie"
 ## Okienko potwierdzenia: CONFIRM_SIZE na środku listy, dwa przyciski CONFIRM_BUTTON z odstępem 4 px.
 const CONFIRM_SIZE := Vector2(200, 50)
 const CONFIRM_BUTTON := Vector2(70, 14)
@@ -396,7 +399,7 @@ func shown_groups() -> Array[ShopNet.Group]:
 	return spent_below(tab_groups(all_groups(), tab, pins), _spent_ads)
 
 
-## Id ofert Targu za reklamę bez wolnego limitu doby (oferty albo łącznego). Katalog z poprzedniej doby niczego nie
+## Id ofert Targu za reklamę bez wolnego limitu doby (oferty albo łącznego) albo w trakcie odnowienia. Katalog z poprzedniej doby niczego nie
 ## wyczerpuje: liczniki ruszyły od zera, a nowy katalog jest w drodze.
 static func spent_ads(catalog: AdNet.Catalog, now_ms: int) -> Array[int]:
 	var out: Array[int] = []
@@ -404,7 +407,7 @@ static func spent_ads(catalog: AdNet.Catalog, now_ms: int) -> Array[int]:
 		return out
 	for g in catalog.groups:
 		for o in g.offers:
-			if catalog.total_used_up() or o.used_today >= o.daily_limit:
+			if catalog.total_used_up() or o.used_today >= o.daily_limit or o.ready_at_ms > now_ms:
 				out.append(o.id)
 	return out
 
@@ -595,6 +598,9 @@ static func card_state(o: ShopNet.Offer, now_ms: int, amounts: Array[int], caps:
 	if o.kind == ShopNet.Kind.COSMETIC:
 		# kosmetyka (#1069): raz na zawsze; złoto sprawdza main przed zakupem, a rozstrzyga serwer
 		return CardState.OWNED if o.owned else CardState.READY
+	if o.ad and o.ready_at_ms > now_ms:
+		# oferta za reklamę z odnowieniem (ADR 0202) czeka na powrót
+		return CardState.COOLDOWN
 	if o.ad:
 		return ad_card_state(o, amounts, caps, building)
 	if o.ready_at_ms > now_ms:
@@ -680,7 +686,7 @@ static func quick_ad_offer(catalog: AdNet.Catalog, amounts: Array[int], caps: Ar
 ## Napis przycisku karty w danym stanie.
 static func button_label(state: int, o: ShopNet.Offer, now_ms: int) -> String:
 	if o.ad and state == CardState.READY:
-		if o.daily_limit == 0:
+		if o.daily_limit == 0 or o.cooldown_minutes > 0:
 			return Lang.t(AdNet.WATCH_LABEL)
 		return "%s %d/%d" % [Lang.t(AdNet.WATCH_LABEL), o.used_today, o.daily_limit]
 	if not o.product.is_empty() and state == CardState.READY:
@@ -1222,6 +1228,11 @@ func activate(t: int) -> void:
 		queue_redraw()
 		return
 	if o.ad and st == CardState.READY:
+		if not confirmed and wasted_ms(o, _build_left_ms(_now_ms())) > 0:
+			confirm_offer = o.id
+			status = ""
+			queue_redraw()
+			return
 		if o.kind == ShopNet.Kind.BOOST and o.resource < 0:
 			choosing_offer = o.id
 			status = Lang.t("Wybierz surowiec")
@@ -1400,13 +1411,15 @@ func _draw() -> void:
 		PixelFont.draw_right(self, close_rect(view).position.x - 4, close_rect(view).position.y + 3,
 				PixelFont._fit(status, status_width(view)), col)
 	Hud.paint_button(self, close_rect(view), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
-	var o := find_offer(groups, confirm_offer)
+	var o := find_offer(shown_groups(), confirm_offer)
 	if confirm_pay != null and not confirm_pay.ruler.is_empty():
 		if _scene == null:
 			_scene = RulerScene.new()
 		RulerOfferCard.draw_window(self, view, confirm_pay, pay_state(confirm_pay), _pressed, _scene)
 	elif confirm_pay != null:
 		_draw_confirm(view, pay_lines(confirm_pay))
+	elif o != null and o.ad:
+		_draw_confirm(view, waste_lines(_build_left_ms(_now_ms())), AdNet.WATCH_LABEL)
 	elif o != null:
 		_draw_confirm(view, confirm_lines(o))
 
@@ -1435,6 +1448,19 @@ static func confirm_lines(o: ShopNet.Offer) -> PackedStringArray:
 	return PackedStringArray([o.name, Lang.t(CONFIRM_QUESTION) % o.price_gold])
 
 
+## Ile minut skrócenia przepadnie, gdy budowie zostało `left_ms` (ADR 0202): tylko oferta za reklamę z odnowieniem,
+## bo z nią gracz czeka długo na następną szansę. 0: nic nie przepada albo zwykła oferta.
+static func wasted_ms(o: ShopNet.Offer, left_ms: int) -> int:
+	if not o.ad or o.cooldown_minutes <= 0 or o.kind != ShopNet.Kind.BUILD:
+		return 0
+	return maxi(0, o.build_minutes * 60 * 1000 - maxi(0, left_ms))
+
+
+## Dwie linie okienka przed reklamą skrócenia: ile zostało do końca budowy i że reszta przepadnie.
+static func waste_lines(left_ms: int) -> PackedStringArray:
+	return PackedStringArray([Lang.t(WASTE_LEFT) % ShopNet.countdown(maxi(1000, left_ms)), Lang.t(WASTE_LOST)])
+
+
 ## Linie okienka zakupu za pieniądze: ilość i cena, los złota z końcem sezonu, ile już kupiono.
 func pay_lines(o: ShopNet.Offer) -> PackedStringArray:
 	var season_line := Lang.t(PAY_SEASON)
@@ -1459,7 +1485,7 @@ func _confirm_size() -> Vector2:
 	return PAY_SIZE if confirm_pay != null else CONFIRM_SIZE
 
 
-func _draw_confirm(view: Vector2, lines: PackedStringArray) -> void:
+func _draw_confirm(view: Vector2, lines: PackedStringArray, ok_label: String = CONFIRM_BUY_LABEL) -> void:
 	draw_rect(Rect2(Vector2.ZERO, view), Color(Palette.SHADOW, 0.6))
 	var size := _confirm_size()
 	var box := confirm_rect(view, size)
@@ -1470,7 +1496,7 @@ func _draw_confirm(view: Vector2, lines: PackedStringArray) -> void:
 		var line := Rect2(box.position.x, box.position.y + PixelUi.PANEL_BORDER + 4 + j * (PixelFont.LINE + 2),
 				box.size.x, PixelFont.LINE)
 		PixelFont.draw_centered(self, line, PixelFont._fit(lines[j], text_w), Palette.INK if j == 0 else Palette.THATCH[2])
-	PixelUi.accent_button(self, confirm_buy_rect(view, size), Lang.t(CONFIRM_BUY_LABEL), age, _pressed == Target.CONFIRM_BUY)
+	PixelUi.accent_button(self, confirm_buy_rect(view, size), Lang.t(ok_label), age, _pressed == Target.CONFIRM_BUY)
 	Hud.paint_button(self, confirm_cancel_rect(view, size), Lang.t(CONFIRM_CANCEL_LABEL), _pressed == Target.CONFIRM_CANCEL, false)
 
 
@@ -1672,6 +1698,13 @@ func _amounts() -> Array[int]:
 ## Czy w kolejce coś się buduje (bez kolejki, np. w testach: tak; rozstrzyga i tak serwer).
 func _building() -> bool:
 	return queue == null or not queue.orders.is_empty()
+
+
+## Ile zostało do końca zlecenia w toku na zegarze `now_ms` (ms); bez kolejki: bardzo dużo, czyli nic nie przepada.
+func _build_left_ms(now_ms: int) -> int:
+	if queue == null:
+		return 1 << 40
+	return 0 if queue.orders.is_empty() else maxi(0, queue.orders[0].finish_ms() - now_ms)
 
 
 ## Czy generał z oferty już służy w zamku albo czeka w rezerwie (#788).
