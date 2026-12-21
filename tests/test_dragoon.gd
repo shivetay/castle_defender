@@ -170,6 +170,33 @@ func test_other_cavalry_stays_mounted() -> bool:
 	return true
 
 
+## Pieszy Dragon to dla pułapek, doktryny Rycerskiej i wieży piechota (review #1298); strzał w budynek też zsiada.
+func test_on_foot_is_not_cavalry() -> bool:
+	var b := _battle([[U.DRAGOON, 1], [U.REITER, 1]], [[U.AXE_WARRIOR, 1]])
+	var d := _side(b, SIDE.ATTACKER)[0]
+	var r := _side(b, SIDE.ATTACKER)[1]
+	b.stakes[d.cell()] = 1
+	b.doctrines[SIDE.ATTACKER] = CastleDoctrine.Doctrine.KNIGHTLY
+	b.tower_priority = DefensePlan.TowerPriority.CAVALRY
+	assert_true(b._on_stakes(d) and b._knightly(d) and b._tower_prefers(d), "konno: Częstokół, Rycerska i wieża jak konnica")
+	var s: Battle.Structure = null
+	for st: Battle.Structure in b.structures.values():
+		if st.hp > 0:
+			s = st
+			break
+	assert_true(s != null, "jest budynek")
+	var hp := s.hp
+	d.cooldown = 0
+	b._strike_structure(d, s)
+	assert_true(s.hp < hp and d.dismounted, "strzał w budynek: zsiada")
+	assert_true(not b._on_stakes(d), "pieszy: Częstokół nie rani")
+	assert_true(not b._knightly(d), "pieszy: bez premii Rycerskiej")
+	assert_true(not b._tower_prefers(d), "pieszy: wieża z priorytetem konnicy go nie woli")
+	assert_true(b._knightly(r) and b._tower_prefers(r), "Rajtar dalej konnica")
+	assert_true(b._mounted(r) and not b._mounted(d), "kolczatka spowalnia tylko konnych (`_mounted` w `_move_toward`)")
+	return true
+
+
 ## Fale PvE epok V i VI: obok Rajtara jeden Dragon; serwer zna nowe liczby (`pve_endless_wave` w `*_dragoon.sql`).
 func test_in_pve_waves() -> bool:
 	var five := [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1], [U.DRAGOON, 1]]

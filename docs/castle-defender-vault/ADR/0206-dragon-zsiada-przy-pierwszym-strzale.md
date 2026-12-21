@@ -18,7 +18,7 @@ symulacja czyta z danych (`UnitTypes.unit_class`) w około 30 miejscach.
   (Masztalni). HP 110, atak 22, zasięg 5, szybkość 5. Nie jest ewolucją, stoi na końcu listy Stajni.
 - **Zsiadanie:** przy pierwszym strzale (w jednostkę albo budynek) Dragon zsiada na stałe (`Fighter.dismounted`,
   `BattleConfig.DISMOUNT_UNITS`). Pieszo idzie z szybkością `DISMOUNTED_SPEED` (2, jak Muszkieter) i bez premii A7
-  dla konnicy, drzewce nie biją go ×2, a Częstokół i kolczatka nie działają na niego jak na konnicę. Odznaka oddziału
+  dla konnicy, drzewce nie biją go ×2, a Częstokół, kolczatka, doktryna Rycerska i wieża z priorytetem konnicy nie traktują go jak konnicy (review #1298). Odznaka oddziału
   pokazuje wtedy pieszą ikonę (muszkiet nad butami).
 - **Klasa zostaje szybka w danych:** przewagi klas, Stajnia, siła i reguły serwera bez zmian.
 - **Broń:** muszkiet (towar istniejący, Puszkarz). Koszt: 22 żywności, koń, siodło, muszkiet, 10 kul i 2 prochu.

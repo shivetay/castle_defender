@@ -670,10 +670,9 @@ func doctrine(side: int) -> int:
 	return int(doctrines.get(side, CastleDoctrine.Doctrine.NONE))
 
 
-## Czy jednostka `f` to konnica atakującego z doktryną Rycerską (#107).
+## Czy jednostka `f` to konnica atakującego z doktryną Rycerską (#107); pieszy Dragon (#1255) już nie.
 func _knightly(f: Fighter) -> bool:
-	return f.side == Side.ATTACKER and doctrine(Side.ATTACKER) == CastleDoctrine.Doctrine.KNIGHTLY \
-			and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST
+	return f.side == Side.ATTACKER and doctrine(Side.ATTACKER) == CastleDoctrine.Doctrine.KNIGHTLY and _mounted(f)
 
 
 ## Rycerska (#107): obrażenia konnicy atakującego +20%, w jednostki i w budynki.
@@ -4872,7 +4871,7 @@ func _tower_prefers(f: Fighter) -> bool:
 		DefensePlan.TowerPriority.RANGED:
 			return UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.RANGED
 		DefensePlan.TowerPriority.CAVALRY:
-			return UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.FAST
+			return _mounted(f)  # pieszy Dragon (#1255) to dla wieży piechota
 	return false
 
 

@@ -588,7 +588,7 @@ static func class_entries() -> Array[Entry]:
 	var dismount := Entry.new(Lang.t("Zsiadanie"), -1)
 	dismount.body.append(Lang.t("Dragon dojeżdża konno, a przy pierwszym strzale zsiada i do końca bitwy walczy pieszo."))
 	dismount.body.append(Lang.t("Pieszo idzie wolno jak muszkieter, ale drzewce nie biją go już mocniej niż piechotę."))
-	dismount.body.append(Lang.t("Częstokół i kolczatka nie działają na niego jak na konnicę. Odznaka oddziału pokazuje pieszego."))
+	dismount.body.append(Lang.t("Częstokół, kolczatka, wieże i doktryna Rycerska traktują go jak piechotę. Odznaka oddziału pokazuje pieszego."))
 	dismount.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.DISMOUNT_UNITS)))
 	out.append(dismount)
 	var healer := Entry.new(Lang.t("Leczenie w bitwie"), -1)

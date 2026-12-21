@@ -278,7 +278,7 @@ w sekcji „Następny etap”.
   starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
 - Dragon (#1255, ADR 0206): szybka jednostka epoki V ze Stajni po A27, osobna (nie ewolucja); 22 żywności, koń, siodło,
   muszkiet, 10 kul, 2 prochu; utrzymanie 4/h, udźwig 10. Dojeżdża konno (szybkość 5), a przy pierwszym strzale zsiada
-  na stałe: pieszo idzie z szybkością 2, bez premii A7, drzewce nie biją go ×2, a Częstokół i kolczatka nie działają na
+  na stałe: pieszo idzie z szybkością 2, bez premii A7, drzewce nie biją go ×2, a Częstokół, kolczatka, doktryna Rycerska i wieża z priorytetem konnicy nie działają na
   niego jak na konnicę. Odznaka oddziału pokazuje wtedy pieszego. Wiki ma hasło „Zsiadanie”. Migracja `dragoon` uczy
   serwer jednostki 55 i odrzuca atak z nią z wersji symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby
   tymczasowe.
