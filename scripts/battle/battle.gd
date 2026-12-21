@@ -486,6 +486,7 @@ static func for_castle_squads(grid: BuildGrid, attackers: Array, defenders: Arra
 func apply_research(side: int, research: Research) -> void:
 	var known: Dictionary = {}
 	var had_column := has_tech(side, "A19")
+	var had_banners := has_tech(side, "U8")
 	if research != null:
 		for code: String in battle_tech_codes():
 			if research.is_done(code):
@@ -493,9 +494,12 @@ func apply_research(side: int, research: Research) -> void:
 	techs[side] = known
 	if side == Side.DEFENDER:
 		_fortify()
-	elif has_tech(side, "A19") and not had_column:
+		return
+	if has_tech(side, "A19") and not had_column:
 		for squad in _assault_squads(side):
 			add_squad_morale(side, squad, BattleConfig.MORALE_A19_ASSAULT)
+	if has_tech(side, "U8") and not had_banners:
+		add_side_morale(side, BattleConfig.MORALE_U8_ATTACKERS)  # Chorągwie (#609): +10 morale oddziałów ataku
 
 
 ## Oddziały strony `side` złożone tylko z piechoty lekkiej i ciężkiej (A19 Kolumna szturmowa, #1087).
@@ -770,7 +774,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U5"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U5", "U8"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:

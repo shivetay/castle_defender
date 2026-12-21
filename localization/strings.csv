@@ -2635,3 +2635,6 @@ Postawisz ją tylko bokiem przy Fosie zalewowej.,You can only place it side by s
 "Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem.",The effect ends when the Sluice falls. A Carpenter's footbridge lets foes cross with dry powder.
 "Mokry proch: w Fosie zalewowej zamku ze Śluzą nie strzela, dopóki proch nie wyschnie.",Wet powder: in the Flooded moat of a castle with a Sluice it cannot shoot until the powder dries.
 Cel niedostępny,Target gone
+Chorągwie,Banners
++10 morale oddziałów ataku,+10 morale for attacking squads
+"Badanie Chorągwie (epoka IV) daje wszystkim twoim oddziałom w ataku +%d morale na start bitwy. W obronie nie działa.","The Banners research (age IV) gives all your squads in attack +%d morale at the start of the battle. It does not work in defence."
