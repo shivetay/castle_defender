@@ -265,6 +265,11 @@ w sekcji „Następny etap”.
   z O11 ma dwa działa, a z O17 Krzyżowy ogień strzały i kule bije o 25% mocniej i najpierw wrogów pod murem. Koszt
   i liczby tymczasowe. Własny rysunek V.1–V.5. Migracja `bastion` uczy serwer kosztu, poziomów od 21, grotu 0..7
   i limitu (wgrywa właścicielka).
+- Husarz (#1254, ADR 0204): szybka jednostka epoki V ze Stajni po A26 Kopia husarska (wymaga A22), następca Rycerza
+  konnego (25 żywności, koń, siodło, napierśnik, kopia, miecz; utrzymanie 6/h, udźwig 15). Kopia z 2 kratek to walka
+  wręcz. Szarża ×2 w pierwszym uderzeniu, której Pikinier nie łamie; drzewce dalej biją go ×2, więc kontrą zostaje
+  Gwardzista. Wiki ma hasło „Szarża”. Migracja `hussar` uczy serwer A26 i jednostki 53 i odrzuca atak z nią z wersji
+  symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
 - Strzelec konny (#624, ADR 0198): szybka jednostka epoki IV ze Stajni po A53 (20 żywności, koń, siodło, kusza,
   10 bełtów). Strzela z kuszy w ruchu: strzał nie zatrzymuje jazdy, staje dopiero na odległość strzału od swojego celu,
   a z wrogów w polu widzenia bierze najpierw strzelców. Przeładowuje co 2 s jak Kusznik, bez przebicia pancerza, nie
