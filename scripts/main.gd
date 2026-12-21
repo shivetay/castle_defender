@@ -2332,7 +2332,7 @@ func _update_battle() -> void:
 		return
 	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164), a z nimi ranni (#108)
 	var survivors := recruitment.with_trained(_battle_ids, _battle_army, b.survivors(Battle.Side.DEFENDER))
-	var alive := recruitment.with_wounded(_battle_ids, survivors, research.wounded_percent())
+	var alive := recruitment.with_wounded(_battle_ids, survivors, research.wounded_percent(grid))
 	var healed := recruitment.men_returned(_battle_ids, survivors, alive)
 	var fallen := recruitment.men_lost(_battle_ids, alive)
 	recruitment.apply_losses(_battle_ids, alive)
@@ -2434,7 +2434,7 @@ func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> voi
 	# wiersz namiotu medyka (#642) dopiero w zamku epoki, w której da się go zrobić
 	var with_tents := grid.age() >= UnitTypes.age(UnitTypes.Unit.MEDIC_TENT)
 	army_picker.open(recruitment, available, attack_pick.resolve_waves(recruitment, defense.garrison_ids(), caps), caps,
-			recruitment.army_of(UnitTypes.Unit.MEDIC_TENT) if with_tents else -1, research.attack_wounded_percent(true, true))
+			recruitment.army_of(UnitTypes.Unit.MEDIC_TENT) if with_tents else -1, research.attack_wounded_percent(true, true, grid))
 
 
 ## Dalej na Składzie wyprawy: fale (#691) idą do zapisu, a potem plan albo start ataku na gracza. `tent`: z wyprawą
@@ -3339,7 +3339,7 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 ## Zwraca, ilu ludzi poległo (#862), do komunikatów i okna wyniku.
 func _apply_losses(server: bool, attack_id: String, alive: Array[int], won: bool) -> int:
 	var left := recruitment.with_trained(_battle_ids, _battle_army, alive)
-	var back := recruitment.with_wounded(_battle_ids, left, research.attack_wounded_percent(_tent, won))
+	var back := recruitment.with_wounded(_battle_ids, left, research.attack_wounded_percent(_tent, won, grid))
 	_healed = recruitment.men_returned(_battle_ids, left, back)
 	var fallen := recruitment.men_lost(_battle_ids, back)
 	if server and not attack_id.is_empty():

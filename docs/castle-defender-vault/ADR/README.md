@@ -203,6 +203,8 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0195-premia-fosy-zalewowej-za-poziom\|0195]] | Fosa zalewowa: atakujący w wodzie dostaje od strzał i kul 10–29% więcej, zależnie od poziomu | przyjęty | #1271 |
 | [[ADR/0196-sluza-i-mokry-proch\|0196]] | Śluza: budynek epoki IV przy Fosie zalewowej, atakujący w wodzie moczy proch i nie strzela | przyjęty | #1273 |
 | [[ADR/0197-donzon-przed-gospodarka-i-polowa-bitwy\|0197]] | Donżon w polu widzenia przed Gospodarką i Wytwórcami, od 90. sekundy bitwy marsz na donżon | przyjęty | — |
+| [[ADR/0198-strzelec-konny-strzal-w-ruchu\|0198]] | Strzelec konny strzela w ruchu i nęka strzelców | przyjęty | #624 |
+| [[ADR/0199-szpital-poziom-16-ranni-i-badania\|0199]] | Szpital od poziomu 16 zwraca 30% rannych i od epoki IV bada gałąź Użyteczne | przyjęty | #617 |
 | [[ADR/0199-barbakan-szyja-przed-brama\|0199]] | Barbakan i szyja przed bramą | przyjęty | #615 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396). Pierwszy start ataku z dołu mapy (PR #974) chciał **0126** i migracji `20270107100000` (zajęte przez epokę V, #956, PR #972): to **0127** i `20270109100000_first_start_default.sql`. Kurtyna ziemna (#958, PR #975) chciała **0127** (zajęte przez pierwszy start z dołu, PR #974), a potem **0128** (zajęte przez pieczęć reklamy, #33, PR #976): to **0129**. Powtarzanie wizyty wozu kupca i push (#1013, PR #1014) chciały **0139** i migracji `20270116100000` (zajęte przez Bastion, #959, PR #1011): to **0140** i `20270117100000_merchant_visit_repeat_push.sql`.

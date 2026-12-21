@@ -61,7 +61,7 @@ const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrz
 		"Wał, ostrokół, kopiec +15% wytrz.", "+15 morale, straty morale -20%",
 		"Szarża konnicy +15% obrażeń", "Taran +20% w bramy, Kot osłania o 20%",
 		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia",
-		"Artyleria +20% w umocnienia", "Umocnienia +10%, morale min. 50", "Kusznik +15% obrażeń",
+		"Artyleria +20% w umocnienia", "Umocnienia +10%, morale min. 50", "Kusze +15% obrażeń",
 		"Ciężka piech. +10% życia, +10 morale", "Łucznik i oszczepnik +15% obrażeń",
 		"Żagwiarz +25% obrażeń w budynki", "Wrota +25% wytrzymałości", "Tarczownik -20% od strzał"]
 ## Od której epoki generała da się zrekrutować (0 = I).
@@ -148,7 +148,7 @@ const MOTTE_ARCHER_PERCENT := 110
 const KNIGHT_HP_PERCENT := 110
 ## Generałowie epoki III (#789, TYMCZASOWE): artyleria (BattleConfig.ARTILLERY) ×1,2 w umocnienia (wał, palisada, Pomost,
 ## brama, baszty); Kasztelan jako komendant obrony: te umocnienia ×1,1 wytrzymałości, a morale oddziałów obrońcy nie spada
-## poniżej CASTELLAN_MORALE_MIN; Kusznik ×1,15 obrażeń w jednostki i budynki; Komtur: ciężka piechota ×1,1 życia i jej
+## poniżej CASTELLAN_MORALE_MIN; Kusznik i Strzelec konny (#624) ×1,15 obrażeń w jednostki i budynki; Komtur: ciężka piechota ×1,1 życia i jej
 ## oddziały +10 morale.
 const SIEGE_MASTER_PERCENT := 120
 const CASTELLAN_HP_PERCENT := 110

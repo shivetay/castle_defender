@@ -134,19 +134,22 @@ func production_percent(res: int) -> int:
 
 
 ## Procent poległych, którzy po bitwie wracają do oddziału (#108, TechTree.WOUNDED_PERCENT): najwyższy
-## ze zbadanych technologii, bez sumowania; 0 bez żadnej.
-func wounded_percent() -> int:
+## ze zbadanych technologii i gotowego Szpitala od poziomu RecruitmentConfig.HOSPITAL_WOUNDED_LEVEL na zamku `grid`
+## (#617, ADR 0199), bez sumowania; 0 bez żadnego. Bez siatki (`null`) liczą się same technologie.
+func wounded_percent(grid: BuildGrid) -> int:
 	var best := 0
 	for code: String in TechTree.WOUNDED_PERCENT:
 		if is_done(code):
 			best = maxi(best, int(TechTree.WOUNDED_PERCENT[code]))
+	if grid != null and grid.top_level(BuildingTypes.Kind.HOSPITAL) >= RecruitmentConfig.HOSPITAL_WOUNDED_LEVEL:
+		best = maxi(best, RecruitmentConfig.HOSPITAL_WOUNDED_PERCENT)
 	return best
 
 
 ## To samo po ataku (#642, ADR 0194): namiot medyka, który pojechał z wyprawą (`tent`), dodaje swoje punkty tylko
 ## po wygranym (`won`). Serwer liczy tak samo (`private.attacks_army_losses`).
-func attack_wounded_percent(tent: bool, won: bool) -> int:
-	return mini(100, wounded_percent() + (RecruitmentConfig.TENT_WOUNDED_PERCENT if tent and won else 0))
+func attack_wounded_percent(tent: bool, won: bool, grid: BuildGrid) -> int:
+	return mini(100, wounded_percent(grid) + (RecruitmentConfig.TENT_WOUNDED_PERCENT if tent and won else 0))
 
 
 ## Chwila końca trwającego badania (unix, ms); -1, gdy nic się nie bada.

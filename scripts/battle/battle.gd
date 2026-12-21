@@ -888,6 +888,8 @@ func step() -> void:
 	for f in fighters:
 		if f.alive():
 			_act(f)
+			if BattleConfig.MOUNTED_SHOOTERS.has(f.unit):
+				_shoot_on_the_move(f)
 	if not traps.is_empty():
 		_traps_act()
 	if not moat.is_empty() and tick % BattleConfig.TICK_HZ == 0 and has_tech(Side.DEFENDER, "O3"):
@@ -1814,7 +1816,8 @@ func _foes(side: int) -> Array:
 ## Najbliższy żywy wróg w zasięgu wzroku (zasięg + AGGRO_EXTRA); przy remisie niższe id.
 ## Jednostka bez ataku (Tropiciel) nie wdaje się w walkę. Strzelec wyborowy (BattleConfig.SNIPER_UNITS, #964) bierze
 ## najpierw machinę, potem strzelca w swoim zasięgu (_sniper_rank), a bez nich najbliższego wroga jak inni.
-## Bez `prioritize` także on bierze po prostu najbliższego (eskorta taranu szuka wroga przy taranie).
+## Strzelec konny (BattleConfig.MOUNTED_SHOOTERS, #624) bierze najpierw strzelca w polu widzenia (_harrier_rank).
+## Bez `prioritize` obaj biorą po prostu najbliższego (eskorta taranu szuka wroga przy taranie).
 func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 	if UnitTypes.attack(f.unit) <= 0 or BattleConfig.WALL_ONLY.has(f.unit):
 		return null  # Trebusz (#105) nie bije jednostek
@@ -1831,7 +1834,10 @@ func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 	var rider := f.unit == UnitTypes.Unit.RIDER
 	var reach_walls := f.climbed or cells >= BattleConfig.RANGED_MIN_RANGE
 	var sniper := prioritize and BattleConfig.SNIPER_UNITS.has(f.unit)
-	var reach := maxi(1, cells) * BattleConfig.SUB
+	var harrier := prioritize and BattleConfig.MOUNTED_SHOOTERS.has(f.unit)
+	var ranked := sniper or harrier
+	# Strzelec wyborowy wybiera spośród celów w zasięgu strzału, Strzelec konny spośród celów w polu widzenia
+	var reach := (maxi(1, cells) if sniper else cells + extra) * BattleConfig.SUB
 	var aimed: Fighter = null
 	var aimed_rank := 0
 	var aimed_d := 0
@@ -1846,7 +1852,7 @@ func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 	var ring := maxi(0, maxi(maxi(area.position.x - at.x, at.x - area.end.x + 1), maxi(area.position.y - at.y, at.y - area.end.y + 1)))
 	while true:
 		var gap := (ring - 1) * field + edge
-		if gap > sight or (best != null and not sniper and gap > 0 and gap * gap > best_d):
+		if gap > sight or (best != null and not ranked and gap > 0 and gap * gap > best_d):
 			break
 		var x0 := at.x - ring
 		var x1 := at.x + ring
@@ -1868,7 +1874,7 @@ func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 					var d := dx * dx + dy * dy
 					if d > sight * sight or d < blind * blind:
 						continue  # dalej niż wzrok albo w martwej strefie artylerii (#751)
-					if best != null and not sniper and d > best_d:
+					if best != null and not ranked and d > best_d:
 						continue
 					# obrońcę na murze i wieży (#20) wręcz dosięgnie tylko ten, kto wszedł po drabinie; załogę donżonu
 					# bije też piechota spod donżonu, bo wchodzi się do niego bez drabiny (balans, #232)
@@ -1878,8 +1884,8 @@ func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 					if rider and UnitTypes.speed(o.unit) <= BattleConfig.RIDER_IGNORES_SPEED \
 							and d > BattleConfig.SUB * BattleConfig.SUB * 2:
 						continue
-					if sniper and d <= reach * reach:
-						var rank := _sniper_rank(o.unit)
+					if ranked and d <= reach * reach:
+						var rank := _sniper_rank(o.unit) if sniper else _harrier_rank(o.unit)
 						if rank >= 0 and (aimed == null or rank < aimed_rank or (rank == aimed_rank \
 								and (d < aimed_d or (d == aimed_d and o.id < aimed.id)))):
 							aimed = o
@@ -1901,6 +1907,23 @@ static func _sniper_rank(unit: int) -> int:
 	if UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
 		return 1
 	return -1
+
+
+## Pierwszeństwo celu Strzelca konnego (#624, ADR 0198): 0 strzelec (klasa strzelecka), -1 reszta; wtedy zwykły
+## najbliższy wróg.
+static func _harrier_rank(unit: int) -> int:
+	return 0 if UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED else -1
+
+
+## Strzał w ruchu Strzelca konnego (#624, ADR 0198), po jego zwykłym kroku: gdy kusza jest gotowa (ten krok nie był
+## strzałem), bije najbliższego wroga w zasięgu, więc jedzie i strzela w tym samym kroku. Nie w wieży oblężniczej,
+## nie przy złamanym morale i nie w wilczym dole.
+func _shoot_on_the_move(f: Fighter) -> void:
+	if f.cooldown > 0 or f.stun > 0 or f.aboard != 0 or routed(f) or not f.alive():
+		return
+	var near := _enemy_for(f, false)
+	if near != null and _in_range(f, near.x, near.y, range_of(f)):
+		_strike_unit(f, near)  # cel jazdy (f.target) zostaje
 
 
 ## Atakujący bez wroga w pobliżu idzie do celu, a budynek na drodze burzy.
@@ -2201,9 +2224,11 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
-## Mistrz kuszników (#789): Kusznik strony, którą dowodzi, bije o CROSSBOW_MASTER_PERCENT% mocniej (jednostki i budynki).
+## Mistrz kuszników (#789): Kusznik i Strzelec konny (#624) strony, którą dowodzi, biją o CROSSBOW_MASTER_PERCENT%
+## mocniej (jednostki i budynki).
 func _crossbow_master(f: Fighter, dmg: int) -> int:
-	if f.unit == UnitTypes.Unit.CROSSBOWMAN and general_is(f.side, Generals.Kind.CROSSBOW_MASTER):
+	if (f.unit == UnitTypes.Unit.CROSSBOWMAN or f.unit == UnitTypes.Unit.MOUNTED_CROSSBOWMAN) \
+			and general_is(f.side, Generals.Kind.CROSSBOW_MASTER):
 		@warning_ignore("integer_division")
 		return dmg * Generals.CROSSBOW_MASTER_PERCENT / 100
 	return dmg
