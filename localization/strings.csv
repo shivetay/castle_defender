@@ -981,7 +981,7 @@ jednostka Strzelec wyborowy: celuje w machiny i strzelców,unit Sharpshooter: ai
 "jednostka Górnik, manewr Podkop","unit Miner, manoeuvre Sapping"
 jednostka Pikinier (następca Halabardnika),unit Pikeman (succeeds the Halberdier)
 jednostka Drab (następca Topornika),unit Landsknecht (succeeds the Axeman)
-jednostka Strzelec konny (efekt wkrótce),unit Mounted archer (effect soon)
+jednostka Strzelec konny,unit Mounted crossbowman
 jednostka Ogniomistrz: garnki z prochem i smołą,unit Master gunner: pots of powder and pitch
 "budynek Puszkarz, jednostka Hakownik (następca Kusznika)","building Gunsmith, unit Hook gunner (succeeds the Crossbowman)"
 jednostki Taraśnica i Bombarda,units Field gun and Bombard
@@ -1280,7 +1280,7 @@ Szarża konnicy +15% obrażeń,Cavalry charge +15% damage
 Ciężka piechota +10% życia,Heavy infantry +10% health
 Artyleria +20% w umocnienia,Artillery +20% on fortifications
 "Umocnienia +10%, morale min. 50","Fortifications +10%, morale min. 50"
-Kusznik +15% obrażeń,Crossbowman +15% damage
+Kusze +15% obrażeń,Crossbows +15% damage
 "Ciężka piech. +10% życia, +10 morale","Heavy inf. +10% health, +10 morale"
 Łucznik i oszczepnik +15% obrażeń,Archer and javelineer +15% damage
 Żagwiarz +25% obrażeń w budynki,Firebrand +25% damage to buildings
@@ -2635,3 +2635,11 @@ Postawisz ją tylko bokiem przy Fosie zalewowej.,You can only place it side by s
 "Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem.",The effect ends when the Sluice falls. A Carpenter's footbridge lets foes cross with dry powder.
 "Mokry proch: w Fosie zalewowej zamku ze Śluzą nie strzela, dopóki proch nie wyschnie.",Wet powder: in the Flooded moat of a castle with a Sluice it cannot shoot until the powder dries.
 Cel niedostępny,Target gone
+Strzelec konny,Mounted crossbowman
+skrót:Strz. konny,Mtd xbow
+"Konny kusznik z 6 kratek: strzela w biegu i najpierw nęka strzelców. Bełt co 2 s.","Mounted crossbowman, 6 tiles: shoots on the move and harasses archers first. A bolt every 2 s."
+"Strzał w ruchu: strzela w biegu, najpierw w strzelców.","Shooting on the move: fires at full gallop, archers first."
+Strzał w ruchu,Shooting on the move
+"Konny strzelec strzela w biegu: strzał go nie zatrzymuje, staje dopiero przy swoim celu.","A mounted shooter fires at full gallop: a shot does not stop it, it halts only at its own target."
+"Z wrogów, których widzi, wybiera najpierw strzelców. Bez wrogów idzie jak inna konnica.","Of the enemies it sees it picks archers first. With no enemies it rides like other cavalry."
+"Nie odskakuje przed zwarciem, więc drzewce mocno go biją. Działa w ataku i w obronie.","It does not pull back before melee, so polearms hit it hard. Works in attack and in defence."

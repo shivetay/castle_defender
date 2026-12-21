@@ -11,7 +11,9 @@ func _plain(b: Battle, f: Battle.Fighter) -> Battle.Fighter:
 		return null
 	var extra := BattleConfig.DEFENDER_AGGRO_EXTRA if f.side == Battle.Side.DEFENDER else BattleConfig.AGGRO_EXTRA
 	var sight := (b.range_of(f) + extra) * BattleConfig.SUB
-	var reach := maxi(1, b.range_of(f)) * BattleConfig.SUB
+	var sniper := BattleConfig.SNIPER_UNITS.has(f.unit)
+	var harrier := BattleConfig.MOUNTED_SHOOTERS.has(f.unit)  # Strzelec konny (#624): strzelcy w polu widzenia
+	var reach := maxi(1, b.range_of(f)) * BattleConfig.SUB if sniper else sight
 	var blind := b.min_range_of(f) * BattleConfig.SUB
 	var walls := f.climbed or b.range_of(f) >= BattleConfig.RANGED_MIN_RANGE
 	var best: Battle.Fighter = null
@@ -28,8 +30,8 @@ func _plain(b: Battle, f: Battle.Fighter) -> Battle.Fighter:
 		if f.unit == UnitTypes.Unit.RIDER and UnitTypes.speed(o.unit) <= BattleConfig.RIDER_IGNORES_SPEED \
 				and d > BattleConfig.SUB * BattleConfig.SUB * 2:
 			continue
-		if BattleConfig.SNIPER_UNITS.has(f.unit) and d <= reach * reach:
-			var rank := b._sniper_rank(o.unit)
+		if (sniper or harrier) and d <= reach * reach:
+			var rank := b._sniper_rank(o.unit) if sniper else b._harrier_rank(o.unit)
 			if rank >= 0 and (aimed == null or rank < aimed_rank or (rank == aimed_rank and d < aimed_d)):
 				aimed = o
 				aimed_rank = rank

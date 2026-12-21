@@ -265,10 +265,15 @@ w sekcji „Następny etap”.
   z O11 ma dwa działa, a z O17 Krzyżowy ogień strzały i kule bije o 25% mocniej i najpierw wrogów pod murem. Koszt
   i liczby tymczasowe. Własny rysunek V.1–V.5. Migracja `bastion` uczy serwer kosztu, poziomów od 21, grotu 0..7
   i limitu (wgrywa właścicielka).
+- Strzelec konny (#624, ADR 0198): szybka jednostka epoki IV ze Stajni po A53 (20 żywności, koń, siodło, kusza,
+  10 bełtów). Strzela z kuszy w ruchu: strzał nie zatrzymuje jazdy, staje dopiero na odległość strzału od swojego celu,
+  a z wrogów w polu widzenia bierze najpierw strzelców. Przeładowuje co 2 s jak Kusznik, bez przebicia pancerza, nie
+  odskakuje. Migracja `mounted_crossbowman` uczy serwer jednostki 52 i odrzuca atak z nią z wersji symulacji
+  starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
 - Technologie jednostek epoki IV (#619): w gałęzi Atak są A24 Pika (po A23), A52 Zaciąg drabów (po A48),
   A53 Strzelcy konni (po A8 i A7), A54 Ogniomistrzostwo (po A12 i A3) i A55 Rusznikarstwo (po A12 i A48),
   ze zwykłym kosztem i czasem epoki IV. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622),
-  A52 Draba (#623), A54 Ogniomistrza (#625), reszta efektów jeszcze czeka: Strzelec konny #624. Migracja `age_four_unit_techs`
+  A52 Draba (#623), A54 Ogniomistrza (#625), A53 Strzelca konnego (#624). Migracja `age_four_unit_techs`
   podmienia drzewko na serwerze (wgrywa właścicielka). Drzewko badań ma od epoki II podzakładki epok jak
   ekran budowy: kolumna I … epoka gracza na lewo od kafelków, a gałąź pokazuje technologie wybranej epoki
   (pusta: „Brak technologii tej epoki”); otwiera się na epoce gracza.
