@@ -322,6 +322,18 @@ func test_squad_picker_layout() -> bool:
 	for width: int in [200, 240]:
 		var narrow := RecruitPanel.squad_rects(40, 40 + width, 10)
 		assert_true(narrow.size() >= 4, "%d px treści: Nowy i co najmniej 3 oddziały" % width)
+	# #1299: z Połącz i Podziel na końcu rzędu mieszczą się Nowy i 4 oddziały, przyciski bez nakładania
+	var both := RecruitPanel.squad_rects(b.x, b.y, 10, true, true)
+	var merge_r := RecruitPanel.merge_rect(b.y)
+	var split_r := RecruitPanel.split_rect(b.y, true)
+	assert_true(both.size() >= 5, "z Połącz i Podziel: Nowy i co najmniej 4 oddziały")
+	assert_true(both[-1].end.x <= split_r.position.x and split_r.end.x <= merge_r.position.x, "bez nakładania")
+	assert_true(split_r.position.x >= b.x and merge_r.end.x <= b.y, "przyciski w granicach treści")
+	assert_eq(RecruitPanel.split_rect(b.y, false), merge_r, "bez Połącz Podziel stoi na końcu")
+	assert_eq(RecruitPanel.target_at(split_r.get_center(), VIEW, b.x, b.y, 13, 2, 0, true, true),
+			RecruitPanel.Target.SPLIT, "dotknięcie Podziel")
+	assert_eq(RecruitPanel.target_at(merge_r.get_center(), VIEW, b.x, b.y, 13, 2, 0, true, true),
+			RecruitPanel.Target.MERGE, "dotknięcie Połącz")
 	var rec := Recruitment.new()
 	var sq := rec.add_squad(U.ARCHER, 4)
 	assert_eq(RecruitPanel.squad_options(rec, U.ARCHER), [Recruitment.NEW_SQUAD, sq] as Array[int], "Nowy i oddział łuczników")

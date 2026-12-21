@@ -235,6 +235,7 @@ func test_english_buttons_fit() -> bool:
 		[QueuePanel.CONFIRM_SIZE.x, [QueuePanel.CONFIRM_TITLE]],
 		[RecruitPanel.BUTTON_SIZE.x, [RecruitPanel.TRAIN_LABEL, RecruitPanel.INFO_LABEL, RecruitPanel.COST_LABEL,
 				RecruitPanel.PROD_LABEL, RecruitPanel.STOCK_LABEL, RecruitPanel.NEW_SQUAD_LABEL]],
+		[RecruitPanel.SQUAD_W, [RecruitPanel.MERGE_LABEL, RecruitPanel.SPLIT_LABEL]],
 		[Hud.BUTTON_SIZE.x, AttackPanel.LABELS + DefensePanel.LABELS + DefensePanel.TRAP_LABELS + [AttackPanel.MORE_LABEL,
 				DefensePanel.MORE_LABEL]],
 		[GeneralsPanel.BUTTON_SIZE.x, [GeneralsPanel.CLOSE_LABEL, GeneralsPanel.BACK_LABEL, GeneralsPanel.DONE_LABEL,

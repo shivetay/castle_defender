@@ -711,6 +711,7 @@ func _ready() -> void:
 	layer.add_child(recruit_panel)
 	recruit_panel.train_requested.connect(_on_train_requested)
 	recruit_panel.merge_requested.connect(_on_merge_requested)
+	recruit_panel.split_requested.connect(_on_split_requested)
 	recruit_panel.garrison_ids = func() -> Array[int]: return defense.garrison_ids()
 	recruit_panel.closed.connect(_on_overlay_closed)
 	generals_panel = GeneralsPanel.new()
@@ -4527,6 +4528,26 @@ func _on_merge_requested(unit: int) -> void:
 		return
 	hud.message = Lang.t("Połączono: %s, oddziały %d → %d (−%d %s)") % [UnitLook.own_short(unit), before,
 			recruitment.squads_of(unit).size(), cost, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.FOOD]]
+	recruit_panel.select(unit)
+	_save()
+
+
+## Podziel na ekranie Wojsko (#1299): oddział rodzaju `unit` (najpierw `squad_id`, inaczej największy) dzieli się na
+## pół, za darmo (Recruitment.split); nowy oddział zaczyna bez rozkazów obrony. Jak przy Połącz: póki wynik ataku czeka
+## na serwer (PendingFinish, VerifyWait, `held`), nic się nie dzieli, bo serwer odejmie poległych po id oddziału.
+func _on_split_requested(unit: int, squad_id: int) -> void:
+	_tick()
+	if not _pending.body.is_empty() or not _verify.entries.is_empty():
+		hud.message = Lang.t(Recruitment.MESSAGES[Recruitment.Result.LOSSES_PENDING])
+		return
+	var from := recruitment.split_target(unit, squad_id)
+	var before := from.count if from != null else 0
+	var result := recruitment.split(unit, squad_id)
+	if result != Recruitment.Result.OK:
+		hud.message = Lang.t(Recruitment.MESSAGES[result])
+		return
+	hud.message = Lang.t("Podzielono: %s, %d → %d + %d") % [UnitLook.own_short(unit), before, from.count,
+			before - from.count]
 	recruit_panel.select(unit)
 	_save()
 
