@@ -110,9 +110,10 @@ select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, b
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, ad, resource, amount)
     values ((select id from ids where name = 'g2'), 3, 'X', 0, true, 0, 10)$$, '23514', null,
   'reklama bez limitu doby odrzucona');
-select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, ad, daily_limit, resource, amount, cooldown_minutes)
-    values ((select id from ids where name = 'g2'), 3, 'X', 0, true, 1, 0, 10, 60)$$, '23514', null,
-  'reklama z odnowieniem odrzucona');
+-- odnowienie przy reklamie tylko w zwykłej ofercie Targu (ADR 0202), pieczęć ma sam limit doby
+select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, ad, daily_limit, resource, amount, cooldown_minutes, seal)
+    values ((select id from ids where name = 'g2'), 3, 'X', 0, true, 1, 0, 10, 60, true)$$, '23514', null,
+  'pieczęć z odnowieniem odrzucona');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, ad, daily_limit, resource, boost_minutes)
     values ((select id from ids where name = 'g2'), 3, 'X', 4, true, 1, 3, 60)$$, '23514', null,
   '×2 złota odrzucone (złoto nie ma produkcji)');
