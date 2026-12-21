@@ -1,4 +1,4 @@
--- Testy Drogi krytej (#1257, ADR 0209, migracja `*_covered_way.sql`), uruchamiane przez `supabase test db` (pgTAP).
+-- Testy Drogi krytej (#1257, ADR 0210, migracja `*_covered_way.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: Droga kryta (rodzaj 67) wymaga O16, kosztuje i buduje się od poziomu 21 z krzywej umocnień, także każda kratka
 -- odcinka całego zlecenia (L22), ma 7 pól i 1×1, a limit w kratkach z poziomu Dworu: 6 na V.1 do 14 na V.5 i w epoce VI.
 -- Zamek epoki IV jej nie postawi. Do siły obrony się nie liczy. Właściciel stawia odcinek za pełną cenę; za darmo, bez O16

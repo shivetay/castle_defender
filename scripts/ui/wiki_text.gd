@@ -44,7 +44,7 @@ const RAVELIN_TEXTS: Array[String] = ["Stoi osobno przed murami, a grot sam patr
 		"Póki stoi, kule wroga słabiej biją Mur, Bramę i baszty blisko niego. Drugi Rawelin obok nie osłania mocniej. Gdy padnie, osłona znika.",
 		"Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z działa.",
 		"Dwór epoki V pozwala na 1 Rawelin, od V.3 na 2, a od V.5 na 3."]
-## Droga kryta (#1257, ADR 0209): miejsce, strzelcy, osłona i odwrót.
+## Droga kryta (#1257, ADR 0210): miejsce, strzelcy, osłona i odwrót.
 const COVERED_WAY_TEXTS: Array[String] = ["Postawisz ją tylko przy Suchym rowie albo Fosie zalewowej: odcinek musi dotykać fosy bokiem. Limit z poziomu Dworu liczy się w kratkach.",
 		"W planie obrony ustaw na niej strzelców z zadaniem Obrona odcinka, Obrona murów albo Odwrót do donżonu. Na kratce stoi dwóch. Strzały i kule wroga biją ich słabiej, z każdym poziomem epoki V bardziej, ale wręcz bije się ich normalnie.",
 		"Strzelcy nie schodzą z niej do wroga. Z zadaniem Odwrót do donżonu wycofują się przez bramę, gdy wróg podejdzie blisko, a z innymi walczą do końca. Bez bramy w murach nie mają którędy wrócić.",

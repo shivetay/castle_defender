@@ -60,7 +60,7 @@ extends RefCounted
 ## z #46. O15 działa od Kurtyny ziemnej (#958), G13 od Odlewni dział (#960), A56 od Hajduka (#961), a A57 od Gwardzisty (#962).
 ## A15 Muszkiet (#963, ADR 0135, epoka V, wymaga A13) daje Muszkietera, następcę Hakownika.
 ## A58 Gwintówka (#964, ADR 0136, epoka V, wymaga A15) daje Strzelca wyborowego z Puszkarza.
-## O16 Rawelin (wymaga O12 i O14, budynki Rawelin z #1256, ADR 0207, i Droga kryta z #1257, ADR 0209) i O19 System fortów zewnętrznych (★ V → VI, wymaga O16
+## O16 Rawelin (wymaga O12 i O14, budynki Rawelin z #1256, ADR 0207, i Droga kryta z #1257, ADR 0210) i O19 System fortów zewnętrznych (★ V → VI, wymaga O16
 ## i O17) zamykają Obronę epoki V (#1084, ADR 0182). Technologie epoki VI dojdą w swoich ticketach.
 ## Piechota epoki VI (#1087, ADR 0179): A17 Bagnet (epoka V, wymaga A15) daje Fizyliera, A19 Kolumna szturmowa Grenadiera,
 ## a A29 Strzelcy lekcy Woltyżera (epoka VI, wymagają A17).

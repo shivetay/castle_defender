@@ -1,5 +1,5 @@
 extends TestCase
-## Droga kryta (#1257, O16, ADR 0209): kratki 1×1 przy fosie, od zewnątrz. Dwaj strzelcy na kratce dostają mniej od strzał,
+## Droga kryta (#1257, O16, ADR 0210): kratki 1×1 przy fosie, od zewnątrz. Dwaj strzelcy na kratce dostają mniej od strzał,
 ## nie schodzą do wroga, a z Odwrotem do donżonu wycofują się, zanim padną mury. Dane, limit w kratkach, stawianie,
 ## plan obrony, bitwa, rysunek i zgodność z migracją.
 

@@ -1264,7 +1264,7 @@ w sekcji „Następny etap”.
   osłony nie wzmacnia, a po jego upadku osłona znika. Ma 300% HP rodzaju, jest z ziemi, strzela z łuków, a z O11 ma jedno
   działo przy żywej Prochowni. Limit z Dworu: 1 na V.1, 2 od V.3, 3 od V.5. Barbakan zostaje. Migracja `ravelin` idzie przed
   wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
-- **Droga kryta** (#1257, ADR 0209, liczby tymczasowe): po O16 od epoki V gracz stawia przy fosie kratki dla strzelców,
+- **Droga kryta** (#1257, ADR 0210, liczby tymczasowe): po O16 od epoki V gracz stawia przy fosie kratki dla strzelców,
   odcinkami 1–3. W planie obrony wskazuje na nich strzelców zadaniem Obrona odcinka, Obrona murów albo Odwrót do donżonu:
   dwóch na kratce, strzały zadają im 60%, a od V.5 44%. Nie schodzą za wrogiem, a z Odwrotem wycofują się przez bramę, gdy
   wróg jest 2 kratki od nich. Limit z Dworu: od 6 kratek na V.1 do 14 na V.5. Migracja `covered_way` idzie przed wydaniem

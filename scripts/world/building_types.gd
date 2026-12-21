@@ -126,7 +126,7 @@ enum Kind {
 	## Rawelin (#1256, O16, ADR 0207): trójkątne dzieło 2×2 poza linią muru (is_outwork) od poziomu 21, grot sam patrzy od
 	## Dworu. Póki stoi, kule w Mur, Bramę i baszty blisko niego zadają mniej (Battle.ravelin_cover).
 	RAVELIN,
-	## Droga kryta (#1257, O16, ADR 0209): kratka 1×1 przed fosą (BuildGrid.touches_moat), stawiana odcinkami od poziomu 21.
+	## Droga kryta (#1257, O16, ADR 0210): kratka 1×1 przed fosą (BuildGrid.touches_moat), stawiana odcinkami od poziomu 21.
 	## Nie jest przeszkodą. Dwaj strzelcy obrońcy na kratce dostają mniej od strzał (Battle.covered_way).
 	COVERED_WAY,
 }
@@ -345,7 +345,7 @@ static func is_wooden_at(kind: int, level: int) -> bool:
 ## Czy przez budynek da się przejść w bitwie (#35): Fosa sucha i Fosa wodna (#446) to rowy, nie przeszkody.
 ## Nie blokują drogi pieszym i nie da się ich zburzyć, tylko spowalniają atakujących (Battle). Fosy wodnej
 ## nie przejedzie Taran atakującego (ADR 0037). Częstokół (#390, ADR 0092) też jest przejściem: rani i spowalnia
-## tylko konnicę atakującego. Stok (#1085, ADR 0180) to łagodny nasyp, a Droga kryta (#1257, ADR 0209) ścieżka za
+## tylko konnicę atakującego. Stok (#1085, ADR 0180) to łagodny nasyp, a Droga kryta (#1257, ADR 0210) ścieżka za
 ## przedpiersiem: nikogo nie spowalniają.
 static func is_passable(kind: int) -> bool:
 	return kind == Kind.DRY_MOAT or kind == Kind.WATER_MOAT or kind == Kind.STAKES or kind == Kind.GLACIS \

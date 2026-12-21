@@ -1,4 +1,4 @@
--- Droga kryta (#1257, ADR 0209). Liczby TYMCZASOWE.
+-- Droga kryta (#1257, ADR 0210). Liczby TYMCZASOWE.
 --
 -- Droga kryta (COVERED_WAY = 67): kratka 1×1 przed fosą od epoki V (poziom 21) po O16, ulepszenia do 30. Koszt bazowy kratki
 -- 15/20/10/0 (drewno, kamień, żywność, złoto), czas bazowy 10 s na krzywej umocnień (FORT_KINDS). Stawia się ją odcinkami
@@ -373,7 +373,7 @@ begin
     return 'bad_building';
   end if;
   -- Bastion (#959, ADR 0139): dokładnie 8 pól [id, rodzaj, poziom, x, y, 2, 2, grot], grot 0..7 (BuildingTypes.Facing);
-  -- Stok (#1085, ADR 0180) i Droga kryta (#1257, ADR 0209): 7 pól i 1×1, a Kazamata, Reduta, Fort zewnętrzny i Rawelin (#1256) 7 pól i 2×2 (grot Fortu
+  -- Stok (#1085, ADR 0180) i Droga kryta (#1257, ADR 0210): 7 pól i 1×1, a Kazamata, Reduta, Fort zewnętrzny i Rawelin (#1256) 7 pól i 2×2 (grot Fortu
   -- i Rawelinu liczy klient)
   if exists (select 1 from jsonb_array_elements(
         case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'

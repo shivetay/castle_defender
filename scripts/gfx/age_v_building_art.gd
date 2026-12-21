@@ -44,7 +44,7 @@ static func draws(kind: int, level: int) -> bool:
 	return level >= 1 and KINDS.has(kind)
 
 
-## Droga kryta (#1257, ADR 0209) z góry, 1×1: ścieżka z ubitej ziemi, od strony fosy (`moats`: bity BuildingTypes.N/E/S/W)
+## Droga kryta (#1257, ADR 0210) z góry, 1×1: ścieżka z ubitej ziemi, od strony fosy (`moats`: bity BuildingTypes.N/E/S/W)
 ## ceglana przeciwskarpa, a po przeciwnej stronie przedpiersie z darni. W kratce narożnej bez fosy zostaje sama ścieżka, więc
 ## odcinki łączą się bez szpary. Poziomy w epoce: 1 ścieżka i przedpiersie, 2 deski ławki strzeleckiej i kładka pod nogi,
 ## 3 palisada na przedpiersiu i szersza kładka, 4 piaskowcowy gzyms przeciwskarpy, 5 kosze z ziemią na przedpiersiu i na ścieżce.

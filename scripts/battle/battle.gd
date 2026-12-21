@@ -193,7 +193,7 @@ var stakes: Dictionary[Vector2i, int] = {}
 ## Stok obrońcy (#1085, O20, ADR 0180): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi. Kula nad nim
 ## rykoszetuje (ricochet), a atakujący na nim dostaje więcej od strzał i kul obrońcy (exposed_damage).
 var glacis: Dictionary[Vector2i, int] = {}
-## Droga kryta obrońcy (#1257, O16, ADR 0209): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi.
+## Droga kryta obrońcy (#1257, O16, ADR 0210): kratka → poziom. Jak fosa nie jest budynkiem bitwy i nie blokuje drogi.
 ## Osłania od strzał strzelców obrońcy, którzy na niej stoją (covered_way_damage); atakującemu nic nie daje.
 var covered_way: Dictionary[Vector2i, int] = {}
 ## Oddziały z Drogi krytej, do których podszedł wróg przy zadaniu Odwrót do donżonu (_check_covered_way): true, gdy się
@@ -2344,7 +2344,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
-## Strzały i kule w strzelca obrońcy na Drodze krytej (#1257, ADR 0209): BattleConfig.covered_way_arrow_percent. O5 i O6 jej
+## Strzały i kule w strzelca obrońcy na Drodze krytej (#1257, ADR 0210): BattleConfig.covered_way_arrow_percent. O5 i O6 jej
 ## nie wzmacniają, a wręcz bije się go bez osłony. Atakujący i inne klasy obrońcy nie mają z niej nic.
 func covered_way_damage(enemy: Fighter, dmg: int) -> int:
 	if enemy.side != Side.DEFENDER or not covered_way.has(enemy.cell()) \
@@ -4201,7 +4201,7 @@ func _on_covered_way(f: Fighter) -> bool:
 	return covered_way.has(f.post) and UnitTypes.unit_class(f.unit) == RecruitmentConfig.UnitClass.RANGED
 
 
-## Odwrót z Drogi krytej (#1257, ADR 0209): oddział z zadaniem Odwrót do donżonu schodzi z niej, zanim padną mury, gdy
+## Odwrót z Drogi krytej (#1257, ADR 0210): oddział z zadaniem Odwrót do donżonu schodzi z niej, zanim padną mury, gdy
 ## atakujący (nie wycofany, nie Wóz) stanie najwyżej COVERED_WAY_WITHDRAW_CELLS kratki od któregoś z jego strzelców. Bez
 ## drogi do donżonu (zamknięty pierścień bez bramy) oddział zostaje i walczy. Rozstrzyga się raz na oddział.
 func _check_covered_way() -> void:

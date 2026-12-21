@@ -109,7 +109,7 @@ const BASE_COST := {
 	K.BARBICAN: [80, 150, 40, 0],
 	# Rawelin (#1256, ADR 0207): od poziomu 21, dzieło przed kurtyną. TYMCZASOWE
 	K.RAVELIN: [120, 100, 60, 6],
-	# Droga kryta (#1257, ADR 0209): od poziomu 21, koszt kratki. TYMCZASOWE
+	# Droga kryta (#1257, ADR 0210): od poziomu 21, koszt kratki. TYMCZASOWE
 	K.COVERED_WAY: [15, 20, 10, 0],
 }
 ## Czas poziomu 1 w sekundach.

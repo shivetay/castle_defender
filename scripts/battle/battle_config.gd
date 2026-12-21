@@ -494,7 +494,7 @@ const GLACIS_EXPOSED_STEP := 5
 ## i ze Stokiem). Drugi Rawelin nie wzmacnia osłony. Bez losowości. TYMCZASOWE.
 const RAVELIN_BALL_PERCENT := 75
 const RAVELIN_COVER_CELLS := 3
-## Droga kryta (#1257, O16, ADR 0209): strzelec obrońcy na jej kratce dostaje od strzał i kul COVERED_WAY_ARROW_PERCENT% na V.1
+## Droga kryta (#1257, O16, ADR 0210): strzelec obrońcy na jej kratce dostaje od strzał i kul COVERED_WAY_ARROW_PERCENT% na V.1
 ## i o COVERED_WAY_ARROW_STEP punktów mniej z każdym poziomem epoki V (44% na V.5, w epoce VI tyle samo). Na kratce stoi
 ## COVERED_WAY_SLOTS strzelców. Z Odwrotem do donżonu oddział wycofuje się, gdy wróg podejdzie na COVERED_WAY_WITHDRAW_CELLS
 ## kratki do któregoś z nich. TYMCZASOWE.

@@ -1,4 +1,4 @@
-# ADR 0209: Droga kryta: strzelcy przed fosą
+# ADR 0210: Droga kryta: strzelcy przed fosą
 
 - **Status:** przyjęty
 - **Data:** 2026-12-21
