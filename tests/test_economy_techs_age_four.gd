@@ -3,7 +3,7 @@ extends TestCase
 ## efekt z sabotażem w #44). Obie są zwykłymi technologiami epoki IV: jeden poziom, stały koszt, blokuje je epoka
 ## zamku. Premię G12 serwer dolicza do limitu produkcji (`private.production_max`), test zgodności jest
 ## w tests/test_economy_growth.gd, a drzewko serwera pilnuje tests/test_army_research_goods_sanity.gd.
-## G11 i U8 (wymagają G8 i U5 z #606) dojdą osobną zmianą.
+## U8 Chorągwie ma własny test (tests/test_banners.gd), G11 dojdzie osobną zmianą.
 
 ## Kod → [gałąź, epoka, wymagane].
 const WANT := {

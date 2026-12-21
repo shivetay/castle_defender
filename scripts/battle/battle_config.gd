@@ -130,6 +130,8 @@ const MORALE_U3_DEFENDERS := 10
 ## straci MORALE_U5_LOSS_PERCENT składu. Potem liczy się prawdziwe morale, więc resztka się wycofuje. TYMCZASOWE.
 const MORALE_U5_MIN := 40
 const MORALE_U5_LOSS_PERCENT := 75
+## U8 Chorągwie (#609, epoka IV): +10 morale wszystkich oddziałów atakującego na start bitwy. Załoga nic nie dostaje.
+const MORALE_U8_ATTACKERS := 10
 ## Kapliczka / Kaplica (#391, ADR 0059): +1 morale załogi za każdy poziom narastająco (Kapliczka I.1–I.5
 ## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
 const CHAPEL_MORALE_PER_LEVEL := 1

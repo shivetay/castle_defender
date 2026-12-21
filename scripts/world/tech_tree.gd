@@ -39,6 +39,7 @@ extends RefCounted
 ## G7 Prawo targowe (#449, epoka III, bez ★, wymaga G5): +2% złota Kopalni i Poborcy (TaxCollector.MARKET_PERCENT).
 ## G8 Trójpolówka (#606, epoka III, bez ★, wymaga G5): +25% żywności (PRODUCTION_BONUS), zwykła technologia bez poziomów.
 ## U5 Kodeks rycerski (#606, ADR 0189, epoka III, wymaga U3): próg morale załogi (BattleConfig.MORALE_U5_MIN).
+## U8 Chorągwie (#609, epoka IV, wymaga U5): +10 morale oddziałów ataku na start bitwy (BattleConfig.MORALE_U8_ATTACKERS).
 ## G15 Bank i weksle (#1041, epoka V, ★ V → VI od #1084, wymaga G33, G13 i G7) pozwala przebudować Kantor na poziomie 13 w Bank:
 ## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
 ## S4 Fałszywe ślady (#448, ADR 0188, epoka II, bez ★, wymaga S2): jeden ślad oddziału dla zwiadu (DefensePlan.trace_squad).
@@ -195,6 +196,7 @@ const TECHS: Array = [
 	["U5", "Kodeks rycerski", Branch.UTILITY, 2, false, ["U3"], "morale załogi nie spada poniżej 40, aż oddział straci 75% ludzi"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie"],
 	["U7", "Szpital", Branch.UTILITY, 2, false, ["U2", "U13"], "budynek Szpital (od poziomu 16 wraca 30% rannych), jednostka Namiot medyka: po wygranym ataku wraca więcej rannych"],
+	["U8", "Chorągwie", Branch.UTILITY, 3, false, ["U5"], "+10 morale oddziałów ataku"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "umiejętność władcy: +15 morale załogi"],
 	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "umiejętność władcy: +20 morale załogi"],

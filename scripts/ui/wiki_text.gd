@@ -639,13 +639,16 @@ static func battle_end_entry() -> Entry:
 	return e
 
 
-## Morale oddziału: kiedy się wycofuje, kiedy bije mocniej i co daje Kodeks rycerski (U5, #606, ADR 0189).
+## Morale oddziału: kiedy się wycofuje, kiedy bije mocniej, co daje Kodeks rycerski (U5, #606, ADR 0189)
+## i Chorągwie (U8, #609).
 static func morale_entry() -> Entry:
 	var e := Entry.new(Lang.t("Morale"), -1)
 	e.body.append(Lang.t("Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.")
 			% [BattleConfig.MORALE_ROUT, BattleConfig.MORALE_HIGH])
 	e.body.append(Lang.t("Badanie Kodeks rycerski (epoka III) trzyma morale załogi twojego zamku na co najmniej %d, dopóki oddział nie straci %d%% ludzi. Potem resztka może się wycofać. W ataku nie działa.")
 			% [BattleConfig.MORALE_U5_MIN, BattleConfig.MORALE_U5_LOSS_PERCENT])
+	e.body.append(Lang.t("Badanie Chorągwie (epoka IV) daje wszystkim twoim oddziałom w ataku +%d morale na start bitwy. W obronie nie działa.")
+			% BattleConfig.MORALE_U8_ATTACKERS)
 	return e
 
 
