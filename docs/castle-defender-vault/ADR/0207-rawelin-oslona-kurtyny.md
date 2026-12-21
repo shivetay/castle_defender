@@ -18,7 +18,7 @@ Liczby są TYMCZASOWE.
 
 1. **Nowy budynek**, rodzaj 66 (`BuildingTypes.Kind.RAVELIN`), a nie przebudowa Barbakanu. Barbakan zostaje na pasku.
 2. **Osłona kurtyny.** Póki Rawelin stoi, kula, która trafia Mur, Bramę albo basztę, której kratka leży najwyżej 3 kratki
-   (Czebyszew) od środka Rawelinu, zadaje **75%**. Drugi rawelin nie wzmacnia efektu, procent mnoży się z materiałem
+   od kratki Rawelinu (kwadrat 8×8 wokół niego), zadaje **75%**. Drugi rawelin nie wzmacnia efektu, procent mnoży się z materiałem
    i ze Stokiem. Bez losowości.
 3. **Kształt.** 2×2 poza linią muru (`is_outwork`): kurtyna się z nim nie łączy, nie ma stanowisk strzelców. Grot sam
    patrzy od Dworu, jak w Forcie zewnętrznym, bez przycisku i bez pola w zapisie. Bez dodatkowego warunku miejsca.
