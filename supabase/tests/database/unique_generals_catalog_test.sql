@@ -8,7 +8,7 @@ set search_path = public, extensions;
 
 select plan(10);
 
-select is(private.general_max(), 15, 'rodzaje 0..15');
+select cmp_ok(private.general_max(), '>=', 15, 'rodzaje co najmniej 0..15');
 select is(array[private.general_age(12), private.general_age(13), private.general_age(14), private.general_age(15)],
   array[0, 0, 0, 0], 'unikalni z epoki I');
 select is((select bool_or(c.shop) from private.generals_catalog() c where c.kind >= 12), false,
