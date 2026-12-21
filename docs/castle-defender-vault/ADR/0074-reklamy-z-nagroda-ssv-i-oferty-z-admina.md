@@ -25,7 +25,8 @@ zamku (`economy_growth`), więc ×2 surowca musi znać ten bilans. Klient nie je
    `ad_rewards` przez około 30 s i niczego nie dolicza sama. Obejrzenie bez potwierdzenia i odmowa nie zużywają limitu.
 3. **Oferty z panelu admina**: ofertami za reklamę są wiersze `shop_offers` z `ad = true` i `daily_limit` (od 1)
    zamiast odnowienia (`cooldown_minutes` puste). Leżą w grupach jak zwykłe oferty. Zwykły sklep ich nie pokazuje
-   i nie odbiera (`shop_catalog`, `claim_offer`), a gra czyta je z `ad_catalog`.
+   i nie odbiera (`shop_catalog`, `claim_offer`), a gra czyta je z `ad_catalog`. Od
+   [[ADR/0202-reklama-skrocenie-budowy-raz-na-7-dni|ADR 0202]] oferta Targu za reklamę może mieć też odnowienie.
 4. **Rodzaje** (`kind`):
    - 0: surowiec, także złoto;
    - 1: pakiet;

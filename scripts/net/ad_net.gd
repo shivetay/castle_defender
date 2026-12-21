@@ -39,6 +39,7 @@ const ERROR_TEXT := {
 	"too_many_pending": "Za dużo prób, poczekaj",
 	"offer_unavailable": "Oferta już niedostępna",
 	"bought": "Już odebrane w tej wizycie",
+	"cooldown": "Oferta jeszcze się nie odnowiła",
 	"no_castle": "Kancelaria nie zna jeszcze zamku",
 	"player_not_found": "Kancelaria nie zna jeszcze konta",
 	"bad_resource": "Wybierz surowiec",
@@ -105,6 +106,8 @@ class Catalog:
 			for o in g.offers:
 				if o.id == offer_id:
 					o.used_today = mini(o.used_today + 1, o.daily_limit)
+					if o.cooldown_minutes > 0:
+						o.ready_at_ms = now_ms + o.cooldown_minutes * 60 * 1000
 					total_today += 1
 
 	## Rodzaj nagrody PvP (ShopNet.Kind.SCOUT_VOUCHER albo WAREHOUSE_GUARD) za ofertę `offer_id`; -1: inna oferta.
@@ -138,13 +141,15 @@ class Catalog:
 			return PvpAd.ACTIVE
 		return PvpAd.SPENT if guard_offer.used_today >= guard_offer.daily_limit else PvpAd.READY
 
-	## Pierwsza oferta skrócenia budowy (minuty albo procent) z wolnym limitem; null: brak.
+	## Pierwsza oferta skrócenia budowy (minuty albo procent) z wolnym limitem; null: brak. Oferta z odnowieniem
+	## (ADR 0202) zostaje w Targu, gdzie gracz widzi ostrzeżenie o przepadającym czasie.
 	func speedup_offer() -> ShopNet.Offer:
 		if total_used_up():
 			return null
 		for g in groups:
 			for o in g.offers:
-				if (o.kind == ShopNet.Kind.BUILD or o.kind == ShopNet.Kind.BUILD_PERCENT) and o.used_today < o.daily_limit:
+				if (o.kind == ShopNet.Kind.BUILD or o.kind == ShopNet.Kind.BUILD_PERCENT) and o.used_today < o.daily_limit \
+						and o.cooldown_minutes == 0:
 					return o
 		return null
 
@@ -179,7 +184,7 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 			var guard := mini(ShopNet.wait_ms(r.get("guard_ends_at"), r.get("server_now")), GUARD_MS)
 			out.guard_ends_ms = now_ms + guard if guard > 0 else 0
 		var gid := _int(r.get("group_id"), -1)
-		var offer := offer_from(r)
+		var offer := offer_from(r, now_ms)
 		if gid <= 0 or offer == null:
 			continue
 		if offer.kind == ShopNet.Kind.SCOUT_VOUCHER:
@@ -211,8 +216,9 @@ static func parse_catalog(rows: Variant, now_ms: int) -> Catalog:
 	return out
 
 
-## Oferta za reklamę z wiersza katalogu albo null (złe id, typ, pola albo limit doby).
-static func offer_from(r: Dictionary) -> ShopNet.Offer:
+## Oferta za reklamę z wiersza katalogu albo null (złe id, typ, pola albo limit doby). `now_ms` to bieżący czas
+## telefonu: od niego liczy się powrót oferty z odnowieniem (`ready_at`, ADR 0202).
+static func offer_from(r: Dictionary, now_ms: int = 0) -> ShopNet.Offer:
 	var id := _int(r.get("offer_id"), -1)
 	var limit := _int(r.get("daily_limit"), 0)
 	if id <= 0 or limit < 1:
@@ -224,6 +230,9 @@ static func offer_from(r: Dictionary) -> ShopNet.Offer:
 	o.ad = true
 	o.daily_limit = limit
 	o.used_today = clampi(_int(r.get("used_today"), 0), 0, limit)
+	o.cooldown_minutes = maxi(0, _int(r.get("cooldown_minutes"), 0))
+	var wait := ShopNet.wait_ms(r.get("ready_at"), r.get("server_now")) if o.cooldown_minutes > 0 else 0
+	o.ready_at_ms = now_ms + wait if wait > 0 else 0
 	o.slot = clampi(_int(r.get("slot"), 1), 1, ShopNet.MAX_OFFERS)
 	o.name = ShopNet.local_name(r, "name")
 	if o.name.is_empty():

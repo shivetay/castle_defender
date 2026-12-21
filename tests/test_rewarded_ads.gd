@@ -590,6 +590,43 @@ func test_shop_cards_for_ads() -> bool:
 	return true
 
 
+## Oferta za reklamę z odnowieniem (ADR 0202): „−4 h raz na 7 dni”. Katalog podaje odnowienie i powrót, nagroda
+## od razu ustawia powrót, karta odlicza, Kolejka jej nie bierze, a przed reklamą okienko mówi, ile czasu przepadnie.
+func test_weekly_build_offer() -> bool:
+	var weekly := {"build_minutes": 240, "daily_limit": 1, "cooldown_minutes": 10080, "slot": 2}
+	var now := 1000
+	var cat := AdNet.parse_catalog([
+		_row(1, ShopNet.Kind.BUILD, weekly),
+		_row(2, ShopNet.Kind.BUILD, weekly.merged({"offer_id": 2, "ready_at": "2026-12-05T20:00:00+00:00"}, true)),
+	], now)
+	var free := cat.groups[0].offers[0]
+	var waiting := cat.groups[0].offers[1]
+	assert_eq([free.cooldown_minutes, free.ready_at_ms], [10080, 0], "bez ready_at: do wzięcia")
+	assert_eq(waiting.ready_at_ms, now + 24 * HOUR, "powrót z czasów serwera")
+	assert_true(cat.speedup_offer() == null, "Kolejka nie bierze oferty z odnowieniem")
+	var S := ShopPanel.CardState
+	var amounts: Array[int] = [0, 0, 0, 0]
+	var caps: Array[int] = [500, 500, 500, 0]
+	assert_eq(ShopPanel.card_state(free, now, amounts, caps, 0), S.READY, "gotowa")
+	assert_eq(ShopPanel.button_label(S.READY, free, now), AdNet.WATCH_LABEL, "przycisk bez licznika doby")
+	assert_eq(ShopPanel.card_state(waiting, now, amounts, caps, 0), S.COOLDOWN, "czeka na odnowienie")
+	assert_eq(ShopPanel.button_label(S.COOLDOWN, waiting, now), ShopNet.countdown(24 * HOUR), "odliczanie na przycisku")
+	assert_eq(ShopPanel.spent_ads(cat, now), [2] as Array[int], "czekająca oferta idzie na dół")
+	cat.note_granted(1, now)
+	assert_eq(free.ready_at_ms, now + 7 * 24 * HOUR, "nagroda: powrót za 7 dni")
+	assert_eq(ShopPanel.card_state(free, now + HOUR, amounts, caps, 0), S.COOLDOWN, "po nagrodzie odlicza")
+	free.used_today = 0  # nowa doba: katalog zeruje licznik doby
+	assert_eq(ShopPanel.card_state(free, now + 7 * 24 * HOUR, amounts, caps, 0), S.READY, "po 7 dniach znowu")
+	# przepadający czas: tylko skrócenie o minuty z odnowieniem, a okienko mieści się w szerokości
+	assert_eq(ShopPanel.wasted_ms(free, 25 * MIN), 215 * MIN, "zostało 25 min: 3 h 35 min przepada")
+	assert_eq(ShopPanel.wasted_ms(free, 5 * HOUR), 0, "zostało więcej niż 4 h: nic nie przepada")
+	var daily := AdNet.offer_from(_row(3, ShopNet.Kind.BUILD, {"build_minutes": 240}))
+	assert_eq(ShopPanel.wasted_ms(daily, 25 * MIN), 0, "oferta bez odnowienia bez okienka")
+	for line in ShopPanel.waste_lines(25 * MIN):
+		assert_true(PixelFont.text_width(line) <= int(ShopPanel.CONFIRM_SIZE.x) - 8, "linia okienka mieści się: %s" % line)
+	return true
+
+
 ## Pieczęć reklamy na zamku (#33, ADR 0128): pierwsza oferta pieczęci (`seal`) do odebrania bez wyboru, w kolejności
 ## z admina. Oferty Targu nie idą do pieczęci, a łączny limit doby jej nie blokuje.
 func test_quick_ad_offer() -> bool:
