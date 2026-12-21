@@ -75,7 +75,8 @@ const CLASSES: Array = [
 ## woltyżer (zielony pióropusz i ukośny karabin) i grenadier (bermyca i granat z lontem). Artyleria epoki VI (#1089):
 ## działo 12-funtowe (gruba lufa na wielkim kole), haubica (krótka lufa w górę), artyleria konna (głowa konia przed
 ## działem) i rakieta (głowica na kiju, iskry pod nią). Strzelec konny (#624): kusza nad podkową. Husarz (#1254): skrzydło
-## z piór za jeźdźcem, kopia z proporcem i nogi konia.
+## z piór za jeźdźcem, kopia z proporcem i nogi konia. Rajtar (#965): dwa pistolety z fioletowym zamkiem epoki V
+## nad podkową.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -131,6 +132,7 @@ const UNITS: Array = [
 	["..k..", ".fif.", ".fGf.", "fEkif", "fEkif"],
 	["fEwEe", "f.w.e", "..k..", "fE.Ee", ".Eee."],
 	["fe..r", "ff.l.", "fElv.", "fEEe.", ".k.k."],
+	["fEv.v", "..wfE", "..k..", "fE.Ee", ".Eee."],
 ]
 
 ## Ikony jednostek u wikinga (#1214, ADR 0192, makiety z #1210), jednostki jak w UnitLook.VIKING_NAMES: Karl (siekierka),
@@ -159,7 +161,8 @@ const VIKING_UNITS: Dictionary[int, Array] = {
 ## muszkiet (długa ukośna lufa z wyciorem i fioletowym zamkiem epoki V na drewnianej kolbie), #963, oraz gwintówka
 ## (pozioma lufa z lunetą i fioletowym zamkiem epoki V nad drewnianą kolbą), #964, zioła (pęk liści przewiązany sznurkiem)
 ## i opatrunek (zwój lnianego płótna z odwiniętym końcem), #470, a karabin (ukośna lufa z bagnetem i granatowym zamkiem
-## epoki VI) i granat (stalowa kula z granatowym pasem i lontem), #1087.
+## epoki VI) i granat (stalowa kula z granatowym pasem i lontem), #1087, oraz pistolet (krótka lufa z fioletowym
+## kołem zamka epoki V nad zagiętą kolbą), #965.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -208,6 +211,7 @@ const GOODS: Array = [
 	["....f", "...fE", "..E..", ".nm..", "wmm.."],
 	["...a.", "..m..", ".eEe.", "ennne", ".eee."],
 	["..i..", ".iTi.", "iTiTi", "lwwwm", ".mmm."],
+	[".....", "fEEvw", "...vm", "...wm", "...mm"],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

@@ -132,7 +132,8 @@ func test_evolution_keeps_lancer() -> bool:
 	var r := _research(["A22", "A51"])
 	assert_eq(rec.availability(U.LANCER, grid, r, 2), Recruitment.Result.OK, "Kopijnik dalej do szkolenia")
 	var list := RecruitPanel.units_for(K.STABLE)
-	assert_eq(list, [U.RIDER, U.LANCER, U.KNIGHT, U.HUSSAR, U.WAGON, U.MOUNTED_CROSSBOWMAN] as Array[int], "Rycerz zaraz za Kopijnikiem")
+	assert_eq(list, [U.RIDER, U.LANCER, U.KNIGHT, U.HUSSAR, U.WAGON, U.MOUNTED_CROSSBOWMAN, U.REITER] as Array[int],
+			"Rycerz zaraz za Kopijnikiem, Rajtar za Strzelcem konnym (#965)")
 	assert_true(RecruitPanel.trainable_units(K.STABLE, rec, grid, r, 2).has(U.KNIGHT), "Rycerz w epoce III")
 	assert_true(not RecruitPanel.trainable_units(K.STABLE, rec, grid, r, 1).has(U.KNIGHT), "Rycerz nie w epoce II")
 	return true

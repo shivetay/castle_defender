@@ -171,6 +171,7 @@ var _sortie_out: Dictionary[int, bool] = {}
 var _hunt_prey: Dictionary[int, int] = {}
 var _hunt_pick_at: Dictionary[int, int] = {}
 ## Harcownik (#817, ADR 0113): kratka odskoku jednostki (id → kratka) i krok, od którego wolno odskoczyć znowu.
+## Rajtar (#965, ADR 0205) trzyma tu kratkę karakolu i krok, w którym karakol się kończy.
 var _jump_to: Dictionary[int, Vector2i] = {}
 var _jump_ready: Dictionary[int, int] = {}
 ## Oddziały dziedzictwa obrońcy poza pierwszym (#817, UnitTypes.MAX_LEGACY_SQUADS): stoją i nie walczą.
@@ -1531,6 +1532,8 @@ func _act(f: Fighter) -> void:
 		return
 	if BattleConfig.SKIRMISHERS.has(f.unit) and _skirmish_act(f):
 		return
+	if BattleConfig.CARACOLE_UNITS.has(f.unit) and _caracole_ride(f):
+		return
 	if BattleConfig.HEALERS.has(f.unit) and _healer_act(f):
 		return
 	if f.unit == UnitTypes.Unit.CARPENTER:
@@ -1717,6 +1720,35 @@ func _jump_step(f: Fighter, to: Vector2i) -> void:
 		_strike_unit(f, near)
 	_walk(f, to, to.x * BattleConfig.SUB + BattleConfig.SUB / 2, to.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
 			_retreat_astar)
+
+
+## Karakol Rajtara (#965, ADR 0205): po strzale jedzie na kratkę odjazdu i nie walczy, aż tam dojedzie albo minie
+## CARACOLE_RIDE_TICKS; potem walczy jak konnica. True: jednostka odjeżdża.
+func _caracole_ride(f: Fighter) -> bool:
+	if not _jump_to.has(f.id):
+		return false
+	var at := _jump_to[f.id]
+	if f.wall == 0 and f.cell() != at and tick < int(_jump_ready.get(f.id, 0)):
+		f.target = 0
+		_walk(f, at, at.x * BattleConfig.SUB + BattleConfig.SUB / 2, at.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
+				_retreat_astar)
+		return true
+	_jump_to.erase(f.id)
+	f.path.clear()
+	return false
+
+
+## Początek karakolu po strzale `f` w `enemy`: kratka odjazdu o SKIRMISH_JUMP_CELLS od celu (_jump_cell). Na stanowisku,
+## w Wieży oblężniczej i bez wolnej kratki zostaje na miejscu.
+func _caracole_turn(f: Fighter, enemy: Fighter) -> void:
+	if f.wall != 0 or f.aboard != 0:
+		return
+	var to := _jump_cell(f, enemy)
+	if to.x < 0:
+		return
+	_jump_to[f.id] = to
+	_jump_ready[f.id] = tick + BattleConfig.CARACOLE_RIDE_TICKS
+	f.path.clear()
 
 
 ## Najbliższy żywy wróg z bronią do zwarcia (zasięg poniżej RANGED_MIN_RANGE, z atakiem, nie na murze i nie w Wieży)
@@ -2138,7 +2170,11 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
+	var caracole := BattleConfig.CARACOLE_UNITS.has(f.unit)
+	shot = shot or (caracole and f.wet == 0)  # pistolet Rajtara (#965) strzela z 2 kratek
 	_hurt(enemy, _roll(dmg, perk_unit_percent(f, enemy)))
+	if caracole:
+		_caracole_turn(f, enemy)
 	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
 	if shot:
 		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)

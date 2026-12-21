@@ -200,7 +200,8 @@ func test_gunsmith_makes_muskets() -> bool:
 		goods.amounts[G.IRON] = 10000
 		goods.update(T0 + HOUR, {"gunsmith": [21] as Array[int]}, e)
 		assert_eq([goods.amounts[G.ARQUEBUS], goods.amounts[G.MUSKET]], [18, 18], "18 hakownic i 18 muszkietów w godzinę")
-		assert_eq(goods.amounts[G.IRON], 10000 - 18 * 2 - 18 * 3 - 18 * 4, "2 żelaza na hakownicę, 3 na muszkiet, 4 na gwintówkę")
+		assert_eq(goods.amounts[G.IRON], 10000 - 18 * 2 - 18 * 3 - 18 * 4 - 18 * 2,
+				"2 żelaza na hakownicę, 3 na muszkiet, 4 na gwintówkę, 2 na pistolet (#965)")
 		runs.append(goods.amounts.duplicate())
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	var empty := Goods.new(T0)

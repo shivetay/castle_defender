@@ -10,8 +10,8 @@ const FARM_MIGRATION := "res://supabase/migrations/20261120135657_farm_food.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowszy wzór `private.army_limit`: Dwór, Kwatery i budynki klas (ADR 0168).
 const ARMY_MIGRATION := "res://supabase/migrations/20270222100000_army_limit_class_buildings.sql"
-## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025; #1254: Husarz).
-const UNITS_MIGRATION := "res://supabase/migrations/20270514100000_hussar.sql"
+## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025; #965: Rajtar).
+const UNITS_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
 const FOOD_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit

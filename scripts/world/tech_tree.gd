@@ -67,6 +67,7 @@ extends RefCounted
 ## Obrona epoki VI (#1085, ADR 0180): O20 Glacis stawia Stok, O21 Kazamaty sklepione Kazamatę, a O22 Reduty Redutę i Fort
 ## zewnętrzny.
 ## A26 Kopia husarska (#1254, ADR 0204, epoka V, wymaga A22) daje Husarza, następcę Rycerza konnego.
+## A27 Pistolet kołowy (#965, ADR 0205, epoka V, wymaga A15) daje Rajtara, następcę Strzelca konnego; Dragon wejdzie w #1255.
 ## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper z #113 jeszcze „wkrótce”) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
 ## daje A14 w epoce VI.
@@ -126,6 +127,7 @@ const TECHS: Array = [
 	["A26", "Kopia husarska", Branch.ATTACK, 4, false, ["A22"], "jednostka Husarz (następca Rycerza): szarży nie łamie Pikinier"],
 	["A15", "Muszkiet", Branch.ATTACK, 4, false, ["A13"], "jednostka Muszkieter (następca Hakownika)"],
 	["A58", "Gwintówka", Branch.ATTACK, 4, false, ["A15"], "jednostka Strzelec wyborowy: celuje w machiny i strzelców"],
+	["A27", "Pistolet kołowy", Branch.ATTACK, 4, false, ["A15"], "jednostka Rajtar: strzał i odjazd (Dragon wkrótce)"],
 	["A17", "Bagnet", Branch.ATTACK, 4, false, ["A15"], "Muszkieter i Fizylier z bliska +20% obrażeń, w epoce VI jednostka Fizylier"],
 	["A16", "Szkoła saperów", Branch.ATTACK, 4, false, ["A14"], "jednostka Saper (efekt wkrótce)"],
 	["A19", "Kolumna szturmowa", Branch.ATTACK, 5, false, ["A17"], "jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich"],

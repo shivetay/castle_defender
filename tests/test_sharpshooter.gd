@@ -354,7 +354,7 @@ func test_battle_is_deterministic() -> bool:
 ## Gwintówka (Puszkarz): nowy towar na końcu, przepis na końcu, od poziomu 21, bez złota.
 func test_good_and_recipe() -> bool:
 	assert_eq(G.RIFLE, 41, "towar 41, jak na serwerze")
-	assert_eq(GoodsConfig.count(), 47, "47 towarów (od #643 z saletrą)")
+	assert_eq(GoodsConfig.count(), 48, "48 towarów (od #643 z saletrą, od #965 z pistoletem)")
 	assert_eq(GoodsConfig.NAMES[G.RIFLE], "Gwintówka", "nazwa gwintówki")
 	assert_eq(GoodsConfig.producer_name(G.RIFLE), "Puszkarz", "gwintówka od Puszkarza")
 	assert_eq(GoodsConfig.capacity(G.RIFLE), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
@@ -382,7 +382,7 @@ func test_gunsmith_makes_rifles() -> bool:
 		goods.amounts[G.IRON] = 10000
 		goods.update(T0 + HOUR, {"gunsmith": [21] as Array[int]}, e)
 		assert_eq(goods.amounts[G.RIFLE], 18, "18 gwintówek w godzinę")
-		assert_eq(goods.amounts[G.IRON], 10000 - 18 * 2 - 18 * 3 - 18 * 4, "4 żelaza na gwintówkę")
+		assert_eq(goods.amounts[G.IRON], 10000 - 18 * 2 - 18 * 3 - 18 * 4 - 18 * 2, "4 żelaza na gwintówkę (od #965 też pistolet)")
 		runs.append(goods.amounts.duplicate())
 	assert_eq(runs[0], runs[1], "ten sam stan, ten sam wynik")
 	var empty := Goods.new(T0)

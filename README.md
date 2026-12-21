@@ -270,6 +270,12 @@ w sekcji „Następny etap”.
   wręcz. Szarża ×2 w pierwszym uderzeniu, której Pikinier nie łamie; drzewce dalej biją go ×2, więc kontrą zostaje
   Gwardzista. Wiki ma hasło „Szarża”. Migracja `hussar` uczy serwer A26 i jednostki 53 i odrzuca atak z nią z wersji
   symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
+- Rajtar (#965, ADR 0205): szybka jednostka epoki V ze Stajni po A27 Pistolet kołowy (wymaga A15), następca Strzelca
+  konnego (22 żywności, koń, siodło, 2 pistolety, 10 kul, 2 prochu; utrzymanie 4/h, udźwig 10). Strzela z pistoletu
+  z 2 kratek, a po każdym strzale w jednostkę odjeżdża i po chwili wraca (karakol); drzewce biją go jak konnicę,
+  w zalanej fosie moknie mu proch. Nowy towar Pistolet robi Puszkarz od V.1 z 2 żelaza i drewna. Wiki ma hasło
+  „Karakol”. Migracja `reiter` uczy serwer A27, jednostki 54 i pistoletu i odrzuca atak z nią z wersji symulacji
+  starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
 - Strzelec konny (#624, ADR 0198): szybka jednostka epoki IV ze Stajni po A53 (20 żywności, koń, siodło, kusza,
   10 bełtów). Strzela z kuszy w ruchu: strzał nie zatrzymuje jazdy, staje dopiero na odległość strzału od swojego celu,
   a z wrogów w polu widzenia bierze najpierw strzelców. Przeładowuje co 2 s jak Kusznik, bez przebicia pancerza, nie

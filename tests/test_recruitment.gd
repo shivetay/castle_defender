@@ -183,8 +183,8 @@ func test_panel_modes_and_layout() -> bool:
 			U.DIGGER, U.BUCKLER_SWORDSMAN, U.HAJDUK, U.VOLTIGEUR, U.CARPENTER, U.LADDERMAN] as Array[int],
 			"Kwatery: lekka piechota i ludzie-inżynierowie (Puklerznik #468; Cieśla, Drabiniarz, #105; Drab #623; Hajduk #961; Woltyżer #1087); machiny"
 			+ " od #662 w Warsztacie oblężniczym")
-	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.KNIGHT, U.HUSSAR, U.WAGON, U.MOUNTED_CROSSBOWMAN] as Array[int],
-			"Masztalnia: konnica i Wóz (Rycerz #469, Strzelec konny #624, Husarz #1254)")
+	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.KNIGHT, U.HUSSAR, U.WAGON, U.MOUNTED_CROSSBOWMAN, U.REITER] as Array[int],
+			"Masztalnia: konnica i Wóz (Rycerz #469, Strzelec konny #624, Husarz #1254, Rajtar #965)")
 	assert_true(not RecruitPanel.recruits(K.MANOR), "Dwór nie szkoli")
 	assert_true(RecruitPanel.recruits(K.TAR_KILN), "Smolarnia szkoli Żagwiarza")
 	var b := Hud.content_bounds(VIEW, Rect2())

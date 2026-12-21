@@ -279,6 +279,14 @@ const MOUNTED_CROSSBOWMAN_SIM_VERSION := 2900
 ## Pierwsza wersja symulacji z Husarzem (#1254, ADR 0204): wydanie 0.29.0, jak Strzelec konny. Starszy pack nie zna
 ## jednostki 53, więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_hussar.sql`).
 const HUSSAR_SIM_VERSION := 2900
+## Karakol Rajtara (#965, ADR 0205), TYMCZASOWE: po każdym strzale w jednostkę odjeżdża o SKIRMISH_JUMP_CELLS kratki
+## od celu drogą odskoku Harcownika (Battle._jump_cell) i nie walczy, aż dojedzie albo minie CARACOLE_RIDE_TICKS kroków
+## symulacji (2 s); potem wraca do walki jak konnica. Nie ze stanowiska na murze ani z Wieży oblężniczej.
+const CARACOLE_UNITS: Array[int] = [UnitTypes.Unit.REITER]
+const CARACOLE_RIDE_TICKS := 2 * TICK_HZ
+## Pierwsza wersja symulacji z Rajtarem (#965, ADR 0205): wydanie 0.29.0, jak Husarz. Starszy pack nie zna jednostki 54,
+## więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_reiter.sql`).
+const REITER_SIM_VERSION := 2900
 ## Jednostki, które nie biją budynków (#817): ani na drodze, ani jako cel manewru.
 const NO_BUILDING_UNITS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
 ## Pierwsza wersja symulacji z Harcownikiem (kod wersji gry, ADR 0008): wydanie 0.12.0. Starszy pack nie zna jednostki
@@ -528,7 +536,7 @@ const NECK_HP_PERCENT := 2
 ## (3 s) i o WET_POWDER_STEP_TICKS (0,2 s) dłużej z każdym poziomem, do 5,8 s na VI.5. Artyleria strzela dalej. TYMCZASOWE.
 const WET_POWDER_UNITS: Array[int] = [UnitTypes.Unit.ARQUEBUSIER, UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER,
 		UnitTypes.Unit.HAJDUK, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR, UnitTypes.Unit.GRENADIER,
-		UnitTypes.Unit.FIRE_MASTER]
+		UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.REITER]
 const WET_POWDER_TICKS := 90
 const WET_POWDER_STEP_TICKS := 6
 ## Uderzenie kolbą przy mokrym prochu zadaje tyle procent obrażeń strzału; szabla Hajduka i bagnet (A17) biją jak zawsze. TYMCZASOWE.

@@ -17,6 +17,7 @@ extends RefCounted
 ## (#963, ADR 0135) muszkiety dla Muszkietera, a od #964 (ADR 0136) gwintówki dla Strzelca wyborowego.
 ## Zielarnia (#470, ADR 0190, epoka III) robi zioła z żywności i opatrunki z lnu dla Cyrulika.
 ## Od poziomu 26 (VI.1, #1087, ADR 0179) Puszkarz robi karabiny, a Prochownia granaty.
+## Od poziomu 21 (V.1, #965, ADR 0205) Puszkarz robi też pistolety dla Rajtara.
 ## Saletrzarnia (#643, ADR 0183, epoka IV) robi saletrę z żywności i drewna, a Prochownia bierze ją na proch.
 ## Żaden wytwórca nie zużywa ani nie daje złota (ADR 0033).
 ##
@@ -44,6 +45,7 @@ enum Good {
 	HERBS, DRESSING,
 	CARBINE, GRENADE,
 	SALTPETRE,
+	PISTOL,
 }
 
 const NAMES: Array[String] = [
@@ -67,6 +69,7 @@ const NAMES: Array[String] = [
 	"Zioła", "Opatrunki",
 	"Karabin", "Granat",
 	"Saletra",
+	"Pistolet",
 ]
 
 ## Pojemność zbrojowni dla każdego towaru: „limit jak przy surowcach” (EconomyConfig.CAPACITY).
@@ -203,6 +206,9 @@ const RECIPES: Array = [
 	## na godzinę na IV.1–IV.5, jak hakownica. Zjada 26–34 saletry na godzinę. Bez złota (ADR 0033). TYMCZASOWE.
 	["powder_house", 1, 1, {}, {G.CHARCOAL: 1, G.SALTPETRE: 2}, {G.POWDER: 1}, {}],
 	["powder_house", 26, 1, {}, {G.IRON: 1, G.POWDER: 1}, {G.GRENADE: 1}, {}],
+	## Puszkarz od poziomu 21 (V.1, #965, ADR 0205): pistolet z 2 żelaza i 1 drewna, w tym samym tempie co muszkiet
+	## (18–22 na godzinę na V.1–V.5). Na końcu, bo ułamki cykli w zapisie liczą się pozycją przepisu. TYMCZASOWE.
+	["gunsmith", 21, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.PISTOL: 1}, {}],
 ]
 ## Numer kolejności RECIPES w zapisie. 1: od #643 saletra stoi przed prochem, a proch przed granatem.
 const RECIPE_ORDER := 1

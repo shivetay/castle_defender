@@ -312,6 +312,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
 	if BattleConfig.MOUNTED_SHOOTERS.has(unit):
 		out.append(Lang.t("Strzał w ruchu: strzela w biegu, najpierw w strzelców."))
+	if BattleConfig.CARACOLE_UNITS.has(unit):
+		out.append(Lang.t("Karakol: po każdym strzale odjeżdża i wraca do walki."))
 	if BattleConfig.HEALERS.has(unit):
 		out.append(Lang.t("Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie."))
 	if BattleConfig.BAYONET_UNITS.has(unit):
@@ -574,6 +576,13 @@ static func class_entries() -> Array[Entry]:
 	harrier.body.append(Lang.t("Nie odskakuje przed zwarciem, więc drzewce mocno go biją. Działa w ataku i w obronie."))
 	harrier.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.MOUNTED_SHOOTERS)))
 	out.append(harrier)
+	var caracole := Entry.new(Lang.t("Karakol"), -1)
+	caracole.body.append(Lang.t("Rajtar strzela z pistoletu z bliska, a po każdym strzale w jednostkę odjeżdża od celu."))
+	caracole.body.append(Lang.t("W odjeździe nie walczy. Gdy dojedzie albo minie chwila, wraca do walki jak konnica."))
+	caracole.body.append(Lang.t("Pistolet to broń z bliska, więc drzewce mocno go biją. W zalanej fosie moknie mu proch."))
+	caracole.body.append(Lang.t("Działa w ataku i w obronie, ale nie ze stanowiska na murze."))
+	caracole.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.CARACOLE_UNITS)))
+	out.append(caracole)
 	var healer := Entry.new(Lang.t("Leczenie w bitwie"), -1)
 	healer.body.append(Lang.t("Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie."))
 	healer.body.append(Lang.t("Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów."))
