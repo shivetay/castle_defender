@@ -24,8 +24,10 @@ extends RefCounted
 ## serwer z różnicy zapisów (migracja `generals_reserve`).
 
 ## Unikalni (#826, ADR 0115): BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER (UNIQUE).
+## Epoka IV (#111, ADR 0201): zwykli MASTER_GUNNER i WAGON_HETMAN, sklepowi CONDOTTIERO i BARBICAN_WARDEN.
 enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT,
-		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER, BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER }
+		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER, BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER,
+		MASTER_GUNNER, WAGON_HETMAN, CONDOTTIERO, BARBICAN_WARDEN }
 ## Perki dodatkowe (poziom 3), do wyboru według tematu generała (KIND_THEME, #1184). Numery dopisujemy na końcu. Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER, HARDENED, PURSUIT, STURDY_ENGINES, BREACH, SHARP_EYE,
@@ -43,18 +45,21 @@ enum Spec { ATTACK, DEFENSE, SCOUT, MORALE }
 
 const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców", "Wieszcz", "Mistrz konnicy",
 		"Mistrz taranów", "Strażnik motte", "Rycerz najemny", "Mistrz oblężniczy", "Kasztelan", "Mistrz kuszników",
-		"Komtur", "Mistrz łuku", "Mistrz ognia", "Strażnik bramy", "Mistrz tarcz"]
-## Stałe, neutralne imiona (#595, ADR 0055), bez narodowości. Gracz ich nie zmienia, a w zapisie zostaje
-## tylko rodzaj, więc imię nie trafia na serwer.
+		"Komtur", "Mistrz łuku", "Mistrz ognia", "Strażnik bramy", "Mistrz tarcz", "Działomistrz", "Hetman taboru",
+		"Kondotier", "Starosta barbakanu"]
+## Stałe imiona (#595, ADR 0055): w epokach I–III i u unikalnych neutralne, od epoki IV słowiańskie albo frankijskie
+## (ADR 0201). Gracz ich nie zmienia, a w zapisie zostaje tylko rodzaj, więc imię nie trafia na serwer.
 const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael", "Dain", "Evar", "Fenn", "Garr", "Hale", "Iven", "Joren",
-		"Kael", "Lorn", "Maren", "Nolt", "Osric", "Piran"]
+		"Kael", "Lorn", "Maren", "Nolt", "Osric", "Piran", "Radomir", "Zbyszko", "Odo", "Mirosz"]
 ## Krótkie nazwy na przyciskach (do ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown.", "Wieszcz", "M. konn.", "M. tar.", "Strażnik",
-		"Rycerz", "M. obl.", "Kasztel.", "M. kusz.", "Komtur", "M. łuku", "M. ognia", "Str. br.", "M. tarcz"]
+		"Rycerz", "M. obl.", "Kasztel.", "M. kusz.", "Komtur", "M. łuku", "M. ognia", "Str. br.", "M. tarcz",
+		"Działom.", "Hetman", "Kondot.", "Starosta"]
 ## Specjalizacje rodzajów (Spec), pierwsza jest główna (tło portretu). Łowczy dostanie zwiad z bonusem (#768).
 const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.MORALE], [Spec.ATTACK],
 		[Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE],
-		[Spec.ATTACK], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE]]
+		[Spec.ATTACK], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE],
+		[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE]]
 const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
@@ -63,17 +68,20 @@ const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrz
 		"Baszta przy kopcu, kopiec +15%", "Ciężka piechota +10% życia",
 		"Artyleria +20% w umocnienia", "Umocnienia +10%, morale min. 50", "Kusze +15% obrażeń",
 		"Ciężka piech. +10% życia, +10 morale", "Łucznik i oszczepnik +15% obrażeń",
-		"Żagwiarz +25% obrażeń w budynki", "Wrota +25% wytrzymałości", "Tarczownik -20% od strzał"]
+		"Żagwiarz +25% obrażeń w budynki", "Wrota +25% wytrzymałości", "Tarczownik -20% od strzał",
+		"Artyleria i działa +15% zasięgu", "Strzelcy za Wozem +20% obrażeń", "Atak +1 szybk., piechota +5%",
+		"Barbakan i Brama +20% wytrz."]
 ## Od której epoki generała da się zrekrutować (0 = I).
-const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0]
+const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0, 3, 3, 3, 3]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
+## Od epoki IV dwóch zwykłych i dwóch ze sklepu (ADR 0201).
 const SHOP: Array[bool] = [false, false, false, true, false, false, false, true, false, false, false, true, false, false,
-		false, false]
+		false, false, false, false, true, true]
 ## Unikalny generał (#826, ADR 0100, ADR 0115): nagroda główna top 4 Sezonu 2, zdobywa się go w drafcie na stałe. Działa jak
 ## generał ze sklepu (bez rekrutacji w Dworze, rezerwa), ale nie da się go kupić. Serwer przepuszcza go tylko zdobytego
 ## (`public.player_generals`); gra dopisuje zdobytych z odpowiedzi `rulers` (`add_unique`).
 const UNIQUE: Array[bool] = [false, false, false, false, false, false, false, false, false, false, false, false, true,
-		true, true, true]
+		true, true, true, false, false, false, false]
 
 const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek", "Zaprawieni", "Pościg",
 		"Solidne machiny", "Wyłom", "Celne oko", "Zapas strzał", "Mocne domy", "Czujne wieże", "Pieśń", "Zimna krew",
@@ -101,6 +109,7 @@ const KIND_THEME: Array[int] = [
 	PerkTheme.RAID, PerkTheme.SIEGE, PerkTheme.DEFENSE, PerkTheme.INFANTRY,
 	PerkTheme.SIEGE, PerkTheme.DEFENSE, PerkTheme.RANGED, PerkTheme.INFANTRY,
 	PerkTheme.RANGED, PerkTheme.SIEGE, PerkTheme.DEFENSE, PerkTheme.INFANTRY,
+	PerkTheme.SIEGE, PerkTheme.RANGED, PerkTheme.RAID, PerkTheme.DEFENSE,
 ]
 
 const MAX := 3
@@ -183,6 +192,15 @@ const BOW_MASTER_PERCENT := 115
 const FIRE_LORD_PERCENT := 125
 const GATE_WARDEN_HP_PERCENT := 125
 const SHIELD_MASTER_ARROW_PERCENT := 80
+## Generałowie epoki IV (#111, ADR 0201, TYMCZASOWE): Działomistrz: artyleria strony i działa w basztach komendanta obrony
+## +15% zasięgu, co najmniej +1 kratka (gunner_range); Hetman taboru: strzelcy atakującego osłaniani przez Wóz wojenny
+## +20% obrażeń; Kondotier: oddziały ataku +1 szybkości, piechota ataku +5% obrażeń; komendant obrony Starosta
+## barbakanu: Barbakan i Brama +20% wytrzymałości.
+const MASTER_GUNNER_RANGE_PERCENT := 115
+const WAGON_HETMAN_PERCENT := 120
+const CONDOTTIERO_SPEED := 1
+const CONDOTTIERO_INFANTRY_PERCENT := 105
+const BARBICAN_WARDEN_HP_PERCENT := 120
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",
@@ -235,6 +253,12 @@ var defense_xp_id := 0
 
 static func count() -> int:
 	return NAMES.size()
+
+
+## Zasięg `cells` kratek z Działomistrzem (#111): +MASTER_GUNNER_RANGE_PERCENT% w dół, ale co najmniej +1 kratka.
+static func gunner_range(cells: int) -> int:
+	@warning_ignore("integer_division")
+	return maxi(cells + 1, cells * MASTER_GUNNER_RANGE_PERCENT / 100)
 
 
 ## Czy generał `kind` jest ze sklepu (SHOP).
