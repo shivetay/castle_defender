@@ -683,7 +683,7 @@ static func squad_entry() -> Entry:
 	e.body.append(Lang.t("Limit armii i Garnizon liczą miejsca. Siła w bitwie zależy od miejsc, nie od liczby ludzi."))
 	e.body.append(Lang.t("Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.") % [
 			RecruitmentConfig.SQUAD_SIZE, Lang.t(RecruitPanel.MERGE_LABEL), RecruitmentConfig.MERGE_FOOD])
-	e.body.append(Lang.t("Przyciskiem %s podzielisz oddział na pół za darmo: wybrany albo, gdy żadnego nie wybrano, największy. Nowy oddział zaczyna bez rozkazów obrony.") % Lang.t(RecruitPanel.SPLIT_LABEL))
+	e.body.append(Lang.t("Przyciskiem %s podzielisz oddział na pół za darmo: wybrany, jeśli ma co najmniej 2 jednostki, a inaczej największy. Nowy oddział zaczyna bez rozkazów obrony.") % Lang.t(RecruitPanel.SPLIT_LABEL))
 	e.body.append(Lang.t("Strzelcy i lekka piechota kosztują więcej, bo ich miejsce to więcej ludzi."))
 	return e
 

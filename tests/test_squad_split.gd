@@ -68,6 +68,18 @@ func test_training_stays_with_source() -> bool:
 	return true
 
 
+func test_defense_orders_stay_with_source() -> bool:
+	var r := Recruitment.new()
+	var a := r.add_squad(U.SHIELDBEARER, 8)
+	var plan := DefensePlan.new()
+	var order := plan.set_task(a, DefensePlan.Task.PATROL)
+	assert_eq(r.split(U.SHIELDBEARER), Recruitment.Result.OK, "wynik podziału")
+	var made := r.squads_of(U.SHIELDBEARER)[1].id
+	assert_eq(plan.order_for(a), order, "źródłowy zachowuje rozkaz")
+	assert_eq(plan.order_for(made), null, "nowy bez rozkazu, jak świeżo wyszkolony")
+	return true
+
+
 func test_pending_losses_block_split() -> bool:
 	var r := Recruitment.new()
 	var a := r.add_squad(U.SHIELDBEARER, 6)
