@@ -266,8 +266,14 @@ func test_panel_swap_perk() -> bool:
 func test_server_constants_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("LINES = %s" % JSON.stringify(RulerPerks.LINES).replace(",", ", ")), "linie w komentarzu")
-	assert_true(sql.contains("LINE_PERKS = %s" % str(RulerPerks.LINE_PERKS)), "stany linii w komentarzu")
+	# epoka IV (#644) dopisała poziom 4 w nowej migracji; tu porównujemy trzy pierwsze poziomy
+	var lines: Array = []
+	var line_perks: Array = []
+	for line in RulerPerks.LINES.size():
+		lines.append((RulerPerks.LINES[line] as Array).slice(0, 3))
+		line_perks.append((RulerPerks.LINE_PERKS[line] as Array).slice(0, 3))
+	assert_true(sql.contains("LINES = %s" % JSON.stringify(lines).replace(",", ", ")), "linie w komentarzu")
+	assert_true(sql.contains("LINE_PERKS = %s" % str(line_perks)), "stany linii w komentarzu")
 	assert_true(sql.contains("SWAP_CODES = %s" % JSON.stringify(RulerPerks.SWAP_CODES).replace(",", ", ")), "perki zamiany")
 	assert_true(sql.contains("SWAP_PERKS = %s" % str(RulerPerks.SWAP_PERKS)), "stany zamiany")
 	assert_true(sql.contains("SWAP_GOLD = %d" % RulerPerks.SWAP_GOLD), "opłata w komentarzu")
@@ -278,7 +284,7 @@ func test_server_constants_match_game() -> bool:
 		var perks: Array = RulerPerks.LINE_PERKS[line]
 		values.append("('%s', '%s', '%s', %d, %d, %d)" % [row[0], row[1], row[2], perks[0], perks[1], perks[2]])
 	assert_true(sql.contains("(values %s)" % ", ".join(values)), "linie w funkcji")
-	assert_true(sql.contains("check (attacker_ruler_perk between -1 and %d)" % (RulerPerks.count() - 1)), "zakres stanów")
+	assert_true(sql.contains("check (attacker_ruler_perk between -1 and %d)" % P.LORD), "zakres stanów")
 	assert_eq(sql.count("in (%d, %d, %d)" % [P.THRIFTY, P.BUILDER, P.MERCHANT]), 3, "Gospodarny w produkcji i żywności")
 	assert_true(sql.contains("a.attacker_ruler_perk in (%d, %d)" % [P.LOOTER, P.SIEGER]), "Łupieżca z Oblegającym")
 	assert_true(sql.contains("MERCHANT = %d, MERCHANT_GOLD_PERCENT = %d" % [P.MERCHANT, RulerPerks.MERCHANT_GOLD_PERCENT]),

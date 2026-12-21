@@ -626,10 +626,13 @@ func set_ruler_perk(side: int, perk: int) -> void:
 	if side != Side.ATTACKER or not RulerPerks.is_known(perk) or ruler_perks.has(side):
 		return
 	ruler_perks[side] = perk
-	# Oblegający (#39): machiny stoją już na polu, więc dostają nową pełną wytrzymałość
+	# Oblegający (#39) i Pogromca murów (#644): machiny stoją już na polu, więc dostają nową pełną wytrzymałość
 	for f in fighters:
 		if f.side == side and f.alive() and RulerPerks.attacker_hp_percent(f.unit, perk) != 100:
 			f.hp = max_hp_of(f)
+	var morale_bonus := RulerPerks.attack_morale(perk)
+	if morale_bonus != 0:
+		add_side_morale(side, morale_bonus)  # Charyzma (#644): +10 morale oddziałów ataku
 
 
 ## Władca atakującego z perkiem wrodzonym (#872, #1213, Rulers.has_innate; z serwera przy ataku na gracza,
@@ -737,6 +740,14 @@ func _conqueror(f: Fighter, dmg: int) -> int:
 	if f.side == Side.ATTACKER and RulerPerks.has_conqueror(ruler_perk(Side.ATTACKER)):
 		@warning_ignore("integer_division")
 		return dmg * RulerPerks.CONQUEROR_DAMAGE_PERCENT / 100
+	return dmg
+
+
+## Pogromca murów (#644): oddziały atakującego zadają budynkom +15% obrażeń, po Zdobywcy.
+func _breaker(f: Fighter, dmg: int) -> int:
+	if f.side == Side.ATTACKER:
+		@warning_ignore("integer_division")
+		return dmg * RulerPerks.building_damage_percent(ruler_perk(Side.ATTACKER)) / 100
 	return dmg
 
 
@@ -2340,7 +2351,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 
 
 ## Obrażenia uderzenia `f` w budynek `s` przed rozrzutem: tabela kul, A1 Topory przeciw drewnu, Mistrz taranów
-## (#600: Taran w bramę), Mistrz oblężniczy i Mistrz kuszników (#789), morale, Zdobywca i rycerskość.
+## (#600: Taran w bramę), Mistrz oblężniczy i Mistrz kuszników (#789), morale, Zdobywca, Pogromca murów
+## (#644) i rycerskość.
 func structure_hit(f: Fighter, s: Structure) -> int:
 	var dmg := ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))
 	if f.wet > 0:
@@ -2355,7 +2367,7 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.FIRE_LORD_PERCENT / 100  # Mistrz ognia (#826): Podpalacz w budynki
 	dmg = _innate_damage(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg)))))
-	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
+	return morale_damage(f, _breaker(f, _conqueror(f, _knightly_damage(f, dmg))))
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
@@ -4486,10 +4498,10 @@ func _scattered(c: Vector2i) -> Vector2i:
 	return Vector2i(clampi(c.x + dx, 0, last), clampi(c.y + dy, 0, last))
 
 
-## Obrażenia pocisku z obszarem `f` w budynek `s` przed rozrzutem: tabela kul, Mistrz oblężniczy (#789), morale
-## i Zdobywca.
+## Obrażenia pocisku z obszarem `f` w budynek `s` przed rozrzutem: tabela kul, Mistrz oblężniczy (#789), morale,
+## Zdobywca i Pogromca murów (#644).
 func area_structure_hit(f: Fighter, s: Structure) -> int:
-	return morale_damage(f, _conqueror(f, _siege_master(f, s, ball_damage(f, s, structure_damage(f.unit, s.kind, s.level)))))
+	return morale_damage(f, _breaker(f, _conqueror(f, _siege_master(f, s, ball_damage(f, s, structure_damage(f.unit, s.kind, s.level))))))
 
 
 # --- Zadania obrony (#20) ----------------------------------------------------------------------------

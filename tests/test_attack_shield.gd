@@ -36,7 +36,9 @@ func test_other_account_starts_empty() -> bool:
 
 func test_parse() -> bool:
 	assert_eq(AttackShield.parse_left(JSON.parse_string("3600")), 3600, "sekundy")
-	assert_eq(AttackShield.parse_left(JSON.parse_string("999999")), AttackShield.MAX_S, "najwyżej 8 h")
+	assert_eq(AttackShield.parse_left(JSON.parse_string("999999")), AttackShield.MAX_S, "najwyżej 12 h (Niezłomny, #644)")
+	assert_eq(AttackShield.MAX_S, 12 * 3600, "tarcza Niezłomnego się mieści")
+	assert_eq(AttackShield.parse_left(JSON.parse_string("43200")), 43200, "12 h bez ucinania")
 	assert_eq(AttackShield.parse_left(JSON.parse_string("-5")), 0, "nigdy poniżej zera")
 	for bad: Variant in [null, "3600", {"left": 5}]:
 		assert_eq(AttackShield.parse_left(bad), NewcomerNet.UNKNOWN, "zła odpowiedź")

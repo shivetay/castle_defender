@@ -181,9 +181,18 @@ func cost_of(code: String) -> Array[int]:
 	return out
 
 
-## Czas badania technologii `code` z miejsca w drzewku (ResearchConfig.tech_time_ms, ADR 0125).
+## Czas badania technologii `code` z miejsca w drzewku (ResearchConfig.tech_time_ms, ADR 0125), z Uczonym (#644)
+## krótszy (RulerPerks.research_time_ms). Liczy się przy starcie badania, więc trwające badanie się nie zmienia,
+## a czekające startuje z perkiem z chwili końca poprzedniego (update).
 func time_of(code: String) -> int:
-	return ResearchConfig.tech_time_ms(code)
+	return RulerPerks.research_time_ms(ResearchConfig.tech_time_ms(code), ruler_perk())
+
+
+## Perk władcy z badań (RulerPerks.from_done) do czasu badań. Badanie nie zna epoki zamku, więc liczy perk w epoce
+## ostatniego poziomu linii: technologii z epoki IV nie da się zbadać w zamku poniżej epoki IV, a epoka zamku
+## nie maleje, więc wynik jest ten sam co BuildGrid.ruler_perk i perk na serwerze (`private.castle_ruler_perk`).
+func ruler_perk() -> int:
+	return RulerPerks.from_done(done, TechTree.age(RulerPerks.LINES[0][-1] as String))
 
 
 ## Czy technologię można teraz zacząć badać w epoce `current_age` (bez sprawdzania surowców).
