@@ -76,16 +76,25 @@ func test_research_shortens_new_orders_only() -> bool:
 	assert_eq(later.order_upgrade(grid, e, other, 0, research), BuildQueue.Result.OK, "zlecenie po badaniu")
 	@warning_ignore("integer_division")
 	assert_eq(later.orders[0].duration_ms, plain * 90 / 100, "ulepszenie -10%")
+	var loaded := SaveGame.from_dict(SaveGame.to_dict(12345, grid, e, later, research), 0)
+	assert_eq(loaded.grid.build_time_cut, 10, "skrócenie wraca po wczytaniu")
+	assert_eq(loaded.queue.orders[0].duration_ms, later.orders[0].duration_ms, "zlecenie po wczytaniu bez zmian")
 	return true
 
 
-## Karta i komunikat budowy pokazują ten sam czas co kolejka.
+## Karta, podpowiedź i komunikat budowy pokazują ten sam czas co kolejka.
 func test_ui_shows_cut_time() -> bool:
 	var main: GDScript = load("res://scripts/main.gd")
 	var time := BuildQueue.time_ms(BuildConfig.new_time_ms(K.TOWER, 1), K.TOWER, P.NONE, "", 13)
 	assert_true(str(main.build_message(K.TOWER, P.NONE, 1, 1, "", 13)).ends_with(Hud.format_time(time)), "komunikat")
 	var next := BuildQueue.time_ms(BuildConfig.time_ms(K.TOWER, 3), K.TOWER, P.NONE, "", 13)
 	assert_true(str(main.upgrade_info(K.TOWER, 2, 5, false, P.NONE, 1, "", 13)).contains(Hud.time_text(next)), "karta")
+	var grid := _grid()
+	grid.ruler_perk = P.BUILDER
+	grid.build_time_cut = 13
+	var tower := grid.place(grid.spot_near(grid.terrain.center(), K.TOWER, 64), K.TOWER, 2)
+	assert_true(BuildQueue.new().upgrade_hint(grid, tower).contains(
+			Hud.format_time(BuildQueue.time_ms(BuildConfig.time_ms(K.TOWER, 3), K.TOWER, P.BUILDER, "", 13))), "podpowiedź")
 	var text := ""
 	for line: Array in BuildPanel.detail_lines(K.TOWER, _research(["G9", "G14"]), null, 300):
 		text += str(line[0]) + "\n"

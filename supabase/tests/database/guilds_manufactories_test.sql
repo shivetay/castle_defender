@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(20);
+select plan(23);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-000000001251'),  -- gracz A
@@ -73,12 +73,37 @@ select lives_ok($$update public.castles set data = pg_temp.castle(21, 21, '["G9"
 select pg_temp.before('["G9", "G14"]', 78.3, '6 minutes');
 select throws_ok($$update public.castles set data = pg_temp.castle(21, 21, '["G9", "G14"]')
     where player_id = '00000000-0000-0000-0000-000000001251'$$, 'PT422', 'build_too_fast', 'szybciej niż 78,3% odrzucone');
+select pg_temp.before('["G9"]', 81, '0');
+select lives_ok($$update public.castles set data = pg_temp.castle(21, 21, '["G9"]')
+    where player_id = '00000000-0000-0000-0000-000000001251'$$, 'Budowniczy i Cechy: 81% czasu przechodzi');
 select pg_temp.before('["G9"]', 78.3, '0');
 select throws_ok($$update public.castles set data = pg_temp.castle(21, 21, '["G9"]')
     where player_id = '00000000-0000-0000-0000-000000001251'$$, 'PT422', 'build_too_fast', 'z samą G9 limit to 81%');
 select pg_temp.before('[]', 81, '0');
 select throws_ok($$update public.castles set data = pg_temp.castle(21, 21, '[]')
     where player_id = '00000000-0000-0000-0000-000000001251'$$, 'PT422', 'build_too_fast', 'bez technologii limit dalej 90%');
+
+-- ---- ciąg dwóch zapisów z kredytem po pierwszym (LEKCJE, L1) ----
+-- Cofa tylko zegar poprzedniego zapisu; kredyt zostaje taki, jaki policzył serwer.
+create function pg_temp.rewind(p_percent numeric, p_less interval) returns void language plpgsql as $$
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  update public.castles set
+    updated_at = now() + p_less - make_interval(secs => (private.build_time_ms(3, 21) * p_percent / 100000)::double precision)
+  where player_id = '00000000-0000-0000-0000-000000001251';
+  perform set_config('session_replication_role', 'origin', true);
+end;
+$$;
+select pg_temp.before('["G9", "G14"]', 40, '0');
+-- pierwszy zapis: Wieża 21 dalej w budowie, 40% czasu przechodzi na kredyt
+update public.castles set data = pg_temp.castle(21, 20, '["G9", "G14"]') || '{"queue": {"orders": [{"building_id": 2, "level": 21}]}}'
+where player_id = '00000000-0000-0000-0000-000000001251';
+select pg_temp.rewind(38.3, '6 minutes');
+select throws_ok($$update public.castles set data = pg_temp.castle(21, 21, '["G9", "G14"]')
+    where player_id = '00000000-0000-0000-0000-000000001251'$$, 'PT422', 'build_too_fast', 'dwa zapisy: razem poniżej 78,3% odrzucone');
+select pg_temp.rewind(38.3, '0');
+select lives_ok($$update public.castles set data = pg_temp.castle(21, 21, '["G9", "G14"]')
+    where player_id = '00000000-0000-0000-0000-000000001251'$$, 'dwa zapisy: 40% i 38,3% czasu przechodzi');
 
 -- ---- obcy gracz ----
 set local role authenticated;

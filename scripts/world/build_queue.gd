@@ -457,7 +457,7 @@ const KEEP_HINT := "Donżonu nie ulepszysz ani nie rozbierzesz"
 
 
 ## Co pokazać o ulepszeniu budynku: stan zlecenia, najwyższy poziom, brak poziomu Dworu,
-## brak technologii przejścia epoki albo koszt i czas następnego poziomu.
+## brak technologii przejścia epoki albo koszt i czas następnego poziomu (z perkiem, władcą i technologiami, jak w zleceniu).
 func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) -> String:
 	var kind := grid.kinds[building_id]
 	var next := BuildConfig.next_level(kind, grid.levels[building_id])
@@ -482,8 +482,9 @@ func upgrade_hint(grid: BuildGrid, building_id: int, research: Research = null) 
 	var new_age := BuildConfig.level_age(kind, next) > BuildConfig.level_age(kind, grid.levels[building_id])
 	var title := Ages.age_name(BuildConfig.level_age(kind, next)) if new_age else Lang.t("Ulepszenie")
 	var n := grid.segment_ids(building_id).size()
+	var ms := time_ms(BuildConfig.time_ms(kind, next), kind, grid.ruler_perk, grid.ruler, grid.build_time_cut)
 	return "%s: %s, %s%s" % [title, Hud.cost_text(BuildConfig.segment_cost(kind, next, n)),
-			Hud.format_time(BuildConfig.time_ms(kind, next) * n), capacity_gain_text(kind, next)]
+			Hud.format_time(ms * n), capacity_gain_text(kind, next)]
 
 
 ## Dopisek do ulepszenia Magazynu: ile więcej zmieści poziom `level` (np. „, +250 miejsca”).
