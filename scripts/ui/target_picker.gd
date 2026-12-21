@@ -69,8 +69,10 @@ const SHOWCASE_Y := PAD + 24
 const CASTLE_Y := PAD + int(CREST_SIZE.y) + 2
 ## Wiersz stanu zwiadu (#576), pod nazwą zamku.
 const MARK_Y := CASTLE_Y + PixelFont.LINE + 1
-## Tarcza, pod nią nazwa zamku i stan zwiadu (#576).
-const CARD_H := MARK_Y + PixelFont.LINE + PAD
+## Tytuł gracza (#1292, ADR 0207), pod stanem zwiadu: złota linia, gdy gracz celu wybrał tytuł.
+const PLAYER_TITLE_Y := MARK_Y + PixelFont.LINE + 1
+## Tarcza, pod nią nazwa zamku, stan zwiadu (#576) i tytuł gracza (#1292).
+const CARD_H := PLAYER_TITLE_Y + PixelFont.LINE + PAD
 ## Kolor stanu zwiadu na karcie, po Scouting.Mark: bez zwiadu, w drodze, z danymi, bez danych.
 const MARK_COLORS: Array[Color] = [Palette.WOOD[3], Palette.THATCH[2], Palette.VALID, Palette.ACCENT]
 ## Karta celu, którego serwer już nie da (AttackStart.target_gone): szara, z tym napisem w linii zwiadu
@@ -364,13 +366,17 @@ static func card_lines(t: TargetSearch.Target, w: int, mark: Vector2i = Vector2i
 			[Vector2(PAD, CASTLE_Y), fit(castle_text(t), w - 2 * PAD), GONE_COLOR],
 			[Vector2(PAD, MARK_Y), fit(Lang.t(GONE_TEXT), w - 2 * PAD), GONE_COLOR],
 		]
-	return [
+	var out: Array = [
 		[Vector2(SIDE_X, PAD + 4), fit(t.player_name, side), Palette.INK],
 		[Vector2(SIDE_X, PAD + 14), fit(strength_text(t), side), Palette.THATCH[2]],
 		[Vector2(PAD, CASTLE_Y), fit(castle_text(t), w - 2 * PAD),
 				Palette.ACCENT if not t.revenge_of.is_empty() else Palette.THATCH[2]],
 		[Vector2(PAD, MARK_Y), fit(Scouting.card_text(m, mark.y), w - 2 * PAD), MARK_COLORS[m]],
 	]
+	var title := PlayerTitles.title_name(t.showcase.player_title) if t.showcase != null else ""
+	if not title.is_empty():
+		out.append([Vector2(PAD, PLAYER_TITLE_Y), fit(title, w - 2 * PAD), Palette.GOLD[1]])
+	return out
 
 
 ## Nazwa zamku na karcie; przy Odwecie (#41) z przedrostkiem „Odwet:”.
@@ -545,7 +551,7 @@ func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 	for k in lines.size():
 		var line: Array = lines[k]
 		var col := line[2] as Color
-		if active and col != Palette.VALID and col != Palette.ACCENT:
+		if active and col != Palette.VALID and col != Palette.ACCENT and col != Palette.GOLD[1]:
 			col = Palette.INK
 		PixelFont.draw_text(self, o + (line[0] as Vector2), line[1] as String, col)
 	ShowcaseLine.draw(self, o + Vector2(SIDE_X, SHOWCASE_Y), t.showcase, "", int(r.size.x) - SIDE_X - PAD,
