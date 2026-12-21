@@ -1,7 +1,8 @@
 extends TestCase
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
 ## i A55 Rusznikarstwo. Są w drzewku z epoką IV i wymaganiami z notatki (A12 Proch strzelniczy jest w nim od #607),
-## bez efektów: jednostki wejdą w #622–#625 (A55 stawia już Rusznikarnię, #620). Blokuje je epoka zamku i nie są doktrynami.
+## a ich efekty to jednostki: Pikinier i Hakownik (#622), Drab (#623), Strzelec konny (#624), Ogniomistrz (#625), a A55 stawia
+## też Rusznikarnię (#620). Blokuje je epoka zamku i nie są doktrynami.
 ## Drzewko serwera (`private.tech_tree`) pilnuje tests/test_army_research_goods_sanity.gd.
 
 ## Kod → [gałąź, epoka, wymagane].
