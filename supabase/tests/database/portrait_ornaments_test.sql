@@ -169,7 +169,7 @@ select throws_ok($$insert into public.cosmetic_items (kind, item, category, subc
     values ('portrait_ornament', 3, 'Ozdoby pod portretem', 'Rogi', 'X', 'X', '{shop}')$$, '42501', null,
   'gracz nie dopisze elementu katalogu');
 select pg_temp.as_admin();
-select is((select count(*)::int from public.cosmetic_items), 25, 'admin czyta cały katalog');
+select is((select count(*)::int from public.cosmetic_items), 34, 'admin czyta cały katalog');
 select throws_ok($$update public.cosmetic_items set name_pl = 'X'$$, '42501', null, 'admin nie zmieni katalogu');
 select throws_ok($$delete from public.cosmetic_items$$, '42501', null, 'admin nie skasuje katalogu');
 reset role;

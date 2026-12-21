@@ -2718,6 +2718,20 @@ Zsiadanie,Dismount
 "Dragon dojeżdża konno, a przy pierwszym strzale zsiada i do końca bitwy walczy pieszo.","The Dragoon rides in on horseback, dismounts at its first shot and fights on foot until the battle ends."
 "Pieszo idzie wolno jak muszkieter, ale drzewce nie biją go już mocniej niż piechotę.","On foot it walks as slowly as a musketeer, but polearms no longer hit it harder than infantry."
 "Częstokół, kolczatka, wieże i doktryna Rycerska traktują go jak piechotę. Odznaka oddziału pokazuje pieszego.","Stakes, caltrops, towers and the Knightly doctrine treat it as infantry. The squad badge shows it on foot."
+Pan Palisady,Lord of the Palisade
+Kamieniarz Grodu,Stonewright
+Postrach Oblężeń,Terror of Sieges
+Złoty Kasztelan,Golden Castellan
+Władca Twierdz,Master of Fortresses
+Wielki Tester,Grand Tester
+Kronikarz,Chronicler
+Sezon w lidze %s,Season in the %s league
+Bez tytułu,No title
+Portret,Portrait
+Tytuły,Titles
+Pionier,Pioneer
+"Na ekranie %s, w zakładce %s, wybierasz tytuł gracza, np. „%s”. Widać go złotą linią w okienku władcy i na karcie celu.","On the %s screen, in the %s tab, you pick a player title, e.g. ""%s"". It shows as a gold line in the ruler window and on the target card."
+"Tytuł gracza dostajesz za ligę, w której kończysz sezon, razem z tytułami lig niższych, albo od admina. Zostaje na zawsze i niczego w walce nie zmienia. Tytuł ligi ze Skarbca to osobna nagroda.","You earn a player title for the league you finish the season in, along with the titles of lower leagues, or from the admin. It stays forever and changes nothing in battle. The league title from the Treasury is a separate reward."
 skrót:Rawelin,Ravelin
 "Dzieło przed murem: póki stoi, kule słabiej biją pobliski Mur, Bramę i baszty","An outwork before the wall: while it stands, shot hits the nearby Wall, Gate and towers less hard"
 "Stoi osobno przed murami, a grot sam patrzy od Dworu. Kurtyna się z nim nie łączy i nie ma tu stanowisk strzelców.","It stands alone in front of the walls, and its tip always points away from the Manor. The curtain does not join it and it has no posts for shooters."

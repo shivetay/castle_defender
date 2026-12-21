@@ -20,6 +20,8 @@ const SLOT_TITLE := "title"
 const SLOT_PENNANT := "pennant"
 const SLOT_PORTRAIT := "portrait"
 const SLOT_ORNAMENT := "ornament"
+## Tytuł gracza (#1292, ADR 0208); `title` to dalej ukrycie tytułu ligi.
+const SLOT_PLAYER_TITLE := "player_title"
 
 ## Rodzaje odznak (indeks = Badge.kind): odznaka ligi, „Pionier”, top 10 PvE epoki.
 enum BadgeKind { LEAGUE, PIONEER, PVE_TOP10 }
@@ -72,6 +74,10 @@ class State:
 	var portrait_ornaments: Array[int] = []
 	## Wybrana ozdoba (-1: bez ozdoby; ozdoba nie ma domyślnej).
 	var ornament_pick := -1
+	## Tytuły gracza w kolekcji (#1292, ADR 0208): id rosnąco, bez powtórzeń.
+	var player_titles: Array[int] = []
+	## Wybrany tytuł gracza (-1: bez tytułu; tytuł nie ma domyślnego).
+	var player_title_pick := -1
 	## Pokaz, który widzą inni (klucze jak w `_shared/showcase.ts`).
 	var showcase: Dictionary = {}
 
@@ -121,6 +127,10 @@ class State:
 	## Ozdoba pod portretem na pokazie, jak w `private.player_showcase`: wybrana, gdy jest w kolekcji; -1: bez.
 	func shown_ornament() -> int:
 		return ornament_pick if ornament_pick >= 0 and portrait_ornaments.has(ornament_pick) else -1
+
+	## Tytuł gracza na pokazie, jak w `private.player_showcase`: wybrany, gdy jest w kolekcji; -1: bez.
+	func shown_player_title() -> int:
+		return player_title_pick if player_title_pick >= 0 and player_titles.has(player_title_pick) else -1
 
 	## Czy gracz ma coś do wyboru na ekranie „Wygląd władcy” (ADR 0158): zestaw albo ozdobę, którą klient umie
 	## narysować.
@@ -187,6 +197,13 @@ static func ornament_request(ornament: int) -> Dictionary:
 	if ornament < 0:
 		return {"action": "pick", "slot": SLOT_ORNAMENT, "hidden": true}
 	return {"action": "pick", "slot": SLOT_ORNAMENT, "ornament": ornament}
+
+
+## Tytuł gracza `id` (#1292); -1 i id spoza katalogu (PlayerTitles.valid): bez tytułu.
+static func player_title_request(id: int) -> Dictionary:
+	if not PlayerTitles.valid(id):
+		return {"action": "pick", "slot": SLOT_PLAYER_TITLE, "hidden": true}
+	return {"action": "pick", "slot": SLOT_PLAYER_TITLE, "title": id}
 
 
 static func _int(v: Variant, lo: int, hi: int) -> int:
@@ -263,6 +280,7 @@ static func parse_state(data: Variant) -> State:
 		if not s.portrait_hidden:
 			s.portrait_pick = _int(p.get("portrait_set"), 0, Showcase.PORTRAIT_SET_MAX)
 		s.ornament_pick = _int(p.get("portrait_ornament"), 0, Showcase.PORTRAIT_ORNAMENT_MAX)
+		s.player_title_pick = _int(p.get("player_title"), 0, Showcase.PLAYER_TITLE_MAX)
 	for v: Variant in _list(d.get("portrait_sets")):
 		var set_id := _int(v, 0, Showcase.PORTRAIT_SET_MAX)
 		if set_id >= 0 and not s.portrait_sets.has(set_id):
@@ -273,6 +291,11 @@ static func parse_state(data: Variant) -> State:
 		if ornament >= 0 and not s.portrait_ornaments.has(ornament):
 			s.portrait_ornaments.append(ornament)
 	s.portrait_ornaments.sort()
+	for v: Variant in _list(d.get("player_titles")):
+		var title_id := _int(v, 0, Showcase.PLAYER_TITLE_MAX)
+		if title_id >= 0 and not s.player_titles.has(title_id):
+			s.player_titles.append(title_id)
+	s.player_titles.sort()
 	if d.get("legacy_picks") is Dictionary:
 		var lp := d.get("legacy_picks") as Dictionary
 		for key: Variant in lp.keys():
@@ -306,6 +329,8 @@ static func to_data(s: State) -> Dictionary:
 		picks["portrait_set"] = s.portrait_pick
 	if s.ornament_pick >= 0:
 		picks["portrait_ornament"] = s.ornament_pick
+	if s.player_title_pick >= 0:
+		picks["player_title"] = s.player_title_pick
 	if s.crest_pick > 0:
 		picks["crest_season"] = s.crest_pick
 	if s.badge_pick_kind >= 0:
@@ -316,7 +341,8 @@ static func to_data(s: State) -> Dictionary:
 		legacy_picks[str(unit)] = s.legacy_picks[unit]
 	return {"crests": crests, "badges": badges,
 		"title": {"season": s.title.x, "league": s.title.y} if s.title.x > 0 else null, "legacy": legacy,
-		"portrait_sets": s.portrait_sets.duplicate(), "portrait_ornaments": s.portrait_ornaments.duplicate(), "picks": picks,
+		"portrait_sets": s.portrait_sets.duplicate(), "portrait_ornaments": s.portrait_ornaments.duplicate(),
+		"player_titles": s.player_titles.duplicate(), "picks": picks,
 		"legacy_picks": legacy_picks, "showcase": s.showcase.duplicate(true)}
 
 

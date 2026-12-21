@@ -4,20 +4,26 @@ extends Node2D
 ## pod portretem z kolekcji gracza z podglądem w rozmiarze okienka władcy i karty celu (RulerLook). Ekran na całą
 ## mapę jak Skarbiec: panel ze wstęgą przy lewym rogu i Wróć w prawym dolnym rogu. Wybór zapisuje serwer (Edge
 ## Function `showcase`, jedno żądanie na zmianę); offline kolekcja jest widoczna z pliku, a zmiana zablokowana.
+## Zakładki nad panelem przy prawym rogu (#1292, ADR 0208): „Portret” (zestaw i ozdoba, RulerLook) i „Tytuły”
+## (tytuł gracza, RulerTitles). Ekran otwiera się na „Portret”.
 
 signal closed
 ## Wybór do wysłania (treść z TreasuryNet.portrait_request albo ornament_request).
 signal pick_requested(body: Dictionary)
 
-enum Target { NONE = -1, CLOSE = 1000 }
+enum Target { NONE = -1, CLOSE = 1000, TAB = 1001 }
+enum Tab { LOOK, TITLES }
 
 const TITLE := "Wygląd władcy"
 const CLOSE_LABEL := "Wróć"
+const TAB_LABELS: Array[String] = ["Portret", "Tytuły"]
 ## Układ jak Skarbiec (#673): panel od PANEL_TOP do rzędu przycisków.
 const PANEL_TOP := TreasuryPanel.PANEL_TOP
 const INSET := TreasuryPanel.INSET
 
 var look := RulerLook.new()
+var titles := RulerTitles.new()
+var tab: int = Tab.LOOK
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed: int = Target.NONE
@@ -26,6 +32,9 @@ var _pressed: int = Target.NONE
 func open(s: TreasuryNet.State, is_online: bool, ruler: String) -> void:
 	look.ruler = ruler
 	look.open(s, is_online)
+	titles.ruler = ruler
+	titles.open(s, is_online)
+	tab = Tab.LOOK
 	visible = true
 	_pressed = Target.NONE
 	queue_redraw()
@@ -39,7 +48,14 @@ func close() -> void:
 ## Nowy stan z serwera albo błąd wyboru (`error`; stan null zostawia poprzedni).
 func set_state(s: TreasuryNet.State, error: String) -> void:
 	look.set_state(s, error)
+	titles.set_state(s, error)
 	queue_redraw()
+
+
+## Stan w drodze z serwera (po otwarciu): obie zakładki czekają z wyborem.
+func set_busy() -> void:
+	look.busy = true
+	titles.busy = true
 
 
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
@@ -59,10 +75,24 @@ static func close_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.right_corner_rect(view, right)
 
 
+## Zakładka `k` nad panelem, przy prawym rogu (jak w Skarbcu, TreasuryPanel.tab_rect).
+static func tab_rect(k: int, right: float) -> Rect2:
+	var x := right
+	for i in range(TAB_LABELS.size() - 1, k - 1, -1):
+		x -= PixelFont.text_width(Lang.t(TAB_LABELS[i])) + TreasuryPanel.TAB_PAD
+		x -= Hud.BUTTON_GAP if i < TAB_LABELS.size() - 1 else 0
+	return Rect2(x, PANEL_TOP - TreasuryPanel.TAB_H, PixelFont.text_width(Lang.t(TAB_LABELS[k])) + TreasuryPanel.TAB_PAD,
+			TreasuryPanel.TAB_H)
+
+
 func target_at(p: Vector2, view: Vector2) -> int:
 	if close_rect(view, content_right).has_point(p):
 		return Target.CLOSE
-	return look.target_at(p, area_rect(view, content_left, content_right))
+	for k in TAB_LABELS.size():
+		if tab_rect(k, content_right).has_point(p):
+			return Target.TAB + k
+	var area := area_rect(view, content_left, content_right)
+	return look.target_at(p, area) if tab == Tab.LOOK else titles.target_at(p, area)
 
 
 func activate(t: int) -> void:
@@ -71,7 +101,11 @@ func activate(t: int) -> void:
 		return
 	if t == Target.NONE:
 		return
-	var body := look.tap(t)
+	if t >= Target.TAB:
+		tab = t - Target.TAB
+		queue_redraw()
+		return
+	var body := look.tap(t) if tab == Tab.LOOK else titles.tap(t)
 	if not body.is_empty():
 		pick_requested.emit(body)
 	queue_redraw()
@@ -120,7 +154,13 @@ func _draw() -> void:
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
 	var box := panel_rect(view, content_left, content_right)
 	PixelUi.panel(self, box, ta)
+	for k in TAB_LABELS.size():
+		PixelUi.tab(self, tab_rect(k, content_right), Lang.t(TAB_LABELS[k]), ta, k == tab, _pressed == Target.TAB + k)
 	PixelUi.ribbon(self, box, Lang.t(TITLE), ta)
-	look.draw(self, area_rect(view, content_left, content_right), _pressed)
+	var area := area_rect(view, content_left, content_right)
+	if tab == Tab.LOOK:
+		look.draw(self, area, _pressed)
+	else:
+		titles.draw(self, area, _pressed, look.shown_set(), look.shown_ornament())
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)

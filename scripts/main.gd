@@ -5148,6 +5148,7 @@ func _on_portrait_pressed() -> void:
 	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
 	ruler_panel.portrait_set = _portrait_set()
 	ruler_panel.portrait_ornament = _portrait_ornament()
+	ruler_panel.player_title = _player_title()
 	ruler_panel.open(identity.ruler, Lang.t("Gracz: %s · Zamek: %s") % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
 	if net != null:
@@ -5263,6 +5264,7 @@ func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
 		ruler_panel.treasury_news = _treasury_news()
 		ruler_panel.portrait_set = _portrait_set()
 		ruler_panel.portrait_ornament = _portrait_ornament()
+		ruler_panel.player_title = _player_title()
 		ruler_panel.queue_redraw()
 	ruler_look_panel.set_state(state, error)
 	if onboarding != null:
@@ -5308,6 +5310,12 @@ func _portrait_ornament() -> int:
 	return state.shown_ornament() if state != null else -1
 
 
+## Własny tytuł gracza (#1292, ADR 0208) ze stanu Skarbca, także z pliku offline; -1 bez tytułu.
+func _player_title() -> int:
+	var state := _treasury_state()
+	return state.shown_player_title() if state != null else -1
+
+
 ## Duży portret w okienku władcy: ekran „Wygląd władcy” z ostatnim stanem Skarbca, odświeżanym z serwera.
 func _open_ruler_look() -> void:
 	_tick()
@@ -5315,7 +5323,7 @@ func _open_ruler_look() -> void:
 	var online := net != null and net.is_online()
 	ruler_look_panel.open(_treasury_state(), online, identity.ruler if identity != null else Rulers.DEFAULT)
 	if online and (net.load_treasury() or net.is_treasury_busy()):
-		ruler_look_panel.look.busy = true
+		ruler_look_panel.set_busy()
 	hud.message = Lang.t(RulerLookPanel.TITLE)
 
 
