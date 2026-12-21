@@ -40,7 +40,7 @@ Fakty z kodu:
    |---|---|---|---|
    | 0 | Pan Palisady | Lord of the Palisade | liga Drewniana, admin |
    | 1 | Kamieniarz Grodu | Stonewright | liga Kamienna, admin |
-   | 2 | Żelazna Brama | The Iron Gate | liga Żelazna, admin |
+   | 2 | Żelazna Brama | Iron Gate | liga Żelazna, admin |
    | 3 | Postrach Oblężeń | Terror of Sieges | liga Stalowa, admin |
    | 4 | Złoty Kasztelan | Golden Castellan | liga Złota, admin |
    | 5 | Władca Twierdz | Master of Fortresses | liga Cesarska, admin |
