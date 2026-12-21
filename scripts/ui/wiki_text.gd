@@ -649,6 +649,8 @@ static func morale_entry() -> Entry:
 			% [BattleConfig.MORALE_U5_MIN, BattleConfig.MORALE_U5_LOSS_PERCENT])
 	e.body.append(Lang.t("Badanie Chorągwie (epoka IV) daje wszystkim twoim oddziałom w ataku +%d morale na start bitwy. W obronie nie działa.")
 			% BattleConfig.MORALE_U8_ATTACKERS)
+	e.body.append(Lang.t("Umiejętność władcy Charyzma (epoka IV) daje załodze twojego zamku +%d morale, a twoim oddziałom w ataku +%d morale na start bitwy.")
+			% [RulerPerks.CHARISMA_MORALE, RulerPerks.CHARISMA_ATTACK_MORALE])
 	return e
 
 

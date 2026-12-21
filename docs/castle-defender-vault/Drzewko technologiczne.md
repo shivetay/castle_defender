@@ -175,7 +175,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | U11 | Chirurgia polowa | VI | 50% rannych wraca | U7 |
 | U12 | Ordre de bataille | VI | +1 oddział w planie ataku | U9 |
 
-## Perki władcy (A60–A63, O23–O29, G25–G27, U14–U16, S14)
+## Perki władcy (A60–A63, A65, O23–O29, O31, G25–G27, G34, U14–U17, S14)
 
 Technologie perków władcy ([[ADR/0002-perki-wladcy-z-technologii|ADR 0002]], #308). Każda linia to jeden perk z poziomami; pierwsza zbadana technologia perkowa wybiera linię na stałe i blokuje pozostałe linie we wszystkich epokach. Koszt i czas z tego samego wzoru co inne technologie ([[ADR/0125-koszt-i-czas-badan-z-miejsca-w-drzewku|ADR 0125]]). Opis linii: [[Władca i generałowie]].
 
@@ -198,6 +198,10 @@ W epoce III ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]], #39) każda
 | S14 | Kancelaria władcy | Specjalne | III | zamiana perka władcy na A63 albo O29; koszt i czas ×3 | S5 |
 | A63 | Wódz-uzdrowiciel | Atak | III | perk zamiany: +10% obrażeń w ataku, co 2 s oddziały ataku +1% HP | S14 |
 | O29 | Pan na zamku | Obrona | III | perk zamiany: budynki +15% wytrzymałości i +15 morale załogi | S14 |
+| A65 | Pogromca murów | Atak | IV | perk władcy: Oblegający i +15% obrażeń w budynki w ataku ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]]) | A62 |
+| O31 | Niezłomny | Obrona | IV | perk władcy: budynki +20% i tarcza po przegranej obronie 12 h zamiast 8 h ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]]) | O28 |
+| G34 | Uczony | Gospodarka | IV | perk władcy: Kupiec i badania −15% czasu ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]]) | G27 |
+| U17 | Charyzma | Użyteczne | IV | perk władcy: +20 morale załogi i +10 morale oddziałów w ataku ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]]) | U16 |
 
 ## Strefa obrony (O25)
 

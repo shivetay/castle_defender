@@ -41,7 +41,7 @@ func _first(b: Battle, side: int, squad: int = 1) -> Battle.Fighter:
 
 
 func test_lines_are_technologies() -> bool:
-	assert_eq(RulerPerks.count(), 14, "14 stanów perka: 4 linie po 3 poziomy i 2 perki zamiany (#39)")
+	assert_eq(RulerPerks.count(), 18, "18 stanów perka: 4 linie po 4 poziomy (#39, #644) i 2 perki zamiany")
 	assert_eq(RulerPerks.SLOTS, 1, "1 miejsce na perk z technologii")
 	assert_eq(RulerPerks.LINE_NAMES, ["Zdobywca", "Gospodarz grodu", "Gospodarny", "Ukochany władca"] as Array[String],
 			"linie")
@@ -61,7 +61,7 @@ func test_lines_are_technologies() -> bool:
 			assert_eq(TechTree.requires(codes[level] as String), [codes[level - 1] as String] as Array[String],
 					"poziom %d wymaga poprzedniego" % (level + 1))
 	assert_eq(RulerPerks.line_of("A1"), -1, "zwykła technologia")
-	assert_eq(RulerPerks.tech_codes().size(), 14, "12 technologii linii i 2 perki zamiany")
+	assert_eq(RulerPerks.tech_codes().size(), 18, "16 technologii linii i 2 perki zamiany")
 	for p in RulerPerks.count():
 		assert_true(RulerPerks.line_of_perk(p) >= 0 or RulerPerks.SWAP_PERKS.has(p), "każdy stan w linii albo zamiany")
 	return true
@@ -362,7 +362,7 @@ func test_pvp_perks_match_in_replay() -> bool:
 	assert_true(plain[1] != led[1], "bez perków inny przebieg")
 	assert_true((plain[0] as Battle).ruler_perks.is_empty(), "stary serwer bez perka: bez premii")
 	assert_eq((_pvp(1.0, [])[3] as PlayerCastle).attacker_ruler_perk, P.LOOTER, "liczba z JSON")
-	assert_eq((_pvp(17, [])[3] as PlayerCastle).attacker_ruler_perk, P.NONE, "nieznany perk z serwera odpada")
+	assert_eq((_pvp(18, [])[3] as PlayerCastle).attacker_ruler_perk, P.NONE, "nieznany perk z serwera odpada")
 	assert_eq((_pvp(P.BELOVED_2, [])[3] as PlayerCastle).attacker_ruler_perk, P.BELOVED_2, "stan poziomu 2")
 	return true
 

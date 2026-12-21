@@ -84,7 +84,7 @@ func test_stone_is_main_cost() -> bool:
 ## Podzakładka IV gałęzi Obrona to O11–O14 (O14 Szkoła włoska, przejście IV → V, #956); opisy mieszczą się w dwóch
 ## liniach szczegółów.
 func test_defense_age_four_tab() -> bool:
-	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 3, 3), ["O11", "O12", "O13", "O14"] as Array[String],
+	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 3, 3), ["O31", "O11", "O12", "O13", "O14"] as Array[String],
 			"Obrona w podzakładce IV")
 	var b := Hud.content_bounds(VIEW, Rect2())
 	for code: String in WANT:

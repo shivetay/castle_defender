@@ -1,13 +1,14 @@
 class_name AttackShield
 extends RefCounted
 ## Tarcza przy portrecie władcy (#1234): czy innego gracza nie wpuści do zamku ochrona i ile to jeszcze potrwa. Łączy
-## ochronę nowego gracza (NewcomerNet) z tarczą po obronie (`public.shield_left`, REST RPC, 8 h po dużych zniszczeniach).
+## ochronę nowego gracza (NewcomerNet) z tarczą po obronie (`public.shield_left`, REST RPC, 8 h po dużych zniszczeniach,
+## z Niezłomnym 12 h).
 ## Serwer podaje same sekundy do końca, a telefon odlicza je od chwili odpowiedzi (Time.get_ticks_msec), więc data
 ## ustawiona w telefonie nie ma znaczenia.
 
 const LEFT_PATH := "/rest/v1/rpc/shield_left"
-## Najwięcej, ile trwa tarcza po obronie (SHIELD_HOURS w `finish_attack`).
-const MAX_S := 8 * 3600
+## Najwięcej, ile trwa tarcza po obronie: z Niezłomnym (#644) STALWART_SHIELD_HOURS zamiast BattleResult.SHIELD_HOURS.
+const MAX_S := RulerPerks.STALWART_SHIELD_HOURS * 3600
 ## Co ile gra pyta o tarczę: atak może przyjść w każdej chwili.
 const REFRESH_S := 300
 const TITLE := "Ochrona przed atakiem"
