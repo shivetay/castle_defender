@@ -1,5 +1,5 @@
 -- Testy reklam z nagrodą (#33, ADR 0074, migracja `*_ad_rewards.sql`), pgTAP.
--- Kryteria: admin dodaje oferty za reklamę (rodzaje 0..4, limit doby zamiast odnowienia), CHECK pilnuje pól;
+-- Kryteria: admin dodaje oferty za reklamę (rodzaje 0..4, limit doby; odnowienie od ADR 0202, bez pieczęci), CHECK pilnuje pól;
 -- gracz nie woła ad_start ani ad_grant i nie pisze ad_rewards ani castle_boosts; zwykły sklep nie widzi ofert za
 -- reklamę, a claim_offer ich nie odbiera. Nonce: flaga ads, limit doby oferty i łączny (30), budowa w toku,
 -- miejsce w magazynie, wybór surowca. Nagroda: tylko po ad_grant z nonce gracza, jeden raz na transakcję i na nonce,

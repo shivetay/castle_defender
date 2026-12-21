@@ -7,7 +7,7 @@
 
 ## Kontekst
 
-Właścicielka chce w Targu oferty „Skróć budowę o 4 h” za reklamę, która odnawia się raz na 7 dni. Skrócenie o N minut
+Właścicielka chce w Targu oferty skracającej budowę o 4 h za reklamę, która odnawia się raz na 7 dni. Skrócenie o N minut
 za reklamę już jest (rodzaj 2, bez górnej granicy, [[ADR/0074-reklamy-z-nagroda-ssv-i-oferty-z-admina|ADR 0074]]),
 ale oferta za reklamę miała tylko limit doby, a CHECK wymagał pustego `cooldown_minutes`.
 

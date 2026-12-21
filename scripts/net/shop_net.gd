@@ -112,7 +112,8 @@ class Offer:
 	var owned := false
 	## Oferta wozu kupca (#268) kupiona już w tej wizycie.
 	var bought := false
-	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów zamiast odnowienia. `daily_limit` 0: oferta
+	## Oferta za reklamę (#33): limit doby i licznik dzisiejszych odbiorów, a w Targu opcjonalnie odnowienie
+	## (`cooldown_minutes`, ADR 0202). `daily_limit` 0: oferta
 	## wozu kupca (ADR 0174), bez limitu doby, raz na wizytę (`bought`).
 	var ad := false
 	var daily_limit := 0
