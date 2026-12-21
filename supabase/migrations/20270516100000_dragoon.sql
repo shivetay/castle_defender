@@ -10,6 +10,10 @@
 -- 2. Wersja symulacji. Zsiadanie Dragona liczy na serwerze ten sam kod GDScript (weryfikator). Starszy pack nie zna
 --    jednostki 55, więc atak z nią i wersją symulacji poniżej DRAGOON_SIM_VERSION = 2900 (BattleConfig, wydanie 0.29.0,
 --    jak Rajtar) to `unsupported_version` (wyzwalacz na `public.attacks`, wzór `private.attacks_check_reiter`).
+-- 3. Fale po samouczku. W epokach V i VI (VI jak V do czasu #1092) obok Rajtara idzie 1 Dragon, więc skład bazowy ma
+--    16 wrogów zamiast 15: AGE_BASES = [[8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1, 1], [8, 3, 3, 1, 1]].
+--    `private.pve_endless_wave` to wersja z `20270501100000_age_six_balance.sql` z nowymi liczbami; nagroda za falę
+--    rośnie z liczbą wrogów jak dotąd. Póki epoka V jest zamknięta (`private.open_ages` = 4), fale tego nie widzą.
 --
 -- Antycheat: klient nie wyszkoli Dragona bez A27, w zamku epoki niższej niż V, bez Stajni ani bez muszkietu, kul
 -- i prochu w zbrojowni (`unit_rules`, `unit_no_goods`).
@@ -257,3 +261,37 @@ revoke all on function private.attacks_check_dragoon() from public, anon, authen
 create trigger attacks_check_dragoon
   before insert or update of attacker_army, sim_version on public.attacks
   for each row execute function private.attacks_check_dragoon();
+
+-- ---- fale po samouczku ----
+
+create or replace function private.pve_endless_wave(p_wave integer)
+returns integer[]
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_bases jsonb := '[[8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1], [8, 3, 3, 1, 1], [8, 3, 3, 1, 1]]';
+  v_ages integer := least(jsonb_array_length(v_bases), private.open_ages());
+  v_left integer := p_wave - 5;
+  v_first integer;
+  v_last integer;
+  v_steps integer;
+begin
+  for a in 0 .. v_ages - 1 loop
+    v_first := case when a = 0 then 1 else 0 end;
+    v_last := v_first;
+    while private.pve_endless_total(v_bases -> a, v_last + 1) <= 80 loop
+      v_last := v_last + 1;
+    end loop;
+    v_steps := v_last - v_first + 1;
+    if v_left < v_steps or a = v_ages - 1 then
+      return array[a, private.pve_endless_total(v_bases -> a, v_first + least(v_left, v_steps - 1))];
+    end if;
+    v_left := v_left - v_steps;
+  end loop;
+  return null;
+end;
+$$;
+revoke all on function private.pve_endless_wave(integer) from public, anon, authenticated;
+grant execute on function private.pve_endless_wave(integer) to service_role;

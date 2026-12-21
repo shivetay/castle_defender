@@ -2,14 +2,14 @@
 -- Kryteria: serwer zna 56 rodzajów jednostek. Dragon (55) to klasa szybka (3) epoki V ze Stajni (17) po A27, jak Rajtar.
 -- Koszt 22 żywności, siodło (18), koń (21), 10 kul (34), 2 prochu (35) i muszkiet (40), udźwig 10, utrzymanie 4,
 -- szkolenie 100 s, siła obrony 22 (w garnizonie 24). Bez towarów zapis odpada (`unit_no_goods`), zamek epoki IV dostaje
--- `unit_age`, a bez A27 `unit_locked`. Atak z nim i wersją symulacji poniżej 2900 to `unsupported_version`. Te same
+-- `unit_age`, a bez A27 `unit_locked`. Fale epoki V mają obok Rajtara jednego Dragona (16 wrogów w składzie). Atak z nim i wersją symulacji poniżej 2900 to `unsupported_version`. Te same
 -- liczby liczy `tests/test_dragoon.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz nie woła
 -- funkcji serwera. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(31);
 
 -- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
 -- w swojej transakcji.
@@ -28,6 +28,10 @@ select is(private.unit_goods_cost(54), '{"18": 1, "21": 1, "34": 10, "35": 2, "4
 select is(private.unit_rules() -> 55, '[4, "A27", 17]'::jsonb, 'Dragon: epoka V, A27, Stajnia');
 select is(private.unit_rules() -> 54, '[4, "A27", 17]'::jsonb, 'Rajtar bez zmian');
 select is(private.train_ms(55, 1), 100000::bigint, 'Dragon: 100 s na poziomie 1');
+
+-- ---- fale po samouczku: w epoce V obok Rajtara Dragon (16 wrogów w składzie bazowym) ----
+select is(private.pve_endless_wave(92), '{4, 16}'::integer[], 'pierwsza fala epoki V: 16 wrogów z Dragonem');
+select is(private.pve_endless_wave(9999), '{4, 80}'::integer[], 'pułap fal w epoce V: 80 wrogów');
 
 -- ---- siła obrony ----
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 55, 10]]}}', null), 220,
@@ -146,6 +150,7 @@ select is((select data -> 'recruitment' -> 'squads' from public.castles where pl
 select is_empty($$update public.castles set data = pg_temp.castle('[[1, 55, 1]]', '{}')
   where player_id = '00000000-0000-0000-0000-0000000c1256' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.unit_rules()$$, '42501', null, 'gracz nie wywoła unit_rules');
+select throws_ok($$select private.pve_endless_wave(92)$$, '42501', null, 'gracz nie wywoła pve_endless_wave');
 select throws_ok($$select private.attacks_check_dragoon()$$, '42501', null,
   'gracz nie wywoła funkcji wyzwalacza');
 reset role;

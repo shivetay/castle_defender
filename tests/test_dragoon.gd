@@ -170,10 +170,12 @@ func test_other_cavalry_stays_mounted() -> bool:
 	return true
 
 
-## Fale PvE: Dragon to konny epoki VI (do czasu #1092), Rajtar epoki V; liczby bez zmian, więc serwer bez migracji.
+## Fale PvE epok V i VI: obok Rajtara jeden Dragon; serwer zna nowe liczby (`pve_endless_wave` w `*_dragoon.sql`).
 func test_in_pve_waves() -> bool:
-	assert_eq(PveWaves.AGE_BASES[5], [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.DRAGOON, 1]], "skład epoki VI")
-	assert_eq((PveWaves.AGE_BASES[4] as Array)[3], [U.REITER, 1], "konny epoki V to Rajtar")
+	var five := [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1], [U.DRAGOON, 1]]
+	assert_eq(PveWaves.AGE_BASES[4], five, "skład epoki V")
+	assert_eq(PveWaves.AGE_BASES[5], five, "epoka VI jak V do czasu #1092")
+	assert_true(PveWaves.scaled(16, PveWaves._last_step(4)) <= PveWaves.MAX_ENEMIES, "fala mieści się w pułapie")
 	return true
 
 
