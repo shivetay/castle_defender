@@ -1,4 +1,4 @@
--- Tytuły gracza, krok „serwer” (#1292, #1293, ADR 0207).
+-- Tytuły gracza, krok „serwer” (#1292, #1293, ADR 0208).
 --
 -- - `public.cosmetic_items` i `public.entitlements`: nowy rodzaj `player_title`. Katalog: tytuły ligowe 0..5
 --   (id = liga, z ligi i od admina) i trzy od admina: 100 Wielki Tester, 101 Pionier (też za Sezon 1), 102 Kronikarz.
@@ -31,9 +31,9 @@ alter table public.entitlements
   drop constraint entitlements_kind_check,
   add constraint entitlements_kind_check check (kind in ('portrait_set', 'portrait_ornament', 'ruler', 'player_title'));
 comment on table public.cosmetic_items is
-  'Katalog kosmetyki (#60, ADR 0158, ADR 0192, ADR 0207) dla panelu admina: kind portrait_set | portrait_ornament | ruler | player_title, item = id (jak w entitlements), kategoria, podkategoria, nazwa PL/EN, obtained: league | shop | admin. Admin tylko czyta; nowy element dodaje migracja razem z rysunkiem albo tekstem w kodzie.';
+  'Katalog kosmetyki (#60, ADR 0158, ADR 0192, ADR 0208) dla panelu admina: kind portrait_set | portrait_ornament | ruler | player_title, item = id (jak w entitlements), kategoria, podkategoria, nazwa PL/EN, obtained: league | shop | admin. Admin tylko czyta; nowy element dodaje migracja razem z rysunkiem albo tekstem w kodzie.';
 comment on table public.entitlements is
-  'Trwałe odblokowania (#60, ADR 0157, ADR 0158, ADR 0116, ADR 0192, ADR 0207): kind portrait_set (item = id zestawu portretu, 0..5 zestawy ligowe, id = liga), portrait_ornament (item = id ozdoby pod portretem), ruler (0 Jarl, 1 Konung) albo player_title (item = id tytułu gracza, 0..5 ligowe, id = liga; 100+ od admina), zawsze z katalogu public.cosmetic_items; source league | admin | gold | cash. Sezon i zerowanie zamku ich nie ruszają. Pisze tylko serwer.';
+  'Trwałe odblokowania (#60, ADR 0157, ADR 0158, ADR 0116, ADR 0192, ADR 0208): kind portrait_set (item = id zestawu portretu, 0..5 zestawy ligowe, id = liga), portrait_ornament (item = id ozdoby pod portretem), ruler (0 Jarl, 1 Konung) albo player_title (item = id tytułu gracza, 0..5 ligowe, id = liga; 100+ od admina), zawsze z katalogu public.cosmetic_items; source league | admin | gold | cash. Sezon i zerowanie zamku ich nie ruszają. Pisze tylko serwer.';
 
 insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained) values
   ('player_title', 0, 'Tytuły', 'Ligowe', 'Pan Palisady', 'Lord of the Palisade', '{league,admin}'),
@@ -68,7 +68,7 @@ on conflict do nothing;
 alter table public.player_showcase_picks
   add column player_title smallint check (player_title between 0 and 255);
 comment on column public.player_showcase_picks.player_title is
-  'Tytuł gracza (#1292, ADR 0207, item z entitlements). Null: bez tytułu (tytuł nie ma domyślnego).';
+  'Tytuł gracza (#1292, ADR 0208, item z entitlements). Null: bez tytułu (tytuł nie ma domyślnego).';
 
 -- ---------------------------------------------------------------------------------------------
 -- Przyznawanie przy rozliczeniu
@@ -113,7 +113,7 @@ begin
   where r.season = p_season and r.eligible
   on conflict do nothing;
 
-  -- tytuły gracza (#1292, ADR 0207): z minimum udziału tytuł ligi po spadku i wszystkich niższych, na stałe
+  -- tytuły gracza (#1292, ADR 0208): z minimum udziału tytuł ligi po spadku i wszystkich niższych, na stałe
   insert into public.entitlements (player_id, kind, item, source)
   select r.player_id, 'player_title', l.item, 'league'
   from public.season_results r

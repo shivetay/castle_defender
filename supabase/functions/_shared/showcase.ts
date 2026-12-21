@@ -2,7 +2,7 @@
 // historia obron) i odpowiedź funkcji `showcase`. Funkcje przepuszczają tylko znane klucze z liczbami w zakresie
 // i znane rodzaje odznak, więc nic więcej o graczu nie wychodzi. Liga 0 Drewniana..5 Cesarska, sezon od 1,
 // epoka 0..AGE_MAX, jednostka dziedzictwa: rodzaj jednostki z UnitTypes, zestaw portretu (#60): id 0..255 (0..5 ligowe),
-// ozdoba pod portretem (#60, ADR 0158): id 0..255, bez klucza: bez ozdoby; tytuł gracza (#1292, ADR 0207): id 0..255,
+// ozdoba pod portretem (#60, ADR 0158): id 0..255, bez klucza: bez ozdoby; tytuł gracza (#1292, ADR 0208): id 0..255,
 // bez klucza: bez tytułu (stary tytuł ligi to `title_league`).
 
 const LEAGUE_KEYS = ["crest_league", "badge_league", "pennant_league", "title_league"] as const;

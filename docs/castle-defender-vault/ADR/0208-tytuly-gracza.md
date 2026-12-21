@@ -1,4 +1,4 @@
-# ADR 0207: Tytuły gracza pod imieniem władcy
+# ADR 0208: Tytuły gracza pod imieniem władcy
 
 - **Status:** przyjęty
 - **Data:** 2026-12-21

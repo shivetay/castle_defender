@@ -11,7 +11,7 @@
 //   zestawu; bez obu domyślny (zestaw najwyższej ligi);
 // - `{"slot": "ornament", "ornament": 1}`: ozdoba pod portretem (#60, ADR 0158); `{"slot": "ornament", "hidden": true}`:
 //   bez ozdoby (ozdoba nie ma domyślnej);
-// - `{"slot": "player_title", "title": 4}`: tytuł gracza (#1292, ADR 0207); `{"slot": "player_title", "hidden": true}`:
+// - `{"slot": "player_title", "title": 4}`: tytuł gracza (#1292, ADR 0208); `{"slot": "player_title", "hidden": true}`:
 //   bez tytułu (tytuł nie ma domyślnego). Miejsce `title` to dalej ukrycie tytułu ligi (ADR 0108).
 // Serwer odrzuca nagrodę spoza kolekcji (`reward_not_owned`). Przepuszcza tylko znane pola. Bez id gracza w logach.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
