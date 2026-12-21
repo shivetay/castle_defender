@@ -393,9 +393,10 @@ func test_server_counts_new_building_range() -> bool:
 		# (test_ropemaker), Odlewnia dział (#960) i Bastion (#959) od 21 w `*_foundry.sql` i `*_bastion.sql`, a Odlewnia
 		# złota (#1038) od 4 w skali budynków złota w `*_gold_foundry.sql` (test_gold_foundry), a Kantor (#1040) od 10
 		# w `*_exchange.sql` (test_exchange), a obrona epoki VI (#1085) od 26 w `*_age_six_defense.sql` (test_age_six_defense), Saletrzarnia (#643) od 16
-		# w `*_saltpetre_works.sql` (test_saltpetre_works), a Śluza (#1273) od 16 w `*_sluice.sql` (test_sluice)
+		# w `*_saltpetre_works.sql` (test_saltpetre_works), a Śluza (#1273) od 16 w `*_sluice.sql` (test_sluice), a Barbakan (#615)
+		# od 16 w `*_barbican.sql` (test_barbican)
 		assert_true(BuildConfig.start_level(kind) == 6 and kind in [K.MILL, K.STAKES, K.ROPEMAKER] or BuildConfig.start_level(kind) == 11
-				or kind in [K.GUNSMITH, K.POWDER_HOUSE, K.SALTPETRE_WORKS, K.SLUICE] and BuildConfig.start_level(kind) == 16
+				or kind in [K.GUNSMITH, K.POWDER_HOUSE, K.SALTPETRE_WORKS, K.SLUICE, K.BARBICAN] and BuildConfig.start_level(kind) == 16
 				or kind in [K.FOUNDRY, K.BASTION] and BuildConfig.start_level(kind) == 21
 				or kind in [K.GLACIS, K.CASEMATE, K.REDOUBT, K.LUNETTE] and BuildConfig.start_level(kind) == 26
 				or kind == K.GOLD_FOUNDRY and BuildConfig.start_level(kind) == 4
