@@ -1,7 +1,8 @@
 extends TestCase
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
 ## i A55 Rusznikarstwo. Są w drzewku z epoką IV i wymaganiami z notatki (A12 Proch strzelniczy jest w nim od #607),
-## bez efektów: jednostki wejdą w #622–#625 (A55 stawia już Rusznikarnię, #620). Blokuje je epoka zamku i nie są doktrynami.
+## a ich efekty to jednostki: Pikinier i Hakownik (#622), Drab (#623), Strzelec konny (#624), Ogniomistrz (#625), a A55 stawia
+## też Rusznikarnię (#620). Blokuje je epoka zamku i nie są doktrynami.
 ## Drzewko serwera (`private.tech_tree`) pilnuje tests/test_army_research_goods_sanity.gd.
 
 ## Kod → [gałąź, epoka, wymagane].
@@ -36,8 +37,6 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_true(not TechTree.is_key(code), "%s nie jest kluczowa" % code)
 		assert_true(not TechTree.is_doctrine(code) and not TechTree.is_leveled(code), "%s nie jest doktryną" % code)
 		assert_eq(TechTree.max_level(code, 3), 1, "%s ma jeden poziom" % code)
-		if not code in ["A24", "A52", "A54", "A55"]:
-			assert_true(TechTree.effect(code).ends_with("(efekt wkrótce)"), "%s: efekt wejdzie w swoim tickecie" % code)
 		assert_true(not TechTree.COST_FACTOR.has(code), "%s ma zwykły koszt epoki" % code)
 		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa jeszcze w bitwie" % code)
 		assert_true(not TechTree.PRODUCTION_BONUS.has(code), "%s nie zmienia jeszcze produkcji" % code)

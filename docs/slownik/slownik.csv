@@ -171,6 +171,7 @@ unit.howitzer,jednostki,Haubica,Haubica,Howitzer,Howitzer,OK,EN draft,33,38,,
 unit.horse_artillery,jednostki,Artyleria konna,Art. konna,Horse artillery,Horse art.,OK,EN draft,43,43,,
 unit.rockets,jednostki,Rakiety,Rakiety,Rockets,Rockets,OK,EN draft,31,33,,
 unit.medic_tent,jednostki,Namiot medyka,Namiot med.,Medic tent,Medic tent,OK,EN draft,0,0,,#642
+unit.mounted_crossbowman,jednostki,Strzelec konny,Strz. konny,Mounted crossbowman,Mtd xbow,OK,EN draft,0,0,,#624
 class.0,klasy,lekka,,light,,OK,EN draft,24,22,,
 class.1,klasy,ciężka,,heavy,,OK,EN draft,28,24,,
 class.2,klasy,strzelecka,,ranged,,OK,EN draft,48,29,,

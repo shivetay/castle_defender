@@ -981,7 +981,7 @@ jednostka Strzelec wyborowy: celuje w machiny i strzelców,unit Sharpshooter: ai
 "jednostka Górnik, manewr Podkop","unit Miner, manoeuvre Sapping"
 jednostka Pikinier (następca Halabardnika),unit Pikeman (succeeds the Halberdier)
 jednostka Drab (następca Topornika),unit Landsknecht (succeeds the Axeman)
-jednostka Strzelec konny (efekt wkrótce),unit Mounted archer (effect soon)
+jednostka Strzelec konny,unit Mounted crossbowman
 jednostka Ogniomistrz: garnki z prochem i smołą,unit Master gunner: pots of powder and pitch
 "budynek Puszkarz, jednostka Hakownik (następca Kusznika)","building Gunsmith, unit Hook gunner (succeeds the Crossbowman)"
 jednostki Taraśnica i Bombarda,units Field gun and Bombard
@@ -1280,7 +1280,7 @@ Szarża konnicy +15% obrażeń,Cavalry charge +15% damage
 Ciężka piechota +10% życia,Heavy infantry +10% health
 Artyleria +20% w umocnienia,Artillery +20% on fortifications
 "Umocnienia +10%, morale min. 50","Fortifications +10%, morale min. 50"
-Kusznik +15% obrażeń,Crossbowman +15% damage
+Kusze +15% obrażeń,Crossbows +15% damage
 "Ciężka piech. +10% życia, +10 morale","Heavy inf. +10% health, +10 morale"
 Łucznik i oszczepnik +15% obrażeń,Archer and javelineer +15% damage
 Żagwiarz +25% obrażeń w budynki,Firebrand +25% damage to buildings
@@ -2609,9 +2609,9 @@ skrót:Szpital,Hospital
 Namiot medyka,Medic tent
 skrót:Namiot med.,Medic tent
 "Masz %d z %d. Jeden jedzie z atakiem, poza limitem armii.","You have %d of %d. One rides with an attack, outside the army limit."
-"Od epoki III, jeden na zamek; szkoli Namiot medyka (po wygranej wraca więcej rannych)","From Age III, one per castle; trains the Medic tent (more wounded return after a win)"
+"Od epoki III, jeden na zamek; szkoli Namiot medyka. Od poziomu 16 wraca 30% rannych","From Age III, one per castle; trains the Medic tent. From level 16, 30% of the wounded return"
 "Nie walczy. Po wygranym ataku wraca więcej rannych, po przegranym namiot przepada.","Does not fight. After a won attack more wounded return; after a lost one the tent is gone."
-"budynek Szpital, jednostka Namiot medyka: po wygranym ataku wraca więcej rannych","building Hospital, unit Medic tent: more wounded return after a won attack"
+"budynek Szpital (od poziomu 16 wraca 30% rannych), jednostka Namiot medyka: po wygranym ataku wraca więcej rannych","building Hospital (30% of the wounded return from level 16), unit Medic tent: more wounded return after a won attack"
 Najwyżej 3 namioty w zamku,At most 3 tents in the castle
 wróci %d%% rannych,%d%% wounded return
 "brak, zrób w Szpitalu","none, make one in the Hospital"
@@ -2623,6 +2623,7 @@ Namiot jeszcze nie wrócił. Ruszysz bez niego,The tent is not back yet. You go 
 Ranni po bitwie,Wounded after a battle
 "Po badaniu Zielarstwo część poległych wraca po bitwie do swojego oddziału. Ilu, podaje opis badania.","With Herbalism researched, part of the fallen return to their squad after a battle. The research says how many."
 "Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku.","The Hospital trains the Medic tent. In the Raid party you choose whether one rides with the attack. After a win more wounded return and the tent comes back to the castle."
+"Szpital rozbudowany do epoki IV sam zwraca więcej rannych, po ataku i po obronie przed falą. Z namiotem po wygranej wraca ich jeszcze więcej.","A Hospital upgraded to Age IV returns more wounded on its own, after an attack and after defending against a wave. With a tent, even more return after a win."
 "Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy.","After a lost attack the tent is gone. It does not work in defence or in Watchtower waves."
 "W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców.","Attackers in the water are exposed: the defender's arrows and cannonballs hit them harder, more with each moat level. Foes on a Carpenter's footbridge are not exposed. It works best within range of towers and shooters."
 Śluza,Sluice
@@ -2635,6 +2636,14 @@ Postawisz ją tylko bokiem przy Fosie zalewowej.,You can only place it side by s
 "Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem.",The effect ends when the Sluice falls. A Carpenter's footbridge lets foes cross with dry powder.
 "Mokry proch: w Fosie zalewowej zamku ze Śluzą nie strzela, dopóki proch nie wyschnie.",Wet powder: in the Flooded moat of a castle with a Sluice it cannot shoot until the powder dries.
 Cel niedostępny,Target gone
+Strzelec konny,Mounted crossbowman
+skrót:Strz. konny,Mtd xbow
+"Konny kusznik z 6 kratek: strzela w biegu i najpierw nęka strzelców. Bełt co 2 s.","Mounted crossbowman, 6 tiles: shoots on the move and harasses archers first. A bolt every 2 s."
+"Strzał w ruchu: strzela w biegu, najpierw w strzelców.","Shooting on the move: fires at full gallop, archers first."
+Strzał w ruchu,Shooting on the move
+"Konny strzelec strzela w biegu: strzał go nie zatrzymuje, staje dopiero przy swoim celu.","A mounted shooter fires at full gallop: a shot does not stop it, it halts only at its own target."
+"Z wrogów, których widzi, wybiera najpierw strzelców. Bez wrogów idzie jak inna konnica.","Of the enemies it sees it picks archers first. With no enemies it rides like other cavalry."
+"Nie odskakuje przed zwarciem, więc drzewce mocno go biją. Działa w ataku i w obronie.","It does not pull back before melee, so polearms hit it hard. Works in attack and in defence."
 Chorągwie,Banners
 +10 morale oddziałów ataku,+10 morale for attacking squads
 "Badanie Chorągwie (epoka IV) daje wszystkim twoim oddziałom w ataku +%d morale na start bitwy. W obronie nie działa.","The Banners research (age IV) gives all your squads in attack +%d morale at the start of the battle. It does not work in defence."

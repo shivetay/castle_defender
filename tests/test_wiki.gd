@@ -236,6 +236,8 @@ func test_unit_special_counters() -> bool:
 		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089)" % pair[1])
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."),
 			"Strzelec wyborowy: celuje w machiny i strzelców (#964)")
+	assert_true(_text(_find(units, UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN))).contains("Strzał w ruchu: strzela w biegu, najpierw w strzelców."),
+			"Strzelec konny: strzał w ruchu (#624)")
 	var healer := _text(_find(units, UnitTypes.unit_name(U.BARBER_SURGEON)))
 	assert_true(healer.contains("leczy najciężej rannego") and healer.contains("Kaplica"), "Cyrulik: leczenie i Kaplica (#470)")
 	assert_true(not healer.contains("Kapliczka"), "Kapliczka go nie szkoli")
@@ -425,6 +427,9 @@ func test_class_entries() -> bool:
 			["Rakiety", "do 2 kratek"]]:
 		assert_true(_text(_find(classes, pair[0] as String)).contains(pair[1] as String), "hasło %s" % pair[0])
 	assert_true(_text(_find(classes, "Kolumna szturmowa")).contains("wyższym morale"), "hasło Kolumna szturmowa")
+	var harrier := _text(_find(classes, "Strzał w ruchu"))
+	assert_true(harrier.contains(UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN)) and harrier.contains("najpierw strzelców")
+			and harrier.contains("drzewce"), "hasło Strzał w ruchu ze Strzelcem konnym (#624)")
 	var sniper := _text(_find(classes, "Wyborowy strzał"))
 	assert_true(sniper.contains(UnitTypes.unit_name(U.SHARPSHOOTER)) and sniper.contains("najpierw w machiny oblężnicze i działa")
 			and sniper.contains("w ataku i w obronie"), "hasło Wyborowy strzał ze Strzelcem wyborowym (#964)")
@@ -434,8 +439,9 @@ func test_class_entries() -> bool:
 	var healing := _text(_find(classes, "Leczenie w bitwie"))
 	assert_true(healing.contains("jeden Cyrulik") and healing.contains("Nie leczy Cyrulików, machin"), "hasło Leczenie w bitwie (#470)")
 	var wounded := _text(_find(classes, "Ranni po bitwie"))
-	assert_true(wounded.contains("Zielarstwo") and wounded.contains("Namiot medyka") and wounded.contains("przepada"),
-			"hasło Ranni po bitwie (#642)")
+	assert_true(wounded.contains("Zielarstwo") and wounded.contains("Namiot medyka") and wounded.contains("przepada")
+			and wounded.contains("Szpital rozbudowany do epoki IV"),
+			"hasło Ranni po bitwie (#642, #617)")
 	var targets := _text(_find(classes, "Cele w ataku"))
 	assert_true(targets.contains("basztę") and targets.contains("Gospodarki albo Wytwórców")
 			and targets.contains("zobaczą donżon") and targets.contains("w połowie bitwy"),

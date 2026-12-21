@@ -171,10 +171,10 @@ func test_healing_needs_a_win() -> bool:
 	var bare := Research.new()
 	var herbs := Research.new()
 	herbs.done["U2"] = true
-	assert_eq(herbs.attack_wounded_percent(true, true), 25, "U2 i namiot: 25%")
-	assert_eq(herbs.attack_wounded_percent(true, false), 10, "przegrana: samo U2")
-	assert_eq(herbs.attack_wounded_percent(false, true), 10, "bez namiotu: samo U2")
-	assert_eq(bare.attack_wounded_percent(true, true), 15, "sam namiot")
+	assert_eq(herbs.attack_wounded_percent(true, true, null), 25, "U2 i namiot: 25%")
+	assert_eq(herbs.attack_wounded_percent(true, false, null), 10, "przegrana: samo U2")
+	assert_eq(herbs.attack_wounded_percent(false, true, null), 10, "bez namiotu: samo U2")
+	assert_eq(bare.attack_wounded_percent(true, true, null), 15, "sam namiot")
 	assert_eq(Recruitment.wounded_back(10, 25), 2, "10 poległych: 2 wraca")
 	return true
 

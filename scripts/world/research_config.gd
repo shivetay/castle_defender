@@ -67,8 +67,9 @@ static func slot_price(owned: int) -> int:
 ## budynek główny to Dwór. Z notatki: Atak — budynek główny, od epoki I Koszary, od V Arsenał;
 ## Obrona — budynek główny; Gospodarka — budynek główny, od III Targ; Użyteczne — budynek główny,
 ## od II Kaplica, od IV Szpital; Specjalne — Wieża sygnałowa, od II Dom zwiadowców (Chata tropicieli), od VI Sztab.
-## Arsenału, Targu, Kaplicy, Szpitala i Sztabu jeszcze nie ma w grze, więc ich wpisy dojdą razem
-## z nimi; do tego czasu bada je poprzedni budynek z listy albo Dwór. Wieża sygnałowa (#35) bada
+## Szpital bada Użyteczne od epoki IV (#617, ADR 0199). Arsenału, Targu i Sztabu jeszcze nie ma w grze, więc ich
+## wpisy dojdą razem z nimi; do tego czasu bada je poprzedni budynek z listy albo Dwór. Kaplica już stoi, ale jej
+## wpisu jeszcze nie ma, więc Użyteczne epok II i III bada Dwór. Wieża sygnałowa (#35) bada
 ## Specjalne od epoki I. Budynek nie bada technologii, która go odblokowuje (research_building pomija
 ## taki budynek): S2 bada Dwór. Chata tropicieli (#28) stoi od S1, więc S3 bada ona sama i po nim
 ## staje się Domem zwiadowców.
@@ -76,7 +77,7 @@ const BRANCH_BUILDINGS: Array = [
 	[[0, BuildingTypes.Kind.BARRACKS]],
 	[[0, BuildingTypes.Kind.MANOR]],
 	[[0, BuildingTypes.Kind.MANOR]],
-	[[0, BuildingTypes.Kind.MANOR]],
+	[[0, BuildingTypes.Kind.MANOR], [3, BuildingTypes.Kind.HOSPITAL]],
 	[[0, BuildingTypes.Kind.SIGNAL_TOWER], [1, BuildingTypes.Kind.SCOUT_HOUSE]],
 ]
 

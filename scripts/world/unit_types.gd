@@ -42,6 +42,7 @@ enum Unit {
 	FUSILIER, VOLTIGEUR, GRENADIER,
 	TWELVE_POUNDER, HOWITZER, HORSE_ARTILLERY, ROCKETS,
 	MEDIC_TENT,
+	MOUNTED_CROSSBOWMAN,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -205,6 +206,11 @@ const UNITS: Array = [
 	# i szybkość nic nie znaczą. Pierwsza jednostka za złoto. Koszty TYMCZASOWE.
 	["Namiot medyka", C.SPECIAL, 2, 1, 0, 0, 1, "U7", K.HOSPITAL, {R.WOOD: 60, R.GOLD: 25},
 			{G.DRESSING: 6, G.HERBS: 4}],
+	# Szybka epoki IV (#624, ADR 0198): statystyki z notatki Jednostki. Koń ze Stajni, siodło od Rymarza, kusza
+	# z Warsztatu samostrzałów i bełty od Grotnika. Strzela w ruchu i najpierw w strzelców (BattleConfig.MOUNTED_SHOOTERS),
+	# przeładowuje jak Kusznik (SLOW_RELOAD_UNITS), bez przebicia pancerza. Nie jest ewolucją. Żywność i bełty TYMCZASOWE.
+	["Strzelec konny", C.FAST, 3, 100, 15, 6, 5, "A53", K.STABLE, {R.FOOD: 20},
+			{G.HORSE: 1, G.SADDLE: 1, G.CROSSBOW: 1, G.BOLT: 10}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -219,11 +225,11 @@ const AGE_GOODS_COST := {
 ## konnica (Jeździec, Kopijnik, Zwiadowca, Rycerz konny, Harcownik) 10, machiny (Taran, Kot) 0, Wóz 50 (#235), Cieśla i Drabiniarz 5
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
 ## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), Cyrulik 5 (#470, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE), jej artyleria 0 (#1089),
-## Namiot medyka 0 (#642).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_medic_tent.sql`),
+## Namiot medyka 0 (#642), Strzelec konny 10 jak konnica (#624).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_mounted_crossbowman.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -233,9 +239,9 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Mangonela 12, Trebusz 16, Wieża oblężnicza 20. Proch: Taraśnica 8, Kolubryna 12, Bombarda 16 (#626), Wóz bojowy 8
 ## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter, Strzelec wyborowy i Cyrulik (#470) 2 jak piechota,
 ## Fizylier, Woltyżer i Grenadier też (#1087). Działo 12-funtowe i Haubica 8, Artyleria konna 6, Rakiety 4 (#1089),
-## Namiot medyka 2 (#642). Decyzja balansowa właścicielki, TYMCZASOWE.
+## Namiot medyka 2 (#642), Strzelec konny 4 jak konnica (#624). Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -275,7 +281,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Mangonela", "Trebusz", "Wieża obl.", "Górnik", "Pikinier", "Hakownik", "Drab", "Ogniomistrz",
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
 		"Muszkieter", "Strz. wyb.", "Cyrulik", "Fizylier", "Woltyżer", "Grenadier",
-		"Działo 12", "Haubica", "Art. konna", "Rakiety", "Namiot med."]
+		"Działo 12", "Haubica", "Art. konna", "Rakiety", "Namiot med.", "Strz. konny"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -331,6 +337,7 @@ const ROLES: Array[String] = [
 	"Szybkie działo polowe: kula z 3-12 kratek co 4 s w jednostki i budynki.",
 	"Z 5-15 kratek co 6 s, obszar 3×3: rozrzut do 2 kratek, podpala drewno za murami.",
 	"Nie walczy. Po wygranym ataku wraca więcej rannych, po przegranym namiot przepada.",
+	"Konny kusznik z 6 kratek: strzela w biegu i najpierw nęka strzelców. Bełt co 2 s.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
