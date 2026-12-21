@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(33);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 54, '54 rodzaje jednostek (Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53)');
+select is(private.unit_count(), 55, '55 rodzajów jednostek (Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54)');
 select is(private.unit_carry(36), 0, 'Wóz bojowy: udźwig 0');
 select is(private.unit_upkeep(36), 8, 'Wóz bojowy: utrzymanie 8 żywności na godzinę (ADR 0145)');
 select is(private.unit_class(36), -1, 'Wóz bojowy to inżynieria');
