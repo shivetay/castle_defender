@@ -6,10 +6,10 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#1254: Husarz, ADR 0204).
-const UNITS_MIGRATION := "res://supabase/migrations/20270514100000_hussar.sql"
-## Najnowsza wersja `private.consumption_max` (#643: proch bez kamienia).
-const MILL_MIGRATION := "res://supabase/migrations/20270501150000_powder_from_saltpetre.sql"
+## Najnowsze koszty i utrzymanie jednostek (#1255: Dragon, ADR 0206).
+const UNITS_MIGRATION := "res://supabase/migrations/20270516100000_dragoon.sql"
+## Najnowsza wersja `private.consumption_max` (#965: drewno pistoletu).
+const MILL_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #1085 z obroną epoki VI).
 const BUILD_MIGRATION := "res://supabase/migrations/20270510100000_barbican.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji

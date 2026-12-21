@@ -11,7 +11,7 @@ set search_path = public, extensions;
 select plan(27);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 54, '54 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53)');
+select is(private.unit_count(), 56, '56 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55)');
 select is(private.unit_carry(18), 5, 'udźwig jak piechota');
 select is(private.unit_upkeep(18), 6, 'utrzymanie 6/h (skala armii, #862, ×2 z ADR 0145)');
 select is(private.unit_class(18), 2, 'klasa strzelecka');

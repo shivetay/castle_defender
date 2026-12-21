@@ -75,7 +75,9 @@ const CLASSES: Array = [
 ## woltyżer (zielony pióropusz i ukośny karabin) i grenadier (bermyca i granat z lontem). Artyleria epoki VI (#1089):
 ## działo 12-funtowe (gruba lufa na wielkim kole), haubica (krótka lufa w górę), artyleria konna (głowa konia przed
 ## działem) i rakieta (głowica na kiju, iskry pod nią). Strzelec konny (#624): kusza nad podkową. Husarz (#1254): skrzydło
-## z piór za jeźdźcem, kopia z proporcem i nogi konia.
+## z piór za jeźdźcem, kopia z proporcem i nogi konia. Rajtar (#965): dwa pistolety z fioletowym zamkiem epoki V
+## nad podkową. Dragon (#1255): fioletowe pióro epoki V nad muszkietem i podkową; pieszy Dragon ma osobną ikonę
+## (DISMOUNTED_DRAGOON).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -131,7 +133,12 @@ const UNITS: Array = [
 	["..k..", ".fif.", ".fGf.", "fEkif", "fEkif"],
 	["fEwEe", "f.w.e", "..k..", "fE.Ee", ".Eee."],
 	["fe..r", "ff.l.", "fElv.", "fEEe.", ".k.k."],
+	["fEv.v", "..wfE", "..k..", "fE.Ee", ".Eee."],
+	["v....", "fEEEw", "...wm", "fE.Ee", ".Eee."],
 ]
+
+## Pieszy Dragon (#1255, ADR 0206): po zsiadnięciu odznaka oddziału pokazuje muszkiet nad butami zamiast podkowy.
+const DISMOUNTED_DRAGOON: Array = ["v....", "fEEEw", "...wm", ".i.i.", "ii.ii"]
 
 ## Ikony jednostek u wikinga (#1214, ADR 0192, makiety z #1210), jednostki jak w UnitLook.VIKING_NAMES: Karl (siekierka),
 ## Berserk (głowa niedźwiedzia), Dreng (skrzyżowane oszczepy), Hirdman (okrągła tarcza w dwóch barwach), Wiking (hełm
@@ -159,7 +166,8 @@ const VIKING_UNITS: Dictionary[int, Array] = {
 ## muszkiet (długa ukośna lufa z wyciorem i fioletowym zamkiem epoki V na drewnianej kolbie), #963, oraz gwintówka
 ## (pozioma lufa z lunetą i fioletowym zamkiem epoki V nad drewnianą kolbą), #964, zioła (pęk liści przewiązany sznurkiem)
 ## i opatrunek (zwój lnianego płótna z odwiniętym końcem), #470, a karabin (ukośna lufa z bagnetem i granatowym zamkiem
-## epoki VI) i granat (stalowa kula z granatowym pasem i lontem), #1087.
+## epoki VI) i granat (stalowa kula z granatowym pasem i lontem), #1087, oraz pistolet (krótka lufa z fioletowym
+## kołem zamka epoki V nad zagiętą kolbą), #965.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -208,6 +216,7 @@ const GOODS: Array = [
 	["....f", "...fE", "..E..", ".nm..", "wmm.."],
 	["...a.", "..m..", ".eEe.", "ennne", ".eee."],
 	["..i..", ".iTi.", "iTiTi", "lwwwm", ".mmm."],
+	[".....", "fEEvw", "...vm", "...wm", "...mm"],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),
@@ -476,6 +485,7 @@ const SPECIAL_BADGE_COLORS: Array = [
 ]
 static var _special_badge_atlas: ImageTexture
 static var _unit_atlas: ImageTexture
+static var _dismounted_atlas: ImageTexture
 static var _viking_atlas: ImageTexture
 ## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
 ## i usypany u dołu, strużka w szyjce.
@@ -593,6 +603,13 @@ static func draw_unit(ci: CanvasItem, pos: Vector2, unit: int, ruler: String = "
 	if _unit_atlas == null:
 		_unit_atlas = ImageTexture.create_from_image(make_atlas(UNITS))
 	ci.draw_texture_rect_region(_unit_atlas, Rect2(pos.floor(), Vector2(SIZE, SIZE)), region)
+
+
+## Rysuje ikonę pieszego Dragona (DISMOUNTED_DRAGOON, #1255) lewym górnym rogiem w `pos`.
+static func draw_dismounted(ci: CanvasItem, pos: Vector2) -> void:
+	if _dismounted_atlas == null:
+		_dismounted_atlas = ImageTexture.create_from_image(make_atlas([DISMOUNTED_DRAGOON]))
+	ci.draw_texture_rect_region(_dismounted_atlas, Rect2(pos.floor(), Vector2(SIZE, SIZE)), Rect2(0, 0, SIZE, SIZE))
 
 
 ## Ikona jednostki na ciemnym tle SIZE+2, jak draw_class_badge.

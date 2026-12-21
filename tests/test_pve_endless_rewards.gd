@@ -7,6 +7,8 @@ const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
 ## Najnowsze `private.pve_endless_wave` i `private.pve_wave_goods`: składy, epoki otwarte i towary po epokach
 ## (#966: proch w epoce V, fale tylko do Ages.OPEN_COUNT).
 const AGES_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
+## Najnowsze składy fal w `private.pve_endless_wave` (#1255: Dragon w epokach V i VI).
+const WAVES_MIGRATION := "res://supabase/migrations/20270516100000_dragoon.sql"
 
 
 static func _list(a: Array) -> String:
@@ -31,8 +33,9 @@ func test_matches_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
 	var ages_sql := FileAccess.get_file_as_string(AGES_MIGRATION)
+	var waves_sql := FileAccess.get_file_as_string(WAVES_MIGRATION)
 	var bases := _list(_base_counts())
-	assert_true(ages_sql.contains("AGE_BASES = " + bases) and ages_sql.contains("v_bases jsonb := '%s'" % bases),
+	assert_true(waves_sql.contains("AGE_BASES = " + bases) and waves_sql.contains("v_bases jsonb := '%s'" % bases),
 			"składy bazowe")
 	assert_true(sql.contains("GROWTH_PERCENT = %d" % PveWaves.GROWTH_PERCENT)
 			and sql.contains("(100 + %d * p_k) + 99) / 100" % PveWaves.GROWTH_PERCENT), "wzrost")
@@ -46,7 +49,7 @@ func test_matches_migration() -> bool:
 	assert_true(ages_sql.contains("ENDLESS_GOODS = " + goods) and ages_sql.contains("'%s'::jsonb -> w[1]" % goods),
 			"towary epok")
 	assert_true(ages_sql.contains("as $$\n  select %d\n$$;" % Ages.OPEN_COUNT)
-			and ages_sql.contains("v_ages integer := least(jsonb_array_length(v_bases), private.open_ages());"),
+			and waves_sql.contains("v_ages integer := least(jsonb_array_length(v_bases), private.open_ages());"),
 			"fale tylko przez epoki otwarte, jak PveWaves.open_ages")
 	assert_true(sql.contains("GOODS_PER_ENEMIES = %d" % PveWaves.GOODS_PER_ENEMIES)
 			and sql.contains("w[2] / %d" % PveWaves.GOODS_PER_ENEMIES), "towar na wrogów")

@@ -447,6 +447,16 @@ func test_class_entries() -> bool:
 	var harrier := _text(_find(classes, "Strzał w ruchu"))
 	assert_true(harrier.contains(UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN)) and harrier.contains("najpierw strzelców")
 			and harrier.contains("drzewce"), "hasło Strzał w ruchu ze Strzelcem konnym (#624)")
+	var caracole := _text(_find(classes, "Karakol"))
+	assert_true(caracole.contains(UnitTypes.unit_name(U.REITER)) and caracole.contains("odjeżdża od celu")
+			and caracole.contains("drzewce"), "hasło Karakol z Rajtarem (#965)")
+	assert_true(_text(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(U.REITER))).contains("Karakol"),
+			"Rajtar: karakol w haśle jednostki (#965)")
+	var dismount := _text(_find(classes, "Zsiadanie"))
+	assert_true(dismount.contains(UnitTypes.unit_name(U.DRAGOON)) and dismount.contains("zsiada")
+			and dismount.contains("drzewce"), "hasło Zsiadanie z Dragonem (#1255)")
+	assert_true(_text(_find(WikiText.entries(S.UNITS), UnitTypes.unit_name(U.DRAGOON))).contains("Zsiadanie"),
+			"Dragon: zsiadanie w haśle jednostki (#1255)")
 	var sniper := _text(_find(classes, "Wyborowy strzał"))
 	assert_true(sniper.contains(UnitTypes.unit_name(U.SHARPSHOOTER)) and sniper.contains("najpierw w machiny oblężnicze i działa")
 			and sniper.contains("w ataku i w obronie"), "hasło Wyborowy strzał ze Strzelcem wyborowym (#964)")

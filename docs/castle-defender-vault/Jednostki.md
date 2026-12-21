@@ -54,8 +54,8 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Muszkieter | strzelcy | 55 | 30 | 6 | 2 | salwy, dobra obrona drogi krytej; w grze od #963 na Placu łuczniczym jako następca Hakownika, na razie bez salw (#1001, [[ADR/0135-muszkieter-nastepca-hakownika|ADR 0135]]) | A15 | Plac łuczniczy (w notatce Arsenał) |
 | Husarz | konnica | 200 | 34 | 2 | 5 | najsilniejsza szarża, łamie szyk pikinierów ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | A26 | Masztalnia |
-| Rajtar | konnica | 130 | 20 | 2 | 5 | strzela z pistoletów i odjeżdża | A27 | Masztalnia |
-| Dragon | konnica | 110 | 22 | 5 | 5 | dojeżdża konno, strzela pieszo | A27 | Masztalnia |
+| Rajtar | konnica | 130 | 20 | 2 | 5 | strzela z pistoletów i odjeżdża (karakol), następca Strzelca konnego ([[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego\|ADR 0205]]) | A27 | Masztalnia |
+| Dragon | konnica | 110 | 22 | 5 | 5 | dojeżdża konno, strzela pieszo: zsiada przy pierwszym strzale ([[ADR/0206-dragon-zsiada-przy-pierwszym-strzale\|ADR 0206]]) | A27 | Masztalnia |
 
 ## Epoka VI — Twierdza napoleońska (1700–1815)
 

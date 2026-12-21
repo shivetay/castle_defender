@@ -120,6 +120,7 @@ good.herbs,towary,Zioła,,Herbs,,OK,EN draft,23,24,,#470
 good.dressing,towary,Opatrunki,,Dressings,,OK,EN draft,42,43,,#470
 good.carbine,towary,Karabin,,Carbine,,OK,EN draft,32,33,,
 good.grenade,towary,Granat,,Grenade,,OK,EN draft,30,36,,
+good.pistol,towary,Pistolet,,Pistol,,OK,EN draft,0,0,,#965
 unit.axe_warrior,jednostki,Topornik,Topornik,Axeman,Axeman,poprawione (PL),EN draft,37,30,,
 unit.javelineer,jednostki,Oszczepnik,Oszczepnik,Javelineer,Javelin.,OK,EN draft,48,36,,
 unit.archer,jednostki,Łucznik,Łucznik,Archer,Archer,OK,EN draft,33,29,,
@@ -174,6 +175,8 @@ unit.rockets,jednostki,Rakiety,Rakiety,Rockets,Rockets,OK,EN draft,31,33,,
 unit.medic_tent,jednostki,Namiot medyka,Namiot med.,Medic tent,Medic tent,OK,EN draft,0,0,,#642
 unit.mounted_crossbowman,jednostki,Strzelec konny,Strz. konny,Mounted crossbowman,Mtd xbow,OK,EN draft,0,0,,#624
 unit.hussar,jednostki,Husarz,Husarz,Hussar,Hussar,OK,EN draft,0,0,,#1254
+unit.reiter,jednostki,Rajtar,Rajtar,Reiter,Reiter,OK,EN draft,0,0,,#965
+unit.dragoon,jednostki,Dragon,Dragon,Dragoon,Dragoon,OK,EN draft,0,0,,#1255
 class.0,klasy,lekka,,light,,OK,EN draft,24,22,,
 class.1,klasy,ciężka,,heavy,,OK,EN draft,28,24,,
 class.2,klasy,strzelecka,,ranged,,OK,EN draft,48,29,,

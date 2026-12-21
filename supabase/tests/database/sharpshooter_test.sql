@@ -20,7 +20,7 @@ select plan(51);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 54, '54 rodzaje jednostek (Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53)');
+select is(private.unit_count(), 56, '56 rodzajów jednostek (Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55)');
 select is(private.unit_carry(42), 5, 'Strzelec wyborowy: udźwig 5 jak Muszkieter');
 select is(private.unit_upkeep(42), 2, 'Strzelec wyborowy: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(42), 4, 'Strzelec wyborowy to klasa specjalna');
@@ -56,21 +56,21 @@ select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 25, 30
   null, 'A58 w epoce V z A15 przechodzi');
 
 -- ---- przepis: gwintówka z Puszkarza od poziomu 21 ----
-select is(jsonb_array_length(private.goods_recipes()), 46, '46 przepisy (od #643 z saletrą)');
+select is(jsonb_array_length(private.goods_recipes()), 47, '47 przepisów (od #643 z saletrą, od #965 z pistoletem)');
 select is(private.goods_recipes() -> 40, '[43, 21, 1, {"41": 1}]'::jsonb, 'Puszkarz od 21: 1 cykl po 1 gwintówce');
 select is(private.goods_recipe_inputs() -> 40, '{"23": 4}'::jsonb, 'gwintówka: 4 żelaza');
 select is(private.goods_recipes() -> 39, '[43, 21, 1, {"40": 1}]'::jsonb, 'muszkiet bez zmian');
 select is((select array[min(rate) filter (where good = 41), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}')),
-  '{54, 47}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, ×3 przy pełnym skupieniu (#981), plan wszystkich 47 towarów (od #643)');
+  '{72, 48}'::bigint[], 'Puszkarz V.1: 18 gwintówek na godzinę, ×4 przy pełnym skupieniu (#981, od #965 z pistoletem), plan wszystkich 48 towarów (od #965)');
 select is((select min(rate) filter (where good = 41)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 25, 0, 0, 2, 2]]}}')),
-  66::bigint, 'Puszkarz V.5: 22 gwintówki na godzinę, ×3 przy pełnym skupieniu (#981)');
+  88::bigint, 'Puszkarz V.5: 22 gwintówki na godzinę, ×4 przy pełnym skupieniu (#981, od #965 z pistoletem)');
 select is((select min(rate) filter (where good = 41)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 20, 0, 0, 2, 2]]}}')),
   0::bigint, 'Puszkarz IV.5: bez gwintówek');
-select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}'), '{54, 0, 0, 0}'::bigint[],
-  'Puszkarz V.1: 1 drewno × 18 × 3 przepisy przy pełnym skupieniu (#981), bez złota (ADR 0033)');
+select is(private.consumption_max('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}'), '{72, 0, 0, 0}'::bigint[],
+  'Puszkarz V.1: 1 drewno × 18 × 4 przepisy przy pełnym skupieniu (#981, od #965 z pistoletem), bez złota (ADR 0033)');
 select is((select b.need_all from private.goods_balance('{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}',
       jsonb_build_object('grid', '{"buildings": [[6, 43, 21, 0, 0, 2, 2]]}'::jsonb, 'goods',
         jsonb_build_object('amounts', to_jsonb(array_fill(0, array[41]) || 5))), '[]', 3600000) b where b.good = 23),
@@ -84,7 +84,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[43]))))), 'bad_goods', '43 towary odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[41])))))), 47, 'zapas starszego klienta: wszystkie 47 towarów (od #643)');
+    to_jsonb(array_fill(3, array[41])))))), 48, 'zapas starszego klienta: wszystkie 48 towarów (od #965)');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
