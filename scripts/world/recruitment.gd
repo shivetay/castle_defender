@@ -25,13 +25,14 @@ extends RefCounted
 
 enum Result { OK, NO_BUILDING, NEEDS_TECH, WRONG_AGE, QUEUE_FULL, ARMY_FULL, NO_RESOURCES, NO_GOODS,
 		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED, NOTHING_TO_MERGE, LOSSES_PENDING,
-		TENTS_FULL }
+		TENTS_FULL, NOTHING_TO_SPLIT }
 
 const MESSAGES: Array[String] = ["", "Brak budynku do szkolenia", "Najpierw zbadaj technologię",
 		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „♞ … (?)”", "Brak surowców",
 		"Brak towarów", "Oddział pełny", "W oddziale jest inny rodzaj jednostek", "Tylko w epoce I",
 		"Za mało żywności na utrzymanie: dotknij „♞ … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie",
-		"Brak oddziałów do połączenia", "Najpierw serwer rozliczy straty ataku", "Najwyżej 3 namioty w zamku"]
+		"Brak oddziałów do połączenia", "Najpierw serwer rozliczy straty ataku", "Najwyżej 3 namioty w zamku",
+		"Brak oddziału do podziału"]
 
 ## Id „nowego oddziału” przy zleceniu szkolenia.
 const NEW_SQUAD := 0
@@ -200,6 +201,40 @@ func merge(unit: int, economy: Economy, apart: Array[int] = []) -> Result:
 		if last_squad == from.id:
 			last_squad = into.id
 		squads.erase(from)
+	return Result.OK
+
+
+## Oddział rodzaju `unit` do podziału na pół (split, #1299): `preferred`, gdy to oddział tego rodzaju z co najmniej
+## 2 wyszkolonymi jednostkami, a inaczej największy taki oddział (przy remisie najwcześniejszy); null, gdy nie ma.
+func split_target(unit: int, preferred: int = NEW_SQUAD) -> Squad:
+	var p := squad(preferred)
+	if p != null and p.unit == unit and p.count >= 2:
+		return p
+	var best: Squad = null
+	for s in squads_of(unit):
+		if s.count >= 2 and (best == null or s.count > best.count):
+			best = s
+	return best
+
+
+## Czy oddział rodzaju `unit` da się podzielić; Podziel pokazuje się tylko wtedy.
+func can_split(unit: int, preferred: int = NEW_SQUAD) -> bool:
+	return held.is_empty() and split_target(unit, preferred) != null
+
+
+## Dzieli oddział split_target(unit, preferred) na pół, za darmo (#1299): połowa wyszkolonych (w dół) przechodzi do
+## nowego oddziału na końcu listy, z nowym id i bez rozkazów obrony, jak świeżo wyszkolony. Oddział źródłowy zachowuje
+## id, rozkazy i zlecenia szkolenia. Liczba jednostek każdego rodzaju się nie zmienia, więc serwer (liczy armię po
+## rodzajach) widzi ten sam stan. Jak przy merge: póki serwer nie odjął strat ataku (`held`), nic się nie dzieli.
+func split(unit: int, preferred: int = NEW_SQUAD) -> Result:
+	if not held.is_empty():
+		return Result.LOSSES_PENDING
+	var from := split_target(unit, preferred)
+	if from == null:
+		return Result.NOTHING_TO_SPLIT
+	var moved := from.count / 2
+	from.count -= moved
+	add_squad(unit, moved)
 	return Result.OK
 
 

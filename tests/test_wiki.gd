@@ -488,6 +488,8 @@ func test_class_entries() -> bool:
 	assert_true(squad.contains("razem mieszczą się w %d miejscach" % RecruitmentConfig.SQUAD_SIZE)
 			and squad.contains(RecruitPanel.MERGE_LABEL)
 			and squad.contains("za %d " % RecruitmentConfig.MERGE_FOOD), "łączenie oddziałów na ekranie Wojsko za żywność")
+	assert_true(squad.contains(RecruitPanel.SPLIT_LABEL) and squad.contains("na pół za darmo"),
+			"dzielenie oddziału na ekranie Wojsko (#1299)")
 	var keep := _text(_find(WikiText.building_entries(), BuildingTypes.name_of(BuildingTypes.Kind.KEEP)))
 	assert_true(keep.contains("Kwaterę weteranów"), "opis Donżonu wspomina Kwaterę (#817)")
 	assert_true(keep.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Donżon szkoli Harcownika")
