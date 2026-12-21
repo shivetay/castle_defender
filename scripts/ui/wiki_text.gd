@@ -314,6 +314,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Strzał w ruchu: strzela w biegu, najpierw w strzelców."))
 	if BattleConfig.CARACOLE_UNITS.has(unit):
 		out.append(Lang.t("Karakol: po każdym strzale odjeżdża i wraca do walki."))
+	if BattleConfig.DISMOUNT_UNITS.has(unit):
+		out.append(Lang.t("Zsiadanie: przy pierwszym strzale zsiada i walczy pieszo."))
 	if BattleConfig.HEALERS.has(unit):
 		out.append(Lang.t("Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie."))
 	if BattleConfig.BAYONET_UNITS.has(unit):
@@ -583,6 +585,12 @@ static func class_entries() -> Array[Entry]:
 	caracole.body.append(Lang.t("Działa w ataku i w obronie, ale nie ze stanowiska na murze."))
 	caracole.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.CARACOLE_UNITS)))
 	out.append(caracole)
+	var dismount := Entry.new(Lang.t("Zsiadanie"), -1)
+	dismount.body.append(Lang.t("Dragon dojeżdża konno, a przy pierwszym strzale zsiada i do końca bitwy walczy pieszo."))
+	dismount.body.append(Lang.t("Pieszo idzie wolno jak muszkieter, ale drzewce nie biją go już mocniej niż piechotę."))
+	dismount.body.append(Lang.t("Częstokół, kolczatka, wieże i doktryna Rycerska traktują go jak piechotę. Odznaka oddziału pokazuje pieszego."))
+	dismount.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.DISMOUNT_UNITS)))
+	out.append(dismount)
 	var healer := Entry.new(Lang.t("Leczenie w bitwie"), -1)
 	healer.body.append(Lang.t("Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie."))
 	healer.body.append(Lang.t("Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów."))

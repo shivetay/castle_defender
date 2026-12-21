@@ -41,7 +41,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A16 | Szkoła saperów | V | jednostka Saper i szybszy Podkop (w drzewku od #1089 jako „efekt wkrótce”, działanie w #113, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A14 |
 | A17 | Bagnet | V | Muszkieter i Fizylier o 1 kratkę biją +20% bez wolnego przeładowania; w epoce VI jednostka Fizylier (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A15 |
 | A26 | Kopia husarska | V | jednostka Husarz ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | A22 |
-| A27 | Pistolet kołowy | V | jednostki Rajtar ([[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego\|ADR 0205]]) i Dragon | A15 |
+| A27 | Pistolet kołowy | V | jednostki Rajtar ([[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego\|ADR 0205]]) i Dragon ([[ADR/0206-dragon-zsiada-przy-pierwszym-strzale\|ADR 0206]]) | A15 |
 | A18 | Haubica | VI | jednostka Haubica, manewr Bombardowanie (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A16 |
 | A19 | Kolumna szturmowa | VI | jednostka Grenadier, +15 morale oddziałów ataku z samej lekkiej i ciężkiej piechoty (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
 | A20 | Artyleria konna | VI | jednostka Artyleria konna, działa epoki VI rozstawiają się 2 s zamiast 4 s (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |

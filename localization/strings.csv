@@ -2698,7 +2698,7 @@ Rajtar,Reiter
 skrót:Rajtar,Reiter
 Pistolet,Pistol
 Pistolet kołowy,Wheellock pistol
-jednostka Rajtar: strzał i odjazd (Dragon wkrótce),unit Reiter: shoot and ride off (Dragoon soon)
+"jednostki Rajtar (strzał i odjazd) i Dragon (dojeżdża konno, strzela pieszo)","units Reiter (shoot and ride off) and Dragoon (rides in, fights on foot)"
 "Pistolety z 2 kratek: po każdym strzale odjeżdża i wraca (karakol). Następca Strzelca konnego.","Pistols, 2 tiles: after every shot it rides off and returns (caracole). Succeeds the Mounted crossbowman."
 Karakol: po każdym strzale odjeżdża i wraca do walki.,Caracole: after every shot it rides off and comes back to fight.
 Karakol,Caracole
@@ -2706,3 +2706,11 @@ Karakol,Caracole
 "W odjeździe nie walczy. Gdy dojedzie albo minie chwila, wraca do walki jak konnica.","While riding off it does not fight. Once there, or after a moment, it returns to the fight like other cavalry."
 "Pistolet to broń z bliska, więc drzewce mocno go biją. W zalanej fosie moknie mu proch.","The pistol is a close-range weapon, so polearms hit it hard. In a flooded moat its powder gets wet."
 "Działa w ataku i w obronie, ale nie ze stanowiska na murze.","Works in attack and in defence, but not from a post on the wall."
+Dragon,Dragoon
+skrót:Dragon,Dragoon
+"Muszkiet z 5 kratek: dojeżdża konno, a przy pierwszym strzale zsiada i walczy pieszo.","Musket, 5 tiles: rides in on horseback, dismounts at its first shot and fights on foot."
+Zsiadanie: przy pierwszym strzale zsiada i walczy pieszo.,Dismount: at its first shot it dismounts and fights on foot.
+Zsiadanie,Dismount
+"Dragon dojeżdża konno, a przy pierwszym strzale zsiada i do końca bitwy walczy pieszo.","The Dragoon rides in on horseback, dismounts at its first shot and fights on foot until the battle ends."
+"Pieszo idzie wolno jak muszkieter, ale drzewce nie biją go już mocniej niż piechotę.","On foot it walks as slowly as a musketeer, but polearms no longer hit it harder than infantry."
+"Częstokół, kolczatka, wieże i doktryna Rycerska traktują go jak piechotę. Odznaka oddziału pokazuje pieszego.","Stakes, caltrops, towers and the Knightly doctrine treat it as infantry. The squad badge shows it on foot."

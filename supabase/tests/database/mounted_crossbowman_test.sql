@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(31);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 55, '55 rodzajów jednostek (Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54)');
+select is(private.unit_count(), 56, '56 rodzajów jednostek (Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55)');
 select is(private.unit_carry(52), 10, 'Strzelec konny: udźwig 10 jak konnica');
 select is(private.unit_upkeep(52), 4, 'Strzelec konny: utrzymanie 4 żywności na godzinę jak konnica');
 select is(private.unit_class(52), 3, 'Strzelec konny to klasa szybka');
@@ -31,7 +31,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 52, 10]]}}',
   'Strzelec konny w obronie: 17 na jednostkę');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 52, 10]]}}', '{"orders": [[1, 6, 0, 0]]}'), 190,
   'Strzelec konny w garnizonie: 19 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 55, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 56, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
