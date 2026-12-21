@@ -53,8 +53,9 @@ od #1184 ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]]).
 
 - Gra: 4 nowe rodzaje z imieniem, portretem 22×22 (`PortraitArt`), perkiem głównym i tematem. Wiki liczy hasła
   z `Generals`; regułę „za wozem” Hetmana opisuje ręcznie.
-- Bitwa: zasięg Działomistrza, obrażenia za Wozem, wytrzymałość Barbakanu i Bramy, szybkość Kondotiera. Wersja symulacji
-  zmienia się, więc pack weryfikacji trzeba przebudować.
+- Bitwa: zasięg Działomistrza, obrażenia za Wozem, wytrzymałość Barbakanu i Bramy, szybkość Kondotiera. `sim_version`
+  bierze się z kodu wersji gry, więc premie ma pack tej wersji, a stara gra i jej pack liczą bitwę bez nich (zgodnie
+  ze sobą). Bitwy bez generałów epoki IV liczą się jak dotąd.
 - Serwer: migracja katalogu z testem pgTAP. Rodzaj epoki IV na zamku epoki III serwer pomija, sklepowego bez zakupu też.
 - Dalej: generałowie epok V–VI według reguły 2 + 2 (#114, #117 i kolejne), plan w [[Władca i generałowie]] do dopasowania.
 

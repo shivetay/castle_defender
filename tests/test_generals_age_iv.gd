@@ -136,13 +136,22 @@ func test_wagon_hetman_covered_shooters() -> bool:
 	_put(shooters[1], AT + Vector2i(BattleConfig.WAR_WAGON_RADIUS + 3, 0))
 	assert_true(b.war_wagon_covers(shooters[0]), "pierwszy za wozem")
 	assert_true(not b.war_wagon_covers(shooters[1]), "drugi daleko")
+	var keep: Battle.Structure = null
+	for id: int in b.structures:
+		if b.structures[id].kind == K.KEEP:
+			keep = b.structures[id]
 	var covered := b.unit_damage(shooters[0], enemy)
 	var open := b.unit_damage(shooters[1], enemy)
+	var covered_hit := b.structure_hit(shooters[0], keep)
+	var open_hit := b.structure_hit(shooters[1], keep)
 	b.set_general(SIDE.DEFENDER, _general(G.WAGON_HETMAN))
 	assert_eq(b.unit_damage(shooters[0], enemy), covered, "Hetman obrońcy nic nie daje atakującym")
 	b.set_general(SIDE.ATTACKER, _general(G.WAGON_HETMAN))
 	assert_eq(b.unit_damage(shooters[0], enemy), covered * Generals.WAGON_HETMAN_PERCENT / 100, "za wozem +20%")
 	assert_eq(b.unit_damage(shooters[1], enemy), open, "bez osłony bez premii")
+	assert_true(covered_hit > 0, "Hakownik bije donżon")
+	assert_eq(b.structure_hit(shooters[0], keep), covered_hit * Generals.WAGON_HETMAN_PERCENT / 100, "w budynki też +20%")
+	assert_eq(b.structure_hit(shooters[1], keep), open_hit, "w budynki bez osłony bez premii")
 	wagon.hp = 0
 	assert_eq(b.unit_damage(shooters[0], enemy), covered, "martwy wóz: bez premii")
 	return true
