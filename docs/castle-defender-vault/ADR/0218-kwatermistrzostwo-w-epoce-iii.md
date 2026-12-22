@@ -1,4 +1,4 @@
-# ADR 0217: Kwatermistrzostwo (U10) w epoce III: dwa badania naraz
+# ADR 0218: Kwatermistrzostwo (U10) w epoce III: dwa badania naraz
 
 - **Status:** przyjęty
 - **Data:** 2026-12-22

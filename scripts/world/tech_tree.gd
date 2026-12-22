@@ -242,7 +242,7 @@ const DOCTRINE_LEVEL_PERCENT := 5
 const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5, 5, 5]
 
 ## Technologie droższe, niż wynika z ich miejsca w drzewku (#39, ADR 0054, ADR 0125): kod → mnożnik kosztu i czasu.
-## S14 Kancelaria władcy, U6 Drugi plac budowy (#1250, ADR 0216) i U10 Kwatermistrzostwo (#1253, ADR 0217) kosztują i trwają 3 razy więcej.
+## S14 Kancelaria władcy, U6 Drugi plac budowy (#1250, ADR 0216) i U10 Kwatermistrzostwo (#1253, ADR 0218) kosztują i trwają 3 razy więcej.
 const COST_FACTOR := {"S14": 3, "U6": 3, "U10": 3}
 
 ## Efekty, które już działają: kod → [surowiec (EconomyConfig.Res), premia do produkcji w %].

@@ -1,6 +1,6 @@
 class_name Research
 extends RefCounted
-## Stan badań: zbadane technologie, trwające badanie (z U10 Kwatermistrzostwo dwa naraz, #1253, ADR 0217) i wspólna
+## Stan badań: zbadane technologie, trwające badanie (z U10 Kwatermistrzostwo dwa naraz, #1253, ADR 0218) i wspólna
 ## kolejka czekających (#527, ADR 0102). Koszt
 ## pobiera się przy rozpoczęciu albo dodaniu do kolejki, a badanie kończy się w czasie zegarowym, więc trwa też,
 ## gdy gra jest w tle albo zamknięta; czekające startuje w chwili, gdy zwolni się miejsce. Do kolejki trafia tylko

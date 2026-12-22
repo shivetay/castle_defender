@@ -1305,7 +1305,7 @@ w sekcji „Następny etap”.
   naraz, w dowolnym zestawie, także z Dworem. Czekających miejsc jest tyle co dotąd (2 w toku + 3 + do 4 kupionych). Skrócenie
   budowy bierze tę, której zostało więcej czasu. Migracja `second_site` idzie przed wydaniem gry, bo bez niej serwer
   odrzuca drugą budowę (`build_too_fast`, `queue_full`).
-- **Kwatermistrzostwo** (#1253, ADR 0217): technologia U10 (epoka III, po U6, koszt i czas ×3, TYMCZASOWE) daje dwa badania
+- **Kwatermistrzostwo** (#1253, ADR 0218): technologia U10 (epoka III, po U6, koszt i czas ×3, TYMCZASOWE) daje dwa badania
   naraz, także z jednej gałęzi, ze wspólną kolejką czekających. Drugie badanie jest w zapisie jako `research.active2`.
   Migracja `quartermasters` idzie przed wydaniem gry, bo bez niej serwer nie zna kosztu drugiego badania i odrzuca zapis.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank

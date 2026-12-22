@@ -1,4 +1,4 @@
--- Testy Kwatermistrzostwa (#1253, ADR 0217, migracja `*_quartermasters.sql`), pgTAP.
+-- Testy Kwatermistrzostwa (#1253, ADR 0218, migracja `*_quartermasters.sql`), pgTAP.
 -- Kryteria: U10 (epoka III, po U6) jest w drzewku; drugie badanie (`research.active2`) i dwa razy szybsze badania
 -- przechodzą tylko z U10, a szybsze niż dwa naraz odpadają także z nim; koszt drugiego badania wchodzi do bilansu; kredyt
 -- obejmuje oba badania w ciągu zapisów (LEKCJE, L1); obcy gracz nie zmienia zamku. Te same liczby:

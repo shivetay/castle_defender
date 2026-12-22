@@ -1,4 +1,4 @@
--- Kwatermistrzostwo (U10, #1253), ADR 0217: dwa badania naraz.
+-- Kwatermistrzostwo (U10, #1253), ADR 0218: dwa badania naraz.
 --
 -- 1. Drzewko i koszt badań: U10 (epoka III, wymaga U6) w `private.tech_tree` i `private.research_tech`; koszt i czas ×3
 --    (`TechTree.COST_FACTOR`), bez złota. Obie funkcje to najnowsze wersje z `20270525100000_second_site.sql`.
@@ -201,7 +201,7 @@ begin
       return 'bad_research_level';
     end if;
   end if;
-  -- drugie badanie naraz (#1253, ADR 0217): tylko z U10 i obok pierwszego, inna technologia, najwyżej jeden perk władcy
+  -- drugie badanie naraz (#1253, ADR 0218): tylko z U10 i obok pierwszego, inna technologia, najwyżej jeden perk władcy
   if p_castle -> 'research' ? 'active2' then
     v_active2 := case when jsonb_typeof(p_castle -> 'research' -> 'active2' -> 'code') = 'string'
       then p_castle -> 'research' -> 'active2' ->> 'code' end;
@@ -324,7 +324,7 @@ begin
     v_focus_credit := case when jsonb_typeof(old.focus_credit) = 'object' then old.focus_credit else '{}'::jsonb end;
   end if;
 
-  -- badania: jeden badacz, a z U10 dwóch (`private.researchers`, ADR 0217), także w zapisie, w którym U10 dopiero się
+  -- badania: jeden badacz, a z U10 dwóch (`private.researchers`, ADR 0218), także w zapisie, w którym U10 dopiero się
   -- skończyło; także kolejne poziomy doktryn; TOLERANCE = 5 minut łącznie (kredyt najwyżej -5 minut)
   v_avail := v_elapsed * private.researchers(new.data) + v_research_credit;
   if not v_same_research then

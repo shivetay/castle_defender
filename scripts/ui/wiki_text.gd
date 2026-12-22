@@ -110,7 +110,7 @@ const SECOND_SITE_TEXTS: Array[String] = [
 	"Badanie Drugi plac budowy (epoka III) pozwala budować dwie rzeczy naraz, także Dwór. Miejsc czekających w kolejce jest tyle samo.",
 	"Skrócenie budowy ze sklepu, z reklamy i z Daru władcy dostaje ta budowa, której zostało więcej czasu.",
 ]
-## Kwatermistrzostwo (U10, #1253, ADR 0217), w haśle Dworu, bo tam bada się Użyteczne.
+## Kwatermistrzostwo (U10, #1253, ADR 0218), w haśle Dworu, bo tam bada się Użyteczne.
 const SECOND_RESEARCH_TEXTS: Array[String] = [
 	"Badanie Kwatermistrzostwo (epoka III) pozwala prowadzić dwa badania naraz, także z jednej gałęzi. Kolejka badań jest dla nich wspólna.",
 	"Umiejętności władcy nie czekają w kolejce i nie bada się dwóch naraz.",

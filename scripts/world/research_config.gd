@@ -49,7 +49,7 @@ const COST_ROUND := 5
 ## Złoto technologii wymaganej do przejścia do następnej epoki (Ages.TRANSITION_TECHS), razy numer epoki od 0:
 ## epoka I 0, II 5, III 10, IV 15, V 20 zł (ADR 0175, ADR 0182). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
 const GATE_GOLD_STEP := 5
-## Jedno badanie naraz, z U10 Kwatermistrzostwo (#1253, ADR 0217) dwa.
+## Jedno badanie naraz, z U10 Kwatermistrzostwo (#1253, ADR 0218) dwa.
 const RESEARCHERS := 1
 const MAX_RESEARCHERS := 2
 const SECOND_RESEARCH_TECH := "U10"

@@ -1,10 +1,10 @@
 extends TestCase
-## U10 Kwatermistrzostwo (#1253, ADR 0217, epoka III, wymaga U6): dwa badania naraz ze wspólną kolejką. Serwer
+## U10 Kwatermistrzostwo (#1253, ADR 0218, epoka III, wymaga U6): dwa badania naraz ze wspólną kolejką. Serwer
 ## (`*_quartermasters.sql`, pgTAP `quartermasters_test.sql`) przyjmuje drugie badanie tylko z U10.
 
 const T0 := 1_700_000_000_000
 const MIN := 60 * 1000
-const MIGRATION := "res://supabase/migrations/20270526100000_quartermasters.sql"
+const MIGRATION := "res://supabase/migrations/20270527100000_quartermasters.sql"
 
 
 func _economy() -> Economy:
