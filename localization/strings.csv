@@ -2764,3 +2764,7 @@ Rogi bojowe,Battle horns
 "Rezerwa, Wypad, Na machiny, Odwrót i Gaszenie: załoga 20% szybsza","Reserve, Sortie, Engine hunt, Fall back and Firefighting: garrison 20% faster"
 "Badanie Rogi bojowe (epoka II) przyspiesza załogę o %d%% przy zadaniach Rezerwa, Wypad konnicy i Na machiny.","The Battle horns research (age II) makes your garrison %d%% faster on the Reserve, Cavalry sortie and Engine hunt tasks."
 "Przy zadaniu Odwrót do donżonu działa od chwili odwrotu, a przy Gaszeniu pożarów, gdy obok Studni płonie budynek. W ataku nie działa.","On Fall back to keep it works once the retreat starts, and on Firefighting while a building near the Well is burning. It does not work in attack."
+Drugi plac budowy,Second building site
+2 budowy jednocześnie,2 builds at once
+"Badanie Drugi plac budowy (epoka III) pozwala budować dwie rzeczy naraz, także Dwór. Miejsc czekających w kolejce jest tyle samo.","The Second building site research (age III) lets you build two things at once, including the Manor. The number of waiting slots stays the same."
+"Skrócenie budowy ze sklepu, z reklamy i z Daru władcy dostaje ta budowa, której zostało więcej czasu.","Build speed-ups from the shop, ads and the Ruler's gift go to the build with more time left."

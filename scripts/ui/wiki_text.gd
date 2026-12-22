@@ -105,6 +105,11 @@ const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebud
 const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
 ## Cechy rzemieślnicze i Manufaktury (#1249, #1251, BuildConfig.TECH_TIME_CUT), w haśle Dworu.
 const BUILD_TIME_TEXT := "Badanie Cechy rzemieślnicze (epoka III) skraca budowę i ulepszanie budynków, także Dworu, o %d%%, a Manufaktury (epoka V) dokładają %d%%. Zlecenia złożone wcześniej trwają tyle co dotąd."
+## Drugi plac budowy (U6, #1250, ADR 0216), w haśle Dworu.
+const SECOND_SITE_TEXTS: Array[String] = [
+	"Badanie Drugi plac budowy (epoka III) pozwala budować dwie rzeczy naraz, także Dwór. Miejsc czekających w kolejce jest tyle samo.",
+	"Skrócenie budowy ze sklepu, z reklamy i z Daru władcy dostaje ta budowa, której zostało więcej czasu.",
+]
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
@@ -391,6 +396,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MANOR:
 		out.append(Lang.t(BUILD_TIME_TEXT) % [BuildConfig.TECH_TIME_CUT["G9"], BuildConfig.TECH_TIME_CUT["G14"]])
+		for text in SECOND_SITE_TEXTS:
+			out.append(Lang.t(text))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
 		out.append(Lang.t(PURCHASE_TEXT))

@@ -145,8 +145,8 @@ static func building_rows(q: BuildQueue, now: int) -> Array[Dictionary]:
 			"title": row_title(o.kind, o.level),
 			"level": level_text(o.level, o.kind, o.new_building),
 			"time": Hud.format_time(q.remaining_ms(o.building_id, now)),
-			"progress": q.progress_permille(o.building_id, now) if i == 0 else -1,
-			"waiting": i > 0,
+			"progress": q.progress_permille(o.building_id, now) if i < q.builders else -1,
+			"waiting": i >= q.builders,
 		})
 	return out
 

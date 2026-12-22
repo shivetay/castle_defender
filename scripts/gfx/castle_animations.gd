@@ -32,9 +32,9 @@ func tick(now_ms: int) -> bool:
 
 
 func _draw() -> void:
-	if not queue.orders.is_empty():
-		_draw_progress(queue.orders[0].building_id)
-		for extra in queue.orders[0].extra_ids:
+	for o in queue.active():
+		_draw_progress(o.building_id)
+		for extra in o.extra_ids:
 			_draw_progress(extra)
 	_draw_age_rebuild()
 	var watch := grid.watchtower_id()
