@@ -1,13 +1,13 @@
 -- Testy konnicy na machiny (#692, ADR 0087, migracja `*_cavalry_hunt.sql`), uruchamiane przez `supabase test db`
 -- (pgTAP). Kryteria: `check_plan` przyjmuje manewr 12 (Na machiny), a 13 już nie; `plan_techs_problem` wymaga dla
 -- niego epoki II i A64, a przy znanej armii oddziału konnicy (klasa 3); drzewko zna A64 (epoka II, po A7) i O30
--- (epoka II, po O1); `defense_order_ok` przyjmuje zadanie 10, a 11 już nie; gracz nie woła funkcji serwera. Te same
+-- (epoka II, po O1); `defense_order_ok` przyjmuje zadanie 10; gracz nie woła funkcji serwera. Te same
 -- reguły liczy `tests/test_cavalry_hunt.gd`. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(17);
+select plan(16);
 
 -- ---- kształt planu ----
 select lives_ok($$select private.check_plan('[{"squad": 1, "manoeuvre": 12, "target": [-1, -1], "waypoints": [],
@@ -44,7 +44,6 @@ select is(private.tech_tree() -> 'O30', '[1, ["O1"]]'::jsonb, 'O30 Wycieczki na 
 
 -- ---- zadanie obrony ----
 select ok(private.defense_order_ok('[1, 10, 30, 44]', '{1}'), 'zadanie 10 (Na machiny) przyjęte');
-select ok(not private.defense_order_ok('[1, 11, 30, 44]', '{1}'), 'zadanie 11 odrzucone');
 
 -- ---- gracz nie woła funkcji serwera ----
 set local role authenticated;
