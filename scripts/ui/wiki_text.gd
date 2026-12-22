@@ -306,6 +306,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 			out.append(Lang.t("Bije budynki za murami, ale nigdy Donżon."))
 		if BattleConfig.TOWER_BREAKERS.has(unit):
 			out.append(Lang.t("Kruszy mury, bramy, baszty, Bastion i dzieła przed murem. W jednostki nie strzela."))
+		if AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, unit):
+			out.append(Lang.t("Kontrminy: w obronie po badaniu niszczy podkopy pod murem."))
 		if BattleConfig.SAPPERS.has(unit):
 			out.append(Lang.t("Podkop: kopie szybciej niż Górnik i jako jedyny podkopie Bastion."))
 			out.append(Lang.t("Rozbraja pułapki obok siebie, zanim wejdą w nie inni."))
@@ -687,6 +689,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(battle_end_entry())
 	out.append(morale_entry())
 	out.append(horns_entry())
+	out.append(countermine_entry())
 	out.append(drill_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
@@ -731,6 +734,16 @@ static func horns_entry() -> Entry:
 	e.body.append(Lang.t("Badanie Rogi bojowe (epoka II) przyspiesza załogę o %d%% przy zadaniach Rezerwa, Wypad konnicy i Na machiny.")
 			% (BattleConfig.HORNS_SPEED_PERCENT - 100))
 	e.body.append(Lang.t("Przy zadaniu Odwrót do donżonu działa od chwili odwrotu, a przy Gaszeniu pożarów, gdy obok Studni płonie budynek. W ataku nie działa."))
+	return e
+
+
+## Kontrminy (O18, #1263, ADR 0220): kto je kopie i co robią z podkopem (Battle._countermine_act).
+static func countermine_entry() -> Entry:
+	var e := Entry.new(Lang.t("Kontrminy"), -1)
+	e.body.append(Lang.t("Badanie Kontrminy (epoka V) daje Górnikom i Saperom zadanie obrony Kontrminy. Oddział stoi na swojej kratce i słyszy każdy podkop do %d kratek od niej.")
+			% BattleConfig.COUNTERMINE_RADIUS)
+	e.body.append(Lang.t("Zniszczony podkop rani kopiących, a tego odcinka nie da się już podkopać w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.")
+			% BattleConfig.SAPPER_MINE_RATE)
 	return e
 
 

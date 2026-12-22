@@ -291,6 +291,10 @@ w sekcji „Następny etap”.
   i jako jedyny Bastion (60 sapero-sekund); manewr Podkop dalej wymaga A30. Od razu rozbraja pułapki do 2 kratek od siebie.
   Migracja `sapper` uczy serwer jednostki 58 i odrzuca atak z nią z wersji symulacji starszej niż 0.29.0 (wgrywa CI po
   merge'u). Liczby tymczasowe.
+- Kontrminy (#1263, ADR 0220): technologia O18 (epoka V, po O15) daje Górnikowi i Saperowi zadanie obrony. Oddział stoi na
+  swojej kratce, słyszy podkop do 5 kratek i niszczy go w 20 górniko-sekund (Saper 2× szybciej). Kopiący dostają 40 obrażeń,
+  a tego odcinka nie da się już podkopać. Migracja `countermines` uczy serwer O18 i zadania 11 (wgrywa CI po merge'u).
+  Liczby tymczasowe.
 - Petardier (#1262, ADR 0217): nowa technologia A32 Petarda (epoka V, po A16) i jednostka z Kuźni (15 żywności, 5 żelaza,
   4 prochu). Idzie do bramy, raz zadaje jej albo Barbakanowi 600 obrażeń i ginie, bez straty morale oddziału. Brony nie omija,
   a po fosie zamku ze Śluzą czeka, aż proch wyschnie. Migracja `petardier` uczy serwer A32 i jednostki 59 i odrzuca atak z nią

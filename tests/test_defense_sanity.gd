@@ -5,8 +5,8 @@ extends TestCase
 ## w migracji muszą być te same co w grze, a uczciwy zapis z gry musi przejść reguły.
 
 const MIGRATION := "res://supabase/migrations/20261128160000_defense_sanity.sql"
-## Najnowsza wersja `private.defense_order_ok` (#106: zadania 0..9).
-const TASKS_MIGRATION := "res://supabase/migrations/20261206120000_cavalry_hunt.sql"
+## Najnowsza wersja `private.defense_order_ok` (#1263: zadania 0..11).
+const TASKS_MIGRATION := "res://supabase/migrations/20270529100000_countermines.sql"
 const START_ATTACK := "res://supabase/functions/start_attack/index.ts"
 
 

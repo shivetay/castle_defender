@@ -212,6 +212,8 @@ const BARBICAN_WARDEN_HP_PERCENT := 120
 ## COLONEL_UNITS ataku +15% obrażeń w jednostki i budynki; Rotmistrz najemny: lekka jazda ataku (LIGHT_CAVALRY) +20%
 ## szybkości; komendant obrony Obrońca bastionu: Bastion i Rawelin +15% wytrzymałości.
 const FORT_ENGINEER_MINE_PERCENT := 130
+## Kontrminy (O18, #1263) załogi pod komendą Inżyniera fortyfikacji: 2× szybciej.
+const FORT_ENGINEER_COUNTERMINE_PERCENT := 200
 const CAVALRY_COLONEL_PERCENT := 115
 const COLONEL_UNITS: Array[int] = [UnitTypes.Unit.HUSSAR, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON]
 const MERCENARY_CAPTAIN_SPEED_PERCENT := 120
