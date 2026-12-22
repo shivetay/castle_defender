@@ -1,5 +1,5 @@
 extends TestCase
-## Petardier (#1262, ADR 0215): inżynier epoki V z Kuźni po A32 Petarda (wymaga A16). Idzie do bramy jak Taran, najpierw
+## Petardier (#1262, ADR 0216): inżynier epoki V z Kuźni po A32 Petarda (wymaga A16). Idzie do bramy jak Taran, najpierw
 ## bije Barbakan, raz zadaje PETARD_DAMAGE i ginie bez straty morale. Brony nie omija, z mokrym prochem czeka. Ten sam seed
 ## daje tę samą bitwę, a serwer zna te same tabele (migracja `*_petardier.sql`).
 
@@ -10,7 +10,7 @@ const R := EconomyConfig.Res
 const M := AttackPlan.Manoeuvre
 const SIDE := Battle.Side
 const T0 := 1_000_000
-const MIGRATION := "res://supabase/migrations/20270524100000_petardier.sql"
+const MIGRATION := "res://supabase/migrations/20270525100000_petardier.sql"
 const PGTAP := "res://supabase/tests/database/petardier_test.sql"
 
 

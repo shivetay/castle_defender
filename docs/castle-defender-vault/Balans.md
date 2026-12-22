@@ -268,7 +268,7 @@ Artyleria epoki V (#1260, [[ADR/0212-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 
 
 Saper (#1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki|ADR 0214]], tymczasowe): 20 żywności, 5 żelaza, 45 s, utrzymanie 2 Ży/h, udźwig 5. Podkop: mur 30 sapero-sekund (Górnik 60), Bastion 60. Pułapki rozbraja do 2 kratek od siebie.
 
-Petardier (#1262, [[ADR/0215-petardier-petarda-na-brame|ADR 0215]], tymczasowe): 15 żywności, 5 żelaza, 4 prochu, 60 s, utrzymanie 2 Ży/h. Petarda 600 w bramę albo Barbakan: Brama V.1 pada po ok. 12, z Broną po ok. 18, V.5 po ok. 16.
+Petardier (#1262, [[ADR/0216-petardier-petarda-na-brame|ADR 0216]], tymczasowe): 15 żywności, 5 żelaza, 4 prochu, 60 s, utrzymanie 2 Ży/h. Petarda 600 w bramę albo Barbakan: Brama V.1 pada po ok. 12, z Broną po ok. 18, V.5 po ok. 16.
 
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)
 

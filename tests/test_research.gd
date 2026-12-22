@@ -107,7 +107,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A15": ["A13"], "A58": ["A15"], "A17": ["A15"], "A19": ["A17"], "A29": ["A17"],
 		# A26 Kopia husarska (#1254, ADR 0204): Husarz
 		"A26": ["A22"],
-		"A32": ["A16"],  # Petarda (#1262, ADR 0215): Petardier
+		"A32": ["A16"],  # Petarda (#1262, ADR 0216): Petardier
 		# A27 Pistolet kołowy (#965, ADR 0205): Rajtar
 		"A27": ["A15"],
 		# artyleria epoki VI (#1089, ADR 0184)

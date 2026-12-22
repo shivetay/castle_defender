@@ -2660,7 +2660,7 @@ static func _petard_kind(kind: int) -> bool:
 	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.BARBICAN
 
 
-## Petarda (#1262, ADR 0215): Petardier `f` przy bramie `gate` wysadza ją raz i ginie w wybuchu. Liczy się jak zwykła strata
+## Petarda (#1262, ADR 0216): Petardier `f` przy bramie `gate` wysadza ją raz i ginie w wybuchu. Liczy się jak zwykła strata
 ## (_count_loss), ale morale oddziału nie spada. Z mokrym prochem (#1273) czeka, aż wyschnie, a stojąc w fosie wychodzi
 ## najpierw na suchą kratkę przy bramie.
 func _petard(f: Fighter, gate: Structure) -> void:

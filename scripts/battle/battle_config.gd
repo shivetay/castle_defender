@@ -560,12 +560,12 @@ const TRAP_DISARM_RADIUS := 2
 ## Pierwsza wersja symulacji z Saperem (#1261, ADR 0214): wydanie 0.29.0, jak Kartauna. Starszy pack nie zna jednostki 58,
 ## więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_sapper.sql`).
 const SAPPER_SIM_VERSION := 2900
-## Petardier (#1262, ADR 0215), TYMCZASOWE: idzie do bramy jak Taran (najpierw Barbakan), raz wysadza ją za PETARD_DAMAGE
+## Petardier (#1262, ADR 0216), TYMCZASOWE: idzie do bramy jak Taran (najpierw Barbakan), raz wysadza ją za PETARD_DAMAGE
 ## obrażeń (rozrzut i premie jak przy zwykłym ciosie w budynek, bez Mistrza taranów) i ginie w wybuchu (Battle._petard).
 ## Brony (O7) petarda nie omija, a nadwyżka obrażeń przepada. Innym budynkom i jednostkom nie robi nic.
 const PETARDIERS: Array[int] = [UnitTypes.Unit.PETARDIER]
 const PETARD_DAMAGE := 600
-## Pierwsza wersja symulacji z Petardierem (#1262, ADR 0215): wydanie 0.29.0, jak Saper. Ze starszą wersją serwer odrzuca atak
+## Pierwsza wersja symulacji z Petardierem (#1262, ADR 0216): wydanie 0.29.0, jak Saper. Ze starszą wersją serwer odrzuca atak
 ## z jednostką 59 (`unsupported_version`, migracja `*_petardier.sql`).
 const PETARDIER_SIM_VERSION := 2900
 

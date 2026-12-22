@@ -1,5 +1,5 @@
 -- Testy artylerii epoki V (#1260, ADR 0212, migracja `*_age_five_artillery.sql`), uruchamiane przez `supabase test db`
--- (pgTAP). Kryteria: serwer zna 58 rodzajów jednostek. Moździerz (56) i Kartauna (57) to inżynieria epoki V z Prochowni (44)
+-- (pgTAP). Kryteria: Moździerz (56) i Kartauna (57) to inżynieria epoki V z Prochowni (44)
 -- po A14: 100 i 180 drewna, 30 i 50 żelaza (23), 5 i 7 prochu (35), utrzymanie 12 i 20, udźwig 0, szkolenie 120 s, po 3 złota
 -- na dobę, w obronie 0. Bez A14 `unit_locked`, w epoce IV `unit_age`, bez żelaza `unit_no_goods`, a atak z nimi i wersją
 -- symulacji poniżej 2900 to `unsupported_version`. Te same liczby liczy `tests/test_age_five_artillery.gd`. Właściciel

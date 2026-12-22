@@ -242,7 +242,7 @@ const UNITS: Array = [
 	# niż Górnik, także pod Bastionem, i rozbraja pułapki obok siebie (BattleConfig.SAPPERS). Nie jest ewolucją Górnika.
 	# Żywność i żelazo TYMCZASOWE.
 	["Saper", ENGINEERING, 4, 70, 10, 1, 2, "A16", K.FORGE, {R.FOOD: 20}, {G.IRON: 5}],
-	# Petardier (#1262, ADR 0215): HP i szybkość z notatki Jednostki, szkoli go Kuźnia (ADR 0213). Atak 0, bo z jednostkami
+	# Petardier (#1262, ADR 0216): HP i szybkość z notatki Jednostki, szkoli go Kuźnia (ADR 0213). Atak 0, bo z jednostkami
 	# nie walczy: raz wysadza bramę albo Barbakan za BattleConfig.PETARD_DAMAGE i ginie. Żywność i towary TYMCZASOWE.
 	["Petardier", ENGINEERING, 4, 55, 0, 1, 3, "A32", K.FORGE, {R.FOOD: 15}, {G.IRON: 5, G.POWDER: 4}],
 ]

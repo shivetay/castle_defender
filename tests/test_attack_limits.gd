@@ -11,7 +11,7 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_bal
 ## Najnowszy wzór `private.army_limit`: Dwór, Kwatery i budynki klas (ADR 0168).
 const ARMY_MIGRATION := "res://supabase/migrations/20270222100000_army_limit_class_buildings.sql"
 ## Najnowsze utrzymanie jednostek i stawki żywności w `private.food_production` (ADR 0145, #1025; #1262: Petardier).
-const UNITS_MIGRATION := "res://supabase/migrations/20270524100000_petardier.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270525100000_petardier.sql"
 const FOOD_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
