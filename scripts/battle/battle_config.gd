@@ -134,6 +134,9 @@ const MORALE_U5_MIN := 40
 const MORALE_U5_LOSS_PERCENT := 75
 ## U8 Chorągwie (#609, epoka IV): +10 morale wszystkich oddziałów atakującego na start bitwy. Załoga nic nie dostaje.
 const MORALE_U8_ATTACKERS := 10
+## U4 Rogi bojowe (#1250, ADR 0215, epoka II): krok załogi w procentach, gdy wykonuje zadanie z Battle._answers_horn.
+## TYMCZASOWE.
+const HORNS_SPEED_PERCENT := 120
 ## Kapliczka / Kaplica (#391, ADR 0059): +1 morale załogi za każdy poziom narastająco (Kapliczka I.1–I.5
 ## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
 const CHAPEL_MORALE_PER_LEVEL := 1

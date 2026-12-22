@@ -27,9 +27,9 @@ const CONSENT_NAMES: Array[String] = ["", "yes", "no"]
 ## Token FCM: base64url i dwukropek (jak w migracji push_tokens).
 const TOKEN_MIN := 20
 const TOKEN_MAX := 512
-## Miejsca na powiadomienia o budowie (BUILD_SLOTS we wtyczce): budowniczy, czekające zlecenia i najwięcej
+## Miejsca na powiadomienia o budowie (BUILD_SLOTS we wtyczce): place budowy z U6, czekające zlecenia i najwięcej
 ## dokupionych miejsc (#447). Starsza wtyczka z 4 miejscami pomija dalsze (schedule_local sprawdza zakres).
-const BUILD_SLOTS := BuildConfig.BUILDERS + BuildConfig.MAX_WAITING + BuildConfig.MAX_EXTRA_SLOTS
+const BUILD_SLOTS := BuildConfig.MAX_BUILDERS + BuildConfig.MAX_WAITING + BuildConfig.MAX_EXTRA_SLOTS
 const BUILD_TITLE := "Budowa zakończona"
 
 

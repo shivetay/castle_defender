@@ -277,7 +277,7 @@ func test_server_constants_match_game() -> bool:
 	assert_true(sql.contains("SWAP_CODES = %s" % JSON.stringify(RulerPerks.SWAP_CODES).replace(",", ", ")), "perki zamiany")
 	assert_true(sql.contains("SWAP_PERKS = %s" % str(RulerPerks.SWAP_PERKS)), "stany zamiany")
 	assert_true(sql.contains("SWAP_GOLD = %d" % RulerPerks.SWAP_GOLD), "opłata w komentarzu")
-	assert_true(sql.contains("COST_FACTOR = %s" % JSON.stringify(TechTree.COST_FACTOR).replace(":", ": ")), "mnożnik S14")
+	assert_true(sql.contains("COST_FACTOR = {\"S14\": %d}" % TechTree.cost_factor("S14")), "mnożnik S14")
 	var values: Array[String] = []
 	for line in RulerPerks.LINES.size():
 		var row: Array = RulerPerks.LINES[line]

@@ -118,7 +118,7 @@ func test_scholar_research_time() -> bool:
 	for res in EconomyConfig.count():
 		e.amounts[res] = 1000000
 	assert_eq(r.start("A1", 3, e, 0), RR.OK, "badanie z Uczonym")
-	assert_eq(r.duration_ms, RulerPerks.research_time_ms(ResearchConfig.tech_time_ms("A1"), P.SCHOLAR), "krótszy czas")
+	assert_eq(r.jobs[0].duration_ms, RulerPerks.research_time_ms(ResearchConfig.tech_time_ms("A1"), P.SCHOLAR), "krótszy czas")
 	return true
 
 

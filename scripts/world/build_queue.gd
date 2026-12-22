@@ -1,9 +1,9 @@
 class_name BuildQueue
 extends RefCounted
-## Kolejka budowy: jeden budowniczy pracuje nad pierwszym zleceniem, a do MAX_WAITING czeka, plus miejsca
-## dokupione za złoto (`extra_slots`, #447, ADR 0042).
+## Kolejka budowy: trwa pierwsze zlecenie, a z U6 Drugi plac budowy (#1250, ADR 0216) dwa pierwsze (`builders`).
+## Do MAX_WAITING czeka, plus miejsca dokupione za złoto (`extra_slots`, #447, ADR 0042).
 ## Koszt pobiera się przy zleceniu, a anulowanie oddaje go w całości. Nowy budynek od razu
-## zajmuje kratki jako plac budowy (poziom 0). Zlecenia kończą się kolejno w czasie zegarowym,
+## zajmuje kratki jako plac budowy (poziom 0). Zlecenia startują kolejno w czasie zegarowym,
 ## więc budowa idzie dalej, gdy gra jest w tle, a po powrocie nadrabia wszystko po kolei.
 ## Ekonomia liczy się odcinkami: ukończona chata produkuje więcej dopiero od chwili ukończenia.
 
@@ -51,8 +51,10 @@ class Order:
 		return building_id == id or extra_ids.has(id)
 
 
-## Zlecenia w kolejności wykonania. Pierwsze jest w budowie.
+## Zlecenia w kolejności startu. Pierwszych `builders` jest w budowie.
 var orders: Array[Order] = []
+## Ile budów trwa naraz (BuildConfig.builders); zmienia je set_builders.
+var builders := BuildConfig.BUILDERS
 ## Miejsca czekające dokupione za złoto (0..BuildConfig.MAX_EXTRA_SLOTS, #447). Zostają na stałe.
 var extra_slots := 0
 ## Miejsca ponad limit rodzaju kupione za złoto (#1025, ADR 0145): rodzaj → 1..MAX_BUILDING_SLOTS, tylko rodzaje
@@ -64,9 +66,45 @@ var placed_id := 0
 var blocking_trap := -1
 
 
-## Ile zleceń mieści kolejka: budowniczy, czekające i dokupione miejsca.
+## Ustawia liczbę budów naraz; na nowym placu od `now_ms` rusza czekające zlecenie.
+func set_builders(count: int, now_ms: int) -> void:
+	builders = count
+	_start_waiting(now_ms)
+
+
+## Zlecenia w budowie, w kolejności startu.
+func active() -> Array[Order]:
+	return orders.slice(0, builders)
+
+
+## Zlecenie w budowie, które skończy się najwcześniej (przy remisie wcześniejsze w kolejce), albo null.
+func next_done() -> Order:
+	var best: Order = null
+	for o in active():
+		if best == null or o.finish_ms() < best.finish_ms():
+			best = o
+	return best
+
+
+## Zlecenie w budowie, któremu zostało najwięcej czasu, albo null.
+func longest() -> Order:
+	var best: Order = null
+	for o in active():
+		if best == null or o.finish_ms() > best.finish_ms():
+			best = o
+	return best
+
+
+## Zlecenia na wolnych placach zaczynają się w `at_ms`.
+func _start_waiting(at_ms: int) -> void:
+	for o in active():
+		if o.start_ms < 0:
+			o.start_ms = at_ms
+
+
+## Ile zleceń mieści kolejka: place budowy, czekające i dokupione miejsca.
 func capacity() -> int:
-	return BuildConfig.BUILDERS + BuildConfig.MAX_WAITING + extra_slots
+	return builders + BuildConfig.MAX_WAITING + extra_slots
 
 
 func is_full() -> bool:
@@ -321,42 +359,46 @@ func _append(building_id: int, kind: int, level: int, cost: Array[int], now_ms: 
 	o.new_building = fresh
 	var base := BuildConfig.new_time_ms(kind, level) if fresh else BuildConfig.time_ms(kind, level)
 	o.duration_ms = time_ms(base, kind, grid.ruler_perk, grid.ruler, grid.build_time_cut)
-	if orders.is_empty():
-		o.start_ms = now_ms
 	orders.append(o)
+	_start_waiting(now_ms)
 
 
 ## Anuluje zlecenie budynku i oddaje cały koszt (do pojemności magazynu, której nic nie
 ## przekracza). Plac budowy nowego budynku (poziom 0, także postawionego od wyższej epoki, #664) znika.
-## Gdy anulowano zlecenie w budowie, budowniczy od razu bierze następne.
+## Gdy anulowano zlecenie w budowie, na jego placu od razu rusza następne.
 func cancel(grid: BuildGrid, economy: Economy, building_id: int, now_ms: int) -> bool:
 	var o := order_for(building_id)
 	if o == null:
 		return false
-	var was_active := orders[0] == o
 	orders.erase(o)
 	for res in o.cost.size():
 		economy.add(res, o.cost[res])
 	for id: int in [o.building_id] + o.extra_ids:
 		if grid.levels.get(id, -1) == 0:
 			grid.remove(id)
-	if was_active and not orders.is_empty():
-		orders[0].start_ms = now_ms
+	_start_waiting(now_ms)
 	return true
 
 
 ## Skrócenie budowy ze sklepu (#577, ADR 0053): koniec zlecenia w toku wcześniej o `ms`, ale najwcześniej
-## w `now_ms`, więc nadmiar nie przechodzi na następne zlecenie. False: nic się nie buduje.
+## w `now_ms`, więc nadmiar nie przechodzi na następne zlecenie. Z dwóch budów skraca tę, której zostało więcej
+## czasu (ADR 0216). False: nic się nie buduje.
 func speed_up(ms: int, now_ms: int) -> bool:
-	if orders.is_empty() or orders[0].start_ms < 0 or ms <= 0:
+	var o := longest()
+	if o == null or ms <= 0:
 		return false
-	var head := orders[0]
-	head.start_ms -= clampi(head.finish_ms() - now_ms, 0, ms)
+	o.start_ms -= clampi(o.finish_ms() - now_ms, 0, ms)
 	return true
 
 
-## Kończy wszystkie zlecenia, których czas minął do `now_ms`, po kolei: następne zaczyna się
-## w chwili ukończenia poprzedniego. Badanie (`research`) kończy się w tym samym porządku czasu.
+## Ile zostało najdłuższej trwającej budowie (ms), czyli ile najwyżej zabierze speed_up. 0: nic się nie buduje.
+func longest_left_ms(now_ms: int) -> int:
+	var o := longest()
+	return 0 if o == null else maxi(0, o.finish_ms() - now_ms)
+
+
+## Kończy wszystkie zlecenia, których czas minął do `now_ms`, po kolei: czekające zaczyna się
+## w chwili, gdy zwolni się plac. Badanie (`research`) kończy się w tym samym porządku czasu.
 ## Przed każdym ukończeniem ekonomia nalicza produkcję po starych stawkach, więc nowy budynek
 ## albo premia z technologii liczą się dokładnie od chwili ukończenia. Zwraca ukończone zlecenia.
 ## Towary (`goods`) liczą się w tych samych punktach czasu co surowce: wytwórca ukończony w trakcie
@@ -370,7 +412,8 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 	# pojemność z Magazynów (także po rozbiórce albo odczycie), zanim cokolwiek się naliczy
 	economy.refresh_capacity(grid)
 	while true:
-		var build_at := orders[0].finish_ms() if not orders.is_empty() else -1
+		var o := next_done()
+		var build_at := o.finish_ms() if o != null else -1
 		var research_at := research.finish_ms() if research != null else -1
 		var build_due := build_at >= 0 and build_at <= now_ms
 		var research_due := research_at >= 0 and research_at <= now_ms
@@ -389,10 +432,12 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 			grid.ruler_perk = RulerPerks.from_research(research, grid.age())
 			# Cechy i Manufaktury (#1249, #1251) skracają zlecenia złożone po ukończeniu badania
 			grid.build_time_cut = BuildConfig.time_cut(research)
+			# Drugi plac budowy (U6, #1250) otwiera się w chwili ukończenia badania
+			set_builders(BuildConfig.builders(research), at)
 			# O25 Wysunięte straże (#342) poszerza strefę obrony od chwili ukończenia
 			grid.reach_level = DefensePlan.reach_level(research)
 			continue
-		var o: Order = orders.pop_front()
+		orders.erase(o)
 		# odcinek wału albo palisady (#371): wszystkie kratki kończą się naraz
 		for id: int in [o.building_id] + o.extra_ids:
 			if not grid.buildings.has(id):
@@ -403,8 +448,7 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 				grid.sync_keep_level()
 			# ukończony Magazyn mieści więcej od chwili ukończenia
 			economy.refresh_capacity(grid)
-		if not orders.is_empty():
-			orders[0].start_ms = at
+		_start_waiting(at)
 		done.append(o)
 	_economy_to(now_ms, grid, economy, research, upkeep, ruins)
 	if goods != null:
@@ -439,15 +483,19 @@ static func _economy_step(at_ms: int, grid: BuildGrid, economy: Economy, researc
 	economy.update(at_ms, net, production)
 
 
-## Ile zostało do końca zlecenia budynku (ms). Dla czekającego zlecenia: cały jego czas
-## plus czas zleceń przed nim. -1, gdy budynek nie ma zlecenia.
+## Ile zostało do końca zlecenia budynku (ms). Czekające zlecenie zajmuje plac, który zwolni się najwcześniej,
+## więc liczy się cały jego czas plus czas do zwolnienia. -1, gdy budynek nie ma zlecenia.
 func remaining_ms(building_id: int, now_ms: int) -> int:
-	var t := now_ms
+	var free: Array[int] = []  # kiedy zwalnia się każdy plac
 	for i in orders.size():
 		var o := orders[i]
-		t = maxi(o.finish_ms(), now_ms) if i == 0 else t + o.duration_ms
+		var end := maxi(o.finish_ms(), now_ms)
+		if i >= builders:
+			free.sort()
+			end = free.pop_front() + o.duration_ms
 		if o.covers(building_id):
-			return t - now_ms
+			return end - now_ms
+		free.append(end)
 	return -1
 
 
@@ -500,9 +548,9 @@ static func capacity_gain_text(kind: int, level: int) -> String:
 
 ## Postęp zlecenia w budowie, 0..1000 (‰). 0 dla czekających i budynków bez zlecenia.
 func progress_permille(building_id: int, now_ms: int) -> int:
-	if orders.is_empty() or not orders[0].covers(building_id):
+	var o := order_for(building_id)
+	if o == null or not active().has(o):
 		return 0
-	var o := orders[0]
 	if o.duration_ms <= 0:
 		return 1000
 	@warning_ignore("integer_division")
@@ -544,7 +592,7 @@ static func parse_building_slots(raw: Variant) -> Dictionary[int, int]:
 
 
 ## Wczytuje zlecenia z save_data(). Zlecenie budynku, którego nie ma w siatce, jest pomijane.
-## Pierwsze zlecenie zawsze ma początek pracy, a kolejne czekają. Przebudowa Dworu krótsza niż
+## Zlecenia na placach (`builders`, ustawione przed wczytaniem) zawsze mają początek pracy, a kolejne czekają. Przebudowa Dworu krótsza niż
 ## dzisiejszy czas (zlecona przed ADR 0145) wydłuża się do niego (#1028). Zwraca liczbę pominiętych.
 func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	orders.clear()
@@ -583,8 +631,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		if o.kind == BuildingTypes.Kind.MANOR:
 			o.duration_ms = maxi(o.duration_ms,
 					time_ms(BuildConfig.time_ms(o.kind, o.level), o.kind, grid.ruler_perk, grid.ruler, grid.build_time_cut))
-		o.start_ms = int(e.get("start_ms", -1)) if orders.is_empty() else -1
-		if orders.is_empty() and o.start_ms < 0:
-			o.start_ms = now_ms
+		o.start_ms = int(e.get("start_ms", -1)) if orders.size() < builders else -1
 		orders.append(o)
+	_start_waiting(now_ms)
 	return skipped

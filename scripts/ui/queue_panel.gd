@@ -145,8 +145,8 @@ static func building_rows(q: BuildQueue, now: int) -> Array[Dictionary]:
 			"title": row_title(o.kind, o.level),
 			"level": level_text(o.level, o.kind, o.new_building),
 			"time": Hud.format_time(q.remaining_ms(o.building_id, now)),
-			"progress": q.progress_permille(o.building_id, now) if i == 0 else -1,
-			"waiting": i > 0,
+			"progress": q.progress_permille(o.building_id, now) if i < q.builders else -1,
+			"waiting": i >= q.builders,
 		})
 	return out
 
@@ -214,16 +214,17 @@ static func _kind_rank(g: BuildGrid, id: int) -> int:
 
 
 ## Wiersze zakładki Badania (#1243): {code, title, time, progress (‰ albo -1), waiting}, trwające pierwsze. Czas
-## czekającego liczy się do końca jego badania, razem z tymi przed nim.
+## czekającego liczy się do końca jego badania: rusza na miejscu, które zwolni się najwcześniej.
 static func research_rows(r: Research, now: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	if not r.is_busy():
-		return out
-	var left := r.remaining_ms(now)
-	out.append(_research_row(r, r.active, left, r.progress_permille(now), false))
+	var free: Array[int] = []  # za ile zwalnia się każde miejsce
+	for job in r.jobs:
+		free.append(job.remaining_ms(now))
+		out.append(_research_row(r, job.code, free[-1], job.progress_permille(now), false))
 	for code in r.queue:
-		left += r.time_of(code)
-		out.append(_research_row(r, code, left, -1, true))
+		free.sort()
+		free[0] += r.time_of(code)
+		out.append(_research_row(r, code, free[0], -1, true))
 	return out
 
 
@@ -548,7 +549,7 @@ func _draw_footer(view: Vector2, age: int) -> void:
 		return
 	var on_research := tab == Tab.RESEARCH
 	PixelIcons.draw_hud_menu(self, Vector2(x, icon_y), 1 if on_research else 0)
-	var capacity := ResearchConfig.RESEARCHERS + research.waiting_capacity() if on_research else queue.capacity()
+	var capacity := research.researchers() + research.waiting_capacity() if on_research else queue.capacity()
 	var used := counts()[tab]
 	x += PixelIcons.HUD_MENU_SIZE + 3
 	var pip_y := y + floorf((Hud.BUTTON_SIZE.y - SLOT_PIP) / 2.0)

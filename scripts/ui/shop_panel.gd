@@ -1700,11 +1700,11 @@ func _building() -> bool:
 	return queue == null or not queue.orders.is_empty()
 
 
-## Ile zostało do końca zlecenia w toku na zegarze `now_ms` (ms); bez kolejki: bardzo dużo, czyli nic nie przepada.
+## Ile zostało najdłuższej budowie w toku na zegarze `now_ms` (ms); bez kolejki: bardzo dużo, czyli nic nie przepada.
 func _build_left_ms(now_ms: int) -> int:
 	if queue == null:
 		return 1 << 40
-	return 0 if queue.orders.is_empty() else maxi(0, queue.orders[0].finish_ms() - now_ms)
+	return queue.longest_left_ms(now_ms)
 
 
 ## Czy generał z oferty już służy w zamku albo czeka w rezerwie (#788).

@@ -105,6 +105,16 @@ const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebud
 const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
 ## Cechy rzemieślnicze i Manufaktury (#1249, #1251, BuildConfig.TECH_TIME_CUT), w haśle Dworu.
 const BUILD_TIME_TEXT := "Badanie Cechy rzemieślnicze (epoka III) skraca budowę i ulepszanie budynków, także Dworu, o %d%%, a Manufaktury (epoka V) dokładają %d%%. Zlecenia złożone wcześniej trwają tyle co dotąd."
+## Drugi plac budowy (U6, #1250, ADR 0216), w haśle Dworu.
+const SECOND_SITE_TEXTS: Array[String] = [
+	"Badanie Drugi plac budowy (epoka III) pozwala budować dwie rzeczy naraz, także Dwór. Miejsc czekających w kolejce jest tyle samo.",
+	"Skrócenie budowy ze sklepu, z reklamy i z Daru władcy dostaje ta budowa, której zostało więcej czasu.",
+]
+## Kwatermistrzostwo (U10, #1253, ADR 0218), w haśle Dworu, bo tam bada się Użyteczne.
+const SECOND_RESEARCH_TEXTS: Array[String] = [
+	"Badanie Kwatermistrzostwo (epoka III) pozwala prowadzić dwa badania naraz, także z jednej gałęzi. Kolejka badań jest dla nich wspólna.",
+	"Umiejętności władcy nie czekają w kolejce i nie bada się dwóch naraz.",
+]
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
@@ -397,6 +407,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MANOR:
 		out.append(Lang.t(BUILD_TIME_TEXT) % [BuildConfig.TECH_TIME_CUT["G9"], BuildConfig.TECH_TIME_CUT["G14"]])
+		for text: String in SECOND_SITE_TEXTS + SECOND_RESEARCH_TEXTS:
+			out.append(Lang.t(text))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
 		out.append(Lang.t(PURCHASE_TEXT))
@@ -674,6 +686,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(legacy)
 	out.append(battle_end_entry())
 	out.append(morale_entry())
+	out.append(horns_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -708,6 +721,15 @@ static func morale_entry() -> Entry:
 			% BattleConfig.MORALE_U8_ATTACKERS)
 	e.body.append(Lang.t("Umiejętność władcy Charyzma (epoka IV) daje załodze twojego zamku +%d morale, a twoim oddziałom w ataku +%d morale na start bitwy.")
 			% [RulerPerks.CHARISMA_MORALE, RulerPerks.CHARISMA_ATTACK_MORALE])
+	return e
+
+
+## Rogi bojowe (U4, #1250, ADR 0215): przy których zadaniach obrony załoga jest szybsza (Battle._answers_horn).
+static func horns_entry() -> Entry:
+	var e := Entry.new(Lang.t("Rogi bojowe"), -1)
+	e.body.append(Lang.t("Badanie Rogi bojowe (epoka II) przyspiesza załogę o %d%% przy zadaniach Rezerwa, Wypad konnicy i Na machiny.")
+			% (BattleConfig.HORNS_SPEED_PERCENT - 100))
+	e.body.append(Lang.t("Przy zadaniu Odwrót do donżonu działa od chwili odwrotu, a przy Gaszeniu pożarów, gdy obok Studni płonie budynek. W ataku nie działa."))
 	return e
 
 

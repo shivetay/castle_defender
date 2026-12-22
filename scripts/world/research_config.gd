@@ -49,9 +49,11 @@ const COST_ROUND := 5
 ## Złoto technologii wymaganej do przejścia do następnej epoki (Ages.TRANSITION_TECHS), razy numer epoki od 0:
 ## epoka I 0, II 5, III 10, IV 15, V 20 zł (ADR 0175, ADR 0182). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
 const GATE_GOLD_STEP := 5
-## Jedno badanie naraz (drugie miejsce da U10 Kwatermistrzostwo w epoce V).
+## Jedno badanie naraz, z U10 Kwatermistrzostwo (#1253, ADR 0218) dwa.
 const RESEARCHERS := 1
-## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającym badaniem czeka FREE_WAITING miejsc,
+const MAX_RESEARCHERS := 2
+const SECOND_RESEARCH_TECH := "U10"
+## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającymi badaniami czeka FREE_WAITING miejsc,
 ## a gracz dokupuje za złoto najwyżej MAX_EXTRA_SLOTS kolejnych, po cenach miejsc budowy
 ## (BuildConfig.slot_price: 100, 125, 156, 195). Serwer liczy te same ceny (`private.queue_slots_gold`). TYMCZASOWE.
 const FREE_WAITING := 1

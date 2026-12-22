@@ -45,4 +45,6 @@ Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopa
 | Naprawy cieśli | Cieśla obrońcy sam, przy każdym zadaniu, naprawia najbliższą uszkodzoną palisadę albo bramę do 6 kratek od miejsca, w którym stoi, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | I |
 | Kontrminy | saperzy obrońcy niszczą podkopy | V |
 
+Technologia U4 Rogi bojowe (epoka II) przyspiesza załogę o 20% przy Rezerwie, Wypadzie konnicy, Na machiny, Odwrocie do donżonu (od chwili odwrotu) i Gaszeniu pożarów (gdy coś płonie) ([[ADR/0215-rogi-bojowe-szybsza-zaloga|ADR 0215]]).
+
 Powiązane: [[Koncept gry]], [[Jednostki]], [[Interfejs]]

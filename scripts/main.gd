@@ -1624,7 +1624,7 @@ static func _today() -> int:
 func _tick() -> void:
 	var now := _now_ms()
 	defense.mark_traps(grid)  # budynek nie stanie na pułapce (#341), także przy uszczelnianiu po budowie
-	var researching := research.active
+	var researching := research.jobs.map(func(job: Research.Job) -> String: return job.code)
 	# towary po surowcach w każdym punkcie czasu: wytwórcy zużywają drewno i żywność naliczone do tej chwili
 	var done := queue.update(now, grid, economy, research, goods, recruitment.army_upkeep(), ruins)
 	_refresh_ruins(now)
@@ -1637,10 +1637,13 @@ func _tick() -> void:
 		# Dwór rośnie tylko przebudową na nową epokę (ADR 0123)
 		if o.kind == BuildingTypes.Kind.MANOR:
 			_on_new_age(now)
-	# koniec badania to zmiana trwającego kodu (poziom doktryny był zbadany już wcześniej)
-	var research_done := not researching.is_empty() and research.active != researching and research.is_done(researching)
+	# koniec badania: kod przestał trwać (poziom doktryny był zbadany już wcześniej)
+	var research_done := false
+	for code: String in researching:
+		if research.job_of(code) == null and research.is_done(code):
+			research_done = true
+			hud.message = Lang.t("Zbadano: %s") % ResearchPanel.title_of(research, code)
 	if research_done:
-		hud.message = Lang.t("Zbadano: %s") % ResearchPanel.title_of(research, researching)
 		_save()
 	if research_panel != null:
 		research_panel.now_ms = now
@@ -1691,7 +1694,7 @@ func _tick() -> void:
 	_refresh_ad_seal()
 	_refresh_card_guard()
 	_refresh_tutorial()
-	hud.research_text = "" if not research.is_busy() else Lang.t("Bad. %s") % Hud.format_time(research.remaining_ms(now))
+	hud.research_text = "" if not research.is_busy() else Lang.t("Bad. %s") % Hud.format_time(research.next_done().remaining_ms(now))
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
 	PixelUi.theme_age = hud.age
@@ -1699,7 +1702,7 @@ func _tick() -> void:
 		_refresh_terrain()
 		queue_redraw()
 	if not queue.orders.is_empty():
-		hud.queue_text = Hud.format_time(queue.remaining_ms(queue.orders[0].building_id, now))
+		hud.queue_text = Hud.format_time(queue.remaining_ms(queue.next_done().building_id, now))
 		if queue.orders.size() > 1:
 			hud.queue_text += " +%d" % (queue.orders.size() - 1)
 	if not done.is_empty() or checked or scouted != null:
@@ -6058,7 +6061,7 @@ func _on_research_requested(code: String) -> void:
 		hud.message = Lang.t("Do kolejki: %s") % ResearchPanel.title_of(research, code, true)
 		_save()
 	elif result == Research.Result.OK:
-		hud.message = Lang.t("Badanie: %s, %s") % [ResearchPanel.title_of(research, code, true), Hud.format_time(research.duration_ms)]
+		hud.message = Lang.t("Badanie: %s, %s") % [ResearchPanel.title_of(research, code, true), Hud.format_time(research.job_of(code).duration_ms)]
 		_save()
 	else:
 		hud.message = Lang.t(Research.MESSAGES[result])
