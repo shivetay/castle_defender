@@ -220,7 +220,7 @@ w sekcji „Następny etap”.
 - Artyleria epoki VI (#1089, ADR 0184), szkoli ją Prochownia: Działo 12-funtowe (A14, z bliska kartacze 3×3), Haubica (A18,
   granaty za mury), Artyleria konna (A20) i Rakiety (A37, rozrzut z seeda bitwy, podpalają drewno). Działa epoki VI rozstawiają
   się 4 s po każdym ruchu, z A20 2 s. Manewr Bombardowanie: Haubica bije wskazany budynek za murami, aż padnie. W donżon Haubica
-  i Rakiety nie celują. A16 Szkoła saperów jest w drzewku epoki V jako „efekt wkrótce” (Saper w #113). Okienko odbiorców
+  i Rakiety nie celują. A16 Szkoła saperów (epoka V) daje Sapera (#1261). Okienko odbiorców
   wytwórcy z ponad 12 wierszami ma dwie kolumny. Migracja `age_six_artillery` uczy serwer 51 jednostek, czterech technologii
   i manewru 13. Liczby są tymczasowe, epoka dalej zamknięta.
 - Saletra i Saletrzarnia (#643, ADR 0183): kamienny wytwórca 2×2 od IV.1 po G10, koszt bazowy 100/60/30, z własnym
@@ -287,6 +287,10 @@ w sekcji „Następny etap”.
   140 z 4–11 kratek co 8 s w mury, bramy, baszty, Bastion i dzieła zewnętrzne, jednostek nie bije, ma Wybicie wyłomu).
   Strzelają od razu, bez rozstawiania. Migracja `age_five_artillery` uczy serwer 58 jednostek i odrzuca atak z nimi
   z wersji symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
+- Saper (#1261, ADR 0213): inżynier epoki V z Kuźni po A16 (20 żywności, 5 żelaza). Podkopuje mury 2× szybciej niż Górnik
+  i jako jedyny Bastion (60 sapero-sekund); manewr Podkop dalej wymaga A30. Od razu rozbraja pułapki do 2 kratek od siebie.
+  Migracja `sapper` uczy serwer jednostki 58 i odrzuca atak z nią z wersji symulacji starszej niż 0.29.0 (wgrywa CI po
+  merge'u). Liczby tymczasowe.
 - Strzelec konny (#624, ADR 0198): szybka jednostka epoki IV ze Stajni po A53 (20 żywności, koń, siodło, kusza,
   10 bełtów). Strzela z kuszy w ruchu: strzał nie zatrzymuje jazdy, staje dopiero na odległość strzału od swojego celu,
   a z wrogów w polu widzenia bierze najpierw strzelców. Przeładowuje co 2 s jak Kusznik, bez przebicia pancerza, nie

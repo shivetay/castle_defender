@@ -266,6 +266,8 @@ Artyleria epoki V (#1260, [[ADR/0212-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 
 | Moździerz | 100 Dr, 30 żelaza, 5 prochu | 12 Ży/h, 3 zł/dobę | 4–11 kratek co 6 s, obszar 3×3, w Kazamatę 40% |
 | Kartauna | 180 Dr, 50 żelaza, 7 prochu | 20 Ży/h, 3 zł/dobę | 4–11 kratek co 8 s; Kurtyna ziemna 63, Bastion 140 (z A14 182) |
 
+Saper (#1261, [[ADR/0213-saper-podkop-bastionu-i-pulapki|ADR 0213]], tymczasowe): 20 żywności, 5 żelaza, 45 s, utrzymanie 2 Ży/h, udźwig 5. Podkop: mur 30 sapero-sekund (Górnik 60), Bastion 60. Pułapki rozbraja do 2 kratek od siebie.
+
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)
 
 Decyzja 11.12.2026 ([[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]): pierwszy tester doszedł do epoki II w 50 h, bo budował wszerz (nowy budynek L1 był 3–9× tańszy za +1/h niż ulepszenie), a nic nie limitowało liczby budynków.

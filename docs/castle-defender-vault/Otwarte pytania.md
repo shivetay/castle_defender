@@ -178,6 +178,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 — szczegóły w [[Stan prac]] / [[Bugs]].
 
 - Artyleria epoki V (22.12.2026, #1260): Moździerz i Kartauna po A14 z Prochowni; Moździerz bije budynki za murami (3×3, co 6 s), w donżon nie celuje i nie ma Bombardowania; Kartauna bije mury, bramy, baszty, Bastion i dzieła zewnętrzne (co 8 s), jednostek nie, Kurtyna ziemna trzyma ją jak inne kule; bez rozstawiania; koszty TYMCZASOWE. [[ADR/0212-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 0212]].
+- Saper (22.12.2026, #1261): Kuźnia po A16, 20 żywności i 5 żelaza; Podkop 2× szybciej niż Górnik i jako jedyny pod Bastionem (60 sapero-sekund), manewr dalej z A30; od razu rozbraja pułapki do 2 kratek od siebie; nie jest ewolucją Górnika; liczby TYMCZASOWE. [[ADR/0213-saper-podkop-bastionu-i-pulapki|ADR 0213]].
 ### Świadomie później (po MVP / 1.0)
 
 Epoka III w 0.2 (#104, #103; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), epoki IV–VI (#93–#96), sezony i ligi, kampania PvE, osiągnięcia, i18n, zgodność ze sklepem — [[Roadmapa do 1.0]]. Pozostałe budynki epoki II z #102 (Pomost, Częstokół, Kaplica, zasięg Domu zwiadowców); Młyn (#388) już na `main`.
