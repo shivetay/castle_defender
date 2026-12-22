@@ -43,6 +43,8 @@ as $$
   select case when private.tech_done(p_castle, 'U6') then 2 else 1 end
 $$;
 revoke all on function private.builders(jsonb) from public, anon, authenticated;
+-- `castle_buildings_problem` sprawdza zamek także przy starcie ataku jako service_role
+grant execute on function private.builders(jsonb) to service_role;
 
 -- Czas zlecenia na miejscu `p_pos` kolejki (od 0); 0, gdy go nie ma. Nowy rodzaj budynku dopisujesz tutaj.
 create function private.queue_order_ms(p_castle jsonb, p_pos integer)
