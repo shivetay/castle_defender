@@ -69,6 +69,10 @@ select is(private.research_head_ms(pg_temp.two()), (private.research_tech_ms('A3
   'kredyt do czasu obu badań');
 
 -- ---- limit czasu w zapisie ----
+-- Ulga dla badań zaczętych przed kosztem z drzewka (3 dni od wgrania `*_research_tree_cost.sql`) minęła. Na świeżej bazie
+-- CI okno jest jeszcze otwarte i skracałoby U5, więc zamykamy je w tej transakcji.
+create or replace function private.research_legacy_until() returns timestamptz language sql immutable
+set search_path = '' as $$ select '2000-01-01T00:00:00Z'::timestamptz $$;
 -- tylko wyzwalacz badań i wojska: reszta reguł zapisu ma własne testy; ALTER cofa rollback na końcu
 alter table public.castles disable trigger user;
 insert into public.castles (player_id, map_seed, save_version, data)

@@ -7,7 +7,7 @@ const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 const T := DefensePlan.Task
 const SIDE := Battle.Side
-const MIGRATION := "res://supabase/migrations/20270524100000_battle_horns.sql"
+const MIGRATION := "res://supabase/migrations/20270526110000_battle_horns.sql"
 
 
 func _research(codes: Array[String]) -> Research:

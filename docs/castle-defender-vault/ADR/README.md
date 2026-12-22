@@ -219,8 +219,10 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0211-boty-epoki-v-droga-kryta-i-rawelin\|0211]] | Boty epoki V z Drogą krytą (zamki 85–100) i Rawelinem (89–100) | przyjęty | #1306 |
 | [[ADR/0212-mozdzierz-i-kartauna-artyleria-epoki-v\|0212]] | Moździerz i Kartauna: artyleria epoki V | przyjęty | #1260 |
 | [[ADR/0213-rezygnacja-z-arsenalu\|0213]] | Arsenał nie powstaje, Saper i Petardier w Kuźni | przyjęty | #1258 |
+| [[ADR/0214-saper-podkop-bastionu-i-pulapki\|0214]] | Saper: szybszy Podkop, podkop pod Bastionem i rozbrajanie pułapek | przyjęty | #1261 |
 | [[ADR/0215-rogi-bojowe-szybsza-zaloga\|0215]] | Rogi bojowe: załoga 20% szybsza przy zadaniach obrony | przyjęty | #1250 |
 | [[ADR/0216-drugi-plac-budowy\|0216]] | Drugi plac budowy (U6): dwie budowy naraz od epoki III | przyjęty | #1250 |
+| [[ADR/0217-petardier-petarda-na-brame\|0217]] | Petardier: petarda wysadza bramę, a Petardier ginie | przyjęty | #1262 |
 | [[ADR/0218-kwatermistrzostwo-w-epoce-iii\|0218]] | Kwatermistrzostwo (U10) w epoce III: dwa badania naraz | przyjęty | #1253 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396). Pierwszy start ataku z dołu mapy (PR #974) chciał **0126** i migracji `20270107100000` (zajęte przez epokę V, #956, PR #972): to **0127** i `20270109100000_first_start_default.sql`. Kurtyna ziemna (#958, PR #975) chciała **0127** (zajęte przez pierwszy start z dołu, PR #974), a potem **0128** (zajęte przez pieczęć reklamy, #33, PR #976): to **0129**. Powtarzanie wizyty wozu kupca i push (#1013, PR #1014) chciały **0139** i migracji `20270116100000` (zajęte przez Bastion, #959, PR #1011): to **0140** i `20270117100000_merchant_visit_repeat_push.sql`. Barbakan (#615, PR #1286) chciał **0199** (zajęte przez Szpital od poziomu 16, #617, PR #1282) i migracji `20270507100000` (zajęte przez Strzelca konnego, #1284): to **0200** i `20270510100000_barbican.sql`.

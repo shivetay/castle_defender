@@ -184,11 +184,11 @@ static func draw_portcullis(ci: CanvasItem, b: Battle) -> void:
 ## Podkop (#460): pod odcinkiem, pod którym kopią Górnicy, rośnie kupka ziemi, od 1 do MINE_HEAP_PX pikseli w dolnym
 ## wierszu pierwszej kratki odcinka, w miarę postępu kopania. Tylko wygląd z Battle.mine_work.
 static func draw_mines(ci: CanvasItem, b: Battle) -> void:
-	var limit := BattleConfig.MINE_S * BattleConfig.TICK_HZ
 	for id: int in b.mine_work:
 		var s: Battle.Structure = b.structures.get(id, null)
 		if s == null or s.hp <= 0:
 			continue
+		var limit := Battle.mine_ticks(s.kind)
 		@warning_ignore("integer_division")
 		var n := 1 + mini(b.mine_work[id], limit - 1) * MINE_HEAP_PX / limit
 		var at := s.rect.position * TerrainMap.CELL + Vector2i(1, TerrainMap.CELL - 1)

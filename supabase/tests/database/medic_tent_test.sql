@@ -57,7 +57,7 @@ select is((select f.spend || f.refund from private.build_flow(pg_temp.site(), pg
 select is(private.queue_head_ms(pg_temp.site()), private.build_time_ms(63, 11), 'pierwsze zlecenie: czas poziomu 11');
 
 -- ---- namiot w zamku ----
-select is(private.unit_count(), 58, '58 rodzajów jednostek (od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57)');
+select is(private.unit_count(), 60, '60 rodzajów jednostek (od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59)');
 select is(private.unit_rules() -> 51, '[2, "U7", 63]'::jsonb, 'namiot: epoka III, U7, Szpital');
 select is(private.unit_goods_cost(51), '{"42": 4, "43": 6}'::jsonb, '4 zioła i 6 opatrunków');
 select is(array[private.unit_carry(51), private.unit_upkeep(51), private.unit_class(51)], '{0, 2, 4}'::integer[],
