@@ -340,6 +340,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Bełt przebija pancerz: mocno bije ciężką piechotę."))
 	if BattleConfig.VOLLEY_UNITS.has(unit):
 		out.append(Lang.t("Salwa: pierwszy strzał z dystansu, potem walka wręcz."))
+	if BattleConfig.SQUAD_VOLLEY_UNITS.has(unit):
+		out.append(Lang.t("Salwa oddziału: strzelają razem, a wtedy każdy strzał bije mocniej."))
 	if BattleConfig.SNIPER_UNITS.has(unit):
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
 	if BattleConfig.MOUNTED_SHOOTERS.has(unit):
@@ -608,6 +610,12 @@ static func class_entries() -> Array[Entry]:
 	volley.body.append(Lang.t("Nie umie Ostrzału, bo po salwie nie ma czym strzelać."))
 	volley.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.VOLLEY_UNITS)))
 	out.append(volley)
+	var squad_volley := Entry.new(Lang.t("Salwa oddziału"), -1)
+	squad_volley.body.append(Lang.t("Strzelcy jednego oddziału czekają chwilę na siebie i strzelają do wroga naraz."))
+	squad_volley.body.append(Lang.t("Strzał w salwie bije mocniej. Garstka strzelców strzela od razu, bez premii."))
+	squad_volley.body.append(Lang.t("Budynki, bagnet i mokry proch działają bez salwy. Działa w ataku i w obronie."))
+	squad_volley.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SQUAD_VOLLEY_UNITS)))
+	out.append(squad_volley)
 	var sniper := Entry.new(Lang.t("Wyborowy strzał"), -1)
 	sniper.body.append(Lang.t("Wśród wrogów w swoim zasięgu celuje najpierw w machiny oblężnicze i działa, potem w strzelców."))
 	sniper.body.append(Lang.t("Machiny: %s.") % _join(_names(BattleConfig.SNIPER_PRIORITY_MACHINES)))

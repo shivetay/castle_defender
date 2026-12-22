@@ -95,6 +95,9 @@ class Fighter:
 	var saw_objective := false
 	## Mokry proch (#1273): ile ticków jednostka jeszcze nie strzela po fosie wodnej zamku ze Śluzą.
 	var wet := 0
+	## Salwa oddziału (#1001): krok, od którego nabity strzelec czeka na resztę, i ostatni krok, w którym celował.
+	var aim_from := 0
+	var aim_last := -1
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -245,6 +248,9 @@ var _near_area: Array[Rect2i] = [Rect2i(), Rect2i()]
 var _live: Array = [[], []]
 var _near_stale := true
 var _stepping := false
+## Salwa oddziału (#1001): strzelcy celujący w tym kroku jako pary [strzelec, cel], osobno dla oddziałów (_squad_key).
+## Pusta poza krokiem.
+var _aiming: Dictionary[int, Array] = {}
 var _rng: BattleRng
 var _next_id := 1
 ## Czy zapisywać zdarzenia dla efektów (#101). Włącza je tylko widok; symulacja ich nie czyta
@@ -998,6 +1004,8 @@ func step() -> void:
 			_act(f)
 			if BattleConfig.MOUNTED_SHOOTERS.has(f.unit):
 				_shoot_on_the_move(f)
+	if not _aiming.is_empty():
+		_fire_volleys()
 	if not traps.is_empty():
 		_traps_act()
 	if not moat.is_empty() and tick % BattleConfig.TICK_HZ == 0 and has_tech(Side.DEFENDER, "O3"):
@@ -2263,7 +2271,58 @@ static func _dist2(ax: int, ay: int, bx: int, by: int) -> int:
 	return (ax - bx) * (ax - bx) + (ay - by) * (ay - by)
 
 
+## Uderzenie `f` w jednostkę `enemy`, gdy broń jest gotowa. Strzelec z salwą oddziału (#1001) tylko celuje, a strzał
+## pada na końcu kroku (_fire_volleys).
 func _strike_unit(f: Fighter, enemy: Fighter) -> void:
+	if _stepping and BattleConfig.SQUAD_VOLLEY_UNITS.has(f.unit) and f.wet == 0 and not _with_bayonet(f, enemy):
+		_aiming.get_or_add(_squad_key(f.side, f.squad), []).append([f, enemy])
+		return
+	_land_strike(f, enemy)
+
+
+## Salwy oddziałów (#1001, ADR 0225): nabici strzelcy oddziału strzelają razem. Czekają tylko na tych, którzy nabiją,
+## zanim najdłużej czekającemu minie SQUAD_VOLLEY_WAIT_TICKS, i tylko gdy razem będzie ich co najmniej SQUAD_VOLLEY_MIN.
+func _fire_volleys() -> void:
+	for key: int in _aiming:
+		var ready: Array[Array] = []
+		var waited := 0
+		for pair: Array in _aiming[key]:
+			var f: Fighter = pair[0]
+			if f.cooldown > 0 or not f.alive():
+				continue
+			if f.aim_last != tick - 1:
+				f.aim_from = tick
+			f.aim_last = tick
+			waited = maxi(waited, tick - f.aim_from)
+			ready.append(pair)
+		var late := 0
+		for pair: Array in _aiming[key]:
+			var f: Fighter = pair[0]
+			if f.alive() and f.cooldown > 0 and f.cooldown <= BattleConfig.SQUAD_VOLLEY_WAIT_TICKS - waited:
+				late += 1
+		if late > 0 and ready.size() + late >= BattleConfig.SQUAD_VOLLEY_MIN:
+			continue
+		var percent := BattleConfig.SQUAD_VOLLEY_PERCENT if ready.size() >= BattleConfig.SQUAD_VOLLEY_MIN else 100
+		for pair: Array in ready:
+			var f: Fighter = pair[0]
+			var enemy := _volley_target(f, pair[1] as Fighter)
+			if enemy != null:
+				_land_strike(f, enemy, percent)
+	_aiming.clear()
+
+
+## Cel strzelca `f` w salwie: `enemy`, a gdy padł od wcześniejszych kul, najbliższy wróg w zasięgu albo null.
+func _volley_target(f: Fighter, enemy: Fighter) -> Fighter:
+	if enemy.alive():
+		return enemy
+	var next := _enemy_for(f)
+	var s: Structure = structures.get(f.wall, null)
+	var reach := range_of(f) + (station_range_bonus(s.kind) if s != null else 0)
+	return next if next != null and _in_range(f, next.x, next.y, reach) else null
+
+
+## Wykonuje uderzenie `f` w `enemy`; `percent` to premia salwy oddziału (#1001), 100 bez niej.
+func _land_strike(f: Fighter, enemy: Fighter, percent: int = 100) -> void:
 	if f.cooldown > 0 or f.deploy > 0:
 		return
 	var bayonet := _with_bayonet(f, enemy)
@@ -2279,7 +2338,8 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 	if (BattleConfig.AREA_UNITS.has(f.unit) and f.wet == 0) or _with_canister(f, enemy):
 		_area_hit(f, enemy.cell(), enemy)  # Perriera i Mangonela (#105), kartacze (#1089): obszar 3×3 wokół celu
 		return
-	var dmg := unit_damage(f, enemy)
+	@warning_ignore("integer_division")
+	var dmg := unit_damage(f, enemy) * percent / 100
 	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet \
 			and _fire_arrows_near(f.cell()):
 		@warning_ignore("integer_division")

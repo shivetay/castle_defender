@@ -1882,6 +1882,7 @@ Kontruje ją: %s.,Countered by: %s.
 Drzewce: mocno bije konnicę.,Polearm: hits cavalry hard.
 Bełt przebija pancerz: mocno bije ciężką piechotę.,Bolts pierce armour: hits heavy infantry hard.
 "Salwa: pierwszy strzał z dystansu, potem walka wręcz.","Opening shot: fires once from range, then fights in melee."
+"Salwa oddziału: strzelają razem, a wtedy każdy strzał bije mocniej.","Squad volley: they fire together, and then every shot hits harder."
 "Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy.","Marksman shot: siege engines and guns first, then ranged units."
 "Dostajesz je po sezonie z minimum udziału, jedno na sezon. Kolor znaku i cokołu to liga na koniec sezonu.","You get one after a season if you took part enough, one per season. The colour of the sign and plinth is your league at season end."
 "Stawiasz je z zakładki Trofea w panelu Buduj: bez kosztu i kolejki, najwyżej jedno trofeum danego sezonu.","Place it from the Trophies tab in the Build panel: no cost or queue, at most one trophy per season."
@@ -1904,6 +1905,10 @@ Bełt przebija pancerz: kusznicy mocniej niż inni strzelcy biją ciężką piec
 Salwa,Opening shot
 "Jednostka z salwą strzela raz z dystansu, a potem walczy wręcz jak lekka piechota.","A unit with an opening shot fires once from range, then fights in melee like light infantry."
 "Nie umie Ostrzału, bo po salwie nie ma czym strzelać.","It cannot do Volley fire: after the shot it has nothing left to fire."
+Salwa oddziału,Squad volley
+Strzelcy jednego oddziału czekają chwilę na siebie i strzelają do wroga naraz.,Shooters of one squad wait briefly for each other and fire at the enemy at once.
+"Strzał w salwie bije mocniej. Garstka strzelców strzela od razu, bez premii.","A shot in a volley hits harder. A handful of shooters fires at once, with no bonus."
+"Budynki, bagnet i mokry proch działają bez salwy. Działa w ataku i w obronie.","No volley against buildings, with the bayonet or with wet powder. Works in attack and defence."
 Wyborowy strzał,Marksman shot
 "Wśród wrogów w swoim zasięgu celuje najpierw w machiny oblężnicze i działa, potem w strzelców.","Among enemies in its range it aims at siege engines and guns first, then at ranged units."
 Machiny: %s.,Engines: %s.
