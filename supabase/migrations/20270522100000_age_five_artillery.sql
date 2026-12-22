@@ -1,4 +1,4 @@
--- Artyleria epoki V (#1260, ADR 0211): Moździerz (MORTAR = 56) i Kartauna (CANNON_ROYAL = 57), inżynieria epoki V (4)
+-- Artyleria epoki V (#1260, ADR 0212): Moździerz (MORTAR = 56) i Kartauna (CANNON_ROYAL = 57), inżynieria epoki V (4)
 -- po A14 Kule żeliwne. Drzewko, koszty badań, towary i manewry bez zmian. Liczby TYMCZASOWE.
 --
 -- 1. Tabele jednostek. Szkoli je Prochownia (POWDER_HOUSE = 44). Moździerz: 100 drewna, 30 żelaza (23), 5 prochu (35),

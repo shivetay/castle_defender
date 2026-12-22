@@ -1,5 +1,5 @@
 extends TestCase
-## Artyleria epoki V (#1260, ADR 0211): Moździerz i Kartauna z Prochowni po A14. Moździerz bije budynki za murami w obszar
+## Artyleria epoki V (#1260, ADR 0212): Moździerz i Kartauna z Prochowni po A14. Moździerz bije budynki za murami w obszar
 ## 3×3 i nigdy nie celuje w donżon. Kartauna kruszy mury, bramy, baszty, Bastion i dzieła zewnętrzne, a jednostek ani innych
 ## budynków nie bije. Oba strzelają od razu, bez rozstawiania. Serwer zna te same tabele.
 
@@ -178,6 +178,7 @@ func test_cannon_royal_hits_only_fortifications() -> bool:
 		assert_eq(Battle.structure_damage(U.CANNON_ROYAL, kind, 21), 140, "%s: pełny strzał" % BuildingTypes.name_of(kind))
 	for kind: int in [K.KEEP, K.MANOR, K.LUMBER_HUT, K.POWDER_HOUSE]:
 		assert_eq(Battle.structure_damage(U.CANNON_ROYAL, kind, 21), 0, "%s: nie bije" % BuildingTypes.name_of(kind))
+	assert_eq(Battle.structure_damage(U.CANNON_ROYAL, K.COVERED_WAY, 21), 0, "Droga kryta (#1257) nie jest dziełem do zburzenia")
 	for kind: int in [K.TOWER, K.BASTION, K.RAVELIN]:
 		assert_eq([Battle.structure_damage(U.BOMBARD, kind, 21), Battle.structure_damage(U.TREBUCHET, kind, 21)], [0, 0],
 				"Bombarda i Trebusz dalej tylko mur i bramy")

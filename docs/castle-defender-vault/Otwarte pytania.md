@@ -4,6 +4,8 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Boty epoki V (22.12.2026, #1306): zamki 85–100 mają Drogę krytą przed fosą i do 6 Muszkieterów z załogi z Odwrotem do donżonu, a 89–100 jeden Rawelin na boku bez bramy; załoga i łup bez zmian; progi TYMCZASOWE. [[ADR/0211-boty-epoki-v-droga-kryta-i-rawelin|ADR 0211]].
+- Droga kryta (21.12.2026, #1257): nowy budynek 1×1 przy fosie od V.1 po O16, odcinki 1–3; 2 strzelców na kratce, strzały zadają im 60% (44% od V.5); z Odwrotem do donżonu wycofują się, gdy wróg jest 2 kratki od nich; limit 6–14 kratek z Dworu; koszt kratki 15/20/10/0, 10 s; liczby TYMCZASOWE. [[ADR/0210-droga-kryta-strzelcy-przed-fosa|ADR 0210]].
 - Rawelin (21.12.2026, #1256): nowy budynek 2×2 poza linią muru od V.1 po O16, nie przebudowa Barbakanu; póki stoi, kule w Mur, Bramę i baszty do 3 kratek od niego zadają 75%; ×300%, strzały i z O11 działo; limit 1–3 z Dworu; koszt 120/100/60/6, 50 s; liczby TYMCZASOWE. [[ADR/0207-rawelin-oslona-kurtyny|ADR 0207]].
 - Husarz (21.12.2026, #1254): ewolucja Rycerza po A26 (wymaga A22), szarża ×2, której Pikinier nie łamie; Gwardzista dalej kontruje go drzewcem; 25 żywności, koń, siodło, napierśnik, kopia i miecz, utrzymanie 6/h, udźwig 15 (liczby tymczasowe). [[ADR/0204-husarz-szarza-lamie-szyk-pik|ADR 0204]].
 - Rajtar (21.12.2026, #965): ewolucja Strzelca konnego po A27 (wymaga A15), karakol po każdym strzale, nowy towar Pistolet u Puszkarza od poziomu 21; 22 żywności, koń, siodło, 2 pistolety, 10 kul, 2 prochu, utrzymanie 4/h, udźwig 10 (liczby tymczasowe). [[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego|ADR 0205]].
@@ -175,7 +177,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 #262 (balans epoki II / #384), #383 (same-age PvP / #395), #388 (Młyn / #396), #354 (`sim_version` / #382)
 — szczegóły w [[Stan prac]] / [[Bugs]].
 
-- Artyleria epoki V (22.12.2026, #1260): Moździerz i Kartauna po A14 z Prochowni; Moździerz bije budynki za murami (3×3, co 6 s), w donżon nie celuje i nie ma Bombardowania; Kartauna bije mury, bramy, baszty, Bastion i dzieła zewnętrzne (co 8 s), jednostek nie, Kurtyna ziemna trzyma ją jak inne kule; bez rozstawiania; koszty TYMCZASOWE. [[ADR/0211-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 0211]].
+- Artyleria epoki V (22.12.2026, #1260): Moździerz i Kartauna po A14 z Prochowni; Moździerz bije budynki za murami (3×3, co 6 s), w donżon nie celuje i nie ma Bombardowania; Kartauna bije mury, bramy, baszty, Bastion i dzieła zewnętrzne (co 8 s), jednostek nie, Kurtyna ziemna trzyma ją jak inne kule; bez rozstawiania; koszty TYMCZASOWE. [[ADR/0212-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 0212]].
 ### Świadomie później (po MVP / 1.0)
 
 Epoka III w 0.2 (#104, #103; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), epoki IV–VI (#93–#96), sezony i ligi, kampania PvE, osiągnięcia, i18n, zgodność ze sklepem — [[Roadmapa do 1.0]]. Pozostałe budynki epoki II z #102 (Pomost, Częstokół, Kaplica, zasięg Domu zwiadowców); Młyn (#388) już na `main`.

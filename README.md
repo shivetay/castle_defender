@@ -282,7 +282,7 @@ w sekcji „Następny etap”.
   niego jak na konnicę. Odznaka oddziału pokazuje wtedy pieszego. Wiki ma hasło „Zsiadanie”. Migracja `dragoon` uczy
   serwer jednostki 55 i odrzuca atak z nią z wersji symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby
   tymczasowe.
-- Artyleria epoki V (#1260, ADR 0211), szkoli ją Prochownia po A14: Moździerz (100 drewna, 30 żelaza, 5 prochu; granaty
+- Artyleria epoki V (#1260, ADR 0212), szkoli ją Prochownia po A14: Moździerz (100 drewna, 30 żelaza, 5 prochu; granaty
   z 4–11 kratek co 6 s w budynki za murami, obszar 3×3, nigdy w Donżon) i Kartauna (180 drewna, 50 żelaza, 7 prochu; kula
   140 z 4–11 kratek co 8 s w mury, bramy, baszty, Bastion i dzieła zewnętrzne, jednostek nie bije, ma Wybicie wyłomu).
   Strzelają od razu, bez rozstawiania. Migracja `age_five_artillery` uczy serwer 58 jednostek i odrzuca atak z nimi
@@ -1269,6 +1269,14 @@ w sekcji „Następny etap”.
   osłony nie wzmacnia, a po jego upadku osłona znika. Ma 300% HP rodzaju, jest z ziemi, strzela z łuków, a z O11 ma jedno
   działo przy żywej Prochowni. Limit z Dworu: 1 na V.1, 2 od V.3, 3 od V.5. Barbakan zostaje. Migracja `ravelin` idzie przed
   wydaniem gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
+- **Droga kryta** (#1257, ADR 0210, liczby tymczasowe): po O16 od epoki V gracz stawia przy fosie kratki dla strzelców,
+  odcinkami 1–3. W planie obrony wskazuje na nich strzelców zadaniem Obrona odcinka, Obrona murów albo Odwrót do donżonu:
+  dwóch na kratce, strzały zadają im 60%, a od V.5 44%. Nie schodzą za wrogiem, a z Odwrotem wycofują się przez bramę, gdy
+  wróg jest 2 kratki od nich. Limit z Dworu: od 6 kratek na V.1 do 14 na V.5. Migracja `covered_way` idzie przed wydaniem
+  gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
+- **Zamki-boty epoki V z nowymi dziełami** (#1306, ADR 0211, progi tymczasowe): zamki 85–100 mają przed fosą Drogę krytą,
+  a na niej do 6 Muszkieterów z załogi, którzy wycofują się do donżonu, a zamki 89–100 także Rawelin na boku bez bramy.
+  Liczebność załogi, łup i zamki 1–84 się nie zmieniają. Bez migracji, z nowym `sim_version` i packiem weryfikacji przed APK.
 - **Szpital i namiot medyka** (#642, ADR 0194, liczby tymczasowe): po U7 (epoka III, wymaga U2 i U13) staje jeden Szpital,
   który szkoli namioty medyka za drewno, złoto, zioła i opatrunki. Zamek ma ich najwyżej 3, poza limitem armii. W Składzie
   wyprawy gracz zaznacza, czy namiot jedzie z atakiem: po wygranej wraca 25% poległych zamiast 10%, a po przegranej namiot

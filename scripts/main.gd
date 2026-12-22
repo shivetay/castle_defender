@@ -36,6 +36,7 @@ const WATER_HINT := "%s musi stać tuż przy rzece"
 ## Pomost strzelecki (#389) staje tylko na gotowym odcinku Wału ziemnego.
 const PLATFORM_HINT := "Hurdycję stawiasz na gotowym wale grodowym"
 const SLUICE_HINT := "Śluzę stawiasz bokiem przy Fosie zalewowej"
+const COVERED_WAY_HINT := "Drogę krytą stawiasz bokiem przy fosie"
 const BARBICAN_HINT := "Barbakan stawiasz przed Bramą, od zewnątrz"
 ## Strzałka podglądu budowy na krawędzi mapy (#509).
 const PREVIEW_EDGE_MESSAGE := "Dalej jest już koniec mapy"
@@ -1828,6 +1829,9 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 		return Lang.t(PLATFORM_HINT)
 	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.SLUICE:
 		return Lang.t(SLUICE_HINT)
+	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.COVERED_WAY \
+			and not grid.touches_moat(Rect2i(p.anchor, Vector2i(1, p.length) if p.vertical else Vector2i(p.length, 1))):
+		return Lang.t(COVERED_WAY_HINT)
 	if result == BuildQueue.Result.NO_PLACE and p.kind == BuildingTypes.Kind.BARBICAN:
 		return Lang.t(BARBICAN_HINT)
 	return queue.message(result)
@@ -2992,7 +2996,7 @@ func _open_sides(bot: BotCastle, player: PlayerCastle) -> void:
 ## Bitwa na zamku-bocie `bot` z armią `army`, przed planem i badaniami.
 func _bot_battle(bot: BotCastle, army: Array) -> Battle:
 	return Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn,
-			BotBattle.local_seed(bot, attack_target))
+			BotBattle.local_seed(bot, attack_target), bot.orders)
 
 
 ## Co plan ataku widzi z zamku-celu (#28): fragment z raportu zwiadu na ten cel, z miejscami załogi

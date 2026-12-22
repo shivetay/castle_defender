@@ -34,7 +34,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
 | A13 | Bombardy | IV | jednostki Taraśnica i Bombarda (#626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) | A12 |
-| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna, w epoce V Moździerz i Kartauna (#1260, [[ADR/0211-mozdzierz-i-kartauna-artyleria-epoki-v\|ADR 0211]]), w epoce VI Działo 12-funtowe (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A13 |
+| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna, w epoce V Moździerz i Kartauna (#1260, [[ADR/0212-mozdzierz-i-kartauna-artyleria-epoki-v\|ADR 0212]]), w epoce VI Działo 12-funtowe (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |
@@ -114,7 +114,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O13 | Mury obniżone i pogrubione | IV | mur +40% odporności na kule (w drzewku od #611, tabela kul w #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; nazwa i rysunek Muru od poz. 16 w #613) | O11 |
 | O14 | ★ Szkoła włoska | IV | bastiony, warunek przejścia IV → V (w drzewku od #956, na razie tylko przejście, [[ADR/0126-epoka-v-szkielet-i-przejscie\|ADR 0126]]) | O11, O13 |
 | O15 | Okładziny ziemne | V | Kurtyna ziemna z okładziną (Mur od poz. 21): kule zadają 45%, A14 bez premii (#958, [[ADR/0129-kurtyna-ziemna-w-tabeli-kul\|ADR 0129]]) | O14 |
-| O16 | Rawelin | V | budynek Rawelin, który osłania mur przed kulami ([[ADR/0207-rawelin-oslona-kurtyny\|ADR 0207]]) | O12, O14 |
+| O16 | Rawelin | V | budynki Rawelin, który osłania mur przed kulami ([[ADR/0207-rawelin-oslona-kurtyny\|ADR 0207]]), i Droga kryta, stanowiska strzelców przed fosą ([[ADR/0210-droga-kryta-strzelcy-przed-fosa\|ADR 0210]]) | O12, O14 |
 | O17 | Krzyżowy ogień | V | Bastion: strzały i kule +25%, najpierw bije wrogów pod murem (#959, [[ADR/0139-bastion-grot-i-szyja\|ADR 0139]]) | O14 |
 | O18 | Kontrminy | V | zadanie obrony Kontrminy | O15 |
 | O19 | ★ System fortów zewnętrznych | V | warunek przejścia V → VI, 20 zł ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) | O16, O17 |

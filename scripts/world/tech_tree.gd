@@ -62,7 +62,7 @@ extends RefCounted
 ## z #46. O15 działa od Kurtyny ziemnej (#958), G13 od Odlewni dział (#960), A56 od Hajduka (#961), a A57 od Gwardzisty (#962).
 ## A15 Muszkiet (#963, ADR 0135, epoka V, wymaga A13) daje Muszkietera, następcę Hakownika.
 ## A58 Gwintówka (#964, ADR 0136, epoka V, wymaga A15) daje Strzelca wyborowego z Puszkarza.
-## O16 Rawelin (wymaga O12 i O14, budynek Rawelin z #1256, ADR 0207) i O19 System fortów zewnętrznych (★ V → VI, wymaga O16
+## O16 Rawelin (wymaga O12 i O14, budynki Rawelin z #1256, ADR 0207, i Droga kryta z #1257, ADR 0210) i O19 System fortów zewnętrznych (★ V → VI, wymaga O16
 ## i O17) zamykają Obronę epoki V (#1084, ADR 0182). Technologie epoki VI dojdą w swoich ticketach.
 ## Piechota epoki VI (#1087, ADR 0179): A17 Bagnet (epoka V, wymaga A15) daje Fizyliera, A19 Kolumna szturmowa Grenadiera,
 ## a A29 Strzelcy lekcy Woltyżera (epoka VI, wymagają A17).
@@ -73,7 +73,7 @@ extends RefCounted
 ## i Dragona, który zsiada przy pierwszym strzale (#1255, ADR 0206).
 ## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper z #113 jeszcze „wkrótce”) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
-## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0211) A14 w epoce V.
+## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0212) A14 w epoce V.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -167,7 +167,7 @@ const TECHS: Array = [
 	["O13", "Mury obniżone i pogrubione", Branch.DEFENSE, 3, false, ["O11"], "Mur obniżony (od poz. 16): -40% obrażeń od kul"],
 	["O14", "Szkoła włoska", Branch.DEFENSE, 3, true, ["O11", "O13"], "warunek przejścia IV → V, bastiony w epoce V"],
 	["O15", "Okładziny ziemne", Branch.DEFENSE, 4, false, ["O14"], "Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul"],
-	["O16", "Rawelin", Branch.DEFENSE, 4, false, ["O12", "O14"], "budynek Rawelin: osłania pobliski mur przed kulami"],
+	["O16", "Rawelin", Branch.DEFENSE, 4, false, ["O12", "O14"], "budynki Rawelin i Droga kryta: osłona muru i strzelców"],
 	["O17", "Krzyżowy ogień", Branch.DEFENSE, 4, false, ["O14"], "Bastion: +25% obrażeń strzał i kul, najpierw bije wrogów pod murem"],
 	["O19", "System fortów zewnętrznych", Branch.DEFENSE, 4, true, ["O16", "O17"], "warunek przejścia V → VI"],
 	["O20", "Glacis", Branch.DEFENSE, 5, false, ["O19"], "budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty"],

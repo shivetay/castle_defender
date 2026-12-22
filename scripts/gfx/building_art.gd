@@ -61,7 +61,7 @@ static func has_own_art(kind: int) -> bool:
 			BuildingTypes.Kind.CROSSBOW_WORKSHOP, BuildingTypes.Kind.ROUND_TOWER, BuildingTypes.Kind.CHAPEL,
 			BuildingTypes.Kind.GUNSMITH, BuildingTypes.Kind.POWDER_HOUSE, BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.NOTICE_BOARD,
 			BuildingTypes.Kind.STAKES, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.BASTION,
-			BuildingTypes.Kind.RAVELIN,
+			BuildingTypes.Kind.RAVELIN, BuildingTypes.Kind.COVERED_WAY,
 			BuildingTypes.Kind.DECOY_TOWER, BuildingTypes.Kind.HERBALIST, BuildingTypes.Kind.HOSPITAL,
 			BuildingTypes.Kind.SLUICE, BuildingTypes.Kind.BARBICAN]
 
@@ -279,6 +279,11 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 			VikingBuildingArt.dress(img, look, kind, lean, v)
 		_apply_state(img, kind, state, mask, level)
 		_outline_and_light(img)
+		return img
+	if kind == BuildingTypes.Kind.COVERED_WAY:
+		# Droga kryta (#1257): boki z fosą z maski (BuildGrid.wall_mask), bez obrysu (łączy się z fosą i sąsiednimi kratkami)
+		AgeVBuildingArt.draw_covered_way(img, Ages.local_level(level), mask)
+		_apply_state(img, kind, state, mask, level)
 		return img
 	if AgeVBuildingArt.draws(kind, level):
 		# budowle epoki V (#960): własny rysunek na każdym poziomie 21–25, bez przycięcia do IV.5
@@ -1780,10 +1785,11 @@ static func _draw_site(img: Image, kind: int, mask: int, lean: int = Lean.NONE) 
 ## Czy budynek dostaje obrys i światło (#150). Umocnienia, brama i baszty (is_tower) łączą się z sąsiednimi
 ## odcinkami muru, więc obrys rysowałby kreskę na styku: one go nie mają. Fosa sucha (#35) i wodna (#446) też nie,
 ## bo sąsiednie odcinki fosy tworzą jeden rów. Częstokół (#390) też nie: sąsiednie kratki to jeden pas zasieków, jak
-## Stok (#1085).
+## Stok (#1085) i Droga kryta (#1257).
 static func has_outline(kind: int) -> bool:
 	return not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE or BuildingTypes.is_tower(kind)
-			or BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.STAKES, BuildingTypes.Kind.GLACIS])
+			or BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.STAKES, BuildingTypes.Kind.GLACIS,
+			BuildingTypes.Kind.COVERED_WAY])
 
 
 ## Obrys i światło z lewej góry (#150): przezroczysty piksel przy sylwetce dostaje kolor `outline`
@@ -1862,8 +1868,10 @@ static func shadow_image(img: Image, offset: Vector2i) -> Image:
 ## Przesunięcie cienia na południowy wschód: im wyższa budowla, tym dłuższy cień. Niskie odcinki
 ## muru, pola, studnia i kamieniołom rzucają krótki cień, wieże i donżon najdłuższy, a fosa żadnego.
 static func shadow_offset(kind: int) -> Vector2i:
-	if BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.STAKES, BuildingTypes.Kind.GLACIS]:
-		# rów nie rzuca cienia (#35, #446), niskie pale Częstokołu (#390) mają własny, a Stok (#1085) schodzi do ziemi
+	if BuildingTypes.is_moat(kind) or kind in [BuildingTypes.Kind.STAKES, BuildingTypes.Kind.GLACIS,
+			BuildingTypes.Kind.COVERED_WAY]:
+		# rów nie rzuca cienia (#35, #446), niskie pale Częstokołu (#390) mają własny, a Stok (#1085) i Droga kryta (#1257)
+		# schodzą do ziemi
 		return Vector2i.ZERO
 	if BuildingTypes.is_wall_line(kind) or kind in [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Kind.FARM,
 			BuildingTypes.Kind.WELL, BuildingTypes.Kind.QUARRY, BuildingTypes.Kind.MARKET,

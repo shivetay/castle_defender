@@ -1,4 +1,4 @@
-# ADR 0211: Moździerz i Kartauna, artyleria epoki V
+# ADR 0212: Moździerz i Kartauna, artyleria epoki V
 
 - **Status:** przyjęty
 - **Data:** 2026-12-22

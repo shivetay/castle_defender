@@ -12,7 +12,7 @@ extends RefCounted
 ## poziomy 16–20, Fosę wodną przed bramą w każdym zamku i bez Baszt artyleryjskich (boty nie mają badań
 ## obrony), a jej załoga to tło z garnizonu epoki III i dokładane z rangą jednostki epoki IV. Epoka V (#966) jak IV
 ## na poziomach 21–25 (mur to Kurtyna ziemna), z Bastionami na pierścieniu (`bastions_of`) i załogą z tła epoki IV
-## i jednostek epoki V.
+## i jednostek epoki V. Od V.2 ma Drogę krytą przed fosą z Muszkieterami, a od V.3 Rawelin (#1306).
 ## Po ataku zamek wraca do pełnego stanu (jest generowany od nowa), więc nowy gracz zawsze ma kogo
 ## zaatakować. Wszystkie liczby TYMCZASOWE, do balansu.
 @warning_ignore_start("integer_division")
@@ -38,6 +38,9 @@ const AGE_IV_BASE_RANK := 10
 const AGE_V_BASE_RANK := 10
 ## Od tej rangi zamek epoki III ma Fosę wodną w przejściu zewnętrznego wału przed bramą (#433).
 const WATER_MOAT_FROM_RANK := 10
+## Od tej rangi zamek epoki V ma Drogę krytą przed fosą (V.2) i Rawelin przed kurtyną (V.3) (#1306, ADR 0211).
+const COVERED_WAY_FROM_RANK := 4
+const RAVELIN_FROM_RANK := 8
 const ROMAN: Array[String] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 const NAMES: Array[String] = [
 	# epoka I
@@ -129,6 +132,16 @@ static func has_water_moat(i: int) -> bool:
 ## (BuildConfig.count_limit: 2 na V.1, 6 na V.5), przed epoką V żadnego. Układ: BotCastle.generate.
 static func bastions_of(i: int) -> int:
 	return maxi(0, BuildConfig.count_limit(K.BASTION, building_level(i)))
+
+
+## Czy zamek `i` ma Drogę krytą przed fosą (#1306): epoka V od rangi COVERED_WAY_FROM_RANK.
+static func has_covered_way(i: int) -> bool:
+	return age_of(i) == 4 and rank_of(i) >= COVERED_WAY_FROM_RANK
+
+
+## Czy zamek `i` ma Rawelin (#1306): epoka V od rangi RAVELIN_FROM_RANK.
+static func has_ravelin(i: int) -> bool:
+	return age_of(i) == 4 and rank_of(i) >= RAVELIN_FROM_RANK
 
 
 ## Umocnienie wewnętrznego pierścienia przy sile `s`: 1, 3, 5, 7 i 9 to grody na wale ziemnym, reszta
@@ -241,9 +254,11 @@ static func defender_count(i: int) -> int:
 
 
 static func generate(i: int) -> BotCastle:
-	var bot := BotCastle.generate(seed_of(i), structure_of(i), building_level(i), has_water_moat(i), bastions_of(i))
+	var bot := BotCastle.generate(seed_of(i), structure_of(i), building_level(i), has_water_moat(i), bastions_of(i),
+			has_covered_way(i), has_ravelin(i))
 	bot.index = i
 	bot.defenders = defenders(i)
+	bot.man_covered_way(U.MUSKETEER)
 	return bot
 
 

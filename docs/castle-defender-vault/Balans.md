@@ -259,7 +259,7 @@ Obrona epoki VI (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort|ADR
 
 ---
 
-Artyleria epoki V (#1260, [[ADR/0211-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 0211]], tymczasowe): szkolenie 120 s, udźwig 0, siła obrony 0 (walczy tylko w ataku), bez rozstawiania.
+Artyleria epoki V (#1260, [[ADR/0212-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 0212]], tymczasowe): szkolenie 120 s, udźwig 0, siła obrony 0 (walczy tylko w ataku), bez rozstawiania.
 
 | Jednostka | Koszt | Utrzymanie | Ogień |
 | --- | --- | --- | --- |

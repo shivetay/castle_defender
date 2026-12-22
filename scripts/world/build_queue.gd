@@ -176,7 +176,8 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	# Bastion (#959), budynki produkcji z Magazynem (#1025) i wytwórcy (ADR 0150): limit z poziomu Dworu, też z placami budowy i ruinami
 	# (serwer: `bad_building` i `building_limit`); limit 0 przed epoką V to NEEDS_MANOR niżej
 	var limit := count_limit(grid, kind)
-	if limit > 0 and grid.kinds.values().count(kind) >= limit:
+	var added := length if BuildingTypes.has_segments(kind) else 1  # Droga kryta (#1257): limit w kratkach
+	if limit > 0 and grid.kinds.values().count(kind) + added > limit:
 		return Result.LIMIT
 	# budynek epoki II (ADR 0011) albo od wybranej epoki (ADR 0064) stoi od razu na jej pierwszym poziomie,
 	# więc wymaga Dworu w tej epoce i technologii wszystkich poziomów po drodze (Kaplica: U3)

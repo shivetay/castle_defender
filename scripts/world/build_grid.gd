@@ -165,13 +165,24 @@ func on_rampart(rect: Rect2i) -> bool:
 
 ## Czy budynek `kind` może stanąć w prostokącie `rect` poza regułami can_place: Pomost strzelecki tylko na wale, Śluza
 ## (#1273) bokiem przy Fosie zalewowej, a Barbakan (#615) przed Bramą od zewnątrz (barbican_gate). Zapis tego nie sprawdza,
-## więc Śluza zostaje, gdy gracz rozbierze fosę, a Barbakan, gdy rozbierze bramę.
+## więc Śluza zostaje, gdy gracz rozbierze fosę, a Barbakan, gdy rozbierze bramę. Droga kryta (#1257) potrzebuje fosy
+## przy choć jednej kratce całego odcinka, więc sprawdzają ją placement_for i segment_cells, a nie place() kratka po kratce.
 func _spot_ok(rect: Rect2i, kind: int) -> bool:
 	if kind == BuildingTypes.Kind.SLUICE:
 		return moat_side(rect) != 0
 	if kind == BuildingTypes.Kind.BARBICAN:
 		return barbican_gate(rect) != 0
 	return kind != BuildingTypes.Kind.PLATFORM or on_rampart(rect)
+
+
+## Czy przy boku prostokąta `rect` (nie po skosie) leży fosa, sucha albo zalewowa, także w budowie (#1257).
+func touches_moat(rect: Rect2i) -> bool:
+	for y in range(rect.position.y - 1, rect.end.y + 1):
+		for x in range(rect.position.x - 1, rect.end.x + 1):
+			var id := building_at(Vector2i(x, y))
+			if id != 0 and BuildingTypes.is_moat(kinds[id]) and DefensePlan.touches_side(rect, Vector2i(x, y)):
+				return true
+	return false
 
 
 ## Bok prostokąta `rect` (bit BuildingTypes.N/E/S/W), do którego przylega Fosa zalewowa, także w budowie; 0, gdy żaden.
@@ -294,12 +305,13 @@ static func stored_level(kind: int, level: int) -> int:
 	return lv
 
 
-## Stawia odcinek wału, palisady albo Fosy wodnej bez sprawdzania rodzaju terenu, np. na drodze. Tylko dla
+## Stawia odcinek wału, palisady, Fosy wodnej albo Drogi krytej (#1306) bez sprawdzania rodzaju terenu, np. na drodze. Tylko dla
 ## generatora zamków-botów (BotCastle), który tak zamyka pierścień tam, gdzie przecina go droga, i kładzie fosę
 ## przed bramą epoki III (#433). Inne rodzaje budynków dają 0 (review #200). Kratki muszą być na mapie, wolne i bez wody. Zwraca id albo 0.
 ## Takiego odcinka nie odtworzy load_data (wymaga can_place), ale zamków-botów się nie zapisuje.
 func place_on_any_ground(rect: Rect2i, kind: int, level: int = 1) -> int:
-	if not rect.has_area() or not (BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.WATER_MOAT):
+	if not rect.has_area() or not (BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.WATER_MOAT \
+			or kind == BuildingTypes.Kind.COVERED_WAY):
 		return 0
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
@@ -371,19 +383,20 @@ static func is_fort_anchor(kind: int) -> bool:
 ## a dopiero potem stawiają się na odcinkach wału albo palisady.
 func placement_for(c: Vector2i, kind: int, stick: bool = false, rotated: bool = false) -> Rect2i:
 	var candidates := placement_candidates(c, kind, stick, rotated)
+	var covered := kind == BuildingTypes.Kind.COVERED_WAY
 	for rect in candidates:
 		if can_place(rect, kind) and trap_under(rect) < 0 and (not replaces_walls(kind) or walls_under(rect).is_empty()) \
-				and _spot_ok(rect, kind):
+				and _spot_ok(rect, kind) and (not covered or touches_moat(rect)):
 			return rect
 	for rect in candidates:
-		if can_place(rect, kind) and trap_under(rect) < 0 and _spot_ok(rect, kind):
+		if can_place(rect, kind) and trap_under(rect) < 0 and _spot_ok(rect, kind) and (not covered or touches_moat(rect)):
 			return rect
 	return Rect2i()
 
 
 ## Kratki odcinka wału, palisady albo fosy (#665) o długości `length` od kratki `c` (#371): w prawo albo, przy
 ## `vertical`, w dół. Pusta tablica, gdy którakolwiek kratka nie nadaje się do budowy (zajęta, woda,
-## pułapka) albo `kind` nie jest umocnieniem. Długość 1 to dotknięta kratka bez wskakiwania w lukę.
+## pułapka), `kind` nie jest umocnieniem albo żadna kratka Drogi krytej (#1257) nie leży przy fosie. Długość 1 to dotknięta kratka bez wskakiwania w lukę.
 func segment_cells(c: Vector2i, kind: int, length: int, vertical: bool) -> Array[Rect2i]:
 	var out: Array[Rect2i] = []
 	if not BuildingTypes.has_segments(kind) or length < 1 or length > BuildConfig.SEGMENT_MAX:
@@ -395,6 +408,8 @@ func segment_cells(c: Vector2i, kind: int, length: int, vertical: bool) -> Array
 			out.clear()
 			return out
 		out.append(r)
+	if kind == BuildingTypes.Kind.COVERED_WAY and not touches_moat(out[0].merge(out[-1])):
+		out.clear()
 	return out
 
 
@@ -712,6 +727,7 @@ func placement_candidates(c: Vector2i, kind: int, stick: bool = false, rotated: 
 		# wieża łączy się z linią umocnień, więc staje w niej, a nie obok; Dwór i donżon stoją od startu
 		if stick and not BuildingTypes.is_tower(kind) and not BuildingTypes.is_outwork(kind) \
 				and kind != BuildingTypes.Kind.PLATFORM and kind != BuildingTypes.Kind.GLACIS \
+				and kind != BuildingTypes.Kind.COVERED_WAY \
 				and not BuildingTypes.is_unique(kind):
 			return _stick_candidates(c, kind, size)
 		if BuildingTypes.is_tower(kind) and _is_palisade(c):
@@ -843,7 +859,7 @@ func wall_side(id: int) -> Array:
 	var kind := kinds[id]
 	if BuildingTypes.is_wall_line(kind) or BuildingTypes.is_moat(kind) or BuildingTypes.is_tower(kind) \
 			or BuildingTypes.is_outwork(kind) or kind in [BuildingTypes.Kind.GATE, BuildingTypes.Kind.GLACIS,
-			BuildingTypes.Kind.DECOY_TOWER]:
+			BuildingTypes.Kind.COVERED_WAY, BuildingTypes.Kind.DECOY_TOWER]:
 		return none
 	var r := buildings[id]
 	var best := none
@@ -1168,7 +1184,8 @@ func upgrade(id: int) -> bool:
 
 
 ## Maska sąsiadów N/E/S/W dla odcinka umocnienia (0 dla innych budynków). Fosa wodna (#446) i sucha liczą jako
-## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask), a Stok (#1085) sąsiednie Stoki. Bastion (#959) i Fort
+## sąsiadów sąsiednie odcinki obu fos (BuildingTypes.has_mask), a Stok (#1085) sąsiednie Stoki. Droga kryta (#1257)
+## ma maskę boków z fosą, bo tam jest przeciwskarpa. Bastion (#959) i Fort
 ## zewnętrzny (#1085) zamiast maski mają kierunek
 ## grotu (facing_of), od którego zależy jego rysunek, Śluza (#1273) bok z fosą (moat_side), a Barbakan (#615) bok z bramą
 ## (gate_side). `hidden` (id → true): budynki pod mgłą (#28); fosa nie liczy ich
@@ -1186,7 +1203,7 @@ func wall_mask(id: int, hidden: Dictionary = {}) -> int:
 	var mask := 0
 	var bits: Array[int] = [BuildingTypes.N, BuildingTypes.E, BuildingTypes.S, BuildingTypes.W]
 	var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
-	var moat := BuildingTypes.is_moat(kinds[id])
+	var moat := BuildingTypes.is_moat(kinds[id]) or kinds[id] == BuildingTypes.Kind.COVERED_WAY
 	for i in dirs.size():
 		var other := building_at(c + dirs[i])
 		if other == 0:

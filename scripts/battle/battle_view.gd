@@ -26,7 +26,7 @@ const ROW := BAR_H + BADGE + BAR_H + 1
 const SETTLE_FRAMES := 20
 ## Kropka jednostki: 2×2 px w kolorze strony.
 const DOT := 2
-## Pomost strzelecki (#389): o tyle pikseli w bok rysuje się każdy z dwóch strzelców na jego kratce.
+## Pomost strzelecki (#389) i Droga kryta (#1257): o tyle pikseli w bok rysuje się każdy z dwóch strzelców na kratce.
 const PLATFORM_DOT_SHIFT := 1
 ## Podkop (#460): najwięcej tyle pikseli ziemi pod kopanym odcinkiem.
 const MINE_HEAP_PX := 4
@@ -198,13 +198,19 @@ static func draw_mines(ci: CanvasItem, b: Battle) -> void:
 
 ## Przesunięcie kropki strzelca na Pomoście strzeleckim (#389): dwaj strzelcy stoją w tej samej kratce, więc
 ## pierwszy (w kolejności bitwy) rysuje się o PLATFORM_DOT_SHIFT px w lewo, drugi w prawo. `seen` liczy już
-## narysowanych na danym Pomoście. Tylko wygląd: symulacja trzyma obu w środku kratki.
+## narysowanych na danym Pomoście albo kratce Drogi krytej (#1257, klucz ujemny). Tylko wygląd: symulacja trzyma obu
+## w środku kratki.
 static func platform_offset(b: Battle, f: Battle.Fighter, seen: Dictionary[int, int]) -> Vector2i:
-	var s: Battle.Structure = b.structures.get(f.wall, null)
-	if s == null or s.kind != BuildingTypes.Kind.PLATFORM:
-		return Vector2i.ZERO
-	var n := int(seen.get(f.wall, 0))
-	seen[f.wall] = n + 1
+	var key := f.wall
+	var c := f.cell()
+	if key == 0 and f.side == Battle.Side.DEFENDER and c == f.post and b.covered_way.has(c):
+		key = -1 - c.y * 4096 - c.x
+	else:
+		var s: Battle.Structure = b.structures.get(f.wall, null)
+		if s == null or s.kind != BuildingTypes.Kind.PLATFORM:
+			return Vector2i.ZERO
+	var n := int(seen.get(key, 0))
+	seen[key] = n + 1
 	return Vector2i(PLATFORM_DOT_SHIFT if n % 2 == 1 else -PLATFORM_DOT_SHIFT, 0)
 
 

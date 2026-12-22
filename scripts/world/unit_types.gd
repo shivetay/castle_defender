@@ -231,7 +231,7 @@ const UNITS: Array = [
 	# pieszo jest wolny, a drzewce nie biją go ×2. Nie jest ewolucją. Żywność i towary TYMCZASOWE.
 	["Dragon", C.FAST, 4, 110, 22, 5, 5, "A27", K.STABLE, {R.FOOD: 22},
 			{G.HORSE: 1, G.SADDLE: 1, G.MUSKET: 1, G.BULLET: 10, G.POWDER: 2}],
-	# Artyleria epoki V (#1260, ADR 0211): statystyki z notatki Jednostki, szkoli ją Prochownia jak działa epoki IV, po A14.
+	# Artyleria epoki V (#1260, ADR 0212): statystyki z notatki Jednostki, szkoli ją Prochownia jak działa epoki IV, po A14.
 	# Strzela od razu, bez rozstawiania. Koszty TYMCZASOWE.
 	# Moździerz: granaty nad murem w budynki wewnątrz, obszar 3×3, ogień stromy. W Donżon nie celuje (BattleConfig.KEEP_SPARING).
 	["Moździerz", ENGINEERING, 4, 140, 60, 11, 1, "A14", K.POWDER_HOUSE, {R.WOOD: 100}, {G.IRON: 30, G.POWDER: 5}],

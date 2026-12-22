@@ -240,6 +240,67 @@ func test_age_five_bastions() -> bool:
 	return true
 
 
+## Droga kryta i Rawelin (#1306, ADR 0211): zamki 85–100 mają Drogę krytą na każdej kratce przed fosą poza wodą, a na niej
+## Muszkieterów wydzielonych z załogi z Odwrotem do donżonu; zamki 89–100 mają też jeden Rawelin, który osłania kurtynę.
+func test_age_five_covered_way_and_ravelin() -> bool:
+	for k in BotRoster.COUNT_PER_AGE:
+		var i := BotRoster.first_of_age(4) + k
+		var bot := BotRoster.generate(i)
+		var g := bot.grid
+		var kinds := _kinds(bot)
+		assert_eq(int(kinds.get(K.COVERED_WAY, 0)), bot.covered_way.size(), "%d: kratki na liście" % i)
+		assert_eq(int(kinds.get(K.RAVELIN, 0)), 1 if k >= 8 else 0, "%d: Rawelin od V.3" % i)
+		var n := 0
+		for d: Array in bot.defenders:
+			n += int(d[1])
+		assert_eq(n, BotRoster.defender_count(i), "%d: tyle samo załogi" % i)
+		assert_eq(bot.orders.size(), bot.defenders.size(), "%d: zadanie na oddział" % i)
+		if k < 4:
+			assert_true(bot.covered_way.is_empty(), "%d: bez Drogi krytej" % i)
+			assert_eq(bot.defenders, BotRoster.defenders(i), "%d: załoga bez podziału" % i)
+			continue
+		var gate_up := false
+		for id: int in g.kinds:
+			if g.kinds[id] == K.GATE:
+				gate_up = g.buildings[id].position.y < g.buildings[bot.objective].position.y
+		var want := 0
+		for id: int in g.kinds:
+			if g.kinds[id] != K.WATER_MOAT:
+				continue
+			var c := g.buildings[id].position + (Vector2i.UP if gate_up else Vector2i.DOWN)
+			if g.terrain.in_bounds(c) and g.terrain.get_tile(c) != TerrainMap.Tile.WATER:
+				want += 1
+				assert_true(bot.covered_way.has(c), "%d: kratka przed fosą to Droga kryta" % i)
+		assert_true(want > 0, "%d: jest miejsce przed fosą" % i)
+		assert_eq(bot.covered_way.size(), want, "%d: tylko przed fosą" % i)
+		var b := BotBattle.create(bot, [[U.AXE_WARRIOR, 1]], 1306, AttackPlan.new(), Research.new(), null, -1)
+		var on_way := 0
+		for f in b.fighters:
+			if f.side == Battle.Side.DEFENDER and b.covered_way.has(f.cell()):
+				assert_eq(f.unit, U.MUSKETEER, "%d: stoi Muszkieter" % i)
+				assert_eq(b.defence[f.squad].task, DefensePlan.Task.RETREAT, "%d: z Odwrotem" % i)
+				assert_true(not b._rider_astar.get_id_path(f.cell(), b._inner_cell(b.structures[b.objective], f.cell())).is_empty(),
+						"%d: ma drogę do donżonu" % i)
+				on_way += 1
+		assert_eq(on_way, mini(2 * want, mini(k + 1, 14)), "%d: po dwóch na kratce" % i)
+		if k >= 8:
+			var walls := 0
+			for id: int in b._ravelin_cover:
+				walls += 1 if b.structures[id].kind == K.PALISADE else 0
+			assert_true(walls > 0, "%d: Rawelin osłania kurtynę" % i)
+	return true
+
+
+## Zamki 81–84 zostają bit w bit takie same po dodaniu Drogi krytej i Rawelinu (#1306).
+func test_first_age_five_castles_unchanged() -> bool:
+	var md5: Array[String] = ["bfda5fd0", "6ddfb500", "ace42870", "54e4daa9"]
+	for k in md5.size():
+		var b := BotRoster.generate(BotRoster.first_of_age(4) + k)
+		var text := JSON.stringify([b.grid.save_data(), b.defenders, b.spawn, b.objective])
+		assert_eq(text.md5_text().substr(0, 8), md5[k], "zamek %d bez zmian" % (BotRoster.first_of_age(4) + k + 1))
+	return true
+
+
 ## Kratki przylegające bokiem do prostokąta `r`.
 func _neighbours(r: Rect2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
