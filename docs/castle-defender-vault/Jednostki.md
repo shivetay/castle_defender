@@ -52,7 +52,7 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Muszkieter | strzelcy | 55 | 30 | 6 | 2 | salwy, dobra obrona drogi krytej; w grze od #963 na Placu łuczniczym jako następca Hakownika, na razie bez salw (#1001, [[ADR/0135-muszkieter-nastepca-hakownika|ADR 0135]]) | A15 | Plac łuczniczy |
+| Muszkieter | strzelcy | 55 | 30 | 6 | 2 | salwa oddziału: od 4 luf naraz +15% obrażeń (#1001, [[ADR/0225-salwa-oddzialu\|ADR 0225]]), dobra obrona drogi krytej; w grze od #963 na Placu łuczniczym jako następca Hakownika ([[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A15 | Plac łuczniczy |
 | Husarz | konnica | 200 | 34 | 2 | 5 | najsilniejsza szarża, łamie szyk pikinierów ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | A26 | Masztalnia |
 | Rajtar | konnica | 130 | 20 | 2 | 5 | strzela z pistoletów i odjeżdża (karakol), następca Strzelca konnego ([[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego\|ADR 0205]]) | A27 | Masztalnia |
 | Dragon | konnica | 110 | 22 | 5 | 5 | dojeżdża konno, strzela pieszo: zsiada przy pierwszym strzale ([[ADR/0206-dragon-zsiada-przy-pierwszym-strzale\|ADR 0206]]) | A27 | Masztalnia |
@@ -61,7 +61,7 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fizylier | strzelcy | 75 | 30 | 6 | 3 | karabin i bagnet: wroga o 1 kratkę bije +20% bez wolnego przeładowania; następca Muszkietera, na razie bez salw (#1001; w grze od #1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 | Plac łuczniczy |
+| Fizylier | strzelcy | 75 | 30 | 6 | 3 | karabin i bagnet: wroga o 1 kratkę bije +20% bez wolnego przeładowania; salwa oddziału jak Muszkieter (#1001, [[ADR/0225-salwa-oddzialu\|ADR 0225]]); następca Muszkietera (w grze od #1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 | Plac łuczniczy |
 | Woltyżer | piechota | 50 | 26 | 8 | 4 | szyk rozproszony, −30% obrażeń od artylerii i dział w basztach; następca Hajduka ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A29 | Kwatery |
 | Grenadier | piechota | 110 | 38 | 3 | 3 | granaty w obszar 3×3: cel całe obrażenia, sąsiedzi połowę; następca Gwardzisty. Premia na kazamaty i reduty w #1085 ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A19 | Dwór drużyny (w notatce Sztab) |
 | Ułan | konnica | 140 | 30 | 2 | 6 | lanca, pościg za strzelcami | A28 | Masztalnia |
@@ -132,7 +132,7 @@ Odblokowuje je na stałe sezon (próg ligi ustalany na sezon, w Sezonie 1 Stalow
 | Hajduk | V | lekka | 75 | 20 | 4 | 4 | szabla i rusznica: pierwszy strzał z 4 kratek (salwa), potem szabla wręcz jak lekka piechota, bez Ostrzału; następca Puklerznika, który zostaje do szkolenia; w grze od #961, A56 ([[ADR/0131-hajduk-salwa-potem-szabla|ADR 0131]]) | Kwatery | hakownica jako rusznica (Puszkarz), miecz jako szabla (Kuźnia), 5 kul, 1 proch; 19 żywności (TYMCZASOWE) |
 | Gwardzista z partyzaną | V | ciężka | 150 | 24 | 2 | 2 | kirys i partyzana (drzewce: ×2 przeciw konnicy, szarży nie łamie); następca Pikiniera, który zostaje do szkolenia; w grze od #962, A57 ([[ADR/0134-gwardzista-z-partyzana-nastepca-pikiniera|ADR 0134]]) | Dwór drużyny | kirys (Płatnerz, żelazo), partyzana (Kuźnia) |
 | Husarz | V | szybka | 200 | 34 | 2 | 5 | najsilniejsza szarża: kopia z 2 kratek (wręcz), ×2 w pierwszym uderzeniu, której Pikinier nie łamie; drzewce dalej biją go ×2, więc kontruje go Gwardzista; następca Rycerza, który zostaje do szkolenia; w grze od #1254, A26 ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | Masztalnia | koń, siodło (Rymarz), napierśnik (Płatnerz), kopia (Drzewcarz), miecz (Kuźnia); 25 żywności, utrzymanie 6/h, udźwig 15 (TYMCZASOWE) |
-| Muszkieter | V | strzelecka | 55 | 30 | 6 | 2 | muszkiet z 6 kratek, wolne przeładowanie jak Hakownik, salwy dopiero w #1001; następca Hakownika, który zostaje do szkolenia; w grze od #963, A15 ([[ADR/0135-muszkieter-nastepca-hakownika|ADR 0135]]) | Plac łuczniczy | muszkiet (Puszkarz, 3 żelaza), 15 kul, 3 prochu; 24 żywności (TYMCZASOWE) |
+| Muszkieter | V | strzelecka | 55 | 30 | 6 | 2 | muszkiet z 6 kratek, wolne przeładowanie jak Hakownik, salwa oddziału (#1001, [[ADR/0225-salwa-oddzialu\|ADR 0225]]); następca Hakownika, który zostaje do szkolenia; w grze od #963, A15 ([[ADR/0135-muszkieter-nastepca-hakownika|ADR 0135]]) | Plac łuczniczy | muszkiet (Puszkarz, 3 żelaza), 15 kul, 3 prochu; 24 żywności (TYMCZASOWE) |
 | Strzelec wyborowy | V | specjalna | 45 | 45 | 10 | 2 | gwintówka z 10 kratek, wolne przeładowanie; wśród wrogów w zasięgu celuje najpierw w machiny oblężnicze i działa (nie w Kopacza, Cieślę, Drabiniarza ani Górnika), potem w strzelców, bez nich w najbliższego (w ataku i w obronie); w grze od #964, A58 ([[ADR/0136-strzelec-wyborowy-celuje-w-machiny-i-strzelcow\|ADR 0136]]) | Puszkarz | gwintówka (Puszkarz, 4 żelaza), 10 kul, 2 prochu; 20 żywności (TYMCZASOWE) |
 | Dobosz | VI | specjalna | 40 | — | — | 3 | bęben: +20% szybkości ataku i morale oddziałów w promieniu 3 | Sztab | bęben (Rymarz) |
 

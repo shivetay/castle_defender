@@ -251,9 +251,12 @@ w sekcji „Następny etap”.
   kirys i partyzana, szkolenie 80 s. Nowe towary od V.1: kirys z Płatnerza (3 żelaza i skóra) i partyzana z Kuźni
   (2 żelaza i 4 drewna). Migracja `guardsman` uczy serwer jednostki 40 i 40 towarów (wgrywa właścicielka).
 - Muszkieter (#963, A15, ADR 0135): strzelec epoki V z Placu łuczniczego, następca Hakownika (ten zostaje do
-  szkolenia). Muszkiet z 6 kratek, wolne przeładowanie jak Hakownik, salwy jeszcze nie ma (#1001). Koszt (tymczasowy):
+  szkolenia). Muszkiet z 6 kratek, wolne przeładowanie jak Hakownik. Koszt (tymczasowy):
   24 żywności, muszkiet, 15 kul i 3 prochu, szkolenie 80 s. Nowy towar od V.1: muszkiet z Puszkarza (3 żelaza i drewno).
   Migracja `musketeer` uczy serwer jednostki 41, 41 towarów i A15 (wgrywa właścicielka).
+- Salwa oddziału (#1001, ADR 0225): Muszkieterzy i Fizylierzy jednego oddziału strzelają do jednostek naraz. Nabity czeka
+  na resztę najwyżej 1 s, a od 4 luf strzał bije o 15% mocniej, w ataku i w obronie. Bez premii i czekania: budynki, bagnet,
+  mokry proch i mniejsza grupa. Zmienia bitwę, więc wydanie dostaje nowy `sim_version`. Liczby tymczasowe.
 - Strzelec wyborowy (#964, A58, ADR 0136): jednostka specjalna epoki V z Puszkarza. Gwintówka z 10 kratek, wolne
   przeładowanie; wśród wrogów w zasięgu celuje najpierw w machiny oblężnicze i działa (bez pomocników inżynierii),
   potem w strzelców, a bez nich w najbliższego, w ataku i w obronie (hasło „Wyborowy strzał” w wiki). Koszt
