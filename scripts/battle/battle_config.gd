@@ -558,6 +558,12 @@ const MINE_S := 60
 const SAPPERS: Array[int] = [UnitTypes.Unit.SAPPER]
 const SAPPER_MINE_RATE := 2
 const BASTION_MINE_S := 120
+## Kontrminy (O18, #1263, ADR 0220), TYMCZASOWE: Górnicy i Saperzy obrońcy (Saper SAPPER_MINE_RATE× szybciej) słyszą podkop
+## do COUNTERMINE_RADIUS kratek od swojego posterunku i niszczą go po COUNTERMINE_S górniko-sekundach. Każdy kopiący pod
+## tym odcinkiem dostaje COUNTERMINE_DAMAGE obrażeń, a odcinka nie da się już podkopać w tej bitwie.
+const COUNTERMINE_RADIUS := 5
+const COUNTERMINE_S := 20
+const COUNTERMINE_DAMAGE := 40
 ## Żywy Saper atakującego rozbraja każdą pułapkę do tylu kratek od siebie, także działającą (Battle._disarm_traps). TYMCZASOWE.
 const TRAP_DISARM_RADIUS := 2
 ## Pierwsza wersja symulacji z Saperem (#1261, ADR 0214): wydanie 0.29.0, jak Kartauna. Starszy pack nie zna jednostki 58,

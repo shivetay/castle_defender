@@ -2785,3 +2785,10 @@ Kwatermistrzostwo,Quartermasters
 Trwa: %s,Running: %s
 "Badanie Kwatermistrzostwo (epoka III) pozwala prowadzić dwa badania naraz, także z jednej gałęzi. Kolejka badań jest dla nich wspólna.","The Quartermasters research (age III) lets you run two research projects at once, even from the same branch. They share one research queue."
 Umiejętności władcy nie czekają w kolejce i nie bada się dwóch naraz.,Ruler skills cannot wait in the queue and only one can be researched at a time.
+Kontrminy,Countermines
+Kontrminy: dotknij kratki lub muru,Countermines: tap a tile or wall
+Słyszy podkop do 5 kratek i go niszczy,"Hears a tunnel within 5 tiles, destroys it"
+zadanie obrony Kontrminy: Górnik i Saper niszczą podkop pod murem,Countermines defence task: Miners and Sappers destroy tunnels under walls
+Kontrminy: w obronie po badaniu niszczy podkopy pod murem.,"Countermines: in defence, once researched, it destroys tunnels under the walls."
+Badanie Kontrminy (epoka V) daje Górnikom i Saperom zadanie obrony Kontrminy. Oddział stoi na swojej kratce i słyszy każdy podkop do %d kratek od niej.,The Countermines research (age V) gives Miners and Sappers the Countermines defence task. The squad stays on its tile and hears every tunnel within %d tiles of it.
+"Zniszczony podkop rani kopiących, a tego odcinka nie da się już podkopać w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.","A destroyed tunnel wounds the diggers, and that wall section can't be undermined again in this battle. A Sapper works %d times faster, and with an enemy next to it the squad fights first."

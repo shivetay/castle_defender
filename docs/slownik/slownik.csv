@@ -213,6 +213,7 @@ task.wall,zadania,Obrona murów,,Man the walls,,OK,EN draft,59,61,,
 task.reserve,zadania,Rezerwa,,Reserve,,OK,EN draft,35,35,,
 task.retreat,zadania,Odwrót do donżonu,,Fall back to keep,,OK,EN draft,80,77,,
 task.hunt,zadania,Na machiny,,Engine hunt,,OK,EN draft,46,50,,
+task.countermine,zadania,Kontrminy,,Countermines,,OK,EN draft,42,58,,#1263
 tower_priority.0,zadania,najbliższy,,nearest,,OK,EN draft,47,33,,
 tower_priority.1,zadania,taran,,ram,,OK,EN draft,23,15,,
 tower_priority.2,zadania,strzelcy,,ranged,,OK,EN draft,37,29,,
@@ -297,6 +298,7 @@ tech.o12,badania,Barbakan,,Barbican,,OK,EN draft,39,38,,
 tech.o13,badania,Mury obniżone i pogrubione,,Low thick walls,,OK,EN draft,120,70,,
 tech.o14,badania,Szkoła włoska,,Italian school,,OK,EN draft,61,62,,
 tech.o16,badania,Rawelin,,Ravelin,,OK,EN draft,34,34,,
+tech.o18,badania,Kontrminy,,Countermines,,OK,EN draft,42,58,,#1263
 tech.o19,badania,System fortów zewnętrznych,,Outer fort system,,OK,EN draft,123,77,,
 tech.o20,badania,Glacis,,Glacis,,OK,EN draft,28,28,,#1085
 tech.o21,badania,Kazamaty sklepione,,Vaulted casemates,,OK,EN draft,85,82,,#1085

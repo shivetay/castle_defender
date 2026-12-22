@@ -74,7 +74,7 @@ extends RefCounted
 ## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper od #1261, ADR 0214) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
 ## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0212) A14 w epoce V. A32 Petarda (epoka V, wymaga A16) daje
-## Petardiera (#1262, ADR 0217).
+## Petardiera (#1262, ADR 0217). O18 Kontrminy (#1263, ADR 0220, epoka V, wymaga O15) daje zadanie obrony Kontrminy.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -171,6 +171,7 @@ const TECHS: Array = [
 	["O15", "Okładziny ziemne", Branch.DEFENSE, 4, false, ["O14"], "Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul"],
 	["O16", "Rawelin", Branch.DEFENSE, 4, false, ["O12", "O14"], "budynki Rawelin i Droga kryta: osłona muru i strzelców"],
 	["O17", "Krzyżowy ogień", Branch.DEFENSE, 4, false, ["O14"], "Bastion: +25% obrażeń strzał i kul, najpierw bije wrogów pod murem"],
+	["O18", "Kontrminy", Branch.DEFENSE, 4, false, ["O15"], "zadanie obrony Kontrminy: Górnik i Saper niszczą podkop pod murem"],
 	["O19", "System fortów zewnętrznych", Branch.DEFENSE, 4, true, ["O16", "O17"], "warunek przejścia V → VI"],
 	["O20", "Glacis", Branch.DEFENSE, 5, false, ["O19"], "budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty"],
 	["O21", "Kazamaty sklepione", Branch.DEFENSE, 5, false, ["O17"], "budynek Kazamata: trzy działa, odporna na ogień stromy"],

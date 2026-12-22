@@ -510,6 +510,12 @@ func test_class_entries() -> bool:
 	var horns := _text(_find(classes, "Rogi bojowe"))
 	assert_true(horns.contains("o 20%") and horns.contains("Rezerwa, Wypad konnicy i Na machiny") and horns.contains("W ataku nie działa"),
 			"hasło Rogi bojowe (#1250)")
+	var mines := _text(_find(classes, "Kontrminy"))
+	assert_true(mines.contains("do 5 kratek") and mines.contains("Górnikom i Saperom") and mines.contains("rani kopiących"),
+			"hasło Kontrminy (#1263)")
+	for unit in UnitTypes.count():
+		assert_eq("\n".join(WikiText.counter_lines(unit)).contains("Kontrminy:"), unit in [U.MINER, U.SAPPER],
+				"wiersz Kontrmin: %s" % UnitTypes.unit_name(unit))
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")
