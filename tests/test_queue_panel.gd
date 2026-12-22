@@ -291,10 +291,9 @@ func _research(codes: Array[String]) -> Research:
 func test_research_rows_follow_queue() -> bool:
 	assert_true(QueuePanel.research_rows(Research.new(), T0).is_empty(), "bez badań pusto")
 	assert_eq(Research.new().planned_count(), 0, "bez badań licznik 0")
-	assert_eq(Research.new().progress_permille(T0), -1, "bez badań bez postępu")
 	var r := _research(["G1", "A1"] as Array[String])
 	assert_eq(r.planned_count(), 2, "trwające i czekające razem")
-	var half := r.duration_ms / 2
+	var half := r.jobs[0].duration_ms / 2
 	var rows := QueuePanel.research_rows(r, T0 + half)
 	assert_eq(rows.size(), 2, "wiersz na badanie")
 	assert_eq(rows[0]["title"], ResearchPanel.title_of(r, "G1", true), "kod i nazwa")
@@ -305,7 +304,7 @@ func test_research_rows_follow_queue() -> bool:
 	assert_eq(rows[1]["waiting"], true, "klepsydra przy czekającym")
 	assert_eq(rows[1]["progress"], -1, "czekające bez paska")
 	assert_eq(rows[1]["time"], Hud.format_time(half + r.time_of("A1")), "czas do końca razem z trwającym")
-	assert_eq(r.progress_permille(T0 + r.duration_ms * 2), 1000, "postęp najwyżej 1000")
+	assert_eq(r.jobs[0].progress_permille(T0 + r.jobs[0].duration_ms * 2), 1000, "postęp najwyżej 1000")
 	var most := ResearchConfig.RESEARCHERS + ResearchConfig.FREE_WAITING + ResearchConfig.MAX_EXTRA_SLOTS
 	assert_true(most <= QueuePanel.rows_fit(VIEW), "pełna kolejka badań bez przewijania")
 	return true

@@ -18,7 +18,7 @@ func _economy() -> Economy:
 func _finish(r: Research, code: String, age: int = 0) -> Research.Result:
 	var result := r.start(code, age, _economy(), T0)
 	if result == Research.Result.OK:
-		r.update(T0 + r.duration_ms)
+		r.update(T0 + r.jobs[0].duration_ms)
 	return result
 
 
@@ -69,7 +69,7 @@ func test_level_cost_grows_like_next_doctrine() -> bool:
 	assert_eq(r.cost_of("G2"), ResearchConfig.doctrine_cost(0, 3), "poziom w toku podnosi koszt")
 	assert_eq(r.check("G1", 0), Research.Result.QUEUED, "poziom w toku już zaplanowany")
 	assert_eq(r.level("G1"), 2, "w toku: poziom jeszcze stary")
-	r.update(T0 + r.duration_ms)
+	r.update(T0 + r.jobs[0].duration_ms)
 	assert_eq(r.level("G1"), 3, "po końcu: nowy poziom")
 	return true
 
@@ -86,7 +86,7 @@ func test_save_round_trip_keeps_levels() -> bool:
 	assert_eq(back.load_data(d, T0 + 2000), 0, "nic nie pominięto")
 	assert_eq(back.level("G1"), 2, "G1 poziom 2")
 	assert_eq(back.level("G2"), 1, "G2 poziom 1")
-	assert_eq(back.active, "G2", "poziom G2 w toku wraca")
+	assert_eq(back.jobs[0].code, "G2", "poziom G2 w toku wraca")
 	assert_eq(back.save_data(), d, "ten sam zapis po wczytaniu")
 	var none := Research.new()
 	_finish(none, "A39")

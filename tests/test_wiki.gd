@@ -506,6 +506,7 @@ func test_class_entries() -> bool:
 			and morale.contains("+%d morale na start" % RulerPerks.CHARISMA_ATTACK_MORALE), "hasło Morale z Charyzmą (#644)")
 	var manor := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.MANOR)))
 	assert_true(manor.contains("dwie rzeczy naraz") and manor.contains("zostało więcej czasu"), "Drugi plac budowy w haśle Dworu (#1250)")
+	assert_true(manor.contains("dwa badania naraz") and manor.contains("nie czekają w kolejce"), "Kwatermistrzostwo w haśle Dworu (#1253)")
 	var horns := _text(_find(classes, "Rogi bojowe"))
 	assert_true(horns.contains("o 20%") and horns.contains("Rezerwa, Wypad konnicy i Na machiny") and horns.contains("W ataku nie działa"),
 			"hasło Rogi bojowe (#1250)")

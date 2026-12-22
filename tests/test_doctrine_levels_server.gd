@@ -68,7 +68,7 @@ func test_level_costs_match_pgtap() -> bool:
 		for res in 4:
 			total[res] += price[res]
 		assert_eq(r.start("G1", 0, e, 0), Research.Result.OK, "poziom %d" % (i + 1))
-		r.update(r.duration_ms)
+		r.update(r.jobs[0].duration_ms)
 	assert_eq(total, [516, 258, 258, 0] as Array[int], "G1 do poziomu 3: kroki 0, 1 i 2")
 	assert_eq(r.cost_of("G2"), [409, 204, 204, 0] as Array[int], "G2 po trzech poziomach G1: krok 3")
 	return true

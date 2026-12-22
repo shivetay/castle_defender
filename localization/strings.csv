@@ -2780,3 +2780,8 @@ Drugi plac budowy,Second building site
 2 budowy jednocześnie,2 builds at once
 "Badanie Drugi plac budowy (epoka III) pozwala budować dwie rzeczy naraz, także Dwór. Miejsc czekających w kolejce jest tyle samo.","The Second building site research (age III) lets you build two things at once, including the Manor. The number of waiting slots stays the same."
 "Skrócenie budowy ze sklepu, z reklamy i z Daru władcy dostaje ta budowa, której zostało więcej czasu.","Build speed-ups from the shop, ads and the Ruler's gift go to the build with more time left."
+Kwatermistrzostwo,Quartermasters
+2 badania jednocześnie,2 research projects at once
+Trwa: %s,Running: %s
+"Badanie Kwatermistrzostwo (epoka III) pozwala prowadzić dwa badania naraz, także z jednej gałęzi. Kolejka badań jest dla nich wspólna.","The Quartermasters research (age III) lets you run two research projects at once, even from the same branch. They share one research queue."
+Umiejętności władcy nie czekają w kolejce i nie bada się dwóch naraz.,Ruler skills cannot wait in the queue and only one can be researched at a time.
