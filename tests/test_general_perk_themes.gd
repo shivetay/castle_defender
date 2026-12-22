@@ -115,7 +115,7 @@ func test_panel_change_perk() -> bool:
 	assert_eq(careful, GeneralsPanel.Target.PERK + P.CAREFUL, "drugi perk do wyboru")
 	var picked: Array[int] = []
 	var dismissed: Array[int] = []
-	p.perk_requested.connect(func(_k: int, perk: int) -> void: picked.append(perk))
+	p.perk_requested.connect(func(_k: int, perk: int, _slot: int) -> void: picked.append(perk))
 	p.dismiss_requested.connect(func(k: int) -> void: dismissed.append(k))
 	p.activate(careful)
 	assert_eq(p.screen, GeneralsPanel.Screen.CONFIRM, "płatna zmiana pyta o zgodę")

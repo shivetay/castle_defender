@@ -6,9 +6,10 @@ extends Node2D
 ## W zakładce po wierszu na generała epoki (do 3 zwykłych i 1 ze sklepu na końcu, Generals.kinds_in_age)
 ## z portretem, imieniem (#595), poziomem, doświadczeniem i perkami. Niezwerbowany ma przygaszony portret
 ## i specjalizację zamiast poziomu. Przycisk wiersza werbuje generała za złoto, szkoli go na kolejny
-## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3: pierwszy za darmo,
+## poziom (Wyszkol: zużywa PD i złoto z zamku) albo otwiera wybór perka dodatkowego na poziomie 3 i 5: pierwszy za darmo,
 ## potem „Zmień perk” za Generals.PERK_CHANGE_GOLD, gdy epoka zamku daje jego tematowi więcej niż jeden (#1184);
-## płatną zmianę potwierdza ten sam ekran co zwolnienie, z nazwą traconego perka.
+## płatną zmianę potwierdza ten sam ekran co zwolnienie, z nazwą traconego perka. Gdy generał może i awansować, i zmienić
+## perk (#1264), przycisk wiersza dzieli się na „Perk” i „Wyszkol”. Na poziomie 5 wybór perka ma dwie zakładki miejsc.
 ## Przy pełnym składzie niezwerbowany ma przygaszone „Limit 3/3” (dotknięcie mówi czemu). Generała ze sklepu
 ## (oznaczenie „ze sklepu”) przed kupnem przycisk „Targ” prowadzi do sklepu (#599). Pod przyciskiem
 ## służącego generała jest drugi: „Zwolnij” (zwykły znika na dobre) albo „Zdejmij” (kupiony idzie do rezerwy),
@@ -18,21 +19,27 @@ extends Node2D
 signal closed
 signal recruit_requested(kind: int)
 signal promote_requested(kind: int)
-signal perk_requested(kind: int, perk: int)
+signal perk_requested(kind: int, perk: int, slot: int)
 signal shop_requested
 signal dismiss_requested(kind: int)
 signal restore_requested(kind: int)
 
 enum Screen { LIST, PERKS, CONFIRM }
 ## Przycisk wiersza (+ rodzaj), Zwolnij/Zdejmij (+ rodzaj), wybór perka, Zamknij/Wróć, potwierdzenie zwolnienia albo
-## zmiany perka
-## i zakładka epoki (+ epoka). Rodzajów jest więcej niż 20 (#114), więc każdy zakres ma 50 numerów.
-enum Target { NONE = -1, ROW = 0, DISMISS = 50, PERK = 100, CLOSE = 200, CONFIRM = 250, TAB = 300 }
+## zmiany perka, zakładka epoki (+ epoka), miejsce perka (+ miejsce) i lewa połowa podzielonego przycisku (+ rodzaj). Rodzajów jest więcej niż 20 (#114), więc każdy zakres ma 50 numerów.
+enum Target { NONE = -1, ROW = 0, DISMISS = 50, PERK = 100, CLOSE = 200, CONFIRM = 250, TAB = 300, SLOT = 350, CHANGE = 400 }
 
 const TITLE := "Generałowie"
 const PERK_TITLE := "Perk dodatkowy: %s"
 const PERK_CHANGE_TITLE := "Zmiana perka za %d Zł: %s"
 const PERK_CHANGE_LABEL := "Zmień perk"
+## Podzielony przycisk wiersza: lewa połowa zmienia perk, prawa szkoli.
+const PERK_HALF_LABEL := "Perk"
+const PERK_HALF_W := 30
+const HALF_GAP := 2
+## Zakładki miejsc na perk na poziomie PERK2_LEVEL, w miejscu zakładek epok.
+const SLOT_LABEL := "Perk %d"
+const SLOT_W := 48
 ## Potwierdzenie płatnej zmiany perka: pytanie z ceną, tracony i nowy perk.
 const PERK_CONFIRM_LINES: Array[String] = ["Zmienić perk za %d Zł?", "Stracisz: %s", "Dostaniesz: %s"]
 ## Zakładki epok pod tytułem, wyśrodkowane.
@@ -76,6 +83,8 @@ const RESERVE_LINES: Array[String] = ["Trafi do rezerwy z poziomem, PD i perkiem
 const EMPTY_TAB := "Generałowie tej epoki wkrótce"
 ## Licznik złota z łupów PvP w wierszu i w komunikacie Wyszkol (#1158): zebrane (najwyżej wymóg) / wymóg.
 const PVP_GOLD_STATUS := "łup PvP %d/%d"
+## Następny poziom czeka na epokę zamku (Generals.LEVEL_AGE).
+const LEVEL_AGE_STATUS := "poz. %d od epoki %s"
 const PVP_GOLD_MISSING := "Brakuje złota z łupów PvP: %d/%d Zł"
 
 var generals: Generals
@@ -87,6 +96,8 @@ var screen := Screen.LIST
 var perk_kind := -1
 ## Nowy perk do potwierdzenia na ekranie CONFIRM (#1184); -1: ekran pyta o zwolnienie.
 var perk_pick := -1
+## Miejsce na perk (0 albo 1), które gracz wybiera.
+var perk_slot := 0
 var _pressed: int = Target.NONE
 
 
@@ -110,6 +121,23 @@ func close() -> void:
 ## Prostokąt przycisku wiersza `i` (z prawej, z marginesem od krawędzi).
 static func row_button(view: Vector2, i: int) -> Rect2:
 	return Rect2(Vector2(view.x - LEFT - BUTTON_SIZE.x, ROW_Y + i * ROW_H), BUTTON_SIZE)
+
+
+## Czy przycisk wiersza generała `kind` dzieli się na „Perk” i „Wyszkol”: ma następny poziom i perk do zmiany.
+static func splits(g: Generals, kind: int, castle_age: int) -> bool:
+	var gen := g.get_general(kind)
+	return gen != null and gen.empty_slot() < 0 and Generals.next_level_open(gen.level, castle_age) \
+			and g.can_change_perk(kind, castle_age)
+
+
+## Lewa połowa podzielonego przycisku wiersza `i`: zmiana perka.
+static func change_button(view: Vector2, i: int) -> Rect2:
+	return Rect2(row_button(view, i).position, Vector2(PERK_HALF_W, BUTTON_SIZE.y))
+
+
+## Prawa połowa podzielonego przycisku wiersza `i`: Wyszkol.
+static func train_button(view: Vector2, i: int) -> Rect2:
+	return row_button(view, i).grow_side(SIDE_LEFT, -(PERK_HALF_W + HALF_GAP))
 
 
 ## Zwolnij/Zdejmij tuż pod przyciskiem wiersza `i` (tylko przy służącym generale); z kolejnym wierszem dzieli
@@ -141,9 +169,9 @@ static func confirm_texts(kind: int) -> Array[String]:
 	return [(Lang.t(RESERVE_TITLE) if shop else Lang.t(CONFIRM_TITLE)) % Generals.full_name(kind), Lang.t(lines[0]), Lang.t(lines[1]) % cost]
 
 
-## Pytanie o płatną zmianę perka generała `gen` na `perk`: cena, tracony i nowy perk (#1184).
-static func perk_confirm_texts(gen: Generals.General, perk: int) -> Array[String]:
-	return [Lang.t(PERK_CONFIRM_LINES[0]) % Generals.PERK_CHANGE_GOLD, Lang.t(PERK_CONFIRM_LINES[1]) % perk_text(gen.perk),
+## Pytanie o płatną zmianę perka generała `gen` na miejscu `slot` na `perk`: cena, tracony i nowy perk (#1184).
+static func perk_confirm_texts(gen: Generals.General, perk: int, slot: int = 0) -> Array[String]:
+	return [Lang.t(PERK_CONFIRM_LINES[0]) % Generals.PERK_CHANGE_GOLD, Lang.t(PERK_CONFIRM_LINES[1]) % perk_text(gen.perk_at(slot)),
 			Lang.t(PERK_CONFIRM_LINES[2]) % perk_text(perk)]
 
 
@@ -212,6 +240,18 @@ static func back_rect(view: Vector2, perk_count: int) -> Rect2:
 			BUTTON_SIZE)
 
 
+## Zakładki miejsc na perk generała `gen`, wyśrodkowane pod tytułem; przy jednym miejscu żadnej.
+static func slot_rects(view: Vector2, gen: Generals.General) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if gen.level < Generals.PERK2_LEVEL:
+		return out
+	var n := Generals.SLOT_LEVELS.size()
+	var x0 := floorf((view.x - (n * SLOT_W + (n - 1) * TAB_GAP)) / 2.0)
+	for i in n:
+		out.append(Rect2(x0 + i * (SLOT_W + TAB_GAP), TAB_Y, SLOT_W, TAB_H))
+	return out
+
+
 ## Portret w wierszu `i` po lewej stronie, wyrównany do góry.
 static func portrait_rect(i: int) -> Rect2:
 	return Rect2(Vector2(LEFT, ROW_Y + i * ROW_H), Vector2(PortraitArt.SIZE, PortraitArt.SIZE))
@@ -234,41 +274,48 @@ static func row_title(g: Generals, kind: int) -> String:
 
 
 ## Napis przycisku wiersza generała `kind`: Werbuj, Targ, Limit, Wyszkol, Perk, Najwyższy poz. albo Przywróć
-## (generał w rezerwie, #788), a przy drugim perku do wyboru w epoce `castle_age` Zmień perk (#1184).
+## (generał w rezerwie, #788), a gdy w epoce `castle_age` nie ma już poziomu, ale jest inny perk, Zmień perk (#1184).
 static func row_label(g: Generals, kind: int, castle_age: int) -> String:
 	if g.reserved(kind) != null:
 		return Lang.t(FULL_LABEL) % [g.roster.size(), Generals.MAX] if g.roster.size() >= Generals.MAX \
 				else Lang.t(RESTORE_LABEL) % Generals.RESTORE_GOLD
-	if g.can_change_perk(kind, castle_age):
+	var gen := g.get_general(kind)
+	if gen != null and gen.empty_slot() < 0 and not Generals.next_level_open(gen.level, castle_age) \
+			and g.can_change_perk(kind, castle_age):
 		return Lang.t(PERK_CHANGE_LABEL)
-	return button_label(g.get_general(kind), Generals.is_shop(kind), g.roster.size())
+	return button_label(gen, Generals.is_shop(kind), g.roster.size(), castle_age)
 
 
-## Napis przycisku dla generała `gen` (null: niezwerbowany), `shop`: ze sklepu, `roster`: ilu służy.
-static func button_label(gen: Generals.General, shop: bool, roster: int) -> String:
+## Napis przycisku dla generała `gen` (null: niezwerbowany), `shop`: ze sklepu, `roster`: ilu służy,
+## `castle_age`: epoka zamku.
+static func button_label(gen: Generals.General, shop: bool, roster: int, castle_age: int) -> String:
 	if gen == null:
 		if shop:
 			return Lang.t(SHOP_LABEL)
 		if roster >= Generals.MAX:
 			return Lang.t(FULL_LABEL) % [roster, Generals.MAX]
 		return Lang.t("Werbuj %d Zł") % Generals.RECRUIT_GOLD
-	if gen.level >= Generals.PERK_LEVEL and gen.perk == Generals.Perk.NONE:
+	if gen.empty_slot() >= 0:
 		return Lang.t("Wybierz perk")
-	if gen.level >= Generals.MAX_LEVEL:
+	if not Generals.next_level_open(gen.level, castle_age):
 		return Lang.t(DONE_LABEL)
 	return Lang.t(TRAIN_LABEL)
 
 
-## Druga linia wiersza: poziom i doświadczenie albo specjalizacja niezwerbowanego.
-static func row_status(g: Generals, kind: int) -> String:
+## Druga linia wiersza: poziom i doświadczenie (albo epoka, na którą czeka następny poziom) lub specjalizacja
+## niezwerbowanego.
+static func row_status(g: Generals, kind: int, castle_age: int) -> String:
 	var gen := g.get_general(kind)
 	var kept := g.reserved(kind)
 	if kept != null:
 		return Lang.t(RESERVE_STATUS) % [kept.level, kept.xp]
 	if gen == null:
 		return Lang.t("Specjalizacja: %s") % Generals.spec_label(kind).to_lower()
-	if gen.level >= Generals.MAX_LEVEL:
-		return Lang.t("Poz. %d · PD %d") % [gen.level, gen.xp]
+	if not Generals.next_level_open(gen.level, castle_age):
+		var done := Lang.t("Poz. %d · PD %d") % [gen.level, gen.xp]
+		if gen.level < Generals.MAX_LEVEL:
+			done += " · " + Lang.t(LEVEL_AGE_STATUS) % [gen.level + 1, BotRoster.age_name(Generals.LEVEL_AGE[gen.level + 1])]
+		return done
 	var text := Lang.t("Poz. %d · PD %d/%d · %d Zł") % [gen.level, gen.xp, Generals.LEVEL_XP[gen.level + 1],
 			Generals.LEVEL_GOLD[gen.level + 1]]
 	var need := g.pvp_gold_need(kind)
@@ -291,19 +338,20 @@ static func row_dimmed(g: Generals, kind: int, castle_age: int) -> bool:
 	return label == Lang.t(DONE_LABEL) or label.begins_with("Limit")
 
 
-## Trzecia linia: perk główny i dodatkowy.
+## Trzecia linia: perk główny i dodatkowe.
 static func row_perks(g: Generals, kind: int) -> String:
 	var gen := g.get_general(kind) if g.has_general(kind) else g.reserved(kind)
 	var text := Lang.t(Generals.MAIN_PERKS[kind])
-	if gen != null and gen.perk != Generals.Perk.NONE:
-		text = "%s; %s" % [text, Lang.t(Generals.PERK_NAMES[gen.perk])]
+	if gen != null:
+		for p in gen.perks():
+			text = "%s; %s" % [text, Lang.t(Generals.PERK_NAMES[p])]
 	return text
 
 
-## Tytuł wyboru perka: pierwszy wybór bez ceny, zmiana z ceną (#1184).
-static func perk_title(g: Generals, kind: int) -> String:
+## Tytuł wyboru perka na miejsce `slot`: pierwszy wybór bez ceny, zmiana z ceną (#1184).
+static func perk_title(g: Generals, kind: int, slot: int = 0) -> String:
 	var gen := g.get_general(kind)
-	if gen != null and gen.perk != Generals.Perk.NONE:
+	if gen != null and gen.perk_at(slot) != Generals.Perk.NONE:
 		return Lang.t(PERK_CHANGE_TITLE) % [Generals.PERK_CHANGE_GOLD, Generals.full_name(kind)]
 	return Lang.t(PERK_TITLE) % Generals.full_name(kind)
 
@@ -311,10 +359,15 @@ static func perk_title(g: Generals, kind: int) -> String:
 func target_at(p: Vector2, view: Vector2) -> int:
 	if screen == Screen.PERKS:
 		var perks := Generals.perks_for(perk_kind, age)
+		var gen := generals.get_general(perk_kind)
+		var slots := slot_rects(view, gen)
+		for i in slots.size():
+			if slots[i].has_point(p):
+				return Target.SLOT + i
 		for i in perks.size():
 			if perk_rect(view, i).has_point(p):
-				# obecny perk jest przygaszony i nie reaguje
-				return Target.NONE if perks[i] == generals.get_general(perk_kind).perk else Target.PERK + perks[i]
+				# wybrany perk (z obu miejsc) jest przygaszony i nie reaguje
+				return Target.NONE if gen.perks().has(perks[i]) else Target.PERK + perks[i]
 		return Target.CLOSE if back_rect(view, perks.size()).has_point(p) else Target.NONE
 	if screen == Screen.CONFIRM:
 		if confirm_rect(view).has_point(p):
@@ -322,7 +375,12 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		return Target.CLOSE if confirm_back_rect(view).has_point(p) else Target.NONE
 	var kinds := tab_kinds(generals, tab)
 	for i in kinds.size():
-		if row_button(view, i).has_point(p):
+		if splits(generals, kinds[i], age):
+			if change_button(view, i).has_point(p):
+				return Target.CHANGE + kinds[i]
+			if train_button(view, i).has_point(p):
+				return Target.ROW + kinds[i]
+		elif row_button(view, i).has_point(p):
 			return Target.ROW + kinds[i]
 		if generals.has_general(kinds[i]) and dismiss_button(view, i).has_point(p):
 			return Target.DISMISS + kinds[i]
@@ -344,6 +402,13 @@ func activate(t: int) -> void:
 		else:
 			close()
 		return
+	if t >= Target.CHANGE:
+		_open_perks(t - Target.CHANGE, 0)
+		return
+	if t >= Target.SLOT:
+		perk_slot = t - Target.SLOT
+		queue_redraw()
+		return
 	if t >= Target.TAB:
 		tab = t - Target.TAB
 		queue_redraw()
@@ -351,18 +416,18 @@ func activate(t: int) -> void:
 	if t == Target.CONFIRM:
 		screen = Screen.LIST
 		if perk_pick >= 0:
-			perk_requested.emit(perk_kind, perk_pick)
+			perk_requested.emit(perk_kind, perk_pick, perk_slot)
 			perk_pick = -1
 		else:
 			dismiss_requested.emit(perk_kind)
 		queue_redraw()
 		return
 	if t >= Target.PERK:
-		if generals.get_general(perk_kind).perk != Generals.Perk.NONE:
+		if generals.get_general(perk_kind).perk_at(perk_slot) != Generals.Perk.NONE:
 			perk_pick = t - Target.PERK
 			screen = Screen.CONFIRM
 		else:
-			perk_requested.emit(perk_kind, t - Target.PERK)
+			perk_requested.emit(perk_kind, t - Target.PERK, perk_slot)
 			screen = Screen.LIST
 		queue_redraw()
 		return
@@ -380,11 +445,20 @@ func activate(t: int) -> void:
 		shop_requested.emit()
 	elif gen == null:
 		recruit_requested.emit(kind)
-	elif gen.level >= Generals.PERK_LEVEL and (gen.perk == Generals.Perk.NONE or generals.can_change_perk(kind, age)):
-		perk_kind = kind
-		screen = Screen.PERKS
-	elif gen.level < Generals.MAX_LEVEL:
+	elif gen.empty_slot() >= 0:
+		_open_perks(kind, gen.empty_slot())
+	elif Generals.next_level_open(gen.level, age):
 		promote_requested.emit(kind)
+	elif generals.can_change_perk(kind, age):
+		_open_perks(kind, 0)
+	queue_redraw()
+
+
+## Ekran wyboru perka generała `kind` na miejsce `slot`.
+func _open_perks(kind: int, slot: int) -> void:
+	perk_kind = kind
+	perk_slot = slot
+	screen = Screen.PERKS
 	queue_redraw()
 
 
@@ -446,11 +520,14 @@ func _draw() -> void:
 		draw_texture(PortraitArt.general_texture(k), portrait_rect(i).position,
 				Color.WHITE if generals.owns(k) else Palette.LOCKED[1])
 		PixelFont.draw_text(self, Vector2(x, y), PixelFont._fit(row_title(generals, k), w), name_col)
-		PixelFont.draw_text(self, Vector2(x, y + PixelFont.LINE), PixelFont._fit(row_status(generals, k), w),
+		PixelFont.draw_text(self, Vector2(x, y + PixelFont.LINE), PixelFont._fit(row_status(generals, k, age), w),
 				Palette.THATCH[2])
 		PixelFont.draw_text(self, Vector2(x, y + 2 * PixelFont.LINE), PixelFont._fit(row_perks(generals, k), w),
 				Palette.WOOD[3])
-		Hud.paint_button(self, row_button(view, i), row_label(generals, k, age), _pressed == Target.ROW + k,
+		var split := splits(generals, k, age)
+		if split:
+			Hud.paint_button(self, change_button(view, i), Lang.t(PERK_HALF_LABEL), _pressed == Target.CHANGE + k, false)
+		Hud.paint_button(self, train_button(view, i) if split else row_button(view, i), row_label(generals, k, age), _pressed == Target.ROW + k,
 				row_dimmed(generals, k, age))
 		if owned:
 			Hud.paint_button(self, dismiss_button(view, i), dismiss_label(k), _pressed == Target.DISMISS + k, false)
@@ -459,7 +536,7 @@ func _draw() -> void:
 
 ## Potwierdzenie zwolnienia (#788) albo zmiany perka (#1184): portret, pytanie, dwie linie skutków, przycisk i Wróć.
 func _draw_confirm(view: Vector2) -> void:
-	var texts := perk_confirm_texts(generals.get_general(perk_kind), perk_pick) if perk_pick >= 0 else confirm_texts(perk_kind)
+	var texts := perk_confirm_texts(generals.get_general(perk_kind), perk_pick, perk_slot) if perk_pick >= 0 else confirm_texts(perk_kind)
 	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), Lang.t(TITLE).to_upper(), Palette.THATCH[2])
 	draw_texture(PortraitArt.general_texture(perk_kind),
 			Vector2(floorf((view.x - PortraitArt.SIZE) / 2.0), CONFIRM_PORTRAIT_Y))
@@ -472,11 +549,14 @@ func _draw_confirm(view: Vector2) -> void:
 
 
 func _draw_perks(view: Vector2) -> void:
-	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), perk_title(generals, perk_kind), Palette.THATCH[2])
-	var current := generals.get_general(perk_kind).perk
+	PixelFont.draw_centered(self, Rect2(0, 22, view.x, 10), perk_title(generals, perk_kind, perk_slot), Palette.THATCH[2])
+	var gen := generals.get_general(perk_kind)
+	var slots := slot_rects(view, gen)
+	for i in slots.size():
+		PixelUi.tab(self, slots[i], Lang.t(SLOT_LABEL) % (i + 1), PixelUi.theme_age, i == perk_slot, _pressed == Target.SLOT + i)
 	var perks := Generals.perks_for(perk_kind, age)
 	for i in perks.size():
 		var p := perks[i]
 		Hud.paint_button(self, perk_rect(view, i), perk_text(p),
-				_pressed == Target.PERK + p, p == current)
+				_pressed == Target.PERK + p, gen.perks().has(p))
 	Hud.paint_button(self, back_rect(view, perks.size()), Lang.t(BACK_LABEL), _pressed == Target.CLOSE, false)

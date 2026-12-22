@@ -5,9 +5,10 @@ extends RefCounted
 ## (Wyszkol): awans zużywa PD i złoto z zamku (decyzja właścicielki z 22.11.2026). Serwer przy zapisie
 ## zamku sprawdza, czy złoto i PD generałów mają pokrycie (migracja `general_budget`).
 ## Główne źródło to PvP (decyzja właścicielki z 22.11.2026): boty i fale PvE dają PD i złoto najwyżej
-## na jeden awans (do PVE_LEVEL), a poziom 3 wymaga PD z bitew PvP i złota z łupów PvP (`pvp_gold`). W MVP są 3 postacie (Plan MVP): Wódz drużyny, Łowczy i Budowniczy
+## na jeden awans (do PVE_LEVEL), a wyższe poziomy wymagają PD z bitew PvP i złota z łupów PvP (`pvp_gold`). W MVP są 3 postacie (Plan MVP): Wódz drużyny, Łowczy i Budowniczy
 ## kopców, wszyscy od epoki I (decyzja właścicielki: w notatce Budowniczy jest od epoki II, ale wtedy
 ## w epoce I nie byłoby komendanta obrony), poziomy 1–3 i jeden perk dodatkowy na poziomie 3.
+## Poziom 4 (od epoki zamku IV) i 5 (od epoki V) doszły w #1264 (ADR 0222): na poziomie 5 generał wybiera drugi perk.
 ##
 ## Jeden generał dowodzi atakiem (`attack_kind`, wybór na ekranie planu ataku), a drugi, inny, jest
 ## komendantem obrony (DefensePlan.commander, ekran Obrona). Generał nie stoi na siatce i nie da się
@@ -37,7 +38,7 @@ enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER, HARDENED, PUR
 ## Temat perków dodatkowych (#1184, ADR 0178): generałowie o podobnej roli wybierają z tej samej listy.
 enum PerkTheme { INFANTRY, RAID, SIEGE, RANGED, DEFENSE, MORALE }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
-	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED, REWARD_ONLY, WRONG_THEME }
+	NO_PVP_GOLD, SHOP_ONLY, NOT_RESERVED, REWARD_ONLY, WRONG_THEME, LEVEL_LOCKED }
 
 const R := EconomyConfig.Res
 
@@ -120,27 +121,32 @@ const KIND_THEME: Array[int] = [
 ]
 
 const MAX := 3
-## MVP: poziomy 1–3 (4–5 dojdą później).
-const MAX_LEVEL := 3
+const MAX_LEVEL := 5
 ## Poziom, od którego generał ma perk dodatkowy.
 const PERK_LEVEL := 3
+## Poziom, od którego ma drugi perk dodatkowy (#1264): z tego samego tematu, inny niż pierwszy.
+const PERK2_LEVEL := 5
+## Miejsca na perki dodatkowe: poziom, od którego działa każde z nich.
+const SLOT_LEVELS: Array[int] = [PERK_LEVEL, PERK2_LEVEL]
 ## Rekrutacja w złocie (TYMCZASOWE, obniżone 22.11.2026).
 const RECRUIT_GOLD := 50
 ## Przywrócenie generała ze sklepu z rezerwy na wolne miejsce (#788, TYMCZASOWE; serwer: RESTORE_GOLD).
 const RESTORE_GOLD := 50
 ## Zmiana wybranego perka dodatkowego (#1184, TYMCZASOWE; pierwszy wybór jest darmowy; serwer liczy to samo).
 const PERK_CHANGE_GOLD := 50
-## Doświadczenie zużywane na awans do poziomu 1, 2, 3 (TYMCZASOWE).
-const LEVEL_XP: Array[int] = [0, 0, 100, 300]
-## Złoto za awans na poziom 1, 2, 3 (TYMCZASOWE).
-const LEVEL_GOLD: Array[int] = [0, 0, 80, 150]
+## Doświadczenie zużywane na awans do poziomu 1..5 (TYMCZASOWE). KONTRAKT z serwerem: `private.general_levels()`.
+const LEVEL_XP: Array[int] = [0, 0, 100, 300, 500, 800]
+## Złoto za awans na poziom 1..5 (TYMCZASOWE).
+const LEVEL_GOLD: Array[int] = [0, 0, 80, 150, 250, 400]
+## Od której epoki zamku (0 = I) da się awansować na poziom 1..5 (#1264).
+const LEVEL_AGE: Array[int] = [0, 0, 0, 0, 3, 4]
 ## Najwyższy poziom, na który wystarczą boty i fale PvE; wyżej tylko PD i złoto z PvP.
 const PVE_LEVEL := 2
 ## Doświadczenie za każdą bitwę i dodatkowo za zwycięstwo (TYMCZASOWE).
 const XP_BATTLE := 20
 const XP_WIN := 20
 ## Zebrane, jeszcze niewydane PD rosną najwyżej do kosztu najdroższego awansu.
-const XP_MAX := 300
+const XP_MAX := 800
 
 # --- Liczby do bitwy (z notatki) ---------------------------------------------------------------------
 const FAST_MARCH_SPEED := 1
@@ -226,22 +232,52 @@ const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał ju
 		"Za mało doświadczenia", "Perk dodatkowy od poziomu 3", "Perk już wybrany",
 		"Ten perk od późniejszej epoki", "Najpierw zbuduj Dwór", "Brakuje złota z PvP",
 		"Tego generała kupisz w Targu", "Tego generała nie ma w rezerwie", "Tego generała zdobywa się w drafcie",
-		"Ten perk nie pasuje do tego generała"]
+		"Ten perk nie pasuje do tego generała", "Ten poziom jest od późniejszej epoki"]
 
 
-## Generał gracza: rodzaj, poziom 1..MAX_LEVEL, doświadczenie i perk dodatkowy (Perk.NONE do wyboru).
+## Generał gracza: rodzaj, poziom 1..MAX_LEVEL, doświadczenie i perki dodatkowe (Perk.NONE do wyboru). Drugi perk jest
+## w zapisie tylko wybrany, więc zapis generała bez niego wygląda jak przed #1264.
 class General:
 	extends RefCounted
 	var kind := 0
 	var level := 1
 	var xp := 0
 	var perk: int = Perk.NONE
+	var perk2: int = Perk.NONE
 
 	func has_perk(p: int) -> bool:
-		return perk == p and level >= PERK_LEVEL
+		return (perk == p and level >= PERK_LEVEL) or (perk2 == p and level >= PERK2_LEVEL)
+
+	## Perk na miejscu `slot` (0 albo 1).
+	func perk_at(slot: int) -> int:
+		return perk2 if slot == 1 else perk
+
+	func set_perk(slot: int, p: int) -> void:
+		if slot == 1:
+			perk2 = p
+		else:
+			perk = p
+
+	## Wybrane perki, w kolejności miejsc.
+	func perks() -> Array[int]:
+		var out: Array[int] = []
+		for slot in SLOT_LEVELS.size():
+			if perk_at(slot) != Perk.NONE:
+				out.append(perk_at(slot))
+		return out
+
+	## Pierwsze miejsce odblokowane poziomem, ale bez perka; -1, gdy takiego nie ma.
+	func empty_slot() -> int:
+		for slot in SLOT_LEVELS.size():
+			if level >= SLOT_LEVELS[slot] and perk_at(slot) == Perk.NONE:
+				return slot
+		return -1
 
 	func to_dict() -> Dictionary:
-		return {"kind": kind, "level": level, "xp": xp, "perk": perk}
+		var d := {"kind": kind, "level": level, "xp": xp, "perk": perk}
+		if perk2 != Perk.NONE:
+			d["perk2"] = perk2
+		return d
 
 	func duplicate_general() -> General:
 		return Generals.general_from(to_dict())
@@ -329,7 +365,7 @@ static func spec_label(kind: int) -> String:
 
 
 ## Generał z danych (zapis, kopia zamku z serwera) albo null przy złym wpisie. Poziom i perk są
-## przycinane do zakresów MVP, więc obcy zamek nie wstawi do bitwy generała spoza gry.
+## przycinane do zakresów gry, więc obcy zamek nie wstawi do bitwy generała spoza gry.
 static func general_from(v: Variant) -> General:
 	if not v is Dictionary:
 		return null
@@ -343,6 +379,8 @@ static func general_from(v: Variant) -> General:
 	g.xp = clampi(_int_of(d.get("xp"), 0), 0, XP_MAX)
 	var perk := _int_of(d.get("perk"), Perk.NONE)
 	g.perk = perk if fits(kind, perk) and g.level >= PERK_LEVEL else Perk.NONE  # perk spoza tematu (sprzed #1184) znika
+	var perk2 := _int_of(d.get("perk2"), Perk.NONE)
+	g.perk2 = perk2 if fits(kind, perk2) and g.level >= PERK2_LEVEL and perk2 != g.perk else Perk.NONE
 	return g
 
 
@@ -533,13 +571,20 @@ func restore(kind: int, economy: Economy) -> int:
 	return Result.OK
 
 
-## Czemu generał `kind` nie może awansować, albo OK.
-func promote_problem(kind: int, economy: Economy) -> int:
+## Czy generał z poziomu `level` może szkolić się dalej w zamku epoki `age` (LEVEL_AGE).
+static func next_level_open(level: int, age: int) -> bool:
+	return level < MAX_LEVEL and LEVEL_AGE[level + 1] <= age
+
+
+## Czemu generał `kind` nie może awansować w zamku epoki `age`, albo OK.
+func promote_problem(kind: int, age: int, economy: Economy) -> int:
 	var g := get_general(kind)
 	if g == null:
 		return Result.UNKNOWN
 	if g.level >= MAX_LEVEL:
 		return Result.MAX_LEVEL
+	if not next_level_open(g.level, age):
+		return Result.LEVEL_LOCKED
 	if g.xp < LEVEL_XP[g.level + 1]:
 		return Result.NO_XP
 	if not economy.can_afford(level_cost(g.level + 1)):
@@ -549,8 +594,8 @@ func promote_problem(kind: int, economy: Economy) -> int:
 	return Result.OK
 
 
-func promote(kind: int, economy: Economy) -> int:
-	var problem := promote_problem(kind, economy)
+func promote(kind: int, age: int, economy: Economy) -> int:
+	var problem := promote_problem(kind, age, economy)
 	if problem != Result.OK:
 		return problem
 	var g := get_general(kind)
@@ -609,33 +654,34 @@ static func perk_change_cost() -> Array[int]:
 	return cost
 
 
-## Czy generał `kind` może zmienić perk w epoce `age`: ma już perk i jest inny do wyboru.
+## Czy generał `kind` może zmienić któryś perk w epoce `age`: ma już perk i jest inny do wyboru.
 func can_change_perk(kind: int, age: int) -> bool:
 	var g := get_general(kind)
 	if g == null or g.level < PERK_LEVEL or g.perk == Perk.NONE:
 		return false
-	return perks_for(kind, age).any(func(p: int) -> bool: return p != g.perk)
+	return perks_for(kind, age).any(func(p: int) -> bool: return not g.perks().has(p))
 
 
-## Wybór perka dodatkowego generała `kind` od poziomu PERK_LEVEL: pierwszy za darmo, zmiana za PERK_CHANGE_GOLD.
-func choose_perk(kind: int, perk: int, age: int, economy: Economy) -> int:
+## Wybór perka dodatkowego generała `kind` na miejsce `slot` (od poziomu SLOT_LEVELS): pierwszy wybór na miejsce za darmo,
+## zmiana za PERK_CHANGE_GOLD. Ten sam perk nie zajmie obu miejsc.
+func choose_perk(kind: int, perk: int, age: int, economy: Economy, slot: int = 0) -> int:
 	var g := get_general(kind)
 	if g == null or perk < 0 or perk >= PERK_NAMES.size():
 		return Result.UNKNOWN
-	if g.level < PERK_LEVEL:
+	if g.level < SLOT_LEVELS[slot]:
 		return Result.NO_PERK_YET
-	if g.perk == perk:
+	if g.perks().has(perk):
 		return Result.PERK_SET
 	if not fits(kind, perk):
 		return Result.WRONG_THEME
 	if PERK_AGE[perk] > age:
 		return Result.PERK_LOCKED
-	if g.perk != Perk.NONE:
+	if g.perk_at(slot) != Perk.NONE:
 		if not economy.can_afford(perk_change_cost()):
 			return Result.NO_GOLD
 		economy.spend(perk_change_cost())
 		perk_changes += 1
-	g.perk = perk
+	g.set_perk(slot, perk)
 	return Result.OK
 
 
