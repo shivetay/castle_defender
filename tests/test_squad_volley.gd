@@ -128,6 +128,56 @@ func test_bayonet_does_not_wait() -> bool:
 	var enemy := _all(b, SIDE.DEFENDER)[0]
 	b.step()
 	assert_true(enemy.hp < TOUGH, "pierwszy kłuje od razu")
+	assert_eq(_melee_damage(U.FUSILIER, true, ["A17"]), _melee_damage(U.FUSILIER, false, ["A17"]), "pięć kłuć naraz bez premii")
+	return true
+
+
+## Obrażenia pięciu strzelców `unit` o 1 kratkę od celu przez 5 s: w jednym oddziale (`together`) albo w pięciu po jednym.
+## Kolejność i seed są te same, więc bez premii salwy wynik jest równy co do punktu.
+func _melee_damage(unit: int, together: bool, codes: Array[String] = [], wet: int = 0) -> int:
+	var squads: Array = [[unit, 5]] if together else [[unit, 1], [unit, 1], [unit, 1], [unit, 1], [unit, 1]]
+	var b := _range(squads, [1], 1, codes)
+	for f in _all(b, SIDE.ATTACKER):
+		f.wet = wet
+	for i in 150:
+		b.step()
+	var dealt := TOUGH - _all(b, SIDE.DEFENDER)[0].hp
+	assert_true(dealt > 0, "cel dostaje obrażenia")
+	return dealt
+
+
+## Z mokrym prochem (#1273) strzelec bije kolbą od razu, bez czekania na oddział i bez premii salwy.
+func test_wet_powder_does_not_wait() -> bool:
+	for unit: int in [U.MUSKETEER, U.FUSILIER]:
+		var b := _range([[unit, 5]], [1, 7, 13, 19, 25], 1)
+		for f in _all(b, SIDE.ATTACKER):
+			f.wet = TOUGH
+		b.step()
+		assert_true(_all(b, SIDE.DEFENDER)[0].hp < TOUGH, "%s: pierwszy bije od razu" % UnitTypes.unit_name(unit))
+		assert_eq(_melee_damage(unit, true, [], TOUGH), _melee_damage(unit, false, [], TOUGH), "kolba bez premii")
+	return true
+
+
+## Załoga na stanowiskach donżonu (mieści czterech) i na Drodze krytej strzela salwą tak samo jak w polu.
+func test_stations_fire_volleys() -> bool:
+	for trench: bool in [false, true]:
+		var b := _battle([[U.AXE_WARRIOR, 1]], [[U.MUSKETEER, BattleConfig.SQUAD_VOLLEY_MIN]])
+		var shooters := _all(b, SIDE.DEFENDER)
+		var post := shooters[0].cell()
+		if trench:
+			post = Vector2i(32, 50)
+			b.covered_way[post] = 21
+		for i in shooters.size():
+			if trench:
+				_put(shooters[i], post)
+			else:
+				assert_true(shooters[i].wall != 0, "strzelec %d stoi na donżonie" % i)
+			shooters[i].cooldown = 1 + 6 * i
+		var enemy := _all(b, SIDE.ATTACKER)[0]
+		_put(enemy, post + Vector2i(0, 4))
+		enemy.hp = TOUGH
+		enemy.stun = TOUGH
+		assert_eq(_shots(b, 90), {19: 4, 79: 4}, "Droga kryta: salwy po 4" if trench else "donżon: salwy po 4")
 	return true
 
 
