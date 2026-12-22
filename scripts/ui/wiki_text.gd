@@ -44,6 +44,11 @@ const RAVELIN_TEXTS: Array[String] = ["Stoi osobno przed murami, a grot sam patr
 		"Póki stoi, kule wroga słabiej biją Mur, Bramę i baszty blisko niego. Drugi Rawelin obok nie osłania mocniej. Gdy padnie, osłona znika.",
 		"Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z działa.",
 		"Dwór epoki V pozwala na 1 Rawelin, od V.3 na 2, a od V.5 na 3."]
+## Droga kryta (#1257, ADR 0210): miejsce, strzelcy, osłona i odwrót.
+const COVERED_WAY_TEXTS: Array[String] = ["Postawisz ją tylko przy Suchym rowie albo Fosie zalewowej: odcinek musi dotykać fosy bokiem. Limit z poziomu Dworu liczy się w kratkach.",
+		"W planie obrony ustaw na niej strzelców z zadaniem Obrona odcinka, Obrona murów albo Odwrót do donżonu. Na kratce stoi dwóch. Strzały i kule wroga biją ich słabiej, z każdym poziomem epoki V bardziej, ale wręcz bije się ich normalnie.",
+		"Strzelcy nie schodzą z niej do wroga. Z zadaniem Odwrót do donżonu wycofują się przez bramę, gdy wróg podejdzie blisko, a z innymi walczą do końca. Bez bramy w murach nie mają którędy wrócić.",
+		"Wróg przechodzi po niej bez zwalniania i nie ma na niej osłony. Nie da się jej zburzyć."]
 ## Obrona epoki VI (#1085, ADR 0180): rodzaj → zdania, których dane nie mówią.
 const AGE_VI_DEFENSE_TEXTS := {
 	BuildingTypes.Kind.GLACIS: ["Wróg przechodzi po Stoku bez zwalniania, a w ataku jest na nim odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem bardziej. Kula, która tuż przed celem leci nad Stokiem, traci część siły na budynku. Dwa Stoki pod rząd nie działają mocniej. Nie da się go zburzyć."],
@@ -452,6 +457,9 @@ static func building_body(kind: int) -> PackedStringArray:
 			out.append(Lang.t(text))
 	if kind == BuildingTypes.Kind.RAVELIN:
 		for text in RAVELIN_TEXTS:
+			out.append(Lang.t(text))
+	if kind == BuildingTypes.Kind.COVERED_WAY:
+		for text in COVERED_WAY_TEXTS:
 			out.append(Lang.t(text))
 	for text: String in AGE_VI_DEFENSE_TEXTS.get(kind, []):
 		out.append(Lang.t(text))

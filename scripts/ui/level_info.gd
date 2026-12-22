@@ -23,6 +23,7 @@ const SPEED_HEAD := "Tempo"
 const MORALE_HEAD := "Morale"
 const RANGE_HEAD := "Zasięg"
 const DAMAGE_HEAD := "Obrażenia"
+const COVER_HEAD := "Strzały"
 const WET_POWDER_HEAD := "Mokry proch"
 const SPIKES_HEAD := "Kolce (O3)"
 const HP_HEAD := "Wytrzymałość"
@@ -180,6 +181,8 @@ static func _columns(kind: int, level: int, goods: Array[int], grid: BuildGrid, 
 			out.append([WET_POWDER_HEAD, Cell.new("%d.%d s" % [tenths / 10, tenths % 10])])
 		BuildingTypes.Kind.STAKES:
 			out.append([DAMAGE_HEAD, Cell.new("%d/s" % BattleConfig.stakes_damage(level))])
+		BuildingTypes.Kind.COVERED_WAY:
+			out.append([COVER_HEAD, Cell.new("%d%%" % (BattleConfig.covered_way_arrow_percent(level) - 100))])
 		BuildingTypes.Kind.GLACIS:
 			out.append([DAMAGE_HEAD, Cell.new("+%d%%" % BattleConfig.glacis_exposed_percent(level))])
 	if RecruitmentConfig.ARMY_PER_LEVEL.has(kind):

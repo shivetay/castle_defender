@@ -242,8 +242,8 @@ func test_panel_wall_task() -> bool:
 	archers.open(DefensePlan.new(), [[U.ARCHER, 3]], [6] as Array[int], grid, 0)
 	assert_eq(archers.describe(0)[1], "domyślnie: Obrona murów", "strzelcy domyślnie")
 	archers.choose(T.WALL)
-	assert_eq(archers.tap(grid, grass), "Obrona murów: dotknij muru, wieży lub kopca", "podpowiedź strzelców")
-	for text: String in ["Obrona murów: dotknij muru, wieży lub kopca", "Obrona murów: dotknij wału lub ostrokołu",
+	assert_eq(archers.tap(grid, grass), "Obrona murów: mur, wieża, kopiec, droga kryta", "podpowiedź strzelców")
+	for text: String in ["Obrona murów: mur, wieża, kopiec, droga kryta", "Obrona murów: dotknij wału lub ostrokołu",
 			"Oddział 1: domyślnie: Obrona murów"]:
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "mieści się w 320 px: %s" % text)
 	archers.free()

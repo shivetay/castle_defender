@@ -178,12 +178,14 @@ func test_server_pays_extra_cells_from_start_level() -> bool:
 	return true
 
 
-## Serwer przyjmuje odcinki obu fos (od `*_moat_segments.sql`) i Zasieków (od `*_stakes_segments.sql`): najnowsza wersja `private.segment_orders`.
+## Serwer przyjmuje odcinki obu fos (od `*_moat_segments.sql`), Zasieków (od `*_stakes_segments.sql`) i Drogi krytej
+## (od `*_covered_way.sql`): najnowsza wersja `private.segment_orders`.
 func test_server_knows_moat_segments() -> bool:
 	var sql := _latest_sql("segment_orders")
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("b.kind in (%d, %d, %d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT, K.STAKES, K.GLACIS]),
-			"wał, palisada, obie fosy, Zasieki i Stok")
+	assert_true(sql.contains("b.kind in (%d, %d, %d, %d, %d, %d, %d)" % [K.RAMPART, K.PALISADE, K.DRY_MOAT, K.WATER_MOAT, K.STAKES, K.GLACIS,
+			K.COVERED_WAY]),
+			"wał, palisada, obie fosy, Zasieki, Stok i Droga kryta")
 	var arr := "(array[%s])" % ", ".join(BuildConfig.SEGMENT_GOLD.map(func(g: int) -> String: return str(g)))
 	assert_true(sql.contains(arr + "[cardinality(s.extra_ids) + 1]"), "te same dopłaty")
 	assert_true(sql.contains("limit %d" % (BuildConfig.SEGMENT_MAX - 1)), "najwyżej 2 dodatkowe kratki")
