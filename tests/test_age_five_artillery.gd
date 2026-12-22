@@ -105,7 +105,7 @@ func test_stats_and_costs() -> bool:
 		for other in UnitTypes.count():
 			assert_true(other == u or PixelIcons.UNITS[u] != PixelIcons.UNITS[other], "%s: własna ikona" % e[0])
 	assert_true(TechTree.effect("A14").contains("Moździerz i Kartauna"), "A14 mówi o nowych działach")
-	assert_eq([UnitTypes.SHORT_NAMES.size(), UnitTypes.ROLES.size(), PixelIcons.UNITS.size()], [58, 58, 58], "tabele znają nowe działa")
+	assert_eq([UnitTypes.SHORT_NAMES.size(), UnitTypes.ROLES.size(), PixelIcons.UNITS.size()], [59, 59, 59], "tabele znają nowe działa (od #1261 też Sapera)")
 	return true
 
 
@@ -235,7 +235,7 @@ func test_same_seed_same_battle() -> bool:
 func test_server_tables_and_version_gate() -> bool:
 	assert_eq(BattleConfig.AGE_FIVE_ARTILLERY_SIM_VERSION, 2900, "wydanie 0.29.0")
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()) and sql.contains("as $$ select 58 $$"), "58 rodzajów")
+	assert_true(sql.contains("UNIT_COUNT = %d" % (U.CANNON_ROYAL + 1)) and sql.contains("as $$ select 58 $$"), "58 rodzajów")
 	assert_true(sql.contains("[4, \"A14\", %d], [4, \"A14\", %d]]" % [K.POWDER_HOUSE, K.POWDER_HOUSE]), "reguły: epoka V, A14, Prochownia")
 	assert_true(sql.contains("between 0 and %d" % U.CANNON_ROYAL), "siła obrony zna nowe działa")
 	assert_true(sql.contains("in (%s) then 3" % ", ".join(SiegeUpkeep.BIG)), "złoto za machiny")

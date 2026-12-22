@@ -30,7 +30,8 @@ extends RefCounted
 ## Bez niej (NO_TARGET) postój liczy bitwa jak w #314. Pole ma tylko Ostrzał i idzie do serwera tylko, gdy jest.
 ##
 ## Podkop (#460, ADR 0049): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
-## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Cel jest obowiązkowy.
+## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Saper (#1261) kopie szybciej, także pod Bastionem.
+## Cel jest obowiązkowy.
 ##
 ## Strona startu (#601, ADR 0127): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
 ## domyślna (droga wejścia u dołu mapy). Gracz jej nie wybiera, więc plan z gry ma zawsze -1; inną stronę mają tylko
@@ -91,7 +92,7 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran ani Wóz",
 		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz wojenny",
 		"nie Taran, Wóz, artyleria ani Wieża", "tylko machiny bez Balisty", "tylko piechota",
-		"tylko Górnik", "tylko konnica", "tylko Haubica"]
+		"tylko Górnik i Saper", "tylko konnica", "tylko Haubica"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
@@ -337,7 +338,7 @@ func order_for(squad: int) -> Order:
 ## Oskrzydlenie każdy poza Taranem,
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran, Wybicie wyłomu Perriera, Mangonela
 ## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458),
-## Podkop tylko Górnik (#460), Na machiny tylko konnica (#692).
+## Podkop tylko Górnik (#460) i Saper (#1261), Na machiny tylko konnica (#692).
 ## Wóz umie tylko Tabor i tylko on go umie. Cyrulik (#470) umie tylko Szturm frontalny: idzie za swoimi.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
@@ -367,7 +368,7 @@ static func unit_can(m: int, unit: int) -> bool:
 		Manoeuvre.SIEGE:
 			return infantry
 		Manoeuvre.MINE:
-			return unit == UnitTypes.Unit.MINER
+			return unit == UnitTypes.Unit.MINER or BattleConfig.SAPPERS.has(unit)
 		Manoeuvre.HUNT:
 			return cls == RecruitmentConfig.UnitClass.FAST
 		Manoeuvre.BOMBARDMENT:

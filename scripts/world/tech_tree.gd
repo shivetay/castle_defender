@@ -71,7 +71,7 @@ extends RefCounted
 ## A26 Kopia husarska (#1254, ADR 0204, epoka V, wymaga A22) daje Husarza, następcę Rycerza konnego.
 ## A27 Pistolet kołowy (#965, ADR 0205, epoka V, wymaga A15) daje Rajtara, następcę Strzelca konnego,
 ## i Dragona, który zsiada przy pierwszym strzale (#1255, ADR 0206).
-## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper z #113 jeszcze „wkrótce”) otwiera A18
+## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper od #1261, ADR 0213) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
 ## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0212) A14 w epoce V.
 
@@ -132,7 +132,7 @@ const TECHS: Array = [
 	["A58", "Gwintówka", Branch.ATTACK, 4, false, ["A15"], "jednostka Strzelec wyborowy: celuje w machiny i strzelców"],
 	["A27", "Pistolet kołowy", Branch.ATTACK, 4, false, ["A15"], "jednostki Rajtar (strzał i odjazd) i Dragon (dojeżdża konno, strzela pieszo)"],
 	["A17", "Bagnet", Branch.ATTACK, 4, false, ["A15"], "Muszkieter i Fizylier z bliska +20% obrażeń, w epoce VI jednostka Fizylier"],
-	["A16", "Szkoła saperów", Branch.ATTACK, 4, false, ["A14"], "jednostka Saper (efekt wkrótce)"],
+	["A16", "Szkoła saperów", Branch.ATTACK, 4, false, ["A14"], "jednostka Saper: szybszy Podkop, także pod Bastionem, rozbraja pułapki"],
 	["A19", "Kolumna szturmowa", Branch.ATTACK, 5, false, ["A17"], "jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich"],
 	["A29", "Strzelcy lekcy", Branch.ATTACK, 5, false, ["A17"], "jednostka Woltyżer (następca Hajduka)"],
 	["A18", "Haubica", Branch.ATTACK, 5, false, ["A16"], "jednostka Haubica, manewr Bombardowanie"],

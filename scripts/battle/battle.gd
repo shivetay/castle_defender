@@ -1994,7 +1994,7 @@ func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 
 ## Pierwszeństwo celu Strzelca wyborowego (#964, ADR 0136): 0 machina oblężnicza albo działo
 ## (BattleConfig.SNIPER_PRIORITY_MACHINES), 1 strzelec (klasa strzelecka), -1 reszta, także pomocnicy z klasy
-## inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik); wtedy zwykły najbliższy wróg.
+## inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik, Saper); wtedy zwykły najbliższy wróg.
 static func _sniper_rank(unit: int) -> int:
 	if BattleConfig.SNIPER_PRIORITY_MACHINES.has(unit):
 		return 0
@@ -3990,10 +3990,10 @@ func _bombardable(s: Structure) -> bool:
 ## kopaniu nie walczą (są odsłonięci, chroni ich tylko Kot), a w drodze biją wroga w zasięgu bez pościgu. Każdy żywy
 ## Górnik przy odcinku dodaje tick kopania na tick; po MINE_S górniko-sekundach odcinek wali się w wyłom (_destroy,
 ## co uruchamia Rezerwę i Odwrót), a zadanie jest wykonane. Po upadku odcinka (także z innej przyczyny) Górnicy walczą
-## jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki niż Górnik (np. zmieniony klient): Szturm
-## frontalny.
+## jak bez rozkazu. Saper (#1261, ADR 0213) robi to samo SAPPER_MINE_RATE× szybciej i podkopie też Bastion. Bez takiego
+## celu albo dla innej jednostki (np. zmieniony klient): Szturm frontalny.
 func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
-	var seg := mine_segment(o, key) if f.unit == UnitTypes.Unit.MINER else null
+	var seg := mine_segment(o, key, f.unit) if AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, f.unit) else null
 	if seg == null:
 		_order_assault(f, o, key)
 		return
@@ -4003,8 +4003,9 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	if _touches(f.cell(), seg.rect):
 		f.target = 0
-		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) + 1
-		if mine_work[seg.id] >= BattleConfig.MINE_S * BattleConfig.TICK_HZ:
+		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) \
+				+ (BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(f.unit) else 1)
+		if mine_work[seg.id] >= mine_ticks(seg.kind):
 			_destroy(seg)
 			_sq_done[key] = true
 		return
@@ -4012,6 +4013,16 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	var a := _mine_spot(f, seg)
 	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Ile górniko-ticków kopania wali budynek `kind`: odcinek muru MINE_S, Bastion BASTION_MINE_S sekund (#1261).
+static func mine_ticks(kind: int) -> int:
+	return (BattleConfig.BASTION_MINE_S if kind == BuildingTypes.Kind.BASTION else BattleConfig.MINE_S) * BattleConfig.TICK_HZ
+
+
+## Czy jednostka `unit` podkopie budynek `kind`: odcinek muru każda z Podkopem, Bastion tylko Saper (#1261).
+static func _minable(unit: int, kind: int) -> bool:
+	return BuildingTypes.is_wall_line(kind) or (kind == BuildingTypes.Kind.BASTION and BattleConfig.SAPPERS.has(unit))
 
 
 ## Kratka, z której Górnik `f` kopie pod odcinkiem `seg`: wolna, przy odcinku, od zewnątrz murów (poza _inside),
@@ -4032,17 +4043,17 @@ func _mine_spot(f: Fighter, seg: Structure) -> Vector2i:
 	return best if best_d >= 0 else _approach(f, seg)
 
 
-## Odcinek Podkopu oddziału (klucz `key`): wał, palisada albo Pomost (BuildingTypes.is_wall_line, bez bramy) na kratce
-## celu, ustalony raz, także po upadku (hp 0). Null, gdy na celu nie ma odcinka muru (wtedy cel ustala Szturm
+## Cel Podkopu oddziału jednostek `unit` (klucz `key`): wał, palisada albo Pomost, a dla Sapera też Bastion (_minable), na
+## kratce celu, ustalony raz, także po upadku (hp 0). Null, gdy na celu nie ma takiego budynku (wtedy cel ustala Szturm
 ## frontalny).
-func mine_segment(o: AttackPlan.Order, key: int) -> Structure:
+func mine_segment(o: AttackPlan.Order, key: int, unit: int) -> Structure:
 	if not _sq_goal.has(key):
 		var s := _structure_at(o.target) if o.target != AttackPlan.NO_TARGET else null
-		if s == null or not BuildingTypes.is_wall_line(s.kind):
+		if s == null or not _minable(unit, s.kind):
 			return null
 		_sq_goal[key] = s.id
 	var id := _sq_goal[key]
-	if not structures.has(id) or not BuildingTypes.is_wall_line(structures[id].kind):
+	if not structures.has(id) or not _minable(unit, structures[id].kind):
 		return null
 	return structures[id]
 
@@ -5046,6 +5057,7 @@ func arm_traps(list: Array[DefensePlan.Trap]) -> void:
 ## Pułapki w jednym kroku: wyzwalanie (atakujący na kratce albo w pobliżu) i działanie w czasie,
 ## a do tego płonące jednostki.
 func _traps_act() -> void:
+	_disarm_traps()
 	for t in traps:
 		match t.kind:
 			TrapConfig.Kind.PIT:
@@ -5100,6 +5112,20 @@ func _traps_act() -> void:
 				_hurt(f, trap_damage(TrapConfig.UNIT_FIRE_DAMAGE_PER_S) if f.pitch_fire else TrapConfig.UNIT_FIRE_DAMAGE_PER_S)
 			if f.fire == 0:
 				f.pitch_fire = false
+
+
+## Rozbrajanie pułapek (#1261, ADR 0213): każdy żywy Saper atakującego (poza jadącym w Wieży oblężniczej) rozbraja pułapki
+## do TRAP_DISARM_RADIUS kratek od siebie, zanim w tym kroku cokolwiek je wyzwoli. Rozbrojona liczy się jak zużyta,
+## a działająca (Kolczatka, kosz Płonących strzał) przestaje działać.
+func _disarm_traps() -> void:
+	for f in fighters:
+		if f.side != Side.ATTACKER or not BattleConfig.SAPPERS.has(f.unit) or not f.alive() or f.aboard != 0:
+			continue
+		var near := Rect2i(f.cell(), Vector2i.ONE).grow(BattleConfig.TRAP_DISARM_RADIUS)
+		for t in traps:
+			if near.has_point(t.cell):
+				t.fired = true
+				t.until = mini(t.until, tick - 1)
 
 
 ## Obrażenia pułapki obrońcy `dmg`: z komendantem obrony z perkiem Mistrz pułapek (#790) TRAP_MASTER_PERCENT%, a z władcą
