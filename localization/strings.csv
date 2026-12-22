@@ -208,6 +208,10 @@ Działomistrz,Gun master
 Hetman taboru,Wagon hetman
 Kondotier,Condottiero
 Starosta barbakanu,Barbican warden
+Inżynier fortyfikacji,Fortification engineer
+Pułkownik jazdy,Cavalry colonel
+Rotmistrz najemny,Mercenary captain
+Obrońca bastionu,Bastion defender
 Mistrz łuku,Bow master
 Mokre skóry,Wet hides
 Mszany Gród,Mossy Fort
@@ -592,6 +596,10 @@ skrót:Działom.,Gun m.
 skrót:Hetman,Hetman
 skrót:Kondot.,Condott.
 skrót:Starosta,B. ward.
+skrót:Inżynier,Engineer
+skrót:Pułkown.,Colonel
+skrót:Rotmistrz,Captain
+skrót:Obr. bast.,Bast. def.
 skrót:M. łuku,M. bow
 skrót:Machiny,Siege
 skrót:Magazyn,Store
@@ -1298,6 +1306,11 @@ Artyleria i działa +15% zasięgu,Artillery and guns +15% range
 Strzelcy za Wozem +20% obrażeń,Shooters behind Wagon +20% damage
 "Atak +1 szybk., piechota +5%","Attack +1 speed, infantry +5%"
 Barbakan i Brama +20% wytrz.,Barbican and Gate +20% dur.
+"Podkop 30%, Kontrminy 2× szybciej","Sapping 30%, Countermines 2× faster"
+"Husarz, Rajtar, Dragon +15% obrażeń","Hussar, Reiter, Dragoon +15% damage"
+Lekka jazda +20% szybkości,Light cavalry +20% speed
+Bastion i Rawelin +15% wytrz.,Bastion and Ravelin +15% dur.
+"Lekka jazda to Jeździec, Harcownik, Strzelec konny, Rajtar i Dragon, dopóki nie zsiądzie z konia.","Light cavalry is the Rider, Skirmisher, Mounted crossbowman, Reiter and the Dragoon until it dismounts."
 Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie.,The Wagon hetman's bonus goes only to shooters sheltered by a War wagon: at most the 4 nearest to each wagon.
 Wszyscy +1 szybkości,All +1 speed
 Wszyscy -15% od strzał,All -15% from arrows
@@ -2347,7 +2360,7 @@ Koniec bitwy,End of battle
 Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki.,The result window shows the reason next to Victory or Defeat.
 łup PvP %d/%d,PvP loot %d/%d
 Brakuje złota z łupów PvP: %d/%d Zł,Not enough PvP loot gold: %d/%d Zł
-"Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Level 3 also needs gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."
+"Poziomy od 3 wymagają też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila.","Levels from 3 up also need gold looted in attacks on players: it is one pool shared by all generals, and the counter is in the general's row. The pool is spent together with gold from the treasury, and defending does not add to it."
 Cytadela,Citadel
 Rawelin,Ravelin
 System fortów zewnętrznych,Outer fort system
@@ -2464,7 +2477,7 @@ Ten perk nie pasuje do tego generała,This perk does not suit this general
 Zmień perk,Change perk
 Zmiana perka za %d Zł: %s,Change perk for %d Zł: %s
 Temat perków: %s.,Perk theme: %s.
-"Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto.","Generals with a similar role share a perk theme. Each castle age adds one perk to the theme, and only the chosen one works. The first choice is free, changing it costs gold."
+"Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działają tylko wybrane. Pierwszy wybór jest darmowy, zmiana kosztuje złoto.","Generals with a similar role share a perk theme. Each castle age adds one perk to the theme, and only the chosen ones work. The first choice is free, changing it costs gold."
 Zmienić perk za %d Zł?,Change perk for %d Zł?
 Stracisz: %s,You lose: %s
 Dostaniesz: %s,You get: %s
@@ -2796,3 +2809,12 @@ zadanie obrony Kontrminy: Górnik i Saper niszczą podkop pod murem,Countermines
 Kontrminy: w obronie po badaniu niszczy podkopy pod murem.,"Countermines: in defence, once researched, it destroys tunnels under the walls."
 Badanie Kontrminy (epoka V) daje Górnikom i Saperom zadanie obrony Kontrminy. Oddział stoi na swojej kratce i słyszy każdy podkop do %d kratek od niej.,The Countermines research (age V) gives Miners and Sappers the Countermines defence task. The squad stays on its tile and hears every tunnel within %d tiles of it.
 "Zniszczony podkop rani kopiących, a tego odcinka nie da się już podkopać w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.","A destroyed tunnel wounds the diggers, and that wall section can't be undermined again in this battle. A Sapper works %d times faster, and with an enemy next to it the squad fights first."
+Ten poziom jest od późniejszej epoki,This level needs a later age
+Perk,Perk
+Perk %d,Perk %d
+poz. %d od epoki %s,lvl %d from age %s
+"Poziom 4 jest od epoki IV, a poziom 5 od epoki V. Poziom 4 to tylko krok do poziomu 5, na którym generał wybiera drugi perk z tego samego tematu. W bitwie działają oba.","Level 4 needs age IV and level 5 needs age V. Level 4 is only a step to level 5, where the general picks a second perk from the same theme. Both work in battle."
+Taktyk,Tactician
+Podkop i Kontrminy 25% szybciej,Sapping and Countermines 25% faster
+Start z warunkiem: 15 s +10% obrażeń,Conditional start: +10% damage for 15 s
+"Taktyk wzmacnia oddział, który w planie ataku rusza po sekundach albo po innym oddziale. Premia zaczyna się od pierwszego trafienia tego oddziału.","The Tactician boosts a squad that starts after some seconds or after another squad in the attack plan. The bonus begins with that squad's first hit."

@@ -67,7 +67,7 @@ func test_promote_needs_xp_and_gold_up_to_level_3() -> bool:
 	var gs := Generals.new()
 	var e := _rich()
 	gs.recruit(G.CHIEF, 0, e)
-	assert_eq(gs.promote(G.CHIEF, e), RES.NO_XP, "bez doświadczenia")
+	assert_eq(gs.promote(G.CHIEF, 2, e), RES.NO_XP, "bez doświadczenia")
 	assert_eq(gs.add_battle_xp(G.CHIEF, true), Generals.XP_BATTLE + Generals.XP_WIN, "wygrana z botem")
 	assert_eq(gs.add_battle_xp(G.CHIEF, false), Generals.XP_BATTLE, "przegrana z botem")
 	for i in 10:
@@ -77,7 +77,7 @@ func test_promote_needs_xp_and_gold_up_to_level_3() -> bool:
 	assert_eq(gs.add_battle_xp(G.HUNTSMAN, true), 0, "generała, którego nie ma, nic nie dostaje")
 	gs.get_general(G.CHIEF).xp = Generals.LEVEL_XP[2]
 	var gold := e.amounts[EconomyConfig.Res.GOLD]
-	assert_eq(gs.promote(G.CHIEF, e), RES.OK, "awans na 2")
+	assert_eq(gs.promote(G.CHIEF, 2, e), RES.OK, "awans na 2")
 	assert_eq(e.amounts[EconomyConfig.Res.GOLD], gold - Generals.LEVEL_GOLD[2], "za złoto")
 	assert_eq(gs.get_general(G.CHIEF).xp, 0, "Wyszkol zużywa PD")
 	assert_eq(Generals.total_xp(gs.get_general(G.CHIEF)), Generals.LEVEL_XP[2], "zebrane PD liczą też zużyte")
@@ -85,15 +85,15 @@ func test_promote_needs_xp_and_gold_up_to_level_3() -> bool:
 			"złoto na generała: rekrutacja i awans")
 	assert_eq(gs.choose_perk(G.CHIEF, P.HARDENED, 0, e), RES.NO_PERK_YET, "perk dopiero na poziomie 3")
 	assert_eq(gs.add_battle_xp(G.CHIEF, true), 0, "od poziomu 2 boty nie dają PD")
-	assert_eq(gs.promote(G.CHIEF, e), RES.NO_XP, "na 3 trzeba więcej doświadczenia")
+	assert_eq(gs.promote(G.CHIEF, 2, e), RES.NO_XP, "na 3 trzeba więcej doświadczenia")
 	gs.get_general(G.CHIEF).xp = Generals.LEVEL_XP[3]
 	var poor := Economy.new(0)
-	assert_eq(gs.promote(G.CHIEF, poor), RES.NO_GOLD, "bez złota nie awansuje")
-	assert_eq(gs.promote(G.CHIEF, e), RES.NO_PVP_GOLD, "poziom 3 tylko za złoto z PvP")
+	assert_eq(gs.promote(G.CHIEF, 2, poor), RES.NO_GOLD, "bez złota nie awansuje")
+	assert_eq(gs.promote(G.CHIEF, 2, e), RES.NO_PVP_GOLD, "poziom 3 tylko za złoto z PvP")
 	gs.add_pvp_gold(Generals.LEVEL_GOLD[3] + 5)
-	assert_eq(gs.promote(G.CHIEF, e), RES.OK, "awans na 3")
+	assert_eq(gs.promote(G.CHIEF, 2, e), RES.OK, "awans na 3")
 	assert_eq(gs.pvp_gold, 5, "złoto z PvP zeszło")
-	assert_eq(gs.promote(G.CHIEF, e), RES.MAX_LEVEL, "MVP kończy się na 3")
+	assert_eq(gs.promote(G.CHIEF, 2, e), RES.LEVEL_LOCKED, "poziom 4 dopiero od epoki IV")
 	assert_eq(gs.choose_perk(G.CHIEF, P.CAREFUL, 0, e), RES.PERK_LOCKED, "Ostrożny od epoki II")
 	assert_eq(gs.choose_perk(G.CHIEF, P.HARDENED, 0, e), RES.OK, "Zaprawieni")
 	assert_eq(gs.choose_perk(G.CHIEF, P.HARDENED, 1, e), RES.PERK_SET, "ten sam perk drugi raz")
@@ -135,7 +135,7 @@ func test_save_round_trip_and_bad_entries() -> bool:
 	var raw := {"roster": [{"kind": 0, "level": 9, "xp": 99999, "perk": 1}, {"kind": 0}, {"kind": Generals.count()}, "x",
 			{"kind": 2, "level": 2, "perk": 1}], "attack": 1}
 	assert_eq(back.load_data(raw), 3, "powtórzony, nieznany i zły wpis pominięte")
-	assert_eq(back.get_general(G.CHIEF).level, Generals.MAX_LEVEL, "poziom przycięty do MVP")
+	assert_eq(back.get_general(G.CHIEF).level, Generals.MAX_LEVEL, "poziom przycięty do zakresu gry")
 	assert_eq(back.get_general(G.CHIEF).xp, Generals.XP_MAX, "doświadczenie przycięte")
 	assert_eq(back.get_general(G.MOUND_BUILDER).perk, P.NONE, "perk poniżej poziomu 3 nie wchodzi")
 	assert_eq(back.attack_kind, -1, "generał ataku, którego nie ma, przepada")
@@ -417,7 +417,8 @@ func test_launch_request_has_general_only_when_chosen() -> bool:
 
 
 ## Serwer (`private.checked_generals`, migracja *_general_budget.sql) liczy pokrycie generałów z tymi samymi
-## liczbami co gra: koszty, PD za bitwę, złoto startowe i nagrody fal PvE.
+## liczbami co gra: koszty, PD za bitwę, złoto startowe i nagrody fal PvE. Poziomy 4 i 5 i granicę PD pilnuje
+## test_general_levels.gd.
 func test_server_budget_constants_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20261122100000_general_budget.sql")
 	assert_true(not sql.is_empty(), "migracja jest")
@@ -435,7 +436,6 @@ func test_server_budget_constants_match_game() -> bool:
 	assert_eq(Generals.PVE_LEVEL, 2, "boty wystarczają do poziomu 2")
 	assert_true(sql.contains("v_pvp_spent + %d > v_pvp_gold" % Generals.LEVEL_GOLD[3]), "awans na 3 za złoto z PvP")
 	assert_true(sql.contains("v_pvp_xp_cap < %d" % Generals.LEVEL_XP[3]), "awans na 3 za PD z PvP")
-	assert_true(sql.contains("private.json_int(e -> 'xp', 0, %d)" % Generals.XP_MAX), "górna granica PD")
 	# zakres perka bierze z katalogu (#596), a katalog pilnuje test_generals_catalog_matches_server
 	assert_true(_latest_migration_with("function private.checked_generals").contains(
 			"private.json_int(e -> 'perk', 0, private.general_perk_max())"), "perki z katalogu")
@@ -509,7 +509,7 @@ func test_general_portrait_uses_palette_only() -> bool:
 func test_panel_rows_show_name_and_spec() -> bool:
 	var gs := Generals.new()
 	assert_eq(GeneralsPanel.row_title(gs, G.CHIEF), "Aren, Wódz drużyny", "imię w wierszu")
-	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Specjalizacja: obrona", "specjalizacja")
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER, 0), "Specjalizacja: obrona", "specjalizacja")
 	gs.roster.append(_general(G.CHIEF))
 	gs.set_attack(G.CHIEF)
 	assert_eq(GeneralsPanel.row_title(gs, G.CHIEF), "Aren, Wódz drużyny (atak)", "dowodzi atakiem")
@@ -590,10 +590,10 @@ func test_panel_rows_shop_and_full_roster() -> bool:
 	all.append_array(GeneralsPanel.tab_kinds(owner, GeneralsPanel.UNIQUE_TAB))
 	assert_eq(all.size(), Generals.count(), "każdy rodzaj w jednej zakładce, unikalni w TOP")
 	assert_eq(Generals.MESSAGES.size(), Generals.Result.size(), "komunikat dla każdego wyniku")
-	assert_eq(GeneralsPanel.button_label(null, true, 0), GeneralsPanel.SHOP_LABEL, "ze sklepu: Targ")
-	assert_eq(GeneralsPanel.button_label(null, true, Generals.MAX), GeneralsPanel.SHOP_LABEL, "Targ także przy 3/3")
-	assert_eq(GeneralsPanel.button_label(null, false, Generals.MAX), "Limit 3/3", "pełny skład")
-	assert_eq(GeneralsPanel.button_label(null, false, 1), "Werbuj %d Zł" % Generals.RECRUIT_GOLD, "werbunek")
+	assert_eq(GeneralsPanel.button_label(null, true, 0, 0), GeneralsPanel.SHOP_LABEL, "ze sklepu: Targ")
+	assert_eq(GeneralsPanel.button_label(null, true, Generals.MAX, 0), GeneralsPanel.SHOP_LABEL, "Targ także przy 3/3")
+	assert_eq(GeneralsPanel.button_label(null, false, Generals.MAX, 0), "Limit 3/3", "pełny skład")
+	assert_eq(GeneralsPanel.button_label(null, false, 1, 0), "Werbuj %d Zł" % Generals.RECRUIT_GOLD, "werbunek")
 	var gs := Generals.new()
 	assert_true(not GeneralsPanel.tab_has_general(gs, 0), "bez generałów bez kropki")
 	for k in 3:
@@ -659,23 +659,25 @@ func test_panel_pvp_gold_counter() -> bool:
 	gs.get_general(G.MOUND_BUILDER).xp = 300
 	gs.get_general(G.CHIEF).xp = 40
 	assert_eq(gs.pvp_gold_need(G.CHIEF), 0, "awans na 2 bez złota z PvP")
-	assert_eq(GeneralsPanel.row_status(gs, G.CHIEF), "Poz. 1 · PD 40/100 · 80 Zł", "poziom 1 bez licznika")
+	assert_eq(GeneralsPanel.row_status(gs, G.CHIEF, 0), "Poz. 1 · PD 40/100 · 80 Zł", "poziom 1 bez licznika")
 	assert_eq(gs.pvp_gold_need(G.MOUND_BUILDER), 150, "awans na 3: 150 złota z PvP")
-	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 0/150",
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER, 0), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 0/150",
 			"poziom 2 z licznikiem")
 	gs.add_pvp_gold(40)
-	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 40/150", "40 z łupów")
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER, 0), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 40/150", "40 z łupów")
 	gs.add_pvp_gold(9000)
-	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 150/150",
+	assert_eq(GeneralsPanel.row_status(gs, G.MOUND_BUILDER, 0), "Poz. 2 · PD 300/300 · 150 Zł · łup PvP 150/150",
 			"licznik ucięty do wymogu")
 	var w := GeneralsPanel.text_w(Vector2(320, 180))
-	assert_true(PixelFont.text_width(GeneralsPanel.row_status(gs, G.MOUND_BUILDER)) <= w, "PL mieści się")
+	assert_true(PixelFont.text_width(GeneralsPanel.row_status(gs, G.MOUND_BUILDER, 0)) <= w, "PL mieści się")
 	Lang.load_translations()
 	Lang.locale = "en"
-	assert_true(PixelFont.text_width(GeneralsPanel.row_status(gs, G.MOUND_BUILDER)) <= w,
-			"EN mieści się: %s" % GeneralsPanel.row_status(gs, G.MOUND_BUILDER))
+	assert_true(PixelFont.text_width(GeneralsPanel.row_status(gs, G.MOUND_BUILDER, 0)) <= w,
+			"EN mieści się: %s" % GeneralsPanel.row_status(gs, G.MOUND_BUILDER, 0))
 	Lang.locale = "pl"
 	gs.get_general(G.MOUND_BUILDER).level = 3
+	assert_eq(gs.pvp_gold_need(G.MOUND_BUILDER), Generals.LEVEL_GOLD[4], "poziom 4 też za złoto z PvP")
+	gs.get_general(G.MOUND_BUILDER).level = Generals.MAX_LEVEL
 	assert_eq(gs.pvp_gold_need(G.MOUND_BUILDER), 0, "najwyższy poziom bez wymogu")
 	return true
 

@@ -4465,15 +4465,15 @@ func _on_general_recruit(kind: int) -> void:
 
 func _on_general_promote(kind: int) -> void:
 	_tick()
-	var r := generals.promote(kind, economy)
+	var r := generals.promote(kind, grid.age(), economy)
 	var g := generals.get_general(kind)
 	_general_done(r, Lang.t("%s wyszkolony: poziom %d") % [Generals.full_name(kind), g.level if g != null else 1],
 			GeneralsPanel.promote_message(generals, kind, r) if r != Generals.Result.OK else "")  # licznik złota z PvP (#1158)
 
 
-func _on_general_perk(kind: int, perk: int) -> void:
+func _on_general_perk(kind: int, perk: int, slot: int) -> void:
 	_tick()
-	var r := generals.choose_perk(kind, perk, grid.age(), economy)
+	var r := generals.choose_perk(kind, perk, grid.age(), economy, slot)
 	_general_done(r, "%s: %s" % [Generals.full_name(kind) if kind >= 0 else "", Lang.t(Generals.PERK_NAMES[perk])])
 
 

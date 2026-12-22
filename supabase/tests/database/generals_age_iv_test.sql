@@ -38,7 +38,7 @@ select is(array(select private.general_is_shop(k) from generate_series(16, 19) k
   'Kondotier i Starosta barbakanu ze sklepu');
 select is(array(select private.general_is_unique(k) from generate_series(16, 19) k), '{f, f, f, f}'::boolean[],
   'żaden nie jest unikalny');
-select is((select array_agg(p.perks[4] order by p.kind) from private.general_kind_perks() p where p.kind >= 16),
+select is((select array_agg(p.perks[4] order by p.kind) from private.general_kind_perks() p where p.kind between 16 and 19),
   '{14, 13, 13, 14}'::integer[], 'perki epoki IV: oblężenie, strzelcy, rajd, obrona');
 
 -- ---- zamek epoki III i IV ----

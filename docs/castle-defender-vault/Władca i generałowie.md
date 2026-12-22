@@ -76,7 +76,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Generała można zwolnić z miejsca, z potwierdzeniem ([[ADR/0093-generalowie-epoki-iii-i-zwalnianie-generala|ADR 0093]], #788). Zwykły znika na dobre: złoto i PD nie wracają, ponowna rekrutacja kosztuje 50 zł od poziomu 1. Kupiony w sklepie trafia do rezerwy z poziomem, PD i perkiem. Rezerwa nie ma limitu i nie dowodzi, a powrót na wolne miejsce kosztuje 50 zł (TYMCZASOWE). Wydatki zwolnionych i przywrócenia liczy serwer z różnicy zapisów zamku.
 - Generał nie stoi na siatce i nie da się go wystawić w bitwie (decyzja z 21.11.2026, #31). Przypisany do ataku albo obrony dowodzi całą stroną, a jego perki działają na wszystkie jej oddziały. Wcześniejszy pomysł z postacią na siatce (HP 150, aura 4 kratek, −20 morale po śmierci) odpadł.
 - Generałów rekrutuje się i szkoli za złoto ([[Ekonomia i złoto]]); do awansu trzeba też PD z bitew, więc samo złoto go nie daje. Rekrutacja w budynku głównym. Dostępni są tylko ci z bieżącej i wcześniejszych epok.
-- Generał zdobywa doświadczenie w bitwach i ma poziomy 1–5. Na poziomie 1 ma perk główny, na poziomie 3 wybiera drugi perk, a na poziomie 5 trzeci, z puli poniżej. Komendant dostaje PD także wtedy, gdy zamek zaatakuje inny gracz: 20, a za odpartą obronę 40, najwyżej 20 obron na dobę (TYMCZASOWE, [[ADR/0163-pd-komendanta-za-obrone-przed-graczem|ADR 0163]]).
+- Generał zdobywa doświadczenie w bitwach i ma poziomy 1–5. Na poziomie 1 ma perk główny, na poziomie 3 wybiera perk dodatkowy, a na poziomie 5 drugi dodatkowy, z puli poniżej. Poziom 4 (500 PD i 250 zł) jest od epoki zamku IV i sam nic nie daje, poziom 5 (800 PD i 400 zł) od epoki V; PD i złoto tylko z PvP (TYMCZASOWE, [[ADR/0222-poziomy-4-5-i-drugi-perk-generala|ADR 0222]]). Komendant dostaje PD także wtedy, gdy zamek zaatakuje inny gracz: 20, a za odpartą obronę 40, najwyżej 20 obron na dobę (TYMCZASOWE, [[ADR/0163-pd-komendanta-za-obrone-przed-graczem|ADR 0163]]).
 
 Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #589): w każdej epoce 3 generałów (atak, obrona, trzeci mieszany albo od zwiadu) i 1 w sklepie (🛒); od epoki IV 2 zwykłych i 2 w sklepie ([[ADR/0201-generalowie-epoki-iv-dwoch-zwyklych-dwoch-ze-sklepu|ADR 0201]]). Każdy ma stałe imię (w epokach I–III neutralne, od epoki IV słowiańskie albo frankijskie, [[ADR/0201-generalowie-epoki-iv-dwoch-zwyklych-dwoch-ze-sklepu|ADR 0201]]), specjalizację, bonus i portret 22×22 px rysowany w kodzie. Portret widać przy wyborze dowódcy ataku, przy komendancie obrony, w panelu, w raporcie i w bitwie przez cały czas, pod przyciskiem tempa. Generała ze sklepu kupuje się na razie za złoto z gry (nowy typ oferty sklepu, cena z panelu admina, bez flagi). Działa jak zwykły: ta sama siła, awans i miejsce w limicie 3. Później dojdą nowi generałowie tylko za pieniądze: perk w budżecie swojej epoki, limit 3, trwałe odblokowanie od poziomu 1 w każdym sezonie; władców z nagród lig się nie sprzedaje, za pieniądze tylko osobna pula „kupiecka” ([[ADR/0116-platnosci-google-play-zloto-i-trwale-odblokowania|ADR 0116]]). Imiona i bonusy to propozycje (TYMCZASOWE); obecnych 3 generałów można dopasować do planu.
 
@@ -98,10 +98,10 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 | IV | Hetman taboru | Zbyszko | atak | strzelcy osłaniani przez Wóz wojenny +20% obrażeń |
 | IV 🛒 | Starosta barbakanu | Mirosz | obrona | Barbakan i Brama +20% wytrzymałości; tylko jako komendant obrony |
 | IV 🛒 | Kondotier | Odo | atak | oddziały ataku +1 szybkości, piechota +5% obrażeń |
-| V | Inżynier fortyfikacji | Quen | atak, obrona | inżynieria 30% szybciej, Kontrminy 2× skuteczniejsze |
-| V | Pułkownik jazdy | Rhen | atak | husarze, rajtarzy i dragoni +15% obrażeń w szarży |
-| V | Obrońca bastionu | Sarn | obrona | bastiony i raweliny +15% wytrzymałości |
-| V 🛒 | Rotmistrz najemny | Tarn | atak | lekka jazda +20% szybkości |
+| V | Inżynier fortyfikacji | Dobromir | atak, obrona | Podkop 30% szybciej (atak), Kontrminy 2× szybciej (obrona) ([[ADR/0221-generalowie-epoki-v\|ADR 0221]]) |
+| V | Pułkownik jazdy | Jarosz | atak | Husarz, Rajtar i Dragon +15% obrażeń, nie tylko w szarży |
+| V 🛒 | Rotmistrz najemny | Lotar | atak | lekka jazda (Jeździec, Harcownik, Strzelec konny, Rajtar i Dragon na koniu) +20% szybkości |
+| V 🛒 | Obrońca bastionu | Wacław | obrona | Bastion i Rawelin +15% wytrzymałości; tylko jako komendant obrony |
 | VI | Marszałek | Ulven | atak | +1 oddział w planie, manewry 10% szybciej |
 | VI | Komendant twierdzy | Varo | obrona | bastiony, kazamaty i reduty +15% obrażeń |
 | VI | Generał artylerii | Wend | atak, obrona | artyleria polowa i haubice +15% obrażeń |
@@ -109,16 +109,16 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 
 **Pula perków dodatkowych (poziom 3 i 5)**
 
-Perk na poziomie 3 wybiera się z tematu generała ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]], #1184): każda epoka zamku I–IV dokłada jeden perk, działa tylko wybrany, pierwszy wybór jest darmowy, zmiana kosztuje 50 zł. Liczby TYMCZASOWE.
+Perki na poziomie 3 i 5 wybiera się z tematu generała ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]], #1184): każda epoka zamku I–V dokłada jeden perk, działają tylko wybrane, dwa różne na poziomie 5, pierwszy wybór na każde miejsce jest darmowy, zmiana kosztuje 50 zł. Liczby TYMCZASOWE.
 
-| Temat | Generałowie | I | II | III | IV |
-| --- | --- | --- | --- | --- | --- |
-| Piechota | Aren, Hale, Lorn, Piran | Zaprawieni (piechota +8% życia) | Ostrożny | Natchniony | Zimna krew |
-| Rajd | Borr, Evar | Szybki marsz | Pościg (+15% obrażeń w strzelców) | Natchniony | Zimna krew |
-| Oblężenie | Fenn, Iven, Nolt | Solidne machiny (inżynieria i artyleria +10% życia) | Wyłom (+10% obrażeń w umocnienia) | Natchniony | Artylerzysta |
-| Strzelcy | Kael, Maren | Celne oko (strzelcy +5% obrażeń) | Ostrożny | Zapas strzał (strzelcy 10% szybciej) | Zimna krew |
-| Obrona | Cael, Garr, Joren, Osric | Mocne domy (budynki poza umocnieniami +10%) | Czujne wieże (baszty +10% obrażeń) | Mistrz pułapek | Artylerzysta |
-| Morale | Dain | Pieśń (+5 morale na start) | Ostrożny | Natchniony | Zimna krew |
+| Temat | Generałowie | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- |
+| Piechota | Aren, Hale, Lorn, Piran | Zaprawieni (piechota +8% życia) | Ostrożny | Natchniony | Zimna krew | Taktyk |
+| Rajd | Borr, Evar | Szybki marsz | Pościg (+15% obrażeń w strzelców) | Natchniony | Zimna krew | Taktyk |
+| Oblężenie | Fenn, Iven, Nolt | Solidne machiny (inżynieria i artyleria +10% życia) | Wyłom (+10% obrażeń w umocnienia) | Natchniony | Artylerzysta | Saper |
+| Strzelcy | Kael, Maren | Celne oko (strzelcy +5% obrażeń) | Ostrożny | Zapas strzał (strzelcy 10% szybciej) | Zimna krew | Taktyk |
+| Obrona | Cael, Garr, Joren, Osric | Mocne domy (budynki poza umocnieniami +10%) | Czujne wieże (baszty +10% obrażeń) | Mistrz pułapek | Artylerzysta | Saper |
+| Morale | Dain | Pieśń (+5 morale na start) | Ostrożny | Natchniony | Zimna krew | Taktyk |
 
 Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały Szybki marsz (wszyscy +1 szybkości) i Ostrożny (wszyscy −15% od strzał). Weteran i Twardy nie mają sensu bez postaci na siatce, a Okrutny czeka na łup z generałem liczony na serwerze. Wódz drużyny: piechota +10% obrażeń i +10 morale całej armii. Koszty MVP (tymczasowe, obniżone 22.11.2026): rekrutacja 50 zł, poziom 2: 100 PD i 80 zł, poziom 3: 300 PD i 150 zł; 20 PD za bitwę, +20 za wygraną. Głównym źródłem złota i PD jest PvP: boty i fale PvE wystarczają najwyżej na poziom 2, poziom 3 tylko za PD i złoto z PvP. Awans robi się w Dworze (Wyszkol) i zużywa PD oraz złoto z zamku. Serwer przy zapisie zamku sprawdza, czy złoto i PD generałów mają pokrycie w łupach, nagrodach fal i bitwach zapisanych na serwerze (anti-cheat).
 
@@ -133,8 +133,8 @@ Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały S
 | Mistrz pułapek | III | wszystkie pułapki obrońcy +30% obrażeń, tylko u komendanta obrony |
 | Artylerzysta | IV | artyleria strony, w obronie także działa w basztach, przeładowuje 20% szybciej |
 | Zimna krew | IV | pierwsze 30 s bitwy oddziały nie tracą morale |
-| Saper | V | podkopy i miny 25% szybsze |
-| Taktyk | V | manewr z warunkiem startu rusza 5 s wcześniej |
+| Saper | V | Podkop ataku i Kontrminy obrony 25% szybciej, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
+| Taktyk | V | atak: oddział, który rusza po sekundach albo po innym oddziale, +10% obrażeń przez 15 s od pierwszego trafienia, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
 | Sztab | VI | aura obejmuje całą siatkę, ale słabsza o połowę |
 
 Powiązane: [[Koncept gry]], [[Jednostki]], [[Manewry i zadania]], [[Drzewko technologiczne]], [[Ekonomia i złoto]]

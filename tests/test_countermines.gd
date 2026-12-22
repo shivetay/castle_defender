@@ -95,6 +95,18 @@ func test_crew_collapses_the_mine() -> bool:
 	return true
 
 
+## Komendant obrony Inżynier fortyfikacji (#114): Kontrminy 2× szybciej; w ataku załodze nie pomaga.
+func test_fort_engineer_commander_is_twice_as_fast() -> bool:
+	var hz := BattleConfig.TICK_HZ
+	for row: Array in [[SIDE.DEFENDER, 10], [SIDE.ATTACKER, 20]]:
+		var b := _siege([[U.MINER, 1]], [[U.MINER, 1]])
+		var g := Generals.General.new()
+		g.kind = Generals.Kind.FORT_ENGINEER
+		b.set_general(int(row[0]), g)
+		assert_eq(_collapse_tick(b, 61 * hz), int(row[1]) * hz, "strona %d: %d s" % [row[0], row[1]])
+	return true
+
+
 func test_without_crew_the_wall_falls() -> bool:
 	var hz := BattleConfig.TICK_HZ
 	for task: int in [T.HOLD, T.COUNTERMINE]:

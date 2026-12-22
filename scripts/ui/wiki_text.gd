@@ -847,9 +847,15 @@ const GENERAL_SHOP := "Do kupienia w Targu."
 const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
 ## Reguła spoza danych (#111, ADR 0201): które oddziały dostają premię Hetmana taboru (Battle.war_wagon_covers).
 const GENERAL_WAGON_HETMAN := "Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie."
-## Złoto na poziom 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
-const GENERAL_PVP_GOLD := "Poziom 3 wymaga też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
-const GENERAL_PERK_THEMES := "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działa tylko wybrany. Pierwszy wybór jest darmowy, zmiana kosztuje złoto."
+## Reguła spoza danych (#114, ADR 0221): kogo Rotmistrz najemny liczy do lekkiej jazdy (Generals.LIGHT_CAVALRY).
+const GENERAL_MERCENARY_CAPTAIN := "Lekka jazda to Jeździec, Harcownik, Strzelec konny, Rajtar i Dragon, dopóki nie zsiądzie z konia."
+## Złoto na poziomy od 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
+const GENERAL_PVP_GOLD := "Poziomy od 3 wymagają też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
+const GENERAL_PERK_THEMES := "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działają tylko wybrane. Pierwszy wybór jest darmowy, zmiana kosztuje złoto."
+## Poziomy 4–5 (#1264, ADR 0222): bramka epoki i drugi perk.
+const GENERAL_LEVELS := "Poziom 4 jest od epoki IV, a poziom 5 od epoki V. Poziom 4 to tylko krok do poziomu 5, na którym generał wybiera drugi perk z tego samego tematu. W bitwie działają oba."
+## Reguła spoza danych (#1265, ADR 0223): kogo i od kiedy wzmacnia Taktyk (Battle._tactician_percent).
+const GENERAL_TACTICIAN := "Taktyk wzmacnia oddział, który w planie ataku rusza po sekundach albo po innym oddziale. Premia zaczyna się od pierwszego trafienia tego oddziału."
 const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit."
 
 
@@ -871,11 +877,14 @@ static func general_entries() -> Array[Entry]:
 		e.body.append(Lang.t("Perk: %s.") % Lang.t(Generals.MAIN_PERKS[kind]))
 		if kind == Generals.Kind.WAGON_HETMAN:
 			e.body.append(Lang.t(GENERAL_WAGON_HETMAN))
+		if kind == Generals.Kind.MERCENARY_CAPTAIN:
+			e.body.append(Lang.t(GENERAL_MERCENARY_CAPTAIN))
 		e.body.append(Lang.t("Temat perków: %s.") % Lang.t(Generals.THEME_NAMES[Generals.KIND_THEME[kind]]))
 		e.body.append(_general_source(kind))
 		out.append(e)
 	var perks := Entry.new(Lang.t("Perki dodatkowe"), -1)
 	perks.body.append(Lang.t("Generał wybiera jeden perk dodatkowy na poziomie %d.") % Generals.PERK_LEVEL)
+	perks.body.append(Lang.t(GENERAL_LEVELS))
 	perks.body.append(Lang.t(GENERAL_PERK_THEMES))
 	for t in Generals.THEME_NAMES.size():
 		var names: PackedStringArray = []
@@ -885,6 +894,7 @@ static func general_entries() -> Array[Entry]:
 	for p in Generals.PERK_NAMES.size():
 		perks.body.append("%s (%s): %s." % [Lang.t(Generals.PERK_NAMES[p]), Ages.age_name(Generals.PERK_AGE[p]),
 				Lang.t(Generals.PERK_DESC[p])])
+	perks.body.append(Lang.t(GENERAL_TACTICIAN))
 	perks.body.append(Lang.t("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały."))
 	perks.body.append(Lang.t(GENERAL_XP))
 	perks.body.append(Lang.t(GENERAL_PVP_GOLD))

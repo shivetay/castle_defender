@@ -9,9 +9,9 @@ extends RefCounted
 ## trzymają panele (AttackPanel, DefensePanel).
 
 const CIRCLE := PortraitArt.SIZE
-## Plakietka z imieniem: szersza od okręgu (mieści najdłuższe imię, Radomir z epoki IV, #111), nachodzi PLATE_RISE px
+## Plakietka z imieniem: szersza od okręgu (mieści najdłuższe imię, Dobromir z epoki V, #114), nachodzi PLATE_RISE px
 ## na jego dolny brzeg.
-const PLATE_W := 36
+const PLATE_W := 42
 const PLATE_H := 9
 const PLATE_RISE := 4
 ## Cały medalion: okrąg i plakietka.
@@ -58,13 +58,13 @@ static func lines(g: Generals, kind: int, none_text: String) -> Array[String]:
 		return [none_text]
 	var out: Array[String] = [Generals.label(gen), Lang.t("Specjalizacja: %s") % Generals.spec_label(kind).to_lower(),
 			Lang.t(Generals.MAIN_PERKS[kind])]
-	if gen.perk != Generals.Perk.NONE:
-		var text := "%s: %s" % [Lang.t(Generals.PERK_NAMES[gen.perk]), Lang.t(Generals.PERK_DESC[gen.perk])]
+	for p in gen.perks():
+		var text := "%s: %s" % [Lang.t(Generals.PERK_NAMES[p]), Lang.t(Generals.PERK_DESC[p])]
 		if PixelFont.text_width(text) <= line_w():
 			out.append(text)
 		else:  # za długi na jedną linię (#1184): nazwa, a pod nią opis
-			out.append("%s:" % Lang.t(Generals.PERK_NAMES[gen.perk]))
-			out.append(Lang.t(Generals.PERK_DESC[gen.perk]))
+			out.append("%s:" % Lang.t(Generals.PERK_NAMES[p]))
+			out.append(Lang.t(Generals.PERK_DESC[p]))
 	return out
 
 

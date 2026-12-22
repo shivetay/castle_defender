@@ -175,6 +175,16 @@ func test_wagon_hetman_rule() -> bool:
 	return true
 
 
+## Rotmistrz najemny (#114): hasło wylicza lekką jazdę, a lista zgadza się z danymi bitwy.
+func test_mercenary_captain_rule() -> bool:
+	var entries := WikiText.entries(S.GENERALS)
+	assert_true(_text(_find(entries, "Rotmistrz najemny")).contains(WikiText.GENERAL_MERCENARY_CAPTAIN), "reguła przy Rotmistrzu")
+	assert_true(not _text(_find(entries, "Pułkownik jazdy")).contains(WikiText.GENERAL_MERCENARY_CAPTAIN), "nie przy Pułkowniku")
+	for unit in Generals.LIGHT_CAVALRY:
+		assert_true(WikiText.GENERAL_MERCENARY_CAPTAIN.contains(UnitTypes.unit_name(unit)), "lekka jazda: %d" % unit)
+	return true
+
+
 ## Tematy perków generałów (#1184): każdy generał podaje swój temat, a dział mówi o wyborze i opłacie za zmianę.
 func test_general_perk_themes() -> bool:
 	var entries := WikiText.entries(S.GENERALS)
@@ -192,7 +202,9 @@ func test_general_pvp_gold() -> bool:
 	var perks := ""
 	for e in WikiText.entries(S.GENERALS):
 		perks += _text(e)
-	assert_true(perks.contains("Poziom 3 wymaga też złota z łupów w atakach na graczy"), "wymóg złota z PvP")
+	assert_true(perks.contains("Poziomy od 3 wymagają też złota z łupów w atakach na graczy"), "wymóg złota z PvP")
+	assert_true(perks.contains("wybiera drugi perk z tego samego tematu"), "drugi perk na poziomie 5 (#1264)")
+	assert_true(perks.contains("Premia zaczyna się od pierwszego trafienia"), "kogo wzmacnia Taktyk (#1265)")
 	assert_true(perks.contains("wspólna pula") and perks.contains("obrona jej nie zasila"), "pula i obrona")
 	return true
 

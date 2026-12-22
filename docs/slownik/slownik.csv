@@ -398,6 +398,10 @@ general.master_gunner,generałowie,Działomistrz,Działom.,Gun master,Gun m.,OK,
 general.wagon_hetman,generałowie,Hetman taboru,Hetman,Wagon hetman,Hetman,OK,EN draft,,,,#111
 general.condottiero,generałowie,Kondotier,Kondot.,Condottiero,Condott.,OK,EN draft,,,,#111
 general.barbican_warden,generałowie,Starosta barbakanu,Starosta,Barbican warden,B. ward.,OK,EN draft,,,,#111
+general.fort_engineer,generałowie,Inżynier fortyfikacji,Inżynier,Fortification engineer,Engineer,OK,EN draft,,,,#114
+general.cavalry_colonel,generałowie,Pułkownik jazdy,Pułkown.,Cavalry colonel,Colonel,OK,EN draft,,,,#114
+general.mercenary_captain,generałowie,Rotmistrz najemny,Rotmistrz,Mercenary captain,Captain,OK,EN draft,,,,#114
+general.bastion_defender,generałowie,Obrońca bastionu,Obr. bast.,Bastion defender,Bast. def.,OK,EN draft,,,,#114
 general_perk.0,generałowie,Szybki marsz,,Forced march,,OK,EN draft,56,58,,
 general_perk.1,generałowie,Ostrożny,,Cautious,,OK,EN draft,37,37,,
 general_perk.2,generałowie,Natchniony,,Inspired,,OK,EN draft,46,37,,
@@ -413,6 +417,8 @@ general_perk.11,generałowie,Czujne wieże,,Watchful towers,,OK,EN draft,57,72,,
 general_perk.12,generałowie,Pieśń,,War song,,OK,EN draft,23,38,,
 general_perk.13,generałowie,Zimna krew,,Cold blood,,OK,EN draft,48,47,,
 general_perk.14,generałowie,Artylerzysta,,Gunner,,OK,EN draft,55,29,,
+general_perk.15,generałowie,Saper,,Sapper,,OK,EN draft,24,29,,
+general_perk.16,generałowie,Taktyk,,Tactician,,OK,EN draft,26,40,,
 general_spec.0,generałowie,atak,,attack,,OK,EN draft,18,27,,
 general_spec.1,generałowie,obrona,,defence,,OK,EN draft,29,34,,
 general_spec.2,generałowie,zwiad,,scouting,,OK,EN draft,24,37,,
