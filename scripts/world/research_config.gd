@@ -64,10 +64,10 @@ static func slot_price(owned: int) -> int:
 
 ## Budynek badań gałęzi (#165, notatka Drzewko technologiczne): [od epoki, budynek] w kolejności epok,
 ## indeks = TechTree.Branch. Technologię bada budynek ostatniego wpisu, który obejmuje jej epokę;
-## budynek główny to Dwór. Z notatki: Atak — budynek główny, od epoki I Koszary, od V Arsenał;
+## budynek główny to Dwór. Z notatki: Atak — budynek główny, od epoki I Koszary (Arsenału nie będzie, ADR 0213);
 ## Obrona — budynek główny; Gospodarka — budynek główny, od III Targ; Użyteczne — budynek główny,
 ## od II Kaplica, od IV Szpital; Specjalne — Wieża sygnałowa, od II Dom zwiadowców (Chata tropicieli), od VI Sztab.
-## Szpital bada Użyteczne od epoki IV (#617, ADR 0199). Arsenału, Targu i Sztabu jeszcze nie ma w grze, więc ich
+## Szpital bada Użyteczne od epoki IV (#617, ADR 0199). Targu i Sztabu jeszcze nie ma w grze, więc ich
 ## wpisy dojdą razem z nimi; do tego czasu bada je poprzedni budynek z listy albo Dwór. Kaplica już stoi, ale jej
 ## wpisu jeszcze nie ma, więc Użyteczne epok II i III bada Dwór. Wieża sygnałowa (#35) bada
 ## Specjalne od epoki I. Budynek nie bada technologii, która go odblokowuje (research_building pomija

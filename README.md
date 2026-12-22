@@ -694,7 +694,7 @@ w sekcji „Następny etap”.
   Kolejka budowy kończy budowy i badanie w porządku czasu, więc premia liczy się od chwili zbadania.
   Badanie wymaga też gotowego budynku badań swojej gałęzi (#165, `ResearchConfig.BRANCH_BUILDINGS`):
   Atak bada się w Koszarach, Obronę, Gospodarkę, Użyteczne i Specjalne w Dworze, bo Targu, Kaplicy,
-  Arsenału, Wieży sygnałowej i Sztabu jeszcze nie ma, a Szpital (#642) tylko szkoli. Dom zwiadowców przejmie Specjalne
+  Wieży sygnałowej i Sztabu jeszcze nie ma, a Szpital (#642) tylko szkoli. Dom zwiadowców przejmie Specjalne
   od epoki II, ale nie S3, które go odblokowuje. Ekran badań pokazuje brakujący budynek na czerwono.
 - `scripts/world/goods_config.gd` (`GoodsConfig`): 22 towary epok I–II (skóry, kość, ścięgna, pióra, len,
   zbroje, przeszywanice, tarcze, mokre skóry na Taran, broń drzewcowa, cięciwy, łuki, strzały, siodła,
