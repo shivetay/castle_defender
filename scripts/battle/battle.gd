@@ -257,6 +257,8 @@ var plan: AttackPlan
 var _sq_started: Dictionary[int, bool] = {}
 var _sq_done: Dictionary[int, bool] = {}
 var _sq_retreat: Dictionary[int, bool] = {}
+## Tick pierwszego trafienia oddziału z premią Taktyka (#1265); pusty bez tego perka.
+var _sq_first_hit: Dictionary[int, int] = {}
 var _sq_dead: Dictionary[int, int] = {}
 var _sq_route: Dictionary[int, Array] = {}
 var _sq_goal: Dictionary[int, int] = {}
@@ -819,6 +821,22 @@ func perk_structure_percent(f: Fighter, s: Structure) -> int:
 	return _sharp_eye_percent(f)
 
 
+## Taktyk (#1265, ADR 0223): procent obrażeń atakującego `f` z oddziału, który w planie rusza po sekundach albo po innym
+## oddziale, przez TACTICIAN_S sekund od pierwszego trafienia tego oddziału. Pierwsze wywołanie zaczyna odliczanie, więc
+## woła je tylko _strike. „Po 0 s” to start od razu, bez premii.
+func _tactician_percent(f: Fighter) -> int:
+	if f.side != Side.ATTACKER or not general_perk(f.side, Generals.Perk.TACTICIAN):
+		return 100
+	var o := _order(f)
+	var key := _squad_key(f.side, f.squad)
+	if o == null or o.start == AttackPlan.Start.NOW or not _sq_started.has(key) \
+			or (o.start == AttackPlan.Start.AFTER_SECONDS and o.start_value <= 0):
+		return 100
+	if not _sq_first_hit.has(key):
+		_sq_first_hit[key] = tick
+	return Generals.TACTICIAN_PERCENT if tick - _sq_first_hit[key] < Generals.TACTICIAN_S * BattleConfig.TICK_HZ else 100
+
+
 static func _infantry(unit: int) -> bool:
 	var c := UnitTypes.unit_class(unit)
 	return c == RecruitmentConfig.UnitClass.LIGHT or c == RecruitmentConfig.UnitClass.HEAVY
@@ -1310,6 +1328,9 @@ func checksum() -> int:
 				+ (4 if _sq_retreat.has(key) else 0) + (8 if _sortie_out.has(key) else 0)
 		h = _mix(h, flags)
 		h = _mix(h, int(_sq_dead.get(key, 0)))
+	for key: int in _sq_first_hit:  # tylko z Taktykiem, więc stare sumy bez zmian
+		h = _mix(h, key + 126500)
+		h = _mix(h, _sq_first_hit[key])
 	if front > 0:
 		# fale ataku (#691): tylko z rezerwami, więc stare sumy bez zmian
 		for sq: int in _queue:
@@ -2258,7 +2279,7 @@ func _strike_unit(f: Fighter, enemy: Fighter) -> void:
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
 	var caracole := BattleConfig.CARACOLE_UNITS.has(f.unit)
 	shot = shot or (caracole and f.wet == 0)  # pistolet Rajtara (#965) strzela z 2 kratek
-	_hurt(enemy, _roll(dmg, perk_unit_percent(f, enemy)))
+	_hurt(enemy, _strike(f, dmg, perk_unit_percent(f, enemy)))
 	if caracole and shot:  # karakol tylko po strzale; z mokrym prochem bije kolbą i zostaje
 		_caracole_turn(f, enemy)
 	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
@@ -2498,7 +2519,7 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		_area_hit(f, impact_cell(f, s.rect))  # Perriera i Mangonela (#105): obszar 3×3
 		return
 	var ranged := range_of(f) >= BattleConfig.RANGED_MIN_RANGE  # przed `charged`: salwa Hajduka (#961) to strzał
-	s.hp -= _roll(structure_hit(f, s), perk_structure_percent(f, s))
+	s.hp -= _strike(f, structure_hit(f, s), perk_structure_percent(f, s))
 	f.charged = f.charged or f.wet == 0  # szarża to pierwsze uderzenie w ogóle, także w umocnienie; mokry proch: jak w _strike_unit
 	if ranged:
 		_dismount(f)
@@ -2790,6 +2811,12 @@ func _roll(base: int, percent: int = 100) -> int:
 		return 0
 	@warning_ignore("integer_division")
 	return maxi(1, base * _rng.range_int(BattleConfig.DAMAGE_MIN_PERCENT, BattleConfig.DAMAGE_MAX_PERCENT) * percent / 10000)
+
+
+## Trafienie jednostki `f`: _roll z procentem perka `percent` i premią Taktyka.
+func _strike(f: Fighter, base: int, percent: int) -> int:
+	@warning_ignore("integer_division")
+	return _roll(base, percent * _tactician_percent(f) / 100)
 
 
 func _destroy(s: Structure) -> void:
@@ -4139,7 +4166,7 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 
 ## Ile górniko-ticków dodaje w tym ticku `f`, w Podkopie albo w Kontrminach: mine_rate, w ataku szybciej z Musztrą (#1252),
-## a po obu stronach z Inżynierem fortyfikacji (#114). Procenty mnożą się przed _paced, bo dwa razy zaokrąglony tick
+## a po obu stronach z Inżynierem fortyfikacji (#114) i perkiem Saper (#1265). Procenty mnożą się przed _paced, bo dwa razy zaokrąglony tick
 ## gubiłby część premii.
 func _mine_step(f: Fighter) -> int:
 	var percent := BattleConfig.DRILL_PERCENT if _drilled(f.side) else 100
@@ -4147,6 +4174,9 @@ func _mine_step(f: Fighter) -> int:
 		@warning_ignore("integer_division")
 		percent = percent * (Generals.FORT_ENGINEER_MINE_PERCENT if f.side == Side.ATTACKER
 				else Generals.FORT_ENGINEER_COUNTERMINE_PERCENT) / 100
+	if general_perk(f.side, Generals.Perk.SAPPER):
+		@warning_ignore("integer_division")
+		percent = percent * Generals.SAPPER_WORK_PERCENT / 100
 	return _paced(mine_rate(f.unit), percent)
 
 
@@ -4871,7 +4901,7 @@ func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 		var s := structures[id]
 		if f.side == Side.DEFENDER or canister or s.hp <= 0 or not s.rect.intersects(area):
 			continue  # budynki są obrońcy, więc jego Grenadier ich nie bije (#1087)
-		s.hp -= _roll(area_structure_hit(f, s), perk_structure_percent(f, s))
+		s.hp -= _strike(f, area_structure_hit(f, s), perk_structure_percent(f, s))
 		if s.hp <= 0:
 			_destroy(s)
 		elif BattleConfig.IGNITING_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
@@ -4882,13 +4912,13 @@ func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 		if canister or BattleConfig.GRENADE_UNITS.has(f.unit):
 			var hit := unit_damage(f, o)  # osłony murów i tarcz jak przy strzale
 			@warning_ignore("integer_division")
-			_hurt(o, _roll(hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100, perk_unit_percent(f, o)))
+			_hurt(o, _strike(f, hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100, perk_unit_percent(f, o)))
 			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
 		if BattleConfig.ARTILLERY.has(f.unit):
 			dmg = artillery_damage(o, dmg)
-		_hurt(o, _roll(morale_damage(f, _conqueror(f, dmg)), perk_unit_percent(f, o)))
+		_hurt(o, _strike(f, morale_damage(f, _conqueror(f, dmg)), perk_unit_percent(f, o)))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
 
