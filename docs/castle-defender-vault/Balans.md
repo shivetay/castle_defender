@@ -105,6 +105,8 @@ Doktryny zamku S5 ([[ADR/0047-doktryny-zamku-s5|ADR 0047]], tymczasowe): Rycersk
 
 Perki władcy epoki III ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]], tymczasowe): Oblegający machiny ataku ×1,15 HP, Gospodarz grodu III ×1,20 wytrzymałości budynków, Kupiec ×1,10 złota z botów i fal PvE (przed Kupiecką), Ukochany władca III +20 morale załogi; S14 Kancelaria władcy ×3 kosztu i czasu technologii epoki III (4800/3600/2400, 6 h); perki zamiany Wódz-uzdrowiciel (+10% obrażeń, 1% HP co 2 s) i Pan na zamku (×1,15 wytrzymałości, +15 morale); zamiana 500 zł. Perki władcy epoki IV ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]], tymczasowe): Pogromca murów ×1,15 obrażeń ataku w budynki, Niezłomny tarcza 12 h zamiast 8 h, Uczony ×0,85 czasu badań, Charyzma +10 morale oddziałów ataku.
 
+Perki władcy epoki V ([[ADR/0224-perki-wladcy-epoki-v-poziom-5-linii|ADR 0224]], tymczasowe): Strateg ×1,10 obrażeń oddziałów z fal 2–4 (razem z Pogromcą murów), Mistrz fortyfikacji ×1,10 wytrzymałości linii muru, bram, baszt i dzieł przed murem po ×1,20 budynków, Szafarz ×1,20 pojemności Dworu i Magazynów, Żelazna dyscyplina próg wycofania 20 morale zamiast 30. Do sprawdzenia: perki zamiany nie rosną od epoki III, więc coraz bardziej odstają od linii.
+
 ### 1.5 Generałowie
 
 | Akcja | Koszt | PD |
