@@ -38,7 +38,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |
-| A16 | Szkoła saperów | V | jednostka Saper: szybszy Podkop, także pod Bastionem, rozbraja pułapki (w drzewku od #1089, jednostka od #1261, [[ADR/0213-saper-podkop-bastionu-i-pulapki\|ADR 0213]]) | A14 |
+| A16 | Szkoła saperów | V | jednostka Saper: szybszy Podkop, także pod Bastionem, rozbraja pułapki (w drzewku od #1089, jednostka od #1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki\|ADR 0214]]) | A14 |
 | A17 | Bagnet | V | Muszkieter i Fizylier o 1 kratkę biją +20% bez wolnego przeładowania; w epoce VI jednostka Fizylier (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A15 |
 | A26 | Kopia husarska | V | jednostka Husarz ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | A22 |
 | A27 | Pistolet kołowy | V | jednostki Rajtar ([[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego\|ADR 0205]]) i Dragon ([[ADR/0206-dragon-zsiada-przy-pierwszym-strzale\|ADR 0206]]) | A15 |

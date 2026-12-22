@@ -238,7 +238,7 @@ const UNITS: Array = [
 	["Moździerz", ENGINEERING, 4, 140, 60, 11, 1, "A14", K.POWDER_HOUSE, {R.WOOD: 100}, {G.IRON: 30, G.POWDER: 5}],
 	# Kartauna: kula w mury i bramy, a do tego w baszty i dzieła zewnętrzne (BattleConfig.TOWER_BREAKERS). Jednostek nie bije.
 	["Kartauna", ENGINEERING, 4, 220, 140, 11, 1, "A14", K.POWDER_HOUSE, {R.WOOD: 180}, {G.IRON: 50, G.POWDER: 7}],
-	# Inżynier epoki V (#1261, ADR 0213): statystyki z notatki Jednostki, szkoli go Kuźnia jak Górnika. Kopie Podkop 2× szybciej
+	# Inżynier epoki V (#1261, ADR 0214): statystyki z notatki Jednostki, szkoli go Kuźnia jak Górnika. Kopie Podkop 2× szybciej
 	# niż Górnik, także pod Bastionem, i rozbraja pułapki obok siebie (BattleConfig.SAPPERS). Nie jest ewolucją Górnika.
 	# Żywność i żelazo TYMCZASOWE.
 	["Saper", ENGINEERING, 4, 70, 10, 1, 2, "A16", K.FORGE, {R.FOOD: 20}, {G.IRON: 5}],

@@ -6,7 +6,7 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#1261: Saper, ADR 0213).
+## Najnowsze koszty i utrzymanie jednostek (#1261: Saper, ADR 0214).
 const UNITS_MIGRATION := "res://supabase/migrations/20270523100000_sapper.sql"
 ## Najnowsza wersja `private.consumption_max` (#965: drewno pistoletu).
 const MILL_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"

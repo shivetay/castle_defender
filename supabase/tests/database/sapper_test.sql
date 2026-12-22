@@ -1,4 +1,4 @@
--- Testy Sapera (#1261, ADR 0213, migracja `*_sapper.sql`), uruchamiane przez `supabase test db` (pgTAP). Kryteria: serwer
+-- Testy Sapera (#1261, ADR 0214, migracja `*_sapper.sql`), uruchamiane przez `supabase test db` (pgTAP). Kryteria: serwer
 -- zna 59 rodzajów jednostek. Saper (58) to inżynier epoki V z Kuźni (36) po A16: 20 żywności, 5 żelaza (23), utrzymanie 2,
 -- udźwig 5, szkolenie 45 s, bez złota na dobę, siła obrony 12 (w garnizonie 13). Bez A16 `unit_locked`, w epoce IV
 -- `unit_age`, bez żelaza `unit_no_goods`, a atak z nim i wersją symulacji poniżej 2900 to `unsupported_version`. Te same

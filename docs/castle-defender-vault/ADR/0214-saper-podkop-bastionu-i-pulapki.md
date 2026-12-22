@@ -1,4 +1,4 @@
-# ADR 0213: Saper: szybszy Podkop, podkop pod Bastionem i rozbrajanie pułapek
+# ADR 0214: Saper: szybszy Podkop, podkop pod Bastionem i rozbrajanie pułapek
 
 - **Status:** przyjęty
 - **Data:** 2026-12-22
@@ -10,7 +10,7 @@ A16 Szkoła saperów jest w drzewku od #1089 jako „efekt wkrótce” ([[ADR/01
 [[Jednostki]] opisują Sapera jako „szybki podkop pod bastion, rozbraja pułapki”. Podkop robi dziś tylko Górnik: 60
 górniko-sekund pod odcinkiem muru ([[ADR/0049-manewry-oblezenia-epoki-iii|ADR 0049]]), a Bastion
 ([[ADR/0139-bastion-grot-i-szyja|ADR 0139]]) jest dla niego nie do ruszenia. Każda pułapka działa raz i nic jej nie
-rozbraja. Arsenału z notatki nie ma w grze.
+rozbraja. Szkolenie w Kuźni ustalił już [[ADR/0213-rezygnacja-z-arsenalu|ADR 0213]].
 
 ## Decyzja
 

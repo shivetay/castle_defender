@@ -71,7 +71,7 @@ extends RefCounted
 ## A26 Kopia husarska (#1254, ADR 0204, epoka V, wymaga A22) daje Husarza, następcę Rycerza konnego.
 ## A27 Pistolet kołowy (#965, ADR 0205, epoka V, wymaga A15) daje Rajtara, następcę Strzelca konnego,
 ## i Dragona, który zsiada przy pierwszym strzale (#1255, ADR 0206).
-## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper od #1261, ADR 0213) otwiera A18
+## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper od #1261, ADR 0214) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
 ## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0212) A14 w epoce V.
 

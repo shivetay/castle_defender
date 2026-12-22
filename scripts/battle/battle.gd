@@ -3990,7 +3990,7 @@ func _bombardable(s: Structure) -> bool:
 ## kopaniu nie walczą (są odsłonięci, chroni ich tylko Kot), a w drodze biją wroga w zasięgu bez pościgu. Każdy żywy
 ## Górnik przy odcinku dodaje tick kopania na tick; po MINE_S górniko-sekundach odcinek wali się w wyłom (_destroy,
 ## co uruchamia Rezerwę i Odwrót), a zadanie jest wykonane. Po upadku odcinka (także z innej przyczyny) Górnicy walczą
-## jak bez rozkazu. Saper (#1261, ADR 0213) robi to samo SAPPER_MINE_RATE× szybciej i podkopie też Bastion. Bez takiego
+## jak bez rozkazu. Saper (#1261, ADR 0214) robi to samo SAPPER_MINE_RATE× szybciej i podkopie też Bastion. Bez takiego
 ## celu albo dla innej jednostki (np. zmieniony klient): Szturm frontalny.
 func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var seg := mine_segment(o, key, f.unit) if AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, f.unit) else null
@@ -5114,7 +5114,7 @@ func _traps_act() -> void:
 				f.pitch_fire = false
 
 
-## Rozbrajanie pułapek (#1261, ADR 0213): każdy żywy Saper atakującego (poza jadącym w Wieży oblężniczej) rozbraja pułapki
+## Rozbrajanie pułapek (#1261, ADR 0214): każdy żywy Saper atakującego (poza jadącym w Wieży oblężniczej) rozbraja pułapki
 ## do TRAP_DISARM_RADIUS kratek od siebie, zanim w tym kroku cokolwiek je wyzwoli. Rozbrojona liczy się jak zużyta,
 ## a działająca (Kolczatka, kosz Płonących strzał) przestaje działać.
 func _disarm_traps() -> void:

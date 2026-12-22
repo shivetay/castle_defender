@@ -1,5 +1,5 @@
 extends TestCase
-## Saper (#1261, ADR 0213): inżynier epoki V z Kuźni po A16. Kopie Podkop 2× szybciej niż Górnik (praca obu się sumuje),
+## Saper (#1261, ADR 0214): inżynier epoki V z Kuźni po A16. Kopie Podkop 2× szybciej niż Górnik (praca obu się sumuje),
 ## jako jedyny podkopie Bastion i rozbraja pułapki do 2 kratek od siebie, zanim ktoś w nie wejdzie. Podkop dalej wymaga
 ## A30. Ten sam seed daje tę samą bitwę, a serwer zna te same tabele (migracja `*_sapper.sql`).
 

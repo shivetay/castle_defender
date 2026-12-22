@@ -287,7 +287,7 @@ w sekcji „Następny etap”.
   140 z 4–11 kratek co 8 s w mury, bramy, baszty, Bastion i dzieła zewnętrzne, jednostek nie bije, ma Wybicie wyłomu).
   Strzelają od razu, bez rozstawiania. Migracja `age_five_artillery` uczy serwer 58 jednostek i odrzuca atak z nimi
   z wersji symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
-- Saper (#1261, ADR 0213): inżynier epoki V z Kuźni po A16 (20 żywności, 5 żelaza). Podkopuje mury 2× szybciej niż Górnik
+- Saper (#1261, ADR 0214): inżynier epoki V z Kuźni po A16 (20 żywności, 5 żelaza). Podkopuje mury 2× szybciej niż Górnik
   i jako jedyny Bastion (60 sapero-sekund); manewr Podkop dalej wymaga A30. Od razu rozbraja pułapki do 2 kratek od siebie.
   Migracja `sapper` uczy serwer jednostki 58 i odrzuca atak z nią z wersji symulacji starszej niż 0.29.0 (wgrywa CI po
   merge'u). Liczby tymczasowe.

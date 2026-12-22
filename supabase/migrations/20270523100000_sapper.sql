@@ -1,4 +1,4 @@
--- Saper (#1261, ADR 0213): inżynier epoki V (SAPPER = 58) po A16 Szkoła saperów. Drzewko, koszty badań, towary i manewry
+-- Saper (#1261, ADR 0214): inżynier epoki V (SAPPER = 58) po A16 Szkoła saperów. Drzewko, koszty badań, towary i manewry
 -- bez zmian: Podkop dalej wymaga A30. Liczby TYMCZASOWE.
 --
 -- 1. Tabele jednostek. Szkoli go Kuźnia (FORGE = 36): 20 żywności, 5 żelaza (23), utrzymanie 2 żywności na godzinę, udźwig 5,

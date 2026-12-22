@@ -549,14 +549,14 @@ const SIEGE_TOWER_UNLOAD_S := 1
 ## Manewr Podkop (#460, ADR 0049), TYMCZASOWE: odcinek muru wali się w wyłom po tylu górniko-sekundach kopania (każdy
 ## żywy Górnik przy odcinku dodaje sekundę na sekundę; liczone w tickach).
 const MINE_S := 60
-## Saper (#1261, ADR 0213), TYMCZASOWE: kopie Podkop SAPPER_MINE_RATE× szybciej niż Górnik (praca obu przy jednym odcinku
+## Saper (#1261, ADR 0214), TYMCZASOWE: kopie Podkop SAPPER_MINE_RATE× szybciej niż Górnik (praca obu przy jednym odcinku
 ## się sumuje) i jako jedyny podkopie Bastion, który wali się po BASTION_MINE_S górniko-sekundach (60 sapero-sekund).
 const SAPPERS: Array[int] = [UnitTypes.Unit.SAPPER]
 const SAPPER_MINE_RATE := 2
 const BASTION_MINE_S := 120
 ## Żywy Saper atakującego rozbraja każdą pułapkę do tylu kratek od siebie, także działającą (Battle._disarm_traps). TYMCZASOWE.
 const TRAP_DISARM_RADIUS := 2
-## Pierwsza wersja symulacji z Saperem (#1261, ADR 0213): wydanie 0.29.0, jak Kartauna. Starszy pack nie zna jednostki 58,
+## Pierwsza wersja symulacji z Saperem (#1261, ADR 0214): wydanie 0.29.0, jak Kartauna. Starszy pack nie zna jednostki 58,
 ## więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_sapper.sql`).
 const SAPPER_SIM_VERSION := 2900
 
