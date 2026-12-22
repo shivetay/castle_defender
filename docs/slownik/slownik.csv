@@ -316,9 +316,11 @@ tech.g23,badania,Górnictwo rudy,,Ore mining,,OK,EN draft,65,46,,
 tech.g32,badania,Mennica,,Mint,,OK,EN draft,34,18,,#1039
 tech.g7,badania,Prawo targowe,,Market law,,OK,EN draft,63,48,,#449
 tech.g8,badania,Trójpolówka,,Three-field system,,OK,EN draft,54,83,,#606
+tech.g9,badania,Cechy rzemieślnicze,,Craft guilds,,OK,EN draft,0,0,,#1249
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
 tech.g33,badania,Bankowość,,Banking,,OK,EN draft,50,40,,#1040
+tech.g14,badania,Manufaktury,,Manufactories,,OK,EN draft,0,0,,#1251
 tech.g15,badania,Bank i weksle,,Bank and bills of exchange,,OK,EN draft,57,112,,#1041
 tech.g25,badania,Gospodarny,,Thrifty,,OK,EN draft,48,30,,
 tech.g26,badania,Budowniczy,,Builder,,OK,EN draft,48,33,,

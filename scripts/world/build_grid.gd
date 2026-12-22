@@ -23,6 +23,9 @@ var ruined: Dictionary[int, bool] = {}
 ## z badań (RulerPerks.from_research): ustawiają go SaveGame.from_dict i BuildQueue.update po ukończeniu
 ## badania; nie trafia do zapisu.
 var ruler_perk: int = RulerPerks.Perk.NONE
+## Skrócenie czasu budowy z technologii w procentach (BuildConfig.time_cut, #1249, #1251). Ustawiają je SaveGame.from_dict
+## i BuildQueue.update po ukończeniu badania; nie trafia do zapisu.
+var build_time_cut: int = 0
 ## Władca zamku z perkiem wrodzonym (#872, #1213, Rulers.has_innate; pusty: Kasztelan albo brak). Czytają go produkcja
 ## (Economy.rates), czas budowy (BuildQueue) i bitwa w obronie (Battle.create_squads). Własny zamek dostaje go z profilu
 ## gracza (main), cudzy z odpowiedzi serwera przy ataku (PlayerCastle); nie trafia do zapisu.

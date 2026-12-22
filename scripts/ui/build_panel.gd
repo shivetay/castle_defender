@@ -667,7 +667,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 	var cost := BuildConfig.new_cost(kind, lv)
 	var missing := Hud.missing_tokens(cost, e.amounts) if e != null else PackedStringArray()
 	var cost_line := Lang.t("Koszt: %s, %s") % [Hud.cost_text(cost), Hud.time_text(
-			BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler))]
+			BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler, BuildConfig.time_cut(r)))]
 	for l in PixelFont.wrap(cost_line, width, 2):
 		# brakujące surowce na czerwono (4. pole: fragmenty do wyróżnienia)
 		out.append([l, Palette.INK, "", missing])

@@ -10,7 +10,7 @@ const T := DefensePlan.Task
 const SIDE := Battle.Side
 const SPAWN := Vector2i(8, 32)
 const V1 := 21
-const MIGRATION := "res://supabase/migrations/20270519100000_covered_way.sql"
+const MIGRATION := "res://supabase/migrations/20270521100000_covered_way.sql"
 
 
 func _research(codes: Array[String]) -> Research:

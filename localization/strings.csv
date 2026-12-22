@@ -2738,6 +2738,11 @@ skrót:Rawelin,Ravelin
 "Póki stoi, kule wroga słabiej biją Mur, Bramę i baszty blisko niego. Drugi Rawelin obok nie osłania mocniej. Gdy padnie, osłona znika.","While it stands, enemy shot hits the Wall, Gate and towers near it less hard. A second Ravelin nearby does not shield more. When it falls, the shield is gone."
 "Strzela z łuków, a po badaniu Otwory strzelnicze i z gotową Prochownią także z działa.","It shoots arrows and, once Gunports is researched and a Powder house is ready, a gun."
 "Dwór epoki V pozwala na 1 Rawelin, od V.3 na 2, a od V.5 na 3.","An age V Manor allows 1 Ravelin, 2 from V.3 and 3 from V.5."
+Cechy rzemieślnicze,Craft guilds
+Manufaktury,Manufactories
+budowa -10% czasu,building time -10%
+"budowa -3% czasu, razem z Cechami -13%","building time -3%, -13% with Craft guilds"
+"Badanie Cechy rzemieślnicze (epoka III) skraca budowę i ulepszanie budynków, także Dworu, o %d%%, a Manufaktury (epoka V) dokładają %d%%. Zlecenia złożone wcześniej trwają tyle co dotąd.","The Craft guilds research (age III) cuts the time to build and upgrade buildings, the Manor included, by %d%%, and Manufactories (age V) add another %d%%. Orders placed earlier keep their time."
 Droga kryta,Covered way
 skrót:Droga kryta,Cov. way
 Przed fosą,Before the moat

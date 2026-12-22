@@ -1802,7 +1802,7 @@ func _refresh_preview() -> void:
 	_cursor_ok = result == BuildQueue.Result.OK
 	if _cursor_ok:
 		hud.message = build_message(_preview.kind, grid.ruler_perk, _preview.length,
-				BuildQueue.new_level(_preview.kind, _preview.age), grid.ruler)
+				BuildQueue.new_level(_preview.kind, _preview.age), grid.ruler, grid.build_time_cut)
 	else:
 		hud.message = _build_problem(result, _preview)
 	queue_redraw()
@@ -1904,7 +1904,8 @@ func _place_trophy(cell: Vector2i) -> void:
 ## Anuluj w podglądzie (#509): zamyka podgląd, tryb budowy zostaje.
 func _on_preview_discarded() -> void:
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler,
+			grid.build_time_cut)
 
 
 func _close_preview() -> void:
@@ -1913,9 +1914,10 @@ func _close_preview() -> void:
 	queue_redraw()
 
 
-## Czas budowy poziomu `level` z perkiem władcy `perk` (Budowniczy -10%, #32) i władcą `ruler` (Komes, #872), jak w kolejce.
-static func _build_time(kind: int, level: int, perk: int = RulerPerks.Perk.NONE, ruler: String = "") -> int:
-	return BuildQueue.time_ms(BuildConfig.time_ms(kind, level), kind, perk, ruler)
+## Czas budowy poziomu `level` z perkiem władcy `perk` (Budowniczy -10%, #32) i władcą `ruler` (Komes, #872),
+## i skróceniem z technologii `cut` (#1249, #1251), jak w kolejce.
+static func _build_time(kind: int, level: int, perk: int = RulerPerks.Perk.NONE, ruler: String = "", cut: int = 0) -> int:
+	return BuildQueue.time_ms(BuildConfig.time_ms(kind, level), kind, perk, ruler, cut)
 
 
 ## Panel budowy (Buduj w trybie oglądania albo Zmień w trybie budowy).
@@ -1972,7 +1974,8 @@ func _on_place_requested(kind: int, age: int = -1) -> void:
 	hud.build_ages = BuildConfig.build_ages(kind, grid.manor_level(), research, grid.ruler)
 	hud.build_age = age
 	hud.set_building(true)
-	hud.message = build_message(kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
+	hud.message = build_message(kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler,
+			grid.build_time_cut)
 	queue_redraw()
 
 
@@ -1988,7 +1991,8 @@ func _on_build_age_changed() -> void:
 		_preview.age = hud.build_age
 		_refresh_preview()
 		return
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler,
+			grid.build_time_cut)
 	queue_redraw()
 
 
@@ -1996,7 +2000,8 @@ func _on_build_age_changed() -> void:
 ## budynku z jego kosztem w komunikacie; otwarty przez Buduj wraca do oglądania (review #160).
 func _on_build_panel_closed() -> void:
 	hud.overlay = false
-	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
+	hud.message = closed_message(hud.building, hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler,
+			grid.build_time_cut)
 	queue_redraw()
 
 
@@ -2004,19 +2009,19 @@ func _on_build_panel_closed() -> void:
 ## wału, palisady albo fosy z `length` kratek (#371, #665) ma koszt z dopłatą w złocie i czas ×długość. `level`: poziom
 ## startowy z wybranej epoki (#664, ADR 0064), z nazwą tej epoki i sumą kosztów i czasów; 0 to start rodzaju.
 static func build_message(kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1, level: int = 0,
-		ruler: String = "") -> String:
+		ruler: String = "", cut: int = 0) -> String:
 	if kind == BuildingTypes.Kind.TROPHY:
 		return Lang.t("%s: bez kosztu, staje od razu") % BuildingLook.own_name(kind)
 	var lv := level if level > 0 else BuildConfig.start_level(kind)
 	var n := length if BuildingTypes.has_segments(kind) else 1
 	return "%s: %s, %s" % [BuildingLook.own_name(kind, null, lv), Hud.cost_text(BuildConfig.new_cost(kind, lv, n)),
-			Hud.format_time(BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler) * n)]
+			Hud.format_time(BuildQueue.time_ms(BuildConfig.new_time_ms(kind, lv), kind, perk, ruler, cut) * n)]
 
 
 ## Komunikat po zamknięciu panelu budowy bez Postaw.
 static func closed_message(building: bool, kind: int, perk: int = RulerPerks.Perk.NONE, length: int = 1,
-		level: int = 0, ruler: String = "") -> String:
-	return build_message(kind, perk, length, level, ruler) if building else Lang.t(DEFAULT_MESSAGE)
+		level: int = 0, ruler: String = "", cut: int = 0) -> String:
+	return build_message(kind, perk, length, level, ruler, cut) if building else Lang.t(DEFAULT_MESSAGE)
 
 
 ## Czy Rybak albo Młyn nie staje tylko przez brak wody: ten sam prostokąt bez warunku wody byłby wolny
@@ -2088,7 +2093,8 @@ func _on_segment_changed() -> void:
 		_refresh_preview()
 		return
 	_close_preview()
-	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler)
+	hud.message = build_message(hud.selected_kind, grid.ruler_perk, hud.build_length(), _build_level(), grid.ruler,
+			grid.build_time_cut)
 	queue_redraw()
 
 
@@ -6135,7 +6141,8 @@ func _refresh_card() -> void:
 	hud.card_seal_disabled = not seal_check.has_selection()
 	# odcinek wału albo palisady (#371): karta całego odcinka, koszt ulepszenia to suma kratek
 	var length := grid.segment_ids(_selected_id).size()
-	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length, grid.ruler)
+	hud.card_info = upgrade_info(kind, level, grid.manor_level(), pending, grid.ruler_perk, length, grid.ruler,
+			grid.build_time_cut)
 	hud.card_output = card_output(kind, level, research, grid.age(), GoldMine.bonus_of(grid), GoldMine.level_of(grid))
 	hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
 			else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
@@ -6298,7 +6305,7 @@ static func state_card_info(state: String, kind: int, level: int, upgrade: Strin
 ## (upgrade_needs).
 ## `length`: liczba kratek odcinka wału albo palisady (#371); koszt i czas to suma kratek.
 static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool,
-		perk: int = RulerPerks.Perk.NONE, length: int = 1, ruler: String = "") -> String:
+		perk: int = RulerPerks.Perk.NONE, length: int = 1, ruler: String = "", cut: int = 0) -> String:
 	if pending:
 		return Lang.t("Trwa budowa")
 	if kind == BuildingTypes.Kind.KEEP:
@@ -6321,7 +6328,7 @@ static func upgrade_info(kind: int, level: int, _manor_level: int, pending: bool
 	elif BuildConfig.is_age_step(kind, next):
 		verb = Ages.age_name(BuildConfig.level_age(kind, next))
 	return "%s: %s, %s%s" % [verb, Hud.cost_text(BuildConfig.segment_cost(kind, next, length)),
-			Hud.time_text(_build_time(kind, next, perk, ruler) * length), BuildQueue.capacity_gain_text(kind, next)]
+			Hud.time_text(_build_time(kind, next, perk, ruler, cut) * length), BuildQueue.capacity_gain_text(kind, next)]
 
 
 ## Linia karty z wymaganiami następnego poziomu (po teście na telefonie), np. „Wymaga: Dwór w epoce II”;
@@ -6424,7 +6431,8 @@ func _on_seal_pressed() -> void:
 	if result == BuildQueue.Result.OK:
 		seal_check.prune(grid)
 		hud.message = Lang.t("Uszczelnianie: %s, %s") % [BuildingLook.own_name(kind),
-				Hud.format_time(_build_time(kind, BuildConfig.start_level(kind), grid.ruler_perk, grid.ruler))]
+				Hud.format_time(_build_time(kind, BuildConfig.start_level(kind), grid.ruler_perk, grid.ruler,
+				grid.build_time_cut))]
 		_save()
 	elif result == BuildQueue.Result.NEEDS_TECH:
 		hud.message = _tech_hint(kind)

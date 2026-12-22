@@ -39,6 +39,8 @@ extends RefCounted
 ## TaxCollector.EXCHANGE_CAP_DAYS dób zamiast CAP_DAYS.
 ## G7 Prawo targowe (#449, epoka III, bez ★, wymaga G5): +2% złota Kopalni i Poborcy (TaxCollector.MARKET_PERCENT).
 ## G8 Trójpolówka (#606, epoka III, bez ★, wymaga G5): +25% żywności (PRODUCTION_BONUS), zwykła technologia bez poziomów.
+## G9 Cechy rzemieślnicze (#1249, epoka III, wymaga G7) i G14 Manufaktury (#1251, epoka V, wymaga G9): krótsza budowa
+## (BuildConfig.TECH_TIME_CUT, ADR 0209).
 ## U5 Kodeks rycerski (#606, ADR 0189, epoka III, wymaga U3): próg morale załogi (BattleConfig.MORALE_U5_MIN).
 ## U8 Chorągwie (#609, epoka IV, wymaga U5): +10 morale oddziałów ataku na start bitwy (BattleConfig.MORALE_U8_ATTACKERS).
 ## G15 Bank i weksle (#1041, epoka V, ★ V → VI od #1084, wymaga G33, G13 i G7) pozwala przebudować Kantor na poziomie 13 w Bank:
@@ -190,10 +192,12 @@ const TECHS: Array = [
 	["G32", "Mennica", Branch.ECONOMY, 2, true, ["G31", "G23"], "Odlewnia złota staje się Mennicą: Kopalnia +2 Zł na cykl, warunek przejścia III → IV"],
 	["G7", "Prawo targowe", Branch.ECONOMY, 2, false, ["G5"], "+2% złota Kopalni i Poborcy"],
 	["G8", "Trójpolówka", Branch.ECONOMY, 2, false, ["G5"], "+25% żywności"],
+	["G9", "Cechy rzemieślnicze", Branch.ECONOMY, 2, false, ["G7"], "budowa -10% czasu"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynki Prochownia i Saletrzarnia: proch i saletra"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],
+	["G14", "Manufaktury", Branch.ECONOMY, 4, false, ["G9"], "budowa -3% czasu, razem z Cechami -13%"],
 	["G15", "Bank i weksle", Branch.ECONOMY, 4, true, ["G33", "G13", "G7"], "Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
