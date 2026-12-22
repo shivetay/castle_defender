@@ -34,7 +34,7 @@ enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MO
 ## Perki dodatkowe (poziom 3), do wyboru według tematu generała (KIND_THEME, #1184). Numery dopisujemy na końcu. Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER, HARDENED, PURSUIT, STURDY_ENGINES, BREACH, SHARP_EYE,
-		FULL_QUIVERS, STRONG_HOUSES, WATCHFUL_TOWERS, SONG, COLD_BLOOD, GUNNER }
+		FULL_QUIVERS, STRONG_HOUSES, WATCHFUL_TOWERS, SONG, COLD_BLOOD, GUNNER, SAPPER, TACTICIAN }
 ## Temat perków dodatkowych (#1184, ADR 0178): generałowie o podobnej roli wybierają z tej samej listy.
 enum PerkTheme { INFANTRY, RAID, SIEGE, RANGED, DEFENSE, MORALE }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
@@ -92,23 +92,23 @@ const UNIQUE: Array[bool] = [false, false, false, false, false, false, false, fa
 
 const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek", "Zaprawieni", "Pościg",
 		"Solidne machiny", "Wyłom", "Celne oko", "Zapas strzał", "Mocne domy", "Czujne wieże", "Pieśń", "Zimna krew",
-		"Artylerzysta"]
+		"Artylerzysta", "Saper", "Taktyk"]
 const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał", "+10 morale za budynek/machinę",
 		"Pułapki +30% (obrona)", "Piechota +8% życia", "+15% obrażeń w strzelców", "Inżynieria +10% życia",
 		"+10% obrażeń w umocnienia", "Strzelcy +5% obrażeń", "Strzelcy strzelają 10% szybciej",
 		"Domy +10% wytrz. (obrona)", "Baszty +10% obrażeń (obrona)", "+5 morale na start", "30 s bez utraty morale",
-		"Artyleria ładuje 20% szybciej"]
+		"Artyleria ładuje 20% szybciej", "Podkop i Kontrminy 25% szybciej", "Start z warunkiem: 15 s +10% obrażeń"]
 ## Od której epoki zamku perk da się wybrać (0 = I).
-const PERK_AGE: Array[int] = [0, 1, 2, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 3, 3]
+const PERK_AGE: Array[int] = [0, 1, 2, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 3, 3, 4, 4]
 const THEME_NAMES: Array[String] = ["piechota", "rajd", "oblężenie", "strzelcy", "obrona", "morale"]
-## Perki tematu, po jednym na epokę I–IV (#1184, liczby TYMCZASOWE).
+## Perki tematu, po jednym na epokę I–V (#1184, #1265, liczby TYMCZASOWE).
 const THEME_PERKS: Array[Array] = [
-	[Perk.HARDENED, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD],
-	[Perk.FAST_MARCH, Perk.PURSUIT, Perk.INSPIRED, Perk.COLD_BLOOD],
-	[Perk.STURDY_ENGINES, Perk.BREACH, Perk.INSPIRED, Perk.GUNNER],
-	[Perk.SHARP_EYE, Perk.CAREFUL, Perk.FULL_QUIVERS, Perk.COLD_BLOOD],
-	[Perk.STRONG_HOUSES, Perk.WATCHFUL_TOWERS, Perk.TRAP_MASTER, Perk.GUNNER],
-	[Perk.SONG, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD],
+	[Perk.HARDENED, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN],
+	[Perk.FAST_MARCH, Perk.PURSUIT, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN],
+	[Perk.STURDY_ENGINES, Perk.BREACH, Perk.INSPIRED, Perk.GUNNER, Perk.SAPPER],
+	[Perk.SHARP_EYE, Perk.CAREFUL, Perk.FULL_QUIVERS, Perk.COLD_BLOOD, Perk.TACTICIAN],
+	[Perk.STRONG_HOUSES, Perk.WATCHFUL_TOWERS, Perk.TRAP_MASTER, Perk.GUNNER, Perk.SAPPER],
+	[Perk.SONG, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN],
 ]
 ## Temat każdego rodzaju (Kind). KONTRAKT z serwerem: `private.general_kind_perks()`.
 const KIND_THEME: Array[int] = [
@@ -198,6 +198,11 @@ const WATCHFUL_TOWERS_PERCENT := 110
 const SONG_MORALE := 5
 const COLD_BLOOD_S := 30
 const GUNNER_RATE_PERCENT := 120
+## Perki epoki V (#1265, ADR 0223, TYMCZASOWE). Saper: Podkop ataku i Kontrminy obrony ×1,25. Taktyk (atak): oddział, który
+## rusza po sekundach albo po innym oddziale, ma ×1,1 obrażeń przez TACTICIAN_S sekund od swojego pierwszego trafienia.
+const SAPPER_WORK_PERCENT := 125
+const TACTICIAN_PERCENT := 110
+const TACTICIAN_S := 15
 ## Unikalni generałowie (#826, ADR 0115, TYMCZASOWE): Łucznik, Łucznik refleksyjny i Oszczepnik ×1,15 obrażeń (jednostki
 ## i budynki); Podpalacz ×1,25 obrażeń w budynki; komendant obrony Strażnik bramy: brama ×1,25 wytrzymałości;
 ## Tarczownik dostaje od strzał ×0,8.

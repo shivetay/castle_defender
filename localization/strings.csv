@@ -2814,3 +2814,7 @@ Perk,Perk
 Perk %d,Perk %d
 poz. %d od epoki %s,lvl %d from age %s
 "Poziom 4 jest od epoki IV, a poziom 5 od epoki V. Poziom 4 to tylko krok do poziomu 5, na którym generał wybiera drugi perk z tego samego tematu. W bitwie działają oba.","Level 4 needs age IV and level 5 needs age V. Level 4 is only a step to level 5, where the general picks a second perk from the same theme. Both work in battle."
+Taktyk,Tactician
+Podkop i Kontrminy 25% szybciej,Sapping and Countermines 25% faster
+Start z warunkiem: 15 s +10% obrażeń,Conditional start: +10% damage for 15 s
+"Taktyk wzmacnia oddział, który w planie ataku rusza po sekundach albo po innym oddziale. Premia zaczyna się od pierwszego trafienia tego oddziału.","The Tactician boosts a squad that starts after some seconds or after another squad in the attack plan. The bonus begins with that squad's first hit."

@@ -854,6 +854,8 @@ const GENERAL_PVP_GOLD := "Poziomy od 3 wymagają też złota z łupów w atakac
 const GENERAL_PERK_THEMES := "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działają tylko wybrane. Pierwszy wybór jest darmowy, zmiana kosztuje złoto."
 ## Poziomy 4–5 (#1264, ADR 0222): bramka epoki i drugi perk.
 const GENERAL_LEVELS := "Poziom 4 jest od epoki IV, a poziom 5 od epoki V. Poziom 4 to tylko krok do poziomu 5, na którym generał wybiera drugi perk z tego samego tematu. W bitwie działają oba."
+## Reguła spoza danych (#1265, ADR 0223): kogo i od kiedy wzmacnia Taktyk (Battle._tactician_percent).
+const GENERAL_TACTICIAN := "Taktyk wzmacnia oddział, który w planie ataku rusza po sekundach albo po innym oddziale. Premia zaczyna się od pierwszego trafienia tego oddziału."
 const GENERAL_XP := "Generał zdobywa doświadczenie w bitwach, także jako komendant, gdy zamek zaatakuje inny gracz. Liczba takich obron na dobę ma limit."
 
 
@@ -892,6 +894,7 @@ static func general_entries() -> Array[Entry]:
 	for p in Generals.PERK_NAMES.size():
 		perks.body.append("%s (%s): %s." % [Lang.t(Generals.PERK_NAMES[p]), Ages.age_name(Generals.PERK_AGE[p]),
 				Lang.t(Generals.PERK_DESC[p])])
+	perks.body.append(Lang.t(GENERAL_TACTICIAN))
 	perks.body.append(Lang.t("Generał dowodzi całym atakiem albo całą obroną; jego perki działają na wszystkie oddziały."))
 	perks.body.append(Lang.t(GENERAL_XP))
 	perks.body.append(Lang.t(GENERAL_PVP_GOLD))

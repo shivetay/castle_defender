@@ -109,16 +109,16 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 
 **Pula perków dodatkowych (poziom 3 i 5)**
 
-Perki na poziomie 3 i 5 wybiera się z tematu generała ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]], #1184): każda epoka zamku I–IV dokłada jeden perk, działają tylko wybrane, dwa różne na poziomie 5, pierwszy wybór na każde miejsce jest darmowy, zmiana kosztuje 50 zł. Liczby TYMCZASOWE.
+Perki na poziomie 3 i 5 wybiera się z tematu generała ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]], #1184): każda epoka zamku I–V dokłada jeden perk, działają tylko wybrane, dwa różne na poziomie 5, pierwszy wybór na każde miejsce jest darmowy, zmiana kosztuje 50 zł. Liczby TYMCZASOWE.
 
-| Temat | Generałowie | I | II | III | IV |
-| --- | --- | --- | --- | --- | --- |
-| Piechota | Aren, Hale, Lorn, Piran | Zaprawieni (piechota +8% życia) | Ostrożny | Natchniony | Zimna krew |
-| Rajd | Borr, Evar | Szybki marsz | Pościg (+15% obrażeń w strzelców) | Natchniony | Zimna krew |
-| Oblężenie | Fenn, Iven, Nolt | Solidne machiny (inżynieria i artyleria +10% życia) | Wyłom (+10% obrażeń w umocnienia) | Natchniony | Artylerzysta |
-| Strzelcy | Kael, Maren | Celne oko (strzelcy +5% obrażeń) | Ostrożny | Zapas strzał (strzelcy 10% szybciej) | Zimna krew |
-| Obrona | Cael, Garr, Joren, Osric | Mocne domy (budynki poza umocnieniami +10%) | Czujne wieże (baszty +10% obrażeń) | Mistrz pułapek | Artylerzysta |
-| Morale | Dain | Pieśń (+5 morale na start) | Ostrożny | Natchniony | Zimna krew |
+| Temat | Generałowie | I | II | III | IV | V |
+| --- | --- | --- | --- | --- | --- | --- |
+| Piechota | Aren, Hale, Lorn, Piran | Zaprawieni (piechota +8% życia) | Ostrożny | Natchniony | Zimna krew | Taktyk |
+| Rajd | Borr, Evar | Szybki marsz | Pościg (+15% obrażeń w strzelców) | Natchniony | Zimna krew | Taktyk |
+| Oblężenie | Fenn, Iven, Nolt | Solidne machiny (inżynieria i artyleria +10% życia) | Wyłom (+10% obrażeń w umocnienia) | Natchniony | Artylerzysta | Saper |
+| Strzelcy | Kael, Maren | Celne oko (strzelcy +5% obrażeń) | Ostrożny | Zapas strzał (strzelcy 10% szybciej) | Zimna krew | Taktyk |
+| Obrona | Cael, Garr, Joren, Osric | Mocne domy (budynki poza umocnieniami +10%) | Czujne wieże (baszty +10% obrażeń) | Mistrz pułapek | Artylerzysta | Saper |
+| Morale | Dain | Pieśń (+5 morale na start) | Ostrożny | Natchniony | Zimna krew | Taktyk |
 
 Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały Szybki marsz (wszyscy +1 szybkości) i Ostrożny (wszyscy −15% od strzał). Weteran i Twardy nie mają sensu bez postaci na siatce, a Okrutny czeka na łup z generałem liczony na serwerze. Wódz drużyny: piechota +10% obrażeń i +10 morale całej armii. Koszty MVP (tymczasowe, obniżone 22.11.2026): rekrutacja 50 zł, poziom 2: 100 PD i 80 zł, poziom 3: 300 PD i 150 zł; 20 PD za bitwę, +20 za wygraną. Głównym źródłem złota i PD jest PvP: boty i fale PvE wystarczają najwyżej na poziom 2, poziom 3 tylko za PD i złoto z PvP. Awans robi się w Dworze (Wyszkol) i zużywa PD oraz złoto z zamku. Serwer przy zapisie zamku sprawdza, czy złoto i PD generałów mają pokrycie w łupach, nagrodach fal i bitwach zapisanych na serwerze (anti-cheat).
 
@@ -133,8 +133,8 @@ Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały S
 | Mistrz pułapek | III | wszystkie pułapki obrońcy +30% obrażeń, tylko u komendanta obrony |
 | Artylerzysta | IV | artyleria strony, w obronie także działa w basztach, przeładowuje 20% szybciej |
 | Zimna krew | IV | pierwsze 30 s bitwy oddziały nie tracą morale |
-| Saper | V | podkopy i miny 25% szybsze |
-| Taktyk | V | manewr z warunkiem startu rusza 5 s wcześniej |
+| Saper | V | Podkop ataku i Kontrminy obrony 25% szybciej, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
+| Taktyk | V | atak: oddział, który rusza po sekundach albo po innym oddziale, +10% obrażeń przez 15 s od pierwszego trafienia, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
 | Sztab | VI | aura obejmuje całą siatkę, ale słabsza o połowę |
 
 Powiązane: [[Koncept gry]], [[Jednostki]], [[Manewry i zadania]], [[Drzewko technologiczne]], [[Ekonomia i złoto]]

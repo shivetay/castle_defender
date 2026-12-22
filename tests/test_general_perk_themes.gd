@@ -49,14 +49,14 @@ func test_themes_cover_every_age() -> bool:
 	assert_eq(Generals.PERK_DESC.size(), Generals.PERK_NAMES.size(), "opis każdego perka")
 	var used := {}
 	for perks: Array in Generals.THEME_PERKS:
-		assert_eq(perks.map(func(p: int) -> int: return Generals.PERK_AGE[p]), [0, 1, 2, 3], "po jednym na epokę I–IV")
+		assert_eq(perks.map(func(p: int) -> int: return Generals.PERK_AGE[p]), [0, 1, 2, 3, 4], "po jednym na epokę I–V")
 		for p: int in perks:
 			used[p] = true
 	assert_eq(used.size(), Generals.PERK_NAMES.size(), "każdy perk w jakimś temacie")
 	for k in Generals.count():
 		for age in 4:
 			assert_eq(Generals.perks_for(k, age).size(), age + 1, "rodzaj %d w epoce %d" % [k, age])
-	assert_eq(Generals.perks_for(G.MOUND_BUILDER, 5).size(), 4, "epoka V jeszcze nic nie dokłada")
+	assert_eq(Generals.perks_for(G.MOUND_BUILDER, 5).size(), 5, "epoka VI jeszcze nic nie dokłada")
 	return true
 
 

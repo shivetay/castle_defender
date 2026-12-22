@@ -1330,6 +1330,9 @@ w sekcji „Następny etap”.
 - **Poziomy generała 4 i 5** (#1264, ADR 0222): poziom 4 od epoki zamku IV (500 PD, 250 złota), poziom 5 od epoki V (800 PD,
   400 złota), PD i złoto tylko z PvP. Na poziomie 5 generał wybiera drugi perk z tego samego tematu. Migracja
   `general_levels_4_5` idzie przed wydaniem gry, bo bez niej serwer cofa poziom do 3. Liczby tymczasowe.
+- **Perki epoki V** (#1265, ADR 0223): Saper (oblężenie i obrona) przyspiesza Podkop i Kontrminy o 25%, Taktyk (pozostałe
+  tematy) daje oddziałowi, który rusza po warunku, +10% obrażeń przez 15 s od pierwszego trafienia. Migracja
+  `general_perks_age_v` idzie przed wydaniem gry. Liczby tymczasowe.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
   i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
