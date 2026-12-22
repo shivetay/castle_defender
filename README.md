@@ -1269,6 +1269,9 @@ w sekcji „Następny etap”.
   dwóch na kratce, strzały zadają im 60%, a od V.5 44%. Nie schodzą za wrogiem, a z Odwrotem wycofują się przez bramę, gdy
   wróg jest 2 kratki od nich. Limit z Dworu: od 6 kratek na V.1 do 14 na V.5. Migracja `covered_way` idzie przed wydaniem
   gry, a wydanie dostaje nowy `sim_version` i pack weryfikacji przed APK.
+- **Zamki-boty epoki V z nowymi dziełami** (#1306, ADR 0211, progi tymczasowe): zamki 85–100 mają przed fosą Drogę krytą,
+  a na niej do 6 Muszkieterów z załogi, którzy wycofują się do donżonu, a zamki 89–100 także Rawelin na boku bez bramy.
+  Liczebność załogi, łup i zamki 1–84 się nie zmieniają. Bez migracji, z nowym `sim_version` i packiem weryfikacji przed APK.
 - **Szpital i namiot medyka** (#642, ADR 0194, liczby tymczasowe): po U7 (epoka III, wymaga U2 i U13) staje jeden Szpital,
   który szkoli namioty medyka za drewno, złoto, zioła i opatrunki. Zamek ma ich najwyżej 3, poza limitem armii. W Składzie
   wyprawy gracz zaznacza, czy namiot jedzie z atakiem: po wygranej wraca 25% poległych zamiast 10%, a po przegranej namiot
