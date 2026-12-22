@@ -109,7 +109,7 @@ w sekcji „Następny etap”.
   z zapasem 6 h. Limity z poziomu Dworu (armia, pułapki, garnizon, magazyn) biorą się więc tylko z przyjętej zabudowy.
   Badania, wojsko i towary (#281, migracja `army_research_goods_sanity`): zapis z technologią bez wymagań albo
   z późniejszej epoki, z jednostką bez technologii albo z późniejszej epoki i z towarem ponad zbrojownię jest
-  odrzucany. Technologii może przybyć najwyżej tyle, ile zbada jeden badacz, jednostek tyle, ile wyszkolą
+  odrzucany. Technologii może przybyć najwyżej tyle, ile zbada jeden badacz (z U10 dwóch), jednostek tyle, ile wyszkolą
   budynki rekrutacji (każdy rodzaj budynku osobno, równolegle), a towarów tyle, ile dadzą wytwórcy, na zegarze
   serwera od poprzedniego zapisu. Czas na badanie, szkolenie i cykl w toku przechodzi jako kredyt (tolerancja
   5 minut łącznie, jak przy budowie). Armia ponad limit miejsc jest odrzucana tylko wtedy, gdy urosła (powrót
@@ -689,7 +689,7 @@ w sekcji „Następny etap”.
   (`Battle.doctrine_percent`), a poziom atakującego przychodzi z serwera w `techs` jako „A1:3”. Bazowe liczby
   (epoka I: 100 Dr 50 Ka 50 Ży, 1 min) są tymczasowe. Serwer liczy wydatki tym samym wzorem
   (`supabase/migrations/20261126065622_research_fixed_cost.sql`).
-- `scripts/world/research.gd` (`Research`): zbadane technologie i jedno badanie naraz. Badanie wymaga
+- `scripts/world/research.gd` (`Research`): zbadane technologie i jedno badanie naraz (z U10 dwa). Badanie wymaga
   epoki i zbadanych zależności, koszt schodzi przy starcie, a koniec liczy się z zegara, także w tle.
   Kolejka budowy kończy budowy i badanie w porządku czasu, więc premia liczy się od chwili zbadania.
   Badanie wymaga też gotowego budynku badań swojej gałęzi (#165, `ResearchConfig.BRANCH_BUILDINGS`):
@@ -1305,6 +1305,9 @@ w sekcji „Następny etap”.
   naraz, w dowolnym zestawie, także z Dworem. Czekających miejsc jest tyle co dotąd (2 w toku + 3 + do 4 kupionych). Skrócenie
   budowy bierze tę, której zostało więcej czasu. Migracja `second_site` idzie przed wydaniem gry, bo bez niej serwer
   odrzuca drugą budowę (`build_too_fast`, `queue_full`).
+- **Kwatermistrzostwo** (#1253, ADR 0217): technologia U10 (epoka III, po U6, koszt i czas ×3, TYMCZASOWE) daje dwa badania
+  naraz, także z jednej gałęzi, ze wspólną kolejką czekających. Drugie badanie jest w zapisie jako `research.active2`.
+  Migracja `quartermasters` idzie przed wydaniem gry, bo bez niej serwer nie zna kosztu drugiego badania i odrzuca zapis.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
   i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem

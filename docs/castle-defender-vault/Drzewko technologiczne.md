@@ -7,7 +7,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 ## Zasady badań
 - Każda gałąź ma swój budynek badań: Atak — budynek główny, od epoki I Kwatery (także w V i VI, [[ADR/0213-rezygnacja-z-arsenalu|ADR 0213]]); Obrona — budynek główny; Gospodarka — budynek główny (w epoce III też Dwór; Targ nie jest budynkiem badań, [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]); Użyteczne — budynek główny, od epoki II Kaplica, od IV Szpital ([[ADR/0199-szpital-poziom-16-ranni-i-badania|ADR 0199]]); Specjalne — Wieża ogniowa, od epoki II Dom zwiadowców, od VI Sztab.
 - Ukryte technologie za złoto to alternatywna ścieżka (inny styl gry, ten sam budżet siły, bez ★): propozycja w [[Ekonomia i złoto]].
-- Naraz trwa 1 badanie; drugie miejsce daje technologia U10 Kwatermistrzostwo. Za trwającym badaniem czeka kolejka: 1 miejsce za darmo i do 4 dokupionych za złoto, tylko technologie z już zbadanymi wymaganiami ([[ADR/0102-kolejka-badan-z-miejscami-za-zloto|ADR 0102]]).
+- Naraz trwa 1 badanie; drugie miejsce daje od epoki III technologia U10 Kwatermistrzostwo ([[ADR/0217-kwatermistrzostwo-w-epoce-iii|ADR 0217]]). Za trwającymi badaniami czeka wspólna kolejka: 1 miejsce za darmo i do 4 dokupionych za złoto, tylko technologie z już zbadanymi wymaganiami ([[ADR/0102-kolejka-badan-z-miejscami-za-zloto|ADR 0102]]).
 - Koszt i czas badań zależą od epoki, miejsca w drzewku i gałęzi: im dłuższy łańcuch wymagań i im więcej technologii po drodze, tym drożej i dłużej; kluczowa ★ ×1,5; skład surowców według gałęzi ([[ADR/0125-koszt-i-czas-badan-z-miejsca-w-drzewku|ADR 0125]], #954). Złoto kosztują tylko technologie wymagane do przejścia epoki: 5 zł w II, 10 w III, 15 w IV ([[ADR/0175-badania-bez-zlota-poza-przejsciem-epoki|ADR 0175]]).
 - Kolumna „Wymaga” podaje kody technologii, które trzeba zbadać wcześniej. Technologii z wyższej epoki nie da się badać przed przejściem do niej ani bez odblokowanych prerequisite / blokujących. Technologia z wyższej epoki jest w grze ukryta do przejścia, także po zbadaniu wymagań; zbadana zostaje widoczna ([[ADR/0052-widocznosc-tresci-do-epoki-gracza|ADR 0052]], #562).
 - Morale (0–100) wpływa na bitwę: przy morale poniżej 30 oddział wycofuje się sam, powyżej 80 dostaje +10% obrażeń.
@@ -171,7 +171,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | U7 | Szpital | III | budynek Szpital, który szkoli namiot medyka: zabrany na wygrany atak dodaje 15 punktów do procentu rannych; 30% rannych daje Szpital od poziomu 16 (#642, [[ADR/0194-szpital-i-namiot-medyka\|ADR 0194]]; #617, [[ADR/0199-szpital-poziom-16-ranni-i-badania\|ADR 0199]]) | U2, U13 |
 | U8 | Chorągwie | IV | +10 morale wszystkich oddziałów ataku na start bitwy (PvP i boty), załoga nic nie dostaje (#609) | U5 |
 | U9 | Musztra | V | manewry wykonywane 15% szybciej | U8 |
-| U10 | Kwatermistrzostwo | V | drugie miejsce na badania | U6 |
+| U10 | Kwatermistrzostwo | III | 2 badania jednocześnie; koszt i czas ×3 (#1253, [[ADR/0217-kwatermistrzostwo-w-epoce-iii\|ADR 0217]]) | U6 |
 | U11 | Chirurgia polowa | VI | 50% rannych wraca | U7 |
 | U12 | Ordre de bataille | VI | +1 oddział w planie ataku | U9 |
 
