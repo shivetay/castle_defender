@@ -1699,7 +1699,7 @@ func _tick() -> void:
 		_refresh_terrain()
 		queue_redraw()
 	if not queue.orders.is_empty():
-		hud.queue_text = Hud.format_time(queue.remaining_ms(queue.orders[0].building_id, now))
+		hud.queue_text = Hud.format_time(queue.remaining_ms(queue.next_done().building_id, now))
 		if queue.orders.size() > 1:
 			hud.queue_text += " +%d" % (queue.orders.size() - 1)
 	if not done.is_empty() or checked or scouted != null:

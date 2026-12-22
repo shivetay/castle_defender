@@ -118,6 +118,7 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.grid.build_time_cut = BuildConfig.time_cut(s.research)
 	# kolejka po perku i technologiach: wczytanie wydłuża stare zlecenie Dworu do obecnego czasu z nimi (#1028)
 	s.queue = BuildQueue.new()
+	s.queue.set_builders(BuildConfig.builders(s.research), now_ms)
 	s.skipped += s.queue.load_data(d.get("queue", {}) as Dictionary, s.grid, now_ms)
 	# zasięg strefy obrony z O25 Wysunięte straże (#342)
 	s.grid.reach_level = DefensePlan.reach_level(s.research)

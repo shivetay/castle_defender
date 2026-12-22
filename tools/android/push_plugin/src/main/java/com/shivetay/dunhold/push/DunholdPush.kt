@@ -37,8 +37,8 @@ class DunholdPush(godot: Godot) : GodotPlugin(godot) {
         private const val PERMISSION_REQUEST = 3030
         const val CHANNEL_ATTACKS = "attacks"
         const val CHANNEL_BUILD = "build"
-        /** Najwięcej zaplanowanych powiadomień o budowie (kolejka: 1 w budowie + 3 czekające). */
-        const val BUILD_SLOTS = 8
+        /** Najwięcej zaplanowanych powiadomień o budowie (kolejka: 2 w budowie z technologią U6 + 3 czekające + 4 dokupione). */
+        const val BUILD_SLOTS = 9
     }
 
     private var initialized = false

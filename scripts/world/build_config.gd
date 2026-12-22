@@ -312,8 +312,10 @@ const NEW_BUILDING_TIME_PERCENT := 200
 const SEGMENT_MAX := 3
 const SEGMENT_GOLD: Array[int] = [0, 1, 3]
 
-## Kolejka budowy: jeden budowniczy, a za nim do 3 czekających zleceń.
+## Kolejka budowy: jeden plac budowy, z U6 Drugi plac budowy (#1250, ADR 0216) dwa, a za nimi do 3 czekających zleceń.
 const BUILDERS := 1
+const MAX_BUILDERS := 2
+const SECOND_SITE_TECH := "U6"
 const MAX_WAITING := 3
 ## Dodatkowe miejsca czekające za złoto (#447, ADR 0042), od epoki I, na stałe: pierwsze za SLOT_GOLD_FIRST,
 ## każde kolejne o SLOT_GOLD_PERCENT procent poprzedniej ceny (w dół), czyli 100, 125, 156, 195 (razem 576).
@@ -440,6 +442,11 @@ static func time_cut(research: Research) -> int:
 		if research != null and research.is_done(code):
 			cut += TECH_TIME_CUT[code]
 	return cut
+
+
+## Ile budów trwa naraz ze zbadanymi technologiami. Serwer liczy tak samo (`private.builders`).
+static func builders(research: Research) -> int:
+	return MAX_BUILDERS if research != null and research.is_done(SECOND_SITE_TECH) else BUILDERS
 
 
 ## Czas budowy poziomu `level` (narastająco) w milisekundach.
