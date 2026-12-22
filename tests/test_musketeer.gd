@@ -1,6 +1,6 @@
 extends TestCase
 ## Muszkieter epoki V (#963, ADR 0135): piechota strzelecka z Placu łuczniczego (A15 Muszkiet) z muszkietem od Puszkarza,
-## kulami i prochem. Przeładowuje wolno jak Hakownik, salwy jeszcze nie ma (#1001). Następca Hakownika, który zostaje
+## kulami i prochem. Przeładowuje wolno jak Hakownik, strzela salwą oddziału (#1001, test_squad_volley). Następca Hakownika, który zostaje
 ## do szkolenia (ADR 0062), więc Kusznik → Hakownik → Muszkieter. Bez towarów nie ma rekrutacji, epoka IV i brak A15
 ## blokują. Muszkiet powstaje od poziomu 21 z żelaza i drewna. Ten sam seed daje tę samą bitwę.
 
@@ -142,10 +142,10 @@ func test_evolution_keeps_arquebusier() -> bool:
 	return true
 
 
-## Przeładowanie jak Hakownik, pocisk prosty jak bełt; salwy nie ma (#1001), w obronie nie zużywa strzał ani bełtów.
-func test_reload_like_arquebusier_without_volley() -> bool:
+## Przeładowanie jak Hakownik, pocisk prosty jak bełt; bez salwy Hajduka (po strzale zostaje strzelcem), w obronie nie zużywa strzał ani bełtów.
+func test_reload_like_arquebusier() -> bool:
 	assert_true(BattleConfig.SLOW_RELOAD_UNITS.has(U.MUSKETEER), "wolne przeładowanie")
-	assert_true(not BattleConfig.VOLLEY_UNITS.has(U.MUSKETEER), "bez salwy (#1001)")
+	assert_true(not BattleConfig.VOLLEY_UNITS.has(U.MUSKETEER), "bez salwy Hajduka")
 	var b := _battle([[U.MUSKETEER, 1]], [[U.HAJDUK, 1]])
 	assert_eq(b.reload_ticks(U.MUSKETEER), b.reload_ticks(U.ARQUEBUSIER), "przeładowanie jak Hakownik")
 	assert_eq(BattleEffects.missile_for(U.MUSKETEER), BattleEffects.Missile.BOLT, "pocisk prosty jak bełt")

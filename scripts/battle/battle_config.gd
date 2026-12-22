@@ -228,6 +228,14 @@ const CHARGE_UNBREAKABLE: Array[int] = [UnitTypes.Unit.HUSSAR]
 ## VOLLEY_MELEE_RANGE. Jedna salwa na jednostkę w bitwie. Ostrzału (AttackPlan) nie umieją. TYMCZASOWE.
 const VOLLEY_UNITS: Array[int] = [UnitTypes.Unit.HAJDUK]
 const VOLLEY_MELEE_RANGE := 1
+## Salwa oddziału (#1001, ADR 0225), TYMCZASOWE: strzelcy z tych jednostek w jednym oddziale strzelają do jednostek
+## w tym samym kroku (Battle._fire_volleys), w ataku i w obronie. Nabity czeka najwyżej SQUAD_VOLLEY_WAIT_TICKS na tych,
+## którzy zdążą w tym czasie nabić; od SQUAD_VOLLEY_MIN luf naraz strzał zadaje SQUAD_VOLLEY_PERCENT%. Nie dotyczy
+## budynków, bagnetu i mokrego prochu.
+const SQUAD_VOLLEY_UNITS: Array[int] = [UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.FUSILIER]
+const SQUAD_VOLLEY_MIN := 4
+const SQUAD_VOLLEY_PERCENT := 115
+const SQUAD_VOLLEY_WAIT_TICKS := TICK_HZ
 ## Strzelec wyborowy (#964, ADR 0136): spośród żywych wrogów w swoim zasięgu (Battle.range_of) celuje najpierw
 ## w machinę oblężniczą albo działo (SNIPER_PRIORITY_MACHINES, bez jadących w Wieży oblężniczej), potem w strzelca
 ## (klasa strzelecka), a dopiero bez nich w najbliższego wroga jak inni. Przy remisie bliższy, potem niższe id.

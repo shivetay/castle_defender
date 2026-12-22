@@ -168,7 +168,7 @@ const UNITS: Array = [
 	["Gwardzista z partyzaną", C.HEAVY, 4, 150, 24, 2, 2, "A57", K.WARBAND_HOUSE, {R.FOOD: 20},
 			{G.CUIRASS: 1, G.PARTISAN: 1}],
 	# Strzelecka epoki V (#963, ADR 0135): statystyki z notatki Jednostki. Muszkiet od Puszkarza (3 żelaza pośrednio),
-	# kule i proch jak u Hakownika, przeładowanie też (BattleConfig.SLOW_RELOAD_UNITS). Salwy jeszcze nie ma (#1001).
+	# kule i proch jak u Hakownika, przeładowanie też (BattleConfig.SLOW_RELOAD_UNITS). Strzela salwą oddziału (#1001).
 	# Szkoli go Plac łuczniczy (ADR 0213). Ewolucja Hakownika (EVOLUTIONS). Żywność i towary TYMCZASOWE.
 	["Muszkieter", C.RANGED, 4, 55, 30, 6, 2, "A15", K.ARCHERY_RANGE, {R.FOOD: 24},
 			{G.MUSKET: 1, G.BULLET: 15, G.POWDER: 3}],
