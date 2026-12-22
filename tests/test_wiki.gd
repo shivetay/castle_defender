@@ -510,6 +510,8 @@ func test_class_entries() -> bool:
 	var horns := _text(_find(classes, "Rogi bojowe"))
 	assert_true(horns.contains("o 20%") and horns.contains("Rezerwa, Wypad konnicy i Na machiny") and horns.contains("W ataku nie działa"),
 			"hasło Rogi bojowe (#1250)")
+	var drill := _text(_find(classes, "Musztra"))
+	assert_true(drill.contains("o 15%") and drill.contains("Podkopu") and drill.contains("W obronie nie działa"), "hasło Musztra (#1252)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")

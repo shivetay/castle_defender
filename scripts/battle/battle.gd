@@ -816,7 +816,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8", "U9"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -877,11 +877,22 @@ func _base_step(f: Fighter) -> int:
 			@warning_ignore("integer_division")
 			step_len = step_len * Generals.HUNTSMAN_FLANK_SPEED_PERCENT / 100
 	if f.side == Side.DEFENDER and has_tech(Side.DEFENDER, "U4") and _answers_horn(f):
-		# krok to kilka podjednostek, więc ułamek przechodzi na następne ticki: średnio dokładnie HORNS_SPEED_PERCENT
-		var pace := step_len * BattleConfig.HORNS_SPEED_PERCENT
-		@warning_ignore("integer_division")
-		step_len = pace * (tick + 1) / 100 - pace * tick / 100
+		step_len = _paced(step_len, BattleConfig.HORNS_SPEED_PERCENT)
+	if _drilled(f.side) and not routed(f):
+		step_len = _paced(step_len, BattleConfig.DRILL_PERCENT)
 	return step_len
+
+
+## `amount` na tick razy `percent`%. To kilka jednostek, więc ułamek przechodzi na następne ticki: średnio dokładnie procent.
+func _paced(amount: int, percent: int) -> int:
+	var pace := amount * percent
+	@warning_ignore("integer_division")
+	return pace * (tick + 1) / 100 - pace * tick / 100
+
+
+## Czy oddziały strony `side` maszerują i pracują szybciej z Musztry (U9, #1252, ADR 0219): tylko atakujący.
+func _drilled(side: int) -> bool:
+	return side == Side.ATTACKER and has_tech(side, "U9")
 
 
 ## Czy załoga wykonuje zadanie, które przyspieszają Rogi bojowe (U4, #1250): Rezerwa, Wypad konnicy i Na machiny zawsze,
@@ -3665,7 +3676,7 @@ func _order_ladders(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 ## Ile ticków wspina się po drabinie `f`: LADDER_CLIMB_S, a z żywym Drabiniarzem swojej strony najwyżej
 ## LADDERMAN_RADIUS kratek od niej LADDER_CLIMB_FAST_S (#105, ADR 0046). Drab wspina się w CLIMBER_PERCENT% tego
-## czasu (#623, ADR 0075).
+## czasu (#623, ADR 0075), a z Musztrą (U9) wspinaczka jest krótsza.
 func climb_ticks(f: Fighter) -> int:
 	var ticks := BattleConfig.LADDER_CLIMB_S * BattleConfig.TICK_HZ
 	var r := BattleConfig.LADDERMAN_RADIUS * BattleConfig.SUB
@@ -3677,6 +3688,9 @@ func climb_ticks(f: Fighter) -> int:
 	if BattleConfig.CLIMBER_UNITS.has(f.unit):
 		@warning_ignore("integer_division")
 		ticks = ticks * BattleConfig.CLIMBER_PERCENT / 100
+	if _drilled(f.side):
+		@warning_ignore("integer_division")
+		ticks = ticks * 100 / BattleConfig.DRILL_PERCENT
 	return ticks
 
 
@@ -4085,8 +4099,10 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	if _touches(f.cell(), seg.rect):
 		f.target = 0
-		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) \
-				+ (BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(f.unit) else 1)
+		var work := BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(f.unit) else 1
+		if _drilled(f.side):
+			work = _paced(work, BattleConfig.DRILL_PERCENT)
+		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) + work
 		if mine_work[seg.id] >= mine_ticks(seg.kind):
 			_destroy(seg)
 			_sq_done[key] = true
@@ -4584,12 +4600,12 @@ func _ride(f: Fighter) -> void:
 		_unload(f, tower, wall)
 
 
-## Wysiadanie z Wieży `tower` przy murze `wall`: pierwszy raz SIEGE_TOWER_UNLOAD_S po dotknięciu muru, potem jeden
+## Wysiadanie z Wieży `tower` przy murze `wall`: pierwszy raz unload_ticks() po dotknięciu muru, potem jeden
 ## piechur co tyle sekund (kto pierwszy w kolejności jednostek; ci z Wieży przed tymi, którzy szli obok). `f` schodzi
 ## za mur jak po drabinie (_landing od strony Wieży), a zadanie oddziału jest wykonane. True, gdy wysiadł. Bez wolnej
 ## kratki za murem nikt nie wysiada.
 func _unload(f: Fighter, tower: Fighter, wall: Structure) -> bool:
-	var wait := BattleConfig.SIEGE_TOWER_UNLOAD_S * BattleConfig.TICK_HZ
+	var wait := unload_ticks()
 	if not _tower_next.has(tower.id):
 		_tower_next[tower.id] = tick + wait
 	if tick < _tower_next[tower.id]:
@@ -4604,6 +4620,13 @@ func _unload(f: Fighter, tower: Fighter, wall: Structure) -> bool:
 	_sq_done[_squad_key(f.side, f.squad)] = true
 	_tower_next[tower.id] = tick + wait
 	return true
+
+
+## Co ile ticków wysiada piechur z Wieży oblężniczej: SIEGE_TOWER_UNLOAD_S, z Musztrą (U9) krócej.
+func unload_ticks() -> int:
+	var ticks := BattleConfig.SIEGE_TOWER_UNLOAD_S * BattleConfig.TICK_HZ
+	@warning_ignore("integer_division")
+	return ticks * 100 / BattleConfig.DRILL_PERCENT if _drilled(Side.ATTACKER) else ticks
 
 
 ## Najbliższa `f` żywa Wieża oblężnicza z oddziału atakującego `squad` (przy remisie pierwsza) albo null.

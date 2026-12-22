@@ -687,6 +687,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(battle_end_entry())
 	out.append(morale_entry())
 	out.append(horns_entry())
+	out.append(drill_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -730,6 +731,15 @@ static func horns_entry() -> Entry:
 	e.body.append(Lang.t("Badanie Rogi bojowe (epoka II) przyspiesza załogę o %d%% przy zadaniach Rezerwa, Wypad konnicy i Na machiny.")
 			% (BattleConfig.HORNS_SPEED_PERCENT - 100))
 	e.body.append(Lang.t("Przy zadaniu Odwrót do donżonu działa od chwili odwrotu, a przy Gaszeniu pożarów, gdy obok Studni płonie budynek. W ataku nie działa."))
+	return e
+
+
+## Musztra (U9, #1252, ADR 0219): co przyspiesza w ataku (Battle._drilled).
+static func drill_entry() -> Entry:
+	var e := Entry.new(Lang.t("Musztra"), -1)
+	e.body.append(Lang.t("Badanie Musztra (epoka V) przyspiesza o %d%% marsz twoich oddziałów w ataku, przy każdym manewrze.")
+			% (BattleConfig.DRILL_PERCENT - 100))
+	e.body.append(Lang.t("Szybciej idzie też praca: kopanie Podkopu, wspinaczka po drabinach i wysiadanie z Wieży oblężniczej. Przeładowanie i czas startu z planu się nie zmieniają. W obronie nie działa."))
 	return e
 
 
