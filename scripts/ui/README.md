@@ -37,6 +37,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
 | `news_panel.gd` | Tablica (#707, ADR 0085): modal z zakładką Wieści, lista z datą, treść wieści, Wróć; otwarcie oznacza wieści jako obejrzane |
 | `scout_panel.gd` | Zwiady z karty Stanicy zwiadu: zwiad w drodze z czasem powrotu i paskiem, pod nim raporty od najnowszego |
+| `damage_panel.gd` | Zniszczenia z karty Kasztelanii (#711): ruiny po ataku PvP z procentem i czasem odbudowy, dotyk pokazuje budynek |
 | `scout_notice.gd` | Okno nowego raportu zwiadu z oka przy portrecie: cel, wynik, Atakuj i Odrzuć |
 | `stats_panel.gd` | Statystyki z karty Dworu (#564): zakładki Gospodarka, Zbrojownia i Wojsko, wiersze liczone z danych zamku, odświeżane co sekundę |
 | `ruler_panel.gd` | Widok władcy z portretu: okienko w ramce epoki ze wstęgą z imieniem, portret na tarczy herbowej, perk z badań pod listwą, Poczta i Zamknij w górnych rogach okienka, na dole „Wybierz władcę” albo „Draft władców” (#32, #658, #673, #871) |

@@ -286,7 +286,7 @@ const BATTLE: Array = [
 ## Zamknij na kartach budynków (#770: dwie jasne, heblowane deski zbite na krzyż żelaznym gwoździem, „zabite deskami”),
 ## a od #758 reszta przycisków kart: Oblężenie (drewniana drabina pod kamiennymi blankami), Wyprawa (czerwony proporzec
 ## na drzewcu), Ranking (złoty puchar), Sprawdź (lupa w kamiennej oprawie), Domknij (złota kłódka) i Kwatera
-## weteranów (kamienny hełm z nosalem i czerwonym pióropuszem).
+## weteranów (kamienny hełm z nosalem i czerwonym pióropuszem). Zniszczenia (#711): kamienny mur z wyrwą.
 const ACTION_SCOUT := 0
 const ACTION_PLAN := 1
 const ACTION_BACK := 2
@@ -302,6 +302,7 @@ const ACTION_RANKING := 11
 const ACTION_CHECK := 12
 const ACTION_SEAL := 13
 const ACTION_VETERANS := 14
+const ACTION_DAMAGE := 15
 const ACTION: Array = [
 	["............", "............", "...xxxxxx...", ".xxiLLLLixx.", "xiiLSSSSsiix", "xiLSSxxSSsix",
 	 "xiLSSxiSSsix", "xiisSSSSsiix", ".xxisssssxx.", "...xxxxxx...", "............", "............"],
@@ -333,6 +334,8 @@ const ACTION: Array = [
 	 ".xTiTTTttyx.", ".xTTTxxttyx.", ".xTTTxxttyx.", ".xTTttxtyyx.", ".xtttttyyyx.", ".xxxxxxxxxx."],
 	[".....xx.....", "....xaax....", "...xxRaxx...", "..xfiEEEex..", ".xfiEEEEeex.", ".xfEEEEEeex.",
 	 ".xEEEeEEeex.", ".xxxxEexxxx.", ".xEEx..xeex.", ".xEex..xeex.", "..xx....xx..", "............"],
+	["............", "xxx......xxx", "xfx......xfx", "xfxxx....xfx", "xfEex...xxEx", "xxxxxx..xxxx",
+	 "xEExEex.xEex", "xEexEexxxEex", "xxxxxxxxxxxx", "xEEexEEexEex", "xEeexEeexeex", "xxxxxxxxxxxx"],
 ]
 
 ## Ikony 12×12 Ustawień (#673), w stylu HUD_MENU (róg z obrysem SHADOW, żeby odcinał się od drewna), w kolejności SETTINGS_*: dźwięk wł. (róg z falami), dźwięk

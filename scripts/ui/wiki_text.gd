@@ -69,6 +69,9 @@ const SHOW_KIND_TEXT := "Pokaż wszystkie na karcie budynku albo Pokaż w panelu
 const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fal w ciągu doby. Okno Oblężenia pokazuje, ile nagród już było i za ile wróci następna. Bez nagrody też możesz walczyć dalej."
 ## Paczki złota za pieniądze (#894, ADR 0167) w haśle Targu.
 const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę."
+## Kasztelania (#711, ADR 0226): lista ruin i odcinki bez Kontrmin.
+const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie."
+const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
@@ -418,6 +421,9 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(PURCHASE_TEXT))
 	if kind == BuildingTypes.Kind.WATCHTOWER:
 		out.append(Lang.t(WAVE_LIMIT_TEXT))
+	if kind == BuildingTypes.Kind.SEAL_HOUSE:
+		out.append(Lang.t(DAMAGE_LIST_TEXT))
+		out.append(Lang.t(MINE_RISK_TEXT))
 	if kind == BuildingTypes.Kind.WAREHOUSE:
 		out.append(Lang.t(GUARD_AD_TEXT) % [AdNet.GUARD_HOURS, AdNet.GUARD_PROTECTED_PERCENT, BattleResult.PROTECTED_PERCENT])
 	if RecruitmentConfig.ARMY_PER_LEVEL.has(kind):
@@ -754,6 +760,7 @@ static func countermine_entry() -> Entry:
 			% BattleConfig.COUNTERMINE_RADIUS)
 	e.body.append(Lang.t("Zniszczony podkop rani kopiących, a tego odcinka nie da się już podkopać w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.")
 			% BattleConfig.SAPPER_MINE_RATE)
+	e.body.append(Lang.t(MINE_RISK_TEXT))
 	return e
 
 

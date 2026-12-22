@@ -241,7 +241,7 @@ static func _card(hud: Hud, view: Vector2, pressed: int) -> void:
 
 ## Ikony przycisków kart bez osobnych stanów (#758): Generałowie (buława), Statystyki (wykres), Oblężenie (drabina
 ## pod blankami), Wyprawa (proporzec), Ranking (puchar), Sprawdź (lupa), Domknij (kłódka), Kwatera weteranów (hełm),
-## Zwiady (oko, jak Zwiad w Wyprawie), Pokaż wszystkie (lupa, #1224; nigdy obok Sprawdź, bo Komenda umocnień jest jedna).
+## Zwiady (oko, jak Zwiad w Wyprawie), Zniszczenia (wyrwa w murze, #711), Pokaż wszystkie (lupa, #1224; nigdy obok Sprawdź, bo Komenda umocnień jest jedna).
 const CARD_ICONS := {
 	Hud.CardButton.GENERALS: PixelIcons.ACTION_GENERALS,
 	Hud.CardButton.STATS: PixelIcons.ACTION_STATS,
@@ -253,6 +253,7 @@ const CARD_ICONS := {
 	Hud.CardButton.VETERANS: PixelIcons.ACTION_VETERANS,
 	Hud.CardButton.SCOUTS: PixelIcons.ACTION_SCOUT,
 	Hud.CardButton.SHOW_ALL: PixelIcons.ACTION_CHECK,
+	Hud.CardButton.DAMAGE: PixelIcons.ACTION_DAMAGE,
 }
 
 

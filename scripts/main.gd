@@ -72,6 +72,9 @@ const KEEP_INFO := "Cel ataku, strzela ze strzelcem"
 const MARKET_INFO := "Darmowe oferty w Sklepie, z odnowieniem"
 ## Opis karty Komendy umocnień (#199), gdy nie trwa Sprawdź i nie ma wyniku.
 const SEAL_HOUSE_INFO := "Sprawdź szczelność umocnień"
+const MINE_RISK_INFO := "Złote odcinki bez Kontrmin: %d"
+const MINE_SAFE_INFO := "Kontrminy pilnują całego muru"
+const DAMAGE_MESSAGE := "Ruiny odbudowują się same"
 ## Opis karty Chaty tropicieli (#28), gdy nie ma misji ani raportu.
 const SCOUT_HOUSE_INFO := "Zwiad wysyłasz z ekranu Wyprawy"
 ## Karta Komendy, gdy gracz wskazał lukę (#199).
@@ -241,6 +244,7 @@ var generals_panel: GeneralsPanel
 var stats_panel: StatsPanel
 ## Zwiady z karty Stanicy zwiadu: zwiad w drodze i raporty.
 var scout_panel: ScoutPanel
+var damage_panel: DamagePanel
 ## Okno nowego raportu zwiadu z oka przy portrecie (Atakuj, Odrzuć).
 var scout_notice: ScoutNotice
 var ruler_panel: RulerPanel
@@ -738,6 +742,12 @@ func _ready() -> void:
 	layer.add_child(scout_panel)
 	scout_panel.closed.connect(_on_overlay_closed)
 	hud.scouts_pressed.connect(_on_scouts_opened)
+	damage_panel = DamagePanel.new()
+	damage_panel.visible = false
+	layer.add_child(damage_panel)
+	damage_panel.closed.connect(_on_overlay_closed)
+	damage_panel.focus_requested.connect(_on_queue_focus)
+	hud.damage_pressed.connect(_on_damage_opened)
 	scout_notice = ScoutNotice.new()
 	layer.add_child(scout_notice)
 	scout_notice.attack_requested.connect(_on_scout_attack)
@@ -1651,6 +1661,8 @@ func _tick() -> void:
 		queue_panel.now_ms = now
 	if scout_panel != null:
 		scout_panel.now_ms = now
+	if damage_panel != null:
+		damage_panel.now_ms = now
 	var trained := recruitment.update(now)
 	for unit in trained:
 		hud.message = Lang.t("Wyszkolono: %s") % UnitLook.own_name(unit)
@@ -4400,6 +4412,18 @@ func _on_scouts_opened() -> void:
 	queue_redraw()
 
 
+## Zniszczenia z karty Kasztelanii (#711): ruiny po ataku PvP z czasem odbudowy.
+func _on_damage_opened() -> void:
+	_tick()
+	_selected_id = 0
+	hud.hide_card()
+	_cursor = Rect2i()
+	hud.overlay = true
+	damage_panel.open(ruins, grid, research, _now_ms())
+	hud.message = Lang.t(DAMAGE_MESSAGE)
+	queue_redraw()
+
+
 ## Oko przy portrecie: okno najnowszego raportu zwiadu bez decyzji gracza.
 func _on_scout_news_opened() -> void:
 	_tick()
@@ -6150,7 +6174,11 @@ func _refresh_card() -> void:
 	hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
 			else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
 	if hud.card_seal and not pending:
-		hud.card_info = state_card_info(seal_card_info(seal_check, _now_ms()), kind, level, hud.card_info)
+		var state := seal_card_info(seal_check, _now_ms())
+		var mines := mine_card_info(seal_check, research, _unguarded_walls().size())
+		if not mines.is_empty():
+			state += "\n" + mines
+		hud.card_info = state_card_info(state, kind, level, hud.card_info)
 	elif kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending:
 		# skrzynia Poborcy (#372): stan z serwera, odbiór przy portrecie władcy
 		hud.card_info = TaxNet.card_info(_tax, TaxCollector.rate(grid.age()), Time.get_ticks_msec(), _tax_known)
@@ -6284,6 +6312,14 @@ static func seal_card_info(check: SealCheck, now_ms: int) -> String:
 			return Lang.t(SEAL_SELECTED_INFO)
 		return Lang.t("Luki: %d, dotknij luki na mapie") % check.gaps.size()
 	return Lang.t(SEAL_HOUSE_INFO)
+
+
+## Linia karty Kasztelanii o podkopie (#711): po Sprawdź i po O18 liczba odcinków `unguarded`, których nie pilnują
+## Kontrminy. Bez O18 pusta, bo gracz nie ma jeszcze czym się bronić.
+static func mine_card_info(check: SealCheck, r: Research, unguarded: int) -> String:
+	if not check.revealed or not r.is_done(DefensePlan.TASK_TECH[DefensePlan.Task.COUNTERMINE]):
+		return ""
+	return Lang.t(MINE_RISK_INFO) % unguarded if unguarded > 0 else Lang.t(MINE_SAFE_INFO)
 
 
 ## Linia karty Chaty tropicieli (#28): zwiad w drodze, ostatni raport albo podpowiedź.
@@ -6517,6 +6553,7 @@ func _draw() -> void:
 			{}, _banner_league())
 	ambient.pennant_league = _pennant_league()
 	hud.portrait_set = _portrait_set()
+	_draw_mine_risk()
 	_draw_seal_gaps()
 	var frame := grid.segment_rect(_selected_id) if _selected_id != 0 else _cursor
 	_draw_facing_ghost(frame)
@@ -6546,6 +6583,27 @@ func _draw_seal_gaps() -> void:
 		draw_rect(Rect2(at.x, at.y, TerrainMap.CELL, TerrainMap.CELL), Color(Palette.ACCENT, 0.45))
 		var frame := Palette.INK if c == seal_check.selected else Palette.ACCENT
 		CastleView.draw_frame(self, Rect2i(at, Vector2i.ONE * TerrainMap.CELL), frame)
+
+
+## Odcinki, pod którymi nikt nie usłyszy podkopu (#711): złote, tylko przy otwartej karcie Kasztelanii, żeby mur nie
+## świecił na stałe.
+func _draw_mine_risk() -> void:
+	if not hud.card_seal or not hud.is_card_open():
+		return
+	var ids := _unguarded_walls()
+	if mine_card_info(seal_check, research, ids.size()).is_empty():
+		return
+	for id in ids:
+		var r := grid.buildings[id]
+		var px := Rect2i(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL)
+		draw_rect(Rect2(px), Color(Palette.THATCH[2], 0.45))
+		CastleView.draw_frame(self, px, Palette.THATCH[2])
+
+
+## Odcinki bez Kontrmin przy rozkazach, z którymi załoga poszłaby teraz do bitwy (MineRisk).
+func _unguarded_walls() -> Array[int]:
+	return MineRisk.unguarded(grid, defense.battle_orders(recruitment.defense_ids(), recruitment.defense_squads(), grid,
+			grid.age(), research))
 
 
 ## Przy otwartej karcie Komendy umocnień dotknięcie czerwonej luki ją wskazuje (#199): Domknij

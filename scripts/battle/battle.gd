@@ -4267,7 +4267,7 @@ static func mine_ticks(kind: int) -> int:
 
 
 ## Czy jednostka `unit` podkopie budynek `kind`: odcinek muru każda z Podkopem, Bastion tylko Saper (#1261).
-static func _minable(unit: int, kind: int) -> bool:
+static func minable(unit: int, kind: int) -> bool:
 	return BuildingTypes.is_wall_line(kind) or (kind == BuildingTypes.Kind.BASTION and BattleConfig.SAPPERS.has(unit))
 
 
@@ -4289,17 +4289,17 @@ func _mine_spot(f: Fighter, seg: Structure) -> Vector2i:
 	return best if best_d >= 0 else _approach(f, seg)
 
 
-## Cel Podkopu oddziału jednostek `unit` (klucz `key`): wał, palisada albo Pomost, a dla Sapera też Bastion (_minable), na
+## Cel Podkopu oddziału jednostek `unit` (klucz `key`): wał, palisada albo Pomost, a dla Sapera też Bastion (minable), na
 ## kratce celu, ustalony raz, także po upadku (hp 0). Null, gdy na celu nie ma takiego budynku (wtedy cel ustala Szturm
 ## frontalny).
 func mine_segment(o: AttackPlan.Order, key: int, unit: int) -> Structure:
 	if not _sq_goal.has(key):
 		var s := _structure_at(o.target) if o.target != AttackPlan.NO_TARGET else null
-		if s == null or not _minable(unit, s.kind):
+		if s == null or not minable(unit, s.kind):
 			return null
 		_sq_goal[key] = s.id
 	var id := _sq_goal[key]
-	if not structures.has(id) or not _minable(unit, structures[id].kind):
+	if not structures.has(id) or not minable(unit, structures[id].kind):
 		return null
 	return structures[id]
 
@@ -4331,12 +4331,18 @@ func _heard_mine(post: Vector2i) -> Structure:
 		var s := structures[id]
 		if s.hp <= 0:
 			continue
-		var gap := (s.rect.position - post).max(post - s.rect.end + Vector2i.ONE).max(Vector2i.ZERO)
-		var d := maxi(gap.x, gap.y)
+		var d := mine_distance(post, s.rect)
 		if d < best_d or (best != null and d == best_d and id < best.id):
 			best = s
 			best_d = d
 	return best
+
+
+## Odległość budynku `rect` od posterunku `post` w kratkach, większa z pionowej i poziomej; 0 na budynku. Tak samo liczy
+## ją karta Kasztelanii (MineRisk, #711).
+static func mine_distance(post: Vector2i, rect: Rect2i) -> int:
+	var gap := (rect.position - post).max(post - rect.end + Vector2i.ONE).max(Vector2i.ZERO)
+	return maxi(gap.x, gap.y)
 
 
 ## Zniszczony podkop pod `seg`: postęp przepada, odcinka nie da się już podkopać, a każdy, kto pod nim kopie, dostaje

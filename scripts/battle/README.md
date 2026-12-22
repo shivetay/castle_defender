@@ -15,6 +15,7 @@ Ten sam seed + dane → ten sam przebieg (ważne dla weryfikacji PvP).
 | `battle_view.gd` | Wizualizacja przebiegu (osobno od logiki) |
 | `attack_plan.gd` | Plan ataku i manewry |
 | `defense_plan.gd` | Posterunki i zadania obrony |
+| `mine_risk.gd` | Odcinki muru, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu (karta Kasztelanii, #711) |
 | `trap_config.gd` | Pułapki |
 | `battle_replay.gd` | Powtórka obrony (#29): bitwa z danych `attack_replay` tą samą drogą co u atakującego (`PlayerCastle`) |
 | `scout_intel.gd` | Mgła wojny w planie ataku (#28): fragment zamku odsłonięty przez zwiad |

@@ -2837,3 +2837,12 @@ umiejętność władcy: Uczony i pojemność magazynów +20%,ruler skill: Schola
 "Charyzma, odwrót poniżej 20","Charisma, retreat below 20"
 - władca %s: +%d,- ruler %s: +%d
 "Umiejętność władcy Żelazna dyscyplina (epoka V) sprawia, że twoje oddziały wycofują się dopiero poniżej %d morale, w ataku i w obronie.","The Iron discipline ruler skill (age V) makes your squads retreat only below %d morale, in attack and in defence."
+Zniszczenia,Damage
+Zamek cały,Castle intact
+"Ruiny: %d, zamek cały za %s","Ruins: %d, castle intact in %s"
+zniszczony w %d%%,%d%% destroyed
+Ruiny odbudowują się same,Ruins rebuild on their own
+Złote odcinki bez Kontrmin: %d,Gold sections without Countermines: %d
+Kontrminy pilnują całego muru,Countermines guard the whole wall
+Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie.,The Damage button on the Castellany card shows buildings destroyed in another player's attack and how long they take to rebuild. Tap a row to go to the building on the map.
+"Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu.","Once Countermines is researched, the Check button in the Castellany also marks in gold the wall sections where no squad on Countermines would hear a tunnel."
