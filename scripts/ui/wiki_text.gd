@@ -299,6 +299,9 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		if BattleConfig.SAPPERS.has(unit):
 			out.append(Lang.t("Podkop: kopie szybciej niż Górnik i jako jedyny podkopie Bastion."))
 			out.append(Lang.t("Rozbraja pułapki obok siebie, zanim wejdą w nie inni."))
+		if BattleConfig.PETARDIERS.has(unit):
+			out.append(Lang.t("Petarda: raz wysadza bramę albo Barbakan i ginie w wybuchu. Najpierw bije Barbakan."))
+			out.append(Lang.t("Mokry proch: po Fosie zalewowej zamku ze Śluzą czeka pod bramą, aż proch wyschnie."))
 		if BattleConfig.SCATTER_UNITS.has(unit):
 			out.append(Lang.t("Rozrzut: spada blisko celu, nie zawsze w cel, i podpala drewno."))
 		return out
@@ -874,7 +877,7 @@ static func siege_upkeep_entry() -> Entry:
 	var e := Entry.new(Lang.t("Utrzymanie machin"), -1)
 	e.body.append(Lang.t("Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).")
 			% [SiegeUpkeep.SMALL_GOLD, _join(_names(SiegeUpkeep.SMALL)), SiegeUpkeep.BIG_GOLD, _join(_names(SiegeUpkeep.BIG))])
-	e.body.append(Lang.t("Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik i Saper nie płacą.")
+	e.body.append(Lang.t("Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper i Petardier nie płacą.")
 			% SiegeUpkeep.MAX_DAYS)
 	e.body.append(Lang.t("Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę."))
 	e.body.append(Lang.t("Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku."))

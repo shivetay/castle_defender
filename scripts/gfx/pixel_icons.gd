@@ -79,7 +79,8 @@ const CLASSES: Array = [
 ## nad podkową. Dragon (#1255): fioletowe pióro epoki V nad muszkietem i podkową; pieszy Dragon ma osobną ikonę
 ## (DISMOUNTED_DRAGOON). Artyleria epoki V (#1260): moździerz (krótka, gruba lufa pionowo na drewnianym łożu, fioletowa
 ## obręcz epoki V) i kartauna (najgrubsza lufa z fioletową obręczą na łożu i dwóch kołach).
-## Saper (#1261): skrzyżowane kilof i łopata z fioletowym uchwytem.
+## Saper (#1261): skrzyżowane kilof i łopata z fioletowym uchwytem. Petardier (#1262): petarda z tlącym się
+## lontem i fioletową obręczą na desce.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -140,6 +141,7 @@ const UNITS: Array = [
 	[".iii.", "fEEEe", ".vvv.", "lEEem", "wmmmk"],
 	["EEvEf", "EEvEi", "eevee", "lwwmm", "kk.kk"],
 	["fEE.v", "..wv.", ".wlw.", "w..wE", "..eEE"],
+	["...oi", ".fEi.", "fEEe.", "vvvvv", "wllwm"],
 ]
 
 ## Pieszy Dragon (#1255, ADR 0206): po zsiadnięciu odznaka oddziału pokazuje muszkiet nad butami zamiast podkowy.

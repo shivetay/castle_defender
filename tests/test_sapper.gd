@@ -260,7 +260,7 @@ func test_same_seed_same_battle() -> bool:
 func test_server_tables_and_version_gate() -> bool:
 	assert_eq(BattleConfig.SAPPER_SIM_VERSION, 2900, "wydanie 0.29.0")
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()) and sql.contains("as $$ select 59 $$"), "59 rodzajów")
+	assert_true(sql.contains("UNIT_COUNT = %d" % (U.SAPPER + 1)) and sql.contains("as $$ select 59 $$"), "59 rodzajów")
 	assert_true(sql.contains("[4, \"A16\", %d]]" % K.FORGE), "reguła: epoka V, A16, Kuźnia")
 	assert_true(sql.contains("between 0 and %d" % U.SAPPER), "siła obrony zna Sapera")
 	assert_true(sql.contains("= %d) then" % U.SAPPER) and sql.contains("sim_version < %d" % BattleConfig.SAPPER_SIM_VERSION),

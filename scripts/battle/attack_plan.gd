@@ -89,9 +89,9 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 		"Haubice biją budynek za murami"]
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
-const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran ani Wóz",
-		"piechota lub Drabiniarz", "Taran lub piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz wojenny",
-		"nie Taran, Wóz, artyleria ani Wieża", "tylko machiny bez Balisty", "tylko piechota",
+const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran, Wóz ani Petardier",
+		"piechota lub Drabiniarz", "Taran, Petardier, piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz wojenny",
+		"nie machiny bojowe, Wóz ani Petardier", "tylko machiny bez Balisty", "tylko piechota",
 		"tylko Górnik i Saper", "tylko konnica", "tylko Haubica"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
@@ -334,8 +334,8 @@ func order_for(squad: int) -> Order:
 ## BattleConfig.RANGED_MIN_RANGE i bez salwy (Hajduk po salwie walczy wręcz, #961), Podpalenie tylko Podpalacz
 ## (tylko on rozpala ogień), Drabiny piechota
 ## lekka i ciężka oraz Drabiniarz (#105: idzie ze wspinającymi się i skraca im wspinanie), Fałszywy atak bez
-## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran i piechota w osłonie,
-## Oskrzydlenie każdy poza Taranem,
+## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran, Petardier (#1262)
+## i piechota w osłonie, Oskrzydlenie każdy poza Taranem i Petardierem (ten nie robi też Fałszywego ataku),
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran, Wybicie wyłomu Perriera, Mangonela
 ## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458),
 ## Podkop tylko Górnik (#460) i Saper (#1261), Na machiny tylko konnica (#692).
@@ -353,16 +353,16 @@ static func unit_can(m: int, unit: int) -> bool:
 		Manoeuvre.FIRE:
 			return unit == UnitTypes.Unit.FIRE_RAISER
 		Manoeuvre.FLANK:
-			return unit != UnitTypes.Unit.RAM
+			return unit != UnitTypes.Unit.RAM and not BattleConfig.PETARDIERS.has(unit)
 		Manoeuvre.LADDERS:
 			return infantry or unit == UnitTypes.Unit.LADDERMAN
 		Manoeuvre.RAM_GATE:
-			return infantry or unit == UnitTypes.Unit.RAM
+			return infantry or unit == UnitTypes.Unit.RAM or BattleConfig.PETARDIERS.has(unit)
 		Manoeuvre.COVER:
 			return infantry or unit == UnitTypes.Unit.MANTLET or unit == UnitTypes.Unit.RAM or unit == COVER_WAGON
 		Manoeuvre.FEINT:
 			return unit != UnitTypes.Unit.RAM and not BattleConfig.ARTILLERY.has(unit) \
-					and not BattleConfig.SIEGE_TOWERS.has(unit)
+					and not BattleConfig.SIEGE_TOWERS.has(unit) and not BattleConfig.PETARDIERS.has(unit)
 		Manoeuvre.BREACH:
 			return BREACH_UNITS.has(unit)
 		Manoeuvre.SIEGE:
