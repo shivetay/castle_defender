@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(25);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 59, '59 rodzajów jednostek (Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58)');
+select is(private.unit_count(), 60, '60 rodzajów jednostek (Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59)');
 select is(private.unit_carry(37), 10, 'Rycerz konny: udźwig 10 jak konnica');
 select is(private.unit_upkeep(37), 4, 'Rycerz konny: utrzymanie 4 żywności na godzinę');
 select is(private.unit_class(37), 3, 'Rycerz konny to klasa szybka');

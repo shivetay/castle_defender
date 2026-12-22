@@ -1,0 +1,281 @@
+-- Petardier (#1262, ADR 0215): inżynier epoki V (PETARDIER = 59) po nowej technologii A32 Petarda (Atak, wymaga A16).
+--
+-- 1. Drzewko i koszt badań. A32 dochodzi do `private.tech_tree` i `private.research_tech` (koszt i czas ze wzoru ADR 0125,
+--    bez złota). Obie funkcje to najnowsze wersje z `20270520100000_guilds_manufactories.sql`; reszta bez zmian.
+--    `castle_research_problem` odrzuca A32 w zamku epoki niższej niż V (`research_age`) i bez A16 (`research_locked`).
+--    TECH_TREE = {"A1": [0, []], "A2": [0, []], "A3": [0, ["G24"]], "A4": [0, ["A1"]], "A7": [0, ["A2", "A43"]], "A21": [0, ["A38"]], "A38": [0, ["G19"]], "A39": [0, []], "A40": [0, ["G18"]], "A41": [0, ["A40"]], "A42": [0, ["G18"]], "A43": [0, ["G19"]], "A44": [0, ["A41"]], "A45": [0, ["A38"]], "A35": [0, ["A2"]], "A5": [1, ["A4"]], "A6": [1, ["A1"]], "A22": [1, ["A7"]], "A46": [1, ["A45"]], "A47": [1, ["A2"]], "A36": [1, ["A35"]], "A64": [1, ["A7"]], "A48": [2, ["G23"]], "A49": [2, ["A48"]], "A50": [2, ["A48"]], "A51": [2, ["A49", "A22"]], "A8": [2, ["A2", "A48"]], "A23": [2, ["A8"]], "A11": [2, ["A7"]], "A9": [2, ["A6"]], "A12": [2, ["A9"]], "A10": [2, ["A5"]], "A30": [2, ["A6"]], "A24": [3, ["A23"]], "A52": [3, ["A48"]], "A53": [3, ["A8", "A7"]], "A54": [3, ["A12", "A3"]], "A55": [3, ["A12", "A48"]], "A13": [3, ["A12"]], "A14": [3, ["A13"]], "A25": [3, ["A12"]], "A56": [4, ["A55"]], "A57": [4, ["A49", "A24"]], "A26": [4, ["A22"]], "A15": [4, ["A13"]], "A58": [4, ["A15"]], "A27": [4, ["A15"]], "A17": [4, ["A15"]], "A16": [4, ["A14"]], "A32": [4, ["A16"]], "A19": [5, ["A17"]], "A29": [5, ["A17"]], "A18": [5, ["A16"]], "A20": [5, ["A18"]], "A37": [5, ["A18"]], "A60": [0, []], "A61": [1, ["A60"]], "A62": [2, ["A61"]], "A63": [2, ["S14"]], "A65": [3, ["A62"]], "O1": [0, []], "O2": [0, []], "O3": [0, ["O2"]], "O25": [0, []], "O23": [0, []], "O24": [1, ["O23"]], "O28": [2, ["O24"]], "O29": [2, ["S14"]], "O31": [3, ["O28"]], "O4": [1, ["O3"]], "O5": [1, ["O1"]], "O30": [1, ["O1"]], "O6": [2, ["G6"]], "O7": [2, ["O6"]], "O8": [2, ["O6"]], "O9": [2, ["O5", "O6"]], "O10": [2, ["O3", "O6"]], "O26": [2, ["O6"]], "O27": [2, ["O26"]], "O11": [3, ["A12"]], "O12": [3, ["O7"]], "O13": [3, ["O11"]], "O14": [3, ["O11", "O13"]], "O15": [4, ["O14"]], "O16": [4, ["O12", "O14"]], "O17": [4, ["O14"]], "O19": [4, ["O16", "O17"]], "O20": [5, ["O19"]], "O21": [5, ["O17"]], "O22": [5, ["O19"]], "G1": [0, []], "G2": [0, []], "G18": [0, []], "G19": [0, ["G18"]], "G20": [0, ["G2"]], "G21": [0, []], "G24": [0, ["G1"]], "G4": [0, ["G1"]], "G28": [0, []], "G30": [0, ["G4"]], "G5": [1, ["G2"]], "G6": [1, ["G4"]], "G29": [1, ["G20"]], "G31": [1, ["G30", "G6"]], "G22": [2, ["G1"]], "G23": [2, ["G4", "G22"]], "G32": [2, ["G31", "G23"]], "G7": [2, ["G5"]], "G8": [2, ["G5"]], "G9": [2, ["G7"]], "G10": [3, ["A12"]], "G12": [3, ["G4"]], "G33": [3, ["G32", "G12"]], "G13": [4, ["G10", "G23"]], "G14": [4, ["G9"]], "G15": [4, ["G33", "G13", "G7"]], "G25": [0, []], "G26": [1, ["G25"]], "G27": [2, ["G26"]], "G34": [3, ["G27"]], "U1": [0, []], "U2": [0, []], "U3": [1, ["U1"]], "U5": [2, ["U3"]], "U13": [2, ["U2", "U3"]], "U7": [2, ["U2", "U13"]], "U8": [3, ["U5"]], "U14": [0, []], "U15": [1, ["U14"]], "U16": [2, ["U15"]], "U17": [3, ["U16"]], "S1": [0, []], "S2": [0, []], "S3": [1, ["S1"]], "S4": [1, ["S2"]], "S6": [2, ["S4"]], "S5": [2, ["S3"]], "S14": [2, ["S5"]], "S8": [3, ["S5"]]}
+-- 2. Tabele jednostek. Szkoli go Kuźnia (FORGE = 36): 15 żywności, 5 żelaza (23) i 4 prochu (35), utrzymanie 2 żywności na
+--    godzinę, udźwig 0, szkolenie 60 s, bez złota na dobę. W obronie nie walczy (siła 0). Tabele to najnowsze wersje
+--    z `20270523100000_sapper.sql` z dopisaną jednostką 59. Liczby TYMCZASOWE.
+-- 3. Wersja symulacji. Petardę liczy na serwerze ten sam kod GDScript (weryfikator). Starszy pack nie zna jednostki 59, więc
+--    atak z nią i wersją symulacji poniżej PETARDIER_SIM_VERSION = 2900 (BattleConfig, wydanie 0.29.0) to
+--    `unsupported_version` (wzór `private.attacks_check_sapper`).
+--
+-- Antycheat: klient nie zbada A32 bez A16 ani w epoce IV i nie wyszkoli Petardiera bez A32 (`unit_locked`), w zamku epoki
+-- niższej niż V (`unit_age`) ani bez żelaza i prochu w zbrojowni (`unit_no_goods`). Żywność zna bilans zapisu
+-- z `private.unit_res_cost`. Ilu Petardierów zginęło, liczy serwer z powtórki, jak inne straty.
+--
+-- Starszy klient nie zna jednostki 59 ani A32: przy wczytaniu pomija taki oddział. Nowych danych o graczu nie ma.
+-- `create or replace` zostawia uprawnienia; mimo to powtarzamy je jawnie. Liczby pilnują `tests/test_petardier.gd` i testy
+-- zgodności tabel po znacznikach, a pgTAP `supabase/tests/database/petardier_test.sql`. Migrację wgrywa CI po merge'u,
+-- PRZED wydaniem klienta z #1262.
+--
+-- ---- drzewko i koszt badań ----
+
+create or replace function private.tech_tree()
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select '{"A1": [0, []], "A2": [0, []], "A3": [0, ["G24"]], "A4": [0, ["A1"]], "A7": [0, ["A2", "A43"]], "A21": [0, ["A38"]], "A38": [0, ["G19"]], "A39": [0, []], "A40": [0, ["G18"]], "A41": [0, ["A40"]], "A42": [0, ["G18"]], "A43": [0, ["G19"]], "A44": [0, ["A41"]], "A45": [0, ["A38"]], "A35": [0, ["A2"]], "A5": [1, ["A4"]], "A6": [1, ["A1"]], "A22": [1, ["A7"]], "A46": [1, ["A45"]], "A47": [1, ["A2"]], "A36": [1, ["A35"]], "A64": [1, ["A7"]], "A48": [2, ["G23"]], "A49": [2, ["A48"]], "A50": [2, ["A48"]], "A51": [2, ["A49", "A22"]], "A8": [2, ["A2", "A48"]], "A23": [2, ["A8"]], "A11": [2, ["A7"]], "A9": [2, ["A6"]], "A12": [2, ["A9"]], "A10": [2, ["A5"]], "A30": [2, ["A6"]], "A24": [3, ["A23"]], "A52": [3, ["A48"]], "A53": [3, ["A8", "A7"]], "A54": [3, ["A12", "A3"]], "A55": [3, ["A12", "A48"]], "A13": [3, ["A12"]], "A14": [3, ["A13"]], "A25": [3, ["A12"]], "A56": [4, ["A55"]], "A57": [4, ["A49", "A24"]], "A26": [4, ["A22"]], "A15": [4, ["A13"]], "A58": [4, ["A15"]], "A27": [4, ["A15"]], "A17": [4, ["A15"]], "A16": [4, ["A14"]], "A32": [4, ["A16"]], "A19": [5, ["A17"]], "A29": [5, ["A17"]], "A18": [5, ["A16"]], "A20": [5, ["A18"]], "A37": [5, ["A18"]], "A60": [0, []], "A61": [1, ["A60"]], "A62": [2, ["A61"]], "A63": [2, ["S14"]], "A65": [3, ["A62"]], "O1": [0, []], "O2": [0, []], "O3": [0, ["O2"]], "O25": [0, []], "O23": [0, []], "O24": [1, ["O23"]], "O28": [2, ["O24"]], "O29": [2, ["S14"]], "O31": [3, ["O28"]], "O4": [1, ["O3"]], "O5": [1, ["O1"]], "O30": [1, ["O1"]], "O6": [2, ["G6"]], "O7": [2, ["O6"]], "O8": [2, ["O6"]], "O9": [2, ["O5", "O6"]], "O10": [2, ["O3", "O6"]], "O26": [2, ["O6"]], "O27": [2, ["O26"]], "O11": [3, ["A12"]], "O12": [3, ["O7"]], "O13": [3, ["O11"]], "O14": [3, ["O11", "O13"]], "O15": [4, ["O14"]], "O16": [4, ["O12", "O14"]], "O17": [4, ["O14"]], "O19": [4, ["O16", "O17"]], "O20": [5, ["O19"]], "O21": [5, ["O17"]], "O22": [5, ["O19"]], "G1": [0, []], "G2": [0, []], "G18": [0, []], "G19": [0, ["G18"]], "G20": [0, ["G2"]], "G21": [0, []], "G24": [0, ["G1"]], "G4": [0, ["G1"]], "G28": [0, []], "G30": [0, ["G4"]], "G5": [1, ["G2"]], "G6": [1, ["G4"]], "G29": [1, ["G20"]], "G31": [1, ["G30", "G6"]], "G22": [2, ["G1"]], "G23": [2, ["G4", "G22"]], "G32": [2, ["G31", "G23"]], "G7": [2, ["G5"]], "G8": [2, ["G5"]], "G9": [2, ["G7"]], "G10": [3, ["A12"]], "G12": [3, ["G4"]], "G33": [3, ["G32", "G12"]], "G13": [4, ["G10", "G23"]], "G14": [4, ["G9"]], "G15": [4, ["G33", "G13", "G7"]], "G25": [0, []], "G26": [1, ["G25"]], "G27": [2, ["G26"]], "G34": [3, ["G27"]], "U1": [0, []], "U2": [0, []], "U3": [1, ["U1"]], "U5": [2, ["U3"]], "U13": [2, ["U2", "U3"]], "U7": [2, ["U2", "U13"]], "U8": [3, ["U5"]], "U14": [0, []], "U15": [1, ["U14"]], "U16": [2, ["U15"]], "U17": [3, ["U16"]], "S1": [0, []], "S2": [0, []], "S3": [1, ["S1"]], "S4": [1, ["S2"]], "S6": [2, ["S4"]], "S5": [2, ["S3"]], "S14": [2, ["S5"]], "S8": [3, ["S5"]]}'::jsonb
+$$;
+revoke all on function private.tech_tree() from public, anon, authenticated;
+grant execute on function private.tech_tree() to service_role;
+
+create or replace function private.research_tech()
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select '{"A1": [100, 50, 50, 0, 60000], "A2": [100, 50, 50, 0, 60000], "A3": [160, 50, 140, 0, 126000], "A4": [125, 40, 110, 0, 93000], "A7": [310, 100, 275, 0, 252000], "A21": [195, 65, 175, 0, 159000], "A38": [160, 50, 140, 0, 126000], "A39": [90, 30, 80, 0, 60000], "A40": [125, 40, 110, 0, 93000], "A41": [160, 50, 140, 0, 126000], "A42": [125, 40, 110, 0, 93000], "A43": [160, 50, 140, 0, 126000], "A44": [195, 65, 175, 0, 159000], "A45": [195, 65, 175, 0, 159000], "A35": [125, 40, 110, 0, 93000], "A5": [605, 200, 540, 0, 3060000], "A6": [565, 185, 500, 0, 2790000], "A22": [725, 240, 645, 0, 3870000], "A46": [685, 225, 610, 0, 3600000], "A47": [565, 185, 500, 0, 2790000], "A36": [605, 200, 540, 0, 3060000], "A64": [725, 240, 645, 0, 3870000], "A48": [3725, 1240, 3310, 0, 20160000], "A49": [3885, 1295, 3455, 0, 21240000], "A50": [3885, 1295, 3455, 0, 21240000], "A51": [4695, 1565, 4175, 0, 26640000], "A8": [4050, 1350, 3600, 0, 22320000], "A23": [4210, 1400, 3740, 0, 23400000], "A11": [2915, 970, 2590, 0, 15480000], "A9": [2430, 810, 2160, 0, 12240000], "A12": [4615, 1535, 4100, 10, 24264000], "A10": [2590, 860, 2300, 0, 13320000], "A30": [2430, 810, 2160, 0, 12240000], "A24": [13605, 4535, 12095, 0, 37440000], "A52": [11660, 3885, 10365, 0, 30960000], "A53": [14900, 4965, 13245, 0, 41760000], "A54": [12960, 4320, 11520, 0, 35280000], "A55": [14255, 4750, 12670, 0, 39600000], "A13": [11015, 3670, 9790, 0, 28800000], "A14": [13605, 4535, 12095, 0, 36720000], "A25": [11015, 3670, 9790, 0, 28800000], "A56": [59615, 19870, 52990, 0, 52200000], "A57": [59615, 19870, 52990, 0, 52200000], "A26": [49245, 16415, 43775, 0, 41400000], "A15": [46655, 15550, 41470, 0, 38700000], "A58": [57020, 19005, 50685, 0, 48600000], "A27": [57020, 19005, 50685, 0, 48600000], "A17": [57020, 19005, 50685, 0, 48600000], "A16": [49245, 16415, 43775, 0, 41400000], "A32": [59615, 19870, 52990, 0, 51300000], "A19": [207360, 69120, 184320, 0, 52920000], "A29": [207360, 69120, 184320, 0, 52920000], "A18": [207360, 69120, 184320, 0, 52920000], "A20": [248830, 82940, 221180, 0, 64800000], "A37": [248830, 82940, 221180, 0, 64800000], "A60": [90, 30, 80, 0, 60000], "A61": [565, 185, 500, 0, 2790000], "A62": [2430, 810, 2160, 0, 12240000], "A63": [3725, 1240, 3310, 0, 20160000], "A65": [10365, 3455, 9215, 0, 26640000], "O1": [90, 150, 60, 0, 90000], "O2": [60, 100, 40, 0, 60000], "O3": [80, 140, 55, 0, 93000], "O25": [100, 50, 50, 0, 60000], "O23": [60, 100, 40, 0, 60000], "O24": [375, 630, 250, 0, 2790000], "O28": [1620, 2700, 1080, 0, 12240000], "O29": [2480, 4140, 1655, 0, 20160000], "O31": [6910, 11520, 4605, 0, 26640000], "O4": [405, 675, 270, 0, 3060000], "O5": [375, 630, 250, 0, 2790000], "O30": [375, 630, 250, 0, 2790000], "O6": [1725, 2880, 1150, 0, 13320000], "O7": [2160, 3600, 1440, 0, 17280000], "O8": [2160, 3600, 1440, 0, 17280000], "O9": [2375, 3960, 1580, 0, 19440000], "O10": [2375, 3960, 1580, 0, 19440000], "O26": [2160, 3600, 1440, 0, 17280000], "O27": [2590, 4320, 1725, 0, 21240000], "O11": [7340, 12240, 4895, 0, 28800000], "O12": [7775, 12960, 5180, 0, 30960000], "O13": [9070, 15120, 6045, 0, 36720000], "O14": [16200, 27000, 10800, 15, 66960000], "O15": [34560, 57600, 23040, 0, 44100000], "O16": [39740, 66240, 26495, 0, 52200000], "O17": [34560, 57600, 23040, 0, 44100000], "O19": [67390, 112320, 44925, 20, 89100000], "O20": [158975, 264960, 105980, 0, 62640000], "O21": [145150, 241920, 96765, 0, 56160000], "O22": [158975, 264960, 105980, 0, 62640000], "G1": [100, 50, 50, 0, 90000], "G2": [100, 50, 50, 0, 60000], "G18": [100, 50, 50, 0, 60000], "G19": [140, 70, 70, 0, 93000], "G20": [140, 70, 70, 0, 93000], "G21": [100, 50, 50, 0, 60000], "G24": [140, 70, 70, 0, 93000], "G4": [140, 70, 70, 0, 93000], "G28": [100, 50, 50, 0, 60000], "G30": [270, 135, 135, 0, 189000], "G5": [630, 315, 315, 0, 2790000], "G6": [1010, 505, 505, 5, 4590000], "G29": [675, 335, 335, 0, 3060000], "G31": [1350, 675, 675, 5, 6480000], "G22": [2520, 1260, 1260, 0, 11160000], "G23": [3420, 1710, 1710, 0, 16200000], "G32": [7020, 3510, 3510, 10, 35064000], "G7": [2700, 1350, 1350, 0, 12240000], "G8": [2700, 1350, 1350, 0, 12240000], "G9": [3420, 1710, 1710, 0, 16200000], "G10": [12240, 6120, 6120, 0, 28800000], "G12": [10800, 5400, 5400, 0, 24480000], "G33": [27000, 13500, 13500, 15, 67968000], "G13": [63360, 31680, 31680, 0, 49500000], "G14": [48960, 24480, 24480, 0, 36000000], "G15": [112320, 56160, 56160, 20, 89100000], "G25": [100, 50, 50, 0, 60000], "G26": [630, 315, 315, 0, 2790000], "G27": [2700, 1350, 1350, 0, 12240000], "G34": [11520, 5760, 5760, 0, 26640000], "U1": [40, 30, 130, 0, 60000], "U2": [40, 30, 130, 0, 60000], "U3": [250, 185, 815, 0, 2790000], "U5": [1080, 810, 3510, 0, 12240000], "U13": [1150, 860, 3740, 0, 13320000], "U7": [1440, 1080, 4680, 0, 17280000], "U8": [4605, 3455, 14975, 0, 26640000], "U14": [40, 30, 130, 0, 60000], "U15": [250, 185, 815, 0, 2790000], "U16": [1080, 810, 3510, 0, 12240000], "U17": [4605, 3455, 14975, 0, 26640000], "S1": [50, 30, 120, 0, 60000], "S2": [50, 30, 120, 0, 60000], "S3": [315, 185, 755, 0, 2790000], "S4": [315, 185, 755, 0, 2790000], "S6": [1350, 810, 3240, 0, 12240000], "S5": [1350, 810, 3240, 0, 12240000], "S14": [5130, 3075, 12310, 0, 48600000], "S8": [5760, 3455, 13820, 0, 26640000]}'::jsonb
+$$;
+revoke all on function private.research_tech() from public, anon, authenticated;
+
+-- Tablice jednostek (indeks = UnitTypes.Unit):
+--   UNIT_COUNT = 60
+--   CARRY = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0]
+--   UPKEEP = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2, 2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2]
+--   UNIT_CLASS = [0, 0, 2, 1, 4, 4, 3, 0, 1, 2, 3, -1, -1, 0, 4, 4, 1, 1, 2, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 2, 0, 4, -1, -1, -1, -1, 3, 3, 0, 1, 2, 4, 4, 2, 0, 1, -1, -1, -1, -1, 4, 3, 3, 3, 3, -1, -1, -1, -1]
+--   UNIT_COST = [[0, 0, 13, 0], [0, 0, 13, 0], [0, 0, 15, 0], [0, 0, 10, 0], [0, 0, 10, 0], [0, 0, 15, 0], [0, 0, 15, 0], [0, 0, 13, 0], [0, 0, 15, 0], [0, 0, 15, 0], [0, 0, 20, 0], [60, 0, 0, 0], [0, 0, 10, 0], [0, 0, 6, 0], [0, 0, 15, 0], [40, 0, 0, 0], [0, 0, 20, 0], [0, 0, 20, 0], [0, 0, 23, 0], [0, 0, 19, 0], [0, 0, 10, 0], [15, 0, 10, 0], [50, 0, 0, 0], [40, 0, 0, 0], [60, 0, 0, 0], [80, 0, 0, 0], [120, 0, 0, 0], [150, 0, 0, 0], [0, 0, 15, 0], [0, 0, 20, 0], [0, 0, 23, 0], [0, 0, 13, 0], [0, 0, 15, 0], [60, 0, 0, 0], [80, 0, 0, 0], [150, 0, 0, 0], [120, 0, 0, 0], [0, 0, 25, 0], [0, 0, 15, 0], [0, 0, 19, 0], [0, 0, 20, 0], [0, 0, 24, 0], [0, 0, 20, 0], [0, 0, 15, 0], [0, 0, 24, 0], [0, 0, 19, 0], [0, 0, 20, 0], [120, 0, 0, 0], [120, 0, 0, 0], [100, 0, 0, 0], [60, 0, 0, 0], [60, 0, 0, 25], [0, 0, 20, 0], [0, 0, 25, 0], [0, 0, 22, 0], [0, 0, 22, 0], [100, 0, 0, 0], [180, 0, 0, 0], [0, 0, 20, 0], [0, 0, 15, 0]]
+--   UNIT_GOODS_COST = [{"13": 1}, {"11": 2}, {"15": 1, "17": 30}, {"6": 1, "8": 1}, {"20": 2}, {"0": 2}, {"18": 1, "21": 1}, {"10": 1}, {"6": 1, "7": 1, "8": 1}, {"16": 1, "17": 30}, {"12": 1, "18": 1, "21": 1}, {"9": 2, "37": 1}, {}, {}, {"18": 1, "21": 1}, {"19": 1, "21": 1}, {"8": 1, "26": 1}, {"25": 1, "26": 1}, {"28": 1, "29": 15}, {"8": 1, "24": 1}, {}, {}, {"9": 2}, {"14": 1}, {"37": 2}, {"23": 10}, {"23": 20}, {"9": 2}, {}, {"32": 1, "33": 1}, {"30": 1, "34": 15, "35": 3}, {"31": 1}, {"20": 2, "35": 2}, {"23": 15, "35": 2}, {"23": 25, "35": 3}, {"23": 40, "35": 5}, {"19": 1, "21": 1, "23": 20}, {"12": 1, "18": 1, "21": 1, "24": 1, "27": 1}, {"11": 2, "18": 1, "21": 1}, {"24": 1, "30": 1, "34": 5, "35": 1}, {"38": 1, "39": 1}, {"34": 15, "35": 3, "40": 1}, {"34": 10, "35": 2, "41": 1}, {"42": 2, "43": 1}, {"34": 15, "35": 3, "44": 1}, {"34": 10, "35": 2, "44": 1}, {"24": 1, "45": 3}, {"23": 40, "35": 5}, {"23": 35, "35": 6}, {"19": 1, "21": 1, "23": 25, "35": 4}, {"23": 10, "35": 8}, {"42": 4, "43": 6}, {"18": 1, "21": 1, "28": 1, "29": 10}, {"12": 1, "18": 1, "21": 1, "24": 1, "33": 1}, {"18": 1, "21": 1, "34": 10, "35": 2, "47": 2}, {"18": 1, "21": 1, "34": 10, "35": 2, "40": 1}, {"23": 30, "35": 5}, {"23": 50, "35": 7}, {"23": 5}, {"23": 5, "35": 4}]
+--   UNIT_RULES = [[0, "", 18], [0, "", 18], [0, "", 20], [0, "A21", 19], [0, "A3", 14], [0, "S1", 22], [0, "A7", 17], [1, "", 18], [1, "A46", 19], [1, "A47", 20], [1, "A22", 17], [1, "A6", 46], [0, "", 18], [0, "", 18], [1, "S3", 22], [0, "", 17], [2, "A8", 19], [2, "A23", 19], [2, "A8", 20], [2, "A50", 18], [0, "", 18], [1, "A5", 18], [1, "A6", 46], [0, "A35", 46], [1, "A36", 46], [2, "A9", 46], [2, "A9", 46], [2, "A10", 46], [2, "A30", 36], [3, "A24", 19], [3, "A55", 20], [3, "A52", 18], [3, "A54", 44], [3, "A13", 44], [3, "A14", 44], [3, "A13", 44], [3, "A25", 46], [2, "A51", 17], [0, "", 21], [4, "A56", 18], [4, "A57", 19], [4, "A15", 20], [4, "A58", 43], [2, "U13", 42], [5, "A17", 20], [5, "A29", 18], [5, "A19", 19], [5, "A14", 44], [5, "A18", 44], [5, "A20", 44], [5, "A37", 44], [2, "U7", 63], [3, "A53", 17], [4, "A26", 17], [4, "A27", 17], [4, "A27", 17], [4, "A14", 44], [4, "A14", 44], [4, "A16", 36], [4, "A32", 36]]
+--   TRAIN_TIME_S = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30, 20, 25, 75, 60, 80, 100, 120, 150, 30, 70, 75, 25, 60, 120, 120, 120, 90, 75, 45, 35, 80, 80, 80, 60, 100, 100, 100, 120, 120, 120, 120, 600, 60, 90, 100, 100, 120, 120, 45, 60]
+--   UNIT_POWER = [11, 8, 7, 11, 5, 0, 15, 11, 16, 8, 25, 50, 5, 6, 4, 0, 13, 16, 12, 12, 6, 7, 0, 0, 0, 0, 0, 0, 9, 15, 16, 14, 15, 0, 0, 0, 0, 39, 14, 17, 27, 20, 27, 0, 22, 18, 30, 0, 0, 0, 0, 0, 17, 37, 23, 22, 0, 0, 12, 0]
+--   GARRISON_UNIT_POWER = [12, 9, 7, 13, 6, 0, 16, 12, 18, 9, 27, 56, 5, 7, 5, 0, 15, 17, 13, 13, 6, 8, 0, 0, 0, 0, 0, 0, 10, 16, 17, 15, 16, 0, 0, 0, 0, 43, 15, 19, 30, 21, 27, 0, 24, 19, 32, 0, 0, 0, 0, 0, 19, 41, 25, 24, 0, 0, 13, 0]
+--   FORT_POWER = [3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 44, 48, 53, 58, 63, 68, 73, 79, 85, 91, 97, 103, 110, 117, 124, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 88, 97, 106, 116, 126, 136, 147, 158, 170, 182, 194, 207, 220, 234, 248, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 128, 139, 151, 163, 175, 188, 202, 216, 230, 245, 261, 277, 293, 310, 328, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 26, 30, 35, 43, 54, 62, 72, 82, 94, 106, 118, 132, 146, 162, 178, 194, 212, 230, 250, 270, 290, 312, 334, 358, 382, 406, 432, 458, 486, 514, 6, 9, 13, 19, 27, 33, 40, 48, 57, 66, 75, 85, 96, 108, 120, 132, 145, 159, 174, 189, 204, 220, 237, 255, 273, 291, 310, 330, 351, 372, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390]
+--   TRAP_POWER = [6, 4, 4, 4, 7]
+--
+--   PETARDIER_SIM_VERSION = 2900
+
+-- ---- tabele jednostek ----
+
+-- Liczba rodzajów jednostek (UnitTypes.count()).
+create or replace function private.unit_count()
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$ select 60 $$;
+revoke all on function private.unit_count() from public, anon, authenticated;
+grant execute on function private.unit_count() to service_role;
+
+-- Udźwig łupu.
+create or replace function private.unit_carry(unit integer)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce((array[5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0])[unit + 1], 0)
+$$;
+revoke all on function private.unit_carry(integer) from public, anon, authenticated;
+grant execute on function private.unit_carry(integer) to service_role;
+
+-- Utrzymanie w żywności na godzinę.
+create or replace function private.unit_upkeep(unit integer)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce((array[2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2, 2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2])[unit + 1], 0)
+$$;
+revoke all on function private.unit_upkeep(integer) from public, anon, authenticated;
+grant execute on function private.unit_upkeep(integer) to service_role;
+
+-- Klasa jednostki (-1: bez klasy).
+create or replace function private.unit_class(unit integer)
+returns integer
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce((array[0, 0, 2, 1, 4, 4, 3, 0, 1, 2, 3, -1, -1, 0, 4, 4, 1, 1, 2, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 2, 0, 4, -1, -1, -1, -1, 3, 3, 0, 1, 2, 4, 4, 2, 0, 1, -1, -1, -1, -1, 4, 3, 3, 3, 3, -1, -1, -1, -1])[unit + 1], -1)
+$$;
+revoke all on function private.unit_class(integer) from public, anon, authenticated;
+grant execute on function private.unit_class(integer) to service_role;
+
+-- Koszt w surowcach [drewno, kamień, żywność, złoto].
+create or replace function private.unit_res_cost(p_unit integer)
+returns bigint[]
+language sql
+immutable
+set search_path = ''
+as $$
+  select array(select (e #>> '{}')::bigint from jsonb_array_elements(coalesce(
+    '[[0, 0, 13, 0], [0, 0, 13, 0], [0, 0, 15, 0], [0, 0, 10, 0], [0, 0, 10, 0], [0, 0, 15, 0], [0, 0, 15, 0], [0, 0, 13, 0], [0, 0, 15, 0], [0, 0, 15, 0], [0, 0, 20, 0], [60, 0, 0, 0], [0, 0, 10, 0], [0, 0, 6, 0], [0, 0, 15, 0], [40, 0, 0, 0], [0, 0, 20, 0], [0, 0, 20, 0], [0, 0, 23, 0], [0, 0, 19, 0], [0, 0, 10, 0], [15, 0, 10, 0], [50, 0, 0, 0], [40, 0, 0, 0], [60, 0, 0, 0], [80, 0, 0, 0], [120, 0, 0, 0], [150, 0, 0, 0], [0, 0, 15, 0], [0, 0, 20, 0], [0, 0, 23, 0], [0, 0, 13, 0], [0, 0, 15, 0], [60, 0, 0, 0], [80, 0, 0, 0], [150, 0, 0, 0], [120, 0, 0, 0], [0, 0, 25, 0], [0, 0, 15, 0], [0, 0, 19, 0], [0, 0, 20, 0], [0, 0, 24, 0], [0, 0, 20, 0], [0, 0, 15, 0], [0, 0, 24, 0], [0, 0, 19, 0], [0, 0, 20, 0], [120, 0, 0, 0], [120, 0, 0, 0], [100, 0, 0, 0], [60, 0, 0, 0], [60, 0, 0, 25], [0, 0, 20, 0], [0, 0, 25, 0], [0, 0, 22, 0], [0, 0, 22, 0], [100, 0, 0, 0], [180, 0, 0, 0], [0, 0, 20, 0], [0, 0, 15, 0]]'::jsonb
+      -> p_unit, '[0, 0, 0, 0]'::jsonb)) e)
+$$;
+revoke all on function private.unit_res_cost(integer) from public, anon, authenticated;
+
+-- Koszt w towarach.
+create or replace function private.unit_goods_cost(p_unit integer)
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce('[{"13": 1}, {"11": 2}, {"15": 1, "17": 30}, {"6": 1, "8": 1}, {"20": 2}, {"0": 2}, {"18": 1, "21": 1}, {"10": 1}, {"6": 1, "7": 1, "8": 1}, {"16": 1, "17": 30}, {"12": 1, "18": 1, "21": 1}, {"9": 2, "37": 1}, {}, {}, {"18": 1, "21": 1}, {"19": 1, "21": 1}, {"8": 1, "26": 1}, {"25": 1, "26": 1}, {"28": 1, "29": 15}, {"8": 1, "24": 1}, {}, {}, {"9": 2}, {"14": 1}, {"37": 2}, {"23": 10}, {"23": 20}, {"9": 2}, {}, {"32": 1, "33": 1}, {"30": 1, "34": 15, "35": 3}, {"31": 1}, {"20": 2, "35": 2}, {"23": 15, "35": 2}, {"23": 25, "35": 3}, {"23": 40, "35": 5}, {"19": 1, "21": 1, "23": 20}, {"12": 1, "18": 1, "21": 1, "24": 1, "27": 1}, {"11": 2, "18": 1, "21": 1}, {"24": 1, "30": 1, "34": 5, "35": 1}, {"38": 1, "39": 1}, {"34": 15, "35": 3, "40": 1}, {"34": 10, "35": 2, "41": 1}, {"42": 2, "43": 1}, {"34": 15, "35": 3, "44": 1}, {"34": 10, "35": 2, "44": 1}, {"24": 1, "45": 3}, {"23": 40, "35": 5}, {"23": 35, "35": 6}, {"19": 1, "21": 1, "23": 25, "35": 4}, {"23": 10, "35": 8}, {"42": 4, "43": 6}, {"18": 1, "21": 1, "28": 1, "29": 10}, {"12": 1, "18": 1, "21": 1, "24": 1, "33": 1}, {"18": 1, "21": 1, "34": 10, "35": 2, "47": 2}, {"18": 1, "21": 1, "34": 10, "35": 2, "40": 1}, {"23": 30, "35": 5}, {"23": 50, "35": 7}, {"23": 5}, {"23": 5, "35": 4}]'::jsonb
+    -> p_unit, '{}'::jsonb)
+$$;
+revoke all on function private.unit_goods_cost(integer) from public, anon, authenticated;
+
+-- [epoka, technologia, budynek].
+create or replace function private.unit_rules()
+returns jsonb
+language sql
+immutable
+set search_path = ''
+as $$
+  select '[[0, "", 18], [0, "", 18], [0, "", 20], [0, "A21", 19], [0, "A3", 14], [0, "S1", 22], [0, "A7", 17], [1, "", 18], [1, "A46", 19], [1, "A47", 20], [1, "A22", 17], [1, "A6", 46], [0, "", 18], [0, "", 18], [1, "S3", 22], [0, "", 17], [2, "A8", 19], [2, "A23", 19], [2, "A8", 20], [2, "A50", 18], [0, "", 18], [1, "A5", 18], [1, "A6", 46], [0, "A35", 46], [1, "A36", 46], [2, "A9", 46], [2, "A9", 46], [2, "A10", 46], [2, "A30", 36], [3, "A24", 19], [3, "A55", 20], [3, "A52", 18], [3, "A54", 44], [3, "A13", 44], [3, "A14", 44], [3, "A13", 44], [3, "A25", 46], [2, "A51", 17], [0, "", 21], [4, "A56", 18], [4, "A57", 19], [4, "A15", 20], [4, "A58", 43], [2, "U13", 42], [5, "A17", 20], [5, "A29", 18], [5, "A19", 19], [5, "A14", 44], [5, "A18", 44], [5, "A20", 44], [5, "A37", 44], [2, "U7", 63], [3, "A53", 17], [4, "A26", 17], [4, "A27", 17], [4, "A27", 17], [4, "A14", 44], [4, "A14", 44], [4, "A16", 36], [4, "A32", 36]]'::jsonb
+$$;
+revoke all on function private.unit_rules() from public, anon, authenticated;
+grant execute on function private.unit_rules() to service_role;
+
+-- Czas szkolenia.
+create or replace function private.train_ms(p_unit integer, p_level bigint)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce((array[20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30, 20, 25, 75, 60, 80, 100, 120, 150, 30, 70, 75, 25, 60, 120, 120, 120, 90, 75, 45, 35, 80, 80, 80, 60, 100, 100, 100, 120, 120, 120, 120, 600, 60, 90, 100, 100, 120, 120, 45, 60])[p_unit + 1], 0)::bigint
+    * 1000 * 100 / (array[100, 120, 140, 170, 200, 230, 260, 300, 340, 400, 460, 520, 590, 660, 740, 820, 910, 1000, 1100, 1200, 1310, 1420, 1540, 1660, 1790, 1920, 2060, 2200, 2350, 2500])[least(greatest(p_level, 1), 30)]
+$$;
+revoke all on function private.train_ms(integer, bigint) from public, anon, authenticated;
+
+-- Siła obrony zamku (Strength.defense): Petardier (59) w obronie nie walczy, więc 0.
+create or replace function private.defense_strength(p_castle jsonb, p_layout jsonb)
+returns integer
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  unit_power constant integer[] := array[11, 8, 7, 11, 5, 0, 15, 11, 16, 8, 25, 50, 5, 6, 4, 0, 13, 16, 12, 12, 6, 7, 0, 0, 0, 0, 0, 0, 9, 15, 16, 14, 15, 0, 0, 0, 0, 39, 14, 17, 27, 20, 27, 0, 22, 18, 30, 0, 0, 0, 0, 0, 17, 37, 23, 22, 0, 0, 12, 0];
+  garrison_power constant integer[] := array[12, 9, 7, 13, 6, 0, 16, 12, 18, 9, 27, 56, 5, 7, 5, 0, 15, 17, 13, 13, 6, 8, 0, 0, 0, 0, 0, 0, 10, 16, 17, 15, 16, 0, 0, 0, 0, 43, 15, 19, 30, 21, 27, 0, 24, 19, 32, 0, 0, 0, 0, 0, 19, 41, 25, 24, 0, 0, 13, 0];
+  trap_power constant integer[] := array[6, 4, 4, 4, 7];
+  fort_power constant integer[] := array[3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 2, 3, 4, 6, 9, 11, 13, 16, 19, 22, 25, 28, 32, 36, 40, 44, 48, 53, 58, 63, 68, 73, 79, 85, 91, 97, 103, 110, 117, 124, 4, 6, 8, 12, 18, 22, 27, 32, 38, 44, 50, 57, 64, 72, 80, 88, 97, 106, 116, 126, 136, 147, 158, 170, 182, 194, 207, 220, 234, 248, 23, 25, 29, 34, 40, 46, 52, 58, 65, 73, 81, 89, 98, 108, 118, 128, 139, 151, 163, 175, 188, 202, 216, 230, 245, 261, 277, 293, 310, 328, 3, 4, 6, 9, 13, 16, 20, 24, 28, 33, 37, 42, 48, 54, 60, 66, 72, 79, 87, 94, 102, 110, 118, 127, 136, 145, 155, 165, 175, 186, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 26, 30, 35, 43, 54, 62, 72, 82, 94, 106, 118, 132, 146, 162, 178, 194, 212, 230, 250, 270, 290, 312, 334, 358, 382, 406, 432, 458, 486, 514, 6, 9, 13, 19, 27, 33, 40, 48, 57, 66, 75, 85, 96, 108, 120, 132, 145, 159, 174, 189, 204, 220, 237, 255, 273, 291, 310, 330, 351, 372, 25, 28, 33, 40, 49, 57, 65, 74, 84, 95, 106, 118, 130, 144, 158, 172, 188, 204, 221, 238, 256, 275, 295, 315, 336, 358, 380, 403, 427, 452, 24, 27, 31, 37, 45, 51, 58, 66, 75, 84, 93, 103, 114, 126, 138, 150, 163, 177, 192, 207, 222, 238, 255, 273, 291, 309, 328, 348, 369, 390];
+  castle jsonb := case when jsonb_typeof(p_castle) = 'object' then p_castle else '{}'::jsonb end;
+  layout jsonb;
+  garrison bigint[];
+  total bigint := 0;
+begin
+  -- układ obrony z defense_layouts, a bez wiersza obrona z zapisu zamku (jak w grze)
+  layout := case
+    when jsonb_typeof(p_layout) = 'object' then p_layout
+    when jsonb_typeof(castle -> 'defense') = 'object' then castle -> 'defense'
+    else '{}'::jsonb end;
+
+  -- garnizon: ostatni poprawny rozkaz oddziału [id, zadanie, x, y, …] decyduje (DefensePlan.from_dict)
+  select coalesce(array_agg(o.id), '{}') into garrison
+  from (
+    select distinct on (private.json_trunc_int(e.v -> 0)) private.json_trunc_int(e.v -> 0) as id, private.json_trunc_int(e.v -> 1) as task
+    from jsonb_array_elements(case when jsonb_typeof(layout -> 'orders') = 'array'
+      then layout -> 'orders' else '[]'::jsonb end) with ordinality as e(v, ord)
+    where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 4 else false end
+      and private.json_trunc_int(e.v -> 0) > 0
+      and private.json_trunc_int(e.v -> 1) between 0 and 6
+    order by private.json_trunc_int(e.v -> 0), e.ord desc
+  ) o
+  where o.task = 6;
+
+  -- załoga: oddziały [id, rodzaj, liczba], pierwszy wpis danego id, liczba 0..SQUAD_SIZE (Recruitment.load_data)
+  total := total + coalesce((
+    select sum(least(greatest(s.n, 0), 10)
+      * case when s.id = any (garrison) then garrison_power[s.unit + 1] else unit_power[s.unit + 1] end)
+    from (
+      select distinct on (private.json_trunc_int(e.v -> 0)) private.json_trunc_int(e.v -> 0) as id,
+        private.json_trunc_int(e.v -> 1) as unit, private.json_trunc_int(e.v -> 2) as n
+      from jsonb_array_elements(case when jsonb_typeof(castle -> 'recruitment' -> 'squads') = 'array'
+        then castle -> 'recruitment' -> 'squads' else '[]'::jsonb end) with ordinality as e(v, ord)
+      where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 3 else false end
+        and private.json_trunc_int(e.v -> 0) > 0
+        and private.json_trunc_int(e.v -> 1) between 0 and 59
+        and private.json_trunc_int(e.v -> 2) is not null
+      order by private.json_trunc_int(e.v -> 0), e.ord
+    ) s
+  ), 0);
+
+  -- pułapki [rodzaj, x, y, …]: pierwsza na danej kratce (DefensePlan.from_dict)
+  total := total + coalesce((
+    select sum(trap_power[t.kind + 1])
+    from (
+      select distinct on (private.json_trunc_int(e.v -> 1), private.json_trunc_int(e.v -> 2)) private.json_trunc_int(e.v -> 0) as kind
+      from jsonb_array_elements(case when jsonb_typeof(layout -> 'traps') = 'array'
+        then layout -> 'traps' else '[]'::jsonb end) with ordinality as e(v, ord)
+      where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 3 else false end
+        and private.json_trunc_int(e.v -> 0) between 0 and 4
+        and private.json_trunc_int(e.v -> 1) is not null
+        and private.json_trunc_int(e.v -> 2) is not null
+      order by private.json_trunc_int(e.v -> 1), private.json_trunc_int(e.v -> 2), e.ord
+    ) t
+  ), 0);
+
+  -- umocnienia: budynki [id, rodzaj, poziom, x, y, szer., wys.], pierwszy wpis danego id; poziom
+  -- powyżej 30 liczy się jak 30 (BattleConfig.building_hp), plac budowy (poziom 0) nie liczy się;
+  -- Pomost strzelecki (PLATFORM = 40) ma w tablicy piąte miejsce (Strength.FORTS), za wieżą, a Baszta okrągła
+  -- (ROUND_TOWER = 41) szóste; za nimi Bastion (52), Kazamata (59), Reduta (60), Fort zewnętrzny (61) i Rawelin (66)
+  total := total + coalesce((
+    select sum(fort_power[(case when b.kind = 40 then 4 when b.kind = 41 then 5
+      when b.kind = 52 then 6 when b.kind = 59 then 7 when b.kind = 60 then 8 when b.kind = 61 then 9 when b.kind = 66 then 10 else b.kind end) * 30 + least(b.lv, 30)])
+    from (
+      select distinct on (private.json_trunc_int(e.v -> 0)) private.json_trunc_int(e.v -> 1) as kind,
+        private.json_trunc_int(e.v -> 2) as lv
+      from jsonb_array_elements(case when jsonb_typeof(castle -> 'grid' -> 'buildings') = 'array'
+        then castle -> 'grid' -> 'buildings' else '[]'::jsonb end) with ordinality as e(v, ord)
+      where case when jsonb_typeof(e.v) = 'array' then jsonb_array_length(e.v) >= 7 else false end
+        and private.json_trunc_int(e.v -> 0) is not null
+      order by private.json_trunc_int(e.v -> 0), e.ord
+    ) b
+    where (b.kind between 0 and 3 or b.kind in (40, 41, 52, 59, 60, 61, 66)) and b.lv >= 1
+  ), 0);
+
+  return least(total, 2147483647)::integer;
+end;
+$$;
+revoke all on function private.defense_strength(jsonb, jsonb) from public, anon, authenticated;
+grant execute on function private.defense_strength(jsonb, jsonb) to service_role;
+
+-- ---- wersja symulacji ----
+
+-- Atak z Petardierem tylko z wersją symulacji, która go zna. Przy starcie (insert z begin_attack) wersji jeszcze nie ma;
+-- przy zatwierdzeniu planu (update z launch_attack) brak wersji też odpada, bo bez niej atak nie przechodzi weryfikacji.
+create function private.attacks_check_petardier()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if jsonb_typeof(new.attacker_army) <> 'array' or not exists (
+      select 1 from jsonb_array_elements(new.attacker_army) as x
+      where jsonb_typeof(x.value) = 'array' and jsonb_array_length(x.value) >= 1
+        and private.json_int(x.value -> 0, 0, 1000) = 59) then
+    return new;
+  end if;
+  if (new.sim_version is null and tg_op = 'UPDATE') or new.sim_version < 2900 then
+    raise exception 'unsupported_version' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+comment on function private.attacks_check_petardier() is
+  'Atak z Petardierem (#1262): z wersją symulacji poniżej 2900 unsupported_version.';
+revoke all on function private.attacks_check_petardier() from public, anon, authenticated, service_role;
+
+create trigger attacks_check_petardier
+  before insert or update of attacker_army, sim_version on public.attacks
+  for each row execute function private.attacks_check_petardier();
