@@ -34,7 +34,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A23 | Halabarda | III | jednostka Halabardnik | A8 |
 | A12 | ★ Proch strzelniczy | III | warunek przejścia III → IV, odblokowuje broń palną | A9 |
 | A13 | Bombardy | IV | jednostki Taraśnica i Bombarda (#626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]) | A12 |
-| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna, w epoce VI Działo 12-funtowe (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A13 |
+| A14 | Kule żeliwne | IV | artyleria +30% obrażeń przeciw kamieniowi i murowi obniżonemu (bitwa od #612, [[ADR/0076-tabela-obrazen-kul\|ADR 0076]]; w drzewku od #626, [[ADR/0078-dziala-epoki-iv\|ADR 0078]]), jednostka Kolubryna, w epoce V Moździerz i Kartauna (#1260, [[ADR/0211-mozdzierz-i-kartauna-artyleria-epoki-v\|ADR 0211]]), w epoce VI Działo 12-funtowe (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A13 |
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |

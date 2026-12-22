@@ -259,6 +259,13 @@ Obrona epoki VI (#1085, [[ADR/0180-obrona-epoki-vi-stok-kazamata-reduta-fort|ADR
 
 ---
 
+Artyleria epoki V (#1260, [[ADR/0211-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 0211]], tymczasowe): szkolenie 120 s, udźwig 0, siła obrony 0 (walczy tylko w ataku), bez rozstawiania.
+
+| Jednostka | Koszt | Utrzymanie | Ogień |
+| --- | --- | --- | --- |
+| Moździerz | 100 Dr, 30 żelaza, 5 prochu | 12 Ży/h, 3 zł/dobę | 4–11 kratek co 6 s, obszar 3×3, w Kazamatę 40% |
+| Kartauna | 180 Dr, 50 żelaza, 7 prochu | 20 Ży/h, 3 zł/dobę | 4–11 kratek co 8 s; Kurtyna ziemna 63, Bastion 140 (z A14 182) |
+
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)
 
 Decyzja 11.12.2026 ([[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]): pierwszy tester doszedł do epoki II w 50 h, bo budował wszerz (nowy budynek L1 był 3–9× tańszy za +1/h niż ulepszenie), a nic nie limitowało liczby budynków.

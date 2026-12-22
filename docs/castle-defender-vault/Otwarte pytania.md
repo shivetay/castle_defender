@@ -175,6 +175,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 #262 (balans epoki II / #384), #383 (same-age PvP / #395), #388 (Młyn / #396), #354 (`sim_version` / #382)
 — szczegóły w [[Stan prac]] / [[Bugs]].
 
+- Artyleria epoki V (22.12.2026, #1260): Moździerz i Kartauna po A14 z Prochowni; Moździerz bije budynki za murami (3×3, co 6 s), w donżon nie celuje i nie ma Bombardowania; Kartauna bije mury, bramy, baszty, Bastion i dzieła zewnętrzne (co 8 s), jednostek nie, Kurtyna ziemna trzyma ją jak inne kule; bez rozstawiania; koszty TYMCZASOWE. [[ADR/0211-mozdzierz-i-kartauna-artyleria-epoki-v|ADR 0211]].
 ### Świadomie później (po MVP / 1.0)
 
 Epoka III w 0.2 (#104, #103; [[ADR/0022-epoka-iii-szkielet-i-przejscie|ADR 0022]]), epoki IV–VI (#93–#96), sezony i ligi, kampania PvE, osiągnięcia, i18n, zgodność ze sklepem — [[Roadmapa do 1.0]]. Pozostałe budynki epoki II z #102 (Pomost, Częstokół, Kaplica, zasięg Domu zwiadowców); Młyn (#388) już na `main`.

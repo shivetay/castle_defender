@@ -282,6 +282,11 @@ w sekcji „Następny etap”.
   niego jak na konnicę. Odznaka oddziału pokazuje wtedy pieszego. Wiki ma hasło „Zsiadanie”. Migracja `dragoon` uczy
   serwer jednostki 55 i odrzuca atak z nią z wersji symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby
   tymczasowe.
+- Artyleria epoki V (#1260, ADR 0211), szkoli ją Prochownia po A14: Moździerz (100 drewna, 30 żelaza, 5 prochu; granaty
+  z 4–11 kratek co 6 s w budynki za murami, obszar 3×3, nigdy w Donżon) i Kartauna (180 drewna, 50 żelaza, 7 prochu; kula
+  140 z 4–11 kratek co 8 s w mury, bramy, baszty, Bastion i dzieła zewnętrzne, jednostek nie bije, ma Wybicie wyłomu).
+  Strzelają od razu, bez rozstawiania. Migracja `age_five_artillery` uczy serwer 58 jednostek i odrzuca atak z nimi
+  z wersji symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
 - Strzelec konny (#624, ADR 0198): szybka jednostka epoki IV ze Stajni po A53 (20 żywności, koń, siodło, kusza,
   10 bełtów). Strzela z kuszy w ruchu: strzał nie zatrzymuje jazdy, staje dopiero na odległość strzału od swojego celu,
   a z wrogów w polu widzenia bierze najpierw strzelców. Przeładowuje co 2 s jak Kusznik, bez przebicia pancerza, nie
