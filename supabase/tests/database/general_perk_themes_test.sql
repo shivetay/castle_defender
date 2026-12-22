@@ -27,7 +27,7 @@ grant execute on function pg_temp.castle(integer, jsonb) to authenticated;
 -- ---- listy perków ----
 select is((select count(*)::integer from private.general_kind_perks()), private.general_max() + 1, 'lista każdego rodzaju');
 select ok(not exists (select 1 from private.general_kind_perks() k cross join unnest(k.perks) p
-    where private.general_perk_age(p) > 3), 'każdy perk z listy jest w katalogu, z epok I-IV');
+    where private.general_perk_age(p) > 4), 'każdy perk z listy jest w katalogu, z epok I-V');
 select ok(private.general_perk_fits(0, 4), 'Wódz: Zaprawieni');
 select ok(not private.general_perk_fits(0, 0), 'Wódz: bez Szybkiego marszu');
 select ok(not private.general_perk_fits(0, null), 'brak perka to nie perk');

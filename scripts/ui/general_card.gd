@@ -58,13 +58,13 @@ static func lines(g: Generals, kind: int, none_text: String) -> Array[String]:
 		return [none_text]
 	var out: Array[String] = [Generals.label(gen), Lang.t("Specjalizacja: %s") % Generals.spec_label(kind).to_lower(),
 			Lang.t(Generals.MAIN_PERKS[kind])]
-	if gen.perk != Generals.Perk.NONE:
-		var text := "%s: %s" % [Lang.t(Generals.PERK_NAMES[gen.perk]), Lang.t(Generals.PERK_DESC[gen.perk])]
+	for p in gen.perks():
+		var text := "%s: %s" % [Lang.t(Generals.PERK_NAMES[p]), Lang.t(Generals.PERK_DESC[p])]
 		if PixelFont.text_width(text) <= line_w():
 			out.append(text)
 		else:  # za długi na jedną linię (#1184): nazwa, a pod nią opis
-			out.append("%s:" % Lang.t(Generals.PERK_NAMES[gen.perk]))
-			out.append(Lang.t(Generals.PERK_DESC[gen.perk]))
+			out.append("%s:" % Lang.t(Generals.PERK_NAMES[p]))
+			out.append(Lang.t(Generals.PERK_DESC[p]))
 	return out
 
 
