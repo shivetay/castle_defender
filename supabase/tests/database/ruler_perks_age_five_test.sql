@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(38);
+select plan(39);
 
 -- Zamek z Dworem na poziomie `p_manor` (21: epoka V), przejściami epok I–V i badaniami `p_done`.
 create function pg_temp.aged(p_manor integer, p_done jsonb) returns jsonb language sql as $$
@@ -88,7 +88,16 @@ insert into public.castles (player_id, map_seed, save_version, data, updated_at)
   ('00000000-0000-0000-0000-0000000047c1', 473, 12, pg_temp.store('["G35"]', 28800, 'A63'), now() - interval '3 days'),
   ('00000000-0000-0000-0000-0000000047d1', 474, 12, pg_temp.aged(21, '["O23", "O24", "O28", "O31", "O32"]'), now()),
   ('00000000-0000-0000-0000-0000000047e1', 475, 12, pg_temp.aged(21, '[]'), now());
+-- zamiana na A63 jest w toku, więc 500 zł zapłacono już w poprzednim zapisie (ruler_perk_swap = 2); złoto na nią
+-- dał łup z zakończonego ataku, jak w `ruler_perks_age_three_test.sql`
+update public.castles set ruler_perk_swap = 2 where player_id = '00000000-0000-0000-0000-0000000047c1';
+insert into public.attacks (id, attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot,
+    attacker_army, status, result, loot, finished_at, bot_idx)
+  values ('00000000-0000-0000-0000-00000047ccc1', '00000000-0000-0000-0000-0000000047c1', null, 1, 1, '{}', '{}',
+    '[[0, 1]]', 'finished', '{"won": true}', '{0, 0, 0, 1000}', now() - interval '4 days', 0);
 set local session_replication_role = origin;
+select is((select c.updated_at from public.castles c where c.player_id = '00000000-0000-0000-0000-0000000047c1'),
+  now() - interval '3 days', 'zamiana trwa od 3 dni');
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000000047a1", "role": "authenticated"}', true);
