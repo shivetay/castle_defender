@@ -169,13 +169,13 @@ const UNITS: Array = [
 			{G.CUIRASS: 1, G.PARTISAN: 1}],
 	# Strzelecka epoki V (#963, ADR 0135): statystyki z notatki Jednostki. Muszkiet od Puszkarza (3 żelaza pośrednio),
 	# kule i proch jak u Hakownika, przeładowanie też (BattleConfig.SLOW_RELOAD_UNITS). Salwy jeszcze nie ma (#1001).
-	# Szkoli go Plac łuczniczy (Arsenału nie ma w grze). Ewolucja Hakownika (EVOLUTIONS). Żywność i towary TYMCZASOWE.
+	# Szkoli go Plac łuczniczy (ADR 0213). Ewolucja Hakownika (EVOLUTIONS). Żywność i towary TYMCZASOWE.
 	["Muszkieter", C.RANGED, 4, 55, 30, 6, 2, "A15", K.ARCHERY_RANGE, {R.FOOD: 24},
 			{G.MUSKET: 1, G.BULLET: 15, G.POWDER: 3}],
 	# Specjalna epoki V (#964, ADR 0136): statystyki z notatki Jednostki. Gwintówka od Puszkarza (4 żelaza pośrednio),
 	# kule i proch. Przeładowuje wolno jak Muszkieter (BattleConfig.SLOW_RELOAD_UNITS), a w zasięgu celuje najpierw
 	# w machiny oblężnicze i działa (BattleConfig.SNIPER_PRIORITY_MACHINES), potem w strzelców (BattleConfig.SNIPER_UNITS).
-	# Szkoli go Puszkarz (Arsenału nie ma w grze), jak Ogniomistrza Prochownia. Nie jest ewolucją. Żywność i towary
+	# Szkoli go Puszkarz (ADR 0213), jak Ogniomistrza Prochownia. Nie jest ewolucją. Żywność i towary
 	# TYMCZASOWE.
 	["Strzelec wyborowy", C.SPECIAL, 4, 45, 45, 10, 2, "A58", K.GUNSMITH, {R.FOOD: 20},
 			{G.RIFLE: 1, G.BULLET: 10, G.POWDER: 2}],
@@ -183,8 +183,8 @@ const UNITS: Array = [
 	# (BattleConfig.HEALERS). Szkoli go Kaplica (MIN_BUILDING_LEVEL), zioła i opatrunek robi Zielarnia. W ataku i w obronie.
 	# Żywność i towary TYMCZASOWE.
 	["Cyrulik", C.SPECIAL, 2, 40, 0, 2, 3, "U13", K.CHAPEL, {R.FOOD: 15}, {G.HERBS: 2, G.DRESSING: 1}],
-	# Piechota epoki VI (#1087, ADR 0179): statystyki z notatki Jednostki, koszty TYMCZASOWE. Arsenału i Sztabu nie ma
-	# w grze, więc każda szkoli się w budynku swojej klasy. Fizylier: karabin, przeładowanie jak Muszkieter, z bliska
+	# Piechota epoki VI (#1087, ADR 0179): statystyki z notatki Jednostki, koszty TYMCZASOWE. Każda szkoli się
+	# w budynku swojej klasy. Fizylier: karabin, przeładowanie jak Muszkieter, z bliska
 	# bagnet (BattleConfig.BAYONET_UNITS). Ewolucja Muszkietera (EVOLUTIONS).
 	["Fizylier", C.RANGED, 5, 75, 30, 6, 3, "A17", K.ARCHERY_RANGE, {R.FOOD: 24},
 			{G.CARBINE: 1, G.BULLET: 15, G.POWDER: 3}],

@@ -52,7 +52,7 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Muszkieter | strzelcy | 55 | 30 | 6 | 2 | salwy, dobra obrona drogi krytej; w grze od #963 na Placu łuczniczym jako następca Hakownika, na razie bez salw (#1001, [[ADR/0135-muszkieter-nastepca-hakownika|ADR 0135]]) | A15 | Plac łuczniczy (w notatce Arsenał) |
+| Muszkieter | strzelcy | 55 | 30 | 6 | 2 | salwy, dobra obrona drogi krytej; w grze od #963 na Placu łuczniczym jako następca Hakownika, na razie bez salw (#1001, [[ADR/0135-muszkieter-nastepca-hakownika|ADR 0135]]) | A15 | Plac łuczniczy |
 | Husarz | konnica | 200 | 34 | 2 | 5 | najsilniejsza szarża, łamie szyk pikinierów ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | A26 | Masztalnia |
 | Rajtar | konnica | 130 | 20 | 2 | 5 | strzela z pistoletów i odjeżdża (karakol), następca Strzelca konnego ([[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego\|ADR 0205]]) | A27 | Masztalnia |
 | Dragon | konnica | 110 | 22 | 5 | 5 | dojeżdża konno, strzela pieszo: zsiada przy pierwszym strzale ([[ADR/0206-dragon-zsiada-przy-pierwszym-strzale\|ADR 0206]]) | A27 | Masztalnia |
@@ -61,8 +61,8 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 
 | Jednostka | Typ | HP | Atak | Zasięg | Szybkość | Rola | Wymaga | Budynek |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fizylier | strzelcy | 75 | 30 | 6 | 3 | karabin i bagnet: wroga o 1 kratkę bije +20% bez wolnego przeładowania; następca Muszkietera, na razie bez salw (#1001; w grze od #1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 | Plac łuczniczy (w notatce Arsenał) |
-| Woltyżer | piechota | 50 | 26 | 8 | 4 | szyk rozproszony, −30% obrażeń od artylerii i dział w basztach; następca Hajduka ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A29 | Kwatery (w notatce Arsenał) |
+| Fizylier | strzelcy | 75 | 30 | 6 | 3 | karabin i bagnet: wroga o 1 kratkę bije +20% bez wolnego przeładowania; następca Muszkietera, na razie bez salw (#1001; w grze od #1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 | Plac łuczniczy |
+| Woltyżer | piechota | 50 | 26 | 8 | 4 | szyk rozproszony, −30% obrażeń od artylerii i dział w basztach; następca Hajduka ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A29 | Kwatery |
 | Grenadier | piechota | 110 | 38 | 3 | 3 | granaty w obszar 3×3: cel całe obrażenia, sąsiedzi połowę; następca Gwardzisty. Premia na kazamaty i reduty w #1085 ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A19 | Dwór drużyny (w notatce Sztab) |
 | Ułan | konnica | 140 | 30 | 2 | 6 | lanca, pościg za strzelcami | A28 | Masztalnia |
 | Kirasjer | konnica | 220 | 36 | 1 | 5 | ciężka szarża w kirysie | A28 | Masztalnia |
@@ -81,8 +81,8 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 | Górnik | III | 60 | 6 | 1 | 2 | powolny podkop pod mur (manewr Podkop) | A30 | Kuźnia |
 | Wóz wojenny | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A25 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Pionier | IV | 65 | 6 | 1 | 2 | stawia szaniec z koszy, artyleria za nim −40% obrażeń; w obronie naprawia mury | A31 | Kuźnia |
-| Saper | V | 70 | 10 | 1 | 2 | Podkop 2× szybszy niż Górnika, jako jedyny także pod Bastionem; rozbraja pułapki do 2 kratek od siebie; 20 żywności, 5 żelaza (#1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki\|ADR 0214]]) | A16 (Podkop: A30) | Kuźnia (w notatce Arsenał) |
-| Petardier | V | 55 | 150 (tylko bramy, jednorazowo) | 1 | 3 | wysadza bramę petardą | A32 | Arsenał |
+| Saper | V | 70 | 10 | 1 | 2 | Podkop 2× szybszy niż Górnika, jako jedyny także pod Bastionem; rozbraja pułapki do 2 kratek od siebie; 20 żywności, 5 żelaza (#1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki\|ADR 0214]]) | A16 (Podkop: A30) | Kuźnia ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) |
+| Petardier | V | 55 | 150 (tylko bramy, jednorazowo) | 1 | 3 | wysadza bramę petardą | A32 | Kuźnia ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) |
 | Minier | VI | 70 | 250 (mury, jednorazowo) | 1 | 2 | mina prochowa pod bastionem lub kazamatą | A33 | Sztab |
 | Pontonier | VI | 70 | — | — | 2 | buduje most przez fosę zalewową w 20 s | A34 | Sztab |
 
@@ -133,7 +133,7 @@ Odblokowuje je na stałe sezon (próg ligi ustalany na sezon, w Sezonie 1 Stalow
 | Gwardzista z partyzaną | V | ciężka | 150 | 24 | 2 | 2 | kirys i partyzana (drzewce: ×2 przeciw konnicy, szarży nie łamie); następca Pikiniera, który zostaje do szkolenia; w grze od #962, A57 ([[ADR/0134-gwardzista-z-partyzana-nastepca-pikiniera|ADR 0134]]) | Dwór drużyny | kirys (Płatnerz, żelazo), partyzana (Kuźnia) |
 | Husarz | V | szybka | 200 | 34 | 2 | 5 | najsilniejsza szarża: kopia z 2 kratek (wręcz), ×2 w pierwszym uderzeniu, której Pikinier nie łamie; drzewce dalej biją go ×2, więc kontruje go Gwardzista; następca Rycerza, który zostaje do szkolenia; w grze od #1254, A26 ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | Masztalnia | koń, siodło (Rymarz), napierśnik (Płatnerz), kopia (Drzewcarz), miecz (Kuźnia); 25 żywności, utrzymanie 6/h, udźwig 15 (TYMCZASOWE) |
 | Muszkieter | V | strzelecka | 55 | 30 | 6 | 2 | muszkiet z 6 kratek, wolne przeładowanie jak Hakownik, salwy dopiero w #1001; następca Hakownika, który zostaje do szkolenia; w grze od #963, A15 ([[ADR/0135-muszkieter-nastepca-hakownika|ADR 0135]]) | Plac łuczniczy | muszkiet (Puszkarz, 3 żelaza), 15 kul, 3 prochu; 24 żywności (TYMCZASOWE) |
-| Strzelec wyborowy | V | specjalna | 45 | 45 | 10 | 2 | gwintówka z 10 kratek, wolne przeładowanie; wśród wrogów w zasięgu celuje najpierw w machiny oblężnicze i działa (nie w Kopacza, Cieślę, Drabiniarza ani Górnika), potem w strzelców, bez nich w najbliższego (w ataku i w obronie); w grze od #964, A58 ([[ADR/0136-strzelec-wyborowy-celuje-w-machiny-i-strzelcow\|ADR 0136]]) | Puszkarz (w notatce Arsenał) | gwintówka (Puszkarz, 4 żelaza), 10 kul, 2 prochu; 20 żywności (TYMCZASOWE) |
+| Strzelec wyborowy | V | specjalna | 45 | 45 | 10 | 2 | gwintówka z 10 kratek, wolne przeładowanie; wśród wrogów w zasięgu celuje najpierw w machiny oblężnicze i działa (nie w Kopacza, Cieślę, Drabiniarza ani Górnika), potem w strzelców, bez nich w najbliższego (w ataku i w obronie); w grze od #964, A58 ([[ADR/0136-strzelec-wyborowy-celuje-w-machiny-i-strzelcow\|ADR 0136]]) | Puszkarz | gwintówka (Puszkarz, 4 żelaza), 10 kul, 2 prochu; 20 żywności (TYMCZASOWE) |
 | Dobosz | VI | specjalna | 40 | — | — | 3 | bęben: +20% szybkości ataku i morale oddziałów w promieniu 3 | Sztab | bęben (Rymarz) |
 
 Wymagane technologie nowych jednostek są do dopisania w [[Drzewko technologiczne]].
