@@ -83,7 +83,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
   'bad_goods', '45 towarów odrzucone');
 
 -- ---- jednostka ----
-select is(private.unit_count(), 58, '58 rodzajów jednostek (Cyrulik 43, od #1087 i #1089 epoka VI 44–50, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57)');
+select is(private.unit_count(), 59, '59 rodzajów jednostek (Cyrulik 43, od #1087 i #1089 epoka VI 44–50, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58)');
 select is(private.unit_rules() -> 43, '[2, "U13", 42]'::jsonb, 'Cyrulik: epoka III, U13, Kaplica');
 select is(private.unit_res_cost(43), '{0, 0, 15, 0}'::bigint[], '15 żywności');
 select is(private.unit_goods_cost(43), '{"42": 2, "43": 1}'::jsonb, '2 zioła i opatrunek');

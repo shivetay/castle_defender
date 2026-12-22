@@ -20,7 +20,7 @@ select plan(51);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 58, '58 rodzajów jednostek (Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57)');
+select is(private.unit_count(), 59, '59 rodzajów jednostek (Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58)');
 select is(private.unit_carry(42), 5, 'Strzelec wyborowy: udźwig 5 jak Muszkieter');
 select is(private.unit_upkeep(42), 2, 'Strzelec wyborowy: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(42), 4, 'Strzelec wyborowy to klasa specjalna');

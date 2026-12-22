@@ -10,7 +10,7 @@ set search_path = public, extensions;
 select plan(25);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 58, '58 rodzajów jednostek (Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57)');
+select is(private.unit_count(), 59, '59 rodzajów jednostek (Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58)');
 select is(private.unit_carry(31), 5, 'Drab: udźwig 5');
 select is(private.unit_upkeep(31), 2, 'Drab: utrzymanie 2/h (ADR 0145)');
 select is(private.unit_class(31), 0, 'Drab: klasa lekka');

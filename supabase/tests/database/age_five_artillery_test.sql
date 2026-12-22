@@ -16,7 +16,7 @@ select plan(36);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 58, '58 rodzajów jednostek (Moździerz 56, Kartauna 57)');
+select is(private.unit_count(), 59, '59 rodzajów jednostek (Moździerz 56, Kartauna 57)');
 select is(array[private.unit_carry(56), private.unit_carry(57)], '{0, 0}'::integer[], 'udźwig 0');
 select is(array[private.unit_upkeep(56), private.unit_upkeep(57)], '{12, 20}'::integer[], 'utrzymanie 12 i 20');
 select is(array[private.unit_class(56), private.unit_class(57)], '{-1, -1}'::integer[], 'inżynieria');
