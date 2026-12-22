@@ -2481,8 +2481,8 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE and kind != BuildingTypes.Kind.BARBICAN:
 		return 0
-	if BattleConfig.WALL_ONLY.has(unit) and not _breach_kind(kind):
-		return 0  # Trebusz (#105) i Bombarda (#626) biją tylko mury, palisady i bramy
+	if BattleConfig.WALL_ONLY.has(unit) and not _siege_kind(unit, kind):
+		return 0  # Trebusz (#105), Bombarda (#626) i Kartauna (#1260) biją tylko umocnienia
 	var dmg := UnitTypes.attack(unit)
 	if BattleConfig.AXE_UNITS.has(unit) and BuildingTypes.is_wooden_at(kind, level):
 		dmg = dmg * BattleConfig.AXE_VS_WOOD_PERCENT / 100
@@ -3874,7 +3874,7 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 			approach.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
 
 
-## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela, Trebusz, Kolubryna i Bombarda (#626) idą na swoją kratkę
+## Wybicie wyłomu (#459, ADR 0049): Perriera, Mangonela, Trebusz, Kolubryna, Bombarda (#626) i Kartauna (#1260) idą na swoją kratkę
 ## postoju (jak w Ostrzale: od strony wejścia, na pełny zasięg od odcinka) i biją tylko wskazany odcinek wału, palisady, Pomostu albo bramę, także Mangonela,
 ## bez strzałów w jednostki (obszar 3×3 Perriery i Mangoneli zostaje). Upadek odcinka to wykonane zadanie, a potem machiny
 ## wybierają cele jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki (np. zmieniony klient): Szturm
@@ -4052,6 +4052,13 @@ func mine_segment(o: AttackPlan.Order, key: int) -> Structure:
 ## Czy budynek `s` jest umocnieniem, którego upadek to wyłom: wał, palisada, Pomost strzelecki (#389) albo brama.
 static func _breach_kind(kind: int) -> bool:
 	return BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE
+
+
+## Czy machina z BattleConfig.WALL_ONLY bije budynek rodzaju `kind`: mur i bramę (_breach_kind) każda, a Kartauna
+## (TOWER_BREAKERS, #1260, ADR 0212) także baszty z Bastionem i dzieła zewnętrzne. Wyłomem dalej jest tylko _breach_kind.
+static func _siege_kind(unit: int, kind: int) -> bool:
+	return _breach_kind(kind) or (BattleConfig.TOWER_BREAKERS.has(unit)
+			and (BuildingTypes.is_tower(kind) or BuildingTypes.is_outwork(kind)))
 
 
 ## Zagrożenie dla Rezerwy, szukane co THREAT_TICKS (z `force` od razu): najpierw wyłom (zawalony wał,
@@ -4544,7 +4551,7 @@ func riders(tower: Fighter) -> int:
 # --- Artyleria (#105 PR (b), ADR 0046) ---------------------------------------------------------------
 
 ## Czy machina sama wybiera cele (Perriera, Mangonela, Trebusz, Kolubryna, Bombarda, Działo 12-funtowe, Haubica,
-## Rakiety). Balista, Taraśnica i Artyleria konna strzelają jak zwykły strzelec (BattleConfig.FREE_FIRE_ARTILLERY).
+## Rakiety, Moździerz, Kartauna). Balista, Taraśnica i Artyleria konna strzelają jak zwykły strzelec (BattleConfig.FREE_FIRE_ARTILLERY).
 static func _aims(unit: int) -> bool:
 	return BattleConfig.ARTILLERY.has(unit) and not BattleConfig.FREE_FIRE_ARTILLERY.has(unit)
 
@@ -4580,8 +4587,8 @@ func _artillery_act(f: Fighter, goal: Structure) -> void:
 
 
 ## Budynek, w który machina `f` strzela najpierw: najbliższy żywy w pierścieniu zasięgu (#751) z jej listy (przy remisie pierwszy
-## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów, Haubica i Rakiety też,
-## ale bez donżonu (#1089); Trebusz i Bombarda: mury, palisady i bramy; Kolubryna i Działo 12-funtowe: każdy budynek. Null, gdy żadnego nie ma w zasięgu.
+## w kolejności budynków). Perriera: palisady i drewno; Mangonela: budynki wewnątrz murów, Haubica, Rakiety i Moździerz też,
+## ale bez donżonu (#1089, #1260); Trebusz i Bombarda: mury, palisady i bramy, Kartauna też baszty i dzieła zewnętrzne; Kolubryna i Działo 12-funtowe: każdy budynek. Null, gdy żadnego nie ma w zasięgu.
 func artillery_target(f: Fighter) -> Structure:
 	if BattleConfig.INSIDE_ARTILLERY.has(f.unit):
 		_ensure_inside()
@@ -4607,16 +4614,16 @@ func _artillery_wants(unit: int, s: Structure) -> bool:
 			return s.kind == BuildingTypes.Kind.PALISADE or BuildingTypes.is_wooden_at(s.kind, s.level)
 		UnitTypes.Unit.MANGONEL:
 			return _inside_structure(s)
-		UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS:
+		UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS, UnitTypes.Unit.MORTAR:
 			return _bombardable(s)
-		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD:
-			return _breach_kind(s.kind)
+		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD, UnitTypes.Unit.CANNON_ROYAL:
+			return _siege_kind(unit, s.kind)
 		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.TWELVE_POUNDER:
 			return true
 	return false
 
 
-## Czy jednostka `unit` nigdy nie strzela w budynek `s` (#1089, ADR 0184): Haubica i Rakiety w donżon.
+## Czy jednostka `unit` nigdy nie strzela w budynek `s` (#1089, ADR 0184): Haubica, Rakiety i Moździerz (#1260) w donżon.
 static func _spares(unit: int, s: Structure) -> bool:
 	return s.kind == BuildingTypes.Kind.KEEP and BattleConfig.KEEP_SPARING.has(unit)
 

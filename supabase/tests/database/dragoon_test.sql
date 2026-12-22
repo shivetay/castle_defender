@@ -1,5 +1,5 @@
 -- Testy Dragona (#1255, ADR 0206, migracja `*_dragoon.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: serwer zna 56 rodzajów jednostek. Dragon (55) to klasa szybka (3) epoki V ze Stajni (17) po A27, jak Rajtar.
+-- Kryteria: serwer zna 58 rodzajów jednostek. Dragon (55) to klasa szybka (3) epoki V ze Stajni (17) po A27, jak Rajtar.
 -- Koszt 22 żywności, siodło (18), koń (21), 10 kul (34), 2 prochu (35) i muszkiet (40), udźwig 10, utrzymanie 4,
 -- szkolenie 100 s, siła obrony 22 (w garnizonie 24). Bez towarów zapis odpada (`unit_no_goods`), zamek epoki IV dostaje
 -- `unit_age`, a bez A27 `unit_locked`. Fale epoki V mają obok Rajtara jednego Dragona (16 wrogów w składzie). Atak z nim i wersją symulacji poniżej 2900 to `unsupported_version`. Te same
@@ -16,7 +16,7 @@ select plan(31);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 56, '56 rodzajów jednostek (Dragon 55)');
+select is(private.unit_count(), 58, '58 rodzajów jednostek (Dragon 55, od #1260 Moździerz 56 i Kartauna 57)');
 select is(private.unit_carry(55), 10, 'Dragon: udźwig 10');
 select is(private.unit_upkeep(55), 4, 'Dragon: utrzymanie 4 żywności na godzinę');
 select is(private.unit_class(55), 3, 'Dragon to klasa szybka');
@@ -38,7 +38,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 55, 10]]}}',
   'Dragon w obronie: 22 na jednostkę');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 55, 10]]}}', '{"orders": [[1, 6, 0, 0]]}'), 240,
   'Dragon w garnizonie: 24 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 56, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 58, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

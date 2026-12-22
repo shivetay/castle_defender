@@ -77,7 +77,8 @@ const CLASSES: Array = [
 ## działem) i rakieta (głowica na kiju, iskry pod nią). Strzelec konny (#624): kusza nad podkową. Husarz (#1254): skrzydło
 ## z piór za jeźdźcem, kopia z proporcem i nogi konia. Rajtar (#965): dwa pistolety z fioletowym zamkiem epoki V
 ## nad podkową. Dragon (#1255): fioletowe pióro epoki V nad muszkietem i podkową; pieszy Dragon ma osobną ikonę
-## (DISMOUNTED_DRAGOON).
+## (DISMOUNTED_DRAGOON). Artyleria epoki V (#1260): moździerz (krótka, gruba lufa pionowo na drewnianym łożu, fioletowa
+## obręcz epoki V) i kartauna (najgrubsza lufa z fioletową obręczą na łożu i dwóch kołach).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -135,6 +136,8 @@ const UNITS: Array = [
 	["fe..r", "ff.l.", "fElv.", "fEEe.", ".k.k."],
 	["fEv.v", "..wfE", "..k..", "fE.Ee", ".Eee."],
 	["v....", "fEEEw", "...wm", "fE.Ee", ".Eee."],
+	[".iii.", "fEEEe", ".vvv.", "lEEem", "wmmmk"],
+	["EEvEf", "EEvEi", "eevee", "lwwmm", "kk.kk"],
 ]
 
 ## Pieszy Dragon (#1255, ADR 0206): po zsiadnięciu odznaka oddziału pokazuje muszkiet nad butami zamiast podkowy.

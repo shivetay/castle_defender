@@ -73,7 +73,7 @@ extends RefCounted
 ## i Dragona, który zsiada przy pierwszym strzale (#1255, ADR 0206).
 ## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper z #113 jeszcze „wkrótce”) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
-## daje A14 w epoce VI.
+## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0212) A14 w epoce V.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -123,7 +123,7 @@ const TECHS: Array = [
 	["A54", "Ogniomistrzostwo", Branch.ATTACK, 3, false, ["A12", "A3"], "jednostka Ogniomistrz: garnki z prochem i smołą"],
 	["A55", "Puszkarstwo", Branch.ATTACK, 3, false, ["A12", "A48"], "budynek Puszkarz, jednostka Hakownik (następca Kusznika)"],
 	["A13", "Bombardy", Branch.ATTACK, 3, false, ["A12"], "jednostki Taraśnica i Bombarda"],
-	["A14", "Kule żeliwne", Branch.ATTACK, 3, false, ["A13"], "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce VI jednostka Działo 12-funtowe"],
+	["A14", "Kule żeliwne", Branch.ATTACK, 3, false, ["A13"], "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce V jednostki Moździerz i Kartauna, w epoce VI jednostka Działo 12-funtowe"],
 	["A25", "Tabor wozowy", Branch.ATTACK, 3, false, ["A12"], "jednostka Wóz wojenny: ruchoma osłona dla 4 strzelców"],
 	["A56", "Hajducy", Branch.ATTACK, 4, false, ["A55"], "jednostka Hajduk (następca Puklerznika)"],
 	["A57", "Gwardia", Branch.ATTACK, 4, false, ["A49", "A24"], "jednostka Gwardzista z partyzaną (następca Pikiniera)"],

@@ -71,9 +71,10 @@ const COVER_ENGINE_TECH := "A6"
 const COVER_WAGON := UnitTypes.Unit.WAR_WAGON
 const COVER_WAGON_TECH := "A25"
 ## Wybicie wyłomu (#459, ADR 0049): machiny, które je wykonują, od #626 (ADR 0078) też Kolubryna i Bombarda, od #1089 Działo
-## 12-funtowe.
+## 12-funtowe, od #1260 Kartauna.
 const BREACH_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
-		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD, UnitTypes.Unit.TWELVE_POUNDER]
+		UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD, UnitTypes.Unit.TWELVE_POUNDER,
+		UnitTypes.Unit.CANNON_ROYAL]
 ## Bombardowanie (#1089): tylko Haubica. Serwer sprawdza to samo (`private.plan_techs_problem`).
 const BOMBARDMENT_UNITS: Array[int] = [UnitTypes.Unit.HOWITZER]
 ## Krótki opis manewru na liście wyboru (ekran planu).

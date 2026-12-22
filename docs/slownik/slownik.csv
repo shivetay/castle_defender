@@ -179,6 +179,8 @@ unit.mounted_crossbowman,jednostki,Strzelec konny,Strz. konny,Mounted crossbowma
 unit.hussar,jednostki,Husarz,Husarz,Hussar,Hussar,OK,EN draft,0,0,,#1254
 unit.reiter,jednostki,Rajtar,Rajtar,Reiter,Reiter,OK,EN draft,0,0,,#965
 unit.dragoon,jednostki,Dragon,Dragon,Dragoon,Dragoon,OK,EN draft,0,0,,#1255
+unit.mortar,jednostki,Moździerz,Moździerz,Mortar,Mortar,OK,EN draft,0,0,,#1260
+unit.cannon_royal,jednostki,Kartauna,Kartauna,Cannon royal,Cannon royal,OK,EN draft,0,0,,#1260
 class.0,klasy,lekka,,light,,OK,EN draft,24,22,,
 class.1,klasy,ciężka,,heavy,,OK,EN draft,28,24,,
 class.2,klasy,strzelecka,,ranged,,OK,EN draft,48,29,,

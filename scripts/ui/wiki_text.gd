@@ -294,6 +294,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 			out.append(Lang.t("Kartacze: wrogów tuż przed sobą bije przed budynkami, z odłamkami wokół celu."))
 		if BattleConfig.KEEP_SPARING.has(unit):
 			out.append(Lang.t("Bije budynki za murami, ale nigdy Donżon."))
+		if BattleConfig.TOWER_BREAKERS.has(unit):
+			out.append(Lang.t("Kruszy mury, bramy, baszty, Bastion i dzieła przed murem. W jednostki nie strzela."))
 		if BattleConfig.SCATTER_UNITS.has(unit):
 			out.append(Lang.t("Rozrzut: spada blisko celu, nie zawsze w cel, i podpala drewno."))
 		return out
@@ -559,7 +561,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(canister)
 	var bombard := Entry.new(Lang.t("Bombardowanie"), -1)
 	bombard.body.append(Lang.t("Manewr Haubicy: bije wskazany budynek za murami z pełnego zasięgu, aż padnie, a potem najbliższy następny."))
-	bombard.body.append(Lang.t("Donżonu nie można wskazać. Haubica i Rakiety nigdy w niego nie celują."))
+	bombard.body.append(Lang.t("Donżonu nie można wskazać. Moździerz, Haubica i Rakiety nigdy w niego nie celują."))
 	bombard.body.append(Lang.t("Granaty Haubicy lecą nad Stokiem bez strat, ale sklepienie Kazamaty je osłabia."))
 	out.append(bombard)
 	var rockets := Entry.new(Lang.t("Rakiety"), -1)

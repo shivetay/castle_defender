@@ -5,18 +5,19 @@ extends RefCounted
 ## z oddziałów (także w garnizonie). Odjęte złoto przychodzi w `loot_applied`, a kwota z zapisu w
 ## `castles.siege_upkeep_charged`. Machiny nieopłacone w ostatniej dobie (`castles.siege_unpaid`) nie idą do ataku,
 ## ale bronią. Telefon niczego sam nie odlicza: pokazuje koszt na dobę i blokuje nieopłacone machiny w składzie
-## wyprawy. Stawki są te same co w `private.siege_upkeep_rate` (najnowsza wersja w migracji `*_age_six_artillery.sql`).
+## wyprawy. Stawki są te same co w `private.siege_upkeep_rate` (najnowsza wersja w migracji `*_age_five_artillery.sql`).
 
 ## Złoto na dobę za jedną małą machinę: Taran, Kot, Balista, Perriera, Wóz bojowy, Rakiety.
 const SMALL_GOLD := 1
 ## Złoto na dobę za jedną dużą machinę: Mangonela, Trebusz, Wieża oblężnicza, Taraśnica, Kolubryna, Bombarda,
-## Działo 12-funtowe, Haubica, Artyleria konna.
+## Działo 12-funtowe, Haubica, Artyleria konna, Moździerz, Kartauna.
 const BIG_GOLD := 3
 const SMALL: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.BALLISTA,
 		UnitTypes.Unit.PERRIER, UnitTypes.Unit.WAR_WAGON, UnitTypes.Unit.ROCKETS]
 const BIG: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.SIEGE_TOWER,
 		UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
-		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY]
+		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY,
+		UnitTypes.Unit.MORTAR, UnitTypes.Unit.CANNON_ROYAL]
 ## Najwięcej dób w jednym naliczeniu (TYMCZASOWE); starsze przepadają bez opłaty.
 const MAX_DAYS := 7
 
