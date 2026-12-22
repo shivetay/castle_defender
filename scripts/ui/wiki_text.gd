@@ -668,6 +668,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(legacy)
 	out.append(battle_end_entry())
 	out.append(morale_entry())
+	out.append(horns_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -702,6 +703,15 @@ static func morale_entry() -> Entry:
 			% BattleConfig.MORALE_U8_ATTACKERS)
 	e.body.append(Lang.t("Umiejętność władcy Charyzma (epoka IV) daje załodze twojego zamku +%d morale, a twoim oddziałom w ataku +%d morale na start bitwy.")
 			% [RulerPerks.CHARISMA_MORALE, RulerPerks.CHARISMA_ATTACK_MORALE])
+	return e
+
+
+## Rogi bojowe (U4, #1250, ADR 0215): przy których zadaniach obrony załoga jest szybsza (Battle._answers_horn).
+static func horns_entry() -> Entry:
+	var e := Entry.new(Lang.t("Rogi bojowe"), -1)
+	e.body.append(Lang.t("Badanie Rogi bojowe (epoka II) przyspiesza załogę o %d%% przy zadaniach Rezerwa, Wypad konnicy i Na machiny.")
+			% (BattleConfig.HORNS_SPEED_PERCENT - 100))
+	e.body.append(Lang.t("Przy zadaniu Odwrót do donżonu działa od chwili odwrotu, a przy Gaszeniu pożarów, gdy obok Studni płonie budynek. W ataku nie działa."))
 	return e
 
 

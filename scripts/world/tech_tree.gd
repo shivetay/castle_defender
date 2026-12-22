@@ -206,6 +206,7 @@ const TECHS: Array = [
 	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi, budynek Kapliczka"],
 	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie"],
 	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "+10 morale załogi, Kapliczka staje się Kaplicą"],
+	["U4", "Rogi bojowe", Branch.UTILITY, 1, false, ["U1"], "Rezerwa, Wypad, Na machiny, Odwrót i Gaszenie: załoga 20% szybsza"],
 	["U5", "Kodeks rycerski", Branch.UTILITY, 2, false, ["U3"], "morale załogi nie spada poniżej 40, aż oddział straci 75% ludzi"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie"],
 	["U7", "Szpital", Branch.UTILITY, 2, false, ["U2", "U13"], "budynek Szpital (od poziomu 16 wraca 30% rannych), jednostka Namiot medyka: po wygranym ataku wraca więcej rannych"],

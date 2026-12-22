@@ -2760,3 +2760,7 @@ skrót:Kartauna,Cannon royal
 "Granaty z 4-11 kratek co 6 s, obszar 3×3: lecą nad murem w budynki, ale nie w Donżon.","Shells from 4-11 tiles every 6 s, 3×3 area: fly over the wall into buildings, never the Keep."
 "Kula 140 z 4-11 kratek co 8 s: mury, wrota, baszty, Bastion i Rawelin. Nie bije jednostek.","Shot of 140 from 4-11 tiles every 8 s: walls, gates, towers, Bastion and Ravelin. Does not hit units."
 "Kruszy mury, bramy, baszty, Bastion i dzieła przed murem. W jednostki nie strzela.","Breaks walls, gates, towers, the Bastion and outworks. Does not fire at units."
+Rogi bojowe,Battle horns
+"Rezerwa, Wypad, Na machiny, Odwrót i Gaszenie: załoga 20% szybsza","Reserve, Sortie, Engine hunt, Fall back and Firefighting: garrison 20% faster"
+"Badanie Rogi bojowe (epoka II) przyspiesza załogę o %d%% przy zadaniach Rezerwa, Wypad konnicy i Na machiny.","The Battle horns research (age II) makes your garrison %d%% faster on the Reserve, Cavalry sortie and Engine hunt tasks."
+"Przy zadaniu Odwrót do donżonu działa od chwili odwrotu, a przy Gaszeniu pożarów, gdy obok Studni płonie budynek. W ataku nie działa.","On Fall back to keep it works once the retreat starts, and on Firefighting while a building near the Well is burning. It does not work in attack."

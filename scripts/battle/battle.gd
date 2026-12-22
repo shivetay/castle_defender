@@ -816,7 +816,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U5", "U8"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -876,7 +876,27 @@ func _base_step(f: Fighter) -> int:
 			# Łowczy (#31): oddziały Oskrzydlenia 20% szybciej
 			@warning_ignore("integer_division")
 			step_len = step_len * Generals.HUNTSMAN_FLANK_SPEED_PERCENT / 100
+	if f.side == Side.DEFENDER and has_tech(Side.DEFENDER, "U4") and _answers_horn(f):
+		# krok to kilka podjednostek, więc ułamek przechodzi na następne ticki: średnio dokładnie HORNS_SPEED_PERCENT
+		var pace := step_len * BattleConfig.HORNS_SPEED_PERCENT
+		@warning_ignore("integer_division")
+		step_len = pace * (tick + 1) / 100 - pace * tick / 100
 	return step_len
+
+
+## Czy załoga wykonuje zadanie, które przyspieszają Rogi bojowe (U4, #1250): Rezerwa, Wypad konnicy i Na machiny zawsze,
+## Odwrót do donżonu dopiero po sygnale do odwrotu, a Gaszenie pożarów, gdy przy Studni płonie budynek. Wycofany nie.
+func _answers_horn(f: Fighter) -> bool:
+	if not defence.has(f.squad) or routed(f):
+		return false
+	match defence[f.squad].task:
+		DefensePlan.Task.RESERVE, DefensePlan.Task.SORTIE, DefensePlan.Task.HUNT:
+			return true
+		DefensePlan.Task.RETREAT:
+			return _walls_fallen or _withdrawn.get(f.squad, false)
+		DefensePlan.Task.FIREFIGHT:
+			return _fire_near(structures.get(int(_fire_well.get(f.squad, 0)), null)) != null
+	return false
 
 
 ## Zasięg ataku jednostki w kratkach: z UnitTypes, a łuki strony z A2 Łuk kompozytowy +20% (#12), a artyleria strony
