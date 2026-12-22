@@ -1,5 +1,5 @@
 -- Testy artylerii epoki V (#1260, ADR 0212, migracja `*_age_five_artillery.sql`), uruchamiane przez `supabase test db`
--- (pgTAP). Kryteria: serwer zna 58 rodzajów jednostek. Moździerz (56) i Kartauna (57) to inżynieria epoki V z Prochowni (44)
+-- (pgTAP). Kryteria: Moździerz (56) i Kartauna (57) to inżynieria epoki V z Prochowni (44)
 -- po A14: 100 i 180 drewna, 30 i 50 żelaza (23), 5 i 7 prochu (35), utrzymanie 12 i 20, udźwig 0, szkolenie 120 s, po 3 złota
 -- na dobę, w obronie 0. Bez A14 `unit_locked`, w epoce IV `unit_age`, bez żelaza `unit_no_goods`, a atak z nimi i wersją
 -- symulacji poniżej 2900 to `unsupported_version`. Te same liczby liczy `tests/test_age_five_artillery.gd`. Właściciel
@@ -16,7 +16,7 @@ select plan(36);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 59, '59 rodzajów jednostek (Moździerz 56, Kartauna 57)');
+select is(private.unit_count(), 60, '60 rodzajów jednostek (Moździerz 56, Kartauna 57)');
 select is(array[private.unit_carry(56), private.unit_carry(57)], '{0, 0}'::integer[], 'udźwig 0');
 select is(array[private.unit_upkeep(56), private.unit_upkeep(57)], '{12, 20}'::integer[], 'utrzymanie 12 i 20');
 select is(array[private.unit_class(56), private.unit_class(57)], '{-1, -1}'::integer[], 'inżynieria');

@@ -252,8 +252,9 @@ func test_unit_special_counters() -> bool:
 	for pair: Array in [[U.FUSILIER, "Bagnet"], [U.MUSKETEER, "Bagnet"], [U.VOLTIGEUR, "Szyk rozproszony"], [U.GRENADIER, "Granat:"],
 			[U.TWELVE_POUNDER, "Kartacze:"], [U.HOWITZER, "nigdy Donżon"], [U.HORSE_ARTILLERY, "Rozstawia się"], [U.ROCKETS, "Rozrzut:"],
 			[U.MORTAR, "nigdy Donżon"], [U.CANNON_ROYAL, "Bastion"],
-			[U.SAPPER, "podkopie Bastion"], [U.SAPPER, "Rozbraja pułapki"]]:
-		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089, #1260, #1261)" % pair[1])
+			[U.SAPPER, "podkopie Bastion"], [U.SAPPER, "Rozbraja pułapki"],
+			[U.PETARDIER, "raz wysadza bramę"], [U.PETARDIER, "aż proch wyschnie"]]:
+		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089, #1260, #1261, #1262)" % pair[1])
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."),
 			"Strzelec wyborowy: celuje w machiny i strzelców (#964)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN))).contains("Strzał w ruchu: strzela w biegu, najpierw w strzelców."),

@@ -228,7 +228,7 @@ const VOLLEY_MELEE_RANGE := 1
 ## W ataku i w obronie.
 const SNIPER_UNITS: Array[int] = [UnitTypes.Unit.SHARPSHOOTER]
 ## Machiny, w które Strzelec wyborowy celuje najpierw (decyzja właścicielki, #964): cała artyleria (ARTILLERY) oraz
-## Taran, Kot, Wieża oblężnicza i Wóz wojenny. Pomocnicy z klasy inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik, Saper)
+## Taran, Kot, Wieża oblężnicza i Wóz wojenny. Pomocnicy z klasy inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier)
 ## to ludzie, nie machiny, więc tu ich nie ma.
 const SNIPER_PRIORITY_MACHINES: Array[int] = [
 	UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
@@ -360,11 +360,12 @@ const LADDER_CLIMB_FAST_S := 2
 const CLIMBER_UNITS: Array[int] = [UnitTypes.Unit.MERCENARY]
 const CLIMBER_PERCENT := 70
 ## Kot: jednostki z MANTLET_UNITS najwyżej MANTLET_RADIUS kratek od żywego Kota swojej strony (atakującego) dostają
-## MANTLET_PERCENT% obrażeń od strzał (strzelcy, wieże) i od smoły (−60%), także Górnik (#105 PR (c)) i Saper (#1261).
+## MANTLET_PERCENT% obrażeń od strzał (strzelcy, wieże) i od smoły (−60%), także Górnik (#105 PR (c)), Saper (#1261)
+## i Petardier (#1262).
 const MANTLET_RADIUS := 1
 const MANTLET_PERCENT := 40
 const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER,
-		UnitTypes.Unit.MINER, UnitTypes.Unit.SAPPER]
+		UnitTypes.Unit.MINER, UnitTypes.Unit.SAPPER, UnitTypes.Unit.PETARDIER]
 ## Wóz bojowy (#627, ADR 0080): każdy żywy Wóz bojowy atakującego osłania najwyżej WAR_WAGON_SEATS najbliższych
 ## jednostek strzeleckich swojej strony (klasa strzelecka) najdalej WAR_WAGON_RADIUS kratek od siebie (przy remisie
 ## niższe id). Osłonięty dostaje WAR_WAGON_PERCENT% obrażeń od strzał i kul (strzelcy, wieże) i od smoły, nie od walki
@@ -559,6 +560,14 @@ const TRAP_DISARM_RADIUS := 2
 ## Pierwsza wersja symulacji z Saperem (#1261, ADR 0214): wydanie 0.29.0, jak Kartauna. Starszy pack nie zna jednostki 58,
 ## więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_sapper.sql`).
 const SAPPER_SIM_VERSION := 2900
+## Petardier (#1262, ADR 0217), TYMCZASOWE: idzie do bramy jak Taran (najpierw Barbakan), raz wysadza ją za PETARD_DAMAGE
+## obrażeń (rozrzut i premie jak przy zwykłym ciosie w budynek, bez Mistrza taranów) i ginie w wybuchu (Battle._petard).
+## Brony (O7) petarda nie omija, a nadwyżka obrażeń przepada. Innym budynkom i jednostkom nie robi nic.
+const PETARDIERS: Array[int] = [UnitTypes.Unit.PETARDIER]
+const PETARD_DAMAGE := 600
+## Pierwsza wersja symulacji z Petardierem (#1262, ADR 0217): wydanie 0.29.0, jak Saper. Ze starszą wersją serwer odrzuca atak
+## z jednostką 59 (`unsupported_version`, migracja `*_petardier.sql`).
+const PETARDIER_SIM_VERSION := 2900
 
 ## Wieża drewniana strzela do atakujących (łucznicy na wieży). TYMCZASOWE.
 const TOWER_ATTACK := 6
@@ -581,10 +590,11 @@ const NECK_SPEED_PERCENT := 50
 const NECK_HP_PERCENT := 2
 ## Śluza (#1273, ADR 0196): póki stoi, atakujący z bronią na proch (WET_POWDER_UNITS) moczy go w fosie wodnej. Z mokrym
 ## prochem nie strzela, tylko bije wręcz (Battle.wet_melee), jeszcze WET_POWDER_TICKS ticków po wyjściu z wody na IV.1
-## (3 s) i o WET_POWDER_STEP_TICKS (0,2 s) dłużej z każdym poziomem, do 5,8 s na VI.5. Artyleria strzela dalej. TYMCZASOWE.
+## (3 s) i o WET_POWDER_STEP_TICKS (0,2 s) dłużej z każdym poziomem, do 5,8 s na VI.5. Artyleria strzela dalej,
+## a Petardier (#1262) czeka pod bramą, aż proch wyschnie. TYMCZASOWE.
 const WET_POWDER_UNITS: Array[int] = [UnitTypes.Unit.ARQUEBUSIER, UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER,
 		UnitTypes.Unit.HAJDUK, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR, UnitTypes.Unit.GRENADIER,
-		UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON]
+		UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON, UnitTypes.Unit.PETARDIER]
 const WET_POWDER_TICKS := 90
 const WET_POWDER_STEP_TICKS := 6
 ## Uderzenie kolbą przy mokrym prochu zadaje tyle procent obrażeń strzału; szabla Hajduka i bagnet (A17) biją jak zawsze. TYMCZASOWE.

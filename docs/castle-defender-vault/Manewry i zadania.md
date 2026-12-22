@@ -18,7 +18,7 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Podpalenie | celuje w drewniane budowle | I |
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
 | Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę (piechota i Drabiniarz, który idzie ze wspinającymi się, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | II |
-| Taranowanie bramy | taran pod osłoną piechoty idzie na bramę | II |
+| Taranowanie bramy | taran pod osłoną piechoty idzie na bramę; Petardier (epoka V, #1262, [[ADR/0217-petardier-petarda-na-brame\|ADR 0217]]) idzie sam i raz wysadza ją petardą | II |
 | Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota z A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; Kot i Taran z samym A6, bez A21, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]; Wóz wojenny z samym A25, nie przejmuje strzałów, tylko osłania 4 strzelców obok, [[ADR/0080-woz-bojowy\|ADR 0080]]) | II |
 | Fałszywy atak | 15 s walki przy wskazanym odcinku ściąga Rezerwę, potem powrót na start, który liczy się jako wykonanie zadania (A11, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Wieża oblężnicza | piechota lekka i ciężka wskazuje oddział z Wieżą (`escort`); do 6 piechurów jedzie w środku nietrafialnych, reszta obok jak Osłona; Wieża przy murze wysadza 1 piechura na sekundę za mur, a padnięta po drodze wysadza ich do Szturmu z drabinami; fosa zalewowa ją zatrzymuje (A10, TYMCZASOWE, #458, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |

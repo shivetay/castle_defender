@@ -291,6 +291,10 @@ w sekcji „Następny etap”.
   i jako jedyny Bastion (60 sapero-sekund); manewr Podkop dalej wymaga A30. Od razu rozbraja pułapki do 2 kratek od siebie.
   Migracja `sapper` uczy serwer jednostki 58 i odrzuca atak z nią z wersji symulacji starszej niż 0.29.0 (wgrywa CI po
   merge'u). Liczby tymczasowe.
+- Petardier (#1262, ADR 0217): nowa technologia A32 Petarda (epoka V, po A16) i jednostka z Kuźni (15 żywności, 5 żelaza,
+  4 prochu). Idzie do bramy, raz zadaje jej albo Barbakanowi 600 obrażeń i ginie, bez straty morale oddziału. Brony nie omija,
+  a po fosie zamku ze Śluzą czeka, aż proch wyschnie. Migracja `petardier` uczy serwer A32 i jednostki 59 i odrzuca atak z nią
+  z wersji symulacji starszej niż 0.29.0 (wgrywa CI po merge'u). Liczby tymczasowe.
 - Strzelec konny (#624, ADR 0198): szybka jednostka epoki IV ze Stajni po A53 (20 żywności, koń, siodło, kusza,
   10 bełtów). Strzela z kuszy w ruchu: strzał nie zatrzymuje jazdy, staje dopiero na odległość strzału od swojego celu,
   a z wrogów w polu widzenia bierze najpierw strzelców. Przeładowuje co 2 s jak Kusznik, bez przebicia pancerza, nie
