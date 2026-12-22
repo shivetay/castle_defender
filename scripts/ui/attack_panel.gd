@@ -66,7 +66,7 @@ const CLEARED_RANGED := "Wyczyszczone, postój: auto"
 ## Karta generała (#673) w lewym górnym rogu, bez ramki (#597): medalion z portretem i imieniem generała
 ## (GeneralCard), a obok na półprzezroczystym pasku siła ataku, zwiad i łup. Medalion otwiera dymek premii,
 ## w którym Zmień przełącza generała. CARD_W to szerokość całego obszaru karty (medalion i linie).
-const CARD_W := 124
+const CARD_W := 130
 const PORTRAIT := GeneralCard.MEDAL
 ## Odstęp linii od medalionu i margines paska pod liniami.
 const CARD_TEXT_GAP := 4
