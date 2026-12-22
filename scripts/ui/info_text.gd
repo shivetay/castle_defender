@@ -70,6 +70,9 @@ static func resource(res: int, grid: BuildGrid, research: Research, amounts: Arr
 			@warning_ignore("integer_division")
 			out.append(Lang.t("Magazyn pełny za %s") % Hud.format_time(room * Economy.MS_PER_HOUR / rate))
 		out.append(storage_line(grid, res))
+		var perk_room := cap - EconomyConfig.CAPACITY[res] - Economy.warehouse_capacity(grid)
+		if perk_room > 0:
+			out.append(Lang.t("- władca %s: +%d") % [RulerPerks.perk_name(grid.ruler_perk), perk_room])
 	var makers: PackedStringArray = []
 	for kind: int in producers(res):
 		makers.append(BuildingLook.own_name(kind))
@@ -89,7 +92,7 @@ static func storage_line(grid: BuildGrid, res: int) -> String:
 			n += 1
 	if n == 0:
 		return Lang.t("Pojemność: Dwór %d; więcej mieści Magazyn") % base
-	var extra := Economy.capacities_for(grid)[res] - base
+	var extra := Economy.warehouse_capacity(grid)
 	return Lang.t("Pojemność: Dwór %d, Magazyn ×%d: +%d") % [base, n, extra]
 
 

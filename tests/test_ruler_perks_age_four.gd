@@ -44,7 +44,7 @@ func _squads(b: Battle, side: int) -> Array[int]:
 func test_level_four_techs() -> bool:
 	for line in RulerPerks.LINES.size():
 		var codes: Array = RulerPerks.LINES[line]
-		assert_eq(codes.size(), 4, "linia %d ma 4 poziomy" % line)
+		assert_true(codes.size() >= 4, "linia %d ma co najmniej 4 poziomy" % line)
 		var top: String = codes[3]
 		assert_eq(top, LEVEL_FOUR[line], "poziom 4 linii %d" % line)
 		assert_eq(TechTree.age(top), 3, "%s w epoce IV" % top)
@@ -206,8 +206,14 @@ func test_panel_level_four() -> bool:
 func test_server_constants_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("LINES = %s" % JSON.stringify(RulerPerks.LINES).replace(",", ", ")), "linie w komentarzu")
-	assert_true(sql.contains("LINE_PERKS = %s" % str(RulerPerks.LINE_PERKS)), "stany linii w komentarzu")
+	# epoka V (#47) dopisała poziom 5 w nowej migracji; tu porównujemy cztery pierwsze poziomy
+	var lines: Array = []
+	var line_perks: Array = []
+	for line in RulerPerks.LINES.size():
+		lines.append((RulerPerks.LINES[line] as Array).slice(0, 4))
+		line_perks.append((RulerPerks.LINE_PERKS[line] as Array).slice(0, 4))
+	assert_true(sql.contains("LINES = %s" % JSON.stringify(lines).replace(",", ", ")), "linie w komentarzu")
+	assert_true(sql.contains("LINE_PERKS = %s" % str(line_perks)), "stany linii w komentarzu")
 	var values: Array[String] = []
 	for line in RulerPerks.LINES.size():
 		var row: Array = RulerPerks.LINES[line]
@@ -216,7 +222,7 @@ func test_server_constants_match_game() -> bool:
 				perks[2], perks[3]])
 	assert_true(sql.contains("(values %s)" % ", ".join(values)), "linie w funkcji")
 	assert_true(sql.contains("private.castle_age(p_data) >= %d then l.perk4" % TechTree.age("A65")), "poziom 4 od epoki IV")
-	assert_true(sql.contains("check (attacker_ruler_perk between -1 and %d)" % (RulerPerks.count() - 1)), "zakres stanów")
+	assert_true(sql.contains("check (attacker_ruler_perk between -1 and %d)" % P.CHARISMA), "zakres stanów")
 	assert_true(sql.contains("BREAKER = %d, BREAKER_BUILDING_PERCENT = %d" % [P.BREAKER, RulerPerks.BREAKER_BUILDING_PERCENT]),
 			"Pogromca murów w komentarzu")
 	assert_true(sql.contains("STALWART = %d, STALWART_SHIELD_HOURS = %d" % [P.STALWART, RulerPerks.STALWART_SHIELD_HOURS]),
@@ -238,8 +244,4 @@ func test_server_constants_match_game() -> bool:
 	assert_eq(sql.count("make_interval(hours => private.defense_shield_hours(a.defender_id))"), 2,
 			"tarcza w end_attack i apply_attack_outcome")
 	assert_true(sql.contains("v_percent >= %d" % BattleResult.SHIELD_PERCENT), "próg tarczy")
-	var queue_codes: Array[String] = []
-	for code in RulerPerks.tech_codes():
-		queue_codes.append("'%s'" % code)
-	assert_true(sql.contains("if v_queue && array[%s] then" % ", ".join(queue_codes)), "perki władcy poza kolejką badań")
 	return true

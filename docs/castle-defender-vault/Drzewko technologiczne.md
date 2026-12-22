@@ -175,7 +175,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | U11 | Chirurgia polowa | VI | 50% rannych wraca | U7 |
 | U12 | Ordre de bataille | VI | +1 oddział w planie ataku | U9 |
 
-## Perki władcy (A60–A63, A65, O23–O29, O31, G25–G27, G34, U14–U17, S14)
+## Perki władcy (A60–A63, A65, A66, O23–O29, O31, O32, G25–G27, G34, G35, U14–U18, S14)
 
 Technologie perków władcy ([[ADR/0002-perki-wladcy-z-technologii|ADR 0002]], #308). Każda linia to jeden perk z poziomami; pierwsza zbadana technologia perkowa wybiera linię na stałe i blokuje pozostałe linie we wszystkich epokach. Koszt i czas z tego samego wzoru co inne technologie ([[ADR/0125-koszt-i-czas-badan-z-miejsca-w-drzewku|ADR 0125]]). Opis linii: [[Władca i generałowie]].
 
@@ -202,6 +202,10 @@ W epoce III ([[ADR/0054-perki-wladcy-epoki-iii-i-zamiana|ADR 0054]], #39) każda
 | O31 | Niezłomny | Obrona | IV | perk władcy: budynki +20% i tarcza po przegranej obronie 12 h zamiast 8 h ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]]) | O28 |
 | G34 | Uczony | Gospodarka | IV | perk władcy: Kupiec i badania −15% czasu ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]]) | G27 |
 | U17 | Charyzma | Użyteczne | IV | perk władcy: +20 morale załogi i +10 morale oddziałów w ataku ([[ADR/0203-perki-wladcy-epoki-iv-poziom-4-linii|ADR 0203]]) | U16 |
+| A66 | Strateg | Atak | V | perk władcy: Pogromca murów i +10% obrażeń oddziałów z fal 2–4 ([[ADR/0224-perki-wladcy-epoki-v-poziom-5-linii|ADR 0224]]) | A65 |
+| O32 | Mistrz fortyfikacji | Obrona | V | perk władcy: Niezłomny, a mury, bramy i baszty jeszcze +10% wytrzymałości ([[ADR/0224-perki-wladcy-epoki-v-poziom-5-linii|ADR 0224]]) | O31 |
+| G35 | Szafarz | Gospodarka | V | perk władcy: Uczony i pojemność magazynów +20% ([[ADR/0224-perki-wladcy-epoki-v-poziom-5-linii|ADR 0224]]) | G34 |
+| U18 | Żelazna dyscyplina | Użyteczne | V | perk władcy: Charyzma, a oddziały wycofują się dopiero poniżej 20 morale ([[ADR/0224-perki-wladcy-epoki-v-poziom-5-linii|ADR 0224]]) | U17 |
 
 ## Strefa obrony (O25)
 

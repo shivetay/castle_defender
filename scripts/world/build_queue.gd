@@ -430,6 +430,8 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 			research.update(at)
 			# technologia perka władcy (#308) działa od chwili ukończenia
 			grid.ruler_perk = RulerPerks.from_research(research, grid.age())
+			# Szafarz (#47) powiększa magazyny, a perk zamiany zabiera jego premię
+			economy.refresh_capacity(grid)
 			# Cechy i Manufaktury (#1249, #1251) skracają zlecenia złożone po ukończeniu badania
 			grid.build_time_cut = BuildConfig.time_cut(research)
 			# Drugi plac budowy (U6, #1250) otwiera się w chwili ukończenia badania

@@ -2818,3 +2818,17 @@ Taktyk,Tactician
 Podkop i Kontrminy 25% szybciej,Sapping and Countermines 25% faster
 Start z warunkiem: 15 s +10% obrażeń,Conditional start: +10% damage for 15 s
 "Taktyk wzmacnia oddział, który w planie ataku rusza po sekundach albo po innym oddziale. Premia zaczyna się od pierwszego trafienia tego oddziału.","The Tactician boosts a squad that starts after some seconds or after another squad in the attack plan. The bonus begins with that squad's first hit."
+Strateg,Strategist
+Mistrz fortyfikacji,Master of fortifications
+Szafarz,Storekeeper
+Żelazna dyscyplina,Iron discipline
+umiejętność władcy: Pogromca murów i +10% obrażeń oddziałów z fal 2-4,ruler skill: Wall breaker and +10% damage for squads in waves 2-4
+"umiejętność władcy: Niezłomny, a mury, bramy i baszty jeszcze +10% wytrzymałości","ruler skill: Steadfast, and walls, gates and towers get another +10% durability"
+umiejętność władcy: Uczony i pojemność magazynów +20%,ruler skill: Scholar and +20% storage capacity
+"umiejętność władcy: Charyzma, a oddziały wycofują się dopiero poniżej 20 morale","ruler skill: Charisma, and squads retreat only below 20 morale"
+"Pogromca, fale 2-4 +10% obrażeń","Breaker, waves 2-4 +10% dmg"
+"Niezłomny, mury i baszty +10%","Steadfast, walls, towers +10%"
+"Uczony, magazyny +20%","Scholar, storage +20%"
+"Charyzma, odwrót poniżej 20","Charisma, retreat below 20"
+- władca %s: +%d,- ruler %s: +%d
+"Umiejętność władcy Żelazna dyscyplina (epoka V) sprawia, że twoje oddziały wycofują się dopiero poniżej %d morale, w ataku i w obronie.","The Iron discipline ruler skill (age V) makes your squads retreat only below %d morale, in attack and in defence."

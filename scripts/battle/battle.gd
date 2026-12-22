@@ -379,6 +379,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	if Rulers.has_innate(grid.ruler):
 		b.rulers[Side.DEFENDER] = grid.ruler
 	var steward := RulerPerks.steward_hp_percent(b.ruler_perk(Side.DEFENDER))
+	var fort := RulerPerks.fort_hp_percent(b.ruler_perk(Side.DEFENDER))
 	if CastleDoctrine.is_known(grid.doctrine):
 		b.doctrines[Side.DEFENDER] = grid.doctrine
 	var walls := b.doctrine(Side.DEFENDER) == CastleDoctrine.Doctrine.WALLS
@@ -428,6 +429,9 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		if steward != 100:
 			@warning_ignore("integer_division")
 			s.max_hp = s.max_hp * steward / 100  # Gospodarz grodu (#32, #308): +10% albo +15%
+		if fort != 100 and fortification(s.kind):
+			@warning_ignore("integer_division")
+			s.max_hp = s.max_hp * fort / 100  # Mistrz fortyfikacji (#47): umocnienia jeszcze +10%
 		if walls and CastleDoctrine.walls_bonus(s.kind):
 			@warning_ignore("integer_division")
 			s.max_hp = s.max_hp * CastleDoctrine.WALLS_HP_PERCENT / 100  # doktryna Murów (#107): +15%
@@ -1105,10 +1109,15 @@ func morale_floor(side: int) -> int:
 	return 0
 
 
-## Oddział poniżej MORALE_ROUT wycofuje się sam i już nie walczy; tak samo oddział, który według
+## Morale, poniżej którego oddziały strony `side` się wycofują: MORALE_ROUT, a z Żelazną dyscypliną (#47) mniej.
+func rout_morale(side: int) -> int:
+	return RulerPerks.rout_morale(ruler_perk(side))
+
+
+## Oddział poniżej rout_morale wycofuje się sam i już nie walczy; tak samo oddział, który według
 ## planu ataku stracił swój próg strat (#18).
 func routed(f: Fighter) -> bool:
-	return squad_morale(f.side, f.squad) < BattleConfig.MORALE_ROUT or _sq_retreat.has(_squad_key(f.side, f.squad))
+	return squad_morale(f.side, f.squad) < rout_morale(f.side) or _sq_retreat.has(_squad_key(f.side, f.squad))
 
 
 ## Wycofana jednostka, która już stoi na swojej kratce wycofania i nie ma dokąd uciekać.
@@ -1151,7 +1160,7 @@ func alive_count(side: int) -> int:
 
 
 ## Oddziały jednej strony do rysowania (#15): dla każdego oddziału z żywymi jednostkami
-## {squad, unit, alive, hp, max_hp, x, y, morale, dismounted}, gdzie x, y to średnia pozycja żywych w podjednostkach,
+## {squad, unit, alive, hp, max_hp, x, y, morale, rout, dismounted}, gdzie x, y to średnia pozycja żywych w podjednostkach,
 ## a dismounted mówi, że któraś żywa jednostka zsiadła (Dragon, #1255): odznaka pokazuje wtedy pieszą ikonę.
 func squads_view(side: int) -> Array[Dictionary]:
 	var by_squad := {}
@@ -1161,7 +1170,7 @@ func squads_view(side: int) -> Array[Dictionary]:
 			continue
 		if not by_squad.has(f.squad):
 			by_squad[f.squad] = {"squad": f.squad, "unit": f.unit, "alive": 0, "hp": 0, "max_hp": 0, "x": 0, "y": 0,
-					"morale": squad_morale(side, f.squad), "dismounted": false}
+					"morale": squad_morale(side, f.squad), "rout": rout_morale(side), "dismounted": false}
 			order.append(f.squad)
 		var v: Dictionary = by_squad[f.squad]
 		v["max_hp"] = int(v["max_hp"]) + max_hp_of(f)
@@ -2813,10 +2822,17 @@ func _roll(base: int, percent: int = 100) -> int:
 	return maxi(1, base * _rng.range_int(BattleConfig.DAMAGE_MIN_PERCENT, BattleConfig.DAMAGE_MAX_PERCENT) * percent / 10000)
 
 
-## Trafienie jednostki `f`: _roll z procentem perka `percent` i premią Taktyka.
+## Strateg (#47, ADR 0224): procent obrażeń atakującego `f` z oddziału 2. albo dalszej fali.
+func _strategist_percent(f: Fighter) -> int:
+	if f.side != Side.ATTACKER or wave_of(f.squad) < RulerPerks.STRATEGIST_FROM_WAVE:
+		return 100
+	return RulerPerks.later_wave_percent(ruler_perk(Side.ATTACKER))
+
+
+## Trafienie jednostki `f`: _roll z procentem perka `percent` i premiami Taktyka i Stratega.
 func _strike(f: Fighter, base: int, percent: int) -> int:
 	@warning_ignore("integer_division")
-	return _roll(base, percent * _tactician_percent(f) / 100)
+	return _roll(base, percent * _tactician_percent(f) / 100 * _strategist_percent(f) / 100)
 
 
 func _destroy(s: Structure) -> void:
@@ -3928,7 +3944,7 @@ func _alive_in(side: int, squad: int) -> int:
 ## Czy oddział atakującego `squad` jeszcze walczy: ma żywych, nie złamał się i nie wycofał z rozkazu.
 func _squad_fighting(squad: int) -> bool:
 	var key := _squad_key(Side.ATTACKER, squad)
-	return _alive_in(Side.ATTACKER, squad) > 0 and squad_morale(Side.ATTACKER, squad) >= BattleConfig.MORALE_ROUT \
+	return _alive_in(Side.ATTACKER, squad) > 0 and squad_morale(Side.ATTACKER, squad) >= rout_morale(Side.ATTACKER) \
 			and not _sq_retreat.has(key)
 
 

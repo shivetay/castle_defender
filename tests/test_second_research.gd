@@ -171,5 +171,8 @@ func test_server_rules_match() -> bool:
 			ResearchConfig.MAX_RESEARCHERS, ResearchConfig.RESEARCHERS]), "liczba badań jak Research.researchers")
 	for key in Research.ACTIVE_KEYS:
 		assert_true(sql.contains("private.research_job_ms(p_castle, '%s')" % key), "pole zapisu %s" % key)
-	assert_true(sql.contains("array['%s']" % "', '".join(PackedStringArray(RulerPerks.tech_codes()))), "perki władcy jak w grze")
+	# lista perków rośnie z perkami epoki V (#47): najnowsza wersja `castle_research_problem`
+	var perks_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270602100000_ruler_perks_age_five.sql")
+	assert_eq(perks_sql.count("array['%s']" % "', '".join(PackedStringArray(RulerPerks.tech_codes()))), 3,
+			"perki władcy jak w grze: dwa badania naraz i kolejka")
 	return true
