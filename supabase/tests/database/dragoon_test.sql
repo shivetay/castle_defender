@@ -16,7 +16,7 @@ select plan(31);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 58, '58 rodzajów jednostek (Dragon 55, od #1260 Moździerz 56 i Kartauna 57)');
+select is(private.unit_count(), 60, '60 rodzajów jednostek (Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59)');
 select is(private.unit_carry(55), 10, 'Dragon: udźwig 10');
 select is(private.unit_upkeep(55), 4, 'Dragon: utrzymanie 4 żywności na godzinę');
 select is(private.unit_class(55), 3, 'Dragon to klasa szybka');
@@ -38,7 +38,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 55, 10]]}}',
   'Dragon w obronie: 22 na jednostkę');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 55, 10]]}}', '{"orders": [[1, 6, 0, 0]]}'), 240,
   'Dragon w garnizonie: 24 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 58, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 60, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

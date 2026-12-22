@@ -38,7 +38,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A24 | Pika | IV | jednostka Pikinier, następca Halabardnika (#622) | A23 |
 | A25 | Tabor wozowy | IV | jednostka Wóz wojenny i Osłona wozem (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A12 |
 | A15 | Muszkiet | V | jednostka Muszkieter, następca Hakownika (#963, [[ADR/0135-muszkieter-nastepca-hakownika\|ADR 0135]]) | A13 |
-| A16 | Szkoła saperów | V | jednostka Saper i szybszy Podkop (w drzewku od #1089 jako „efekt wkrótce”, działanie w #113, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A14 |
+| A16 | Szkoła saperów | V | jednostka Saper: szybszy Podkop, także pod Bastionem, rozbraja pułapki (w drzewku od #1089, jednostka od #1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki\|ADR 0214]]) | A14 |
 | A17 | Bagnet | V | Muszkieter i Fizylier o 1 kratkę biją +20% bez wolnego przeładowania; w epoce VI jednostka Fizylier (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A15 |
 | A26 | Kopia husarska | V | jednostka Husarz ([[ADR/0204-husarz-szarza-lamie-szyk-pik\|ADR 0204]]) | A22 |
 | A27 | Pistolet kołowy | V | jednostki Rajtar ([[ADR/0205-rajtar-karakol-ewolucja-strzelca-konnego\|ADR 0205]]) i Dragon ([[ADR/0206-dragon-zsiada-przy-pierwszym-strzale\|ADR 0206]]) | A15 |
@@ -56,7 +56,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A36 | Machina naciągowa | II | jednostka Perriera | A35 |
 | A30 | Sztuka minierska | III | jednostka Górnik, manewr Podkop (wolny, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | A6 |
 | A31 | Kosze szańcowe | IV | jednostka Pionier | A12 |
-| A32 | Petarda | V | jednostka Petardier | A16 |
+| A32 | Petarda | V | jednostka Petardier: wysadza bramę albo Barbakan i ginie (#1262, [[ADR/0217-petardier-petarda-na-brame\|ADR 0217]]) | A16 |
 | A33 | Miny prochowe | VI | jednostka Minier | A32 |
 | A34 | Mosty pontonowe | VI | jednostka Pontonier | A16 |
 | A37 | Rakiety | VI | jednostka Rakiety (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |

@@ -1258,15 +1258,15 @@ Górnicy kopią pod murem aż do wyłomu,Miners dig under the wall until it brea
 nie Wóz,not the Wagon
 tylko strzelcy,ranged only
 tylko Żagwiarze,Firebrands only
-nie Taran ani Wóz,not the Ram or Wagon
+"nie Taran, Wóz ani Petardier","not Ram, Wagon or Petardier"
 piechota lub Drabiniarz,infantry or Ladderman
-Taran lub piechota,Ram or infantry
+"Taran, Petardier, piechota","Ram, Petardier, infantry"
 tylko Wóz,Wagon only
 "piechota, Kot, Taran, Wóz wojenny","infantry, Mantlet, Ram, War wagon"
-"nie Taran, Wóz, artyleria ani Wieża","not Ram, Wagon, artillery or Tower"
+"nie machiny bojowe, Wóz ani Petardier","not engines, Wagon or Petardier"
 tylko machiny bez Balisty,"engines only, not the Ballista"
 tylko piechota,infantry only
-tylko Górnik,Miner only
+tylko Górnik i Saper,Miner and Sapper only
 tylko konnica,cavalry only
 "Stoi przy odcinku i bije, kto podejdzie",Holds a section and hits whoever comes
 Krąży między 2-3 punktami trasy,Walks between 2-3 route points
@@ -2182,7 +2182,7 @@ Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per 
 "Machina bez opłaty w złocie nie idzie. Odznacz ją","An unpaid machine cannot march. Deselect it"
 "Utrzymanie machin","Siege upkeep"
 "Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).","Siege engines and guns cost gold every day, also in the garrison: %d each (%s), %d each (%s)."
-"Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz i Górnik nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman and Miner do not pay."
+"Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper i Petardier nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman, Miner, Sapper and Petardier do not pay."
 "Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle until the next day is paid."
 "Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku.","The Army panel shows the daily cost of one machine, and the gold window on the top bar shows the total."
 "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin).","Daily gold upkeep: without gold it does not attack, but it defends (see Siege upkeep)."
@@ -2486,7 +2486,7 @@ Szybkie działo polowe: kula z 3-12 kratek co 4 s w jednostki i budynki.,Fast fi
 "Z 5-15 kratek co 6 s, obszar 3×3: rozrzut do 2 kratek, podpala drewno za murami.","5-15 tiles, every 6 s, 3×3 area: lands up to 2 tiles off, sets wood behind walls on fire."
 "jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce V jednostki Moździerz i Kartauna, w epoce VI jednostka Działo 12-funtowe","unit Culverin, guns +30% damage against stone, units Mortar and Cannon royal in Age V, unit Twelve-pounder in Age VI"
 Szkoła saperów,School of sappers
-jednostka Saper (efekt wkrótce),unit Sapper (effect soon)
+"jednostka Saper: szybszy Podkop, także pod Bastionem, rozbraja pułapki","unit Sapper: faster Sapping, even under the Bastion, disarms traps"
 "jednostka Haubica, manewr Bombardowanie","unit Howitzer, manoeuvre Bombardment"
 "jednostka Artyleria konna, działa epoki VI rozstawiają się 2× szybciej","unit Horse artillery, Age VI guns deploy 2× faster"
 jednostka Rakiety: podpalają wnętrze twierdzy,unit Rockets: set the inside of the fortress on fire
@@ -2760,3 +2760,15 @@ skrót:Kartauna,Cannon royal
 "Granaty z 4-11 kratek co 6 s, obszar 3×3: lecą nad murem w budynki, ale nie w Donżon.","Shells from 4-11 tiles every 6 s, 3×3 area: fly over the wall into buildings, never the Keep."
 "Kula 140 z 4-11 kratek co 8 s: mury, wrota, baszty, Bastion i Rawelin. Nie bije jednostek.","Shot of 140 from 4-11 tiles every 8 s: walls, gates, towers, Bastion and Ravelin. Does not hit units."
 "Kruszy mury, bramy, baszty, Bastion i dzieła przed murem. W jednostki nie strzela.","Breaks walls, gates, towers, the Bastion and outworks. Does not fire at units."
+Saper,Sapper
+skrót:Saper,Sapper
+"Podkopuje mury 2× szybciej niż Górnik, także Bastion. Rozbraja pułapki do 2 kratek od siebie.","Undermines walls 2× faster than the Miner, even the Bastion. Disarms traps within 2 tiles."
+"Podkop: kopie szybciej niż Górnik i jako jedyny podkopie Bastion.","Sapping: digs faster than the Miner and is the only one to undermine the Bastion."
+"Rozbraja pułapki obok siebie, zanim wejdą w nie inni.","Disarms nearby traps before others walk into them."
+Petardier,Petardier
+skrót:Petardier,Petardier
+Petarda,Petard
+jednostka Petardier: wysadza bramę albo Barbakan i ginie,unit Petardier: blows up a gate or Barbican and dies
+Raz wysadza bramę albo Barbakan i ginie w wybuchu. Z jednostkami nie walczy.,Blows up a gate or Barbican once and dies in the blast. Does not fight units.
+Petarda: raz wysadza bramę albo Barbakan i ginie w wybuchu. Najpierw bije Barbakan.,Petard: blows up a gate or Barbican once and dies in the blast. Hits the Barbican first.
+"Mokry proch: po Fosie zalewowej zamku ze Śluzą czeka pod bramą, aż proch wyschnie.","Wet powder: after the Flooded Moat of a castle with a Sluice it waits at the gate until the powder dries."

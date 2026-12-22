@@ -1601,7 +1601,7 @@ func _soak(f: Fighter) -> void:
 	var s := structures[sluice]
 	if s.hp <= 0:
 		f.wet = 0
-	elif f.aboard == 0 and water_moat.has(f.cell()) and not bridges.has(f.cell()):
+	elif f.aboard == 0 and _in_water(f.cell()):
 		f.wet = BattleConfig.wet_powder_ticks(s.level)
 	elif f.wet > 0:
 		f.wet -= 1
@@ -1831,13 +1831,13 @@ func _jump_cell(f: Fighter, enemy: Fighter) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## Zachowanie bez rozkazu: obrońca broni posterunku, atakujący idzie na cel bitwy, Taran na bramę.
+## Zachowanie bez rozkazu: obrońca broni posterunku, atakujący idzie na cel bitwy, Taran i Petardier na bramę.
 ## Wóz bez zaplanowanej trasy stoi tam, gdzie jest (#235).
 func _default_act(f: Fighter) -> void:
 	if f.unit == UnitTypes.Unit.WAGON:
 		f.target = 0
 		return
-	if f.unit == UnitTypes.Unit.RAM:
+	if f.unit == UnitTypes.Unit.RAM or BattleConfig.PETARDIERS.has(f.unit):
 		_ram_act(f)
 		return
 	if f.side == Side.ATTACKER and _aims(f.unit):
@@ -1994,7 +1994,7 @@ func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 
 ## Pierwszeństwo celu Strzelca wyborowego (#964, ADR 0136): 0 machina oblężnicza albo działo
 ## (BattleConfig.SNIPER_PRIORITY_MACHINES), 1 strzelec (klasa strzelecka), -1 reszta, także pomocnicy z klasy
-## inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik); wtedy zwykły najbliższy wróg.
+## inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier); wtedy zwykły najbliższy wróg.
 static func _sniper_rank(unit: int) -> int:
 	if BattleConfig.SNIPER_PRIORITY_MACHINES.has(unit):
 		return 0
@@ -2475,12 +2475,15 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
-## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy i Barbakan (#615). Garnek
+## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy i Barbakan (#615),
+## Petardier (#1262) tylko w nie i za PETARD_DAMAGE. Garnek
 ## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT). Ogień stromy (STEEP_FIRE_UNITS) słabiej bije
 ## Kazamatę, a granat mocniej Kazamatę i Redutę (#1085, ADR 0180).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE and kind != BuildingTypes.Kind.BARBICAN:
 		return 0
+	if BattleConfig.PETARDIERS.has(unit):
+		return BattleConfig.PETARD_DAMAGE if _petard_kind(kind) else 0
 	if BattleConfig.WALL_ONLY.has(unit) and not _siege_kind(unit, kind):
 		return 0  # Trebusz (#105), Bombarda (#626) i Kartauna (#1260) biją tylko umocnienia
 	var dmg := UnitTypes.attack(unit)
@@ -2617,8 +2620,12 @@ func _spread_fire(s: Structure) -> void:
 
 
 ## Taran (#15): nie walczy z jednostkami, jedzie do najbliższej żywej bramy i tylko ją bije.
-## Inne budynki są dla niego nieprzechodnie; bez bram stoi.
+## Inne budynki są dla niego nieprzechodnie; bez bram stoi. Petardier (#1262) robi to samo, tylko przejdzie fosę wodną jak
+## konnica, a przy bramie zamiast bić podkłada petardę (_petard). Cel, którego petarda nie ruszy, zamienia na najbliższą bramę.
 func _ram_act(f: Fighter, target_gate: Structure = null) -> void:
+	var petard := BattleConfig.PETARDIERS.has(f.unit)
+	if petard and target_gate != null and not _petard_kind(target_gate.kind):
+		target_gate = null
 	var gate := target_gate if target_gate != null and target_gate.hp > 0 else _nearest_gate(f)
 	if gate == null:
 		return
@@ -2627,11 +2634,14 @@ func _ram_act(f: Fighter, target_gate: Structure = null) -> void:
 	var gy := (gate.rect.position.y * 2 + gate.rect.size.y) * BattleConfig.SUB / 2
 	var reach := (maxi(gate.rect.size.x, gate.rect.size.y) + 2) * BattleConfig.SUB / 2
 	if _dist2(f.x, f.y, gx, gy) <= reach * reach:
-		_strike_structure(f, gate)
+		if petard:
+			_petard(f, gate)
+		else:
+			_strike_structure(f, gate)
 		return
 	f.repath_in -= 1
 	if f.path.is_empty() or f.path_index >= f.path.size() or f.repath_in <= 0:
-		f.path = _ram_astar.get_id_path(f.cell(), gate.rect.position)
+		f.path = (_rider_astar if petard else _ram_astar).get_id_path(f.cell(), gate.rect.position)
 		f.path_index = 1
 		f.repath_in = BattleConfig.REPATH_TICKS
 	if f.path_index >= f.path.size():
@@ -2643,6 +2653,54 @@ func _ram_act(f: Fighter, target_gate: Structure = null) -> void:
 		f.path_index += 1
 		return
 	_move_toward(f, tx, ty)
+
+
+## Czy petarda (#1262) działa na budynek `kind`: Brama i Barbakan.
+static func _petard_kind(kind: int) -> bool:
+	return kind == BuildingTypes.Kind.GATE or kind == BuildingTypes.Kind.BARBICAN
+
+
+## Petarda (#1262, ADR 0217): Petardier `f` przy bramie `gate` wysadza ją raz i ginie w wybuchu. Liczy się jak zwykła strata
+## (_count_loss), ale morale oddziału nie spada. Z mokrym prochem (#1273) czeka, aż wyschnie, a stojąc w fosie wychodzi
+## najpierw na suchą kratkę przy bramie.
+func _petard(f: Fighter, gate: Structure) -> void:
+	f.target = 0
+	if f.wet > 0:
+		var dry := _dry_spot(f, gate)
+		if dry.x >= 0:
+			_walk(f, dry, dry.x * BattleConfig.SUB + BattleConfig.SUB / 2, dry.y * BattleConfig.SUB + BattleConfig.SUB / 2,
+					false, _rider_astar)
+		return
+	if f.cooldown > 0:
+		return
+	_strike_structure(f, gate)
+	f.hp = 0
+	_count_loss(f)
+	if record_fx:
+		for y in range(gate.rect.position.y, gate.rect.end.y):
+			for x in range(gate.rect.position.x, gate.rect.end.x):
+				_trap_fx(Vector2i(x, y))
+
+
+## Sucha kratka przy bramie `gate`, na którą Petardier `f` wychodzi z fosy: wolna, od zewnątrz murów, najbliższa jemu.
+## (-1, -1), gdy stoi już na suchym albo takiej nie ma.
+func _dry_spot(f: Fighter, gate: Structure) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var here := f.cell()
+	if not _in_water(here):
+		return best
+	_ensure_inside()
+	for c in _ring(gate.rect):
+		if not _free_ground(c) or _in_water(c) or (not _inside.is_empty() and _inside[c.y * _terrain.size + c.x] == 1):
+			continue
+		if best.x < 0 or (c - here).length_squared() < (best - here).length_squared():
+			best = c
+	return best
+
+
+## Czy kratka `c` to fosa wodna bez kładki Cieśli (#1273): tu proch moknie.
+func _in_water(c: Vector2i) -> bool:
+	return water_moat.has(c) and not bridges.has(c)
 
 
 ## Żywy Barbakan przed Bramą `gate` (#615): Taran rozbija go najpierw; bez niego sama brama.
@@ -3047,9 +3105,10 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 		if absi(f.cell().x - w.x) <= 1 and absi(f.cell().y - w.y) <= 1:
 			f.wp += 1
 		elif not _hold(f):
-			# Na machiny (#692): konnica nie burzy po drodze, objeżdża budynki
+			# Na machiny (#692): konnica nie burzy po drodze, objeżdża budynki; Petardier (#1262) idzie drogami do bramy
+			var around: AStarGrid2D = _retreat_astar if hunt else (_rider_astar if BattleConfig.PETARDIERS.has(f.unit) else null)
 			_walk(f, w, w.x * BattleConfig.SUB + BattleConfig.SUB / 2, w.y * BattleConfig.SUB + BattleConfig.SUB / 2,
-					not hunt, _retreat_astar if hunt else null)
+					not hunt, around)
 		return
 	match o.manoeuvre:
 		AttackPlan.Manoeuvre.RANGED:
@@ -3160,6 +3219,9 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var t := _goal(o, key, _objective_structure())
 	if t == null:
 		_default_act(f)
+		return
+	if BattleConfig.PETARDIERS.has(f.unit):
+		_ram_act(f)  # Petardier (#1262) także w szturmie idzie na bramę
 		return
 	if _aims(f.unit):
 		_artillery_act(f, t)
@@ -3679,13 +3741,13 @@ static func _ring(r: Rect2i) -> Array[Vector2i]:
 
 ## Taranowanie bramy: Taran oddziału jedzie na wskazaną bramę (bez wskazania na najbliższą),
 ## a reszta oddziału go osłania: walczy z wrogami przy taranie, inaczej idzie przy nim. Bez taranu
-## piechota sama szturmuje bramę. Zadanie jest wykonane, gdy brama padnie.
+## piechota sama szturmuje bramę. Zadanie jest wykonane, gdy brama padnie. Petardier (#1262) idzie na bramę sam, bez osłony.
 func _order_ram(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var gate := _goal(o, key, _nearest_gate(f))
 	if gate == null:
 		_default_act(f)
 		return
-	if f.unit == UnitTypes.Unit.RAM:
+	if f.unit == UnitTypes.Unit.RAM or BattleConfig.PETARDIERS.has(f.unit):
 		_ram_act(f, gate)
 		return
 	var ram := _nearest_ram(f)
@@ -3990,10 +4052,10 @@ func _bombardable(s: Structure) -> bool:
 ## kopaniu nie walczą (są odsłonięci, chroni ich tylko Kot), a w drodze biją wroga w zasięgu bez pościgu. Każdy żywy
 ## Górnik przy odcinku dodaje tick kopania na tick; po MINE_S górniko-sekundach odcinek wali się w wyłom (_destroy,
 ## co uruchamia Rezerwę i Odwrót), a zadanie jest wykonane. Po upadku odcinka (także z innej przyczyny) Górnicy walczą
-## jak bez rozkazu. Bez odcinka muru na celu albo dla innej jednostki niż Górnik (np. zmieniony klient): Szturm
-## frontalny.
+## jak bez rozkazu. Saper (#1261, ADR 0214) robi to samo SAPPER_MINE_RATE× szybciej i podkopie też Bastion. Bez takiego
+## celu albo dla innej jednostki (np. zmieniony klient): Szturm frontalny.
 func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
-	var seg := mine_segment(o, key) if f.unit == UnitTypes.Unit.MINER else null
+	var seg := mine_segment(o, key, f.unit) if AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, f.unit) else null
 	if seg == null:
 		_order_assault(f, o, key)
 		return
@@ -4003,8 +4065,9 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	if _touches(f.cell(), seg.rect):
 		f.target = 0
-		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) + 1
-		if mine_work[seg.id] >= BattleConfig.MINE_S * BattleConfig.TICK_HZ:
+		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) \
+				+ (BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(f.unit) else 1)
+		if mine_work[seg.id] >= mine_ticks(seg.kind):
 			_destroy(seg)
 			_sq_done[key] = true
 		return
@@ -4012,6 +4075,16 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	var a := _mine_spot(f, seg)
 	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Ile górniko-ticków kopania wali budynek `kind`: odcinek muru MINE_S, Bastion BASTION_MINE_S sekund (#1261).
+static func mine_ticks(kind: int) -> int:
+	return (BattleConfig.BASTION_MINE_S if kind == BuildingTypes.Kind.BASTION else BattleConfig.MINE_S) * BattleConfig.TICK_HZ
+
+
+## Czy jednostka `unit` podkopie budynek `kind`: odcinek muru każda z Podkopem, Bastion tylko Saper (#1261).
+static func _minable(unit: int, kind: int) -> bool:
+	return BuildingTypes.is_wall_line(kind) or (kind == BuildingTypes.Kind.BASTION and BattleConfig.SAPPERS.has(unit))
 
 
 ## Kratka, z której Górnik `f` kopie pod odcinkiem `seg`: wolna, przy odcinku, od zewnątrz murów (poza _inside),
@@ -4032,17 +4105,17 @@ func _mine_spot(f: Fighter, seg: Structure) -> Vector2i:
 	return best if best_d >= 0 else _approach(f, seg)
 
 
-## Odcinek Podkopu oddziału (klucz `key`): wał, palisada albo Pomost (BuildingTypes.is_wall_line, bez bramy) na kratce
-## celu, ustalony raz, także po upadku (hp 0). Null, gdy na celu nie ma odcinka muru (wtedy cel ustala Szturm
+## Cel Podkopu oddziału jednostek `unit` (klucz `key`): wał, palisada albo Pomost, a dla Sapera też Bastion (_minable), na
+## kratce celu, ustalony raz, także po upadku (hp 0). Null, gdy na celu nie ma takiego budynku (wtedy cel ustala Szturm
 ## frontalny).
-func mine_segment(o: AttackPlan.Order, key: int) -> Structure:
+func mine_segment(o: AttackPlan.Order, key: int, unit: int) -> Structure:
 	if not _sq_goal.has(key):
 		var s := _structure_at(o.target) if o.target != AttackPlan.NO_TARGET else null
-		if s == null or not BuildingTypes.is_wall_line(s.kind):
+		if s == null or not _minable(unit, s.kind):
 			return null
 		_sq_goal[key] = s.id
 	var id := _sq_goal[key]
-	if not structures.has(id) or not BuildingTypes.is_wall_line(structures[id].kind):
+	if not structures.has(id) or not _minable(unit, structures[id].kind):
 		return null
 	return structures[id]
 
@@ -5046,6 +5119,7 @@ func arm_traps(list: Array[DefensePlan.Trap]) -> void:
 ## Pułapki w jednym kroku: wyzwalanie (atakujący na kratce albo w pobliżu) i działanie w czasie,
 ## a do tego płonące jednostki.
 func _traps_act() -> void:
+	_disarm_traps()
 	for t in traps:
 		match t.kind:
 			TrapConfig.Kind.PIT:
@@ -5100,6 +5174,20 @@ func _traps_act() -> void:
 				_hurt(f, trap_damage(TrapConfig.UNIT_FIRE_DAMAGE_PER_S) if f.pitch_fire else TrapConfig.UNIT_FIRE_DAMAGE_PER_S)
 			if f.fire == 0:
 				f.pitch_fire = false
+
+
+## Rozbrajanie pułapek (#1261, ADR 0214): każdy żywy Saper atakującego (poza jadącym w Wieży oblężniczej) rozbraja pułapki
+## do TRAP_DISARM_RADIUS kratek od siebie, zanim w tym kroku cokolwiek je wyzwoli. Rozbrojona liczy się jak zużyta,
+## a działająca (Kolczatka, kosz Płonących strzał) przestaje działać.
+func _disarm_traps() -> void:
+	for f in fighters:
+		if f.side != Side.ATTACKER or not BattleConfig.SAPPERS.has(f.unit) or not f.alive() or f.aboard != 0:
+			continue
+		var near := Rect2i(f.cell(), Vector2i.ONE).grow(BattleConfig.TRAP_DISARM_RADIUS)
+		for t in traps:
+			if near.has_point(t.cell):
+				t.fired = true
+				t.until = mini(t.until, tick - 1)
 
 
 ## Obrażenia pułapki obrońcy `dmg`: z komendantem obrony z perkiem Mistrz pułapek (#790) TRAP_MASTER_PERCENT%, a z władcą
