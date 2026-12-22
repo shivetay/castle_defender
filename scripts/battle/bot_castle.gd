@@ -5,7 +5,7 @@ extends RefCounted
 ## pierścieniem, od siły 10 zewnętrzny wał, oraz załoga. `strength` (siła konstrukcji 0–19,
 ## BotRoster.structure_of) wybiera wszystko z BotRoster; BotRoster.generate podmienia załogę na
 ## załogę zamku z listy (epoki II–V), a w epokach III–V podaje też poziom budynków (11–25) i Fosę wodną
-## przed bramą (#433, #608), a w epoce V Bastiony na pierścieniu (#966). Ten sam seed i siła dają zawsze ten sam
+## przed bramą (#433, #608), a w epoce V Bastiony na pierścieniu (#966), Drogę krytą przed fosą i Rawelin (#1306). Ten sam seed i siła dają zawsze ten sam
 ## zamek. Liczby TYMCZASOWE.
 
 const K := BuildingTypes.Kind
@@ -25,6 +25,11 @@ var spawn := Vector2i.ZERO
 var spawn2 := Vector2i(-1, -1)
 ## Załoga: oddziały [rodzaj, liczba] jak w Battle.create_squads.
 var defenders: Array = []
+## Zadania oddziałów z `defenders` w tej samej kolejności, jak w Battle.create_squads (null: oddział broni donżonu). Mają je
+## tylko strzelcy na Drodze krytej (#1306, man_covered_way).
+var orders: Array[DefensePlan.Order] = []
+## Kratki Drogi krytej przed fosą, od lewej (#1306); puste w zamkach bez niej.
+var covered_way: Array[Vector2i] = []
 
 
 ## Seed zamku numer `index` dla gracza z `world_seed` (inny niż seed jego zamku i fal PvE).
@@ -36,9 +41,10 @@ static func seed_for(world_seed: int, index: int) -> int:
 
 ## `level` < 1: poziom z siły (BotRoster.level_of). `water_moat`: Fosa wodna w przejściu zewnętrznego wału
 ## na wprost bramy (Taran jej nie przejedzie, ADR 0037). `bastions`: Bastiony na wewnętrznym pierścieniu (#966,
-## `_place_bastions`).
+## `_place_bastions`). `with_covered_way`: Droga kryta tuż przed fosą (#1306), `with_ravelin`: Rawelin przed kurtyną z boku bez
+## bramy (`_place_ravelin`). Oba stają przed wieżami i gospodarstwami, które szukają potem wolnego miejsca.
 static func generate(seed_value: int, strength: int = 0, level: int = 0, water_moat: bool = false,
-		bastions: int = 0) -> BotCastle:
+		bastions: int = 0, with_covered_way: bool = false, with_ravelin: bool = false) -> BotCastle:
 	var bot := BotCastle.new()
 	bot.seed_value = seed_value
 	bot.strength = maxi(0, strength)
@@ -65,6 +71,10 @@ static func generate(seed_value: int, strength: int = 0, level: int = 0, water_m
 			var gate_y := outer.position.y if bot.spawn.y < outer.get_center().y else outer.end.y - 1
 			for x in range(gx, gx + 3):
 				grid.place_on_any_ground(Rect2i(x, gate_y, 1, 1), K.WATER_MOAT, level)
+			if with_covered_way:
+				bot._place_covered_way(gx, gate_y + (-1 if gate_y == outer.position.y else 1), level)
+		if with_ravelin:
+			_place_ravelin(grid, outer, level, bot.spawn)
 	for i in BotRoster.towers_of(bot.strength):
 		grid.place(grid.spot_around(ring, K.TOWER, 3), K.TOWER, level)
 	var kinds: Array[int] = [K.LUMBER_HUT, K.HUNTER, K.LUMBER_HUT]
@@ -103,6 +113,53 @@ static func _place_bastions(grid: BuildGrid, ring: Rect2i, level: int, spawn: Ve
 			return
 		if grid.place(Rect2i(spot[0] as Vector2i, Vector2i(2, 2)), K.BASTION, level, int(spot[1])) != 0:
 			placed += 1
+
+
+## Droga kryta (#1306): 3 kratki w wierszu `y` od kolumny `gx`, tuż przed fosą na wprost bramy, także na drodze. Na wodzie, poza
+## mapą i tam, gdzie obok nie ma fosy, kratki nie ma.
+func _place_covered_way(gx: int, y: int, level: int) -> void:
+	for x in range(gx, gx + 3):
+		var rect := Rect2i(x, y, 1, 1)
+		if grid.touches_moat(rect) and grid.place_on_any_ground(rect, K.COVERED_WAY, level) != 0:
+			covered_way.append(rect.position)
+
+
+## Wydziela z załogi strzelców `unit` na Drogę krytą (#1306): po BattleConfig.COVERED_WAY_SLOTS na kratkę, najwyżej tylu, ilu
+## ich jest, jako osobny oddział z Odwrotem do donżonu. Staje pierwszy, żeby liczna załoga przy donżonie nie rozlała się na
+## jego kratki. Liczebność załogi się nie zmienia.
+func man_covered_way(unit: int) -> void:
+	orders.resize(defenders.size())
+	for i in defenders.size():
+		var row: Array = defenders[i]
+		if int(row[0]) != unit or covered_way.is_empty():
+			continue
+		var n := mini(covered_way.size() * BattleConfig.COVERED_WAY_SLOTS, int(row[1]))
+		if n == int(row[1]):
+			defenders.remove_at(i)
+			orders.remove_at(i)
+		else:
+			defenders[i] = [unit, int(row[1]) - n]
+		var o := DefensePlan.Order.new()
+		o.task = DefensePlan.Task.RETREAT
+		o.post = covered_way[0]
+		defenders.push_front([unit, n])
+		orders.push_front(o)
+		return
+
+
+## Rawelin 2×2 (#1306) tuż przed zewnętrznym wałem `outer`, na boku bez bramy: lewym, prawym albo dalszym od bramy, na środku
+## boku albo najbliżej środka, jak się da. Od kurtyny (2 kratki za wałem) dzielą go wtedy 3 kratki, czyli zasięg jego osłony
+## (BattleConfig.RAVELIN_COVER_CELLS).
+static func _place_ravelin(grid: BuildGrid, outer: Rect2i, level: int, spawn: Vector2i) -> void:
+	var gate_up := spawn.y < outer.get_center().y
+	@warning_ignore("integer_division")
+	var mid := outer.position + outer.size / 2 - Vector2i.ONE
+	var sides: Array = [[Vector2i(outer.position.x - 2, mid.y), Vector2i.DOWN], [Vector2i(outer.end.x, mid.y), Vector2i.DOWN],
+			[Vector2i(mid.x, outer.end.y if gate_up else outer.position.y - 2), Vector2i.RIGHT]]
+	for side: Array in sides:
+		for shift: int in [0, 1, -1, 2, -2, 3, -3]:
+			if grid.place(Rect2i((side[0] as Vector2i) + (side[1] as Vector2i) * shift, Vector2i(2, 2)), K.RAVELIN, level) != 0:
+				return
 
 
 ## Pierwsza kratka drogi na krawędzi mapy (kolejność stała), a bez drogi środek dolnej krawędzi.

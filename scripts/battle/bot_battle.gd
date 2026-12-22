@@ -14,7 +14,8 @@ extends RefCounted
 static func create(bot: BotCastle, army: Array, battle_seed: int, plan: AttackPlan, research: Research,
 		general: Generals.General, ruler_perk: int, doctrine: int = CastleDoctrine.Doctrine.NONE,
 		waves: Vector2i = Vector2i.ZERO, ruler: String = "", sizes: Array[int] = []) -> Battle:
-	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, spawn_of(bot, plan), battle_seed)
+	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, spawn_of(bot, plan), battle_seed,
+			bot.orders)
 	var copy := AttackPlan.from_dict(plan.to_dict())
 	copy.side2 = -1  # na zamku-bocie drugiego startu nie ma (#834, ADR 0110)
 	b.set_plan(copy)
