@@ -1,4 +1,4 @@
--- Petardier (#1262, ADR 0216): inżynier epoki V (PETARDIER = 59) po nowej technologii A32 Petarda (Atak, wymaga A16).
+-- Petardier (#1262, ADR 0217): inżynier epoki V (PETARDIER = 59) po nowej technologii A32 Petarda (Atak, wymaga A16).
 --
 -- 1. Drzewko i koszt badań. A32 dochodzi do `private.tech_tree` i `private.research_tech` (koszt i czas ze wzoru ADR 0125,
 --    bez złota). Obie funkcje to najnowsze wersje z `20270520100000_guilds_manufactories.sql`; reszta bez zmian.

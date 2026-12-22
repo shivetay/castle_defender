@@ -1,4 +1,4 @@
-# ADR 0216: Petardier: petarda wysadza bramę, a Petardier ginie
+# ADR 0217: Petardier: petarda wysadza bramę, a Petardier ginie
 
 - **Status:** przyjęty
 - **Data:** 2026-12-22

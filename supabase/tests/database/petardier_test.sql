@@ -1,4 +1,4 @@
--- Testy Petardiera (#1262, ADR 0216, migracja `*_petardier.sql`), uruchamiane przez `supabase test db` (pgTAP). Kryteria:
+-- Testy Petardiera (#1262, ADR 0217, migracja `*_petardier.sql`), uruchamiane przez `supabase test db` (pgTAP). Kryteria:
 -- serwer zna 60 rodzajów jednostek i A32 Petarda (epoka V, wymaga A16). Petardier (59) to inżynier epoki V z Kuźni (36) po
 -- A32: 15 żywności, 5 żelaza (23), 4 prochu (35), utrzymanie 2, udźwig 0, szkolenie 60 s, siła obrony 0. A32 w epoce IV to
 -- `research_age`, bez A16 `research_locked`. Petardier bez A32 to `unit_locked`, w epoce IV `unit_age`, bez towarów

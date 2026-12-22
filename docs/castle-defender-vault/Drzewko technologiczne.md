@@ -56,7 +56,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | A36 | Machina naciągowa | II | jednostka Perriera | A35 |
 | A30 | Sztuka minierska | III | jednostka Górnik, manewr Podkop (wolny, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | A6 |
 | A31 | Kosze szańcowe | IV | jednostka Pionier | A12 |
-| A32 | Petarda | V | jednostka Petardier: wysadza bramę albo Barbakan i ginie (#1262, [[ADR/0216-petardier-petarda-na-brame\|ADR 0216]]) | A16 |
+| A32 | Petarda | V | jednostka Petardier: wysadza bramę albo Barbakan i ginie (#1262, [[ADR/0217-petardier-petarda-na-brame\|ADR 0217]]) | A16 |
 | A33 | Miny prochowe | VI | jednostka Minier | A32 |
 | A34 | Mosty pontonowe | VI | jednostka Pontonier | A16 |
 | A37 | Rakiety | VI | jednostka Rakiety (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |

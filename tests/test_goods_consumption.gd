@@ -8,7 +8,7 @@ const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.s
 ## Najnowsza wersja `private.goods_recipe_inputs` (#965: pistolet).
 const RECIPES_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
 ## Najnowsze towary jednostek `private.unit_goods_cost` (#1262: Petardier).
-const UNITS_MIGRATION := "res://supabase/migrations/20270525100000_petardier.sql"
+const UNITS_MIGRATION := "res://supabase/migrations/20270526100000_petardier.sql"
 ## Najnowsza wersja `private.goods_balance` (ADR 0156: towar z dwóch przepisów; #965: 48 towarów).
 const BALANCE_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
 

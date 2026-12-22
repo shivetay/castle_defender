@@ -5,7 +5,7 @@ extends TestCase
 const U := UnitTypes.Unit
 const MIGRATION := "res://supabase/migrations/20261119183238_finish_attack.sql"
 ## Najnowsza wersja `private.unit_carry` i `private.unit_count` (Petardier, #1262).
-const CARRY_MIGRATION := "res://supabase/migrations/20270525100000_petardier.sql"
+const CARRY_MIGRATION := "res://supabase/migrations/20270526100000_petardier.sql"
 
 
 ## Piechota 5, konnica 10, taran 0; więcej ocalałych daje więcej capacity.
