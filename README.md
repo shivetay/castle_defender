@@ -104,8 +104,8 @@ w sekcji „Następny etap”.
   Sanity zabudowy (etap 4, migracja `building_sanity`): zapis z budynkiem wyżej niż Dwór (donżon i strażnica
   tylko poziom 1), z poziomem spoza 0–15, z Dworem epoki II bez O1, G1 i A7 (a przy przejściu I → II także bez G30, #1036), z Dworem epoki III bez G6 (a przy przejściu II → III także bez G31, #1038), z Dworem epoki IV bez A12 (a przy przejściu III → IV także bez G32, #1039), z Dworem epoki V bez O14 (a przy przejściu IV → V także bez G33, #1040) albo z nowym budynkiem bez
   wymaganej technologii jest odrzucany, a zabudowa może urosnąć najwyżej o tyle, ile zbuduje jeden budowniczy
-  na zegarze serwera. Czas sprzed zapisu na zlecenie w toku przechodzi jako kredyt (`castles.build_credit_ms`,
-  najwyżej czas tego zlecenia), a tolerancja to 5 minut łącznie; pierwszy zapis liczy od założenia konta
+  (z U6 dwóch) na zegarze serwera. Czas sprzed zapisu na zlecenie w toku przechodzi jako kredyt (`castles.build_credit_ms`,
+  najwyżej czas zleceń w toku), a tolerancja to 5 minut łącznie; pierwszy zapis liczy od założenia konta
   z zapasem 6 h. Limity z poziomu Dworu (armia, pułapki, garnizon, magazyn) biorą się więc tylko z przyjętej zabudowy.
   Badania, wojsko i towary (#281, migracja `army_research_goods_sanity`): zapis z technologią bez wymagań albo
   z późniejszej epoki, z jednostką bez technologii albo z późniejszej epoki i z towarem ponad zbrojownię jest
@@ -413,8 +413,8 @@ w sekcji „Następny etap”.
 - **Miejsca kolejki budowy za złoto i Dom kasztelana** (#447, #103 PR 7 z 9, ADR 0042, liczby tymczasowe): przycisk
   z ceną w ekranie Kolejka (zakładka Budynki) kupuje od razu jedno miejsce czekające. Pierwsze kosztuje 100 zł,
   każde kolejne 25% więcej (100, 125, 156, 195), najwyżej 4, czyli kolejka rośnie z 4 do 8 zleceń. Działa od epoki I,
-  a miejsca zostają na stałe. Dalej pracuje jeden budowniczy (dwie budowy naraz da U6). Pałacu nie ma jako osobnego
-  budynku: Dwór od poziomu 11 nazywa się Dom kasztelana. Powiadomienia o budowie obejmują do 8 zleceń. Migracja
+  a miejsca zostają na stałe. Dwie budowy naraz daje U6 (ADR 0216). Pałacu nie ma jako osobnego
+  budynku: Dwór od poziomu 11 nazywa się Dom kasztelana. Powiadomienia o budowie obejmują całą kolejkę (z U6 do 9 zleceń). Migracja
   `queue_slots` pilnuje na serwerze liczby miejsc i zleceń oraz liczy cenę miejsc w bilansie i pokryciu złota.
 - Technologie produkcji żelaza epoki III (#461): w drzewku G22 Węglarstwo (III, po G1), G23 Górnictwo rudy
   (III, po G4 i G22), A48 Kowalstwo (III, po G23), A49 Płatnerstwo i A50 Szermierka z puklerzem (III, po A48),
@@ -640,7 +640,7 @@ w sekcji „Następny etap”.
   Chata 80 Dr 30 Ży 45 s. Poziomy 1–5 mnożą koszt ×1/×1,5/×2,5/×4/×6, a czas ×1/×3/×10/×30/×90.
   Dwór 2–5: 300/200/200 10 min, 500/350/350 1 h, 750/550/550 4 h, 1000/800/800 12 h. Budynek nie może
   mieć wyższego poziomu niż Dwór.
-- `scripts/world/build_queue.gd` (`BuildQueue`): jeden budowniczy i do 3 czekających zleceń. Koszt schodzi
+- `scripts/world/build_queue.gd` (`BuildQueue`): jeden budowniczy (z U6 dwa place) i do 3 czekających zleceń. Koszt schodzi
   przy zleceniu, nowy budynek od razu zajmuje kratki jako plac budowy, anulowanie oddaje cały koszt
   (do pojemności magazynu), a rozbiórka gotowego budynku nic nie zwraca. Zlecenia kończą się po kolei
   według zegara, także w tle, a ekonomia liczy się odcinkami między ukończeniami.
@@ -1301,6 +1301,10 @@ w sekcji „Następny etap”.
 - **Rogi bojowe** (#1250, ADR 0215): technologia U4 (epoka II, po U1) przyspiesza załogę o 20% przy Rezerwie, Wypadzie
   konnicy, Na machiny, Odwrocie do donżonu i Gaszeniu pożarów. Zmienia bitwę, więc wydanie dostaje nowy `sim_version`.
   Migracja `battle_horns` idzie przed wydaniem gry.
+- **Drugi plac budowy** (#1250, ADR 0216): technologia U6 (epoka III, po U4, koszt i czas ×3, TYMCZASOWE) daje dwie budowy
+  naraz, w dowolnym zestawie, także z Dworem. Czekających miejsc jest tyle co dotąd (2 w toku + 3 + do 4 kupionych). Skrócenie
+  budowy bierze tę, której zostało więcej czasu. Migracja `second_site` idzie przed wydaniem gry, bo bez niej serwer
+  odrzuca drugą budowę (`build_too_fast`, `queue_full`).
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
   i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
