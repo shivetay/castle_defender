@@ -546,7 +546,8 @@ func _assault_squads(side: int) -> Array[int]:
 ## Wytrzymałość umocnień obrońcy przed startem bitwy: palisada z O2 Zaostrzone pale (#12), a wał,
 ## palisada i Kopiec z komendantem Budowniczym kopców (#31), a baszta przy Kopcu i Kopiec ze Strażnikiem motte
 ## (#600), a wał, palisada, Pomost, brama i baszty z Kasztelanem (#789), a brama ze Strażnikiem bramy (#826), a budynki
-## poza umocnieniami i Kopcem z perkiem Mocne domy (#1184), a Barbakan i brama ze Starostą barbakanu (#111). Zawsze od
+## poza umocnieniami i Kopcem z perkiem Mocne domy (#1184), a Barbakan i brama ze Starostą barbakanu (#111), a Bastion
+## i Rawelin z Obrońcą bastionu (#114). Zawsze od
 ## bazowej wytrzymałości, więc ponowne wywołanie nie mnoży premii drugi raz (review #187).
 func _fortify() -> void:
 	var mounds := general_is(Side.DEFENDER, Generals.Kind.MOUND_BUILDER)
@@ -554,6 +555,7 @@ func _fortify() -> void:
 	var castellan := general_is(Side.DEFENDER, Generals.Kind.CASTELLAN)
 	var warden := general_is(Side.DEFENDER, Generals.Kind.GATE_WARDEN)
 	var barbican_warden := general_is(Side.DEFENDER, Generals.Kind.BARBICAN_WARDEN)
+	var bastion_defender := general_is(Side.DEFENDER, Generals.Kind.BASTION_DEFENDER)
 	var houses := general_perk(Side.DEFENDER, Generals.Perk.STRONG_HOUSES)
 	for id: int in structures:
 		var st := structures[id]
@@ -561,9 +563,10 @@ func _fortify() -> void:
 		var castellan_part := castellan and fortification(st.kind)
 		var gate_part := warden and st.kind == BuildingTypes.Kind.GATE
 		var barbican_part := barbican_warden and (st.kind == BuildingTypes.Kind.GATE or st.kind == BuildingTypes.Kind.BARBICAN)
+		var bastion_part := bastion_defender and (st.kind == BuildingTypes.Kind.BASTION or st.kind == BuildingTypes.Kind.RAVELIN)
 		var house_part := houses and not fortification(st.kind) and st.kind != BuildingTypes.Kind.MOUND
 		if not (BuildingTypes.is_wall_line(st.kind) or st.kind == BuildingTypes.Kind.MOUND or motte_part or castellan_part
-				or gate_part or house_part or barbican_part):
+				or gate_part or house_part or barbican_part or bastion_part):
 			continue
 		st.max_hp = st.base_hp
 		if house_part:
@@ -575,6 +578,9 @@ func _fortify() -> void:
 		if barbican_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.BARBICAN_WARDEN_HP_PERCENT / 100
+		if bastion_part:
+			@warning_ignore("integer_division")
+			st.max_hp = st.max_hp * Generals.BASTION_DEFENDER_HP_PERCENT / 100
 		if castellan_part:
 			@warning_ignore("integer_division")
 			st.max_hp = st.max_hp * Generals.CASTELLAN_HP_PERCENT / 100
@@ -876,6 +882,9 @@ func _base_step(f: Fighter) -> int:
 			# Łowczy (#31): oddziały Oskrzydlenia 20% szybciej
 			@warning_ignore("integer_division")
 			step_len = step_len * Generals.HUNTSMAN_FLANK_SPEED_PERCENT / 100
+	if f.side == Side.ATTACKER and _mounted(f) and Generals.LIGHT_CAVALRY.has(f.unit) \
+			and general_is(Side.ATTACKER, Generals.Kind.MERCENARY_CAPTAIN):
+		step_len = _paced(step_len, Generals.MERCENARY_CAPTAIN_SPEED_PERCENT)  # Rotmistrz najemny (#114): lekka jazda +20%
 	if f.side == Side.DEFENDER and has_tech(Side.DEFENDER, "U4") and _answers_horn(f):
 		step_len = _paced(step_len, BattleConfig.HORNS_SPEED_PERCENT)
 	if _drilled(f.side) and not routed(f):
@@ -2371,7 +2380,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		dmg = Rulers.arrow_damage(dmg, enemy.unit, ruler_of(enemy.side))  # Konung (#1213): ciężka piechota od strzał
 	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
 		dmg = exposed_damage(enemy, dmg)  # Stok (#1085) i fosa wodna (#1271): strzały i kule, nie granaty
-	dmg = _innate_damage(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, dmg))))
+	dmg = _innate_damage(f, _cavalry_colonel(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, dmg)))))
 	return morale_damage(f, _conqueror(f, _knightly_damage(f, dmg)))
 
 
@@ -2410,6 +2419,15 @@ func _wagon_hetman(f: Fighter, dmg: int) -> int:
 	if f.side == Side.ATTACKER and general_is(f.side, Generals.Kind.WAGON_HETMAN) and war_wagon_covers(f):
 		@warning_ignore("integer_division")
 		return dmg * Generals.WAGON_HETMAN_PERCENT / 100
+	return dmg
+
+
+## Pułkownik jazdy (#114): Husarz, Rajtar i Dragon atakującego (także pieszy) biją o CAVALRY_COLONEL_PERCENT% mocniej
+## (jednostki i budynki, nie tylko w szarży, bo Rajtar i Dragon nie szarżują).
+func _cavalry_colonel(f: Fighter, dmg: int) -> int:
+	if f.side == Side.ATTACKER and Generals.COLONEL_UNITS.has(f.unit) and general_is(f.side, Generals.Kind.CAVALRY_COLONEL):
+		@warning_ignore("integer_division")
+		return dmg * Generals.CAVALRY_COLONEL_PERCENT / 100
 	return dmg
 
 
@@ -2501,7 +2519,7 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 	if f.unit == UnitTypes.Unit.FIRE_RAISER and general_is(f.side, Generals.Kind.FIRE_LORD):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.FIRE_LORD_PERCENT / 100  # Mistrz ognia (#826): Podpalacz w budynki
-	dmg = _innate_damage(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg)))))
+	dmg = _innate_damage(f, _cavalry_colonel(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, _siege_master(f, s, dmg))))))
 	return morale_damage(f, _breaker(f, _conqueror(f, _knightly_damage(f, dmg))))
 
 
@@ -4099,10 +4117,7 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	if _touches(f.cell(), seg.rect):
 		f.target = 0
-		var work := BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(f.unit) else 1
-		if _drilled(f.side):
-			work = _paced(work, BattleConfig.DRILL_PERCENT)
-		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) + work
+		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) + _mine_step(f)
 		if mine_work[seg.id] >= mine_ticks(seg.kind):
 			_destroy(seg)
 			_sq_done[key] = true
@@ -4111,6 +4126,16 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	var a := _mine_spot(f, seg)
 	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Ile górniko-ticków kopania dodaje w tym ticku atakujący `f`: Saper 2, Górnik 1, z Musztrą (#1252) i Inżynierem fortyfikacji
+## (#114) szybciej. Procenty mnożą się przed _paced, bo dwa razy zaokrąglony tick gubiłby część premii.
+func _mine_step(f: Fighter) -> int:
+	var percent := BattleConfig.DRILL_PERCENT if _drilled(f.side) else 100
+	if general_is(f.side, Generals.Kind.FORT_ENGINEER):
+		@warning_ignore("integer_division")
+		percent = percent * Generals.FORT_ENGINEER_MINE_PERCENT / 100
+	return _paced(BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(f.unit) else 1, percent)
 
 
 ## Ile górniko-ticków kopania wali budynek `kind`: odcinek muru MINE_S, Bastion BASTION_MINE_S sekund (#1261).

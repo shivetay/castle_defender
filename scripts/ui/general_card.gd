@@ -9,9 +9,9 @@ extends RefCounted
 ## trzymają panele (AttackPanel, DefensePanel).
 
 const CIRCLE := PortraitArt.SIZE
-## Plakietka z imieniem: szersza od okręgu (mieści najdłuższe imię, Radomir z epoki IV, #111), nachodzi PLATE_RISE px
+## Plakietka z imieniem: szersza od okręgu (mieści najdłuższe imię, Dobromir z epoki V, #114), nachodzi PLATE_RISE px
 ## na jego dolny brzeg.
-const PLATE_W := 36
+const PLATE_W := 42
 const PLATE_H := 9
 const PLATE_RISE := 4
 ## Cały medalion: okrąg i plakietka.

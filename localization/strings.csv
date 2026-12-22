@@ -208,6 +208,10 @@ Działomistrz,Gun master
 Hetman taboru,Wagon hetman
 Kondotier,Condottiero
 Starosta barbakanu,Barbican warden
+Inżynier fortyfikacji,Fortification engineer
+Pułkownik jazdy,Cavalry colonel
+Rotmistrz najemny,Mercenary captain
+Obrońca bastionu,Bastion defender
 Mistrz łuku,Bow master
 Mokre skóry,Wet hides
 Mszany Gród,Mossy Fort
@@ -592,6 +596,10 @@ skrót:Działom.,Gun m.
 skrót:Hetman,Hetman
 skrót:Kondot.,Condott.
 skrót:Starosta,B. ward.
+skrót:Inżynier,Engineer
+skrót:Pułkown.,Colonel
+skrót:Rotmistrz,Captain
+skrót:Obr. bast.,Bast. def.
 skrót:M. łuku,M. bow
 skrót:Machiny,Siege
 skrót:Magazyn,Store
@@ -1298,6 +1306,11 @@ Artyleria i działa +15% zasięgu,Artillery and guns +15% range
 Strzelcy za Wozem +20% obrażeń,Shooters behind Wagon +20% damage
 "Atak +1 szybk., piechota +5%","Attack +1 speed, infantry +5%"
 Barbakan i Brama +20% wytrz.,Barbican and Gate +20% dur.
+"Podkop 30%, Kontrminy 2× szybciej","Sapping 30%, Countermines 2× faster"
+"Husarz, Rajtar, Dragon +15% obrażeń","Hussar, Reiter, Dragoon +15% damage"
+Lekka jazda +20% szybkości,Light cavalry +20% speed
+Bastion i Rawelin +15% wytrz.,Bastion and Ravelin +15% dur.
+"Lekka jazda to Jeździec, Harcownik, Strzelec konny, Rajtar i Dragon, dopóki nie zsiądzie z konia.","Light cavalry is the Rider, Skirmisher, Mounted crossbowman, Reiter and the Dragoon until it dismounts."
 Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie.,The Wagon hetman's bonus goes only to shooters sheltered by a War wagon: at most the 4 nearest to each wagon.
 Wszyscy +1 szybkości,All +1 speed
 Wszyscy -15% od strzał,All -15% from arrows

@@ -98,10 +98,10 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 | IV | Hetman taboru | Zbyszko | atak | strzelcy osłaniani przez Wóz wojenny +20% obrażeń |
 | IV 🛒 | Starosta barbakanu | Mirosz | obrona | Barbakan i Brama +20% wytrzymałości; tylko jako komendant obrony |
 | IV 🛒 | Kondotier | Odo | atak | oddziały ataku +1 szybkości, piechota +5% obrażeń |
-| V | Inżynier fortyfikacji | Quen | atak, obrona | inżynieria 30% szybciej, Kontrminy 2× skuteczniejsze |
-| V | Pułkownik jazdy | Rhen | atak | husarze, rajtarzy i dragoni +15% obrażeń w szarży |
-| V | Obrońca bastionu | Sarn | obrona | bastiony i raweliny +15% wytrzymałości |
-| V 🛒 | Rotmistrz najemny | Tarn | atak | lekka jazda +20% szybkości |
+| V | Inżynier fortyfikacji | Dobromir | atak, obrona | Podkop 30% szybciej (atak), Kontrminy 2× szybciej (obrona) ([[ADR/0221-generalowie-epoki-v\|ADR 0221]]) |
+| V | Pułkownik jazdy | Jarosz | atak | Husarz, Rajtar i Dragon +15% obrażeń, nie tylko w szarży |
+| V 🛒 | Rotmistrz najemny | Lotar | atak | lekka jazda (Jeździec, Harcownik, Strzelec konny, Rajtar i Dragon na koniu) +20% szybkości |
+| V 🛒 | Obrońca bastionu | Wacław | obrona | Bastion i Rawelin +15% wytrzymałości; tylko jako komendant obrony |
 | VI | Marszałek | Ulven | atak | +1 oddział w planie, manewry 10% szybciej |
 | VI | Komendant twierdzy | Varo | obrona | bastiony, kazamaty i reduty +15% obrażeń |
 | VI | Generał artylerii | Wend | atak, obrona | artyleria polowa i haubice +15% obrażeń |

@@ -1319,6 +1319,10 @@ w sekcji „Następny etap”.
 - **Musztra** (#1252, ADR 0219): technologia U9 (epoka V, po U8) przyspiesza o 15% (TYMCZASOWE) marsz oddziałów ataku i ich
   pracę (Podkop, drabiny, wysiadanie z Wieży oblężniczej) przy każdym manewrze. Zmienia bitwę, więc wydanie dostaje nowy
   `sim_version`. Migracja `drill` idzie przed wydaniem gry.
+- **Generałowie epoki V** (#114, ADR 0221): do werbunku Dobromir, Inżynier fortyfikacji (Podkop +30%, Kontrminy 2×), i Jarosz,
+  Pułkownik jazdy (Husarz, Rajtar, Dragon +15% obrażeń), a w Targu za złoto Lotar, Rotmistrz najemny (lekka jazda +20%
+  szybkości), i Wacław, Obrońca bastionu (Bastion i Rawelin +15%). Oferty dodaje się w panelu admina. Migracja
+  `generals_age_v` idzie przed wydaniem gry. Liczby tymczasowe.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
   i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem
