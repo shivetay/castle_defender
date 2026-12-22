@@ -690,6 +690,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(morale_entry())
 	out.append(horns_entry())
 	out.append(countermine_entry())
+	out.append(drill_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
@@ -743,6 +744,15 @@ static func countermine_entry() -> Entry:
 			% BattleConfig.COUNTERMINE_RADIUS)
 	e.body.append(Lang.t("Zniszczony podkop rani kopiących, a tego odcinka nie da się już podkopać w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.")
 			% BattleConfig.SAPPER_MINE_RATE)
+	return e
+
+
+## Musztra (U9, #1252, ADR 0219): co przyspiesza w ataku (Battle._drilled).
+static func drill_entry() -> Entry:
+	var e := Entry.new(Lang.t("Musztra"), -1)
+	e.body.append(Lang.t("Badanie Musztra (epoka V) przyspiesza o %d%% marsz twoich oddziałów w ataku, przy każdym manewrze.")
+			% (BattleConfig.DRILL_PERCENT - 100))
+	e.body.append(Lang.t("Szybciej idzie też praca: kopanie Podkopu, wspinaczka po drabinach i wysiadanie z Wieży oblężniczej. Przeładowanie i czas startu z planu się nie zmieniają. W obronie nie działa."))
 	return e
 
 

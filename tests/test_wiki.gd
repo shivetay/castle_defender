@@ -516,6 +516,8 @@ func test_class_entries() -> bool:
 	for unit in UnitTypes.count():
 		assert_eq("\n".join(WikiText.counter_lines(unit)).contains("Kontrminy:"), unit in [U.MINER, U.SAPPER],
 				"wiersz Kontrmin: %s" % UnitTypes.unit_name(unit))
+	var drill := _text(_find(classes, "Musztra"))
+	assert_true(drill.contains("o 15%") and drill.contains("Podkopu") and drill.contains("W obronie nie działa"), "hasło Musztra (#1252)")
 	var legacy := _text(_find(classes, "Dziedzictwo"))
 	assert_true(legacy.contains(UnitTypes.unit_name(U.HARCOWNIK)), "Harcownik w dziedzictwie (#817)")
 	assert_true(legacy.contains("najwyżej %d" % UnitTypes.MAX_LEGACY_SQUADS), "limit oddziałów dziedzictwa")

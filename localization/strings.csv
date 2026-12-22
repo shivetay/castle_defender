@@ -2785,6 +2785,10 @@ Kwatermistrzostwo,Quartermasters
 Trwa: %s,Running: %s
 "Badanie Kwatermistrzostwo (epoka III) pozwala prowadzić dwa badania naraz, także z jednej gałęzi. Kolejka badań jest dla nich wspólna.","The Quartermasters research (age III) lets you run two research projects at once, even from the same branch. They share one research queue."
 Umiejętności władcy nie czekają w kolejce i nie bada się dwóch naraz.,Ruler skills cannot wait in the queue and only one can be researched at a time.
+Musztra,Drill
+oddziały w ataku: marsz i praca przy manewrach 15% szybsze,attacking squads: marching and manoeuvre work 15% faster
+"Badanie Musztra (epoka V) przyspiesza o %d%% marsz twoich oddziałów w ataku, przy każdym manewrze.","The Drill research (age V) makes your attacking squads march %d%% faster on every manoeuvre."
+"Szybciej idzie też praca: kopanie Podkopu, wspinaczka po drabinach i wysiadanie z Wieży oblężniczej. Przeładowanie i czas startu z planu się nie zmieniają. W obronie nie działa.","Work is faster too: digging a mine, climbing ladders and leaving the Siege tower. Reloading and planned start times do not change. It does not work in defence."
 Kontrminy,Countermines
 Kontrminy: dotknij kratki lub muru,Countermines: tap a tile or wall
 Słyszy podkop do 5 kratek i go niszczy,"Hears a tunnel within 5 tiles, destroys it"
