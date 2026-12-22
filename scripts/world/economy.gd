@@ -100,22 +100,30 @@ static func _add_buildings(grid: BuildGrid, out: Array[int]) -> void:
 		out[res] += amount
 
 
-## Pojemność dla zamku z siatki `grid`: zapas Dworu plus każdy ukończony Magazyn według poziomu.
+## Pojemność dla zamku z siatki `grid`: zapas Dworu plus każdy ukończony Magazyn według poziomu, z Szafarzem (#47) +20%,
+## w dół (jak `private.castle_capacity`).
 ## Plac budowy (poziom 0) jeszcze nic nie mieści. Surowce bez limitu (złoto) zostają bez limitu.
 static func capacities_for(grid: BuildGrid) -> Array[int]:
 	var out: Array[int] = []
 	out.assign(EconomyConfig.CAPACITY)
 	if grid == null:
 		return out
+	var extra := warehouse_capacity(grid)
+	for res in out.size():
+		if EconomyConfig.is_capped(res):
+			@warning_ignore("integer_division")
+			out[res] = (out[res] + extra) * RulerPerks.capacity_percent(grid.ruler_perk) / 100
+	return out
+
+
+## Pojemność samych ukończonych Magazynów według poziomu, bez Dworu i bez premii władcy.
+static func warehouse_capacity(grid: BuildGrid) -> int:
 	var extra := 0
 	for id: int in grid.buildings:
 		if grid.kinds[id] == BuildingTypes.Kind.WAREHOUSE and grid.levels[id] >= 1:
 			extra += EconomyConfig.WAREHOUSE_CAPACITY[clampi(grid.levels[id], 1,
 					EconomyConfig.WAREHOUSE_CAPACITY.size()) - 1]
-	for res in out.size():
-		if EconomyConfig.is_capped(res):
-			out[res] += extra
-	return out
+	return extra
 
 
 ## Przelicza pojemność z siatki (po ukończeniu, rozbiórce albo odczycie zamku). Gdy pojemność

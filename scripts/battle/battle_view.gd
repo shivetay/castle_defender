@@ -281,9 +281,9 @@ static func morale_fill(sq: Dictionary) -> int:
 	return clampi(BADGE * int(sq.get("morale", 0)) / BattleConfig.MORALE_MAX, 0, BADGE)
 
 
-## Kolor paska morale: złoty, a poniżej progu wycofania w kolorze akcentu.
+## Kolor paska morale: złoty, a poniżej progu wycofania (`rout`, Battle.rout_morale) w kolorze akcentu.
 static func morale_color(sq: Dictionary) -> Color:
-	return Palette.ACCENT if int(sq.get("morale", 0)) < BattleConfig.MORALE_ROUT else Palette.THATCH[2]
+	return Palette.ACCENT if int(sq.get("morale", 0)) < int(sq.get("rout", BattleConfig.MORALE_ROUT)) else Palette.THATCH[2]
 
 
 ## Lewy górny róg odznaki oddziału w pikselach mapy (całe piksele, środek na pozycji oddziału).

@@ -1,9 +1,9 @@
 class_name RulerPerks
 extends RefCounted
-## Perki władcy z technologii (#308, ADR 0002; epoka III #39, ADR 0054; epoka IV #644, ADR 0203; notatka Władca
-## i generałowie). Perka nie wybiera się z listy: odblokowuje go badanie. Perki tworzą 4 linie z poziomami, po jednej
+## Perki władcy z technologii (#308, ADR 0002; epoka III #39, ADR 0054; epoka IV #644, ADR 0203; epoka V #47,
+## ADR 0224; notatka Władca i generałowie). Perka nie wybiera się z listy: odblokowuje go badanie. Perki tworzą 4 linie z poziomami, po jednej
 ## technologii na poziom (LINES), w gałęzi kategorii perka. Poziom 1 jest w epoce I, poziom 2 w epoce II, poziom 3
-## w epoce III, a poziom 4 w epoce IV; każdy wymaga poprzedniego. Pierwsza zbadana (albo badana) technologia
+## w epoce III, poziom 4 w epoce IV, a poziom 5 w epoce V; każdy wymaga poprzedniego. Pierwsza zbadana (albo badana) technologia
 ## perkowa wybiera linię na stałe: technologie pozostałych linii są zablokowane we wszystkich epokach
 ## (Research.Result.RULER_PERK_LOCKED).
 ##
@@ -14,41 +14,46 @@ extends RefCounted
 ## bierze perk zamiany bez opłaty.
 ##
 ## Działa najwyższy poziom wybranej linii, nie wyższy niż epoka zamku. Stan perka (Perk) to linia
-## z poziomem: CONQUEROR, LOOTER, SIEGER i BREAKER to poziomy 1–4 linii Zdobywcy (każdy dokłada efekt do
-## poprzedniego), STEWARD, STEWARD_2, STEWARD_3 i STALWART linii Gospodarza grodu, THRIFTY, BUILDER, MERCHANT
-## i SCHOLAR linii Gospodarnego, BELOVED, BELOVED_2, BELOVED_3 i CHARISMA linii Ukochanego władcy, a HEALER i LORD
+## z poziomem: CONQUEROR, LOOTER, SIEGER, BREAKER i STRATEGIST to poziomy 1–5 linii Zdobywcy (każdy dokłada efekt do
+## poprzedniego), STEWARD, STEWARD_2, STEWARD_3, STALWART i FORTIFIER linii Gospodarza grodu, THRIFTY, BUILDER, MERCHANT,
+## SCHOLAR i STOREKEEPER linii Gospodarnego, BELOVED, BELOVED_2, BELOVED_3, CHARISMA i DISCIPLINE linii Ukochanego władcy, a HEALER i LORD
 ## to perki zamiany. Numery stanów zna serwer (migracje `*_ruler_perk_research.sql`, `*_ruler_perks_age_three.sql`,
-## `*_ruler_perks_age_four.sql`): liczy perk z badań w zapisie zamku tak samo jak from_done. Zamek z technologiami
+## `*_ruler_perks_age_four.sql`, `*_ruler_perks_age_five.sql`): liczy perk z badań w zapisie zamku tak samo jak from_done. Zamek z technologiami
 ## z dwóch linii albo dwóch perków zamiany (np. z edycji zapisu) nie ma żadnego perka.
 ##
-## Gdzie działają: Zdobywca, Łupieżca, Oblegający, Pogromca murów i Wódz-uzdrowiciel u atakującego
-## (Battle.set_ruler_perk, łup z PvP liczy też `end_attack`), Gospodarz grodu, Ukochany władca i Pan na zamku
-## u obrońcy (Battle.create_squads z BuildGrid.ruler_perk), Charyzma po obu stronach, Gospodarny w produkcji
+## Gdzie działają: Zdobywca, Łupieżca, Oblegający, Pogromca murów, Strateg i Wódz-uzdrowiciel u atakującego
+## (Battle.set_ruler_perk, łup z PvP liczy też `end_attack`), Gospodarz grodu, Mistrz fortyfikacji, Ukochany władca
+## i Pan na zamku u obrońcy (Battle.create_squads z BuildGrid.ruler_perk), Charyzma i Żelazna dyscyplina po obu stronach, Gospodarny w produkcji
 ## (Economy.rates), Budowniczy w czasie budowy (BuildQueue), Kupiec w złocie z botów i fal PvE
-## (BattleResult.compute_loot, PveWaves.reward, liczy serwer), Uczony w czasie badań (Research.time_of), a tarczę
+## (BattleResult.compute_loot, PveWaves.reward, liczy serwer), Uczony w czasie badań (Research.time_of), Szafarz w pojemności
+## magazynów (Economy.capacities_for), a tarczę
 ## Niezłomnego po przegranej obronie daje tylko serwer (`end_attack`). Perk wrodzony władcy (Rulers.innate_perk)
 ## to osobna pula, która dojdzie z nowymi władcami.
 
 enum Perk { NONE = -1, CONQUEROR, LOOTER, STEWARD, THRIFTY, BUILDER, BELOVED, STEWARD_2, BELOVED_2, SIEGER, STEWARD_3,
-		MERCHANT, BELOVED_3, HEALER, LORD, BREAKER, STALWART, SCHOLAR, CHARISMA }
+		MERCHANT, BELOVED_3, HEALER, LORD, BREAKER, STALWART, SCHOLAR, CHARISMA, STRATEGIST, FORTIFIER,
+		STOREKEEPER, DISCIPLINE }
 
 ## Nazwa i efekt stanu perka (indeks = Perk).
 const NAMES: Array[String] = ["Zdobywca", "Łupieżca", "Gospodarz grodu", "Gospodarny", "Budowniczy",
 		"Ukochany władca", "Gospodarz grodu II", "Ukochany władca II", "Oblegający", "Gospodarz grodu III", "Kupiec",
-		"Ukochany władca III", "Wódz-uzdrowiciel", "Pan na zamku", "Pogromca murów", "Niezłomny", "Uczony", "Charyzma"]
+		"Ukochany władca III", "Wódz-uzdrowiciel", "Pan na zamku", "Pogromca murów", "Niezłomny", "Uczony", "Charyzma",
+		"Strateg", "Mistrz fortyfikacji", "Szafarz", "Żelazna dyscyplina"]
 const DESC: Array[String] = ["+10% obrażeń w ataku", "+10% obrażeń, +15% łupu z PvP", "Budynki +10% wytrz.",
 		"+10% produkcji", "+10% produkcji, budowa -10% czasu", "+10 morale załogi", "Budynki +15% wytrz.",
 		"+15 morale załogi", "Łupieżca, machiny +15% HP", "Budynki +20% wytrz.", "Budowniczy, +10% złota z PvE",
 		"+20 morale załogi", "+10% obrażeń, leczenie", "Budynki +15%, +15 morale", "Oblegający, budynki +15% obrażeń",
-		"Budynki +20%, tarcza 12 h", "Kupiec, badania -15% czasu", "+20 morale załogi, +10 w ataku"]
+		"Budynki +20%, tarcza 12 h", "Kupiec, badania -15% czasu", "+20 morale załogi, +10 w ataku",
+		"Pogromca, fale 2-4 +10% obrażeń", "Niezłomny, mury i baszty +10%", "Uczony, magazyny +20%",
+		"Charyzma, odwrót poniżej 20"]
 
 ## Linie perków: technologie kolejnych poziomów (indeks = poziom - 1) i stany perka tych poziomów.
-const LINES: Array = [["A60", "A61", "A62", "A65"], ["O23", "O24", "O28", "O31"], ["G25", "G26", "G27", "G34"],
-		["U14", "U15", "U16", "U17"]]
-const LINE_PERKS: Array = [[Perk.CONQUEROR, Perk.LOOTER, Perk.SIEGER, Perk.BREAKER],
-		[Perk.STEWARD, Perk.STEWARD_2, Perk.STEWARD_3, Perk.STALWART],
-		[Perk.THRIFTY, Perk.BUILDER, Perk.MERCHANT, Perk.SCHOLAR],
-		[Perk.BELOVED, Perk.BELOVED_2, Perk.BELOVED_3, Perk.CHARISMA]]
+const LINES: Array = [["A60", "A61", "A62", "A65", "A66"], ["O23", "O24", "O28", "O31", "O32"],
+		["G25", "G26", "G27", "G34", "G35"], ["U14", "U15", "U16", "U17", "U18"]]
+const LINE_PERKS: Array = [[Perk.CONQUEROR, Perk.LOOTER, Perk.SIEGER, Perk.BREAKER, Perk.STRATEGIST],
+		[Perk.STEWARD, Perk.STEWARD_2, Perk.STEWARD_3, Perk.STALWART, Perk.FORTIFIER],
+		[Perk.THRIFTY, Perk.BUILDER, Perk.MERCHANT, Perk.SCHOLAR, Perk.STOREKEEPER],
+		[Perk.BELOVED, Perk.BELOVED_2, Perk.BELOVED_3, Perk.CHARISMA, Perk.DISCIPLINE]]
 const LINE_NAMES: Array[String] = ["Zdobywca", "Gospodarz grodu", "Gospodarny", "Ukochany władca"]
 
 ## Perki zamiany (#39): technologie (wymagają SWAP_TECH) i ich stany.
@@ -96,6 +101,16 @@ const SCHOLAR_RESEARCH_PERCENT := 85
 ## Charyzma: załoga jak Ukochany władca III, a oddziały atakującego +CHARISMA_ATTACK_MORALE morale na start bitwy.
 const CHARISMA_MORALE := 20
 const CHARISMA_ATTACK_MORALE := 10
+# --- Epoka V (#47, TYMCZASOWE, ADR 0224) -----------------------------------------------------------------
+## Strateg: oddziały atakującego z fal od STRATEGIST_FROM_WAVE zadają STRATEGIST_DAMAGE_PERCENT % obrażeń.
+const STRATEGIST_FROM_WAVE := 2
+const STRATEGIST_DAMAGE_PERCENT := 110
+## Mistrz fortyfikacji: umocnienia (Battle.fortification) jeszcze +10% wytrzymałości, po premii budynków Niezłomnego.
+const FORTIFIER_HP_PERCENT := 110
+## Szafarz: pojemność Dworu i Magazynów razem, w dół do całych sztuk.
+const STOREKEEPER_CAPACITY_PERCENT := 120
+## Żelazna dyscyplina: oddziały wycofują się poniżej tego morale zamiast BattleConfig.MORALE_ROUT.
+const DISCIPLINE_ROUT := 20
 
 
 static func count() -> int:
@@ -220,17 +235,22 @@ static func line_of_perk(p: int) -> int:
 
 ## Zdobywca (wszystkie poziomy linii) i Wódz-uzdrowiciel: +10% obrażeń w ataku.
 static func has_conqueror(p: int) -> bool:
-	return p in [Perk.CONQUEROR, Perk.LOOTER, Perk.SIEGER, Perk.BREAKER, Perk.HEALER]
+	return p in [Perk.CONQUEROR, Perk.LOOTER, Perk.SIEGER, Perk.BREAKER, Perk.STRATEGIST, Perk.HEALER]
 
 
-## Łupieżca (poziomy 2–4 linii Zdobywcy): +15% łupu z PvP.
+## Łupieżca (poziomy 2–5 linii Zdobywcy): +15% łupu z PvP.
 static func has_looter(p: int) -> bool:
-	return p in [Perk.LOOTER, Perk.SIEGER, Perk.BREAKER]
+	return p in [Perk.LOOTER, Perk.SIEGER, Perk.BREAKER, Perk.STRATEGIST]
 
 
-## Obrażenia oddziałów atakującego w budynki w procentach (Pogromca murów).
+## Obrażenia oddziałów atakującego w budynki w procentach (Pogromca murów, Strateg).
 static func building_damage_percent(p: int) -> int:
-	return BREAKER_BUILDING_PERCENT if p == Perk.BREAKER else 100
+	return BREAKER_BUILDING_PERCENT if p == Perk.BREAKER or p == Perk.STRATEGIST else 100
+
+
+## Obrażenia oddziałów atakującego z fal od STRATEGIST_FROM_WAVE w procentach (Strateg).
+static func later_wave_percent(p: int) -> int:
+	return STRATEGIST_DAMAGE_PERCENT if p == Perk.STRATEGIST else 100
 
 
 ## Wytrzymałość budynków obrońcy w procentach (Gospodarz grodu, Pan na zamku).
@@ -242,11 +262,16 @@ static func steward_hp_percent(p: int) -> int:
 			return STEWARD_2_HP_PERCENT
 		Perk.STEWARD_3:
 			return STEWARD_3_HP_PERCENT
-		Perk.STALWART:
+		Perk.STALWART, Perk.FORTIFIER:
 			return STALWART_HP_PERCENT
 		Perk.LORD:
 			return LORD_HP_PERCENT
 	return 100
+
+
+## Dodatkowa wytrzymałość umocnień obrońcy w procentach (Mistrz fortyfikacji).
+static func fort_hp_percent(p: int) -> int:
+	return FORTIFIER_HP_PERCENT if p == Perk.FORTIFIER else 100
 
 
 ## Morale załogi obrońcy na start (Ukochany władca, Charyzma, Pan na zamku).
@@ -258,21 +283,26 @@ static func beloved_morale(p: int) -> int:
 			return BELOVED_2_MORALE
 		Perk.BELOVED_3:
 			return BELOVED_3_MORALE
-		Perk.CHARISMA:
+		Perk.CHARISMA, Perk.DISCIPLINE:
 			return CHARISMA_MORALE
 		Perk.LORD:
 			return LORD_MORALE
 	return 0
 
 
-## Morale oddziałów atakującego na start bitwy (Charyzma).
+## Morale oddziałów atakującego na start bitwy (Charyzma, Żelazna dyscyplina).
 static func attack_morale(p: int) -> int:
-	return CHARISMA_ATTACK_MORALE if p == Perk.CHARISMA else 0
+	return CHARISMA_ATTACK_MORALE if p == Perk.CHARISMA or p == Perk.DISCIPLINE else 0
 
 
-## Wytrzymałość jednostki `unit` atakującego w procentach (Oblegający i Pogromca murów: machiny, klasa inżynierii).
+## Morale, poniżej którego oddziały strony z perkiem `p` się wycofują (Żelazna dyscyplina).
+static func rout_morale(p: int) -> int:
+	return DISCIPLINE_ROUT if p == Perk.DISCIPLINE else BattleConfig.MORALE_ROUT
+
+
+## Wytrzymałość jednostki `unit` atakującego w procentach (Oblegający, Pogromca murów i Strateg: machiny, klasa inżynierii).
 static func attacker_hp_percent(unit: int, p: int) -> int:
-	if (p == Perk.SIEGER or p == Perk.BREAKER) and UnitTypes.unit_class(unit) == UnitTypes.ENGINEERING:
+	if p in [Perk.SIEGER, Perk.BREAKER, Perk.STRATEGIST] and UnitTypes.unit_class(unit) == UnitTypes.ENGINEERING:
 		return SIEGER_HP_PERCENT
 	return 100
 
@@ -290,12 +320,18 @@ static func heal_amount(max_hp: int) -> int:
 
 ## Premia do produkcji każdego surowca w punktach procentowych (Economy.rates): Gospodarny na wszystkich poziomach.
 static func production_bonus(p: int) -> int:
-	return THRIFTY_PRODUCTION_BONUS if p in [Perk.THRIFTY, Perk.BUILDER, Perk.MERCHANT, Perk.SCHOLAR] else 0
+	return THRIFTY_PRODUCTION_BONUS if p in [Perk.THRIFTY, Perk.BUILDER, Perk.MERCHANT, Perk.SCHOLAR,
+			Perk.STOREKEEPER] else 0
 
 
-## Czas budowy w procentach (BuildQueue): Budowniczy (poziomy 2–4) skraca go o 10%, w dół do pełnych ms.
+## Pojemność magazynów w procentach (Economy.capacities_for): Szafarz.
+static func capacity_percent(p: int) -> int:
+	return STOREKEEPER_CAPACITY_PERCENT if p == Perk.STOREKEEPER else 100
+
+
+## Czas budowy w procentach (BuildQueue): Budowniczy (poziomy 2–5) skraca go o 10%, w dół do pełnych ms.
 static func build_time_ms(duration_ms: int, p: int) -> int:
-	if p not in [Perk.BUILDER, Perk.MERCHANT, Perk.SCHOLAR]:
+	if p not in [Perk.BUILDER, Perk.MERCHANT, Perk.SCHOLAR, Perk.STOREKEEPER]:
 		return duration_ms
 	@warning_ignore("integer_division")
 	return duration_ms * BUILDER_TIME_PERCENT / 100
@@ -309,17 +345,17 @@ static func pvp_loot(amount: int, p: int) -> int:
 	return amount * LOOTER_LOOT_PERCENT / 100
 
 
-## Złoto z łupu z zamku-bota albo z nagrody za falę PvE z Kupcem i Uczonym (+10%, w dół), jak `end_attack` i `end_wave`.
+## Złoto z łupu z zamku-bota albo z nagrody za falę PvE z Kupcem, Uczonym i Szafarzem (+10%, w dół), jak `end_attack` i `end_wave`.
 static func reward_gold(amount: int, p: int) -> int:
-	if p != Perk.MERCHANT and p != Perk.SCHOLAR:
+	if p not in [Perk.MERCHANT, Perk.SCHOLAR, Perk.STOREKEEPER]:
 		return amount
 	@warning_ignore("integer_division")
 	return amount * MERCHANT_GOLD_PERCENT / 100
 
 
-## Czas badania z Uczonym (-15%, w dół do pełnych sekund), jak serwer (`private.research_scholar_ms`).
+## Czas badania z Uczonym i Szafarzem (-15%, w dół do pełnych sekund), jak serwer (`private.research_scholar_ms`).
 static func research_time_ms(duration_ms: int, p: int) -> int:
-	if p != Perk.SCHOLAR:
+	if p != Perk.SCHOLAR and p != Perk.STOREKEEPER:
 		return duration_ms
 	@warning_ignore("integer_division")
 	return duration_ms * SCHOLAR_RESEARCH_PERCENT / 100 / 1000 * 1000

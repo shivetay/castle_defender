@@ -725,6 +725,8 @@ static func morale_entry() -> Entry:
 			% BattleConfig.MORALE_U8_ATTACKERS)
 	e.body.append(Lang.t("Umiejętność władcy Charyzma (epoka IV) daje załodze twojego zamku +%d morale, a twoim oddziałom w ataku +%d morale na start bitwy.")
 			% [RulerPerks.CHARISMA_MORALE, RulerPerks.CHARISMA_ATTACK_MORALE])
+	e.body.append(Lang.t("Umiejętność władcy Żelazna dyscyplina (epoka V) sprawia, że twoje oddziały wycofują się dopiero poniżej %d morale, w ataku i w obronie.")
+			% RulerPerks.DISCIPLINE_ROUT)
 	return e
 
 

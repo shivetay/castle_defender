@@ -25,7 +25,8 @@ extends RefCounted
 ## Zwiad S1/S3 działa od #28 (Scouting). S5 Doktryna (#107, ADR 0047) daje wybór doktryny zamku (CastleDoctrine);
 ## to zwykła technologia epoki III, nie jedna z DOCTRINES. Perki władcy epoki III (#39, ADR 0054): poziom 3 linii
 ## (A62, O28, G27, U16), S14 Kancelaria władcy (koszt i czas ×3, COST_FACTOR) i silniejsze perki do zamiany A63 i O29.
-## Perki władcy epoki IV (#644, ADR 0203): poziom 4 linii (A65, O31, G34, U17).
+## Perki władcy epoki IV (#644, ADR 0203): poziom 4 linii (A65, O31, G34, U17), a epoki V (#47, ADR 0224): poziom 5
+## (A66, O32, G35, U18).
 ## Technologie jednostek epoki IV (#619): A24 Pika, A52 Zaciąg drabów, A53 Strzelcy konni, A54 Ogniomistrzostwo
 ## i A55 Rusznikarstwo. A55 stawia Rusznikarnię (#620), A24 i A55 dają Pikiniera i Hakownika (#622), A52 Draba (#623),
 ## A54 Ogniomistrza (#625, ADR 0077), a A53 Strzelca konnego (#624, ADR 0198). G10 Saletra (epoka IV, wymaga A12) stawia
@@ -146,6 +147,7 @@ const TECHS: Array = [
 	["A62", "Oblegający", Branch.ATTACK, 2, false, ["A61"], "umiejętność władcy: Łupieżca i machiny +15% HP w ataku"],
 	["A63", "Wódz-uzdrowiciel", Branch.ATTACK, 2, false, ["S14"], "umiejętność władcy: +10% obrażeń w ataku i leczenie oddziałów; zamiana umiejętności za 500 Zł"],
 	["A65", "Pogromca murów", Branch.ATTACK, 3, false, ["A62"], "umiejętność władcy: Oblegający i +15% obrażeń w budynki w ataku"],
+	["A66", "Strateg", Branch.ATTACK, 4, false, ["A65"], "umiejętność władcy: Pogromca murów i +10% obrażeń oddziałów z fal 2-4"],
 	["O1", "Sypanie kopców", Branch.DEFENSE, 0, true, [], "budynek Gródek stożkowaty, warunek przejścia I → II"],
 	["O2", "Zaostrzone pale", Branch.DEFENSE, 0, false, [], "ostrokół +20% wytrzymałości, budynek Kasztelania"],
 	["O3", "Fosa z kolcami", Branch.DEFENSE, 0, false, ["O2"], "suchy rów rani wrogów"],
@@ -155,6 +157,7 @@ const TECHS: Array = [
 	["O28", "Gospodarz grodu III", Branch.DEFENSE, 2, false, ["O24"], "umiejętność władcy: budynki +20% wytrzymałości"],
 	["O29", "Pan na zamku", Branch.DEFENSE, 2, false, ["S14"], "umiejętność władcy: budynki +15% wytrzymałości i +15 morale załogi; zamiana umiejętności za 500 Zł"],
 	["O31", "Niezłomny", Branch.DEFENSE, 3, false, ["O28"], "umiejętność władcy: budynki +20% wytrzymałości i tarcza po przegranej obronie 12 h"],
+	["O32", "Mistrz fortyfikacji", Branch.DEFENSE, 4, false, ["O31"], "umiejętność władcy: Niezłomny, a mury, bramy i baszty jeszcze +10% wytrzymałości"],
 	["O4", "Zasieki", Branch.DEFENSE, 1, false, ["O3"], "budynek Zasieki: rani i spowalnia konnicę"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
 	["O30", "Wycieczki na machiny", Branch.DEFENSE, 1, false, ["O1"], "zadanie konnicy Na machiny"],
@@ -207,6 +210,7 @@ const TECHS: Array = [
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],
 	["G34", "Uczony", Branch.ECONOMY, 3, false, ["G27"], "umiejętność władcy: Kupiec i badania -15% czasu"],
+	["G35", "Szafarz", Branch.ECONOMY, 4, false, ["G34"], "umiejętność władcy: Uczony i pojemność magazynów +20%"],
 	["U1", "Wiec grodowy", Branch.UTILITY, 0, false, [], "+5 morale załogi, budynek Kapliczka"],
 	["U2", "Zielarstwo", Branch.UTILITY, 0, false, [], "10% rannych wraca do służby po bitwie"],
 	["U3", "Wiara", Branch.UTILITY, 1, false, ["U1"], "+10 morale załogi, Kapliczka staje się Kaplicą"],
@@ -222,6 +226,7 @@ const TECHS: Array = [
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "umiejętność władcy: +15 morale załogi"],
 	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "umiejętność władcy: +20 morale załogi"],
 	["U17", "Charyzma", Branch.UTILITY, 3, false, ["U16"], "umiejętność władcy: +20 morale załogi i +10 morale oddziałów w ataku"],
+	["U18", "Żelazna dyscyplina", Branch.UTILITY, 4, false, ["U17"], "umiejętność władcy: Charyzma, a oddziały wycofują się dopiero poniżej 20 morale"],
 	["S1", "Tropiciele", Branch.SPECIAL, 0, false, [], "budynek Stanica zwiadu, jednostka Tropiciel, zwiad odsłania 20% zamku przeciwnika"],
 	["S2", "Ogniska sygnałowe", Branch.SPECIAL, 0, false, [], "budynek Wieża ogniowa"],
 	["S3", "Dom zwiadowców", Branch.SPECIAL, 1, false, ["S1"], "Stanica zwiadu staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy"],

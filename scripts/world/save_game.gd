@@ -107,14 +107,14 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	# stary zapis ma donżon na poziomie 1 także w epoce II: dostaje poziom epoki zamku (#103, ADR 0027)
 	s.grid.sync_keep_level()
 	s.economy = Economy.new(now_ms)
-	# pojemność z Magazynów przed odczytem zapasów, bo odczyt przycina je do pojemności
-	s.economy.refresh_capacity(s.grid)
-	s.economy.load_data(d.get("economy", {}) as Dictionary)
 	s.research = Research.new()
 	s.skipped += s.research.load_data(d.get("research", {}) as Dictionary, now_ms)
 	# perk władcy z badań (#308): Gospodarny liczy się w produkcji, Budowniczy w czasie budowy. Stary wpis
 	# `ruler` z perkiem wybranym z listy (#32) się pomija.
 	s.grid.ruler_perk = RulerPerks.from_research(s.research, s.grid.age())
+	# pojemność z Magazynów i Szafarza (#47) przed odczytem zapasów, bo odczyt przycina je do pojemności
+	s.economy.refresh_capacity(s.grid)
+	s.economy.load_data(d.get("economy", {}) as Dictionary)
 	s.grid.build_time_cut = BuildConfig.time_cut(s.research)
 	# kolejka po perku i technologiach: wczytanie wydłuża stare zlecenie Dworu do obecnego czasu z nimi (#1028)
 	s.queue = BuildQueue.new()
