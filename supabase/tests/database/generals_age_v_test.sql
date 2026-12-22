@@ -38,7 +38,7 @@ select is(array(select private.general_is_shop(k) from generate_series(20, 23) k
 select is(array(select private.general_is_unique(k) from generate_series(20, 23) k), '{f, f, f, f}'::boolean[],
   'żaden nie jest unikalny');
 select is((select array_agg(p.perks[4] order by p.kind) from private.general_kind_perks() p where p.kind between 20 and 23),
-  '{14, 13, 13, 14}'::integer[], 'perki epoki IV: oblężenie, rajd, rajd, obrona');
+  '{14, 13, 13, 14}'::integer[], 'czwarty perk (od epoki IV) generałów epoki V: oblężenie, rajd, rajd, obrona');
 
 -- ---- zamek epoki IV i V ----
 create temp table c114 on commit drop as select
