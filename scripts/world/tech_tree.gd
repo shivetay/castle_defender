@@ -43,6 +43,7 @@ extends RefCounted
 ## (BuildConfig.TECH_TIME_CUT, ADR 0209).
 ## U5 Kodeks rycerski (#606, ADR 0189, epoka III, wymaga U3): próg morale załogi (BattleConfig.MORALE_U5_MIN).
 ## U8 Chorągwie (#609, epoka IV, wymaga U5): +10 morale oddziałów ataku na start bitwy (BattleConfig.MORALE_U8_ATTACKERS).
+## U9 Musztra (#1252, ADR 0219, epoka V, wymaga U8): marsz i praca oddziałów ataku ×1,15 (BattleConfig.DRILL_PERCENT).
 ## G15 Bank i weksle (#1041, epoka V, ★ V → VI od #1084, wymaga G33, G13 i G7) pozwala przebudować Kantor na poziomie 13 w Bank:
 ## +20% złota Kopalni i Poborcy (TaxCollector.BANK_PERCENT) i −10% łupu złota z zamku (BattleResult.BANK_GOLD_LOOT_PERCENT).
 ## S4 Fałszywe ślady (#448, ADR 0188, epoka II, bez ★, wymaga S2): jeden ślad oddziału dla zwiadu (DefensePlan.trace_squad).
@@ -74,7 +75,7 @@ extends RefCounted
 ## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper od #1261, ADR 0214) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
 ## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0212) A14 w epoce V. A32 Petarda (epoka V, wymaga A16) daje
-## Petardiera (#1262, ADR 0217).
+## Petardiera (#1262, ADR 0217). O18 Kontrminy (#1263, ADR 0220, epoka V, wymaga O15) daje zadanie obrony Kontrminy.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -171,6 +172,7 @@ const TECHS: Array = [
 	["O15", "Okładziny ziemne", Branch.DEFENSE, 4, false, ["O14"], "Kurtyna ziemna z okładziną (Mur od poz. 21): -55% obrażeń od kul"],
 	["O16", "Rawelin", Branch.DEFENSE, 4, false, ["O12", "O14"], "budynki Rawelin i Droga kryta: osłona muru i strzelców"],
 	["O17", "Krzyżowy ogień", Branch.DEFENSE, 4, false, ["O14"], "Bastion: +25% obrażeń strzał i kul, najpierw bije wrogów pod murem"],
+	["O18", "Kontrminy", Branch.DEFENSE, 4, false, ["O15"], "zadanie obrony Kontrminy: Górnik i Saper niszczą podkop pod murem"],
 	["O19", "System fortów zewnętrznych", Branch.DEFENSE, 4, true, ["O16", "O17"], "warunek przejścia V → VI"],
 	["O20", "Glacis", Branch.DEFENSE, 5, false, ["O19"], "budynek Stok: kule nad nim rykoszetują, a wróg na nim jest odsłonięty"],
 	["O21", "Kazamaty sklepione", Branch.DEFENSE, 5, false, ["O17"], "budynek Kazamata: trzy działa, odporna na ogień stromy"],
@@ -215,6 +217,7 @@ const TECHS: Array = [
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie"],
 	["U7", "Szpital", Branch.UTILITY, 2, false, ["U2", "U13"], "budynek Szpital (od poziomu 16 wraca 30% rannych), jednostka Namiot medyka: po wygranym ataku wraca więcej rannych"],
 	["U8", "Chorągwie", Branch.UTILITY, 3, false, ["U5"], "+10 morale oddziałów ataku"],
+	["U9", "Musztra", Branch.UTILITY, 4, false, ["U8"], "oddziały w ataku: marsz i praca przy manewrach 15% szybsze"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "umiejętność władcy: +15 morale załogi"],
 	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "umiejętność władcy: +20 morale załogi"],

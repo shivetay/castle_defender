@@ -137,6 +137,9 @@ const MORALE_U8_ATTACKERS := 10
 ## U4 Rogi bojowe (#1250, ADR 0215, epoka II): krok załogi w procentach, gdy wykonuje zadanie z Battle._answers_horn.
 ## TYMCZASOWE.
 const HORNS_SPEED_PERCENT := 120
+## U9 Musztra (#1252, ADR 0219, epoka V): marsz i praca (Podkop, drabiny, wysiadanie z Wieży oblężniczej) oddziałów
+## atakującego w procentach, przy każdym manewrze. TYMCZASOWE.
+const DRILL_PERCENT := 115
 ## Kapliczka / Kaplica (#391, ADR 0059): +1 morale załogi za każdy poziom narastająco (Kapliczka I.1–I.5
 ## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
 const CHAPEL_MORALE_PER_LEVEL := 1
@@ -558,6 +561,12 @@ const MINE_S := 60
 const SAPPERS: Array[int] = [UnitTypes.Unit.SAPPER]
 const SAPPER_MINE_RATE := 2
 const BASTION_MINE_S := 120
+## Kontrminy (O18, #1263, ADR 0220), TYMCZASOWE: Górnicy i Saperzy obrońcy (Saper SAPPER_MINE_RATE× szybciej) słyszą podkop
+## do COUNTERMINE_RADIUS kratek od swojego posterunku i niszczą go po COUNTERMINE_S górniko-sekundach. Każdy kopiący pod
+## tym odcinkiem dostaje COUNTERMINE_DAMAGE obrażeń, a odcinka nie da się już podkopać w tej bitwie.
+const COUNTERMINE_RADIUS := 5
+const COUNTERMINE_S := 20
+const COUNTERMINE_DAMAGE := 40
 ## Żywy Saper atakującego rozbraja każdą pułapkę do tylu kratek od siebie, także działającą (Battle._disarm_traps). TYMCZASOWE.
 const TRAP_DISARM_RADIUS := 2
 ## Pierwsza wersja symulacji z Saperem (#1261, ADR 0214): wydanie 0.29.0, jak Kartauna. Starszy pack nie zna jednostki 58,

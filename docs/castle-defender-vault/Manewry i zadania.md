@@ -27,6 +27,8 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Na machiny | konnica bije najbliższy oddział machin obrońcy (bez Wieży oblężniczej), a bez nich najbliższego obrońcę, do którego dojedzie; budynków nie burzy, bez celu walczy jak Szturm frontalny (A64, #692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | II |
 | Bombardowanie | tylko Haubica: staje na pełny zasięg od wskazanego budynku za murami i bije go, aż padnie, potem najbliższy następny; cel jest obowiązkowy, a donżonu nie można wskazać (A18, TYMCZASOWE, #1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | VI |
 
+Technologia U9 Musztra (epoka V) przyspiesza o 15% marsz oddziałów ataku i ich pracę (kopanie Podkopu, wspinaczkę po drabinie, wysiadanie z Wieży oblężniczej) przy każdym manewrze ([[ADR/0219-musztra-marsz-i-praca-w-manewrach|ADR 0219]]).
+
 ## Zadania obrony
 
 Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopacz, Żagwiarz, Taran, Kot, artyleria i Wieża oblężnicza nie są na ekranie Obrona i nie stają do bitwy obronnej ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]).
@@ -43,7 +45,7 @@ Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopa
 | Rezerwa | czeka przy donżonie i idzie do najbliższego zagrożenia: wyłomu (pierwszeństwo), wroga na murze albo pod murem; potem wraca (O26, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Odwrót do donżonu | broni posterunku, a po pierwszym wyłomie albo wrogu wewnątrz murów wycofuje się do donżonu i broni go przed zdobyciem (O27, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Naprawy cieśli | Cieśla obrońcy sam, przy każdym zadaniu, naprawia najbliższą uszkodzoną palisadę albo bramę do 6 kratek od miejsca, w którym stoi, 2 HP/s ([[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | I |
-| Kontrminy | saperzy obrońcy niszczą podkopy | V |
+| Kontrminy | Górnik albo Saper stoi na kratce i niszczy najbliższy podkop do 5 kratek od niej w 20 górniko-sekund (Saper 2× szybciej); kopiący dostają 40 obrażeń, a odcinka nie da się już podkopać (O18, #1263, [[ADR/0220-kontrminy-zadanie-obrony\|ADR 0220]]) | V |
 
 Technologia U4 Rogi bojowe (epoka II) przyspiesza załogę o 20% przy Rezerwie, Wypadzie konnicy, Na machiny, Odwrocie do donżonu (od chwili odwrotu) i Gaszeniu pożarów (gdy coś płonie) ([[ADR/0215-rogi-bojowe-szybsza-zaloga|ADR 0215]]).
 

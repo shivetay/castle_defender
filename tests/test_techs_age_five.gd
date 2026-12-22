@@ -81,7 +81,7 @@ func test_cost_and_time() -> bool:
 
 ## Podzakładka V pokazuje nowe technologie w każdej gałęzi; opisy mieszczą się w dwóch liniach szczegółów.
 func test_age_five_tabs() -> bool:
-	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 4, 4), ["O15", "O16", "O17", "O19"] as Array[String], "Obrona V (od #1084 z O16 i O19)")
+	assert_eq(ResearchPanel.codes_in(TechTree.Branch.DEFENSE, 4, 4), ["O15", "O16", "O17", "O18", "O19"] as Array[String], "Obrona V (od #1084 z O16 i O19, od #1263 z O18)")
 	assert_eq(ResearchPanel.codes_in(TechTree.Branch.ECONOMY, 4, 4), ["G13", "G14", "G15"] as Array[String],
 			"Gospodarka V (od #1041 z G15 Bank i weksle, od #1251 z G14 Manufaktury)")
 	assert_eq(ResearchPanel.codes_in(TechTree.Branch.ATTACK, 4, 4), ["A56", "A57", "A26", "A15", "A58", "A27", "A17", "A16", "A32"] as Array[String],

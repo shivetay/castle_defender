@@ -113,7 +113,7 @@ func test_attack_plan_problem() -> bool:
 
 func test_defense_task_data() -> bool:
 	assert_eq(DefensePlan.TASK_NAMES.size(), T.size(), "nazwa dla każdego zadania")
-	assert_eq(T.HUNT, T.size() - 1, "Na machiny na końcu (zapis trzyma numer)")
+	assert_eq(T.HUNT, 10, "zapis trzyma numer")
 	assert_eq(DefensePlan.TASK_NAMES[T.HUNT], "Na machiny", "nazwa")
 	assert_eq(DefensePlan.TASK_AGE[T.HUNT], 1, "od epoki II")
 	assert_eq(DefensePlan.TASK_TECH[T.HUNT], "O30", "z O30")

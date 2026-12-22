@@ -33,6 +33,8 @@ extends RefCounted
 ##   Przed murami, a gdy na polu jest machina atakującego (BattleConfig.HUNT_TARGETS), jedzie do najbliższej przez
 ##   własne bramy i ją bije, nie zatrzymując się na innych; bez machin bije najbliższego atakującego na całej mapie,
 ##   a bez wrogów wraca na kratkę. Bije tylko jednostki.
+## - Kontrminy (#1263, ADR 0220, Górnik i Saper, epoka V i O18): oddział stoi na wskazanej kratce strefy, słyszy każdy podkop
+##   do BattleConfig.COUNTERMINE_RADIUS kratek od niej i niszczy go z miejsca, zanim zawali mur (Battle._countermine_act).
 ## Oddział bez ustawionego zadania dostaje w bitwie zadanie domyślne według klasy (default_order,
 ## plan zatwierdzony przez właściciela): strzelcy na mur przy bramie (Obrona murów), piechota przy bramie, konnica
 ## na wypad, specjalni przy donżonie. Bez bramy i murów wszyscy stoją przy donżonie. Priorytet celów
@@ -46,24 +48,25 @@ extends RefCounted
 ## dają ten sam przebieg bitwy (powtórka, weryfikacja PvP).
 
 ## Nowe zadania dopisuje się na końcu: zapis trzyma numer zadania (WALL = 7, #399; RESERVE = 8 i RETREAT = 9, #106;
-## HUNT = 10, #692).
-enum Task { HOLD, PATROL, SORTIE, KEEP, FIELD, FIREFIGHT, GARRISON, WALL, RESERVE, RETREAT, HUNT }
+## HUNT = 10, #692; COUNTERMINE = 11, #1263).
+enum Task { HOLD, PATROL, SORTIE, KEEP, FIELD, FIREFIGHT, GARRISON, WALL, RESERVE, RETREAT, HUNT, COUNTERMINE }
 ## Priorytet celów wież: najbliższy atakujący (jak dotąd), Taran, strzelcy, konnica. Wieża bierze
 ## najbliższego atakującego z wybranej grupy w swoim zasięgu, a gdy takiego nie ma, najbliższego.
 enum TowerPriority { NEAREST, RAM, RANGED, CAVALRY }
 
 const TASK_NAMES: Array[String] = ["Obrona odcinka", "Patrol", "Wypad konnicy", "Przy donżonie", "Przed murami",
-		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów", "Rezerwa", "Odwrót do donżonu", "Na machiny"]
+		"Gaszenie pożarów", "Garnizon Dworu", "Obrona murów", "Rezerwa", "Odwrót do donżonu", "Na machiny",
+		"Kontrminy"]
 ## Od której epoki zadanie jest dostępne (0 = I), z notatki Manewry i zadania.
-const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2, 1]
-## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030; Na machiny z O30, ADR 0087); pusty napis: bez badań.
-const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27", "O30"]
+const TASK_AGE: Array[int] = [0, 0, 1, 0, 0, 0, 0, 0, 2, 2, 1, 4]
+## Technologia obrońcy, która odblokowuje zadanie (#106, ADR 0030; Na machiny z O30, ADR 0087; Kontrminy z O18, ADR 0220); pusty napis: bez badań.
+const TASK_TECH: Array[String] = ["", "", "", "", "", "", "", "", "O26", "O27", "O30", "O18"]
 ## Krótki opis zadania na liście wyboru (#731), jak AttackPlan.MANOEUVRE_DESC.
 const TASK_DESC: Array[String] = ["Stoi przy odcinku i bije, kto podejdzie", "Krąży między 2-3 punktami trasy",
 		"Czeka za bramą i wyjeżdża na wroga", "Stoi przy donżonie i go broni", "Stoi przed murami, bije wroga obok",
 		"Czeka przy Studni i gasi pożary", "Stacjonuje w Dworze, ma więcej życia", "Staje na murze i broni go z góry",
 		"Czeka przy donżonie, rusza na wyłom", "Broni posterunku, po wyłomie do donżonu",
-		"Bije machiny wroga, bez nich szturm"]
+		"Bije machiny wroga, bez nich szturm", "Słyszy podkop do 5 kratek i go niszczy"]
 const TOWER_PRIORITY_NAMES: Array[String] = ["najbliższy", "taran", "strzelcy", "konnica"]
 const NO_POST := Vector2i(-1, -1)
 ## Posterunek i pułapka stoją najwyżej radius() kratek (w pionie i poziomie) od środka donżonu: obrona
@@ -277,8 +280,9 @@ func battle_orders(ids: Array[int], squads: Array = [], grid: BuildGrid = null, 
 			out.append(g)
 			continue
 		var o := order_for(ids[i])
-		var cls := UnitTypes.unit_class(int((squads[i] as Array)[0])) if i < squads.size() else -1
-		if o != null and grid != null and not order_allowed(grid, o, cls, age, research):
+		var unit := int((squads[i] as Array)[0]) if i < squads.size() else -1
+		var cls := UnitTypes.unit_class(unit) if unit >= 0 else -1
+		if o != null and grid != null and not order_allowed(grid, o, cls, age, research, unit):
 			o = null  # rozkaz spoza strefy, klasy albo epoki z zapisu spoza gry (#374, #378): jak brak rozkazu
 		if o != null and o.task == Task.WALL and o.post == NO_POST:
 			o = null  # Obrona murów bez wskazanego muru: zadanie domyślne (#399)
@@ -305,9 +309,12 @@ func battle_orders(ids: Array[int], squads: Array = [], grid: BuildGrid = null, 
 ## trasy patrolu) przechodzi post_problem; strzelcy z Obroną odcinka mogą też stać na stanowisku
 ## (station_post, #374). Zapis spoza gry (kopia zamku z serwera) może mieć dowolne zadania i kratki,
 ## a bitwa liczy się tylko z dozwolonych. Klasa -1 (nieznana: testy, podgląd) nie sprawdza zadania.
-## Rozkaz bez własnej kratki jest dozwolony.
-static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int = 0, research: Research = null) -> bool:
-	if unit_class >= 0 and not task_allowed(o.task, unit_class, age, grid.has_built(BuildingTypes.Kind.WELL), research):
+## Rozkaz bez własnej kratki jest dozwolony. `unit` to jednostka oddziału: bez niej nie ma Kontrmin (#1263).
+static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int = 0, research: Research = null,
+		unit: int = -1) -> bool:
+	# klasa -1 to nieznany oddział, ale też inżynierowie (UnitTypes.ENGINEERING), więc Kontrminy sprawdzamy zawsze
+	if (unit_class >= 0 or o.task == Task.COUNTERMINE) \
+			and not task_allowed(o.task, unit_class, age, grid.has_built(BuildingTypes.Kind.WELL), research, unit):
 		return false
 	if o.task < 0 or o.task >= TASK_TECH.size():
 		return false  # numer zadania spoza gry (zapis z serwera)
@@ -339,18 +346,20 @@ static func order_allowed(grid: BuildGrid, o: Order, unit_class: int, age: int =
 ## Wypad konnicy (od TASK_AGE) i Na machiny (#692), dla piechoty lekkiej Gaszenie pożarów, gdy zamek ma Studnię
 ## (`has_well`, #35), Rezerwa i Odwrót do donżonu dla klas bojowych (od epoki III, z technologią z `research`,
 ## #106), Garnizon Dworu (#81), na końcu Przy donżonie. Jedno źródło reguł dla ekranu
-## (DefensePanel.task_options) i bitwy (order_allowed, #378).
-static func task_options(unit_class: int, age: int, has_well: bool = false, research: Research = null) -> Array[int]:
+## (DefensePanel.task_options) i bitwy (order_allowed, #378). Kontrminy (#1263) ma tylko `unit`, która umie Podkop.
+static func task_options(unit_class: int, age: int, has_well: bool = false, research: Research = null,
+		unit: int = -1) -> Array[int]:
 	var out: Array[int] = []
-	for t in class_tasks(unit_class):
+	for t in class_tasks(unit_class, unit):
 		if task_missing(t, age, has_well, research).is_empty():
 			out.append(t)
 	return out
 
 
 ## Wszystkie zadania, które klasa `unit_class` może dostać w jakiejś epoce, przy Studni i po badaniach, w kolejności
-## listy wyboru (#731). Dostępne teraz wybiera z nich task_options (task_missing).
-static func class_tasks(unit_class: int) -> Array[int]:
+## listy wyboru (#731). Dostępne teraz wybiera z nich task_options (task_missing). Górnik i Saper (`unit`) mają też
+## Kontrminy (#1263).
+static func class_tasks(unit_class: int, unit: int = -1) -> Array[int]:
 	var out: Array[int] = [Task.HOLD]
 	if can_man_walls(unit_class):
 		out.append(Task.WALL)
@@ -361,6 +370,8 @@ static func class_tasks(unit_class: int) -> Array[int]:
 		out.append(Task.HUNT)
 	if unit_class == RecruitmentConfig.UnitClass.LIGHT:
 		out.append(Task.FIREFIGHT)
+	if unit >= 0 and AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, unit):
+		out.append(Task.COUNTERMINE)
 	if unit_class != RecruitmentConfig.UnitClass.SPECIAL and unit_class != UnitTypes.ENGINEERING:
 		out.append(Task.RESERVE)
 		out.append(Task.RETREAT)
@@ -387,8 +398,9 @@ static func task_missing(task: int, age: int, has_well: bool = false, research: 
 
 
 ## Czy zadanie `task` jest dostępne dla klasy `unit_class` w epoce `age` (task_options).
-static func task_allowed(task: int, unit_class: int, age: int, has_well: bool = false, research: Research = null) -> bool:
-	return task_options(unit_class, age, has_well, research).has(task)
+static func task_allowed(task: int, unit_class: int, age: int, has_well: bool = false, research: Research = null,
+		unit: int = -1) -> bool:
+	return task_options(unit_class, age, has_well, research, unit).has(task)
 
 
 ## Czy klasa `unit_class` może dostać Obronę murów (#399, ADR 0017): strzelcy i piechota lekka i ciężka.

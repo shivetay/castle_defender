@@ -253,11 +253,21 @@ static func unit_reach(unit: int, research: Research) -> int:
 
 
 ## Kratki w zasięgu oddziału `squad_id` z jednostkami `unit` na jego posterunku z planu `plan`, z premią
-## stanowiska (Battle.post_range_bonus). Oddział bez posterunku albo bez strzału z dystansu: pusto.
+## stanowiska (Battle.post_range_bonus). Oddział bez posterunku albo bez strzału z dystansu: pusto. Przy Kontrminach (#1263)
+## kwadrat, w którym oddział słyszy podkop (Battle._heard_mine).
 static func squad_reach(grid: BuildGrid, plan_: DefensePlan, unit: int, squad_id: int, research: Research) -> Array[Vector2i]:
 	var o := plan_.order_for(squad_id)
 	if o == null or o.post == DefensePlan.NO_POST or not grid.terrain.in_bounds(o.post):
 		return []
+	if o.task == DefensePlan.Task.COUNTERMINE:
+		var heard: Array[Vector2i] = []
+		var side := 2 * BattleConfig.COUNTERMINE_RADIUS + 1
+		for i in side * side:
+			@warning_ignore("integer_division")
+			var c := o.post - Vector2i.ONE * BattleConfig.COUNTERMINE_RADIUS + Vector2i(i % side, i / side)
+			if grid.terrain.in_bounds(c):
+				heard.append(c)
+		return heard
 	var r := unit_reach(unit, research)
 	if r < BattleConfig.RANGED_MIN_RANGE:
 		return []
@@ -389,8 +399,12 @@ static func default_text(g: BuildGrid, unit_class: int, current_age: int) -> Str
 	return Lang.t("domyślnie: przy bramie")
 
 
+func unit_of(i: int) -> int:
+	return int((squads[i] as Array)[0])
+
+
 func unit_class_of(i: int) -> int:
-	return UnitTypes.unit_class(int((squads[i] as Array)[0]))
+	return UnitTypes.unit_class(unit_of(i))
 
 
 ## Opis oddziału na pasku nad kafelkami: [numer, rodzaj i liczba; zadanie].
@@ -496,6 +510,8 @@ func _tap_cell(grid: BuildGrid, cell: Vector2i) -> String:
 	plan.set_post(selected_id(), cell)
 	if field:
 		return Lang.t("Oddział %d: %s") % [selected + 1, Lang.t("na machiny") if o.task == DefensePlan.Task.HUNT else Lang.t("przed murami")]
+	if o != null and o.task == DefensePlan.Task.COUNTERMINE:
+		return Lang.t("Oddział %d: %s") % [selected + 1, task_text(o)]
 	if not section.is_empty():
 		return Lang.t("Oddział %d: obrona odcinka, %s") % [selected + 1, section]
 	return Lang.t("Oddział %d: obrona odcinka") % (selected + 1)
@@ -593,9 +609,10 @@ static func task_options(unit_class: int, current_age: int, has_well: bool = fal
 
 
 ## Zadania na liście wyboru (#731) dla oddziału klasy `unit_class`: wszystkie, które klasa może dostać
-## (DefensePlan.class_tasks), także te, których epoka, badanie albo Studnia jeszcze nie dają.
-static func pick_list(unit_class: int) -> Array[int]:
-	return DefensePlan.class_tasks(unit_class)
+## (DefensePlan.class_tasks), także te, których epoka, badanie albo Studnia jeszcze nie dają. `unit` dokłada Kontrminy
+## Górnikowi i Saperowi (#1263).
+static func pick_list(unit_class: int, unit: int = -1) -> Array[int]:
+	return DefensePlan.class_tasks(unit_class, unit)
 
 
 ## Napis wstęgi listy zadań: „Zadania: 1. Topornik”.
@@ -623,6 +640,8 @@ static func place_hint(task: int, unit_class: int) -> String:
 			return Lang.t("Gaszenie: dotknij Studni")
 		DefensePlan.Task.RETREAT:
 			return Lang.t("Odwrót: dotknij posterunku")
+		DefensePlan.Task.COUNTERMINE:
+			return Lang.t("Kontrminy: dotknij kratki lub muru")
 	return ""
 
 
@@ -659,7 +678,7 @@ func picks() -> Array[int]:
 
 
 func _all_picks() -> Array[int]:
-	return pick_list(unit_class_of(selected)) if not squads.is_empty() else [] as Array[int]
+	return pick_list(unit_class_of(selected), unit_of(selected)) if not squads.is_empty() else [] as Array[int]
 
 
 ## Następna strona listy zadań (wiersz „Więcej”), po ostatniej znów pierwsza.
@@ -676,7 +695,7 @@ func next_page() -> void:
 ## bierze od razu, #1205); miejsce, którego nowe zadanie nie
 ## dopuszcza (np. kratka muru po zmianie Obrony murów na Patrol, #399), znika.
 func choose(task: int) -> void:
-	if selected_id() == 0 or not pick_list(unit_class_of(selected)).has(task):
+	if selected_id() == 0 or not _all_picks().has(task):
 		return
 	var why := task_missing(task)
 	if not why.is_empty():
@@ -694,7 +713,7 @@ func choose(task: int) -> void:
 			changed.emit(_sortie_through(castle, gates[0]))
 			return
 	elif castle != null and o.post != DefensePlan.NO_POST \
-			and not DefensePlan.order_allowed(castle, o, unit_class_of(selected), age, research):
+			and not DefensePlan.order_allowed(castle, o, unit_class_of(selected), age, research, unit_of(selected)):
 		o.post = DefensePlan.NO_POST
 	var place := place_hint(o.task, unit_class_of(selected))
 	if o.post == DefensePlan.NO_POST and not place.is_empty():

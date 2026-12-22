@@ -274,6 +274,10 @@ var _sq_feint: Dictionary[int, int] = {}
 var _tower_next: Dictionary[int, int] = {}
 ## Podkop (#460): id odcinka muru → ile ticków górnicy już pod nim kopią (suma po górnikach; Cieśla tego nie cofa).
 var mine_work: Dictionary[int, int] = {}
+## Kontrminy (#1263): id odcinka → ile górniko-ticków załoga już kopie pod jego podkop, i odcinki, pod którymi podkop
+## zniszczono (nikt ich już nie podkopie).
+var countermine_work: Dictionary[int, int] = {}
+var countermined: Dictionary[int, bool] = {}
 ## Osłona (#106): numer osłanianego oddziału atakującego → numery oddziałów, które go osłaniają (z planu).
 var _covers: Dictionary[int, Array] = {}
 ## Pierwsza jednostka każdego oddziału (klucz _squad_key), do tempa marszu Osłony (oddział ma jeden rodzaj).
@@ -816,7 +820,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8"] as Array[String]
+	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8", "U9"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -877,11 +881,22 @@ func _base_step(f: Fighter) -> int:
 			@warning_ignore("integer_division")
 			step_len = step_len * Generals.HUNTSMAN_FLANK_SPEED_PERCENT / 100
 	if f.side == Side.DEFENDER and has_tech(Side.DEFENDER, "U4") and _answers_horn(f):
-		# krok to kilka podjednostek, więc ułamek przechodzi na następne ticki: średnio dokładnie HORNS_SPEED_PERCENT
-		var pace := step_len * BattleConfig.HORNS_SPEED_PERCENT
-		@warning_ignore("integer_division")
-		step_len = pace * (tick + 1) / 100 - pace * tick / 100
+		step_len = _paced(step_len, BattleConfig.HORNS_SPEED_PERCENT)
+	if _drilled(f.side) and not routed(f):
+		step_len = _paced(step_len, BattleConfig.DRILL_PERCENT)
 	return step_len
+
+
+## `amount` na tick razy `percent`%. To kilka jednostek, więc ułamek przechodzi na następne ticki: średnio dokładnie procent.
+func _paced(amount: int, percent: int) -> int:
+	var pace := amount * percent
+	@warning_ignore("integer_division")
+	return pace * (tick + 1) / 100 - pace * tick / 100
+
+
+## Czy oddziały strony `side` maszerują i pracują szybciej z Musztry (U9, #1252, ADR 0219): tylko atakujący.
+func _drilled(side: int) -> bool:
+	return side == Side.ATTACKER and has_tech(side, "U9")
 
 
 ## Czy załoga wykonuje zadanie, które przyspieszają Rogi bojowe (U4, #1250): Rezerwa, Wypad konnicy i Na machiny zawsze,
@@ -1270,6 +1285,11 @@ func checksum() -> int:
 	for id: int in mine_work:
 		h = _mix(h, id + 262144)  # tylko przy Podkopie (#460): stare sumy bez zmian
 		h = _mix(h, mine_work[id])
+	for id: int in countermine_work:
+		h = _mix(h, id + 1263)  # tylko przy Kontrminach (#1263): stare sumy bez zmian
+		h = _mix(h, countermine_work[id])
+	for id: int in countermined:
+		h = _mix(h, id + 126300)
 	for key: int in morale:
 		h = _mix(h, key)
 		h = _mix(h, int(morale[key]))
@@ -3665,7 +3685,7 @@ func _order_ladders(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 ## Ile ticków wspina się po drabinie `f`: LADDER_CLIMB_S, a z żywym Drabiniarzem swojej strony najwyżej
 ## LADDERMAN_RADIUS kratek od niej LADDER_CLIMB_FAST_S (#105, ADR 0046). Drab wspina się w CLIMBER_PERCENT% tego
-## czasu (#623, ADR 0075).
+## czasu (#623, ADR 0075), a z Musztrą (U9) wspinaczka jest krótsza.
 func climb_ticks(f: Fighter) -> int:
 	var ticks := BattleConfig.LADDER_CLIMB_S * BattleConfig.TICK_HZ
 	var r := BattleConfig.LADDERMAN_RADIUS * BattleConfig.SUB
@@ -3677,6 +3697,9 @@ func climb_ticks(f: Fighter) -> int:
 	if BattleConfig.CLIMBER_UNITS.has(f.unit):
 		@warning_ignore("integer_division")
 		ticks = ticks * BattleConfig.CLIMBER_PERCENT / 100
+	if _drilled(f.side):
+		@warning_ignore("integer_division")
+		ticks = ticks * 100 / BattleConfig.DRILL_PERCENT
 	return ticks
 
 
@@ -4073,20 +4096,23 @@ func _bombardable(s: Structure) -> bool:
 ## Górnik przy odcinku dodaje tick kopania na tick; po MINE_S górniko-sekundach odcinek wali się w wyłom (_destroy,
 ## co uruchamia Rezerwę i Odwrót), a zadanie jest wykonane. Po upadku odcinka (także z innej przyczyny) Górnicy walczą
 ## jak bez rozkazu. Saper (#1261, ADR 0214) robi to samo SAPPER_MINE_RATE× szybciej i podkopie też Bastion. Bez takiego
-## celu albo dla innej jednostki (np. zmieniony klient): Szturm frontalny.
+## celu albo dla innej jednostki (np. zmieniony klient): Szturm frontalny. Po Kontrminach (#1263) pod odcinkiem nie da się
+## już kopać: oddział walczy jak bez rozkazu.
 func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var seg := mine_segment(o, key, f.unit) if AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, f.unit) else null
 	if seg == null:
 		_order_assault(f, o, key)
 		return
-	if seg.hp <= 0:
+	if seg.hp <= 0 or countermined.has(seg.id):
 		_sq_done[key] = true
 		_default_act(f)
 		return
 	if _touches(f.cell(), seg.rect):
 		f.target = 0
-		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) \
-				+ (BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(f.unit) else 1)
+		var work := mine_rate(f.unit)
+		if _drilled(f.side):
+			work = _paced(work, BattleConfig.DRILL_PERCENT)
+		mine_work[seg.id] = int(mine_work.get(seg.id, 0)) + work
 		if mine_work[seg.id] >= mine_ticks(seg.kind):
 			_destroy(seg)
 			_sq_done[key] = true
@@ -4095,6 +4121,11 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	var a := _mine_spot(f, seg)
 	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+
+
+## Ile górniko-ticków na tick kopie jednostka `unit`, w Podkopie i w Kontrminach: Saper SAPPER_MINE_RATE, Górnik 1.
+static func mine_rate(unit: int) -> int:
+	return BattleConfig.SAPPER_MINE_RATE if BattleConfig.SAPPERS.has(unit) else 1
 
 
 ## Ile górniko-ticków kopania wali budynek `kind`: odcinek muru MINE_S, Bastion BASTION_MINE_S sekund (#1261).
@@ -4138,6 +4169,57 @@ func mine_segment(o: AttackPlan.Order, key: int, unit: int) -> Structure:
 	if not structures.has(id) or not _minable(unit, structures[id].kind):
 		return null
 	return structures[id]
+
+
+# --- Kontrminy (#1263, ADR 0220) -----------------------------------------------------------------------
+
+## Kontrminy: Górnik albo Saper obrońcy stoi na swojej kratce i nie wychodzi. Wroga w zasięgu ciosu bije, a bez niego kopie
+## pod najbliższy słyszany podkop (_heard_mine). Po COUNTERMINE_S górniko-sekundach (suma całej załogi) podkop jest zniszczony.
+func _countermine_act(f: Fighter) -> void:
+	if _hold(f):
+		return
+	if f.cell() != f.post:
+		_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+		return
+	var seg := _heard_mine(defence[f.squad].post)
+	if seg == null:
+		return
+	countermine_work[seg.id] = int(countermine_work.get(seg.id, 0)) + mine_rate(f.unit)
+	if countermine_work[seg.id] >= BattleConfig.COUNTERMINE_S * BattleConfig.TICK_HZ:
+		_collapse_mine(seg)
+
+
+## Zaczęty podkop pod żywym budynkiem do COUNTERMINE_RADIUS kratek (w pionie i poziomie) od posterunku `post`, najbliższy,
+## przy remisie o niższym id; null, gdy załoga nic nie słyszy.
+func _heard_mine(post: Vector2i) -> Structure:
+	var best: Structure = null
+	var best_d := BattleConfig.COUNTERMINE_RADIUS + 1
+	for id: int in mine_work:
+		var s := structures[id]
+		if s.hp <= 0:
+			continue
+		var gap := (s.rect.position - post).max(post - s.rect.end + Vector2i.ONE).max(Vector2i.ZERO)
+		var d := maxi(gap.x, gap.y)
+		if d < best_d or (best != null and d == best_d and id < best.id):
+			best = s
+			best_d = d
+	return best
+
+
+## Zniszczony podkop pod `seg`: postęp przepada, odcinka nie da się już podkopać, a każdy, kto pod nim kopie, dostaje
+## COUNTERMINE_DAMAGE obrażeń.
+func _collapse_mine(seg: Structure) -> void:
+	mine_work.erase(seg.id)
+	countermine_work.erase(seg.id)
+	countermined[seg.id] = true
+	for f in fighters:
+		if f.side != Side.ATTACKER or not f.alive() or routed(f) or not _touches(f.cell(), seg.rect):
+			continue
+		var o := _order(f)
+		if o != null and o.manoeuvre == AttackPlan.Manoeuvre.MINE and mine_segment(o, _squad_key(f.side, f.squad), f.unit) == seg:
+			if record_fx:
+				_trap_fx(f.cell())
+			_hurt(f, BattleConfig.COUNTERMINE_DAMAGE)
 
 
 # --- Rezerwa i Odwrót do donżonu (#106, ADR 0030) -------------------------------------------------------
@@ -4584,12 +4666,12 @@ func _ride(f: Fighter) -> void:
 		_unload(f, tower, wall)
 
 
-## Wysiadanie z Wieży `tower` przy murze `wall`: pierwszy raz SIEGE_TOWER_UNLOAD_S po dotknięciu muru, potem jeden
+## Wysiadanie z Wieży `tower` przy murze `wall`: pierwszy raz unload_ticks() po dotknięciu muru, potem jeden
 ## piechur co tyle sekund (kto pierwszy w kolejności jednostek; ci z Wieży przed tymi, którzy szli obok). `f` schodzi
 ## za mur jak po drabinie (_landing od strony Wieży), a zadanie oddziału jest wykonane. True, gdy wysiadł. Bez wolnej
 ## kratki za murem nikt nie wysiada.
 func _unload(f: Fighter, tower: Fighter, wall: Structure) -> bool:
-	var wait := BattleConfig.SIEGE_TOWER_UNLOAD_S * BattleConfig.TICK_HZ
+	var wait := unload_ticks()
 	if not _tower_next.has(tower.id):
 		_tower_next[tower.id] = tick + wait
 	if tick < _tower_next[tower.id]:
@@ -4604,6 +4686,13 @@ func _unload(f: Fighter, tower: Fighter, wall: Structure) -> bool:
 	_sq_done[_squad_key(f.side, f.squad)] = true
 	_tower_next[tower.id] = tick + wait
 	return true
+
+
+## Co ile ticków wysiada piechur z Wieży oblężniczej: SIEGE_TOWER_UNLOAD_S, z Musztrą (U9) krócej.
+func unload_ticks() -> int:
+	var ticks := BattleConfig.SIEGE_TOWER_UNLOAD_S * BattleConfig.TICK_HZ
+	@warning_ignore("integer_division")
+	return ticks * 100 / BattleConfig.DRILL_PERCENT if _drilled(Side.ATTACKER) else ticks
 
 
 ## Najbliższa `f` żywa Wieża oblężnicza z oddziału atakującego `squad` (przy remisie pierwsza) albo null.
@@ -4817,6 +4906,8 @@ func _defend(f: Fighter, o: DefensePlan.Order) -> void:
 		_hunt_act(f)
 	elif o.task == DefensePlan.Task.FIREFIGHT:
 		_firefight_act(f)
+	elif o.task == DefensePlan.Task.COUNTERMINE:
+		_countermine_act(f)
 	else:
 		_hold_section(f)
 
