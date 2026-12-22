@@ -10,7 +10,7 @@ Kolumna „Poprzednia nazwa” podaje, jak budowla nazywała się wcześniej. Zm
 | Suchy rów | I | spowalnia wroga o 50%; przechodnia, nie da się jej zburzyć; z O3 kolce 2–6 HP/s według poziomu (#35), w epoce II 7–11 HP/s ([[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]) | — |
 | Ostrokół | I | prosty mur, płonie od ognia | — |
 | Wrota grodowe | I | wejście, słaby punkt | — |
-| Kasztelania | I | Sprawdź szczelność pierścienia (~1 min), czerwone luki, Domknij wskazaną lukę; wymaga O2 | — |
+| Kasztelania | I | Sprawdź szczelność pierścienia (~1 min), czerwone luki, Domknij wskazaną lukę; lista Zniszczenia po ataku, a po O18 odcinki bez Kontrmin na złoto (#711, [[ADR/0226-kasztelania-zniszczenia-i-podkop\|ADR 0226]]); wymaga O2 | — |
 | Hurdycja | I | kratka 1×1 tylko na gotowym Wale grodowym, który zastępuje; odcinek linii muru z 2 stanowiskami strzelców (+1 zasięgu jak z wału), sam nie strzela, piechota na nim nie staje; poziom daje wytrzymałość jak wał, bez technologii ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]], #389) | — |
 | Kopiec (motte) | II | podwyższa wieżę: wieża albo donżon przy Kopcu +1 kratka zasięgu (od poz. 3: +2, od II.4: +3, [[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii|ADR 0013]]), strzelcy na Kopcu +1; wymaga O1 (#35) | — |
 | Stołp drewniany | I | strzały w promieniu; bez przebudowy z Hurdycji ([[ADR/0043-pomost-strzelecki-kratka-walu\|ADR 0043]]) | — |
