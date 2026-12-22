@@ -124,6 +124,23 @@ func test_only_from_age_v() -> bool:
 	return true
 
 
+## Numery przycisków panelu nie nachodzą na siebie: Werbuj Dobromira (rodzaj 20) to nie Zwolnij Wodza (rodzaj 0).
+func test_panel_targets_do_not_collide() -> bool:
+	const T := GeneralsPanel.Target
+	assert_true(T.ROW + Generals.count() <= T.DISMISS, "wiersze przed Zwolnij")
+	assert_true(T.DISMISS + Generals.count() <= T.PERK, "Zwolnij przed perkami")
+	assert_true(T.PERK + Generals.PERK_NAMES.size() <= T.CLOSE, "perki przed Zamknij")
+	var panel := GeneralsPanel.new()
+	panel.open(Generals.new(), 4)
+	var asked: Array[int] = []
+	panel.recruit_requested.connect(func(kind: int) -> void: asked.append(kind))
+	panel.activate(T.ROW + G.FORT_ENGINEER)
+	assert_eq(asked, [G.FORT_ENGINEER] as Array[int], "Werbuj w wierszu Inżyniera")
+	assert_eq(panel.screen, GeneralsPanel.Screen.LIST, "bez ekranu zwolnienia")
+	panel.free()
+	return true
+
+
 func test_fort_engineer_digs_faster() -> bool:
 	assert_eq(_dug(U.MINER, -1), 200, "Górnik bez generała: tick na tick")
 	assert_eq(_dug(U.MINER, G.FORT_ENGINEER), 260, "Górnik +30%")

@@ -26,8 +26,8 @@ signal restore_requested(kind: int)
 enum Screen { LIST, PERKS, CONFIRM }
 ## Przycisk wiersza (+ rodzaj), Zwolnij/Zdejmij (+ rodzaj), wybór perka, Zamknij/Wróć, potwierdzenie zwolnienia albo
 ## zmiany perka
-## i zakładka epoki (+ epoka).
-enum Target { NONE = -1, ROW = 0, DISMISS = 20, PERK = 100, CLOSE = 200, CONFIRM = 250, TAB = 300 }
+## i zakładka epoki (+ epoka). Rodzajów jest więcej niż 20 (#114), więc każdy zakres ma 50 numerów.
+enum Target { NONE = -1, ROW = 0, DISMISS = 50, PERK = 100, CLOSE = 200, CONFIRM = 250, TAB = 300 }
 
 const TITLE := "Generałowie"
 const PERK_TITLE := "Perk dodatkowy: %s"
