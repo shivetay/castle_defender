@@ -78,6 +78,20 @@ func test_full_age_i_army_loses_to_age_ii_castle() -> bool:
 	return true
 
 
+## Pełna armia epoki V (Dwór i po jednym budynku każdej klasy) zdobywa pierwszy zamek z Drogą krytą i ostatni, z Rawelinem (#1306).
+func test_full_age_v_army_takes_bots_with_covered_way() -> bool:
+	for i: int in [BotRoster.first_of_age(4) + BotRoster.COVERED_WAY_FROM_RANK, BotRoster.COUNT - 1]:
+		var level := BotRoster.building_level(i)
+		var limit := _limit_at(level)
+		for kind: int in RecruitmentConfig.ARMY_PER_LEVEL:
+			limit += int(RecruitmentConfig.ARMY_PER_LEVEL[kind]) * Ages.bonus_level(level)
+		var army := _army([U.HAJDUK, U.MUSKETEER, U.GUARDSMAN, U.SHARPSHOOTER, U.HUSSAR], limit)
+		var b := BotBattle.create(BotRoster.generate(i), army, SEED, AttackPlan.new(), Research.new(), null, -1)
+		b.run()
+		assert_true(BattleResult.of(b).won, "armia %d zdobywa zamek %d" % [limit, i + 1])
+	return true
+
+
 func test_duels_are_deterministic() -> bool:
 	for level: int in [Ages.LEVELS_PER_AGE, Ages.total_level(1, 1)]:
 		var army := _age_ii_army(_limit_at(AGE_II_TOP))

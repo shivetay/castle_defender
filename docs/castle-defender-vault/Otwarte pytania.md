@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Boty epoki V (22.12.2026, #1306): zamki 85–100 mają Drogę krytą przed fosą i do 6 Muszkieterów z załogi z Odwrotem do donżonu, a 89–100 jeden Rawelin na boku bez bramy; załoga i łup bez zmian; progi TYMCZASOWE. [[ADR/0211-boty-epoki-v-droga-kryta-i-rawelin|ADR 0211]].
 - Droga kryta (21.12.2026, #1257): nowy budynek 1×1 przy fosie od V.1 po O16, odcinki 1–3; 2 strzelców na kratce, strzały zadają im 60% (44% od V.5); z Odwrotem do donżonu wycofują się, gdy wróg jest 2 kratki od nich; limit 6–14 kratek z Dworu; koszt kratki 15/20/10/0, 10 s; liczby TYMCZASOWE. [[ADR/0210-droga-kryta-strzelcy-przed-fosa|ADR 0210]].
 - Rawelin (21.12.2026, #1256): nowy budynek 2×2 poza linią muru od V.1 po O16, nie przebudowa Barbakanu; póki stoi, kule w Mur, Bramę i baszty do 3 kratek od niego zadają 75%; ×300%, strzały i z O11 działo; limit 1–3 z Dworu; koszt 120/100/60/6, 50 s; liczby TYMCZASOWE. [[ADR/0207-rawelin-oslona-kurtyny|ADR 0207]].
 - Husarz (21.12.2026, #1254): ewolucja Rycerza po A26 (wymaga A22), szarża ×2, której Pikinier nie łamie; Gwardzista dalej kontruje go drzewcem; 25 żywności, koń, siodło, napierśnik, kopia i miecz, utrzymanie 6/h, udźwig 15 (liczby tymczasowe). [[ADR/0204-husarz-szarza-lamie-szyk-pik|ADR 0204]].

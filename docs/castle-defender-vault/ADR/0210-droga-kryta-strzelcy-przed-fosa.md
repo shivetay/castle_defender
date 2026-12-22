@@ -44,7 +44,7 @@ Liczby są TYMCZASOWE.
 
 - Nowy rodzaj budynku w zapisie (indeks 67), na pasku budowy, w Wiki i w opisie panelu budowy.
 - Droga kryta nie liczy się do siły obrony, jak fosy (`Strength.FORTS`, `defense_strength`).
-- Zamki-boty z Drogą krytą to osobny ticket.
+- Zamki-boty z Drogą krytą: #1306, [[ADR/0211-boty-epoki-v-droga-kryta-i-rawelin|ADR 0211]].
 - Migrację wgrywa CI po merge'u, przed wydaniem klienta; testy pgTAP pilnują kosztu, O16, poziomu, kształtu i limitu.
 
 ## Dotknięte notatki

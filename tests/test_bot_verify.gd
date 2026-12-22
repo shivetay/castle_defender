@@ -82,6 +82,27 @@ func test_worker_matches_phone_battle() -> bool:
 	return true
 
 
+## Zamek epoki V z Drogą krytą i Rawelinem (#1306): worker dostaje te same zadania załogi co telefon.
+func test_worker_matches_phone_on_covered_way() -> bool:
+	var idx := BotRoster.COUNT - 1
+	var bot := BotRoster.generate(idx)
+	var plan := _plan(bot)
+	var start := _start(plan, ["A1"])
+	start["bot_idx"] = idx
+	start["map_seed"] = bot.seed_value
+	var b := BotBattle.from_start(bot, ARMY, start)
+	assert_true(b._has_retreat, "Muszkieterzy z Odwrotem do donżonu")
+	var expected := _expected(b)
+	var job := _job(plan, ["A1"])
+	job["bot_idx"] = idx
+	job["map_seed"] = bot.seed_value
+	var got := VerifyJob.verify(job)
+	assert_true(not got.has(VerifyJob.ERROR_KEY), "verify OK: %s" % got)
+	for key: String in expected:
+		assert_eq(got.get(key), expected[key], "zgodne: %s" % key)
+	return true
+
+
 ## Determinizm: ten sam job dwa razy daje identyczny wynik; inny seed bitwy zmienia przebieg.
 func test_same_job_same_result() -> bool:
 	var plan := _plan(BotRoster.generate(BOT))

@@ -2996,7 +2996,7 @@ func _open_sides(bot: BotCastle, player: PlayerCastle) -> void:
 ## Bitwa na zamku-bocie `bot` z armią `army`, przed planem i badaniami.
 func _bot_battle(bot: BotCastle, army: Array) -> Battle:
 	return Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn,
-			BotBattle.local_seed(bot, attack_target))
+			BotBattle.local_seed(bot, attack_target), bot.orders)
 
 
 ## Co plan ataku widzi z zamku-celu (#28): fragment z raportu zwiadu na ten cel, z miejscami załogi
