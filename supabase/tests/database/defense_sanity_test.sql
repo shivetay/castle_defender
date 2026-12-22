@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(36);
+select plan(37);
 
 -- A = 421a (obrońca), B = 421b (obcy gracz i atakujący)
 create temp table test_ids (id uuid primary key) on commit drop;
@@ -51,7 +51,9 @@ select throws_ok($$select pg_temp.with_defense('{"orders": [[9, 0, 30, 30, []]]}
 select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 0, 30, 30, []], [1, 1, 31, 31, []]]}')$$, 'PT422',
   'bad_defense', 'dwa zadania jednego oddziału');
 select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 11, 30, 30, []]]}')$$, 'PT422', 'bad_defense',
-  'zadanie spoza listy (TASKS = 11 od #692, migracja *_cavalry_hunt.sql)');
+  'Kontrminy (zadanie 11) bez O18 (#1263)');
+select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 12, 30, 30, []]]}')$$, 'PT422', 'bad_defense',
+  'zadanie spoza listy (TASKS = 12 od #1263, migracja *_countermines.sql)');
 select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 0, 64, 30, []]]}')$$, 'PT422', 'bad_defense',
   'miejsce poza mapą 64×64');
 select throws_ok($$select pg_temp.with_defense('{"orders": [[1, 0, -1, 30, []]]}')$$, 'PT422', 'bad_defense',
