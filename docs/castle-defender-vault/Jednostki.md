@@ -82,7 +82,7 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 | Wóz wojenny | IV | 350 | 6 | 4 | 1 | ruchoma osłona dla 4 strzelców: 4 najbliżsi strzelcy o kratkę od wozu dostają −50% od strzał, kul i smoły (nie wręcz); strzela jak strzelec, Osłona po A25 bez przejmowania strzałów, w obronie nie walczy; 120 drewna, 20 żelaza, koń i uprząż (#627, [[ADR/0080-woz-bojowy\|ADR 0080]]) | A25 | Warsztat machin ([[ADR/0089-warsztat-oblezniczy-szkoli-machiny\|ADR 0089]]) |
 | Pionier | IV | 65 | 6 | 1 | 2 | stawia szaniec z koszy, artyleria za nim −40% obrażeń; w obronie naprawia mury | A31 | Kuźnia |
 | Saper | V | 70 | 10 | 1 | 2 | Podkop 2× szybszy niż Górnika, jako jedyny także pod Bastionem; rozbraja pułapki do 2 kratek od siebie; 20 żywności, 5 żelaza (#1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki\|ADR 0214]]) | A16 (Podkop: A30) | Kuźnia ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) |
-| Petardier | V | 55 | 150 (tylko bramy, jednorazowo) | 1 | 3 | wysadza bramę petardą | A32 | Kuźnia ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) |
+| Petardier | V | 55 | 600 (tylko brama i Barbakan, jednorazowo) | 1 | 3 | wysadza bramę petardą i ginie w wybuchu, morale nie spada; Brony nie omija; 15 żywności, 5 żelaza, 4 prochu (#1262, [[ADR/0215-petardier-petarda-na-brame\|ADR 0215]]) | A32 | Kuźnia ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) |
 | Minier | VI | 70 | 250 (mury, jednorazowo) | 1 | 2 | mina prochowa pod bastionem lub kazamatą | A33 | Sztab |
 | Pontonier | VI | 70 | — | — | 2 | buduje most przez fosę zalewową w 20 s | A34 | Sztab |
 
