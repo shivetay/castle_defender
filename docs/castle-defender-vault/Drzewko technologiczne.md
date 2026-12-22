@@ -165,7 +165,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | U2 | Zielarstwo | I | 10% rannych wraca do służby po bitwie (w dół, per oddział, [[ADR/0058-ranni-po-bitwie-zielarstwo|ADR 0058]]) | — |
 | U13 | Zielarnia | III | budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie (#470, [[ADR/0190-cyrulik-i-zielarnia-leczenie-w-bitwie\|ADR 0190]]) | U2, U3 |
 | U3 | Wiara | II | +10 morale załogi, Kapliczka staje się Kaplicą ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]]) | U1 |
-| U4 | Rogi bojowe | II | zadania obrony reagują 20% szybciej | U1 |
+| U4 | Rogi bojowe | II | załoga 20% szybsza przy Rezerwie, Wypadzie, Na machiny, Odwrocie i Gaszeniu (#1250, [[ADR/0215-rogi-bojowe-szybsza-zaloga\|ADR 0215]]) | U1 |
 | U5 | Kodeks rycerski | III | morale oddziału załogi nie spada poniżej 40, dopóki oddział nie straci 75% ludzi; potem resztka może się wycofać (#606, [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu\|ADR 0189]]) | U3 |
 | U6 | Drugi plac budowy | III | 2 budowy jednocześnie | U4 |
 | U7 | Szpital | III | budynek Szpital, który szkoli namiot medyka: zabrany na wygrany atak dodaje 15 punktów do procentu rannych; 30% rannych daje Szpital od poziomu 16 (#642, [[ADR/0194-szpital-i-namiot-medyka\|ADR 0194]]; #617, [[ADR/0199-szpital-poziom-16-ranni-i-badania\|ADR 0199]]) | U2, U13 |
