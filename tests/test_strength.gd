@@ -172,10 +172,10 @@ func test_bot_defense() -> bool:
 # --- Mgła wojny i serwer (#293, ADR 0004) --------------------------------------------------------
 
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
-## Najnowsza `private.defense_strength`: Bastion i obrona epoki VI w umocnieniach (#1085), artyleria epoki VI za 0 (#1089), Strzelec konny (#624), Husarz (#1254), Rajtar (#965), Dragon (#1255), Rawelin (#1256).
-const DEFENSE_MIGRATION := "res://supabase/migrations/20270517100000_ravelin.sql"
-## Najnowsze tabele jednostek (#1255: Dragon, ADR 0206).
-const UNITS_MIGRATION := "res://supabase/migrations/20270516100000_dragoon.sql"
+## Najnowsza `private.defense_strength`: Bastion i obrona epoki VI w umocnieniach (#1085), artyleria epoki VI za 0 (#1089), Strzelec konny (#624), Husarz (#1254), Rajtar (#965), Dragon (#1255), Rawelin (#1256), artyleria epoki V za 0 (#1260).
+const DEFENSE_MIGRATION := "res://supabase/migrations/20270522100000_age_five_artillery.sql"
+## Najnowsze tabele jednostek (#1260: Moździerz i Kartauna, ADR 0211).
+const UNITS_MIGRATION := "res://supabase/migrations/20270522100000_age_five_artillery.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad

@@ -15,10 +15,10 @@ const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_bal
 const RECIPES_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
 ## Najnowsza liczba towarów (#965: pistolet).
 const GOODS_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
-## Najnowsze tabele jednostek (#1255: Dragon, ADR 0206).
-const UNITS_MIGRATION := "res://supabase/migrations/20270516100000_dragoon.sql"
-## Najnowsze `private.unit_rules` (#1255: Dragon, ADR 0206).
-const RULES_MIGRATION := "res://supabase/migrations/20270516100000_dragoon.sql"
+## Najnowsze tabele jednostek (#1260: Moździerz i Kartauna, ADR 0211).
+const UNITS_MIGRATION := "res://supabase/migrations/20270522100000_age_five_artillery.sql"
+## Najnowsze `private.unit_rules` (#1260: Moździerz i Kartauna, ADR 0211).
+const RULES_MIGRATION := "res://supabase/migrations/20270522100000_age_five_artillery.sql"
 
 
 func _sql() -> String:

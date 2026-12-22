@@ -2484,7 +2484,7 @@ skrót:Rakiety,Rockets
 "Granaty z 4-13 kratek co 6 s, obszar 3×3: bije budynki za murami, ale nie Donżon.","Shells from 4-13 tiles every 6 s, 3×3 area: hits buildings behind walls, never the Keep."
 Szybkie działo polowe: kula z 3-12 kratek co 4 s w jednostki i budynki.,Fast field gun: shot from 3-12 tiles every 4 s at units and buildings.
 "Z 5-15 kratek co 6 s, obszar 3×3: rozrzut do 2 kratek, podpala drewno za murami.","5-15 tiles, every 6 s, 3×3 area: lands up to 2 tiles off, sets wood behind walls on fire."
-"jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce VI jednostka Działo 12-funtowe","unit Culverin, guns +30% damage against stone, unit Twelve-pounder in Age VI"
+"jednostka Kolubryna, działa +30% obrażeń przeciw kamieniowi, w epoce V jednostki Moździerz i Kartauna, w epoce VI jednostka Działo 12-funtowe","unit Culverin, guns +30% damage against stone, units Mortar and Cannon royal in Age V, unit Twelve-pounder in Age VI"
 Szkoła saperów,School of sappers
 jednostka Saper (efekt wkrótce),unit Sapper (effect soon)
 "jednostka Haubica, manewr Bombardowanie","unit Howitzer, manoeuvre Bombardment"
@@ -2507,7 +2507,7 @@ Kartacze,Canister
 "Wroga najdalej o %d kratek działo bije kartaczami: cel dostaje całe obrażenia, a inni tuż obok połowę.","The gun hits an enemy up to %d tiles away with canister: the target takes full damage, others right next to it take half."
 "Budynków kartacze nie ruszają. Dalej działo strzela kulą, najpierw w budynki.","Canister does not harm buildings. Farther away the gun fires shot, at buildings first."
 "Manewr Haubicy: bije wskazany budynek za murami z pełnego zasięgu, aż padnie, a potem najbliższy następny.","A Howitzer manoeuvre: it shells the chosen building behind the walls from full range until it falls, then the next nearest one."
-Donżonu nie można wskazać. Haubica i Rakiety nigdy w niego nie celują.,The Keep cannot be chosen. Howitzers and Rockets never aim at it.
+"Donżonu nie można wskazać. Moździerz, Haubica i Rakiety nigdy w niego nie celują.","The Keep cannot be chosen. Mortars, Howitzers and Rockets never aim at it."
 "Granaty Haubicy lecą nad Stokiem bez strat, ale sklepienie Kazamaty je osłabia.","Howitzer shells fly over the Glacis unharmed, but the Casemate's vault weakens them."
 "Lecą najdalej, ale spadają do %d kratek od celu w każdą stronę i biją obszar wokół.","They fly the farthest, but land up to %d tiles off the target each way and hit the area around."
 "Podpalają drewno jak garnki Ogniomistrza, ale nie biją go mocniej.","They set wood on fire like the Master gunner's pots, but do not hit it harder."
@@ -2743,3 +2743,10 @@ Manufaktury,Manufactories
 budowa -10% czasu,building time -10%
 "budowa -3% czasu, razem z Cechami -13%","building time -3%, -13% with Craft guilds"
 "Badanie Cechy rzemieślnicze (epoka III) skraca budowę i ulepszanie budynków, także Dworu, o %d%%, a Manufaktury (epoka V) dokładają %d%%. Zlecenia złożone wcześniej trwają tyle co dotąd.","The Craft guilds research (age III) cuts the time to build and upgrade buildings, the Manor included, by %d%%, and Manufactories (age V) add another %d%%. Orders placed earlier keep their time."
+Moździerz,Mortar
+Kartauna,Cannon royal
+skrót:Moździerz,Mortar
+skrót:Kartauna,Cannon royal
+"Granaty z 4-11 kratek co 6 s, obszar 3×3: lecą nad murem w budynki, ale nie w Donżon.","Shells from 4-11 tiles every 6 s, 3×3 area: fly over the wall into buildings, never the Keep."
+"Kula 140 z 4-11 kratek co 8 s: mury, wrota, baszty, Bastion i Rawelin. Nie bije jednostek.","Shot of 140 from 4-11 tiles every 8 s: walls, gates, towers, Bastion and Ravelin. Does not hit units."
+"Kruszy mury, bramy, baszty, Bastion i dzieła przed murem. W jednostki nie strzela.","Breaks walls, gates, towers, the Bastion and outworks. Does not fire at units."

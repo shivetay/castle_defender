@@ -234,6 +234,7 @@ const SNIPER_PRIORITY_MACHINES: Array[int] = [
 	UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
 	UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
 	UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
+	UnitTypes.Unit.MORTAR, UnitTypes.Unit.CANNON_ROYAL,
 	UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON,
 ]
 ## Leczenie w bitwie (#470, ADR 0190): co HEAL_EVERY_S sekund każdy Cyrulik leczy jedną jednostkę swojej strony w promieniu
@@ -298,6 +299,9 @@ const DISMOUNTED_SPEED := 2
 ## Pierwsza wersja symulacji z Dragonem (#1255, ADR 0206): wydanie 0.29.0, jak Rajtar. Starszy pack nie zna jednostki 55,
 ## więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_dragoon.sql`).
 const DRAGOON_SIM_VERSION := 2900
+## Pierwsza wersja symulacji z Moździerzem i Kartauną (#1260, ADR 0211): wydanie 0.29.0, jak Dragon. Starszy pack nie zna
+## jednostek 56 i 57, więc serwer odrzuca atak z nimi ze starszą wersją (`unsupported_version`, `*_age_five_artillery.sql`).
+const AGE_FIVE_ARTILLERY_SIM_VERSION := 2900
 ## Jednostki, które nie biją budynków (#817): ani na drodze, ani jako cel manewru.
 const NO_BUILDING_UNITS: Array[int] = [UnitTypes.Unit.HARCOWNIK]
 ## Pierwsza wersja symulacji z Harcownikiem (kod wersji gry, ADR 0008): wydanie 0.12.0. Starszy pack nie zna jednostki
@@ -369,19 +373,21 @@ const WAR_WAGON_RADIUS := 1
 const WAR_WAGON_SEATS := 4
 const WAR_WAGON_PERCENT := 50
 
-## Artyleria epok I–III (#105 PR (b), ADR 0046) i działa epok IV (#626, ADR 0078) i VI (#1089, ADR 0184). W obronie stoi bez walki
+## Artyleria epok I–III (#105 PR (b), ADR 0046) i działa epok IV (#626, ADR 0078), V (#1260, ADR 0211)
+## i VI (#1089, ADR 0184). W obronie stoi bez walki
 ## (siła obrony 0).
 const ARTILLERY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
 		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
-		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS]
+		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
+		UnitTypes.Unit.MORTAR, UnitTypes.Unit.CANNON_ROYAL]
 ## Przeładowanie w sekundach (zamiast uderzenia co sekundę): Balista 2, Perriera 3, Mangonela 4, Trebusz 6,
 ## Taraśnica 3, Kolubryna 5, Bombarda 7 (#626, TYMCZASOWE), Działo 12-funtowe, Haubica i Rakiety 6, Artyleria konna 4
-## (#1089, TYMCZASOWE).
+## (#1089, TYMCZASOWE), Moździerz 6 i Kartauna 8 (#1260, TYMCZASOWE).
 const RELOAD_S := {
 	UnitTypes.Unit.BALLISTA: 2, UnitTypes.Unit.PERRIER: 3, UnitTypes.Unit.MANGONEL: 4, UnitTypes.Unit.TREBUCHET: 6,
 	UnitTypes.Unit.FIELD_GUN: 3, UnitTypes.Unit.CULVERIN: 5, UnitTypes.Unit.BOMBARD: 7,
 	UnitTypes.Unit.TWELVE_POUNDER: 6, UnitTypes.Unit.HOWITZER: 6, UnitTypes.Unit.HORSE_ARTILLERY: 4,
-	UnitTypes.Unit.ROCKETS: 6,
+	UnitTypes.Unit.ROCKETS: 6, UnitTypes.Unit.MORTAR: 6, UnitTypes.Unit.CANNON_ROYAL: 8,
 }
 ## Rozstawianie (#1089, ADR 0184): działo epoki VI atakującego stoi DEPLOY_S sekund przed pierwszym strzałem, a każdy ruch
 ## liczy to od nowa. Z A20 Artyleria konna stoi A20_DEPLOY_PERCENT% tego. Starsze działa strzelają od razu. TYMCZASOWE.
@@ -393,10 +399,11 @@ const A20_DEPLOY_PERCENT := 50
 ## 3×3: cel dostaje całe obrażenia, inni wrogowie AREA_UNIT_PERCENT%, budynki nic. TYMCZASOWE.
 const CANISTER_UNITS: Array[int] = [UnitTypes.Unit.TWELVE_POUNDER]
 const CANISTER_RANGE := 5
-## Machiny bijące budynki wewnątrz murów (Battle._inside_structure): Mangonela, Haubica i Rakiety (#1089).
-const INSIDE_ARTILLERY: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS]
-## Haubica i Rakiety nigdy nie strzelają w donżon (#1089, ADR 0184); obszar pocisku może go zahaczyć.
-const KEEP_SPARING: Array[int] = [UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS]
+## Machiny bijące budynki wewnątrz murów (Battle._inside_structure): Mangonela, Haubica i Rakiety (#1089), Moździerz (#1260).
+const INSIDE_ARTILLERY: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS,
+		UnitTypes.Unit.MORTAR]
+## Haubica, Rakiety (#1089, ADR 0184) i Moździerz (#1260) nigdy nie strzelają w donżon; obszar pocisku może go zahaczyć.
+const KEEP_SPARING: Array[int] = [UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS, UnitTypes.Unit.MORTAR]
 ## Rakieta spada w kratkę odległą od celu najwyżej o SCATTER_CELLS w każdej osi, losowo z RNG bitwy (#1089). TYMCZASOWE.
 const SCATTER_UNITS: Array[int] = [UnitTypes.Unit.ROCKETS]
 const SCATTER_CELLS := 2
@@ -411,7 +418,7 @@ const SHIELD_PIERCING: Array[int] = [UnitTypes.Unit.BALLISTA]
 ## Obszar 3×3 (promień 1 kratki wokół kratki trafienia): budynki w nim dostają pełne obrażenia, a wrogie
 ## jednostki AREA_UNIT_PERCENT%. Ogniomistrz (#625, ADR 0077) rzuca garnki z takim samym obszarem.
 const AREA_UNITS: Array[int] = [UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.FIRE_MASTER,
-		UnitTypes.Unit.GRENADIER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS]
+		UnitTypes.Unit.GRENADIER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.ROCKETS, UnitTypes.Unit.MORTAR]
 const AREA_RADIUS := 1
 const AREA_UNIT_PERCENT := 50
 ## Granat (#1087, ADR 0179): jednostka, w którą leci, dostaje całe obrażenia, a inne w obszarze AREA_UNIT_PERCENT%.
@@ -430,8 +437,10 @@ const IGNITING_UNITS: Array[int] = [UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.R
 const POWDER_BLAST_KINDS: Array[int] = [BuildingTypes.Kind.POWDER_HOUSE]
 const POWDER_BLAST_DAMAGE := 60
 const POWDER_BLAST_RADIUS := 1
-## Trebusz i Bombarda (#626) biją tylko mury, palisady i bramy (Battle._breach_kind), a jednostek nie.
-const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD]
+## Trebusz, Bombarda (#626) i Kartauna (#1260) biją tylko umocnienia: mury, palisady i bramy (Battle._breach_kind),
+## a jednostek nie. Kartauna (TOWER_BREAKERS, ADR 0211) bije też baszty z Bastionem i dzieła zewnętrzne (Battle._siege_kind).
+const WALL_ONLY: Array[int] = [UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD, UnitTypes.Unit.CANNON_ROYAL]
+const TOWER_BREAKERS: Array[int] = [UnitTypes.Unit.CANNON_ROYAL]
 
 ## Tabela obrażeń kul (#612, ADR 0076): działa (kule z prochu) zadają budynkowi tyle procent obrażeń według
 ## materiału celu. Machin I–III (kamienie, bełty) tabela nie dotyczy. TYMCZASOWE.
@@ -449,10 +458,10 @@ const LOWERED_WALL_MIN_LEVEL := 16
 ## Bez O15 liczy się jak mur epoki IV (z O13 mur obniżony).
 const EARTH_CURTAIN_MIN_LEVEL := 21
 ## Jednostki strzelające kulami w budynki: Taraśnica, Kolubryna i Bombarda (#626), Działo 12-funtowe i Artyleria konna
-## (#1089). Haubica miota granaty, a Rakiety to nie kule. Działa w basztach (#629) biją
+## (#1089), Kartauna (#1260). Haubica i Moździerz miotają granaty, a Rakiety to nie kule. Działa w basztach (#629) biją
 ## tylko jednostki, więc tabela materiałów ich nie dotyczy.
 const BALL_UNITS: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
-		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HORSE_ARTILLERY]
+		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.CANNON_ROYAL]
 ## Baszta artyleryjska (#614, Baszta okrągła od poziomu 16) z O11 obrońcy: tyle miejsc na działo (Battle.gun_slots).
 ## Każde miejsce to jedna kula na przeładowanie. TYMCZASOWE.
 const ARTILLERY_TOWER_GUN_SLOTS := 1
@@ -495,9 +504,9 @@ const GLACIS_EXPOSED_STEP := 5
 const RAVELIN_BALL_PERCENT := 75
 const RAVELIN_COVER_CELLS := 3
 ## Ogień stromy (#1085, ADR 0180) przez sklepienie Kazamaty zadaje CASEMATE_STEEP_PERCENT%. Trebusz i Bombarda w baszty
-## i tak nie biją (WALL_ONLY), więc liczą się Mangonela i Haubica (#1089). TYMCZASOWE.
+## i tak nie biją (WALL_ONLY), więc liczą się Mangonela, Haubica (#1089) i Moździerz (#1260). TYMCZASOWE.
 const STEEP_FIRE_UNITS: Array[int] = [UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.BOMBARD,
-		UnitTypes.Unit.HOWITZER]
+		UnitTypes.Unit.HOWITZER, UnitTypes.Unit.MORTAR]
 const CASEMATE_STEEP_PERCENT := 40
 ## Granaty (GRENADE_UNITS) wrzucone w strzelnice Kazamaty i za wał Reduty zadają GRENADE_VS_WEAK_PERCENT% (#1085). TYMCZASOWE.
 const GRENADE_WEAK_KINDS: Array[int] = [BuildingTypes.Kind.CASEMATE, BuildingTypes.Kind.REDOUBT]
@@ -507,12 +516,14 @@ const GRENADE_VS_WEAK_PERCENT := 150
 const TOWER_GUN_PRIORITY: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
 		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
 		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
+		UnitTypes.Unit.MORTAR, UnitTypes.Unit.CANNON_ROYAL,
 		UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.SIEGE_TOWER, UnitTypes.Unit.WAR_WAGON]
 ## Na machiny (#692, ADR 0087): oddziały, na które poluje konnica z tym manewrem albo zadaniem, czyli lista działa
 ## w baszcie bez Wieży oblężniczej (decyzja właścicielki: konnica nie bije wieży).
 const HUNT_TARGETS: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL,
 		UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
 		UnitTypes.Unit.TWELVE_POUNDER, UnitTypes.Unit.HOWITZER, UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.ROCKETS,
+		UnitTypes.Unit.MORTAR, UnitTypes.Unit.CANNON_ROYAL,
 		UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.WAR_WAGON]
 ## Ile najbliższych celów danej grupy (machiny, reszta wrogów) polowanie sprawdza drogą, zanim uzna, że nie dojedzie:
 ## granica kosztu A* na telefonie i w weryfikatorze.

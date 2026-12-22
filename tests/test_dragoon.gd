@@ -247,7 +247,7 @@ func test_server_tables_and_version_gate() -> bool:
 	assert_true(BattleConfig.DRAGOON_SIM_VERSION >= BattleConfig.REITER_SIM_VERSION, "nie starsza niż Rajtar")
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()), "liczba jednostek")
+	assert_true(sql.contains("UNIT_COUNT = %d" % (U.DRAGOON + 1)), "liczba jednostek")
 	assert_true(sql.contains("DRAGOON_SIM_VERSION = %d" % BattleConfig.DRAGOON_SIM_VERSION)
 			and sql.contains("sim_version < %d" % BattleConfig.DRAGOON_SIM_VERSION), "bramka wersji symulacji")
 	assert_true(sql.contains("[4, \"A27\", %d], [4, \"A27\", %d]]" % [K.STABLE, K.STABLE]), "reguła: epoka V, A27, Stajnia")
