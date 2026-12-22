@@ -1316,6 +1316,9 @@ w sekcji „Następny etap”.
 - **Kwatermistrzostwo** (#1253, ADR 0218): technologia U10 (epoka III, po U6, koszt i czas ×3, TYMCZASOWE) daje dwa badania
   naraz, także z jednej gałęzi, ze wspólną kolejką czekających. Drugie badanie jest w zapisie jako `research.active2`.
   Migracja `quartermasters` idzie przed wydaniem gry, bo bez niej serwer nie zna kosztu drugiego badania i odrzuca zapis.
+- **Musztra** (#1252, ADR 0219): technologia U9 (epoka V, po U8) przyspiesza o 15% (TYMCZASOWE) marsz oddziałów ataku i ich
+  pracę (Podkop, drabiny, wysiadanie z Wieży oblężniczej) przy każdym manewrze. Zmienia bitwę, więc wydanie dostaje nowy
+  `sim_version`. Migracja `drill` idzie przed wydaniem gry.
 - **Bank** (#1041, spec #1035, ADR 0148): Kantor od poziomu 13 (V.1) staje się Bankiem; przebudowa wymaga G15 Bank
   i weksle (Gospodarka, epoka V, wymaga G33, G13 i G7). Gotowy Bank daje +20% złota Kopalni i Poborcy
   (z podatkiem się sumuje: +10% podatku i Bank to +30%, reszta setnych przechodzi dalej), a łup złota z zamku z Bankiem

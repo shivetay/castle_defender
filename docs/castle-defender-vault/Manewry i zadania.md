@@ -27,6 +27,8 @@ Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s /
 | Na machiny | konnica bije najbliższy oddział machin obrońcy (bez Wieży oblężniczej), a bez nich najbliższego obrońcę, do którego dojedzie; budynków nie burzy, bez celu walczy jak Szturm frontalny (A64, #692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | II |
 | Bombardowanie | tylko Haubica: staje na pełny zasięg od wskazanego budynku za murami i bije go, aż padnie, potem najbliższy następny; cel jest obowiązkowy, a donżonu nie można wskazać (A18, TYMCZASOWE, #1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | VI |
 
+Technologia U9 Musztra (epoka V) przyspiesza o 15% marsz oddziałów ataku i ich pracę (kopanie Podkopu, wspinaczkę po drabinie, wysiadanie z Wieży oblężniczej) przy każdym manewrze ([[ADR/0219-musztra-marsz-i-praca-w-manewrach|ADR 0219]]).
+
 ## Zadania obrony
 
 Zadania obrony dostają tylko oddziały, które bronią zamku. Zwiad, Wóz, Kopacz, Żagwiarz, Taran, Kot, artyleria i Wieża oblężnicza nie są na ekranie Obrona i nie stają do bitwy obronnej ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]).
