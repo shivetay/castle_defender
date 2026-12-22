@@ -97,7 +97,7 @@ func test_first_perk_tech_locks_other_lines() -> bool:
 		if TechTree.age(code) == 0:
 			assert_eq(r.check(code, 0), RR.OK, "%s na start do zbadania" % code)
 	assert_eq(r.start("G25", 0, e, 0), RR.OK, "badanie Gospodarnego")
-	assert_eq(RulerPerks.chosen_line(r.done, r.active), 2, "linia wybrana już w trakcie badania")
+	assert_eq(RulerPerks.chosen_line(r.done, r.active_perk()), 2, "linia wybrana już w trakcie badania")
 	assert_eq(r.check("A60", 0), RR.RULER_PERK_LOCKED, "w trakcie: inne linie zablokowane")
 	r.update(r.finish_ms())
 	for code: String in ["A60", "A61", "O23", "O24", "U14", "U15"]:

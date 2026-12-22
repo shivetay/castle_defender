@@ -11,12 +11,12 @@ func test_state_follows_research() -> bool:
 	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.AVAILABLE, "A2 bez wymagań dostępna")
 	assert_eq(ResearchPanel.tile_state(r, "A7", 0), S.LOCKED, "A7 bez A2 i A43 niedostępna")
 	assert_eq(ResearchPanel.tile_state(r, "A47", 0), S.LOCKED, "A47 z epoki II w epoce I niedostępna")
-	r.active = "A2"
+	r.jobs = [Research.Job.new("A2", 0, 0, [] as Array[int])]
 	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.ACTIVE, "badana A2 w toku")
-	r.active = ""
+	r.jobs.clear()
 	r.done["A2"] = true
 	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.DONE, "zbadana A2")
-	r.active = "A2"
+	r.jobs = [Research.Job.new("A2", 0, 0, [] as Array[int])]
 	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.DONE, "kolejny poziom doktryny: kafelek dalej zbadany")
 	return true
 

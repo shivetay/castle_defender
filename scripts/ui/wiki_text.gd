@@ -110,6 +110,11 @@ const SECOND_SITE_TEXTS: Array[String] = [
 	"Badanie Drugi plac budowy (epoka III) pozwala budować dwie rzeczy naraz, także Dwór. Miejsc czekających w kolejce jest tyle samo.",
 	"Skrócenie budowy ze sklepu, z reklamy i z Daru władcy dostaje ta budowa, której zostało więcej czasu.",
 ]
+## Kwatermistrzostwo (U10, #1253, ADR 0217), w haśle Dworu, bo tam bada się Użyteczne.
+const SECOND_RESEARCH_TEXTS: Array[String] = [
+	"Badanie Kwatermistrzostwo (epoka III) pozwala prowadzić dwa badania naraz, także z jednej gałęzi. Kolejka badań jest dla nich wspólna.",
+	"Umiejętności władcy nie czekają w kolejce i nie bada się dwóch naraz.",
+]
 ## Podatek Poborcy (#1037, ADR 0148): stawki, kara morale i blokada 24 h, czego dane nie mówią.
 const TAX_RATE_TEXT := "W lewym dolnym rogu karty Poborcy ustawisz podatek: %s złota Poborcy (nie Kopalni). Każdy punkt procentowy to %d morale załogi mniej na start każdej bitwy obrony (%s to %d). Stawkę trzyma serwer: w ataku gracza obowiązuje ta z chwili, gdy przeciwnik wylosował twój zamek, a późniejsza zmiana tej bitwy nie dotyczy. Zmiana zamyka bieżącą dobę (niepełna przepada), a następną zmianę zrobisz po %d h."
 ## Zdanie w haśle machiny (#535): bez liczb, stawki są w haśle Utrzymanie machin.
@@ -396,7 +401,7 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append("%s." % Lang.t(BuildPanel.DESCRIPTIONS[kind]))
 	if kind == BuildingTypes.Kind.MANOR:
 		out.append(Lang.t(BUILD_TIME_TEXT) % [BuildConfig.TECH_TIME_CUT["G9"], BuildConfig.TECH_TIME_CUT["G14"]])
-		for text in SECOND_SITE_TEXTS:
+		for text: String in SECOND_SITE_TEXTS + SECOND_RESEARCH_TEXTS:
 			out.append(Lang.t(text))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))

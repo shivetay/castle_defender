@@ -73,6 +73,8 @@ const LOCK_MARK: Array[String] = [".X.", "XXX", "XXX"]
 const BUSY_MARK: Array[String] = ["XXX", ".X.", "XXX"]
 ## Znacznik linii kosztu w detail_lines (5. pole), rysowanej jako rząd kosztu.
 const COST_LINE := "cost"
+## Znacznik linii trwającego badania z paskiem postępu (running_lines).
+const RUN_LINE := "run"
 
 var research: Research
 var economy: Economy
@@ -263,15 +265,15 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, tile
 
 ## Stan technologii po polsku, np. „zbadana”, „w toku 0:42”, „w kolejce 2”, „Epoka II”.
 static func state_text(r: Research, code: String, current_age: int, now: int, grid: BuildGrid = null) -> String:
-	if r.active == code:
-		return Lang.t("w toku %s") % Hud.format_time(r.remaining_ms(now))
+	if r.job_of(code) != null:
+		return Lang.t("w toku %s") % Hud.format_time(r.job_of(code).remaining_ms(now))
 	if r.queue.has(code):
 		return Lang.t("w kolejce %d") % (r.queue.find(code) + 1)
 	if r.is_done(code):
 		if TechTree.is_leveled(code):
 			return Lang.t("poziom %d/%d") % [r.level(code), TechTree.max_level(code, current_age)]
 		return Lang.t("zbadana")
-	if RulerPerks.is_locked(code, r.done, r.active):
+	if RulerPerks.is_locked(code, r.done, r.active_perk()):
 		return Lang.t("inna umiejętność")
 	if TechTree.age(code) > current_age:
 		return TechTree.age_label(TechTree.age(code))
@@ -540,12 +542,12 @@ func _draw() -> void:
 	Hud.paint_button(self, close_rect(view, content_right), Lang.t(CLOSE_LABEL), _pressed == Target.CLOSE, false)
 
 
-## Napis na przycisku w miejscu Badaj (#527): Anuluj przy czekającej technologii, Do kolejki, gdy coś się bada,
+## Napis na przycisku w miejscu Badaj (#527): Anuluj przy czekającej technologii, Do kolejki, gdy nie ma wolnego miejsca,
 ## Ulepsz przy kolejnym poziomie doktryny, inaczej Badaj.
 static func start_label(r: Research, code: String) -> String:
 	if r.queue.has(code):
 		return Lang.t(CANCEL_LABEL)
-	if r.is_busy() and r.active != code:
+	if r.is_full() and r.job_of(code) == null:
 		return Lang.t(QUEUE_LABEL)
 	return Lang.t(LEVEL_UP_LABEL) if r.is_level_up(code) else Lang.t(START_LABEL)
 
@@ -558,7 +560,12 @@ static func buy_label(r: Research) -> String:
 
 ## Linia trwającego badania z kolejką (#527), np. „Trwa: A1 Łucznictwo 0:42; kolejka 1/2: G2”.
 static func queue_text(r: Research, now: int) -> String:
-	var text := Lang.t("Trwa: %s %s, %s") % [r.active, TechTree.tech_name(r.active), Hud.format_time(r.remaining_ms(now))]
+	var job := r.jobs[0]
+	return with_queue(r, Lang.t("Trwa: %s %s, %s") % [job.code, TechTree.tech_name(job.code), Hud.format_time(job.remaining_ms(now))])
+
+
+## Tekst `text` ze stanem kolejki badań, np. „…; kolejka 1/2: G2”.
+static func with_queue(r: Research, text: String) -> String:
 	return Lang.t("%s; kolejka %d/%d%s") % [text, r.queue.size(), r.waiting_capacity(),
 			"" if r.queue.is_empty() else ": " + ", ".join(PackedStringArray(r.queue))]
 
@@ -622,7 +629,7 @@ static func tile_state(r: Research, code: String, current_age: int, grid: BuildG
 		return TileState.DONE
 	if r.is_planned(code):
 		return TileState.ACTIVE
-	if RulerPerks.is_locked(code, r.done, r.active):
+	if RulerPerks.is_locked(code, r.done, r.active_perk()):
 		return TileState.PERK_LOCKED
 	if TechTree.age(code) > current_age or not r.missing(code).is_empty() \
 			or (grid != null and not Research.has_building(code, grid)):
@@ -698,7 +705,8 @@ static func tile_text_color(state: TileState, active: bool) -> Color:
 
 ## Linie szczegółów technologii [tekst, kolor, tekst z prawej], zawinięte do `width` px i najwyżej
 ## DETAIL_LINES. Kolejność ważności: tytuł ze stanem, efekt, koszt, wymaga, daje, odblokowuje, powiązane,
-## trwające badanie; czego nie da się zmieścić, wypada od końca.
+## trwające badanie; czego nie da się zmieścić, wypada od końca. Z U10 (#1253) trwające badania mają własne wiersze
+## z paskiem na dole i to powiązania ustępują im miejsca.
 static func detail_lines(r: Research, code: String, current_age: int, now: int, width: int,
 		amounts: Array[int] = [], grid: BuildGrid = null, doctrine_state: CastleDoctrine = null) -> Array:
 	var head: Array = []
@@ -718,6 +726,8 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 		head.append([fit_text("%s, %s, %s" % [TechTree.age_label(TechTree.age(code)), Hud.cost_text(r.cost_of(code)),
 				Hud.format_time(r.time_of(code))], width), Palette.INK, "", Hud.missing_tokens(r.cost_of(code), amounts),
 				COST_LINE])
+	var running := running_lines(r, code, now, width)
+	var room := DETAIL_LINES - running.size()
 	var links: Array = []
 	# brakujący budynek badań na czerwono, jak brakujące surowce
 	var missing_building := PackedStringArray()
@@ -735,12 +745,12 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 		links.append([codes_text(Lang.t("Powiązane:") + " ", linked, width), Palette.WATER[2], ""])
 	# brak miejsca: odblokowuje i powiązane w jednej linii, same kody
 	var first_link := 2 if not gives.is_empty() else 1
-	if head.size() + 1 + links.size() > DETAIL_LINES and not next.is_empty() and not linked.is_empty():
+	if head.size() + 1 + links.size() > room and not next.is_empty() and not linked.is_empty():
 		links.resize(first_link)
 		links.append([fit_text(Lang.t("Odblokowuje: %s; powiązane: %s") % [", ".join(PackedStringArray(next)),
 				", ".join(PackedStringArray(linked))], width), Palette.THATCH[2], ""])
 	# dalej brak miejsca: „Daje” (krótkie nazwy) dzieli linię z resztą powiązań, same kody (#503)
-	if head.size() + 1 + links.size() > DETAIL_LINES and links.size() > 2 and not gives.is_empty():
+	if head.size() + 1 + links.size() > room and links.size() > 2 and not gives.is_empty():
 		var rest := PackedStringArray()
 		if not next.is_empty():
 			rest.append(Lang.t("odbl.") + " " + ", ".join(PackedStringArray(next)))
@@ -750,17 +760,37 @@ static func detail_lines(r: Research, code: String, current_age: int, now: int, 
 		links.append([fit_text(Lang.t("Daje: %s; %s") % [", ".join(gives_names(code, true)), "; ".join(rest)], width),
 				Palette.THATCH[2], ""])
 	var tail: Array = []
-	if r.is_busy() and r.active != code:
+	if r.researchers() == 1 and r.is_busy() and r.job_of(code) == null:
 		tail.append([fit_text(queue_text(r, now), width), Palette.WOOD[3], ""])
+	# zablokowana technologia przy dwóch trwających badaniach: wymagania są ważniejsze od kosztu
+	if running.size() > 1 and (not r.missing(code).is_empty() or not missing_building.is_empty()):
+		head.insert(1, links.pop_front())
 	# efekt dostaje drugą linię tylko wtedy, gdy zostaje miejsce po powiązaniach
 	var fixed := head.size() + links.size() + tail.size() + 1
 	var out: Array = [head[0]]
-	for i in mini(effect.size(), maxi(1, DETAIL_LINES - fixed + 1)):
+	for i in mini(effect.size(), maxi(1, room - fixed + 1)):
 		out.append([effect[i], Palette.VALID, ""])
 	out.append_array(head.slice(1))
 	out.append_array(links)
 	out.append_array(tail)
-	return out.slice(0, DETAIL_LINES)
+	return out.slice(0, room) + running
+
+
+## Wiersze trwających badań z U10 (#1253), bez zaznaczonego `code`, który ma czas przy tytule: nazwa, czas i pasek
+## (5. pole RUN_LINE, 6. promile). Ostatni wiersz ma stan kolejki. Bez U10 pusto, zostaje jedna linia queue_text.
+static func running_lines(r: Research, code: String, now: int, width: int) -> Array:
+	var out: Array = []
+	if r.researchers() == 1:
+		return out
+	var others := r.jobs.filter(func(job: Research.Job) -> bool: return job.code != code)
+	for job: Research.Job in others:
+		var time := Hud.format_time(job.remaining_ms(now))
+		var text := Lang.t("Trwa: %s") % title_of(r, job.code, true)
+		if job == others[-1]:
+			text = with_queue(r, text)
+		out.append([fit_text(text, width - PixelFont.text_width(time) - 6), Palette.WOOD[3], time, PackedStringArray(),
+				RUN_LINE, job.progress_permille(now)])
+	return out
 
 
 ## Co technologia daje (#503): jednostki i budynki, które jej wymagają, np. „Daje: Tarczownik”.
@@ -824,6 +854,12 @@ func _draw_details(box: Rect2) -> void:
 			Hud.draw_highlighted(self, Vector2(left, y), l[0] as String, l[1] as Color, tokens, Palette.ACCENT)
 			if not (l[2] as String).is_empty():
 				PixelFont.draw_right(self, right, y, l[2] as String, Palette.THATCH[2])
+			if l.size() > 5 and l[4] == RUN_LINE:
+				# pasek 1 px pod tekstem, w całych pikselach
+				var w := int(right - left)
+				var bar_y := y + PixelFont.LINE
+				draw_rect(Rect2(left, bar_y, w, 1), PixelUi.frame_ramp(PixelUi.theme_age)[0])
+				draw_rect(Rect2(left, bar_y, w * int(l[5]) / 1000, 1), Palette.THATCH[2])
 		y += LINE_STEP
 
 

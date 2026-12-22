@@ -39,15 +39,15 @@ func test_queue_takes_cost_and_starts_after_active() -> bool:
 	assert_eq(r.start("A39", 0, e, T0), Research.Result.OK, "pierwsze badanie startuje")
 	var before := e.amounts.duplicate()
 	assert_eq(r.start("O1", 0, e, T0 + 5), Research.Result.OK, "drugie czeka w kolejce")
-	assert_eq(r.active, "A39", "trwa pierwsze")
+	assert_eq(r.jobs[0].code, "A39", "trwa pierwsze")
 	assert_eq(r.queue, ["O1"] as Array[String], "drugie w kolejce")
 	assert_eq(e.amounts[R.WOOD], before[R.WOOD] - ResearchConfig.tech_cost("O1")[R.WOOD], "koszt pobrany przy dodaniu")
 	assert_eq(r.start("O2", 0, e, T0), Research.Result.BUSY, "kolejka pełna przy 1 miejscu")
 	assert_eq(Research.MESSAGES[Research.Result.BUSY], "Kolejka badań pełna", "komunikat pełnej kolejki")
-	var end := T0 + r.duration_ms
+	var end := T0 + r.jobs[0].duration_ms
 	assert_eq(r.update(end), "A39", "pierwsze kończy się")
-	assert_eq(r.active, "O1", "czekające startuje")
-	assert_eq(r.start_ms, end, "w chwili końca poprzedniego")
+	assert_eq(r.jobs[0].code, "O1", "czekające startuje")
+	assert_eq(r.jobs[0].start_ms, end, "w chwili końca poprzedniego")
 	assert_true(r.queue.is_empty(), "kolejka pusta")
 	return true
 

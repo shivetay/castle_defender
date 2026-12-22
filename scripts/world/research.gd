@@ -1,8 +1,9 @@
 class_name Research
 extends RefCounted
-## Stan badań: zbadane technologie, jedno trwające badanie i kolejka czekających (#527, ADR 0102). Koszt
+## Stan badań: zbadane technologie, trwające badanie (z U10 Kwatermistrzostwo dwa naraz, #1253, ADR 0217) i wspólna
+## kolejka czekających (#527, ADR 0102). Koszt
 ## pobiera się przy rozpoczęciu albo dodaniu do kolejki, a badanie kończy się w czasie zegarowym, więc trwa też,
-## gdy gra jest w tle albo zamknięta; czekające startuje w chwili końca poprzedniego. Do kolejki trafia tylko
+## gdy gra jest w tle albo zamknięta; czekające startuje w chwili, gdy zwolni się miejsce. Do kolejki trafia tylko
 ## technologia, którą dałoby się zacząć przy wolnym badaczu (wymagania już zbadane), bez perków władcy.
 ## Technologię można badać, gdy gra jest w jej epoce (lub późniejszej) i zbadano wszystkie
 ## technologie, których wymaga, a na zamku stoi budynek badań jej gałęzi (#165, np. Atak w Koszarach,
@@ -20,17 +21,42 @@ const MESSAGES: Array[String] = ["", "Kolejka badań pełna", "Już zbadane", "W
 		"Już w kolejce badań", "Umiejętność władcy bez kolejki", "Nie ma w kolejce", "Kupiono już wszystkie miejsca",
 		"Za mało złota"]
 
+## Trwające badanie: koszt i czas z chwili rozpoczęcia.
+class Job extends RefCounted:
+	var code := ""
+	var start_ms := 0
+	var duration_ms := 0
+	var cost: Array[int] = []
+
+	func _init(p_code: String, p_start_ms: int, p_duration_ms: int, p_cost: Array[int]) -> void:
+		code = p_code
+		start_ms = p_start_ms
+		duration_ms = p_duration_ms
+		cost = p_cost
+
+	func finish_ms() -> int:
+		return start_ms + duration_ms
+
+	func remaining_ms(now_ms: int) -> int:
+		return maxi(0, finish_ms() - now_ms)
+
+	## Postęp w promilach.
+	func progress_permille(now_ms: int) -> int:
+		@warning_ignore("integer_division")
+		return clampi((now_ms - start_ms) * 1000 / maxi(1, duration_ms), 0, 1000)
+
+	func save_data() -> Dictionary:
+		return {"code": code, "start_ms": start_ms, "duration_ms": duration_ms, "cost": cost.duplicate()}
+
+
 ## Zbadane kody (kod → true).
 var done: Dictionary = {}
 ## Poziomy doktryn ponad pierwszy (kod → poziom od 2, TechTree.LEVELED_DOCTRINES). Zbadana technologia
 ## bez wpisu ma poziom 1.
 var levels: Dictionary = {}
-## Kod trwającego badania albo pusty napis.
-var active := ""
-var start_ms := 0
-var duration_ms := 0
-var cost: Array[int] = []
-## Kody czekające za trwającym badaniem, w kolejności startu (#527). Koszt jest już pobrany.
+## Trwające badania w kolejności startu, najwyżej researchers().
+var jobs: Array[Job] = []
+## Kody czekające za trwającymi badaniami, w kolejności startu (#527). Koszt jest już pobrany.
 var queue: Array[String] = []
 ## Miejsca czekające dokupione za złoto (0..ResearchConfig.MAX_EXTRA_SLOTS, #527). Zostają na stałe.
 var extra_slots := 0
@@ -61,8 +87,43 @@ func doctrine_percent(code: String, base: int) -> int:
 	return base + TechTree.DOCTRINE_LEVEL_PERCENT * (lv - 1)
 
 
+## Ile badań może trwać naraz. Serwer liczy tak samo (`private.researchers`).
+func researchers() -> int:
+	return ResearchConfig.MAX_RESEARCHERS if is_done(ResearchConfig.SECOND_RESEARCH_TECH) else ResearchConfig.RESEARCHERS
+
+
 func is_busy() -> bool:
-	return not active.is_empty()
+	return not jobs.is_empty()
+
+
+## Czy następne badanie musi czekać w kolejce.
+func is_full() -> bool:
+	return jobs.size() >= researchers()
+
+
+## Trwające badanie technologii `code` albo null.
+func job_of(code: String) -> Job:
+	for job in jobs:
+		if job.code == code:
+			return job
+	return null
+
+
+## Trwające badanie, które skończy się najwcześniej (przy remisie wcześniej rozpoczęte), albo null.
+func next_done() -> Job:
+	var best: Job = null
+	for job in jobs:
+		if best == null or job.finish_ms() < best.finish_ms():
+			best = job
+	return best
+
+
+## Kod trwającego perku władcy albo pusty napis; naraz trwa najwyżej jeden (check).
+func active_perk() -> String:
+	for job in jobs:
+		if RulerPerks.tech_codes().has(job.code):
+			return job.code
+	return ""
 
 
 ## Ile badań może czekać w kolejce: darmowe miejsca i dokupione za złoto.
@@ -72,12 +133,12 @@ func waiting_capacity() -> int:
 
 ## Czy `code` trwa albo czeka w kolejce.
 func is_planned(code: String) -> bool:
-	return active == code or queue.has(code)
+	return job_of(code) != null or queue.has(code)
 
 
 ## Ile badań trwa i czeka razem (plakietka zakładki Badania w Kolejce, #1243).
 func planned_count() -> int:
-	return queue.size() + (1 if is_busy() else 0)
+	return jobs.size() + queue.size()
 
 
 ## Cena następnego miejsca kolejki badań albo -1, gdy kupiono już wszystkie.
@@ -152,9 +213,9 @@ func attack_wounded_percent(tent: bool, won: bool, grid: BuildGrid) -> int:
 	return mini(100, wounded_percent(grid) + (RecruitmentConfig.TENT_WOUNDED_PERCENT if tent and won else 0))
 
 
-## Chwila końca trwającego badania (unix, ms); -1, gdy nic się nie bada.
+## Chwila najbliższego końca badania (unix, ms); -1, gdy nic się nie bada.
 func finish_ms() -> int:
-	return start_ms + duration_ms if is_busy() else -1
+	return next_done().finish_ms() if is_busy() else -1
 
 
 ## Ile poziomów doktryn (TechTree.DOCTRINES) epoki `tech_age` zbadano, właśnie się bada albo czeka w kolejce
@@ -164,8 +225,8 @@ func doctrine_step(tech_age: int) -> int:
 	for code: String in done:
 		if TechTree.is_doctrine(code) and TechTree.age(code) == tech_age:
 			n += level(code)
-	for code: String in [active] + queue:
-		if not code.is_empty() and TechTree.is_doctrine(code) and TechTree.age(code) == tech_age:
+	for code in TechTree.DOCTRINES:
+		if is_planned(code) and TechTree.age(code) == tech_age:
 			n += 1
 	return n
 
@@ -205,15 +266,14 @@ func check(code: String, current_age: int, grid: BuildGrid = null) -> Result:
 			return Result.ALREADY_DONE
 		if level(code) >= TechTree.max_level(code, current_age):
 			return Result.MAX_LEVEL
-	if RulerPerks.is_locked(code, done, active):
+	if RulerPerks.is_locked(code, done, active_perk()):
 		return Result.RULER_PERK_LOCKED
 	if is_planned(code):
 		return Result.QUEUED
-	if is_busy():
-		if RulerPerks.tech_codes().has(code):
-			return Result.PERK_NOT_QUEUED
-		if queue.size() >= waiting_capacity():
-			return Result.BUSY
+	if RulerPerks.tech_codes().has(code) and (is_full() or not active_perk().is_empty()):
+		return Result.PERK_NOT_QUEUED
+	if is_full() and queue.size() >= waiting_capacity():
+		return Result.BUSY
 	if TechTree.age(code) > current_age:
 		return Result.WRONG_AGE
 	if not missing(code).is_empty():
@@ -233,8 +293,8 @@ static func building_hint(code: String) -> String:
 	return Lang.t("Najpierw postaw: %s") % Lang.t(BuildingTypes.NAMES[ResearchConfig.research_building(code)])
 
 
-## Rozpoczyna badanie: pobiera koszt i zapamiętuje czas zakończenia. Gdy coś już się bada, dodaje
-## technologię na koniec kolejki (#527); zacznie się w chwili końca poprzedniego badania.
+## Rozpoczyna badanie: pobiera koszt i zapamiętuje czas zakończenia. Gdy nie ma wolnego miejsca,
+## dodaje technologię na koniec kolejki (#527); zacznie się w chwili końca któregoś z trwających badań.
 func start(code: String, current_age: int, economy: Economy, now_ms: int, grid: BuildGrid = null) -> Result:
 	var result := check(code, current_age, grid)
 	if result != Result.OK:
@@ -243,13 +303,10 @@ func start(code: String, current_age: int, economy: Economy, now_ms: int, grid: 
 	var duration := time_of(code)
 	if not economy.spend(price):
 		return Result.NO_RESOURCES
-	if is_busy():
+	if is_full():
 		queue.append(code)
-		return Result.OK
-	active = code
-	cost = price
-	duration_ms = duration
-	start_ms = now_ms
+	else:
+		jobs.append(Job.new(code, now_ms, duration, price))
 	return Result.OK
 
 
@@ -274,43 +331,27 @@ func cancel(code: String, economy: Economy) -> Result:
 	return Result.OK
 
 
-## Kończy badanie, gdy minął jego czas, i startuje pierwsze czekające w chwili jego końca. Zwraca kod
-## ukończonej technologii albo pusty napis.
+## Kończy najwcześniejsze badanie, którego czas minął, i w chwili jego końca startuje czekające na wolnych miejscach
+## (po zbadaniu U10 dwa). Zwraca kod ukończonej technologii albo pusty napis; przy dwóch gotowych woła się ją ponownie.
 func update(now_ms: int) -> String:
-	if not is_busy() or start_ms + duration_ms > now_ms:
+	var job := next_done()
+	if job == null or job.finish_ms() > now_ms:
 		return ""
-	var code := active
-	var end_ms := start_ms + duration_ms
-	if is_done(code):
-		levels[code] = level(code) + 1
+	if is_done(job.code):
+		levels[job.code] = level(job.code) + 1
 	else:
-		done[code] = true
-	active = ""
-	cost = []
-	duration_ms = 0
-	if not queue.is_empty():
+		done[job.code] = true
+	jobs.erase(job)
+	while not queue.is_empty() and not is_full():
 		var next := queue[0]
-		cost = queued_cost(next)
+		var price := queued_cost(next)
 		queue.remove_at(0)
-		active = next
-		start_ms = end_ms
-		duration_ms = time_of(next)
-	return code
+		jobs.append(Job.new(next, job.finish_ms(), time_of(next), price))
+	return job.code
 
 
-## Ile zostało do końca trwającego badania (ms); -1, gdy nic się nie bada.
-func remaining_ms(now_ms: int) -> int:
-	if not is_busy():
-		return -1
-	return maxi(0, start_ms + duration_ms - now_ms)
-
-
-## Postęp trwającego badania w promilach; -1, gdy nic się nie bada.
-func progress_permille(now_ms: int) -> int:
-	if not is_busy():
-		return -1
-	@warning_ignore("integer_division")
-	return clampi((now_ms - start_ms) * 1000 / maxi(1, duration_ms), 0, 1000)
+## Pola trwających badań w zapisie, w kolejności startu; drugie jest tylko z U10.
+const ACTIVE_KEYS: Array[String] = ["active", "active2"]
 
 
 ## Stan do zapisu. Trwające badanie zapisuje się z kosztem i czasem z chwili rozpoczęcia.
@@ -326,8 +367,8 @@ func save_data() -> Dictionary:
 			lv[code] = level(code)
 	if not lv.is_empty():
 		d["levels"] = lv
-	if is_busy():
-		d["active"] = {"code": active, "start_ms": start_ms, "duration_ms": duration_ms, "cost": cost.duplicate()}
+	for i in jobs.size():
+		d[ACTIVE_KEYS[i]] = jobs[i].save_data()
 	if not queue.is_empty():
 		d["queue"] = queue.duplicate()
 	if extra_slots > 0:
@@ -339,9 +380,7 @@ func save_data() -> Dictionary:
 func load_data(d: Dictionary, now_ms: int) -> int:
 	done.clear()
 	levels.clear()
-	active = ""
-	cost = []
-	duration_ms = 0
+	jobs.clear()
 	queue.clear()
 	extra_slots = clampi(int(d.get("extra_slots", 0)), 0, ResearchConfig.MAX_EXTRA_SLOTS)
 	var skipped := 0
@@ -361,26 +400,31 @@ func load_data(d: Dictionary, now_ms: int) -> int:
 				levels[code] = n
 			else:
 				skipped += 1
-	var a := d.get("active", {}) as Dictionary
-	if a != null and not a.is_empty():
+	for key in ACTIVE_KEYS:
+		var a := d.get(key, {}) as Dictionary
+		if a == null or a.is_empty():
+			continue
 		var code := str(a.get("code", ""))
 		# trwające badanie wraca tylko wtedy, gdy spełnia wymagania jak przy check()
-		var next_ok := not is_done(code) or (TechTree.is_leveled(code) and level(code) < TechTree.max_level_any(code))
-		if TechTree.has(code) and next_ok and missing(code).is_empty():
-			active = code
-			start_ms = int(a.get("start_ms", now_ms))
-			duration_ms = maxi(0, int(a.get("duration_ms", 0)))
-			for amount: Variant in a.get("cost", []) as Array:
-				cost.append(maxi(0, int(amount)))
-		else:
+		if is_full() or not _can_plan(code) or (RulerPerks.tech_codes().has(code) and not active_perk().is_empty()):
 			skipped += 1
+			continue
+		var price: Array[int] = []
+		for amount: Variant in a.get("cost", []) as Array:
+			price.append(maxi(0, int(amount)))
+		jobs.append(Job.new(code, int(a.get("start_ms", now_ms)), maxi(0, int(a.get("duration_ms", 0))), price))
 	# kolejka (#527): tylko technologie, które da się dodać przy trwającym badaniu, najwyżej waiting_capacity
 	for entry: Variant in d.get("queue", []) as Array:
 		var code := str(entry)
-		var next_ok := not is_done(code) or (TechTree.is_leveled(code) and level(code) < TechTree.max_level_any(code))
-		if is_busy() and TechTree.has(code) and next_ok and missing(code).is_empty() and not is_planned(code) \
-				and not RulerPerks.tech_codes().has(code) and queue.size() < waiting_capacity():
+		if is_busy() and _can_plan(code) and not RulerPerks.tech_codes().has(code) and queue.size() < waiting_capacity():
 			queue.append(code)
 		else:
 			skipped += 1
 	return skipped
+
+
+## Czy zapisana technologia `code` może trwać albo czekać: istnieje, ma zbadane wymagania, nie jest już zaplanowana
+## ani zbadana do końca.
+func _can_plan(code: String) -> bool:
+	var next_ok := not is_done(code) or (TechTree.is_leveled(code) and level(code) < TechTree.max_level_any(code))
+	return TechTree.has(code) and next_ok and missing(code).is_empty() and not is_planned(code)

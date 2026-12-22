@@ -209,6 +209,7 @@ const TECHS: Array = [
 	["U4", "Rogi bojowe", Branch.UTILITY, 1, false, ["U1"], "Rezerwa, Wypad, Na machiny, Odwrót i Gaszenie: załoga 20% szybsza"],
 	["U5", "Kodeks rycerski", Branch.UTILITY, 2, false, ["U3"], "morale załogi nie spada poniżej 40, aż oddział straci 75% ludzi"],
 	["U6", "Drugi plac budowy", Branch.UTILITY, 2, false, ["U4"], "2 budowy jednocześnie"],
+	["U10", "Kwatermistrzostwo", Branch.UTILITY, 2, false, ["U6"], "2 badania jednocześnie"],
 	["U13", "Zielarnia", Branch.UTILITY, 2, false, ["U2", "U3"], "budynek Zielarnia, jednostka Cyrulik: leczy rannych w bitwie"],
 	["U7", "Szpital", Branch.UTILITY, 2, false, ["U2", "U13"], "budynek Szpital (od poziomu 16 wraca 30% rannych), jednostka Namiot medyka: po wygranym ataku wraca więcej rannych"],
 	["U8", "Chorągwie", Branch.UTILITY, 3, false, ["U5"], "+10 morale oddziałów ataku"],
@@ -241,8 +242,8 @@ const DOCTRINE_LEVEL_PERCENT := 5
 const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5, 5, 5]
 
 ## Technologie droższe, niż wynika z ich miejsca w drzewku (#39, ADR 0054, ADR 0125): kod → mnożnik kosztu i czasu.
-## S14 Kancelaria władcy i U6 Drugi plac budowy (#1250, ADR 0216) kosztują i trwają 3 razy więcej.
-const COST_FACTOR := {"S14": 3, "U6": 3}
+## S14 Kancelaria władcy, U6 Drugi plac budowy (#1250, ADR 0216) i U10 Kwatermistrzostwo (#1253, ADR 0217) kosztują i trwają 3 razy więcej.
+const COST_FACTOR := {"S14": 3, "U6": 3, "U10": 3}
 
 ## Efekty, które już działają: kod → [surowiec (EconomyConfig.Res), premia do produkcji w %].
 const PRODUCTION_BONUS := {

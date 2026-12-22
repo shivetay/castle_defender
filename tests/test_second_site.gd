@@ -131,9 +131,7 @@ func test_second_site_opens_when_researched() -> bool:
 	var grid: BuildGrid = c[0]
 	var q := _queue(grid, c[1], [60, 60, 60], 1)
 	var r := _research(["U1", "U4"])
-	r.active = "U6"
-	r.start_ms = T0
-	r.duration_ms = 15 * MIN
+	r.jobs = [Research.Job.new("U6", T0, 15 * MIN, [] as Array[int])]
 	q.update(T0 + 20 * MIN, grid, _rich(), r)
 	assert_eq(_starts(q), [0, 15, -1] as Array[int], "drugi plac od końca badania")
 	return true

@@ -173,7 +173,7 @@ func test_saves_have_server_fields() -> bool:
 	assert_eq(int(order["unit"]), UnitTypes.Unit.AXE_WARRIOR, "rodzaj w zleceniu")
 	assert_eq(int(order["building_id"]), 7, "budynek w zleceniu")
 	var research := Research.new()
-	research.active = "A1"
+	research.jobs = [Research.Job.new("A1", 0, 0, [] as Array[int])]
 	var rd: Dictionary = research.save_data()
 	assert_eq(str((rd["active"] as Dictionary)["code"]), "A1", "kod trwającego badania")
 	var goods := Goods.new(0)
