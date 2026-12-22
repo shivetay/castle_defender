@@ -6,7 +6,7 @@ const SEC := 1000
 const MIN := 60 * SEC
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
-const MIGRATION := "res://supabase/migrations/20270525100000_second_site.sql"
+const MIGRATION := "res://supabase/migrations/20270526120000_second_site.sql"
 
 
 func _research(codes: Array[String]) -> Research:

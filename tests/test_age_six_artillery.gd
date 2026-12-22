@@ -152,7 +152,7 @@ func test_techs() -> bool:
 		assert_eq(TechTree.requires(code), [row[2]] as Array[String], "%s: wymaganie" % code)
 		assert_true(TechTree.effect(code).contains(row[3] as String), "%s: opis" % code)
 		assert_eq(ResearchConfig.tech_cost(code)[R.GOLD], 0, "%s bez złota (ADR 0175)" % code)
-	assert_true(TechTree.effect("A16").contains("wkrótce"), "Saper dopiero w #113")
+	assert_true(TechTree.effect("A16").contains("jednostka Saper") and not TechTree.effect("A16").contains("wkrótce"), "Saper od #1261")
 	assert_true(Battle.battle_tech_codes().has("A20"), "A20 działa w bitwie")
 	return true
 
