@@ -111,6 +111,8 @@ const BASE_COST := {
 	K.RAVELIN: [120, 100, 60, 6],
 	# Droga kryta (#1257, ADR 0210): od poziomu 21, koszt kratki. TYMCZASOWE
 	K.COVERED_WAY: [15, 20, 10, 0],
+	# Sztab (#1086, ADR 0231): od poziomu 26, jeden na zamek. TYMCZASOWE
+	K.HEADQUARTERS: [150, 140, 100, 12],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -127,11 +129,12 @@ const BASE_TIME_S := {
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30, K.HERBALIST: 50,
 	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
 	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60, K.RAVELIN: 50, K.COVERED_WAY: 10,
+	K.HEADQUARTERS: 70,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
 ## w drzewku, więc stoją od początku epoki I. Fosa sucha, Pole i spichlerz oraz Studnia (#35) też, a także
-## Warsztat oblężniczy (#662, ADR 0089): każda machina ma własną technologię.
+## Warsztat oblężniczy (#662, ADR 0089): każda machina ma własną technologię, i Sztab (#1086, ADR 0231): wystarcza epoka VI.
 const REQUIRED_TECH := {
 	K.HUNTER: "G18", K.TANNERY: "G19", K.LEATHERWORKER: "A38", K.POLEARM: "A39", K.BOWSTRING: "A40",
 	K.BOWYER: "A41", K.FLETCHER: "A42", K.SADDLER: "A43", K.TAR_KILN: "G24",
@@ -167,7 +170,7 @@ const FIRST_AGE := {
 	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3, K.DECOY_TOWER: 2, K.HERBALIST: 2,
 	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
 	K.SALTPETRE_WORKS: 3, K.HOSPITAL: 2, K.SLUICE: 3, K.BARBICAN: 3, K.RAVELIN: 4,
-	K.COVERED_WAY: 4,
+	K.COVERED_WAY: 4, K.HEADQUARTERS: 5,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0182). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.

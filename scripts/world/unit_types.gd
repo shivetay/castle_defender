@@ -253,8 +253,8 @@ const UNITS: Array = [
 	["Ułan", C.FAST, 5, 140, 30, 2, 6, "A28", K.STABLE, {R.FOOD: 22}, {G.HORSE: 1, G.SADDLE: 1, G.LANCE: 1, G.SWORD: 1}],
 	["Kirasjer", C.FAST, 5, 220, 36, 1, 5, "A28", K.STABLE, {R.FOOD: 25}, {G.HORSE: 1, G.SADDLE: 1, G.CUIRASS: 1, G.SWORD: 1}],
 	# Dobosz (#1091, ADR 0230): nie walczy, idzie przy przydzielonym oddziale, a bęben daje swoim obok szybkość ataku i morale
-	# (BattleConfig.DRUMMERS). Szkolą go Kwatery, dopóki nie ma Sztabu (#1086). Żywność TYMCZASOWA.
-	["Dobosz", C.SPECIAL, 5, 40, 0, 0, 3, "A59", K.BARRACKS, {R.FOOD: 15}, {G.DRUM: 1}],
+	# (BattleConfig.DRUMMERS). Szkoli go Sztab (#1086, ADR 0231). Żywność TYMCZASOWA.
+	["Dobosz", C.SPECIAL, 5, 40, 0, 0, 3, "A59", K.HEADQUARTERS, {R.FOOD: 15}, {G.DRUM: 1}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].

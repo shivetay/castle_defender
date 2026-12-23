@@ -17,8 +17,8 @@ const RECIPES_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql
 const GOODS_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
 ## Najnowsze tabele jednostek (#1091: Dobosz, ADR 0230).
 const UNITS_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
-## Najnowsze `private.unit_rules` (#1091: Dobosz, ADR 0230).
-const RULES_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
+## Najnowsze `private.unit_rules` (#1086: Dobosza szkoli Sztab, ADR 0231).
+const RULES_MIGRATION := "res://supabase/migrations/20270611100000_headquarters.sql"
 
 
 func _sql() -> String:

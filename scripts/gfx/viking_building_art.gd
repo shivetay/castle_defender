@@ -24,11 +24,11 @@ const PLAIN_KINDS: Array[int] = [BuildingTypes.Kind.FLAX_FIELD, BuildingTypes.Ki
 		BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE, BuildingTypes.Kind.TROPHY, BuildingTypes.Kind.DECOY_TOWER,
 		BuildingTypes.Kind.MARKET, BuildingTypes.Kind.NOTICE_BOARD, BuildingTypes.Kind.SLUICE,
 		BuildingTypes.Kind.BARBICAN, BuildingTypes.Kind.COVERED_WAY]
-## Budynki bez głów smoków w epokach IV–VI: Donżon, brama i budowle artyleryjskie. Baszt i wież strażniczych nie ma tu,
+## Budynki bez głów smoków w epokach IV–VI: Donżon, brama, budowle artyleryjskie i Sztab (#1086). Baszt i wież strażniczych nie ma tu,
 ## bo głów nie mają w żadnej epoce (dress).
 const HEADLESS_KINDS: Array[int] = [BuildingTypes.Kind.KEEP, BuildingTypes.Kind.GATE, BuildingTypes.Kind.POWDER_HOUSE,
 		BuildingTypes.Kind.SALTPETRE_WORKS, BuildingTypes.Kind.FOUNDRY, BuildingTypes.Kind.GLACIS,
-		BuildingTypes.Kind.REDOUBT, BuildingTypes.Kind.LUNETTE, BuildingTypes.Kind.RAVELIN]
+		BuildingTypes.Kind.REDOUBT, BuildingTypes.Kind.LUNETTE, BuildingTypes.Kind.RAVELIN, BuildingTypes.Kind.HEADQUARTERS]
 ## Od tego poziomu epoki domy mają głowy smoków (w epokach IV–VI od pierwszego).
 const HEADS_LEVEL := 4
 ## Co która kratka wału i muru ma tarczę w każdej epoce.

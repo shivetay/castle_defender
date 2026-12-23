@@ -1,5 +1,5 @@
 extends TestCase
-## Dobosz i bęben (#1091, ADR 0230): jednostka specjalna epoki VI z Kwater po A59 Bębny wojskowe (wymaga U8), bęben robi
+## Dobosz i bęben (#1091, ADR 0230): jednostka specjalna epoki VI ze Sztabu (#1086) po A59 Bębny wojskowe (wymaga U8), bęben robi
 ## Rymarz od poziomu 26. W ataku Dobosz stoi w armii zaraz za swoim oddziałem, idzie przy nim i daje oddziałom w aurze
 ## 3 kratek +20% szybkości ataku i bieżącego morale. Nie walczy, nie zajmuje miejsca w limicie fali i nie broni zamku.
 
@@ -67,11 +67,11 @@ func _kill(b: Battle, squad: int) -> void:
 			f.hp = 0
 
 
-func test_stats_costs_and_barracks() -> bool:
+func test_stats_costs_and_building() -> bool:
 	var u := U.DRUMMER
 	assert_eq(u, 62, "jednostka 62, na końcu listy (serwer liczy po numerach)")
 	assert_eq([UnitTypes.unit_name(u), UnitTypes.unit_class(u), UnitTypes.age(u)], ["Dobosz", C.SPECIAL, 5], "specjalna epoki VI")
-	assert_eq([UnitTypes.required_tech(u), UnitTypes.building(u)], ["A59", K.BARRACKS], "po A59, szkolą Kwatery")
+	assert_eq([UnitTypes.required_tech(u), UnitTypes.building(u)], ["A59", K.HEADQUARTERS], "po A59, szkoli Sztab (#1086)")
 	assert_eq([UnitTypes.hp(u), UnitTypes.attack(u), UnitTypes.speed(u)], [40, 0, 3], "liczby z ustaleń")
 	assert_eq([UnitTypes.resource_cost(u), UnitTypes.goods_cost(u, 5)], [{R.FOOD: 15}, {G.DRUM: 1}], "15 żywności i bęben")
 	assert_eq([UnitTypes.upkeep(u), UnitTypes.carry(u), RecruitmentConfig.TRAIN_TIME_S[u]], [2, 5, 100],
@@ -112,18 +112,18 @@ func test_every_age_has_every_class() -> bool:
 func test_recruit_one_per_squad() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, 5)
-	var barracks := grid.place_kind(_free_cell(grid, K.BARRACKS), K.BARRACKS, 30)
+	var staff := grid.place_kind(_free_cell(grid, K.HEADQUARTERS), K.HEADQUARTERS, 30)
 	var e := Economy.new(T0)
 	e.amounts[R.FOOD] = 1000
 	var goods := Goods.new(T0)
 	var rec := Recruitment.new()
 	var ok := _research(["U8", "A59"])
-	assert_eq(rec.start(U.DRUMMER, barracks, Recruitment.NEW_SQUAD, grid, e, goods, ok, 5, T0), Recruitment.Result.NO_GOODS, "bez bębna")
+	assert_eq(rec.start(U.DRUMMER, staff, Recruitment.NEW_SQUAD, grid, e, goods, ok, 5, T0), Recruitment.Result.NO_GOODS, "bez bębna")
 	goods.amounts[G.DRUM] = 3
 	assert_eq(rec.availability(U.DRUMMER, grid, ok, 4), Recruitment.Result.WRONG_AGE, "w epoce V nie")
 	assert_eq(rec.availability(U.DRUMMER, grid, _research(["U8"]), 5), Recruitment.Result.NEEDS_TECH, "bez A59 nie")
-	assert_eq(rec.start(U.DRUMMER, barracks, Recruitment.NEW_SQUAD, grid, e, goods, ok, 5, T0), Recruitment.Result.OK, "szkoli się")
-	assert_eq(rec.check(U.DRUMMER, barracks, rec.last_squad, grid, e, goods, ok, 5), Recruitment.Result.SQUAD_FULL, "oddział pełny")
+	assert_eq(rec.start(U.DRUMMER, staff, Recruitment.NEW_SQUAD, grid, e, goods, ok, 5, T0), Recruitment.Result.OK, "szkoli się")
+	assert_eq(rec.check(U.DRUMMER, staff, rec.last_squad, grid, e, goods, ok, 5), Recruitment.Result.SQUAD_FULL, "oddział pełny")
 	assert_eq(rec.default_squad(U.DRUMMER), Recruitment.NEW_SQUAD, "następny idzie do nowego oddziału")
 	var army := Recruitment.new()
 	army.add_squad(U.DRUMMER, 5)
@@ -394,7 +394,6 @@ func test_server_tables_and_version_gate() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
 	assert_true(sql.contains("UNIT_COUNT = 63") and sql.contains("as $$ select 63 $$"), "liczba jednostek")
-	assert_true(sql.contains("[5, \"A59\", %d]]" % K.BARRACKS), "reguła: epoka VI, A59, Kwatery")
 	assert_true(sql.contains("\"A59\": [5, [\"U8\"]]"), "A59 w drzewku serwera")
 	assert_true(sql.contains("GOODS_COUNT = %d" % (G.DRUM + 1)), "liczba towarów")
 	assert_true(sql.contains("[%d, 26, 2, {\"%d\": 1}]]" % [K.SADDLER, G.DRUM]), "przepis bębna na końcu")
