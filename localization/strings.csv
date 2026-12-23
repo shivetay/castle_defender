@@ -916,7 +916,7 @@ Szybki jeździec. Omija wolną piechotę i dopada strzelców.,Fast rider. Slips 
 Strzela dalej i mocniej niż Łucznik (7 kratek).,Shoots further and harder than the Archer (7 tiles).
 Ciężka jazda. Pierwsze uderzenie to szarża ×2.,Heavy cavalry. The first blow is a ×2 charge.
 "Bije tylko bramy, ale bardzo mocno. Bardzo wolny.","Hits only gates, but very hard. Very slow."
-Kopie wyłomy i przygotowuje podkopy. Słaby w walce.,Digs breaches and prepares saps. Weak in combat.
+"Pomocnik w ataku: w 10 s zasypuje kratkę suchej fosy, także dla Tarana.","Helper in attack: fills one tile of a dry moat in 10 s, for the Ram too."
 "Pospolite ruszenie: tanie, bez towarów i badań, tylko w epoce I.","Levy: cheap, no goods or research, Age I only."
 Konny zwiad z większym zasięgiem niż Tropiciel. W walce słaby.,Mounted scout with more range than the Tracker. Weak in combat.
 "Wóz na łup: unosi 50 surowców (piechota 5). Nie walczy, jedzie trasą z planu.","Loot wagon: carries 50 resources (infantry 5). Does not fight, follows the planned route."
@@ -924,9 +924,9 @@ Stawia pawęż: −40% obrażeń od strzał dla siebie i sąsiadów. Następca T
 "Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.","Halberd from 2 tiles, ×2 damage against cavalry. Succeeds the Retainer."
 "Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.","Crossbow from 7 tiles: bolts pierce heavy armour, but reloading takes 2 s. Cover him with a Pavisier."
 "Szybki szermierz z mieczem i puklerzem. Dopada strzelców (×1,5 wręcz).",Quick swordsman with sword and buckler. Catches shooters (×1.5 melee).
-Stawia kładkę na fosie w 10 s. W obronie sam naprawia ostrokoły i wrota.,Bridges a moat in 10 s. In defence he repairs stockades and gates.
-Przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.,"Near him, climbing a ladder takes 2 s instead of 3 s."
-"Nie walczy. Taran, Kopacz i Cieśla obok niego: −60% obrażeń od strzał i smoły.","Does not fight. Ram, Digger and Carpenter beside it: −60% damage from arrows and pitch."
+Pomocnik w ataku: w 10 s stawia kładkę na fosie. W obronie naprawia ostrokoły i wrota.,Helper in attack: lays a footbridge over the moat in 10 s. In defence repairs palisades and gates.
+Pomocnik piechoty w ataku: przy nim wspinanie po drabinie trwa 2 s zamiast 3 s.,Infantry helper in attack: beside him climbing a ladder takes 2 s instead of 3 s.
+"Pomocnik Tarana i inżynierów: bierze na siebie strzały, a obok niego −60% obrażeń od strzał i smoły.","Helper of the Ram and engineers: takes shots on itself, and beside it −60% damage from arrows and pitch."
 "Ciężki bełt z 2-8 kratek co 2 s. Bije jednostki, przebija ścianę tarcz.","Heavy bolt from 2-8 tiles every 2 s. Hits units, pierces a shield wall."
 "Machina naciągowa z 3-8 kratek: najpierw ostrokoły i drewno, obszar 3×3 (jednostki 50%), co 3 s.","Torsion engine, 3-8 tiles: stockades and wood first, 3×3 area (units 50%), every 3 s."
 "Bije budynki wewnątrz murów z 3-9 kratek, obszar 3×3 (jednostki 50%), co 4 s.","Hits buildings inside the walls from 3-9 tiles, 3×3 area (units 50%), every 4 s."
@@ -1270,10 +1270,9 @@ nie Wóz,not the Wagon
 tylko strzelcy,ranged only
 tylko Żagwiarze,Firebrands only
 "nie Taran, Wóz ani Petardier","not Ram, Wagon or Petardier"
-piechota lub Drabiniarz,infantry or Ladderman
 "Taran, Petardier, piechota","Ram, Petardier, infantry"
 tylko Wóz,Wagon only
-"piechota, Kot, Taran, Wóz wojenny","infantry, Mantlet, Ram, War wagon"
+"piechota, Taran, Wóz wojenny","infantry, Ram, War wagon"
 "nie machiny bojowe, Wóz ani Petardier","not engines, Wagon or Petardier"
 tylko machiny bez Balisty,"engines only, not the Ballista"
 tylko piechota,infantry only
@@ -2580,14 +2579,14 @@ Cyrulik,Barber-surgeon
 skrót:Cyrulik,Barber
 Zioła,Herbs
 Opatrunki,Dressings
-Nie walczy. Idzie za swoimi i leczy najciężej rannego do 2 kratek od siebie.,Does not fight. Follows your men and heals the worst wounded within 2 tiles.
+Pomocnik w ataku: idzie przy oddziale i leczy najciężej rannego do 2 kratek od siebie.,Helper in attack: follows a squad and heals the worst wounded within 2 tiles.
 Od epoki III; zioła z żywności i opatrunki z lnu dla Cyrulika i Namiotu medyka,From Age III; herbs from food and dressings from flax for the Barber-surgeon and the Medic tent
 Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie.,Healing in battle: follows your men and heals the worst wounded nearby.
 Leczenie w bitwie,Healing in battle
-Cyrulik nie walczy. Idzie za najbliższym walczącym oddziałem i leczy najciężej rannego obok siebie.,The Barber-surgeon does not fight. It follows the nearest fighting squad and heals the worst wounded nearby.
+"Cyrulik nie walczy. W ataku idzie przy swoim oddziale, w obronie za najbliższym walczącym, i leczy najciężej rannego obok siebie.","The Barber-surgeon does not fight. In attack it follows its squad, in defence the nearest fighting one, and heals the worst wounded nearby."
 "Jednego rannego leczy naraz jeden Cyrulik. Nie leczy Cyrulików, machin, dział i wozów.","One Barber-surgeon at a time heals a wounded man. It does not heal Barber-surgeons, engines, guns or wagons."
 "Poległych nie podnosi. Gdy zostaną sami Cyrulicy, bitwa się kończy.","It does not revive the fallen. When only Barber-surgeons remain, the battle ends."
-W ataku umie tylko Szturm frontalny. Działa też w obronie.,In attack it knows only the Frontal assault. It also works in defence.
+W ataku idzie jako pomocnik oddziału. W obronie leczy jako zwykły oddział.,In attack it goes as a squad helper. In defence it heals as a normal squad.
 Trójpolówka,Three-field system
 +25% żywności,+25% food
 Kodeks rycerski,Code of chivalry
@@ -2884,16 +2883,14 @@ Bębny wojskowe,War drums
 jednostka Dobosz: szybkość ataku i morale oddziałów obok,unit Drummer: attack speed and morale of nearby squads
 Nie walczy. Bęben daje swoim do 3 kratek +20% szybkości ataku i morale. Tylko do ataku.,Does not fight. The drum gives your men within 3 tiles +20% attack speed and morale. Attack only.
 Najwyżej 2 Doboszów w jednej fali,At most 2 Drummers in one wave
-Dotknij oddział albo bęben przy nim,Tap a squad or the drum next to it
-Dobosz idzie z oddziałem: %s,The Drummer goes with: %s
-"Brak wolnego Dobosza, szkoli go Sztab","No free Drummer, train one in the Headquarters"
+Dotknij oddział albo pomocnika przy nim,Tap a squad or the helper next to it
+%s idzie z oddziałem: %s,%s goes with: %s
+"Brak wolnych: %s, szkoli %s","None free: %s, trained in %s"
 "Oddział: 1 miejsce, ludzi: %d.","Squad: 1 slot, men: %d."
 Bęben: swoi obok niego atakują szybciej i mają wyższe morale. Sam nie walczy.,Drum: your men near it attack faster and have higher morale. It does not fight itself.
 Bęben w bitwie,The drum in battle
 "Dobosz nie walczy. Oddział, którego choć jeden żołnierz stoi blisko bębna, atakuje szybciej i ma wyższe morale.",The Drummer does not fight. A squad with at least one soldier near the drum attacks faster and has higher morale.
 "Dwa bębny obok siebie nie dają więcej niż jeden. Na machiny, działa i wozy bęben nie działa.","Two drums side by side give no more than one. The drum does not work on machines, guns and wagons."
-"W Składzie wyprawy dotknij bębna przy oddziale, żeby przydzielić mu Dobosza. Idzie wtedy tuż za tym oddziałem i nie zajmuje miejsca oddziału w fali.","In Raid party, tap the drum next to a squad to assign a Drummer to it. The Drummer then walks right behind that squad and does not take a squad slot in the wave."
-"Oddział ma najwyżej jednego Dobosza, a fala dwóch. Gdy oddział padnie albo ucieknie, Dobosz dołącza do najbliższego walczącego.","A squad has at most one Drummer, and a wave at most two. When the squad falls or flees, the Drummer joins the nearest one still fighting."
 "Dobosza można zabić, a wtedy premia znika. Oddziału, który już ucieka, bęben nie zawróci. Dobosz nie broni zamku.","The Drummer can be killed, and then the bonus is gone. The drum does not turn back a squad that is already fleeing. The Drummer does not defend the castle."
 Sztab,Headquarters
 skrót:Sztab,HQ
@@ -2909,3 +2906,25 @@ magazyn chroni 65% zapasów przed łupem PvP zamiast 50%,the storehouse protects
 budynek Magazyn kazamatowy: chroni od 70% zapasów przed łupem PvP,Casemate storehouse building: protects 70% of stock or more from PvP loot
 "Epoka VI, jeden na zamek; chroni od 70% zapasów przed łupem, z każdym poziomem więcej","Age VI, one per castle; protects 70% of stock from loot, more with each level"
 "Magazyn chroni %d%% zapasów przed łupem PvP, a po badaniu Spichlerz chroniony %d%%. Magazyn kazamatowy chroni %d%% i o %d%% więcej na każdym poziomie. Liczy się najwyższa ochrona, bez sumowania, także z pieczęcią reklamy. Gdy zamek sam chroni tyle co reklama albo więcej, pieczęć znika.","The Storehouse protects %d%% of your stock from PvP loot, or %d%% after researching Protected granary. The Casemate storehouse protects %d%%, plus %d%% per level. Only the highest protection counts, with no stacking, and that includes the ad seal. When your castle already protects as much as the ad or more, the seal disappears."
+Najwyżej 4 pomocników w jednej fali,At most 4 helpers in one wave
+Pomocnik: %s,Helper: %s
+Bez pomocnika,No helper
+wybrany,chosen
+wolni: %d,free: %d
+szybszy atak i morale,"faster attack, morale"
+szybsze drabiny,faster ladders
+leczy rannych,heals the wounded
+kładka na fosie,bridge over the moat
+zasypuje suchą fosę,fills a dry moat
+osłona od strzał i smoły,"cover from shots, pitch"
+"Jeden pomocnik na oddział, 4 na falę","One helper per squad, 4 per wave"
+Pomocnicy oddziałów,Squad helpers
+"Pomocnik idzie w ataku sam jeden przy oddziale i mu pomaga. Nie walczy, nie ma rozkazu i nie zajmuje miejsca oddziału w fali.","In attack a helper goes alone beside a squad and helps it. It does not fight, has no order and takes no squad slot in the wave."
+"W Składzie wyprawy dotknij kwadratu przy oddziale i wybierz pomocnika. Schodzi ze swojego oddziału w zamku, a reszta zostaje w domu.","In Raid party, tap the square next to a squad and choose a helper. It leaves its squad in the castle, and the rest stay home."
+"Oddział ma najwyżej jednego pomocnika, a fala czterech, w tym dwóch Doboszów.","A squad has at most one helper, and a wave four, two of them Drummers."
+"Gdy oddział padnie albo ucieknie, pomocnik dołącza do najbliższego walczącego. Sami pomocnicy bitwy nie przedłużą.","When the squad falls or flees, the helper joins the nearest fighting one. Helpers alone do not keep the battle going."
+"Drabiniarz pomaga piechocie lekkiej i ciężkiej, Kot Taranowi i inżynierom, a pozostali ludziom, nie machinom.","The Ladderman helps light and heavy infantry, the Mantlet the Ram and engineers, and the others help men, not machines."
+"Cieśla i Kopacz wychodzą przed oddział do fosy na jego drodze, kończą pracę i wracają. Oddział na nich nie czeka.","The Carpenter and the Digger go ahead of the squad to a moat in its way, finish the work and return. The squad does not wait for them."
+Kładka Cieśli pomaga ludziom na suchej i wodnej fosie. Zasypana przez Kopacza sucha fosa nie spowalnia także machin.,The Carpenter's footbridge helps men over a dry or water moat. A dry moat filled by the Digger does not slow machines either.
+"W obronie Cieśla, Drabiniarz i Cyrulik działają jak zwykłe oddziały.","In defence the Carpenter, the Ladderman and the Barber-surgeon work as normal squads."
+Pomocnik: w ataku idzie sam przy jednym oddziale i mu pomaga.,Helper: in attack goes alone beside one squad and helps it.

@@ -232,7 +232,7 @@ func test_drummer_takes_no_wave_slot() -> bool:
 func test_army_order_rules() -> bool:
 	var f := U.FUSILIER
 	var d := U.DRUMMER
-	var ok := func(units: Array[int], sizes: Array[int]) -> bool: return AttackPlan.drummers_ok(units, sizes)
+	var ok := func(units: Array[int], sizes: Array[int]) -> bool: return AttackPlan.helpers_ok(units, sizes)
 	assert_true(ok.call([f, d, f, d] as Array[int], [4] as Array[int]), "dwóch przy dwóch oddziałach")
 	assert_true(not ok.call([d, f] as Array[int], [2] as Array[int]), "na początku fali nie")
 	assert_true(not ok.call([f, d, d] as Array[int], [3] as Array[int]), "dwóch przy jednym oddziale nie")
@@ -288,7 +288,7 @@ func _picker(rec: Recruitment, selected: Array, caps: Array[int]) -> ArmyPicker:
 	return p
 
 
-## Bęben na kafelku przydziela Dobosza zaraz za oddziałem; Dobosz nie ma kafelka ani miejsca w limicie fali.
+## Kwadrat na kafelku przydziela Dobosza zaraz za oddziałem; Dobosz nie ma kafelka ani miejsca w limicie fali.
 func test_picker_assigns_drummer_to_squad() -> bool:
 	var rec := Recruitment.new()
 	var a := rec.add_squad(U.AXE_WARRIOR, 5)
@@ -296,13 +296,13 @@ func test_picker_assigns_drummer_to_squad() -> bool:
 	var gun := rec.add_squad(U.BALLISTA, 1)
 	var d := rec.add_squad(U.DRUMMER, 1)
 	var p := _picker(rec, [[a, b]], [2, 60, 200] as Array[int])
-	assert_true(p.has_drums() and not p.rows_order.has(d), "Dobosz bez kafelka")
-	assert_true(p.can_drum(a) and not p.can_drum(gun), "machina i wolny oddział bez bębna")
-	assert_eq(p.toggle_drum(a), "", "mieści się mimo pełnej fali")
+	assert_true(p.has_helpers() and not p.rows_order.has(d), "Dobosz bez kafelka")
+	assert_true(p.can_help(a) and not p.can_help(gun), "machina i wolny oddział bez pomocnika")
+	assert_eq(p.set_helper(a, U.DRUMMER), "", "mieści się mimo pełnej fali")
 	assert_eq(p.waves[0], [a, d, b], "zaraz za oddziałem")
 	assert_eq([p.order_of(b), p.squads_in(p.waves[0] as Array)], [2, 2], "numer i licznik bez Dobosza")
-	assert_eq(p.toggle_drum(b), Lang.t(ArmyPicker.NO_DRUMMER), "Dobosz jest jeden")
-	assert_eq(p.toggle_drum(a), "", "drugie dotknięcie zabiera")
+	assert_eq(p.set_helper(b, U.DRUMMER), ArmyPicker.no_free_text(U.DRUMMER), "Dobosz jest jeden")
+	assert_eq(p.set_helper(a, -1), "", "bez pomocnika")
 	assert_eq(p.waves[0], [a, b], "bez Dobosza")
 	p.free()
 	return true
@@ -333,10 +333,10 @@ func test_two_drummers_per_wave() -> bool:
 	for i in 3:
 		rec.add_squad(U.DRUMMER, 1)
 	var p := _picker(rec, [[men[0], men[1], men[2]], [men[3]]], [3, 90, 300] as Array[int])
-	assert_eq([p.toggle_drum(men[0]), p.toggle_drum(men[1])], ["", ""], "dwóch wchodzi")
-	assert_eq(p.toggle_drum(men[2]), AttackPick.limit_message(AttackPick.Limit.DRUMMERS), "trzeci nie")
+	assert_eq([p.set_helper(men[0], U.DRUMMER), p.set_helper(men[1], U.DRUMMER)], ["", ""], "dwóch wchodzi")
+	assert_eq(p.set_helper(men[2], U.DRUMMER), AttackPick.limit_message(AttackPick.Limit.DRUMMERS), "trzeci nie")
 	p.active = 1
-	assert_eq(p.toggle_drum(men[3]), "", "w 2. fali tak")
+	assert_eq(p.set_helper(men[3], U.DRUMMER), "", "w 2. fali tak")
 	p.free()
 	return true
 
@@ -404,8 +404,7 @@ func test_server_tables_and_version_gate() -> bool:
 	var pieces := RecruitmentConfig.PIECE_UNITS.duplicate()
 	pieces.sort()
 	assert_true(sql.contains("array%s" % [str(pieces)]), "machiny, działa i wozy jak w grze")
-	assert_true(sql.contains("attacker_front between 1 and %d)" % AttackPlan.MAX_WAVE_ENTRIES), "1. fala z Doboszami")
-	assert_eq(AttackPlan.MAX_WAVE_ENTRIES, AttackPlan.MAX_SQUADS_BY_AGE[-1] + BattleConfig.MAX_WAVE_DRUMMERS, "wpisy fali")
+	assert_true(sql.contains("attacker_front between 1 and 10)"), "1. fala z Doboszami (12 od pomocników, test_squad_helpers)")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains(" to public;"),
 			"bez uprawnień dla klienta")
 	var test := FileAccess.get_file_as_string(PGTAP)

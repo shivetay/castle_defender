@@ -219,6 +219,15 @@ var _ravelin_cover: Dictionary[int, Array] = {}
 var bridges: Dictionary[Vector2i, bool] = {}
 var _bridge_work: Dictionary[Vector2i, int] = {}
 var _bridge_tick: Dictionary[Vector2i, int] = {}
+## Kratki suchej fosy zasypane przez Kopacza (#1343, ADR 0234): dla atakującego to zwykły teren, także dla machin.
+var filled: Dictionary[Vector2i, bool] = {}
+## Kratka fosy, do której pomocnik (id jednostki) poszedł budować albo zasypywać (_moat_job).
+var _moat_jobs: Dictionary[int, Vector2i] = {}
+## Oddziały ataku, które są pomocnikami (#1343, AttackPlan.helper_at), i Koty: oddział → Kot, który przy nim idzie.
+## Liczone przy pierwszym użyciu, bo skład się w bitwie nie zmienia.
+var _helper_squads: Dictionary[int, bool] = {}
+var _mantlets: Dictionary[int, Fighter] = {}
+var _helpers_ready := false
 ## Przeszkody bez wytrzymałości (#408, BuildingTypes.is_obstacle: Targ): kratki, na które nikt nie wejdzie.
 ## Nie są budynkami bitwy (structures), więc nie są celem, nie da się ich zburzyć i nie wchodzą do skrótu stanu.
 var obstacles: Dictionary[Vector2i, bool] = {}
@@ -751,8 +760,14 @@ func _healers_act() -> void:
 		if patient == null:
 			continue
 		treated[patient.id] = true
-		patient.hp = mini(max_hp_of(patient), patient.hp + BattleConfig.HEAL_HP)
+		patient.hp = mini(max_hp_of(patient), patient.hp + heal_of(f))
 		_record(Fx.HEAL, f.unit, f.x, f.y, patient.x, patient.y)
+
+
+## O ile leczy naraz Cyrulik `f`: sam przy oddziale w ataku (#1343) mocniej niż w oddziale Cyrulików.
+func heal_of(f: Fighter) -> int:
+	var alone := is_helper(f) and int(squad_size.get(_squad_key(f.side, f.squad), 1)) == 1
+	return BattleConfig.HELPER_HEAL_HP if alone else BattleConfig.HEAL_HP
 
 
 ## Najciężej ranna (najniższy procent pełnej wytrzymałości) jednostka, którą `f` może teraz leczyć, spoza `treated`,
@@ -880,6 +895,11 @@ func doctrine_percent(side: int, code: String, base: int) -> int:
 ## +25% (#12), w całych podjednostkach w dół. Spowolnienia (kolczatka, fosa) liczą się od tej wartości.
 func step_of(f: Fighter) -> int:
 	var step_len := _base_step(f)
+	if f.side == Side.ATTACKER:
+		_find_helpers()
+		# Kot (#1343): oddział idzie jego tempem, póki Kot żyje, inaczej wyszedłby spod osłony
+		if _mantlets.has(f.squad) and _mantlets[f.squad].alive() and not routed(_mantlets[f.squad]):
+			step_len = mini(step_len, _base_step(_mantlets[f.squad]))
 	if _covers.is_empty() or f.side != Side.ATTACKER:
 		return step_len
 	# Osłona (#106): osłona i osłaniany idą tempem wolniejszego, dopóki oba oddziały walczą
@@ -1056,7 +1076,7 @@ func _record(kind: int, who: int, x0: int, y0: int, x1: int, y1: int) -> void:
 func fighting_count(side: int) -> int:
 	var n := 0
 	for f in fighters:
-		if f.side == side and f.alive() and not routed(f) and is_combatant(f.unit):
+		if f.side == side and f.alive() and not routed(f) and _fights(f):
 			n += 1
 	return n
 
@@ -1067,10 +1087,35 @@ static func is_combatant(unit: int) -> bool:
 			and not BattleConfig.HEALERS.has(unit) and not AttackPlan.is_drummer(unit)
 
 
+## Czy `f` walczy w tej bitwie: jak is_combatant, ale pomocnik przy oddziale (#1343) nie walczy, choćby jednostka umiała.
+func _fights(f: Fighter) -> bool:
+	return is_combatant(f.unit) and not is_helper(f)
+
+
+## Czy `f` idzie w ataku jako pomocnik oddziału tuż przed swoim (#1343, ADR 0234).
+func is_helper(f: Fighter) -> bool:
+	if f.side != Side.ATTACKER or not AttackPlan.is_helper(f.unit):
+		return false
+	_find_helpers()
+	return _helper_squads.has(f.squad)
+
+
+func _find_helpers() -> void:
+	if _helpers_ready:
+		return
+	_helpers_ready = true
+	var units := _attacker_units()
+	for squad in range(1, units.size() + 1):
+		if AttackPlan.helper_at(units, squad):
+			_helper_squads[squad] = true
+			if units[squad - 1] == UnitTypes.Unit.MANTLET:
+				_mantlets[squad - 1] = _sq_first[_squad_key(Side.ATTACKER, squad)]
+
+
 ## Czy po stronie `side` żyje walcząca jednostka w odwrocie (is_combatant, routed).
 func has_routed(side: int) -> bool:
 	for f in fighters:
-		if f.side == side and f.alive() and routed(f) and is_combatant(f.unit):
+		if f.side == side and f.alive() and routed(f) and _fights(f):
 			return true
 	return false
 
@@ -1365,6 +1410,8 @@ func checksum() -> int:
 	for c: Vector2i in _bridge_work:
 		h = _mix(h, c.x * 256 + c.y + 131072)
 		h = _mix(h, _bridge_work[c])
+	for c: Vector2i in filled:  # tylko z Kopaczem przy oddziale (#1343): stare sumy bez zmian
+		h = _mix(h, c.x * 256 + c.y + 134300)
 	for id: int in mine_work:
 		h = _mix(h, id + 262144)  # tylko przy Podkopie (#460): stare sumy bez zmian
 		h = _mix(h, mine_work[id])
@@ -1701,17 +1748,13 @@ func _act(f: Fighter) -> void:
 		return
 	if BattleConfig.CARACOLE_UNITS.has(f.unit) and _caracole_ride(f):
 		return
+	if is_helper(f):
+		_helper_act(f)
+		return
 	if BattleConfig.HEALERS.has(f.unit) and _healer_act(f):
 		return
-	if AttackPlan.is_drummer(f.unit):
-		_drummer_act(f)
-		return
-	if f.unit == UnitTypes.Unit.CARPENTER:
-		# Cieśla (#105, ADR 0046): w ataku kładka na fosie, w obronie naprawy, bez zadania w planie
-		if f.side == Side.ATTACKER and _build_bridge(f):
-			return
-		if f.side == Side.DEFENDER and _repair_act(f):
-			return
+	if f.unit == UnitTypes.Unit.CARPENTER and f.side == Side.DEFENDER and _repair_act(f):
+		return  # Cieśla (#105, ADR 0046) w obronie naprawia bez zadania w planie
 	var order := _order(f)
 	if order != null:
 		_act_order(f, order)
@@ -1766,19 +1809,12 @@ func deploy_ticks(side: int) -> int:
 	return ticks * BattleConfig.A20_DEPLOY_PERCENT / 100 if has_tech(side, "A20") else ticks
 
 
-## Cyrulik (#470, ADR 0190): trzyma się najbliższego własnego walczącego oddziału, a w nim najpierw rannych. W ataku plan
-## daje tylko chwilę startu, a obrońca z zadaniem w planie obrony wykonuje je jak inni (false). Bez walczących stoi.
+## Cyrulik w obronie (#470, ADR 0190): trzyma się najbliższego własnego walczącego oddziału, a w nim najpierw rannych.
+## Z zadaniem w planie obrony wykonuje je jak inni (false). Bez walczących stoi. W ataku idzie jako pomocnik (_helper_act).
 func _healer_act(f: Fighter) -> bool:
 	if f.side == Side.DEFENDER and defence.has(f.squad):
 		return false
 	f.target = 0
-	var o := _order(f)
-	var key := _squad_key(f.side, f.squad)
-	if o != null and not _sq_started.has(key):
-		if not _start_ready(o):
-			return true
-		_sq_started[key] = true
-		_sq_done[key] = true  # nie ma własnego celu, więc oddział czekający na niego rusza razem z nim
 	var ally := _ally_to_follow(f)
 	if ally == null or _in_range(f, ally.x, ally.y, BattleConfig.HEALER_FOLLOW_CELLS):
 		return true
@@ -1786,15 +1822,43 @@ func _healer_act(f: Fighter) -> bool:
 	return true
 
 
-## Dobosz (#1091, ADR 0230): idzie za najbliższą walczącą jednostką swojego oddziału (stoi w armii zaraz przed nim), a gdy
-## oddział padł albo ucieka, za najbliższą własną walczącą. Nie walczy i nie ma rozkazu; bez walczących stoi.
-func _drummer_act(f: Fighter) -> void:
+## Pomocnik (#1343, ADR 0234): idzie za najbliższą walczącą jednostką swojego oddziału (stoi w armii zaraz przed nim),
+## Cyrulik najpierw za ranną, a gdy oddział padł albo ucieka, za najbliższą własną walczącą, najpierw taką, której pomaga
+## (AttackPlan.helper_fits). Cieśla i Kopacz idą przodem do fosy na drodze oddziału i wracają (_moat_act). Nie walczy i nie
+## ma rozkazu; bez walczących stoi.
+func _helper_act(f: Fighter) -> void:
 	f.target = 0
-	var ally := _nearest_ally(f, f.squad - 1, false)
+	if _moat_act(f):
+		return
+	var ally: Fighter = null
+	if BattleConfig.HEALERS.has(f.unit):
+		ally = _nearest_ally(f, f.squad - 1, true)
 	if ally == null:
-		ally = _nearest_ally(f, -1, false)
-	if ally != null and not _in_range(f, ally.x, ally.y, BattleConfig.DRUMMER_FOLLOW_CELLS):
-		_walk(f, ally.cell(), ally.x, ally.y, false, _retreat_astar)
+		ally = _nearest_host(f, f.squad - 1, false)
+	if ally == null:
+		ally = _nearest_host(f, -1, true)
+	if ally == null:
+		ally = _nearest_host(f, -1, false)
+	if ally != null and not _in_range(f, ally.x, ally.y, BattleConfig.HELPER_FOLLOW_CELLS):
+		var machine := RecruitmentConfig.PIECE_UNITS.has(f.unit)
+		_walk(f, ally.cell(), ally.x, ally.y, false, _ram_astar if machine else _retreat_astar)
+
+
+## Najbliższa własna walcząca jednostka na polu, która nie ucieka, z oddziału `squad` (-1: z każdego), a z `fits` tylko
+## taka, której `f` pomaga. Przy remisie wcześniejsza w kolejności jednostek; bez walczących null.
+func _nearest_host(f: Fighter, squad: int, fits: bool) -> Fighter:
+	var best: Fighter = null
+	var best_d := 0
+	_near_refresh()
+	for o: Fighter in _live[f.side]:
+		if not o.alive() or o.aboard != 0 or routed(o) or not _fights(o) or (squad >= 0 and o.squad != squad) \
+				or (fits and not AttackPlan.helper_fits(f.unit, o.unit)):
+			continue
+		var d := _dist2(f.x, f.y, o.x, o.y)
+		if best == null or d < best_d:
+			best = o
+			best_d = d
+	return best
 
 
 ## Za kim idzie Cyrulik `f`: najbliższy ranny z oddziału najbliższej własnej walczącej jednostki, a gdy oddział jest cały,
@@ -1815,7 +1879,7 @@ func _nearest_ally(f: Fighter, squad: int, wounded: bool) -> Fighter:
 	_near_refresh()
 	for o: Fighter in _live[f.side]:
 		if not _treatable(o) or routed(o) or (squad >= 0 and o.squad != squad) \
-				or (o.hp >= max_hp_of(o) if wounded else not is_combatant(o.unit)):
+				or (o.hp >= max_hp_of(o) if wounded else not _fights(o)):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if best == null or d < best_d:
@@ -2238,8 +2302,9 @@ func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 	if f.side == Side.ATTACKER and _mounted(f) and _in_caltrops(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * TrapConfig.CALTROPS_SLOW_PERCENT / 100)
-	if f.side == Side.ATTACKER and bridges.has(f.cell()):
-		pass  # kładka Cieśli (#105): bez spowolnienia fosy
+	if f.side == Side.ATTACKER and (filled.has(f.cell()) \
+			or (bridges.has(f.cell()) and not RecruitmentConfig.PIECE_UNITS.has(f.unit))):
+		pass  # kładka Cieśli (#105) dla ludzi, a zasypana fosa (#1343) także dla machin: bez spowolnienia
 	elif f.side == Side.ATTACKER and water_moat.has(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * BattleConfig.WATER_MOAT_SPEED_PERCENT / 100)
@@ -2384,7 +2449,7 @@ func _land_strike(f: Fighter, enemy: Fighter, percent: int = 100) -> void:
 	if f.cooldown > 0 or f.deploy > 0:
 		return
 	var bayonet := _with_bayonet(f, enemy)
-	if f.side == Side.DEFENDER and not _covers.is_empty() and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet:
+	if f.side == Side.DEFENDER and _shields_up() and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet:
 		# Osłona (#106): strzelec obrońcy bije osłonę stojącą przy celu, jeśli ją dosięgnie
 		var shield := _shield_for(enemy)
 		var st: Structure = structures.get(f.wall, null)
@@ -3092,7 +3157,7 @@ func wave_of(squad: int) -> int:
 ## AttackPlan.max_squads); gdy 1. fala jest krótsza, rezerwa od razu zajmuje wolne miejsca. Oddział, który
 ## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w starcie swojej fali
 ## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa ma swój rozkaz z planu albo wyprowadzony z 1. fali (_reserve_order).
-## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd. Dobosz (#1091, ADR 0230) nie zajmuje miejsca:
+## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd. Pomocnik (#1343, ADR 0234) nie zajmuje miejsca:
 ## wchodzi razem z oddziałem, za którym stoi w armii.
 ## `sizes`: wielkości fal przy 3 i 4 falach (ADR 0172); bez nich fale są najwyżej dwie.
 ## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, `sizes` niezgodne z armią):
@@ -3109,7 +3174,7 @@ func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 	var cap := _squads_within(units, front, lim)
 	var ok := limit >= 1 and front_count == front
 	if sizes.is_empty():
-		ok = ok and squads <= cap and AttackPlan.drummers_ok(units, AttackPlan.wave_list(squads, front))
+		ok = ok and squads <= cap and AttackPlan.helpers_ok(units, AttackPlan.wave_list(squads, front))
 	elif ok and AttackPlan.sizes_ok(sizes, front, lim, squads, units):
 		_wave_sizes = sizes.duplicate()
 		cap = squads
@@ -3129,7 +3194,7 @@ func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 			keep.append(f)
 	fighters = keep
 	for sq in range(1, mini(squads, cap) + 1):
-		if AttackPlan.drummer_at(units, sq):
+		if AttackPlan.helper_at(units, sq):
 			continue
 		if sq <= active:
 			_field[sq] = true
@@ -3139,7 +3204,7 @@ func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 	return ok
 
 
-## Ostatni oddział armii `units`, który mieści się w `limit` oddziałach za oddziałem `after`, razem z ich Doboszami.
+## Ostatni oddział armii `units`, który mieści się w `limit` oddziałach za oddziałem `after`, razem z ich pomocnikami.
 static func _squads_within(units: Array[int], after: int, limit: int) -> int:
 	var last := after
 	while last < units.size() and AttackPlan.slots_in(units, after + 1, last + 1) <= limit:
@@ -3164,8 +3229,8 @@ func _waves_enter() -> void:
 		if not _queue.is_empty():
 			var squad: int = _queue.pop_front()
 			_enter(squad)
-			if _waiting.has(squad + 1) and AttackPlan.is_drummer((_waiting[squad + 1][0] as Fighter).unit):
-				_enter(squad + 1)  # Dobosz wchodzi ze swoim oddziałem (#1091)
+			if _waiting.has(squad + 1) and is_helper(_waiting[squad + 1][0] as Fighter):
+				_enter(squad + 1)  # pomocnik wchodzi ze swoim oddziałem (#1343)
 
 
 ## Koniec kroku z falami: oddział z pola wybity w całości albo wycofany (morale, odwrót z planu) zwalnia miejsce.
@@ -3202,8 +3267,8 @@ func _enter(squad: int) -> void:
 		fighters.append(f)
 	_waiting.erase(squad)
 	_entered[squad] = tick
-	if AttackPlan.drummer_at(_attacker_units(), squad):
-		return  # nie zajmuje miejsca i nie ma rozkazu (#1091)
+	if AttackPlan.helper_at(_attacker_units(), squad):
+		return  # nie zajmuje miejsca i nie ma rozkazu (#1343)
 	_field[squad] = true
 	_reserve_order(squad)
 
@@ -4091,8 +4156,14 @@ func _covering(squad: int) -> bool:
 			and _squad_fighting(squad) and _squad_fighting(o.escort)
 
 
+## Czy atak ma osłony, które przejmują strzały (_shield_for): oddział w Osłonie albo Kota przy oddziale (#1343).
+func _shields_up() -> bool:
+	_find_helpers()
+	return not _covers.is_empty() or not _mantlets.is_empty()
+
+
 ## Kogo trafia strzał wymierzony w atakującego `t`: najbliższą `t` jednostkę osłaniającego oddziału
-## (_covering) w promieniu COVER_RADIUS kratek (przy remisie niższe id), a bez niej samego `t`.
+## (_covering) albo Kota, który idzie przy oddziale (#1343) i nie ucieka, w promieniu COVER_RADIUS kratek (przy remisie niższe id), a bez niej samego `t`.
 func _shield_for(t: Fighter) -> Fighter:
 	if t.side != Side.ATTACKER:
 		return t
@@ -4101,12 +4172,13 @@ func _shield_for(t: Fighter) -> Fighter:
 	for g in fighters:
 		if g == t or g.side != Side.ATTACKER or not g.alive() or g.retreating:
 			continue
+		var kot: bool = _mantlets.get(g.squad - 1) == g and not routed(g)
 		var o := _order(g)
-		if o == null or o.manoeuvre != AttackPlan.Manoeuvre.COVER or g.unit == UnitTypes.Unit.WAR_WAGON:
+		if not kot and (o == null or o.manoeuvre != AttackPlan.Manoeuvre.COVER or g.unit == UnitTypes.Unit.WAR_WAGON):
 			continue  # Wóz bojowy w Osłonie nie przejmuje strzałów, chroni aurą (#627, ADR 0080)
 		var gc := g.cell()
 		var tc := t.cell()
-		if maxi(absi(gc.x - tc.x), absi(gc.y - tc.y)) > BattleConfig.COVER_RADIUS or not _covering(g.squad):
+		if maxi(absi(gc.x - tc.x), absi(gc.y - tc.y)) > BattleConfig.COVER_RADIUS or not (kot or _covering(g.squad)):
 			continue
 		var d := _dist2(g.x, g.y, t.x, t.y)
 		if best_d < 0 or d < best_d:
@@ -4680,22 +4752,63 @@ func _keep_slot(keep: Structure) -> Vector2i:
 
 # --- Inżynieria (#105, ADR 0046) ----------------------------------------------------------------------
 
-## Kładka: Cieśla atakującego na kratce fosy (suchej albo wodnej) bez kładki stoi i ją buduje; po BRIDGE_BUILD_S
-## sekundach pracy kratka ma kładkę. Kilku Cieśli na jednej kratce nie buduje szybciej (praca liczy się raz na tick).
-## True, gdy Cieśla w tym ticku budował.
-func _build_bridge(f: Fighter) -> bool:
-	var c := f.cell()
-	if bridges.has(c) or not (moat.has(c) or water_moat.has(c)):
+## Fosa na drodze oddziału (#1343, ADR 0234): Cieśla robi na niej kładkę (BRIDGE_BUILD_S, sucha i wodna), a Kopacz
+## zasypuje suchą (MOAT_FILL_S). Wychodzi przed oddział, gdy fosa jest najwyżej MOAT_AHEAD_CELLS kratek ścieżki przed nim,
+## stoi na niej, aż skończy, i wraca. Kilku na jednej kratce nie robi szybciej (praca liczy się raz na tick). True, gdy
+## pomocnik w tym ticku szedł do fosy albo pracował.
+func _moat_act(f: Fighter) -> bool:
+	if f.unit != UnitTypes.Unit.CARPENTER and f.unit != UnitTypes.Unit.DIGGER:
 		return false
-	f.target = 0
+	if _moat_jobs.has(f.id) and not _moat_open(f.unit, _moat_jobs[f.id]):
+		_moat_jobs.erase(f.id)
+	if not _moat_jobs.has(f.id):
+		var ahead := _moat_ahead(f)
+		if ahead.x < 0:
+			return false
+		_moat_jobs[f.id] = ahead
+	var c := _moat_jobs[f.id]
+	if f.cell() != c:
+		_walk(f, c, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
+				_retreat_astar)
+		if f.path.is_empty():
+			_moat_jobs.erase(f.id)  # nie ma dojścia
+			return false
+		return true
 	if int(_bridge_tick.get(c, -1)) != tick:
 		_bridge_tick[c] = tick
 		_bridge_work[c] = int(_bridge_work.get(c, 0)) + 1
-		if _bridge_work[c] >= BattleConfig.BRIDGE_BUILD_S * BattleConfig.TICK_HZ:
-			bridges[c] = true
+		var digs := f.unit == UnitTypes.Unit.DIGGER
+		if _bridge_work[c] >= (BattleConfig.MOAT_FILL_S if digs else BattleConfig.BRIDGE_BUILD_S) * BattleConfig.TICK_HZ:
+			(filled if digs else bridges)[c] = true
 			_bridge_work.erase(c)
 			_bridge_tick.erase(c)
 	return true
+
+
+## Czy pomocnik `unit` ma co robić na kratce `c`: sucha fosa bez kładki i niezasypana, a dla Cieśli także wodna bez kładki.
+func _moat_open(unit: int, c: Vector2i) -> bool:
+	return not bridges.has(c) and not filled.has(c) \
+			and (moat.has(c) or (unit == UnitTypes.Unit.CARPENTER and water_moat.has(c)))
+
+
+## Najbliższa kratka fosy do pracy (_moat_open) na ścieżkach jednostek oddziału pomocnika `f`, najwyżej MOAT_AHEAD_CELLS
+## kratek przed jednostką; przy remisie wcześniejsza jednostka. (-1, -1), gdy fosy przed oddziałem nie ma.
+func _moat_ahead(f: Fighter) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_n := BattleConfig.MOAT_AHEAD_CELLS + 1
+	if moat.is_empty() and water_moat.is_empty():
+		return best
+	for o in fighters:
+		if o.side != f.side or o.squad != f.squad - 1 or not o.alive() or o.aboard != 0 or routed(o):
+			continue
+		if _moat_open(f.unit, o.cell()):
+			return o.cell()
+		for i in range(o.path_index, mini(o.path.size(), o.path_index + best_n - 1)):
+			if _moat_open(f.unit, o.path[i]):
+				best = o.path[i]
+				best_n = i - o.path_index + 1
+				break
+	return best
 
 
 ## Naprawy: Cieśla obrońcy bez wroga w zasięgu ciosu idzie do najbliższej uszkodzonej żywej palisady albo bramy
@@ -5626,7 +5739,7 @@ func _tower_act(s: Structure) -> void:
 		best = foot
 	if best == null:
 		return
-	if not _covers.is_empty():
+	if _shields_up():
 		var shield := _shield_for(best)  # Osłona (#106): wieża bije osłonę stojącą przy celu
 		if _dist2(cx, cy, shield.x, shield.y) <= r * r:
 			best = shield
@@ -5732,7 +5845,7 @@ func gun_target(s: Structure) -> Fighter:
 			machine_d = d
 	if machine != null:
 		best = machine
-	if best != null and not _covers.is_empty():
+	if best != null and _shields_up():
 		var shield := _shield_for(best)
 		var sd := _dist2(origin.x, origin.y, shield.x, shield.y)
 		if sd <= r * r and sd >= m * m:
@@ -5855,7 +5968,7 @@ func _moat_spikes() -> void:
 		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
 			continue
 		var c := f.cell()
-		if moat.has(c) and not bridges.has(c):  # na kładce Cieśli (#105) kolce nie ranią
+		if moat.has(c) and not bridges.has(c) and not filled.has(c):  # na kładce (#105) i w zasypanej (#1343) kolce nie ranią
 			_hurt(f, spike_damage(moat[c]))
 
 

@@ -3379,14 +3379,15 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 ## Namiot medyka (#642) po wygranej (`won`) leczy więcej rannych i wraca, a po przegranej przepada.
 ## Zwraca, ilu ludzi poległo (#862), do komunikatów i okna wyniku.
 func _apply_losses(server: bool, attack_id: String, alive: Array[int], won: bool) -> int:
-	var left := recruitment.with_trained(_battle_ids, _battle_army, alive)
-	var back := recruitment.with_wounded(_battle_ids, left, research.attack_wounded_percent(_tent, won, grid))
-	_healed = recruitment.men_returned(_battle_ids, left, back)
-	var fallen := recruitment.men_lost(_battle_ids, back)
+	var ids := Recruitment.distinct(_battle_ids)
+	var left := recruitment.left_by_squad(_battle_ids, _battle_army, alive)
+	var back := recruitment.with_wounded(ids, left, research.attack_wounded_percent(_tent, won, grid))
+	_healed = recruitment.men_returned(ids, left, back)
+	var fallen := recruitment.men_lost(ids, back)
 	if server and not attack_id.is_empty():
-		recruitment.apply_losses_held(attack_id, _battle_ids, back, _now_ms())
+		recruitment.apply_losses_held(attack_id, ids, back, _now_ms())
 	else:
-		recruitment.apply_losses(_battle_ids, back)
+		recruitment.apply_losses(ids, back)
 	if _tent and not won:
 		recruitment.lose_tent(server, attack_id, _now_ms())
 	return fallen

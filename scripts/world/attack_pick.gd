@@ -12,10 +12,11 @@ extends RefCounted
 ## balista), dochodzi na koniec pierwszej fali od 2., w której się mieści. Pusta fala w środku znika. Bez wyboru
 ## oddziały w kolejności zamku wypełniają tylko 1. falę, a resztę gracz przydziela sam.
 ##
-## Dobosz (#1091, ADR 0230) stoi na liście fali zaraz za oddziałem, do którego gracz go przydzielił. Nie zajmuje miejsca
-## w limicie oddziałów, w fali jest ich najwyżej BattleConfig.MAX_WAVE_DRUMMERS, a sam do wyprawy nie dochodzi.
+## Pomocnik (#1343, ADR 0234) stoi na liście fali zaraz za oddziałem, do którego gracz go przydzielił. Idzie jedna jednostka
+## ze swojego oddziału w zamku, więc id oddziału pomocników może być w falach tyle razy, ilu ich w nim jest. Nie zajmuje
+## miejsca w limicie oddziałów, w fali jest ich najwyżej BattleConfig.MAX_WAVE_HELPERS, a sam do wyprawy nie dochodzi.
 
-enum Limit { OK, AGE, ARMY, FOOD, LEGACY, UNPAID, DRUMMERS }
+enum Limit { OK, AGE, ARMY, FOOD, LEGACY, UNPAID, DRUMMERS, HELPERS }
 
 ## Komunikaty, gdy zaznaczenie kolejnego oddziału przekroczyłoby limit (pasek HUD, font 8 px). O pełnej fali
 ## (Limit.AGE) mówi ArmyPicker.FULL_HINT z jej numerem.
@@ -25,6 +26,7 @@ const LIMIT_MESSAGES: Dictionary = {
 	Limit.LEGACY: "Najwyżej 1 oddział dziedzictwa",
 	Limit.UNPAID: "Machina nieopłacona: najpierw Opłać",
 	Limit.DRUMMERS: "Najwyżej 2 Doboszów w jednej fali",
+	Limit.HELPERS: "Najwyżej 4 pomocników w jednej fali",
 }
 ## Zabezpieczenie zapisu: więcej id (w jednej liście) nie wczytujemy.
 const MAX_IDS := 64
@@ -33,6 +35,9 @@ const MAX_IDS := 64
 var waves: Array = empty_waves()
 ## Id oddziałów, które gracz widział na ekranie przy wyborze.
 var offered: Array[int] = []
+## Wybór z zapisu sprzed pomocników (#1343): Drabiniarz, Cyrulik, Cieśla, Kopacz i Kot szli jako zwykłe oddziały, więc
+## wracają do zamku, a gracz przydziela ich od nowa.
+var before_helpers := false
 
 
 ## ATTACK_WAVES pustych fal.
@@ -71,20 +76,24 @@ static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) 
 	var legacy := 0
 	var machines: Dictionary = {}
 	for wave: Array in w:
-		var drums := wave.reduce(func(n: int, id: int) -> int: return n + (1 if is_drummer(recruitment, id) else 0), 0) as int
-		if wave.size() - drums > limits[0]:
+		var aides := wave.filter(func(id: int) -> bool: return is_helper(recruitment, id))
+		if wave.size() - aides.size() > limits[0]:
 			return Limit.AGE
-		if drums > BattleConfig.MAX_WAVE_DRUMMERS:
+		if aides.filter(func(id: int) -> bool: return AttackPlan.is_drummer(recruitment.squad(id).unit)).size() \
+				> BattleConfig.MAX_WAVE_DRUMMERS:
 			return Limit.DRUMMERS
+		if aides.size() > BattleConfig.MAX_WAVE_HELPERS:
+			return Limit.HELPERS
 		for id: int in wave:
 			var s := recruitment.squad(id)
 			if s == null:
 				continue
-			units += s.count
-			upkeep += s.count * UnitTypes.upkeep(s.unit)
+			var n := sent_of(s)
+			units += n
+			upkeep += n * UnitTypes.upkeep(s.unit)
 			legacy += 1 if UnitTypes.is_legacy(s.unit) else 0
 			if SiegeUpkeep.rate(s.unit) > 0:
-				machines[s.unit] = int(machines.get(s.unit, 0)) + s.count
+				machines[s.unit] = int(machines.get(s.unit, 0)) + n
 	if legacy > UnitTypes.MAX_LEGACY_SQUADS:
 		return Limit.LEGACY
 	for unit: int in machines:
@@ -97,16 +106,44 @@ static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) 
 	return Limit.OK
 
 
-## Czy oddział `id` to Dobosz (#1091).
-static func is_drummer(recruitment: Recruitment, id: int) -> bool:
+## Czy oddział `id` to pomocnicy (#1343).
+static func is_helper(recruitment: Recruitment, id: int) -> bool:
 	var s := recruitment.squad(id)
-	return s != null and AttackPlan.is_drummer(s.unit)
+	return s != null and AttackPlan.is_helper(s.unit)
 
 
-## Dobosz przydzielony do oddziału `id` w fali `wave` (stoi zaraz za nim) albo 0.
-static func drummer_of(recruitment: Recruitment, wave: Array, id: int) -> int:
+## Ile jednostek oddziału `s` idzie w jednym wpisie armii: pomocnik sam, inaczej cały oddział.
+static func sent_of(s: Recruitment.Squad) -> int:
+	return 1 if AttackPlan.is_helper(s.unit) else s.count
+
+
+## Oddział, z którego pochodzi pomocnik przydzielony do oddziału `id` w fali `wave` (stoi zaraz za nim), albo 0.
+static func helper_of(recruitment: Recruitment, wave: Array, id: int) -> int:
 	var i := wave.find(id)
-	return int(wave[i + 1]) if i >= 0 and i + 1 < wave.size() and is_drummer(recruitment, int(wave[i + 1])) else 0
+	return int(wave[i + 1]) if i >= 0 and i + 1 < wave.size() and is_helper(recruitment, int(wave[i + 1])) else 0
+
+
+## Ile razy oddział `id` jest w falach `w` (pomocnicy z jednego oddziału idą osobno).
+static func times_in(w: Array, id: int) -> int:
+	return w.reduce(func(n: int, ids: Array) -> int: return n + ids.count(id), 0) as int
+
+
+## Ilu pomocników `unit` z oddziałów `ids` jest jeszcze wolnych przy falach `w`.
+static func free_helpers(recruitment: Recruitment, ids: Array[int], w: Array, unit: int) -> int:
+	var n := 0
+	for id in ids:
+		var s := recruitment.squad(id)
+		if s != null and s.unit == unit:
+			n += maxi(0, s.count - times_in(w, id))
+	return n
+
+
+## Pierwszy oddział z `ids` z wolnym pomocnikiem `unit` albo 0.
+static func free_helper(recruitment: Recruitment, ids: Array[int], w: Array, unit: int) -> int:
+	for id in ids:
+		if free_helpers(recruitment, [id] as Array[int], w, unit) > 0:
+			return id
+	return 0
 
 
 static func limit_message(limit: int) -> String:
@@ -119,7 +156,7 @@ static func squads_of(recruitment: Recruitment, ids: Array[int]) -> Array:
 	for id in ids:
 		var s := recruitment.squad(id)
 		if s != null:
-			out.append([s.unit, s.count])
+			out.append([s.unit, sent_of(s)])
 	return out
 
 
@@ -127,8 +164,9 @@ static func squads_of(recruitment: Recruitment, ids: Array[int]) -> Array:
 func choose(w: Array, shown: Array[int]) -> void:
 	waves = []
 	for i in BattleConfig.ATTACK_WAVES:
-		waves.append(_ids(w[i] if i < w.size() else []))
+		waves.append(_ids(w[i] if i < w.size() else [], true))
 	offered = shown.duplicate()
+	before_helpers = false
 
 
 ## Czy gracz już wybierał skład.
@@ -147,19 +185,20 @@ func resolve_waves(recruitment: Recruitment, skip: Array[int], limits: Array[int
 		for i in waves.size():
 			var picked := waves[i] as Array
 			for k in picked.size():
-				# Dobosz tylko za swoim oddziałem: gdy oddział wypadł z wyprawy, Dobosz zostaje w zamku
-				if is_drummer(recruitment, int(picked[k])) and (k == 0 or (w[i] as Array).is_empty() \
-						or (w[i] as Array)[-1] != picked[k - 1] or is_drummer(recruitment, int(picked[k - 1]))):
+				# pomocnik tylko za swoim oddziałem: gdy oddział wypadł z wyprawy, pomocnik zostaje w zamku
+				if is_helper(recruitment, int(picked[k])) and (before_helpers or k == 0 or (w[i] as Array).is_empty() \
+						or (w[i] as Array)[-1] != picked[k - 1] or not AttackPlan.helper_fits(
+						recruitment.squad(int(picked[k])).unit, recruitment.squad(int(picked[k - 1])).unit)):
 					continue
 				_try_add(recruitment, avail, w, i, int(picked[k]), limits)
 		w = filled_waves(w.filter(func(ids: Array) -> bool: return not ids.is_empty()))
 		if not (w[0] as Array).is_empty():
 			for id in avail:
-				if not offered.has(id) and not is_drummer(recruitment, id):
+				if not offered.has(id) and not is_helper(recruitment, id):
 					_add_reserve(recruitment, avail, w, id, limits)
 	if (w[0] as Array).is_empty():
 		for id in avail:
-			if not is_drummer(recruitment, id):
+			if not is_helper(recruitment, id):
 				_try_add(recruitment, avail, w, 0, id, limits)
 	return w
 
@@ -171,11 +210,11 @@ static func _add_reserve(recruitment: Recruitment, avail: Array[int], w: Array, 
 			return
 
 
-## Dodaje oddział `id` na koniec fali `wave` w `w`, jeśli jest w `avail`, nie ma go jeszcze w żadnej fali i fale
-## dalej mieszczą się w limitach.
+## Dodaje oddział `id` na koniec fali `wave` w `w`, jeśli jest w `avail`, nie ma go jeszcze w żadnej fali (pomocnik: ma
+## jeszcze wolnych) i fale dalej mieszczą się w limitach.
 static func _try_add(recruitment: Recruitment, avail: Array[int], w: Array, wave: int, id: int,
 		limits: Array[int]) -> bool:
-	if not avail.has(id) or w.any(func(ids: Array) -> bool: return ids.has(id)):
+	if not avail.has(id) or times_in(w, id) >= (recruitment.squad(id).count if is_helper(recruitment, id) else 1):
 		return false
 	var trial := w.duplicate(true)
 	(trial[wave] as Array).append(id)
@@ -213,51 +252,58 @@ func sizes(recruitment: Recruitment, skip: Array[int], limits: Array[int]) -> Ar
 ## kolejność wejścia `ids`: i-ty wpis dostaje pierwszy jeszcze wolny oddział swojego rodzaju i liczby. Gracz tego nie
 ## widzi (oddziały są takie same), a serwer (`private.attacks_attacker_squads`) przypisuje tak samo wpisy armii po
 ## kolei, więc straty trafiają do tych samych oddziałów co w grze (inaczej polegli z „held” zostaliby odjęci drugi
-## raz z innego oddziału).
+## raz z innego oddziału). Pomocnik (#1343) schodzi najpierw z oddziału o 1 jednostce, a potem z pierwszego oddziału swojego
+## rodzaju, w którym ktoś jeszcze został.
 static func canonical(recruitment: Recruitment, avail: Array[int], ids: Array[int]) -> Array[int]:
 	var out: Array[int] = []
 	for id in ids:
 		var s := recruitment.squad(id)
 		if s == null:
 			continue
-		for other in avail:
+		var sent := sent_of(s)
+		var same := func(other: int) -> bool:
 			var o := recruitment.squad(other)
-			if o != null and o.unit == s.unit and o.count == s.count and not out.has(other):
-				out.append(other)
-				break
+			return o != null and o.unit == s.unit and o.count == sent and not out.has(other)
+		var left := func(other: int) -> bool:
+			var o := recruitment.squad(other)
+			return o != null and o.unit == s.unit and out.count(other) < o.count
+		var at := avail.find_custom(same)
+		if at < 0 and AttackPlan.is_helper(s.unit):
+			at = avail.find_custom(left)
+		if at >= 0:
+			out.append(avail[at])
 	return out
 
 
-## Zapis (#691): `waves` i dla starszej wersji gry `chosen` (1. fala).
+## Zapis (#691): `waves` i dla starszej wersji gry `chosen` (1. fala). `helpers`: w falach są pomocnicy (#1343).
 func to_dict() -> Dictionary:
-	return {"waves": waves.duplicate(true), "chosen": (waves[0] as Array).duplicate(), "offered": offered.duplicate()}
+	return {"waves": waves.duplicate(true), "chosen": (waves[0] as Array).duplicate(), "offered": offered.duplicate(),
+			"helpers": not before_helpers}
 
 
-## Wybór z zapisu: `waves`, a w starym zapisie `chosen` jako 1. fala. Oddział jest najwyżej w jednej fali.
+## Wybór z zapisu: `waves`, a w starym zapisie `chosen` jako 1. fala. Powtórzone id odrzuca dopiero resolve_waves, bo
+## powtarzać mogą się tylko pomocnicy (#1343).
 static func from_dict(d: Dictionary) -> AttackPick:
 	var p := AttackPick.new()
+	p.before_helpers = d.get("helpers") != true
 	var raw: Variant = d.get("waves")
 	if raw is Array and not (raw as Array).is_empty() and (raw as Array).size() <= BattleConfig.ATTACK_WAVES:
-		var seen: Array[int] = []
 		for i in (raw as Array).size():
-			for id in _ids((raw as Array)[i]):
-				if not seen.has(id):
-					seen.append(id)
-					(p.waves[i] as Array).append(id)
+			(p.waves[i] as Array).assign(_ids((raw as Array)[i], true))
 	else:
 		p.waves = filled_waves([_ids(d.get("chosen", []))])
 	p.offered = _ids(d.get("offered", []))
 	return p
 
 
-## Dodatnie, niepowtarzalne id z listy zapisu (najwyżej MAX_IDS); zły typ daje pustą listę.
-static func _ids(v: Variant) -> Array[int]:
+## Dodatnie id z listy zapisu (najwyżej MAX_IDS), bez powtórzeń albo z nimi (`repeats`); zły typ daje pustą listę.
+static func _ids(v: Variant, repeats: bool = false) -> Array[int]:
 	var out: Array[int] = []
 	if not v is Array:
 		return out
 	for e: Variant in v as Array:
 		if out.size() >= MAX_IDS:
 			break
-		if (e is int or e is float) and int(e) > 0 and not out.has(int(e)):
+		if (e is int or e is float) and int(e) > 0 and (repeats or not out.has(int(e))):
 			out.append(int(e))
 	return out

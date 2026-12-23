@@ -175,11 +175,12 @@ func test_icons_and_texts() -> bool:
 func test_bridge_on_dry_moat() -> bool:
 	var c := _castle()
 	var cell := _moat(c, K.DRY_MOAT, 3)
-	var b := _battle(c, [[U.CARPENTER, 2], [U.AXE_WARRIOR, 1]], [])
+	var b := _battle(c, [[U.AXE_WARRIOR, 1], [U.CARPENTER, 1]], [])
 	b.apply_research(SIDE.DEFENDER, _research(["O2", "O3"]))
-	var carps := _squad(b, SIDE.ATTACKER, 1)
-	var axe := _squad(b, SIDE.ATTACKER, 2)[0]
+	var axe := _squad(b, SIDE.ATTACKER, 1)[0]
+	var carps := _squad(b, SIDE.ATTACKER, 2)
 	axe.stun = FROZEN
+	_put(axe, cell)  # oddział stoi na fosie, więc Cieśla robi kładkę właśnie tu (#1343)
 	for f in carps:
 		_put(f, cell)
 	var hp0 := carps[0].hp
@@ -221,10 +222,11 @@ func _castle_with_moat(kind: int, level: int) -> Array:
 func test_bridge_on_water_moat_keeps_ram_out() -> bool:
 	var c := _castle()
 	var cell := _moat(c, K.WATER_MOAT, 11)
-	var b := _battle(c, [[U.CARPENTER, 1], [U.AXE_WARRIOR, 1]], [])
-	var carp := _squad(b, SIDE.ATTACKER, 1)[0]
-	var axe := _squad(b, SIDE.ATTACKER, 2)[0]
+	var b := _battle(c, [[U.AXE_WARRIOR, 1], [U.CARPENTER, 1]], [])
+	var axe := _squad(b, SIDE.ATTACKER, 1)[0]
+	var carp := _squad(b, SIDE.ATTACKER, 2)[0]
 	axe.stun = FROZEN
+	_put(axe, cell)
 	_put(carp, cell)
 	for i in BattleConfig.BRIDGE_BUILD_S * BattleConfig.TICK_HZ:
 		b.step()
@@ -413,7 +415,7 @@ func test_mantlet_cuts_tower_and_pitch() -> bool:
 		var hp := ram.hp
 		b._tower_act(s)
 		losses.append(hp - ram.hp)
-	assert_true(losses[0] >= 1 and losses[0] <= 2, "wieża w Taran przy Kocie: 40% z 6")
+	assert_eq(losses[0], 0, "strzał wieży w Taran bierze jego Kot (#1343)")
 	assert_true(losses[1] >= 5, "bez Kota pełne 6 (z rozrzutem)")
 	# Wrząca smoła: Taran przy Kocie 40% z PITCH_DAMAGE, sam Kot pełne
 	var c2 := _castle()
@@ -455,53 +457,49 @@ func test_mantlet_does_not_fight() -> bool:
 
 # --- Osłona dla Kota i Tarana (#106) -------------------------------------------------------------------
 
-func test_cover_allowed_for_mantlet_and_ram() -> bool:
-	assert_true(AttackPlan.unit_can(M.COVER, U.MANTLET), "Kot osłania")
+func test_cover_allowed_for_ram() -> bool:
+	assert_true(not AttackPlan.unit_can(M.COVER, U.MANTLET), "Kot osłania jako pomocnik, bez rozkazu (#1343)")
 	assert_true(AttackPlan.unit_can(M.COVER, U.RAM), "Taran osłania")
 	assert_true(AttackPlan.unit_can(M.COVER, U.AXE_WARRIOR), "piechota dalej osłania")
 	assert_true(not AttackPlan.unit_can(M.COVER, U.CARPENTER) and not AttackPlan.unit_can(M.COVER, U.LADDERMAN),
 			"Cieśla i Drabiniarz nie")
 	assert_true(not AttackPlan.unit_can(M.COVER, U.ARCHER) and not AttackPlan.unit_can(M.COVER, U.WAGON), "strzelcy i Wóz nie")
-	assert_true(AttackPanel.pick_list(U.MANTLET).has(M.COVER), "Kot ma Osłonę na liście manewrów")
 	var p := AttackPlan.new()
-	p.add(1, M.RAM_GATE)
+	p.add(1, M.FRONTAL)
 	var o := p.add(2, M.COVER)
 	o.escort = 1
 	var research := _research(["A1", "A6", "A21"])
-	assert_eq(p.problem(2, 1, research, [U.RAM, U.MANTLET] as Array[int]), "", "Kot osłania Taran")
-	assert_true(p.problem(2, 1, research, [U.RAM, U.CARPENTER] as Array[int]).contains(AttackPlan.UNIT_HINTS[M.COVER]),
-			"Cieśla nie osłania")
-	# decyzja właścicielki: Osłona Kota i Tarana wymaga tylko A6, inne oddziały dalej A21
+	assert_eq(p.problem(2, 1, research, [U.AXE_WARRIOR, U.RAM] as Array[int]), "", "Taran osłania piechotę")
+	assert_true(p.problem(2, 1, research, [U.AXE_WARRIOR, U.ARCHER] as Array[int]).contains(AttackPlan.UNIT_HINTS[M.COVER]),
+			"Łucznik nie osłania")
+	# decyzja właścicielki: Osłona Tarana wymaga tylko A6, inne oddziały dalej A21
 	var no_a21 := _research(["A1", "A6"])
-	assert_eq(p.problem(2, 1, no_a21, [U.RAM, U.MANTLET] as Array[int]), "", "Kot osłania Taran po A6, bez A21")
-	var q := AttackPlan.new()  # sama Osłona, bez Taranowania (to też wymaga A6 i epoki II)
+	assert_eq(p.problem(2, 1, no_a21, [U.AXE_WARRIOR, U.RAM] as Array[int]), "", "Taran osłania po A6, bez A21")
+	var q := AttackPlan.new()  # sama Osłona
 	q.add(2, M.COVER).escort = 1
-	assert_eq(q.problem(2, 1, _research(["A1"]), [U.RAM, U.MANTLET] as Array[int]), AttackPlan.tech_hint(M.COVER, U.MANTLET),
-			"Kot bez A6 nie")
-	assert_true(AttackPlan.tech_hint(M.COVER, U.MANTLET).contains("A6"), "podpowiedź: zbadaj A6")
-	assert_eq(p.problem(2, 1, no_a21, [U.RAM, U.AXE_WARRIOR] as Array[int]), AttackPlan.tech_hint(M.COVER),
+	assert_eq(q.problem(2, 1, _research(["A1"]), [U.AXE_WARRIOR, U.RAM] as Array[int]), AttackPlan.tech_hint(M.COVER, U.RAM),
+			"Taran bez A6 nie")
+	assert_true(AttackPlan.tech_hint(M.COVER, U.RAM).contains("A6"), "podpowiedź: zbadaj A6")
+	assert_eq(p.problem(2, 1, no_a21, [U.AXE_WARRIOR, U.AXE_WARRIOR] as Array[int]), AttackPlan.tech_hint(M.COVER),
 			"piechota w Osłonie dalej wymaga A21")
-	assert_eq(q.problem(2, 0, research, [U.RAM, U.MANTLET] as Array[int]),
+	assert_eq(q.problem(2, 0, research, [U.AXE_WARRIOR, U.RAM] as Array[int]),
 			"%s: wymaga późniejszej epoki" % AttackPlan.MANOEUVRE_NAMES[M.COVER], "Osłona dalej od epoki II")
 	assert_eq(AttackPlan.manoeuvre_tech(M.COVER, U.RAM), "A6", "Taran: A6")
 	assert_eq(AttackPlan.manoeuvre_tech(M.COVER), "A21", "bez znanej jednostki A21")
-	assert_eq(AttackPlan.missing(M.COVER, U.MANTLET, 1, no_a21), "", "lista manewrów Kota: Osłona dostępna")
-	assert_true(AttackPlan.missing(M.COVER, U.MANTLET, 1, _research([])).contains("A6"), "Kot bez A6: brak A6")
+	assert_eq(AttackPlan.missing(M.COVER, U.RAM, 1, no_a21), "", "lista manewrów Tarana: Osłona dostępna")
+	assert_true(AttackPlan.missing(M.COVER, U.RAM, 1, _research([])).contains("A6"), "Taran bez A6: brak A6")
 	return true
 
 
 ## Drabiniarz umie Szturm z drabinami (decyzja właścicielki): idzie ze wspinającymi się, sam też wchodzi po 2 s.
-func test_ladderman_can_climb_with_ladders() -> bool:
-	assert_true(AttackPlan.unit_can(M.LADDERS, U.LADDERMAN), "Drabiniarz: Szturm z drabinami")
-	assert_true(not AttackPlan.unit_can(M.LADDERS, U.CARPENTER) and not AttackPlan.unit_can(M.LADDERS, U.MANTLET),
-			"Cieśla i Kot nie")
-	assert_true(AttackPanel.pick_list(U.LADDERMAN).has(M.LADDERS), "na liście manewrów Drabiniarza")
+func test_ladderman_speeds_up_ladder_order() -> bool:
+	for unit: int in BattleConfig.HELPERS:
+		assert_true(not AttackPlan.unit_can(M.LADDERS, unit), "pomocnik nie ma własnego Szturmu z drabinami (#1343)")
 	var c := _castle()
 	var ring: Rect2i = c[3]
 	var wall_cell := Vector2i(ring.position.x + 1, ring.end.y - 1)
 	var p := AttackPlan.new()
 	p.add(1, M.LADDERS, wall_cell)
-	p.add(2, M.LADDERS, wall_cell)
 	var b := _battle(c, [[U.AXE_WARRIOR, 1], [U.LADDERMAN, 1]], [])
 	b.set_plan(p)
 	var axe := _squad(b, SIDE.ATTACKER, 1)[0]
@@ -509,15 +507,11 @@ func test_ladderman_can_climb_with_ladders() -> bool:
 	_put(axe, wall_cell + Vector2i.DOWN)
 	_put(lad, wall_cell + Vector2i(1, 1))
 	var axe_at := -1
-	var lad_at := -1
 	for i in BattleConfig.TICK_HZ * 5:
 		b.step()
 		if axe.climbed and axe_at < 0:
 			axe_at = b.tick
-		if lad.climbed and lad_at < 0:
-			lad_at = b.tick
 	assert_eq(axe_at, BattleConfig.LADDER_CLIMB_FAST_S * BattleConfig.TICK_HZ, "topornik przy Drabiniarzu po 2 s")
-	assert_eq(lad_at, BattleConfig.LADDER_CLIMB_FAST_S * BattleConfig.TICK_HZ, "Drabiniarz też wchodzi po 2 s")
 	return true
 
 
@@ -559,8 +553,6 @@ func test_mantlet_covers_ram_and_ram_does_not_fight() -> bool:
 	var tower := grid.place(Rect2i(ring.end.x + 2, ring.end.y - 2, 1, 1), K.TOWER, 1)
 	var p := AttackPlan.new()
 	p.add(1, M.RAM_GATE)
-	var o := p.add(2, M.COVER)
-	o.escort = 1
 	var b := _battle(c, [[U.RAM, 1], [U.MANTLET, 1]], [])
 	b.set_plan(p)
 	b.step()
@@ -661,8 +653,8 @@ func test_server_migration_knows_new_units() -> bool:
 			and cover.contains("array%s" % str(AttackPlan.MANOEUVRE_AGE)), "epoki manewrów")
 	assert_true(cover.contains("MANOEUVRE_TECH = %s" % JSON.stringify(AttackPlan.MANOEUVRE_TECH).replace(",", ", ")),
 			"technologie manewrów")
-	assert_true(cover.contains("COVER_ENGINES = %s" % str(AttackPlan.COVER_ENGINES))
-			and cover.contains("v_unit in (%d, %d)" % [AttackPlan.COVER_ENGINES[0], AttackPlan.COVER_ENGINES[1]]),
+	assert_true(cover.contains("COVER_ENGINES = [11, 22]")
+			and cover.contains("v_unit in (11, 22)"),
 			"Osłona machin: Taran i Kot")
 	assert_true(cover.contains("COVER_ENGINE_TECH = \"%s\"" % AttackPlan.COVER_ENGINE_TECH)
 			and cover.contains("v_tech := '%s'" % AttackPlan.COVER_ENGINE_TECH), "Osłona machin po A6")

@@ -9,8 +9,9 @@ extends Node2D
 ## go na koniec aktywnej fali, oddziału z aktywnej fali go wyjmuje, a oddziału z innej fali przenosi go do aktywnej.
 ## Po przełączeniu zakładki jej oddziały są na górze listy, potem wolne, a na końcu z innych fal.
 ## Ruch ponad limit epoki, armii albo żywności (AttackPick.waves_limit) nie przechodzi i daje komunikat w pasku.
-## Gdy w zamku stoi Dobosz (#1091, ADR 0230), oddziały aktywnej fali mają po prawej kwadrat z bębnem: dotknięcie przydziela
-## im Dobosza albo go zabiera. Dobosz idzie z oddziałem także do innej fali, a własnego kafelka nie ma.
+## Gdy w zamku stoi pomocnik (#1343, ADR 0234), oddziały aktywnej fali mają po prawej kwadrat: z ikoną pomocnika albo z plusem.
+## Dotknięcie otwiera wybór pomocników, którzy pasują do oddziału. Pomocnik idzie z oddziałem także do innej fali, a własnego
+## kafelka nie ma.
 ## Pod panelem suma wszystkich fal z ikonami: ludzie (#862), miejsca i żywność (pełny limit na czerwono). Dalej
 ## w kolorze proporców oddaje fale (w PvP dopiero wtedy rusza start ataku na serwerze), Wróć (strzała) wraca do
 ## wyboru celu. Przy wielu oddziałach strzałki z paskiem przewijają listę o rząd. Panel sam obsługuje dotyk, więc
@@ -24,7 +25,7 @@ signal hint(message: String)
 ## Opłać nieopłacone machiny (#1327): złoto odejmuje serwer.
 signal pay_requested
 
-enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, PAY = 12, ROW = 100, DRUM = 1000 }
+enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, PAY = 12, ROW = 100, HELPER = 1000, OPTION = 2000 }
 
 const TITLE := "Skład wyprawy"
 const COLS := 2
@@ -51,8 +52,29 @@ const LIST_Y := PANEL_TOP + PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 3
 const BOX := 10
 const BADGE_X := 16
 const NAME_X := 26
-## Miejsce na kwadrat z bębnem przy prawej krawędzi kafelka (#1091); cel dotyku ma całą jego szerokość i wysokość.
-const DRUM_W := 16
+## Miejsce na kwadrat pomocnika przy prawej krawędzi kafelka (#1343); cel dotyku ma całą jego szerokość i wysokość.
+const HELPER_W := 16
+const HELPER_BOX := 12
+## Wybór pomocnika (#1343): panel na środku ekranu z wierszem na każdego pomocnika, kolumny nazwy i opisu.
+const CHOICE_W := 248
+const CHOICE_TOP := 17
+const CHOICE_STEP := 18
+const CHOICE_NAME_X := 17
+const CHOICE_TEXT_X := 82
+const CHOICE_TITLE := "Pomocnik: %s"
+const NO_HELPER := "Bez pomocnika"
+const CHOSEN := "wybrany"
+const FREE := "wolni: %d"
+const NONE_FREE := "brak"
+## Co pomocnik daje oddziałowi, na wierszu wyboru.
+const HELPER_TEXTS: Dictionary = {
+	UnitTypes.Unit.DRUMMER: "szybszy atak i morale",
+	UnitTypes.Unit.LADDERMAN: "szybsze drabiny",
+	UnitTypes.Unit.BARBER_SURGEON: "leczy rannych",
+	UnitTypes.Unit.CARPENTER: "kładka na fosie",
+	UnitTypes.Unit.DIGGER: "zasypuje suchą fosę",
+	UnitTypes.Unit.MANTLET: "osłona od strzał i smoły",
+}
 ## Strzałki przewijania 12×12 z paskiem między nimi (jak Kolejka).
 const ARROW := 12
 const SCROLLBAR_W := 2
@@ -61,9 +83,10 @@ const LIMIT_GAP := 8
 const NEXT_LABEL := "Dalej"
 const CLOSE_LABEL := "Wróć"
 const HINT := "Dotknij oddział: do fali albo z fali"
-const DRUM_HINT := "Dotknij oddział albo bęben przy nim"
-const DRUM_ADDED := "Dobosz idzie z oddziałem: %s"
-const NO_DRUMMER := "Brak wolnego Dobosza, szkoli go Sztab"
+const HELPER_HINT := "Dotknij oddział albo pomocnika przy nim"
+const CHOICE_HINT := "Jeden pomocnik na oddział, 4 na falę"
+const HELPER_ADDED := "%s idzie z oddziałem: %s"
+const NO_FREE_HELPER := "Brak wolnych: %s, szkoli %s"
 const EMPTY_HINT := "Dodaj co najmniej jeden oddział do fali 1"
 const GAP_HINT := "Fala %d jest pusta: dodaj do niej oddział"
 const FULL_HINT := "Fala %d pełna: najpierw wyjmij z niej oddział"
@@ -90,6 +113,8 @@ var tent := false
 var tent_percent := 0
 ## Pierwszy widoczny rząd kafelków (przewijanie strzałkami).
 var first_row := 0
+## Oddział, któremu gracz wybiera pomocnika (#1343); 0: wybór zamknięty.
+var choosing := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
@@ -108,11 +133,12 @@ func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[
 	waves = AttackPick.empty_waves()
 	for i in mini(selected.size(), waves.size()):
 		for id: int in selected[i] as Array:
-			if ids.has(id) and wave_of(id) < 0:
+			if ids.has(id) and (wave_of(id) < 0 or AttackPick.is_helper(recruitment, id)):
 				(waves[i] as Array).append(id)
 	limits = caps.duplicate()
 	tents = tent_count
 	tent = false
+	choosing = 0
 	tent_percent = percent
 	_select_wave(0)
 	visible = true
@@ -228,9 +254,21 @@ static func box_rect(r: Rect2) -> Rect2:
 	return Rect2(r.position + Vector2(3, floorf((r.size.y - BOX) / 2.0)), Vector2(BOX, BOX))
 
 
-## Cel dotyku bębna na kafelku `r` (#1091): prawy brzeg kafelka.
-static func drum_rect(r: Rect2) -> Rect2:
-	return Rect2(r.end.x - DRUM_W, r.position.y, DRUM_W, r.size.y)
+## Cel dotyku pomocnika na kafelku `r` (#1343): prawy brzeg kafelka.
+static func helper_rect(r: Rect2) -> Rect2:
+	return Rect2(r.end.x - HELPER_W, r.position.y, HELPER_W, r.size.y)
+
+
+## Panel wyboru pomocnika z `n` wierszami, na środku widoku.
+static func choice_rect(view: Vector2, n: int) -> Rect2:
+	var h := CHOICE_TOP + n * CHOICE_STEP + PixelUi.PANEL_BORDER + 2
+	return Rect2(floorf((view.x - CHOICE_W) / 2.0), floorf((view.y - h + PixelUi.RIBBON_RISE) / 2.0), CHOICE_W, h)
+
+
+## Wiersz `i` wyboru pomocnika.
+static func option_rect(view: Vector2, n: int, i: int) -> Rect2:
+	var box := choice_rect(view, n)
+	return Rect2(box.position.x + 6, box.position.y + CHOICE_TOP + i * CHOICE_STEP, box.size.x - 12, TILE_H)
 
 
 ## Kolejność wejścia w fali (od 1), np. „1.” (font nie ma znaku #).
@@ -239,9 +277,9 @@ static func order_text(n: int) -> String:
 
 
 ## Cel dotyku w punkcie `p` przy `shown` widocznych kafelkach, `total` oddziałach na liście i limicie epoki `limit`
-## (zakładki). `unpaid`: koszt opłaty machin (#1327) albo 0 bez wiersza machin. `drums`: kafelki mają bębny (#1091).
+## (zakładki). `unpaid`: koszt opłaty machin (#1327) albo 0 bez wiersza machin. `with_helpers`: kafelki mają kwadrat pomocnika (#1343).
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, total: int,
-		limit: int = 1, with_tent: bool = false, unpaid: int = 0, drums: bool = false) -> int:
+		limit: int = 1, with_tent: bool = false, unpaid: int = 0, with_helpers: bool = false) -> int:
 	for i in BattleConfig.ATTACK_WAVES:
 		if tab_rect(i, right, limit).has_point(p):
 			return Target.TAB + i
@@ -262,7 +300,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 	for i in shown:
 		var tile := tile_rect(left, right, i, scroll)
 		if tile.has_point(p):
-			return (Target.DRUM if drums and drum_rect(tile).has_point(p) else Target.ROW) + i
+			return (Target.HELPER if with_helpers and helper_rect(tile).has_point(p) else Target.ROW) + i
 	return Target.NONE
 
 
@@ -295,9 +333,10 @@ static func totals(rec: Recruitment, w: Array) -> Array[int]:
 		for id: int in wave:
 			var s := rec.squad(id)
 			if s != null:
-				units += s.count
-				men += RecruitmentConfig.men(s.unit, s.count)
-				upkeep += s.count * UnitTypes.upkeep(s.unit)
+				var n := AttackPick.sent_of(s)
+				units += n
+				men += RecruitmentConfig.men(s.unit, n)
+				upkeep += n * UnitTypes.upkeep(s.unit)
 	return [men, units, upkeep] as Array[int]
 
 
@@ -328,7 +367,7 @@ func _select_wave(wave: int) -> void:
 	for i in waves.size():
 		if i != active:
 			rows_order.append_array(waves[i] as Array)
-	rows_order.assign(rows_order.filter(func(id: int) -> bool: return not AttackPick.is_drummer(recruitment, id)))
+	rows_order.assign(rows_order.filter(func(id: int) -> bool: return not AttackPick.is_helper(recruitment, id)))
 
 
 ## Ile wierszy stoi pod listą: namiot i nieopłacone machiny (koszt `unpaid` > 0).
@@ -372,62 +411,91 @@ func order_of(id: int) -> int:
 	return squads_in((waves[i] as Array).slice(0, (waves[i] as Array).find(id) + 1)) if i >= 0 else 0
 
 
-## Ile oddziałów limitu epoki jest na liście `wave`: bez Doboszów (#1091).
+## Ile oddziałów limitu epoki jest na liście `wave`: bez pomocników (#1343).
 func squads_in(wave: Array) -> int:
-	return wave.filter(func(id: int) -> bool: return not AttackPick.is_drummer(recruitment, id)).size()
+	return wave.filter(func(id: int) -> bool: return not AttackPick.is_helper(recruitment, id)).size()
 
 
-## Czy w zamku stoi Dobosz do wyprawy (#1091): wtedy kafelki mają bębny.
-func has_drums() -> bool:
-	return recruitment != null and ids.any(func(id: int) -> bool: return AttackPick.is_drummer(recruitment, id))
+## Czy w zamku stoi pomocnik do wyprawy (#1343): wtedy kafelki mają kwadrat pomocnika.
+func has_helpers() -> bool:
+	return recruitment != null and ids.any(func(id: int) -> bool: return AttackPick.is_helper(recruitment, id))
 
 
-## Czy oddział `id` może dostać Dobosza: idzie w aktywnej fali, a bęben na niego działa (machiny i wozy nie).
-func can_drum(id: int) -> bool:
-	var s := recruitment.squad(id)
-	return has_drums() and s != null and wave_of(id) == active and not RecruitmentConfig.PIECE_UNITS.has(s.unit)
+## Czy oddział `id` może dostać pomocnika: idzie w aktywnej fali i ktoś do niego pasuje.
+func can_help(id: int) -> bool:
+	return has_helpers() and wave_of(id) == active and options(id).size() > 1
 
 
-## Przydziela oddziałowi `id` pierwszego wolnego Dobosza (zaraz za nim na liście fali) albo go zabiera (#1091).
-## Bez wolnego Dobosza i ponad limit nic nie zmienia i zwraca komunikat.
-func toggle_drum(id: int) -> String:
-	var wave := waves[active] as Array
-	var has := AttackPick.drummer_of(recruitment, wave, id)
-	if has > 0:
-		wave.erase(has)
+## Wiersze wyboru pomocnika oddziału `id`: rodzaje, które do niego pasują i są z epoki zamku albo stoją w zamku, a na końcu
+## -1 (bez pomocnika).
+func options(id: int) -> Array[int]:
+	var out: Array[int] = []
+	var host := recruitment.squad(id)
+	for unit in BattleConfig.HELPERS:
+		var known := UnitTypes.age(unit) <= PixelUi.theme_age or AttackPick.free_helpers(recruitment, ids, [], unit) > 0
+		if host != null and known and AttackPlan.helper_fits(unit, host.unit):
+			out.append(unit)
+	out.append(-1)
+	return out
+
+
+## Rodzaj pomocnika przy oddziale `id` albo -1.
+func helper_unit(id: int) -> int:
+	var at := wave_of(id)
+	var from := AttackPick.helper_of(recruitment, waves[at] as Array, id) if at >= 0 else 0
+	return recruitment.squad(from).unit if from > 0 else -1
+
+
+## Przydziela oddziałowi `id` z aktywnej fali wolnego pomocnika `unit` (zaraz za nim na liście fali), zamiast dotychczasowego,
+## a -1 tylko go zabiera. Bez wolnego i ponad limit nic nie zmienia i zwraca komunikat.
+func set_helper(id: int, unit: int) -> String:
+	if helper_unit(id) == unit:
 		return ""
-	var free := ids.filter(func(d: int) -> bool: return AttackPick.is_drummer(recruitment, d) and wave_of(d) < 0)
-	if free.is_empty():
-		return Lang.t(NO_DRUMMER)
 	var trial := waves.duplicate(true)
-	(trial[active] as Array).insert(wave.find(id) + 1, free[0])
-	var limit := AttackPick.waves_limit(recruitment, trial, limits)
-	if limit != AttackPick.Limit.OK:
-		return AttackPick.limit_message(limit)
+	var wave := trial[active] as Array
+	var at := wave.find(id) + 1
+	if helper_unit(id) >= 0:
+		wave.remove_at(at)
+	if unit >= 0:
+		var from := AttackPick.free_helper(recruitment, ids, trial, unit)
+		if from == 0:
+			return no_free_text(unit)
+		wave.insert(at, from)
+		var limit := AttackPick.waves_limit(recruitment, trial, limits)
+		if limit != AttackPick.Limit.OK:
+			return AttackPick.limit_message(limit)
 	waves = trial
 	return ""
 
 
+## Komunikat, gdy pomocnika `unit` nie ma: nazwa i budynek, który go szkoli.
+static func no_free_text(unit: int) -> String:
+	return Lang.t(NO_FREE_HELPER) % [UnitTypes.unit_name(unit), BuildingTypes.name_of(UnitTypes.building(unit))]
+
+
 func _idle_hint() -> String:
-	return Lang.t(DRUM_HINT if has_drums() else HINT)
+	return Lang.t(HELPER_HINT if has_helpers() else HINT)
 
 
 ## Dotknięcie oddziału `id`: wolny idzie na koniec aktywnej fali, z aktywnej fali wypada, a z innej fali przechodzi
-## na koniec aktywnej. Jego Dobosz (#1091) wypada albo przechodzi razem z nim. Ruch ponad limit nie przechodzi: zwraca komunikat.
+## na koniec aktywnej. Jego pomocnik (#1343) wypada albo przechodzi razem z nim. Ruch ponad limit nie przechodzi: zwraca
+## komunikat.
 func toggle(id: int) -> String:
 	var at := wave_of(id)
-	var drummer := AttackPick.drummer_of(recruitment, waves[at] as Array, id) if at >= 0 else 0
-	if at == active:
-		(waves[active] as Array).erase(id)
-		(waves[active] as Array).erase(drummer)
-		return ""
 	var trial := waves.duplicate(true)
+	var helper := 0
 	if at >= 0:
-		(trial[at] as Array).erase(id)
-		(trial[at] as Array).erase(drummer)
+		helper = AttackPick.helper_of(recruitment, waves[at] as Array, id)
+		var i := (trial[at] as Array).find(id)
+		if helper > 0:
+			(trial[at] as Array).remove_at(i + 1)
+		(trial[at] as Array).remove_at(i)
+	if at == active:
+		waves = trial
+		return ""
 	(trial[active] as Array).append(id)
-	if drummer > 0:
-		(trial[active] as Array).append(drummer)
+	if helper > 0:
+		(trial[active] as Array).append(helper)
 	var limit := AttackPick.waves_limit(recruitment, trial, limits)
 	if limit == AttackPick.Limit.AGE:
 		return Lang.t(FULL_HINT) % (active + 1)
@@ -452,14 +520,16 @@ func can_confirm() -> bool:
 
 
 func _activate(t: int) -> void:
-	if t >= Target.ROW:
+	if t >= Target.OPTION:
+		_choose(options(choosing)[t - Target.OPTION])
+	elif t >= Target.ROW:
 		var rows := page_ids()
-		var i := t - (Target.DRUM if t >= Target.DRUM else Target.ROW)
-		if i < rows.size():
-			var drum := t >= Target.DRUM and can_drum(rows[i])
-			var why := toggle_drum(rows[i]) if drum else toggle(rows[i])
-			if why.is_empty() and drum and AttackPick.drummer_of(recruitment, waves[active] as Array, rows[i]) > 0:
-				why = Lang.t(DRUM_ADDED) % UnitLook.own_name(recruitment.squad(rows[i]).unit)
+		var i := t - (Target.HELPER if t >= Target.HELPER else Target.ROW)
+		if i < rows.size() and t >= Target.HELPER and can_help(rows[i]):
+			choosing = rows[i]
+			hint.emit(Lang.t(CHOICE_HINT))
+		elif i < rows.size():
+			var why := toggle(rows[i])
 			hint.emit(why if not why.is_empty() else _idle_hint())
 	elif t >= Target.TAB and t < Target.TAB + waves.size():
 		_select_wave(t - Target.TAB)
@@ -487,6 +557,26 @@ func _activate(t: int) -> void:
 	queue_redraw()
 
 
+## Wybór wiersza `unit` w panelu pomocnika: udany zamyka panel, a nieudany zostawia go z komunikatem.
+func _choose(unit: int) -> void:
+	var why := set_helper(choosing, unit)
+	if not why.is_empty():
+		hint.emit(why)
+		return
+	hint.emit(_idle_hint() if unit < 0
+			else Lang.t(HELPER_ADDED) % [UnitTypes.unit_name(unit), UnitLook.own_name(recruitment.squad(choosing).unit)])
+	choosing = 0
+
+
+## Cel dotyku `p` przy otwartym wyborze pomocnika: wiersz albo NONE.
+func option_at(p: Vector2) -> int:
+	var n := options(choosing).size()
+	for i in n:
+		if option_rect(_view(), n, i).has_point(p):
+			return Target.OPTION + i
+	return Target.NONE
+
+
 # --- Dotyk -------------------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
@@ -502,8 +592,14 @@ func _input(event: InputEvent) -> void:
 	if touch.position.y < Hud.BAR_H or touch.position.y >= view.y - Hud.BAR_H:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, view, content_left, content_right, page_ids().size(), rows_order.size(),
-			limits[0], tents >= 0, unpaid_cost(), has_drums())
+	var t := option_at(touch.position) if choosing > 0 else target_at(touch.position, view, content_left, content_right,
+			page_ids().size(), rows_order.size(), limits[0], tents >= 0, unpaid_cost(), has_helpers())
+	if choosing > 0 and touch.pressed and not choice_rect(view, options(choosing).size()).has_point(touch.position):
+		choosing = 0  # dotknięcie obok panelu zamyka wybór
+		_pressed = Target.NONE
+		hint.emit(_idle_hint())
+		queue_redraw()
+		return
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -534,7 +630,7 @@ func _draw() -> void:
 		var s := recruitment.squad(rows[i]) if recruitment != null else null
 		if s != null:
 			_draw_tile(tile_rect(content_left, content_right, i, scroll), rows[i], s, _pressed == Target.ROW + i,
-					_pressed == Target.DRUM + i, age)
+					_pressed == Target.HELPER + i, age)
 	if scroll:
 		_draw_scroll(view, age)
 	if tents >= 0:
@@ -553,6 +649,8 @@ func _draw() -> void:
 	var marked := hint_rect(hint_target, view, content_left, content_right, limits[0], rows.size(), scroll)
 	if marked.has_area():
 		TutorialHints.draw_frame(self, marked, Time.get_ticks_msec())  # samouczek (#57)
+	if choosing > 0:
+		_draw_choice(view, age)
 
 
 ## Prostokąt celu `t` do podświetlenia przez samouczek (#57): zakładka, kafelek albo Dalej; pusty dla reszty
@@ -570,15 +668,15 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float, limit: i
 
 ## Kafelek oddziału `id`: w aktywnej fali jasny z numerem fali w kwadracie VALID, w innej fali ciemny, przygaszony,
 ## z numerem INK na ciemnym kwadracie, wolny ciemny z pustym kwadratem; po prawej kolejność wejścia w fali.
-func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, drum_pressed: bool, age: int) -> void:
+func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, helper_pressed: bool, age: int) -> void:
 	var at := wave_of(id)
 	var mine := at >= 0 and at == active
 	var other := at >= 0 and not mine
-	pressed = pressed or (drum_pressed and not can_drum(id))
+	pressed = pressed or (helper_pressed and not can_help(id))
 	PixelUi.frame(self, r, age, pressed, not mine and not pressed)
-	if at >= 0 and has_drums():
-		_draw_drum(drum_rect(r), id, AttackPick.drummer_of(recruitment, waves[at] as Array, id) > 0, drum_pressed, age)
-	var end := r.end.x - (DRUM_W if has_drums() else 0)
+	if at >= 0 and has_helpers():
+		_draw_helper(helper_rect(r), id, helper_pressed, age)
+	var end := r.end.x - (HELPER_W if has_helpers() else 0)
 	var col: Color = Palette.WOOD[3] if other else Palette.INK
 	var box := box_rect(r)
 	draw_rect(box, Palette.SHADOW)
@@ -593,15 +691,56 @@ func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, drum_pre
 			Palette.WOOD[3] if other else Palette.THATCH[2])
 
 
-## Bęben na kafelku (#1091): z Doboszem ikona na zielonym kwadracie, bez niego na ciemnym, a w oddziale, który Dobosza
-## teraz nie dostanie (inna fala, machina), nic.
-func _draw_drum(r: Rect2, id: int, assigned: bool, pressed: bool, age: int) -> void:
-	if not assigned and not can_drum(id):
+## Kwadrat pomocnika na kafelku (#1343): z pomocnikiem jego ikona na zielonym tle, bez niego plus na ciemnym, a w oddziale,
+## który pomocnika teraz nie dostanie (inna fala, nikt nie pasuje), nic.
+func _draw_helper(r: Rect2, id: int, pressed: bool, age: int) -> void:
+	var unit := helper_unit(id)
+	if unit < 0 and not can_help(id):
 		return
-	var box := Rect2(r.position + Vector2(floorf((r.size.x - BOX) / 2.0), floorf((r.size.y - BOX) / 2.0)), Vector2(BOX, BOX))
-	draw_rect(box, Palette.INK if pressed else Palette.SHADOW)
-	draw_rect(box.grow(-1), Palette.VALID if assigned else PixelUi.frame_ramp(age)[0])
-	PixelIcons.draw_unit(self, box.position + Vector2(3, 3), UnitTypes.Unit.DRUMMER)
+	var inset := Vector2(floorf((r.size.x - HELPER_BOX) / 2.0), floorf((r.size.y - HELPER_BOX) / 2.0))
+	var box := Rect2(r.position + inset, Vector2(HELPER_BOX, HELPER_BOX))
+	draw_rect(box, Palette.INK if pressed or id == choosing else Palette.SHADOW)
+	draw_rect(box.grow(-1), Palette.VALID if unit >= 0 else PixelUi.frame_ramp(age)[0])
+	if unit >= 0:
+		var pad := floorf((HELPER_BOX - PixelIcons.SIZE) / 2.0)
+		PixelIcons.draw_unit_badge(self, box.position + Vector2(pad, pad), unit)
+	else:
+		draw_rect(Rect2(box.position + Vector2(5, 3), Vector2(2, 6)), Palette.WOOD[3])
+		draw_rect(Rect2(box.position + Vector2(3, 5), Vector2(6, 2)), Palette.WOOD[3])
+
+
+## Wybór pomocnika oddziału `choosing` (#1343): na wierszu ikona, nazwa, co daje i ilu jest wolnych; bez wolnych przygaszony.
+func _draw_choice(view: Vector2, age: int) -> void:
+	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
+	var list := options(choosing)
+	var box := choice_rect(view, list.size())
+	PixelUi.panel(self, box, age)
+	PixelUi.ribbon(self, box, Lang.t(CHOICE_TITLE) % UnitLook.own_name(recruitment.squad(choosing).unit), age)
+	var now := helper_unit(choosing)
+	for i in list.size():
+		var unit := list[i]
+		var r := option_rect(view, list.size(), i)
+		var on := unit == now
+		PixelUi.frame(self, r, age, on or _pressed == Target.OPTION + i, not on)
+		var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+		if unit < 0:
+			PixelFont.draw_text(self, Vector2(r.position.x + CHOICE_NAME_X, text_y), Lang.t(NO_HELPER), Palette.INK)
+			continue
+		var free := AttackPick.free_helpers(recruitment, ids, waves, unit)
+		var usable := on or free > 0
+		PixelIcons.draw_unit_badge(self, r.position + Vector2(5, floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
+		PixelFont.draw_text(self, Vector2(r.position.x + CHOICE_NAME_X, text_y), UnitTypes.unit_name(unit),
+				Palette.INK if usable else Palette.WOOD[3])
+		PixelFont.draw_text(self, Vector2(r.position.x + CHOICE_TEXT_X, text_y), Lang.t(str(HELPER_TEXTS[unit])),
+				Palette.INK if on else (Palette.THATCH[2] if usable else Palette.WOOD[3]))
+		PixelFont.draw_right(self, r.end.x - 4, text_y, free_text(on, free), Palette.INK if usable else Palette.WOOD[3])
+
+
+## Prawy napis wiersza pomocnika: wybrany, ilu wolnych albo brak.
+static func free_text(on: bool, free: int) -> String:
+	if on:
+		return Lang.t(CHOSEN)
+	return Lang.t(FREE) % free if free > 0 else Lang.t(NONE_FREE)
 
 
 ## Wiersz namiotu medyka (#642): kwadrat wyboru z ptaszkiem, ikona, nazwa, ilu rannych wróci po wygranej i ile namiotów

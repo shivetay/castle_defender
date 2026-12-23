@@ -7,7 +7,7 @@ extends RefCounted
 ## Wszystko z odpowiedzi jest sprawdzane: plan i armia przyszły pierwotnie z klienta atakującego.
 
 const PATH := "/functions/v1/attack_replay"
-## Najwięcej oddziałów armii: fale ataku (#691) × wpisy fali w epoce VI razem z Doboszami (#1091).
+## Najwięcej oddziałów armii: fale ataku (#691) × wpisy fali w epoce VI razem z pomocnikami (#1343).
 const MAX_SQUADS := BattleConfig.ATTACK_WAVES * AttackPlan.MAX_WAVE_ENTRIES
 ## Najwięcej jednostek w oddziale z serwera (z zapasem; limit oddziału sprawdza serwer przy starcie).
 const MAX_COUNT := 1000

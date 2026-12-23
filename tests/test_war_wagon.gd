@@ -294,8 +294,8 @@ func test_server_migration_knows_war_wagon() -> bool:
 			and sql.contains("elsif v_unit = %d then" % AttackPlan.COVER_WAGON), "Osłona wozem w plan_techs_problem")
 	assert_true(sql.contains("COVER_WAGON_TECH = \"%s\"" % AttackPlan.COVER_WAGON_TECH)
 			and sql.contains("v_tech := '%s'" % AttackPlan.COVER_WAGON_TECH), "Osłona wozem po A25")
-	assert_true(sql.contains("COVER_ENGINES = %s" % str(AttackPlan.COVER_ENGINES))
-			and sql.contains("v_unit in (%d, %d)" % [AttackPlan.COVER_ENGINES[0], AttackPlan.COVER_ENGINES[1]]),
+	assert_true(sql.contains("COVER_ENGINES = [11, 22]")
+			and sql.contains("v_unit in (11, 22)"),
 			"Osłona Kota i Tarana zostaje")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains("to public"),
 			"bez uprawnień dla klienta")

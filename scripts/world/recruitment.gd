@@ -318,6 +318,31 @@ func apply_losses(ids: Array[int], alive: Array[int]) -> int:
 	return fallen
 
 
+## Id oddziałów zamku z `ids` bez powtórzeń: pomocnicy (#1343) z jednego oddziału to w bitwie osobne wpisy armii.
+static func distinct(ids: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	for id in ids:
+		if not out.has(id):
+			out.append(id)
+	return out
+
+
+## Ocalali każdego oddziału z distinct(ids) po ataku (#1343): `alive` jego wpisów armii razem i ci, którzy zostali w zamku
+## albo doszli w trakcie bitwy (jak with_trained). `army` to skład [rodzaj, liczba] ze startu, wpis po wpisie jak `ids`.
+func left_by_squad(ids: Array[int], army: Array, alive: Array[int]) -> Array[int]:
+	var out: Array[int] = []
+	for id in distinct(ids):
+		var sent := 0
+		var back := 0
+		for i in mini(ids.size(), mini(army.size(), alive.size())):
+			if ids[i] == id:
+				sent += int((army[i] as Array)[1])
+				back += alive[i]
+		var s := squad(id)
+		out.append(back + (maxi(0, s.count - sent) if s != null else 0))
+	return out
+
+
 ## Ocalali `alive` powiększeni o jednostki, które doszły do oddziałów `ids` po starcie bitwy (szkolenie skończone
 ## w jej trakcie). `army` to skład [rodzaj, liczba] ze startu: kto nie walczył, nie liczy się do poległych.
 func with_trained(ids: Array[int], army: Array, alive: Array[int]) -> Array[int]:
@@ -333,10 +358,12 @@ func with_trained(ids: Array[int], army: Array, alive: Array[int]) -> Array[int]
 func still_has(ids: Array[int], army: Array) -> bool:
 	if ids.size() != army.size():
 		return false
+	var used := {}
 	for i in ids.size():
 		var e := army[i] as Array
 		var s := squad(ids[i])
-		if s == null or s.unit != int(e[0]) or s.count < int(e[1]):
+		used[ids[i]] = int(used.get(ids[i], 0)) + int(e[1])
+		if s == null or s.unit != int(e[0]) or s.count < int(used[ids[i]]):
 			return false
 	return true
 
