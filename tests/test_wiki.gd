@@ -274,6 +274,8 @@ func test_unit_special_counters() -> bool:
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.CUIRASSIER))).contains("Pikinier jej nie łamie"), "Kirasjer: szarży nie łamie Pikinier (#1088)")
 	var uhlan := _text(_find(units, UnitTypes.unit_name(U.UHLAN)))
 	assert_true(uhlan.contains("Pikinier ją łamie") and uhlan.contains("Pościg") and not uhlan.contains("Strzał w ruchu"), "Ułan: szarża, pościg, bez strzału w ruchu (#1088)")
+	var drummer := _text(_find(units, UnitTypes.unit_name(U.DRUMMER)))
+	assert_true(drummer.contains("Bęben:") and drummer.contains("1 miejsce") and not drummer.contains("Dobrze bije"), "Dobosz: bęben, nie walczy (#1091)")
 	var musketeer := _text(_find(units, UnitTypes.unit_name(U.MUSKETEER)))
 	assert_true(musketeer.contains("Rozwija się z: %s." % UnitTypes.unit_name(U.ARQUEBUSIER)), "Muszkieter: następca Hakownika (#963)")
 	assert_true(musketeer.contains("Salwa oddziału:"), "Muszkieter: salwa oddziału (#1001)")
@@ -500,6 +502,7 @@ func test_class_entries() -> bool:
 			["Rakiety", "do 2 kratek"]]:
 		assert_true(_text(_find(classes, pair[0] as String)).contains(pair[1] as String), "hasło %s" % pair[0])
 	assert_true(_text(_find(classes, "Kolumna szturmowa")).contains("wyższym morale"), "hasło Kolumna szturmowa")
+	assert_true(_text(_find(classes, "Bęben w bitwie")).contains(UnitTypes.unit_name(U.DRUMMER)), "hasło Bęben w bitwie (#1091)")
 	var hunt := _text(_find(classes, "Pościg za strzelcami"))
 	assert_true(hunt.contains(UnitTypes.unit_name(U.UHLAN)) and hunt.contains(UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN)), "hasło Pościg za strzelcami (#1088)")
 	var harrier := _text(_find(classes, "Strzał w ruchu"))

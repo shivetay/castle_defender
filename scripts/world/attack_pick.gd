@@ -11,8 +11,11 @@ extends RefCounted
 ## stoi w garnizonie, wypada; oddział, którego gracz na ekranie jeszcze nie widział (np. świeżo wyszkolona
 ## balista), dochodzi na koniec pierwszej fali od 2., w której się mieści. Pusta fala w środku znika. Bez wyboru
 ## oddziały w kolejności zamku wypełniają tylko 1. falę, a resztę gracz przydziela sam.
+##
+## Dobosz (#1091, ADR 0230) stoi na liście fali zaraz za oddziałem, do którego gracz go przydzielił. Nie zajmuje miejsca
+## w limicie oddziałów, w fali jest ich najwyżej BattleConfig.MAX_WAVE_DRUMMERS, a sam do wyprawy nie dochodzi.
 
-enum Limit { OK, AGE, ARMY, FOOD, LEGACY, UNPAID }
+enum Limit { OK, AGE, ARMY, FOOD, LEGACY, UNPAID, DRUMMERS }
 
 ## Komunikaty, gdy zaznaczenie kolejnego oddziału przekroczyłoby limit (pasek HUD, font 8 px). O pełnej fali
 ## (Limit.AGE) mówi ArmyPicker.FULL_HINT z jej numerem.
@@ -21,6 +24,7 @@ const LIMIT_MESSAGES: Dictionary = {
 	Limit.FOOD: "Brak żywności: odznacz inny oddział",
 	Limit.LEGACY: "Najwyżej 1 oddział dziedzictwa",
 	Limit.UNPAID: "Machina nieopłacona: najpierw Opłać",
+	Limit.DRUMMERS: "Najwyżej 2 Doboszów w jednej fali",
 }
 ## Zabezpieczenie zapisu: więcej id (w jednej liście) nie wczytujemy.
 const MAX_IDS := 64
@@ -67,8 +71,11 @@ static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) 
 	var legacy := 0
 	var machines: Dictionary = {}
 	for wave: Array in w:
-		if wave.size() > limits[0]:
+		var drums := wave.reduce(func(n: int, id: int) -> int: return n + (1 if is_drummer(recruitment, id) else 0), 0) as int
+		if wave.size() - drums > limits[0]:
 			return Limit.AGE
+		if drums > BattleConfig.MAX_WAVE_DRUMMERS:
+			return Limit.DRUMMERS
 		for id: int in wave:
 			var s := recruitment.squad(id)
 			if s == null:
@@ -88,6 +95,18 @@ static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) 
 	if Rulers.upkeep(upkeep, recruitment.ruler) > limits[2]:
 		return Limit.FOOD
 	return Limit.OK
+
+
+## Czy oddział `id` to Dobosz (#1091).
+static func is_drummer(recruitment: Recruitment, id: int) -> bool:
+	var s := recruitment.squad(id)
+	return s != null and AttackPlan.is_drummer(s.unit)
+
+
+## Dobosz przydzielony do oddziału `id` w fali `wave` (stoi zaraz za nim) albo 0.
+static func drummer_of(recruitment: Recruitment, wave: Array, id: int) -> int:
+	var i := wave.find(id)
+	return int(wave[i + 1]) if i >= 0 and i + 1 < wave.size() and is_drummer(recruitment, int(wave[i + 1])) else 0
 
 
 static func limit_message(limit: int) -> String:
@@ -126,16 +145,22 @@ func resolve_waves(recruitment: Recruitment, skip: Array[int], limits: Array[int
 	var w := empty_waves()
 	if has_choice():
 		for i in waves.size():
-			for id: int in waves[i] as Array:
-				_try_add(recruitment, avail, w, i, id, limits)
+			var picked := waves[i] as Array
+			for k in picked.size():
+				# Dobosz tylko za swoim oddziałem: gdy oddział wypadł z wyprawy, Dobosz zostaje w zamku
+				if is_drummer(recruitment, int(picked[k])) and (k == 0 or (w[i] as Array).is_empty() \
+						or (w[i] as Array)[-1] != picked[k - 1] or is_drummer(recruitment, int(picked[k - 1]))):
+					continue
+				_try_add(recruitment, avail, w, i, int(picked[k]), limits)
 		w = filled_waves(w.filter(func(ids: Array) -> bool: return not ids.is_empty()))
 		if not (w[0] as Array).is_empty():
 			for id in avail:
-				if not offered.has(id):
+				if not offered.has(id) and not is_drummer(recruitment, id):
 					_add_reserve(recruitment, avail, w, id, limits)
 	if (w[0] as Array).is_empty():
 		for id in avail:
-			_try_add(recruitment, avail, w, 0, id, limits)
+			if not is_drummer(recruitment, id):
+				_try_add(recruitment, avail, w, 0, id, limits)
 	return w
 
 

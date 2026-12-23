@@ -110,6 +110,8 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: A
 	show_plan = true
 	fit_plan(plan, squads.size(), AttackPlan.units_of(squads), waves)
 	selected = clampi(selected, 1, maxi(1, wave_span(1).y))
+	if AttackPlan.drummer_at(AttackPlan.units_of(squads), selected):
+		selected -= 1  # Dobosz nie ma kafelka, wybrany jest jego oddział
 	visible = true
 	queue_redraw()
 
@@ -134,10 +136,10 @@ static func terrain_age(target: BotCastle) -> int:
 ## Dopasowuje plan do `count` oddziałów w falach `wave_sizes` (bez nich jedna fala): rozkazy zostają przy swoich falach
 ## (AttackPlan.refit), a każdy oddział 1. fali ma rozkaz. Z `units` rozkaz, którego jednostka oddziału nie umie wykonać
 ## (np. inny skład armii), wraca do domyślnego manewru jednostki (Szturm, a dla Wozu Tabor, #235), a rozkaz rezerwy taki
-## sam jak odziedziczony po 1. fali wypada (ADR 0176).
+## sam jak odziedziczony po 1. fali wypada (ADR 0176). Dobosz (#1091) rozkazu nie ma: idzie przy swoim oddziale.
 static func fit_plan(p: AttackPlan, count: int, units: Array[int] = [], wave_sizes: Array[int] = []) -> void:
 	var sizes := wave_sizes if not wave_sizes.is_empty() else ([count] as Array[int])
-	p.refit(sizes)
+	p.refit(sizes, units)
 	for o in p.orders:
 		var span := AttackPlan.wave_span(sizes, AttackPlan.wave_at(sizes, o.squad))
 		if o.squad <= units.size() and not AttackPlan.unit_can(o.manoeuvre, units[o.squad - 1]):
@@ -149,7 +151,7 @@ static func fit_plan(p: AttackPlan, count: int, units: Array[int] = [], wave_siz
 		if not AttackPlan.uses_escort(o.manoeuvre):
 			o.escort = 0
 	for i in range(1, sizes[0] + 1):
-		if p.order_for(i) == null:
+		if p.order_for(i) == null and not AttackPlan.drummer_at(units, i):
 			p.add(i, AttackPlan.default_manoeuvre(units[i - 1] if i <= units.size() else -1))
 	if units.size() < count:
 		return
@@ -183,6 +185,17 @@ func wave_span(of_wave: int) -> Vector2i:
 	return AttackPlan.wave_span(_wave_sizes(), of_wave)
 
 
+## Oddziały fali `of_wave`, które mają kafelek i rozkaz: wszystkie poza Doboszami (#1091).
+func tile_squads(of_wave: int) -> Array[int]:
+	var span := wave_span(of_wave)
+	var units := AttackPlan.units_of(squads)
+	var out: Array[int] = []
+	for squad in range(span.x, span.y + 1):
+		if not AttackPlan.drummer_at(units, squad):
+			out.append(squad)
+	return out
+
+
 ## Czy oddział `squad` wchodzi z obozu 2 (ADR 0171), jak w bitwie (Battle._from_second).
 func from_second(squad: int) -> bool:
 	return bot != null and bot.spawn2 != AttackSide.NONE and plan.enters_second(squad, AttackPlan.wave_at(_wave_sizes(), squad))
@@ -209,14 +222,15 @@ func order_of(squad: int) -> AttackPlan.Order:
 
 ## Czy oddział `squad` z rezerwy nie ma własnego rozkazu i walczy według 1. fali (ADR 0176).
 func inherits(squad: int) -> bool:
-	return plan != null and AttackPlan.wave_at(_wave_sizes(), squad) > 1 and plan.order_for(squad) == null
+	return plan != null and AttackPlan.wave_at(_wave_sizes(), squad) > 1 and plan.order_for(squad) == null \
+			and not AttackPlan.drummer_at(AttackPlan.units_of(squads), squad)
 
 
 ## Opis oddziału rezerwy bez własnego rozkazu: po kim bierze rozkaz albo co zrobi bez wzoru w 1. fali.
 func inherited_text(squad: int) -> String:
 	var from := plan.source_for(squad, AttackPlan.units_of(squads), _wave_sizes()[0])
 	if from > 0:
-		return Lang.t("Jak oddział %d z fali 1") % from
+		return Lang.t("Jak oddział %d z fali 1") % AttackPlan.local_number(_wave_sizes(), from, AttackPlan.units_of(squads))
 	return Lang.t("Bez trasy: stoi w obozie") if unit_of(squad) == UnitTypes.Unit.WAGON else Lang.t("Bez rozkazu: szturm Donżonu")
 
 
@@ -303,15 +317,16 @@ func unit_of(squad: int) -> int:
 	return int((squads[squad - 1] as Array)[0]) if squad >= 1 and squad <= squads.size() else -1
 
 
-## Następny start: od razu → po 10, 20, 30 s → po zadaniu oddziału `first`..`last` swojej fali (bez siebie) → od razu.
-static func next_start(o: AttackPlan.Order, last: int, first: int = 1) -> void:
+## Następny start: od razu → po 10, 20, 30 s → po zadaniu oddziału `first`..`last` swojej fali (bez siebie i Doboszów
+## z `units`) → od razu.
+static func next_start(o: AttackPlan.Order, last: int, first: int = 1, units: Array[int] = []) -> void:
 	var options: Array[Vector2i] = [Vector2i(AttackPlan.Start.NOW, 0)]
 	for s in START_SECONDS:
 		# Wóz i tak czeka WAGON_DELAY_S sekund: krótsze czasy nic by nie zmieniły (#235)
 		if o.manoeuvre != AttackPlan.Manoeuvre.CONVOY or s > AttackPlan.WAGON_DELAY_S:
 			options.append(Vector2i(AttackPlan.Start.AFTER_SECONDS, s))
 	for i in range(first, last + 1):
-		if i != o.squad:
+		if i != o.squad and not AttackPlan.drummer_at(units, i):
 			options.append(Vector2i(AttackPlan.Start.AFTER_SQUAD, i))
 	var cur := options.find(Vector2i(o.start, o.start_value if o.start != AttackPlan.Start.NOW else 0))
 	var nxt := options[(cur + 1) % options.size()]
@@ -441,14 +456,15 @@ static func new_target(p: AttackPlan) -> void:
 
 
 ## Start rozkazu na pasku. Wóz (#235) rusza najwcześniej po AttackPlan.WAGON_DELAY_S sekundach,
-## więc krótszy czas pokazuje się jako to opóźnienie. `first`: pierwszy oddział fali, od którego liczą się numery.
-static func start_text(o: AttackPlan.Order, first: int = 1) -> String:
+## więc krótszy czas pokazuje się jako to opóźnienie. `first`: pierwszy oddział fali, od którego liczą się numery
+## (z `units` bez Doboszów, AttackPlan.slots_in).
+static func start_text(o: AttackPlan.Order, first: int = 1, units: Array[int] = []) -> String:
 	var wagon := o.manoeuvre == AttackPlan.Manoeuvre.CONVOY
 	match o.start:
 		AttackPlan.Start.AFTER_SECONDS:
 			return Lang.t("po %d s") % (maxi(o.start_value, AttackPlan.WAGON_DELAY_S) if wagon else o.start_value)
 		AttackPlan.Start.AFTER_SQUAD:
-			return Lang.t("po oddz. %d") % (o.start_value - first + 1)
+			return Lang.t("po oddz. %d") % AttackPlan.slots_in(units, first, o.start_value)
 	return Lang.t("po %d s") % AttackPlan.WAGON_DELAY_S if wagon else Lang.t("od razu")
 
 
@@ -456,16 +472,16 @@ static func retreat_text(percent: int) -> String:
 	return Lang.t("nigdy") if percent <= 0 else Lang.t("%d%% strat") % percent
 
 
-## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót]; `first` jak w start_text.
-static func describe(o: AttackPlan.Order, first: int = 1) -> Array[String]:
+## Opis rozkazu na pasku nad oddziałami: [manewr, start i odwrót]; `first` i `units` jak w start_text.
+static func describe(o: AttackPlan.Order, first: int = 1, units: Array[int] = []) -> Array[String]:
 	var name := Lang.t(AttackPlan.MANOEUVRE_NAMES[o.manoeuvre])
 	if o.manoeuvre == AttackPlan.Manoeuvre.COVER and o.escort > 0:
-		name = Lang.t("Osłona oddziału %d") % (o.escort - first + 1)
+		name = Lang.t("Osłona oddziału %d") % AttackPlan.slots_in(units, first, o.escort)
 	elif o.manoeuvre == AttackPlan.Manoeuvre.SIEGE and o.escort > 0:
-		name = Lang.t("Wieża oddziału %d") % (o.escort - first + 1)
+		name = Lang.t("Wieża oddziału %d") % AttackPlan.slots_in(units, first, o.escort)
 	elif o.manoeuvre == AttackPlan.Manoeuvre.RANGED and o.hold != AttackPlan.NO_TARGET:
 		name = Lang.t(MANUAL_HOLD_NAME)
-	return [name, Lang.t("Start: %s  Odwrót: %s") % [start_text(o, first), retreat_text(o.retreat_percent)]]
+	return [name, Lang.t("Start: %s  Odwrót: %s") % [start_text(o, first, units), retreat_text(o.retreat_percent)]]
 
 
 ## Zasięg jednostki `unit` w kratkach, jak w bitwie (Battle.range_of): łucznicy z badaniem A2
@@ -792,4 +808,5 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 		PlanMarks.zone(self, hold_rect(hold, bot.grid.terrain.size), Palette.VALID, 0.35 * col.a)
 		if cells.size() < 2:
 			return
-	PlanMarks.route(self, cells, o.waypoints, AttackPlan.local_number(_wave_sizes(), o.squad), col)
+	PlanMarks.route(self, cells, o.waypoints,
+			AttackPlan.local_number(_wave_sizes(), o.squad, AttackPlan.units_of(squads)), col)

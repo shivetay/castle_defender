@@ -223,6 +223,12 @@ w sekcji „Następny etap”.
   miecz; utrzymanie 4/h, udźwig 10). Pułkownik jazdy wzmacnia obu, Rotmistrz najemny tylko Ułana. Wiki ma hasło „Pościg
   za strzelcami”. Migracja `uhlan_cuirassier` uczy serwer A28 i jednostek 60 i 61 i odrzuca atak z nimi z wersji symulacji
   starszej niż 0.30.0 (wgrywa CI po merge'u). Liczby tymczasowe.
+- Dobosz i bęben (#1091, ADR 0230): jednostka specjalna z Kwater po A59 Bębny wojskowe (wymaga U8), 15 żywności i 1 bęben,
+  a bęben robi Rymarz od poziomu VI.1 (2 skóra i 2 drewno, 2/h). W Składzie wyprawy bęben na kafelku oddziału przydziela mu Dobosza:
+  najwyżej jednego na oddział i dwóch na falę, poza limitem oddziałów fali. Dobosz idzie za swoim oddziałem, nie walczy i daje swoim
+  do 3 kratek +20% szybkości ataku i morale (bez machin, dział i wozów, dwa bębny się nie sumują). Tylko atak. Migracja `drummer`
+  uczy serwer jednostki 62, towaru 48 i A59, sprawdza przydział i odrzuca Dobosza z wersji symulacji starszej niż 0.30.0 (wgrywa CI
+  po merge'u). Liczby tymczasowe.
 - Artyleria epoki VI (#1089, ADR 0184), szkoli ją Prochownia: Działo 12-funtowe (A14, z bliska kartacze 3×3), Haubica (A18,
   granaty za mury), Artyleria konna (A20) i Rakiety (A37, rozrzut z seeda bitwy, podpalają drewno). Działa epoki VI rozstawiają
   się 4 s po każdym ruchu, z A20 2 s. Manewr Bombardowanie: Haubica bije wskazany budynek za murami, aż padnie. W donżon Haubica

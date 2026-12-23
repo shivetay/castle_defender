@@ -275,3 +275,112 @@ func test_icons_and_texts() -> bool:
 			"ikony są niepowtarzalne")
 	assert_true(PixelFont.text_width(UnitTypes.SHORT_NAMES[U.DRUMMER]) <= 60, "krótka nazwa mieści się na kafelku")
 	return true
+
+
+# --- Skład wyprawy i plan ataku --------------------------------------------------------------------
+
+func _picker(rec: Recruitment, selected: Array, caps: Array[int]) -> ArmyPicker:
+	var p := ArmyPicker.new()
+	p.open(rec, rec.attack_ids(), selected, caps)
+	return p
+
+
+## Bęben na kafelku przydziela Dobosza zaraz za oddziałem; Dobosz nie ma kafelka ani miejsca w limicie fali.
+func test_picker_assigns_drummer_to_squad() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 5)
+	var b := rec.add_squad(U.AXE_WARRIOR, 5)
+	var gun := rec.add_squad(U.BALLISTA, 1)
+	var d := rec.add_squad(U.DRUMMER, 1)
+	var p := _picker(rec, [[a, b]], [2, 60, 200] as Array[int])
+	assert_true(p.has_drums() and not p.rows_order.has(d), "Dobosz bez kafelka")
+	assert_true(p.can_drum(a) and not p.can_drum(gun), "machina i wolny oddział bez bębna")
+	assert_eq(p.toggle_drum(a), "", "mieści się mimo pełnej fali")
+	assert_eq(p.waves[0], [a, d, b], "zaraz za oddziałem")
+	assert_eq([p.order_of(b), p.squads_in(p.waves[0] as Array)], [2, 2], "numer i licznik bez Dobosza")
+	assert_eq(p.toggle_drum(b), Lang.t(ArmyPicker.NO_DRUMMER), "Dobosz jest jeden")
+	assert_eq(p.toggle_drum(a), "", "drugie dotknięcie zabiera")
+	assert_eq(p.waves[0], [a, b], "bez Dobosza")
+	p.free()
+	return true
+
+
+## Dobosz idzie z oddziałem do innej fali i wypada razem z nim.
+func test_picker_moves_drummer_with_squad() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 5)
+	var b := rec.add_squad(U.AXE_WARRIOR, 5)
+	var d := rec.add_squad(U.DRUMMER, 1)
+	var p := _picker(rec, [[a, d, b]], [3, 60, 200] as Array[int])
+	p.active = 1
+	assert_eq(p.toggle(a), "", "do 2. fali")
+	assert_eq([p.waves[0], p.waves[1]], [[b], [a, d]], "razem z Doboszem")
+	p.toggle(a)
+	assert_eq([p.waves[1], p.wave_of(d)], [[], -1], "oba wolne")
+	p.free()
+	return true
+
+
+## Najwyżej 2 Doboszów w fali; w drugiej fali mogą iść następni.
+func test_two_drummers_per_wave() -> bool:
+	var rec := Recruitment.new()
+	var men: Array[int] = []
+	for i in 4:
+		men.append(rec.add_squad(U.AXE_WARRIOR, 5))
+	for i in 3:
+		rec.add_squad(U.DRUMMER, 1)
+	var p := _picker(rec, [[men[0], men[1], men[2]], [men[3]]], [3, 90, 300] as Array[int])
+	assert_eq([p.toggle_drum(men[0]), p.toggle_drum(men[1])], ["", ""], "dwóch wchodzi")
+	assert_eq(p.toggle_drum(men[2]), AttackPick.limit_message(AttackPick.Limit.DRUMMERS), "trzeci nie")
+	p.active = 1
+	assert_eq(p.toggle_drum(men[3]), "", "w 2. fali tak")
+	p.free()
+	return true
+
+
+## Zapisany wybór: Dobosz sam nie dochodzi, a bez swojego oddziału zostaje w zamku i nie przechodzi na sąsiada.
+func test_pick_keeps_drummer_with_its_squad() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 5)
+	var b := rec.add_squad(U.AXE_WARRIOR, 4)
+	var d := rec.add_squad(U.DRUMMER, 1)
+	var limits: Array[int] = [5, 60, 200]
+	var pick := AttackPick.new()
+	assert_eq(pick.resolve_waves(rec, [], limits)[0], [a, b], "domyślny skład bez Dobosza")
+	pick.choose([[a, b, d]], rec.attack_ids())
+	pick = AttackPick.from_dict(pick.to_dict())
+	assert_eq(pick.resolve_waves(rec, [], limits)[0], [a, b, d], "po zapisie dalej przy oddziale")
+	assert_eq(pick.resolve_waves(rec, [b] as Array[int], limits)[0], [a], "oddział w garnizonie: Dobosz zostaje")
+	pick.choose([[a, b]], [a, b] as Array[int])
+	assert_true(not pick.resolve_waves(rec, [], limits).any(func(w: Array) -> bool: return w.has(d)), "nowy Dobosz nie jest rezerwą")
+	return true
+
+
+## Plan: Dobosz nie ma kafelka, numeru ani rozkazu, a przydzielenie go nie przesuwa rozkazów na inne oddziały.
+func test_planner_skips_drummers() -> bool:
+	var plan := AttackPlan.new()
+	var planner := AttackPlanner.new()
+	planner.textures = BuildingTextures.new()
+	var bot := BotRoster.generate(0)
+	planner.open(bot, plan, [[U.AXE_WARRIOR, 5], [U.SPEARMAN, 5]], [2] as Array[int], 5)
+	plan.order_for(2).retreat_percent = 50
+	plan.order_for(2).start = AttackPlan.Start.AFTER_SQUAD
+	plan.order_for(2).start_value = 1
+	plan = AttackPlan.from_dict(plan.to_dict())
+	planner.selected = 2
+	planner.open(bot, plan, [[U.AXE_WARRIOR, 5], [U.DRUMMER, 1], [U.SPEARMAN, 5]], [3] as Array[int], 5)
+	var units := AttackPlan.units_of(planner.squads)
+	assert_eq(planner.tile_squads(1), [1, 3] as Array[int], "kafelki bez Dobosza")
+	assert_eq(planner.selected, 1, "wybrany jest oddział, nie Dobosz")
+	assert_true(plan.order_for(2) == null, "Dobosz bez rozkazu")
+	assert_eq([plan.order_for(3).retreat_percent, plan.order_for(3).start_value], [50, 1], "rozkaz został przy oddziale")
+	assert_eq(AttackPlan.local_number(planner.waves, 3, units), 2, "numer bez Dobosza")
+	assert_eq(plan.problem(3, 5, planner.research, units, planner.waves), "", "plan można wysłać")
+	for i in 6:
+		AttackPlanner.next_start(plan.order_for(1), 3, 1, units)
+		assert_true(plan.order_for(1).start != AttackPlan.Start.AFTER_SQUAD or plan.order_for(1).start_value == 3, "nie czeka na Dobosza")
+	plan = AttackPlan.from_dict(plan.to_dict())
+	planner.open(bot, plan, [[U.AXE_WARRIOR, 5], [U.SPEARMAN, 5]], [2] as Array[int], 5)
+	assert_eq(plan.order_for(2).retreat_percent, 50, "po zabraniu Dobosza rozkaz wraca na swoje miejsce")
+	planner.free()
+	return true

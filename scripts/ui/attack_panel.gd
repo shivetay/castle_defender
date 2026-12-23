@@ -284,8 +284,8 @@ static func column_button_rect(right: float, i: int) -> Rect2:
 ## i manewr, np. „1. Topornik: Szturm frontalny”. Liczbę jednostek pokazuje kafelek. `inherited`: opis zamiast manewru
 ## dla oddziału rezerwy bez własnego rozkazu (AttackPlanner.inherited_text).
 static func info_title(o: AttackPlan.Order, squads: Array, first: int = 1, inherited: String = "") -> String:
-	var manoeuvre: String = inherited if not inherited.is_empty() else AttackPlanner.describe(o, first)[0]
-	var n := o.squad - first + 1
+	var manoeuvre: String = inherited if not inherited.is_empty() else AttackPlanner.describe(o, first, AttackPlan.units_of(squads))[0]
+	var n := AttackPlan.slots_in(AttackPlan.units_of(squads), first, o.squad)
 	if o.squad < 1 or o.squad > squads.size():
 		return "%d. %s" % [n, manoeuvre]
 	var unit := int((squads[o.squad - 1] as Array)[0])
@@ -293,11 +293,11 @@ static func info_title(o: AttackPlan.Order, squads: Array, first: int = 1, inher
 
 
 ## Start i odwrót po prawej w opisie; gdy nie mieszczą się w `room` px obok nazwy, odwrót bez słowa „strat”.
-static func info_right(o: AttackPlan.Order, room: int, first: int = 1) -> String:
-	var full: String = AttackPlanner.describe(o, first)[1]
+static func info_right(o: AttackPlan.Order, room: int, first: int = 1, units: Array[int] = []) -> String:
+	var full: String = AttackPlanner.describe(o, first, units)[1]
 	if PixelFont.text_width(full) <= room or o.retreat_percent <= 0:
 		return full
-	return Lang.t("Start: %s  Odwrót: %d%%") % [AttackPlanner.start_text(o, first), o.retreat_percent]
+	return Lang.t("Start: %s  Odwrót: %d%%") % [AttackPlanner.start_text(o, first, units), o.retreat_percent]
 
 
 ## Stan rozkazu oddziału `squad` na kafelku (#673): 1 gotowy (ma cel i nie ma problemu), -1 problem
@@ -308,10 +308,11 @@ static func order_state(o: AttackPlan.Order, squad_count: int, age: int, researc
 		return 0
 	var one := AttackPlan.new()
 	one.orders.append(o)
-	# tylko jednostka tego oddziału: reguły całego planu (np. Wóz bez rozkazu) nie barwią cudzych kafelków
+	# tylko jednostka tego oddziału: reguły całego planu (np. Wóz bez rozkazu) nie barwią cudzych kafelków;
+	# Dobosze zostają, bo nie liczą się do limitu fali
 	var own: Array[int] = []
 	for i in units.size():
-		own.append(units[i] if i == o.squad - 1 else -1)
+		own.append(units[i] if i == o.squad - 1 or AttackPlan.is_drummer(units[i]) else -1)
 	if not one.problem(squad_count, age, research, own, waves).is_empty():
 		return -1
 	return 1 if o.target != AttackPlan.NO_TARGET else 0
@@ -449,10 +450,11 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 
 
 func _target_under(at: Vector2) -> int:
-	return target_at(at, get_viewport_rect().size, content_left, content_right, _wave_squads().size(), planner.wave_count())
+	return target_at(at, get_viewport_rect().size, content_left, content_right, planner.tile_squads(planner.wave()).size(),
+			planner.wave_count())
 
 
-## Oddziały wybranej fali: kafelki panelu oraz siła i łup na karcie.
+## Oddziały wybranej fali do siły i łupu na karcie, także Dobosze, którzy kafelka nie mają (AttackPlanner.tile_squads).
 func _wave_squads() -> Array:
 	var span := planner.wave_span(planner.wave())
 	return planner.squads.slice(span.x - 1, span.y)
@@ -621,7 +623,7 @@ func activate(t: int) -> void:
 	if t >= Target.SQUAD:
 		picking = false
 		var n := t - Target.SQUAD + 1
-		planner.selected = planner.wave_span(planner.wave()).x + n - 1
+		planner.selected = planner.tile_squads(planner.wave())[n - 1]
 		changed.emit(Lang.t("Oddział %d: %s") % [n, Lang.t(AttackPlanner.HINT)])
 		return
 	if t >= Target.WAVE:
@@ -652,15 +654,16 @@ func activate(t: int) -> void:
 	if o == null:
 		return
 	var span := planner.wave_span(planner.wave())
+	var units := AttackPlan.units_of(planner.squads)
 	match t:
 		Target.MANOEUVRE:
 			picking = not picking
 			pick_page = 0
-			hint.emit(Lang.t("Oddział %d: wybierz manewr") % (o.squad - span.x + 1) if picking else Lang.t(AttackPlanner.HINT))
+			hint.emit(Lang.t("Oddział %d: wybierz manewr") % AttackPlan.slots_in(units, span.x, o.squad) if picking else Lang.t(AttackPlanner.HINT))
 		Target.START:
 			o = planner.edit()
-			AttackPlanner.next_start(o, span.y, span.x)
-			changed.emit(Lang.t("Start: %s") % AttackPlanner.start_text(o, span.x))
+			AttackPlanner.next_start(o, span.y, span.x, units)
+			changed.emit(Lang.t("Start: %s") % AttackPlanner.start_text(o, span.x, units))
 		Target.RETREAT:
 			o = planner.edit()
 			o.retreat_percent = AttackPlanner.next_retreat(o.retreat_percent)
@@ -785,7 +788,7 @@ func choose(m: int) -> void:
 		o.target = AttackPlan.NO_TARGET  # Bombardowanie (#1089) nie bierze donżonu z poprzedniego manewru
 	picking = false
 	planner.settle(true)
-	changed.emit(AttackPlanner.describe(o, planner.wave_span(planner.wave()).x)[0])
+	changed.emit(AttackPlanner.describe(o, planner.wave_span(planner.wave()).x, AttackPlan.units_of(planner.squads))[0])
 
 
 func _draw() -> void:
@@ -803,6 +806,7 @@ func _draw() -> void:
 		_draw_side()
 	var o := planner.order()
 	var span := planner.wave_span(planner.wave())
+	var units := AttackPlan.units_of(planner.squads)
 	PixelUi.panel(self, panel_rect(view, content_left, content_right), PixelUi.theme_age)
 	if planner.wave_count() > 1:
 		for i in planner.wave_count():
@@ -815,17 +819,20 @@ func _draw() -> void:
 		PixelFont.draw_text(self, info.position + Vector2(2, 1), title, Palette.INK)
 		if inherited.is_empty():
 			PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1,
-					info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title), span.x), Palette.THATCH[2])
-	var units := AttackPlan.units_of(planner.squads)
-	var tiles := _wave_squads()
+					info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title), span.x, units), Palette.THATCH[2])
+	var tiles := planner.tile_squads(planner.wave())
 	var step := squad_step(content_left, content_right, tiles.size())
 	for i in tiles.size():
-		var sq: Array = tiles[i]
-		var state := order_state(planner.plan.order_for(span.x + i) if planner.plan != null else null, planner.squads.size(),
+		var squad := tiles[i]
+		var sq: Array = planner.squads[squad - 1]
+		var state := order_state(planner.plan.order_for(squad) if planner.plan != null else null, planner.squads.size(),
 				planner.age, planner.research, units, planner.waves)
-		draw_squad_tile(self, squad_rect(view, content_left, i, step), int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
-				_pressed == Target.SQUAD + i or planner.selected == span.x + i, state != 0,
+		var tile := squad_rect(view, content_left, i, step)
+		draw_squad_tile(self, tile, int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
+				_pressed == Target.SQUAD + i or planner.selected == squad, state != 0,
 				Palette.VALID if state > 0 else Palette.ACCENT)
+		if AttackPlan.drummer_at(units, squad + 1):
+			PixelIcons.draw_unit_badge(self, Vector2(tile.end.x - PixelIcons.SIZE - 1, tile.position.y - 1), units[squad])  # Dobosz (#1091)
 	if picking:
 		_draw_picker()
 	elif bubble:
@@ -899,7 +906,7 @@ func _draw_picker() -> void:
 	var box := picker_box(content_left, content_right, picks.size())
 	var unit := planner.unit_of(o.squad)
 	PixelUi.panel(self, box, theme)
-	PixelUi.ribbon(self, box, picker_title(AttackPlan.local_number(planner.waves, o.squad), unit), theme)
+	PixelUi.ribbon(self, box, picker_title(AttackPlan.local_number(planner.waves, o.squad, AttackPlan.units_of(planner.squads)), unit), theme)
 	var pages := page_count(_all_picks().size())
 	for row in picks.size():
 		var m := picks[row]
