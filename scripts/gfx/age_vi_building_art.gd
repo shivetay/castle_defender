@@ -1,12 +1,12 @@
 class_name AgeViBuildingArt
 extends RefCounted
-## Budowle epoki VI (#1085, ADR 0180) w rzucie z góry, w stylu budowli epoki V (AgeVBuildingArt): światło z lewej góry,
+## Budowle epoki VI (#1085, ADR 0180; Sztab: #1086, ADR 0231) w rzucie z góry, w stylu budowli epoki V (AgeVBuildingArt): światło z lewej góry,
 ## kolory z palety epoki VI (świeża darń, ciepły wapień) i ciemnych brązów wspólnych z epokami I–V, faktura
 ## z PixelCanvas.hash2. Stoją tylko od poziomu 26, więc mają własny rysunek na każdym poziomie VI.1–VI.5 (poziom w epoce
 ## 1–5). Stany zniszczeń, obrys i gruz dokłada BuildingArt.
 
 const KINDS: Array[int] = [BuildingTypes.Kind.GLACIS, BuildingTypes.Kind.CASEMATE, BuildingTypes.Kind.REDOUBT,
-		BuildingTypes.Kind.LUNETTE]
+		BuildingTypes.Kind.LUNETTE, BuildingTypes.Kind.HEADQUARTERS]
 ## Bok rysunku budynku 2×2 w pikselach.
 const SIZE := 16
 ## Wysokość lica Kazamaty od południa (px): na nim są strzelnice dział.
@@ -29,6 +29,8 @@ static func draw(img: Image, kind: int, level: int, mask: int) -> void:
 			_draw_redoubt(img, level)
 		BuildingTypes.Kind.LUNETTE:
 			_draw_lunette(img, level, mask)
+		BuildingTypes.Kind.HEADQUARTERS:
+			_draw_headquarters(img, level)
 
 
 ## Stok (1×1) z góry: gładki nasyp z darni, jasny od północy i zachodu, w cieniu od południa i wschodu; sąsiednie
@@ -214,3 +216,43 @@ static func _lunette_pixel(m: PackedByteArray, dir: Vector2i, level: int, x: int
 	if level >= 3:
 		return Palette.TIMBER[3] if y % 2 == 0 else Palette.TIMBER[2]
 	return Palette.EARTH[2] if (x + y) % 2 == 1 else Palette.EARTH[3]
+
+
+## Sztab (2×2) z góry: reprezentacyjny dom z ciepłego wapienia pod czterospadowym łupkiem, z ryzalitem nad drzwiami
+## i placem apelowym od południa. Poziomy w epoce: 1 dom i ubity plac, 2 kominy i drugie okno, 3 dwa
+## bębny na placu, 4 wapienne słupki bramne i jasny gzyms okapu, 5 wieżyczka z proporcem epoki VI.
+static func _draw_headquarters(img: Image, level: int) -> void:
+	HouseKit.roof(img, Rect2i(1, 1, 14, 8), HouseKit.Roof.HIP, Palette.ROOF_SLATE, HouseKit.Tex.SLATE, false, 1086)
+	HouseKit.stone_front(img, 2, 9, 12, 3, Palette.WARM_LIMESTONE_DARK, 1087)
+	for y in range(12, 15):
+		for x in range(1, 15):
+			img.set_pixel(x, y, Palette.EARTH[1] if PixelCanvas.hash2(x >> 1, y, 1088) % 3 == 0 else Palette.EARTH[2])
+	# ryzalit: trójkątny szczyt nad drzwiami
+	PixelCanvas.rect(img, Rect2i(7, 6, 2, 1), Palette.WARM_LIMESTONE_DARK[3])
+	PixelCanvas.rect(img, Rect2i(6, 7, 4, 1), Palette.WARM_LIMESTONE_DARK[3])
+	PixelCanvas.rect(img, Rect2i(5, 8, 6, 1), Palette.WARM_LIMESTONE_DARK[2])
+	PixelCanvas.rect(img, Rect2i(5, 9, 6, 3), Palette.WARM_LIMESTONE_DARK[3])
+	PixelCanvas.rect(img, Rect2i(7, 10, 2, 2), Palette.TIMBER[0])
+	var windows: Array[int] = [3]
+	if level >= 2:
+		windows = [3, 12]
+		HouseKit.chimney(img, Vector2i(3, 3))
+		HouseKit.chimney(img, Vector2i(11, 3))
+	for x in windows:
+		PixelCanvas.px(img, x, 10, Palette.WINDOW_GLOW[2])
+		PixelCanvas.px(img, x, 11, Palette.WINDOW_GLOW[1])
+	if level >= 3:
+		for x: int in [3, 11]:
+			PixelCanvas.rect(img, Rect2i(x, 12, 2, 1), Palette.WARM_LIMESTONE_DARK[3])
+			PixelCanvas.rect(img, Rect2i(x, 13, 2, 1), BuildingArt.age_flag(5))
+	if level >= 4:
+		PixelCanvas.rect(img, Rect2i(2, 9, 3, 1), Palette.WARM_LIMESTONE_DARK[3])
+		PixelCanvas.rect(img, Rect2i(11, 9, 3, 1), Palette.WARM_LIMESTONE_DARK[3])
+		for x: int in [1, 14]:
+			PixelCanvas.px(img, x, 13, Palette.WARM_LIMESTONE_DARK[3])
+			PixelCanvas.px(img, x, 14, Palette.WARM_LIMESTONE_DARK[1])
+	if level >= 5:
+		PixelCanvas.rect(img, Rect2i(6, 3, 4, 1), Palette.WARM_LIMESTONE_DARK[3])
+		PixelCanvas.rect(img, Rect2i(6, 4, 4, 2), Palette.WARM_LIMESTONE_DARK[2])
+		PixelCanvas.rect(img, Rect2i(7, 4, 2, 1), Palette.BUILDING_OUTLINE)
+		PixelCanvas.pennant(img, Vector2i(7, 1), BuildingArt.age_flag(5))

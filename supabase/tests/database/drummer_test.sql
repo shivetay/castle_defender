@@ -1,6 +1,6 @@
 -- Testy Dobosza i bębna (#1091, ADR 0230, migracja `*_drummer.sql`), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: serwer zna 63 rodzaje jednostek, 49 towarów i A59 Bębny wojskowe (epoka VI, wymaga U8). Dobosz (62) to jednostka
--- specjalna (4) epoki VI z Kwater (18) po A59: 15 żywności i bęben (48), udźwig 5, utrzymanie 2, siła obrony 0, w oddziale
+-- specjalna (4) epoki VI ze Sztabu (68, #1086) po A59: 15 żywności i bęben (48), udźwig 5, utrzymanie 2, siła obrony 0, w oddziale
 -- sam. Bęben robi Rymarz (13) od poziomu 26 z 2 skór i 2 drewna. W armii ataku Dobosz stoi zaraz za swoim oddziałem, najwyżej
 -- 2 na falę, poza limitem oddziałów; inaczej `bad_army`. Atak z nim i wersją symulacji poniżej 3000 to `unsupported_version`.
 -- Te same liczby liczy `tests/test_drummer.gd`. Właściciel zapisuje swój zamek, obcy gracz cudzego nie zmieni, a gracz nie
@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(71);
+select plan(72);
 
 -- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza ich treść: otwiera je
 -- w swojej transakcji.
@@ -49,7 +49,7 @@ select is(private.unit_upkeep(62), 2, 'utrzymanie 2 żywności na godzinę');
 select is(private.train_ms(62, 1), 100000::bigint, 'szkolenie 100 s na poziomie 1');
 select is(private.unit_res_cost(62), '{0, 0, 15, 0}'::bigint[], '15 żywności');
 select is(private.unit_goods_cost(62), '{"48": 1}'::jsonb, '1 bęben');
-select is(private.unit_rules() -> 62, '[5, "A59", 18]'::jsonb, 'epoka VI, A59, Kwatery');
+select is(private.unit_rules() -> 62, '[5, "A59", 68]'::jsonb, 'epoka VI, A59, Sztab (#1086)');
 select is(private.unit_rules() -> 61, '[5, "A28", 17]'::jsonb, 'Kirasjer dalej ze Stajni');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 62, 1], [2, 60, 10]]}}', null), 290,
   'siła obrony: Dobosz nie broni, Ułan bez zmian');
@@ -194,9 +194,9 @@ create trigger castles_economy_free before insert on public.castles
 create trigger castles_economy_free_after after insert or update of data on public.castles
   for each row execute function pg_temp.economy_free();
 
--- Zamek epoki VI: Dwór, Kwatery i Rymarz VI.1, badania do A59, oddziały `p_squads` i zapas 49 towarów z {towar: ilość}.
+-- Zamek epoki VI: Dwór, Sztab i Rymarz VI.1, badania do A59, oddziały `p_squads` i zapas 49 towarów z {towar: ilość}.
 create function pg_temp.castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
-  select jsonb_build_object('grid', '{"buildings": [[1, 5, 26, 30, 30, 2, 2], [2, 18, 26, 10, 10, 2, 2], [3, 13, 26, 14, 10, 2, 2]]}'::jsonb,
+  select jsonb_build_object('grid', '{"buildings": [[1, 5, 26, 30, 30, 2, 2], [2, 68, 26, 10, 10, 2, 2], [3, 13, 26, 14, 10, 2, 2]]}'::jsonb,
     'research', jsonb_build_object('done', pg_temp.all_done()),
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads', p_squads, 'orders', '[]'::jsonb),
@@ -218,7 +218,7 @@ update public.players set created_at = now() - interval '900 days' where id = '0
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-0000001091a3", "role": "authenticated"}', true);
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
-  ('00000000-0000-0000-0000-0000001091a3', 77, 8, pg_temp.castle('[]', '{}'))$$, 'gracz zakłada zamek epoki VI z Kwaterami, Rymarzem i A59');
+  ('00000000-0000-0000-0000-0000001091a3', 77, 8, pg_temp.castle('[]', '{}'))$$, 'gracz zakłada zamek epoki VI ze Sztabem, Rymarzem i A59');
 reset role;
 select pg_temp.server_goods('{"1": 10}', interval '1 hour');
 set local role authenticated;
@@ -236,6 +236,21 @@ select pg_temp.server_goods('{"48": 1}', interval '1 hour');
 set local role authenticated;
 select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 62, 1], [2, 62, 1]]', '{}') where player_id = '00000000-0000-0000-0000-0000001091a3'$$,
   'PT422', 'goods_no_inputs', '2 Doboszów z 1 bębnem odrzuconych');
+reset role;
+-- ten sam zamek z Kwaterami zamiast Sztabu (#1086): bęben jest, ale nie ma kto szkolić
+create function pg_temp.barracks_castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
+  select jsonb_set(pg_temp.castle(p_squads, p_goods), '{grid, buildings, 1}', '[2, 18, 26, 10, 10, 2, 2]')
+$$;
+grant execute on function pg_temp.barracks_castle(jsonb, jsonb) to authenticated;
+set local session_replication_role = replica;
+update public.castles set data = pg_temp.barracks_castle('[]', '{"48": 1}') where player_id = '00000000-0000-0000-0000-0000001091a3';
+set local session_replication_role = origin;
+set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.barracks_castle('[[1, 62, 1]]', '{}') where player_id = '00000000-0000-0000-0000-0000001091a3'$$,
+  'PT422', 'unit_no_building', 'Dobosz z samymi Kwaterami odrzucony');
+reset role;
+select pg_temp.server_goods('{"48": 1}', interval '1 hour');
+set local role authenticated;
 select lives_ok($$update public.castles set data = pg_temp.castle('[[1, 62, 1]]', '{}') where player_id = '00000000-0000-0000-0000-0000001091a3'$$,
   'Dobosz z bębnem w zbrojowni przechodzi');
 select is((select data -> 'recruitment' -> 'squads' from public.castles where player_id = '00000000-0000-0000-0000-0000001091a3'), '[[1, 62, 1]]'::jsonb, 'oddział zapisany');

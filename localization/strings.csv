@@ -2878,7 +2878,7 @@ Nie walczy. Bęben daje swoim do 3 kratek +20% szybkości ataku i morale. Tylko 
 Najwyżej 2 Doboszów w jednej fali,At most 2 Drummers in one wave
 Dotknij oddział albo bęben przy nim,Tap a squad or the drum next to it
 Dobosz idzie z oddziałem: %s,The Drummer goes with: %s
-"Brak wolnego Dobosza, szkolą go Kwatery","No free Drummer, train one in the Barracks"
+"Brak wolnego Dobosza, szkoli go Sztab","No free Drummer, train one in the Headquarters"
 "Oddział: 1 miejsce, ludzi: %d.","Squad: 1 slot, men: %d."
 Bęben: swoi obok niego atakują szybciej i mają wyższe morale. Sam nie walczy.,Drum: your men near it attack faster and have higher morale. It does not fight itself.
 Bęben w bitwie,The drum in battle
@@ -2887,3 +2887,6 @@ Bęben w bitwie,The drum in battle
 "W Składzie wyprawy dotknij bębna przy oddziale, żeby przydzielić mu Dobosza. Idzie wtedy tuż za tym oddziałem i nie zajmuje miejsca oddziału w fali.","In Raid party, tap the drum next to a squad to assign a Drummer to it. The Drummer then walks right behind that squad and does not take a squad slot in the wave."
 "Oddział ma najwyżej jednego Dobosza, a fala dwóch. Gdy oddział padnie albo ucieknie, Dobosz dołącza do najbliższego walczącego.","A squad has at most one Drummer, and a wave at most two. When the squad falls or flees, the Drummer joins the nearest one still fighting."
 "Dobosza można zabić, a wtedy premia znika. Oddziału, który już ucieka, bęben nie zawróci. Dobosz nie broni zamku.","The Drummer can be killed, and then the bonus is gone. The drum does not turn back a squad that is already fleeing. The Drummer does not defend the castle."
+Sztab,Headquarters
+skrót:Sztab,HQ
+"Epoka VI, jeden na zamek; szkoli Dobosza i bada Specjalne epoki VI","Age VI, one per castle; trains the Drummer and researches Age VI Special"

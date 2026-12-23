@@ -73,7 +73,7 @@ const NO_LABEL := "Nie"
 ## Kolejność grup na zakładce Jednostki: budynki klas, potem jednostki specjalne.
 const RECRUIT_ORDER: Array[int] = [BuildingTypes.Kind.BARRACKS, BuildingTypes.Kind.WARBAND_HOUSE,
 		BuildingTypes.Kind.ARCHERY_RANGE, BuildingTypes.Kind.STABLE, BuildingTypes.Kind.TAR_KILN,
-		BuildingTypes.Kind.SCOUT_HOUSE]
+		BuildingTypes.Kind.SCOUT_HOUSE, BuildingTypes.Kind.HEADQUARTERS]
 
 var queue: BuildQueue
 var recruitment: Recruitment
