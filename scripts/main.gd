@@ -309,6 +309,9 @@ const GENERAL_PAID_PREFIX := "Za generała: "
 ## Kupiona kosmetyka (#1069): najbliższa strata z zapisu zamku to jej cena zdjęta przez serwer (komunikat).
 var _cosmetic_paid_due := false
 const COSMETIC_PAID_PREFIX := "Za wygląd: "
+## Założenie zamku z nadmiarem surowców (#1336): najbliższa strata z zapisu zamku to nadmiar obcięty przez serwer.
+var _first_trim_due := false
+const FIRST_TRIM_PREFIX := "Nadmiar przepadł: "
 ## Zakup u kupca (#268): najbliższa zmiana zapasów z zapisu zamku to towar i cena z wozu (komunikat).
 var _merchant_due := false
 const MERCHANT_PREFIX := "Od kupca: "
@@ -913,6 +916,7 @@ func _ready() -> void:
 	net.defense_xp_loaded.connect(_on_defense_xp_loaded)
 	net.defense_reports_loaded.connect(_on_defense_reports)
 	net.replay_loaded.connect(_on_replay_loaded)
+	net.first_save_trimmed.connect(func() -> void: _first_trim_due = true)
 	net.loot_applied.connect(_on_loot_applied)
 	net.goods_applied.connect(_on_goods_applied)
 	net.army_applied.connect(_on_army_applied)
@@ -3850,6 +3854,8 @@ func _on_loot_applied(delta: Array[int]) -> void:
 		text = Lang.t(GENERAL_PAID_PREFIX) + text.substr(Lang.t(LOSS_PREFIX).length())
 	elif _cosmetic_paid_due and text.begins_with(Lang.t(LOSS_PREFIX)):
 		text = Lang.t(COSMETIC_PAID_PREFIX) + text.substr(Lang.t(LOSS_PREFIX).length())
+	elif _first_trim_due and text.begins_with(Lang.t(LOSS_PREFIX)):
+		text = Lang.t(FIRST_TRIM_PREFIX) + text.substr(Lang.t(LOSS_PREFIX).length())
 	elif _merchant_due and not text.is_empty():
 		text = Lang.t(MERCHANT_PREFIX) + text.substr(text.find(": ") + 2)
 	_merchant_due = false
@@ -3860,6 +3866,7 @@ func _on_loot_applied(delta: Array[int]) -> void:
 	_mail_reward_due = false
 	_general_paid_due = false
 	_cosmetic_paid_due = false
+	_first_trim_due = false
 	_tax_reward_due = false
 	_gift_reward_due = false
 	if not text.is_empty():
@@ -3900,7 +3907,7 @@ static func loot_message(got: Array[int]) -> String:
 			gained = gained or got[res] > 0
 	if parts.is_empty():
 		return ""
-	var prefix := Lang.t("Zmiana zapasów:") + " " if lost and gained else (LOSS_PREFIX if lost else Lang.t(LOOT_PREFIX))
+	var prefix := Lang.t("Zmiana zapasów:") + " " if lost and gained else (Lang.t(LOSS_PREFIX) if lost else Lang.t(LOOT_PREFIX))
 	return prefix + " ".join(parts)
 
 

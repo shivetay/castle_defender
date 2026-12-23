@@ -167,6 +167,7 @@ Pułapki z ostatnich PR-ów:
 | --- | --- | --- |
 | `unknown_field` z EF | nowy klient, stara allowlista EF | najpierw `functions deploy`, potem APK (#382) |
 | `economy_too_fast` / `build_too_fast` | nowy bilans na serwerze, stary klient | migracja + klient razem; potem `min_code` (#384) |
+| `first_save_trimmed` w logu bazy | zamek nowego konta miał nadmiar surowców, serwer go obciął ([[ADR/0228-pierwszy-zapis-obcina-nadmiar\|ADR 0228]]) | nic; seria takich wpisów to sygnał, że limit pierwszego zapisu jest za mały |
 | `unsupported_version` | brak `sim_versions` albo packa | insert + pack **przed** APK |
 | Merge ≠ fix na serwerze | PR scalony, migracja/EF nie wgrane | osobny krok ops na właściwy project-ref |
 

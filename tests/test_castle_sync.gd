@@ -529,6 +529,27 @@ func test_rejected_insert_stops_sync() -> bool:
 	return true
 
 
+## Serwer obciął nadmiar przy założeniu zamku (#1336): gra dostaje stratę z powodem, a synchronizacja idzie dalej.
+func test_first_save_trimmed() -> bool:
+	var c := _client()
+	c.sync_state.nickname = "Mieszko"
+	var got: Array = []
+	c.first_save_trimmed.connect(func() -> void: got.append("trim"))
+	c.loot_applied.connect(func(delta: Array[int]) -> void: got.append(delta))
+	_sync(c, 1)
+	_reply_no_castle(c)
+	_reply(c, 201, [{"revision": 1, "loot_applied": [-380, 0, 0, 0]}])
+	assert_eq(got, ["trim", [-380, 0, 0, 0] as Array[int]], "powód przed stratą")
+	assert_true(not c.is_castle_refused(), "zamek jest na serwerze")
+	_sync(c, 2)
+	c.flush()
+	assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "następny zapis idzie")
+	_reply(c, 200, [{"revision": 2, "loot_applied": [-50, 0, 0, 0]}])
+	assert_eq(got.count("trim"), 1, "strata z kolejnego zapisu to nie obcięcie")
+	_done(c)
+	return true
+
+
 ## Limit zapisów na serwerze (#274, HTTP 429): zapis wraca po przerwie, jak przy błędzie sieci.
 func test_rate_limited_push_retries_later() -> bool:
 	var c := _client(5)

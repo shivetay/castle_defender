@@ -118,7 +118,7 @@ w sekcji „Następny etap”.
   drewna, kamienia, żywności i złota od poprzedniego zapisu na zegarze serwera. Przyrost plus wydatki widoczne
   w zapisie (budowa i zlecenia w kolejce, badania, rekrutacja, pułapki, zwiad, generałowie, płatne zmiany perka)
   nie może przekroczyć produkcji w tym czasie (górna granica z budynków obu zapisów, premii G1/G2 i Gospodarnego,
-  żywność z Chaty myśliwego) i zwrotów za anulowane zlecenia (`economy_too_fast`). Zapas nie może też spaść bardziej, niż wyjaśniają te wydatki, utrzymanie
+  żywność z Chaty myśliwego) i zwrotów za anulowane zlecenia (`economy_too_fast`). Przy założeniu zamku nadmiar jest obcinany do limitu, a nie odrzucany (#1336, ADR 0228). Zapas nie może też spaść bardziej, niż wyjaśniają te wydatki, utrzymanie
   wojska, wejścia wytwórców i mniejszy magazyn (`economy_hidden`), więc obrońca nie schowa łupu; na wydatki,
   których zapis nie pokazuje (np. pułapka postawiona i zdjęta), jest łączny zapas 100 sztuk (20 złota) plus
   5 minut produkcji, odnawiany w godzinę. Zapis gracza bez `economy` jest odrzucany (`economy_missing`).
