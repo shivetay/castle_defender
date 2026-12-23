@@ -2,7 +2,7 @@
 -- a `research.active.code` spoza `private.tech_tree()` przechodził i kosztował zero: `research_spend` i
 -- `research_paid_level` pomijają nieznany kod. Po usunięciu S8 zmodyfikowany klient mógł więc zapisać ją w toku.
 -- Teraz taki zapis dostaje `bad_research_active`, a telefon wczytuje zamek z serwera. S8 ze starych zamków
--- usunęła już migracja `*_remove_spy_network.sql`; innych usuniętych technologii nie ma.
+-- usuwa migracja `*_remove_spy_network.sql`; innych usuniętych technologii nie ma.
 -- Funkcja to kopia z `*_ruler_perks_age_five.sql` z jednym nowym warunkiem. Nowych danych o graczu nie ma.
 
 create or replace function private.castle_research_problem(p_castle jsonb)
