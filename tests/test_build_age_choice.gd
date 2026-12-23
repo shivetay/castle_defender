@@ -395,11 +395,11 @@ func test_server_counts_new_building_range() -> bool:
 		# w `*_exchange.sql` (test_exchange), a obrona epoki VI (#1085) od 26 w `*_age_six_defense.sql` (test_age_six_defense), Saletrzarnia (#643) od 16
 		# w `*_saltpetre_works.sql` (test_saltpetre_works), a Śluza (#1273) od 16 w `*_sluice.sql` (test_sluice), a Barbakan (#615)
 		# od 16 w `*_barbican.sql` (test_barbican), a Rawelin (#1256) od 21 w `*_ravelin.sql` (test_ravelin),
-		# a Droga kryta (#1257) od 21 w `*_covered_way.sql` (test_covered_way), a Sztab (#1086) od 26 w `*_headquarters.sql` (test_headquarters)
+		# a Droga kryta (#1257) od 21 w `*_covered_way.sql` (test_covered_way), a Sztab i Magazyn kazamatowy (#1086) od 26 (test_headquarters, test_casemate_store)
 		assert_true(BuildConfig.start_level(kind) == 6 and kind in [K.MILL, K.STAKES, K.ROPEMAKER] or BuildConfig.start_level(kind) == 11
 				or kind in [K.GUNSMITH, K.POWDER_HOUSE, K.SALTPETRE_WORKS, K.SLUICE, K.BARBICAN] and BuildConfig.start_level(kind) == 16
 				or kind in [K.FOUNDRY, K.BASTION, K.RAVELIN, K.COVERED_WAY] and BuildConfig.start_level(kind) == 21
-				or kind in [K.GLACIS, K.CASEMATE, K.REDOUBT, K.LUNETTE, K.HEADQUARTERS] and BuildConfig.start_level(kind) == 26
+				or kind in [K.GLACIS, K.CASEMATE, K.REDOUBT, K.LUNETTE, K.HEADQUARTERS, K.CASEMATE_STORE] and BuildConfig.start_level(kind) == 26
 				or kind == K.GOLD_FOUNDRY and BuildConfig.start_level(kind) == 4
 				or kind == K.EXCHANGE and BuildConfig.start_level(kind) == 10,
 				"FIRST_AGE w migracji: %d" % kind)

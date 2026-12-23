@@ -75,6 +75,8 @@ const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii za
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
+## Ochrona zapasów (#609, #1086, ADR 0233, BattleResult.protected_percent), w hasłach obu magazynów.
+const PROTECTION_TEXT := "Magazyn chroni %d%% zapasów przed łupem PvP, a po badaniu Spichlerz chroniony %d%%. Magazyn kazamatowy chroni %d%% i o %d%% więcej na każdym poziomie. Liczy się najwyższa ochrona, bez sumowania, także z pieczęcią reklamy. Gdy zamek sam chroni tyle co reklama albo więcej, pieczęć znika."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
 ## Limit pułapek z Warsztatu oblężniczego (#1120, TrapConfig.WORKSHOP_LIMIT_MAX).
 const WORKSHOP_TRAPS_TEXT := "Każdy poziom gotowego Warsztatu machin podnosi limit pułapek w obronie o 1, najwyżej o %d. Po rozbiórce Warsztatu pułapki ponad limit znikają bez zwrotu kosztu."
@@ -433,6 +435,9 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(MINE_RISK_TEXT))
 	if kind == BuildingTypes.Kind.WAREHOUSE:
 		out.append(Lang.t(GUARD_AD_TEXT) % [AdNet.GUARD_HOURS, AdNet.GUARD_PROTECTED_PERCENT, BattleResult.PROTECTED_PERCENT])
+	if kind == BuildingTypes.Kind.WAREHOUSE or kind == BuildingTypes.Kind.CASEMATE_STORE:
+		out.append(Lang.t(PROTECTION_TEXT) % [BattleResult.PROTECTED_PERCENT, BattleResult.GRANARY_PROTECTED_PERCENT,
+				BattleResult.CASEMATE_PROTECTED_PERCENT, BattleResult.CASEMATE_PROTECTED_STEP])
 	if RecruitmentConfig.ARMY_PER_LEVEL.has(kind):
 		out.append(Lang.t(ARMY_PLACES_TEXT) % int(RecruitmentConfig.ARMY_PER_LEVEL[kind]))
 	if kind == BuildingTypes.Kind.SIEGE_WORKSHOP:

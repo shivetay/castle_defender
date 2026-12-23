@@ -24,6 +24,13 @@ extends RefCounted
 
 const STAR_PERCENT := 50
 const PROTECTED_PERCENT := 50
+## Ochrona zapasów gracza przed łupem PvP (#609, #1086, ADR 0233), liczy się najwyższa, bez sumowania: G11 Spichlerz
+## chroniony daje GRANARY_PROTECTED_PERCENT, a Magazyn kazamatowy CASEMATE_PROTECTED_PERCENT na VI.1 i o
+## CASEMATE_PROTECTED_STEP więcej na każdy poziom. Serwer liczy to samo z kopii zamku (`private.protected_percent`)
+## i dolicza ochronę za reklamę (AdNet.GUARD_PROTECTED_PERCENT), której atakujący nie widzi. TYMCZASOWE.
+const GRANARY_PROTECTED_PERCENT := 65
+const CASEMATE_PROTECTED_PERCENT := 70
+const CASEMATE_PROTECTED_STEP := 2
 const LOOT_PERCENT := 20
 ## Wygrana (szybki upadek donżonu kończy bitwę) daje łup co najmniej jak przy tylu procentach zniszczeń.
 const WIN_LOOT_PERCENT := 50
@@ -143,26 +150,47 @@ func compute_loot(i: int, repeat: bool, doctrine: int = CastleDoctrine.Doctrine.
 ## `doctrine`: doktryna zamku atakującego (#107); Kupiecka daje kolejne +15% (CastleDoctrine.pvp_loot).
 ## `ruler`: władca sezonowy atakującego (#872); Wódz obcina łup o 10% po Łupieżcy, a przed doktryną (Rulers.pvp_loot).
 ## `bank`: obrońca ma gotowy Bank (#1041); złoto łupu BANK_GOLD_LOOT_PERCENT, zanim zadziałają perki i doktryna atakującego.
+## `protection`: ochrona zapasów obrońcy w % (protected_percent z kopii jego zamku).
 func compute_player_loot(amounts: Array, ruler_perk: int = RulerPerks.Perk.NONE,
-		doctrine: int = CastleDoctrine.Doctrine.NONE, ruler: String = "", bank: bool = false) -> void:
+		doctrine: int = CastleDoctrine.Doctrine.NONE, ruler: String = "", bank: bool = false,
+		protection: int = PROTECTED_PERCENT) -> void:
 	var s: Array[int] = []
 	for res in EconomyConfig.count():
 		s.append(clampi(int(amounts[res]), 0, 10000000) if res < amounts.size() else 0)
-	_loot_from(s, false)
+	_loot_from(s, false, protection)
 	if bank:
 		loot[EconomyConfig.Res.GOLD] = loot[EconomyConfig.Res.GOLD] * BANK_GOLD_LOOT_PERCENT / 100
 	for res in loot.size():
 		loot[res] = CastleDoctrine.pvp_loot(Rulers.pvp_loot(RulerPerks.pvp_loot(loot[res], ruler_perk), ruler), doctrine)
 
 
-func _loot_from(s: Array[int], repeat: bool) -> void:
+func _loot_from(s: Array[int], repeat: bool, protection: int = PROTECTED_PERCENT) -> void:
 	loot.clear()
 	for res in s.size():
-		var open := s[res] * (100 - PROTECTED_PERCENT) / 100
+		var open := s[res] * (100 - protection) / 100
 		var amount := open * LOOT_PERCENT / 100 * loot_percent() / 100
 		if repeat:
 			amount = amount * REPEAT_PERCENT / 100
 		loot.append(amount)
+
+
+## Ile procent zapasów zamku nie przepada w ataku PvP (ADR 0233). Magazyn kazamatowy w ruinie dalej chroni, jak Bank,
+## a plac budowy nie.
+static func protected_percent(grid: BuildGrid, research: Research) -> int:
+	var out := PROTECTED_PERCENT
+	if research != null and research.is_done("G11"):
+		out = GRANARY_PROTECTED_PERCENT
+	for id: int in grid.kinds:
+		if grid.kinds[id] == BuildingTypes.Kind.CASEMATE_STORE:
+			out = maxi(out, casemate_protected_percent(int(grid.levels.get(id, 0))))
+	return out
+
+
+## Ochrona samego Magazynu kazamatowego na poziomie `level` (0: plac budowy bez ochrony).
+static func casemate_protected_percent(level: int) -> int:
+	if level < 1:
+		return 0
+	return CASEMATE_PROTECTED_PERCENT + CASEMATE_PROTECTED_STEP * (level - BuildConfig.start_level(BuildingTypes.Kind.CASEMATE_STORE))
 
 
 ## Szacowany łup na karcie celu (#24): wygrana z najmniejszym procentem łupu (WIN_LOOT_PERCENT),

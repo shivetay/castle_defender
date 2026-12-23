@@ -2890,3 +2890,14 @@ Bęben w bitwie,The drum in battle
 Sztab,Headquarters
 skrót:Sztab,HQ
 "Epoka VI, jeden na zamek; szkoli Dobosza i bada Specjalne epoki VI","Age VI, one per castle; trains the Drummer and researches Age VI Special"
+Magazyn kazamatowy,Casemate storehouse
+skrót:Kazamatowy,Vaults
+Spichlerz chroniony,Protected granary
+Magazyny kazamatowe,Casemate storehouses
+Ochrona,Protection
+Zamek chroni już więcej zapasów,Your castle already protects more
+Chroni %d%% zapasów przed łupem PvP,Protects %d%% of stock from PvP loot
+magazyn chroni 65% zapasów przed łupem PvP zamiast 50%,the storehouse protects 65% of stock from PvP loot instead of 50%
+budynek Magazyn kazamatowy: chroni od 70% zapasów przed łupem PvP,Casemate storehouse building: protects 70% of stock or more from PvP loot
+"Epoka VI, jeden na zamek; chroni od 70% zapasów przed łupem, z każdym poziomem więcej","Age VI, one per castle; protects 70% of stock from loot, more with each level"
+"Magazyn chroni %d%% zapasów przed łupem PvP, a po badaniu Spichlerz chroniony %d%%. Magazyn kazamatowy chroni %d%% i o %d%% więcej na każdym poziomie. Liczy się najwyższa ochrona, bez sumowania, także z pieczęcią reklamy. Gdy zamek sam chroni tyle co reklama albo więcej, pieczęć znika.","The Storehouse protects %d%% of your stock from PvP loot, or %d%% after researching Protected granary. The Casemate storehouse protects %d%%, plus %d%% per level. Only the highest protection counts, with no stacking, and that includes the ad seal. When your castle already protects as much as the ad or more, the seal disappears."
