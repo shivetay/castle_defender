@@ -261,6 +261,20 @@ const HEAL_EVERY_S := 1
 const HEAL_HP := 3
 ## Cyrulik idący za swoimi staje tyle kratek od nich.
 const HEALER_FOLLOW_CELLS := 1
+## Dobosz (#1091, ADR 0230), tylko w ataku: w armii stoi zaraz za swoim oddziałem i idzie DRUMMER_FOLLOW_CELLS kratek od
+## niego. Oddział, z którego ktokolwiek stoi do DRUM_RADIUS kratek od żywego Dobosza, ma DRUM_SPEED_PERCENT% szybkości
+## ataku i DRUM_MORALE_PERCENT% bieżącego morale (najwyżej MORALE_MAX). Aury się nie sumują, a machin, dział i wozów
+## (RecruitmentConfig.PIECE_UNITS) bęben nie obejmuje. TYMCZASOWE.
+const DRUMMERS: Array[int] = [UnitTypes.Unit.DRUMMER]
+const DRUMMER_FOLLOW_CELLS := 1
+const DRUM_RADIUS := 3
+const DRUM_SPEED_PERCENT := 120
+const DRUM_MORALE_PERCENT := 120
+## Najwięcej Doboszów w jednej fali ataku; oddział ma najwyżej jednego (AttackPlan.drummers_ok, serwer: `begin_attack`).
+const MAX_WAVE_DRUMMERS := 2
+## Pierwsza wersja symulacji z Doboszem (#1091): wydanie 0.30.0. Starszy pack nie zna jednostki 62, więc serwer odrzuca
+## atak z nią ze starszą wersją (`unsupported_version`, migracja `*_drummer.sql`).
+const DRUMMER_SIM_VERSION := 3000
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).

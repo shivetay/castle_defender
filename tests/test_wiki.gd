@@ -252,7 +252,8 @@ func test_unit_entry_numbers() -> bool:
 	var digits := RegEx.create_from_string("[0-9]")
 	for e in WikiText.entries(S.UNITS):
 		var tent := e.title == UnitTypes.unit_name(U.MEDIC_TENT)  # poza armią, bez oddziału (#642)
-		assert_true((tent or _text(e).contains("Oddział: do ")) and (_text(e).contains("Koszt miejsca: ")
+		var single := e.title == UnitTypes.unit_name(U.DRUMMER)  # sam w oddziale (#1091)
+		assert_true((tent or _text(e).contains("Oddział: 1 miejsce" if single else "Oddział: do ")) and (_text(e).contains("Koszt miejsca: ")
 				or _text(e).contains("Koszt sztuki: ")), "%s: oddział i koszt" % e.title)
 		for line in e.body:
 			if line.begins_with("Oddział:") or line.begins_with("Koszt ") or line.begins_with("W zamku epoki"):
@@ -274,6 +275,8 @@ func test_unit_special_counters() -> bool:
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.CUIRASSIER))).contains("Pikinier jej nie łamie"), "Kirasjer: szarży nie łamie Pikinier (#1088)")
 	var uhlan := _text(_find(units, UnitTypes.unit_name(U.UHLAN)))
 	assert_true(uhlan.contains("Pikinier ją łamie") and uhlan.contains("Pościg") and not uhlan.contains("Strzał w ruchu"), "Ułan: szarża, pościg, bez strzału w ruchu (#1088)")
+	var drummer := _text(_find(units, UnitTypes.unit_name(U.DRUMMER)))
+	assert_true(drummer.contains("Bęben:") and drummer.contains("1 miejsce") and not drummer.contains("Dobrze bije"), "Dobosz: bęben, nie walczy (#1091)")
 	var musketeer := _text(_find(units, UnitTypes.unit_name(U.MUSKETEER)))
 	assert_true(musketeer.contains("Rozwija się z: %s." % UnitTypes.unit_name(U.ARQUEBUSIER)), "Muszkieter: następca Hakownika (#963)")
 	assert_true(musketeer.contains("Salwa oddziału:"), "Muszkieter: salwa oddziału (#1001)")
@@ -500,6 +503,7 @@ func test_class_entries() -> bool:
 			["Rakiety", "do 2 kratek"]]:
 		assert_true(_text(_find(classes, pair[0] as String)).contains(pair[1] as String), "hasło %s" % pair[0])
 	assert_true(_text(_find(classes, "Kolumna szturmowa")).contains("wyższym morale"), "hasło Kolumna szturmowa")
+	assert_true(_text(_find(classes, "Bęben w bitwie")).contains(UnitTypes.unit_name(U.DRUMMER)), "hasło Bęben w bitwie (#1091)")
 	var hunt := _text(_find(classes, "Pościg za strzelcami"))
 	assert_true(hunt.contains(UnitTypes.unit_name(U.UHLAN)) and hunt.contains(UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN)), "hasło Pościg za strzelcami (#1088)")
 	var harrier := _text(_find(classes, "Strzał w ruchu"))

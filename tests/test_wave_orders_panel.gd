@@ -28,7 +28,7 @@ func test_open_gives_orders_to_first_wave_only() -> bool:
 	assert_eq(p.plan.orders.size(), 2, "rozkazy tylko 1. fali")
 	assert_true(not p.inherits(1) and p.inherits(3) and p.inherits(5), "rezerwy dziedziczą")
 	assert_eq(p.inherited_text(3), "Jak oddział 1 z fali 1", "opis po kim")
-	assert_eq(p.plan.problem(5, 0, p.research, AttackPlanner.unit_list(p.squads), p.waves), "", "plan można wysłać")
+	assert_eq(p.plan.problem(5, 0, p.research, AttackPlan.units_of(p.squads), p.waves), "", "plan można wysłać")
 	_free(panel)
 	return true
 
@@ -62,7 +62,7 @@ func test_edit_and_clear_reserve_order() -> bool:
 	assert_eq([own.start, own.start_value], [AttackPlan.Start.AFTER_SQUAD, 4], "czeka tylko na oddział swojej fali")
 	assert_eq(AttackPlanner.start_text(own, 3), "po oddz. 2", "numer w fali")
 	assert_eq(own.target, p.plan.order_for(1).target, "kopia celu")
-	assert_eq(p.plan.problem(5, 0, p.research, AttackPlanner.unit_list(p.squads), p.waves), "", "plan można wysłać")
+	assert_eq(p.plan.problem(5, 0, p.research, AttackPlan.units_of(p.squads), p.waves), "", "plan można wysłać")
 	panel.activate(T.START)
 	assert_true(p.inherits(3), "powrót do tego samego co fala 1: znów dziedziczy")
 	panel.activate(T.RETREAT)

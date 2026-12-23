@@ -9,6 +9,8 @@ extends Node2D
 ## go na koniec aktywnej fali, oddziału z aktywnej fali go wyjmuje, a oddziału z innej fali przenosi go do aktywnej.
 ## Po przełączeniu zakładki jej oddziały są na górze listy, potem wolne, a na końcu z innych fal.
 ## Ruch ponad limit epoki, armii albo żywności (AttackPick.waves_limit) nie przechodzi i daje komunikat w pasku.
+## Gdy w zamku stoi Dobosz (#1091, ADR 0230), oddziały aktywnej fali mają po prawej kwadrat z bębnem: dotknięcie przydziela
+## im Dobosza albo go zabiera. Dobosz idzie z oddziałem także do innej fali, a własnego kafelka nie ma.
 ## Pod panelem suma wszystkich fal z ikonami: ludzie (#862), miejsca i żywność (pełny limit na czerwono). Dalej
 ## w kolorze proporców oddaje fale (w PvP dopiero wtedy rusza start ataku na serwerze), Wróć (strzała) wraca do
 ## wyboru celu. Przy wielu oddziałach strzałki z paskiem przewijają listę o rząd. Panel sam obsługuje dotyk, więc
@@ -22,7 +24,7 @@ signal hint(message: String)
 ## Opłać nieopłacone machiny (#1327): złoto odejmuje serwer.
 signal pay_requested
 
-enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, PAY = 12, ROW = 100 }
+enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, PAY = 12, ROW = 100, DRUM = 1000 }
 
 const TITLE := "Skład wyprawy"
 const COLS := 2
@@ -49,6 +51,8 @@ const LIST_Y := PANEL_TOP + PixelUi.RIBBON_H - PixelUi.RIBBON_RISE + 3
 const BOX := 10
 const BADGE_X := 16
 const NAME_X := 26
+## Miejsce na kwadrat z bębnem przy prawej krawędzi kafelka (#1091); cel dotyku ma całą jego szerokość i wysokość.
+const DRUM_W := 16
 ## Strzałki przewijania 12×12 z paskiem między nimi (jak Kolejka).
 const ARROW := 12
 const SCROLLBAR_W := 2
@@ -57,6 +61,9 @@ const LIMIT_GAP := 8
 const NEXT_LABEL := "Dalej"
 const CLOSE_LABEL := "Wróć"
 const HINT := "Dotknij oddział: do fali albo z fali"
+const DRUM_HINT := "Dotknij oddział albo bęben przy nim"
+const DRUM_ADDED := "Dobosz idzie z oddziałem: %s"
+const NO_DRUMMER := "Brak wolnego Dobosza, szkolą go Kwatery"
 const EMPTY_HINT := "Dodaj co najmniej jeden oddział do fali 1"
 const GAP_HINT := "Fala %d jest pusta: dodaj do niej oddział"
 const FULL_HINT := "Fala %d pełna: najpierw wyjmij z niej oddział"
@@ -112,7 +119,7 @@ func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[
 	_pressed = Target.NONE
 	if is_inside_tree():
 		fit_bounds(get_viewport_rect().size, Hud.safe_area_in_view(get_viewport()))
-	hint.emit(Lang.t(HINT))
+	hint.emit(_idle_hint())
 	queue_redraw()
 
 
@@ -221,15 +228,20 @@ static func box_rect(r: Rect2) -> Rect2:
 	return Rect2(r.position + Vector2(3, floorf((r.size.y - BOX) / 2.0)), Vector2(BOX, BOX))
 
 
+## Cel dotyku bębna na kafelku `r` (#1091): prawy brzeg kafelka.
+static func drum_rect(r: Rect2) -> Rect2:
+	return Rect2(r.end.x - DRUM_W, r.position.y, DRUM_W, r.size.y)
+
+
 ## Kolejność wejścia w fali (od 1), np. „1.” (font nie ma znaku #).
 static func order_text(n: int) -> String:
 	return "%d." % n
 
 
 ## Cel dotyku w punkcie `p` przy `shown` widocznych kafelkach, `total` oddziałach na liście i limicie epoki `limit`
-## (zakładki). `unpaid`: koszt opłaty machin (#1327) albo 0 bez wiersza machin.
+## (zakładki). `unpaid`: koszt opłaty machin (#1327) albo 0 bez wiersza machin. `drums`: kafelki mają bębny (#1091).
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, total: int,
-		limit: int = 1, with_tent: bool = false, unpaid: int = 0) -> int:
+		limit: int = 1, with_tent: bool = false, unpaid: int = 0, drums: bool = false) -> int:
 	for i in BattleConfig.ATTACK_WAVES:
 		if tab_rect(i, right, limit).has_point(p):
 			return Target.TAB + i
@@ -248,8 +260,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 	if scroll and down_rect(view, right, footers).has_point(p):
 		return Target.DOWN
 	for i in shown:
-		if tile_rect(left, right, i, scroll).has_point(p):
-			return Target.ROW + i
+		var tile := tile_rect(left, right, i, scroll)
+		if tile.has_point(p):
+			return (Target.DRUM if drums and drum_rect(tile).has_point(p) else Target.ROW) + i
 	return Target.NONE
 
 
@@ -315,6 +328,7 @@ func _select_wave(wave: int) -> void:
 	for i in waves.size():
 		if i != active:
 			rows_order.append_array(waves[i] as Array)
+	rows_order.assign(rows_order.filter(func(id: int) -> bool: return not AttackPick.is_drummer(recruitment, id)))
 
 
 ## Ile wierszy stoi pod listą: namiot i nieopłacone machiny (koszt `unpaid` > 0).
@@ -355,20 +369,65 @@ func wave_of(id: int) -> int:
 ## Kolejność wejścia oddziału `id` w jego fali (od 1) albo 0, gdy nie idzie.
 func order_of(id: int) -> int:
 	var i := wave_of(id)
-	return (waves[i] as Array).find(id) + 1 if i >= 0 else 0
+	return squads_in((waves[i] as Array).slice(0, (waves[i] as Array).find(id) + 1)) if i >= 0 else 0
+
+
+## Ile oddziałów limitu epoki jest na liście `wave`: bez Doboszów (#1091).
+func squads_in(wave: Array) -> int:
+	return wave.filter(func(id: int) -> bool: return not AttackPick.is_drummer(recruitment, id)).size()
+
+
+## Czy w zamku stoi Dobosz do wyprawy (#1091): wtedy kafelki mają bębny.
+func has_drums() -> bool:
+	return recruitment != null and ids.any(func(id: int) -> bool: return AttackPick.is_drummer(recruitment, id))
+
+
+## Czy oddział `id` może dostać Dobosza: idzie w aktywnej fali, a bęben na niego działa (machiny i wozy nie).
+func can_drum(id: int) -> bool:
+	var s := recruitment.squad(id)
+	return has_drums() and s != null and wave_of(id) == active and not RecruitmentConfig.PIECE_UNITS.has(s.unit)
+
+
+## Przydziela oddziałowi `id` pierwszego wolnego Dobosza (zaraz za nim na liście fali) albo go zabiera (#1091).
+## Bez wolnego Dobosza i ponad limit nic nie zmienia i zwraca komunikat.
+func toggle_drum(id: int) -> String:
+	var wave := waves[active] as Array
+	var has := AttackPick.drummer_of(recruitment, wave, id)
+	if has > 0:
+		wave.erase(has)
+		return ""
+	var free := ids.filter(func(d: int) -> bool: return AttackPick.is_drummer(recruitment, d) and wave_of(d) < 0)
+	if free.is_empty():
+		return Lang.t(NO_DRUMMER)
+	var trial := waves.duplicate(true)
+	(trial[active] as Array).insert(wave.find(id) + 1, free[0])
+	var limit := AttackPick.waves_limit(recruitment, trial, limits)
+	if limit != AttackPick.Limit.OK:
+		return AttackPick.limit_message(limit)
+	waves = trial
+	return ""
+
+
+func _idle_hint() -> String:
+	return Lang.t(DRUM_HINT if has_drums() else HINT)
 
 
 ## Dotknięcie oddziału `id`: wolny idzie na koniec aktywnej fali, z aktywnej fali wypada, a z innej fali przechodzi
-## na koniec aktywnej. Ruch ponad limit nie przechodzi: zwraca komunikat.
+## na koniec aktywnej. Jego Dobosz (#1091) wypada albo przechodzi razem z nim. Ruch ponad limit nie przechodzi: zwraca komunikat.
 func toggle(id: int) -> String:
 	var at := wave_of(id)
+	var drummer := AttackPick.drummer_of(recruitment, waves[at] as Array, id) if at >= 0 else 0
 	if at == active:
 		(waves[active] as Array).erase(id)
+		(waves[active] as Array).erase(drummer)
 		return ""
 	var trial := waves.duplicate(true)
 	if at >= 0:
 		(trial[at] as Array).erase(id)
+		(trial[at] as Array).erase(drummer)
 	(trial[active] as Array).append(id)
+	if drummer > 0:
+		(trial[active] as Array).append(drummer)
 	var limit := AttackPick.waves_limit(recruitment, trial, limits)
 	if limit == AttackPick.Limit.AGE:
 		return Lang.t(FULL_HINT) % (active + 1)
@@ -395,10 +454,13 @@ func can_confirm() -> bool:
 func _activate(t: int) -> void:
 	if t >= Target.ROW:
 		var rows := page_ids()
-		var i := t - Target.ROW
+		var i := t - (Target.DRUM if t >= Target.DRUM else Target.ROW)
 		if i < rows.size():
-			var why := toggle(rows[i])
-			hint.emit(why if not why.is_empty() else Lang.t(HINT))
+			var drum := t >= Target.DRUM and can_drum(rows[i])
+			var why := toggle_drum(rows[i]) if drum else toggle(rows[i])
+			if why.is_empty() and drum and AttackPick.drummer_of(recruitment, waves[active] as Array, rows[i]) > 0:
+				why = Lang.t(DRUM_ADDED) % UnitLook.own_name(recruitment.squad(rows[i]).unit)
+			hint.emit(why if not why.is_empty() else _idle_hint())
 	elif t >= Target.TAB and t < Target.TAB + waves.size():
 		_select_wave(t - Target.TAB)
 	elif t == Target.UP:
@@ -407,7 +469,7 @@ func _activate(t: int) -> void:
 		first_row = mini(max_first_row(rows_order.size(), rows_fit(_view(), _footers())), first_row + 1)
 	elif t == Target.TENT:
 		tent = tents > 0 and not tent
-		hint.emit(Lang.t(HINT) if tents > 0 else Lang.t(TENT_MISSING_HINT))
+		hint.emit(_idle_hint() if tents > 0 else Lang.t(TENT_MISSING_HINT))
 	elif t == Target.PAY:
 		if not can_pay():
 			hint.emit(Lang.t(PAY_SHORT_HINT) % unpaid_cost())
@@ -441,7 +503,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, view, content_left, content_right, page_ids().size(), rows_order.size(),
-			limits[0], tents >= 0, unpaid_cost())
+			limits[0], tents >= 0, unpaid_cost(), has_drums())
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -464,14 +526,15 @@ func _draw() -> void:
 	PixelUi.panel(self, box, age)
 	PixelUi.ribbon(self, box, Lang.t(TITLE), age, false, PixelIcons.BATTLE_SWORD)
 	for i in waves.size():
-		PixelUi.tab(self, tab_rect(i, content_right, limits[0]), tab_label(i, (waves[i] as Array).size(), limits[0]),
+		PixelUi.tab(self, tab_rect(i, content_right, limits[0]), tab_label(i, squads_in(waves[i] as Array), limits[0]),
 				age, i == active, _pressed == Target.TAB + i)
 	var rows := page_ids()
 	var scroll := row_count(rows_order.size()) > rows_fit(view, _footers())
 	for i in rows.size():
 		var s := recruitment.squad(rows[i]) if recruitment != null else null
 		if s != null:
-			_draw_tile(tile_rect(content_left, content_right, i, scroll), rows[i], s, _pressed == Target.ROW + i, age)
+			_draw_tile(tile_rect(content_left, content_right, i, scroll), rows[i], s, _pressed == Target.ROW + i,
+					_pressed == Target.DRUM + i, age)
 	if scroll:
 		_draw_scroll(view, age)
 	if tents >= 0:
@@ -507,11 +570,15 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float, limit: i
 
 ## Kafelek oddziału `id`: w aktywnej fali jasny z numerem fali w kwadracie VALID, w innej fali ciemny, przygaszony,
 ## z numerem INK na ciemnym kwadracie, wolny ciemny z pustym kwadratem; po prawej kolejność wejścia w fali.
-func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, age: int) -> void:
+func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, drum_pressed: bool, age: int) -> void:
 	var at := wave_of(id)
 	var mine := at >= 0 and at == active
 	var other := at >= 0 and not mine
+	pressed = pressed or (drum_pressed and not can_drum(id))
 	PixelUi.frame(self, r, age, pressed, not mine and not pressed)
+	if at >= 0 and has_drums():
+		_draw_drum(drum_rect(r), id, AttackPick.drummer_of(recruitment, waves[at] as Array, id) > 0, drum_pressed, age)
+	var end := r.end.x - (DRUM_W if has_drums() else 0)
 	var col: Color = Palette.WOOD[3] if other else Palette.INK
 	var box := box_rect(r)
 	draw_rect(box, Palette.SHADOW)
@@ -519,11 +586,22 @@ func _draw_tile(r: Rect2, id: int, s: Recruitment.Squad, pressed: bool, age: int
 	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
 	if at >= 0:
 		PixelFont.draw_centered(self, box, str(at + 1), Palette.SHADOW if mine else Palette.INK)
-		PixelFont.draw_right(self, r.end.x - 4, text_y, order_text(order_of(id)), col)
+		PixelFont.draw_right(self, end - 4, text_y, order_text(order_of(id)), col)
 	PixelIcons.draw_unit_badge(self, r.position + Vector2(BADGE_X, floorf((r.size.y - PixelIcons.SIZE) / 2.0)), s.unit)
-	PixelFont.draw_text(self, Vector2(r.position.x + NAME_X, text_y), tile_name(s.unit, r.size.x), col)
-	PixelFont.draw_right(self, r.end.x - 4 - order_width(), text_y, count_text(s.count),
+	PixelFont.draw_text(self, Vector2(r.position.x + NAME_X, text_y), tile_name(s.unit, end - r.position.x), col)
+	PixelFont.draw_right(self, end - 4 - order_width(), text_y, count_text(s.count),
 			Palette.WOOD[3] if other else Palette.THATCH[2])
+
+
+## Bęben na kafelku (#1091): z Doboszem ikona na zielonym kwadracie, bez niego na ciemnym, a w oddziale, który Dobosza
+## teraz nie dostanie (inna fala, machina), nic.
+func _draw_drum(r: Rect2, id: int, assigned: bool, pressed: bool, age: int) -> void:
+	if not assigned and not can_drum(id):
+		return
+	var box := Rect2(r.position + Vector2(floorf((r.size.x - BOX) / 2.0), floorf((r.size.y - BOX) / 2.0)), Vector2(BOX, BOX))
+	draw_rect(box, Palette.INK if pressed else Palette.SHADOW)
+	draw_rect(box.grow(-1), Palette.VALID if assigned else PixelUi.frame_ramp(age)[0])
+	PixelIcons.draw_unit(self, box.position + Vector2(3, 3), UnitTypes.Unit.DRUMMER)
 
 
 ## Wiersz namiotu medyka (#642): kwadrat wyboru z ptaszkiem, ikona, nazwa, ilu rannych wróci po wygranej i ile namiotów

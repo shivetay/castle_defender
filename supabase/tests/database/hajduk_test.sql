@@ -15,7 +15,7 @@ select plan(26);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 62, '62 rodzaje jednostek (Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61)');
+select is(private.unit_count(), 63, '63 rodzaje jednostek (Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62)');
 select is(private.unit_carry(39), 5, 'Hajduk: udźwig 5 jak lekka piechota');
 select is(private.unit_upkeep(39), 2, 'Hajduk: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(39), 0, 'Hajduk to klasa lekka');

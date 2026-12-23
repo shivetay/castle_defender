@@ -3103,7 +3103,7 @@ func _on_battle_states(states: Dictionary) -> void:
 func _on_attack_launched() -> void:
 	# idzie armia, dla której powstał plan: kto wyszkolił się podczas planowania, zostaje w domu
 	var army := _player.army if _player != null else _bot_army
-	var problem := attack_plan.problem(army.size(), grid.age(), research, AttackPlanner.unit_list(army), planner.waves)
+	var problem := attack_plan.problem(army.size(), grid.age(), research, AttackPlan.units_of(army), planner.waves)
 	if army.is_empty():
 		problem = _no_army_message()
 	if problem.is_empty():

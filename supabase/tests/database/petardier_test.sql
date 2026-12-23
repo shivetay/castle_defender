@@ -21,7 +21,7 @@ select is(private.tech_tree() -> 'A16', '[4, ["A14"]]'::jsonb, 'A16 bez zmian');
 select is(private.research_tech_cost('A32'), array[59615, 19870, 52990, 0]::bigint[], 'koszt A32, bez złota');
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 62, '62 rodzaje jednostek (Petardier 59, od #1088 Ułan 60 i Kirasjer 61)');
+select is(private.unit_count(), 63, '63 rodzaje jednostek (Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62)');
 select is(private.unit_carry(59), 0, 'udźwig 0');
 select is(private.unit_upkeep(59), 2, 'utrzymanie 2');
 select is(private.unit_class(59), -1, 'inżynieria');

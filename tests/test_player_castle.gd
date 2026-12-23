@@ -50,7 +50,7 @@ static func _start(battle_seed: int = 77) -> Dictionary:
 ## Plan zapisany na serwerze przy zatwierdzeniu (#29): Szturm frontalny dla każdego oddziału ARMY.
 static func _server_plan() -> Array:
 	var p := AttackPlan.new()
-	AttackPlanner.fit_plan(p, ARMY.size(), AttackPlanner.unit_list(ARMY))
+	AttackPlanner.fit_plan(p, ARMY.size(), AttackPlan.units_of(ARMY))
 	return p.to_server()
 
 

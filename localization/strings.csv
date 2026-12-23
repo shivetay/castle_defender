@@ -2869,3 +2869,21 @@ jednostki Kirasjer (następca Husarza) i Ułan (ściga strzelców),units Cuirass
 Pościg za strzelcami,Hunting shooters
 "Z wrogów, których widzi, wybiera najpierw strzelców, choćby inny wróg stał bliżej. Bez strzelców bije najbliższego.","Of the enemies it sees, it picks shooters first, even if another enemy is closer. With no shooters it attacks the nearest."
 "Działa w ataku i w obronie. Drzewce mocno go biją, więc strzelców osłaniaj pikami.","Works in attack and defense. Polearms hit it hard, so guard your shooters with pikes."
+Dobosz,Drummer
+skrót:Dobosz,Drummer
+Bęben,Drum
+Bębny wojskowe,War drums
+jednostka Dobosz: szybkość ataku i morale oddziałów obok,unit Drummer: attack speed and morale of nearby squads
+Nie walczy. Bęben daje swoim do 3 kratek +20% szybkości ataku i morale. Tylko do ataku.,Does not fight. The drum gives your men within 3 tiles +20% attack speed and morale. Attack only.
+Najwyżej 2 Doboszów w jednej fali,At most 2 Drummers in one wave
+Dotknij oddział albo bęben przy nim,Tap a squad or the drum next to it
+Dobosz idzie z oddziałem: %s,The Drummer goes with: %s
+"Brak wolnego Dobosza, szkolą go Kwatery","No free Drummer, train one in the Barracks"
+"Oddział: 1 miejsce, ludzi: %d.","Squad: 1 slot, men: %d."
+Bęben: swoi obok niego atakują szybciej i mają wyższe morale. Sam nie walczy.,Drum: your men near it attack faster and have higher morale. It does not fight itself.
+Bęben w bitwie,The drum in battle
+"Dobosz nie walczy. Oddział, którego choć jeden żołnierz stoi blisko bębna, atakuje szybciej i ma wyższe morale.",The Drummer does not fight. A squad with at least one soldier near the drum attacks faster and has higher morale.
+"Dwa bębny obok siebie nie dają więcej niż jeden. Na machiny, działa i wozy bęben nie działa.","Two drums side by side give no more than one. The drum does not work on machines, guns and wagons."
+"W Składzie wyprawy dotknij bębna przy oddziale, żeby przydzielić mu Dobosza. Idzie wtedy tuż za tym oddziałem i nie zajmuje miejsca oddziału w fali.","In Raid party, tap the drum next to a squad to assign a Drummer to it. The Drummer then walks right behind that squad and does not take a squad slot in the wave."
+"Oddział ma najwyżej jednego Dobosza, a fala dwóch. Gdy oddział padnie albo ucieknie, Dobosz dołącza do najbliższego walczącego.","A squad has at most one Drummer, and a wave at most two. When the squad falls or flees, the Drummer joins the nearest one still fighting."
+"Dobosza można zabić, a wtedy premia znika. Oddziału, który już ucieka, bęben nie zawróci. Dobosz nie broni zamku.","The Drummer can be killed, and then the bonus is gone. The drum does not turn back a squad that is already fleeing. The Drummer does not defend the castle."

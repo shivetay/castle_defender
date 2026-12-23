@@ -173,9 +173,9 @@ func test_bot_defense() -> bool:
 
 const SERVER_MIGRATION := "res://supabase/migrations/20261126200000_target_strength.sql"
 ## Najnowsza `private.defense_strength`: Bastion i obrona epoki VI w umocnieniach (#1085), artyleria epoki VI za 0 (#1089), Strzelec konny (#624), Husarz (#1254), Rajtar (#965), Dragon (#1255), Rawelin (#1256), artyleria epoki V za 0 (#1260).
-const DEFENSE_MIGRATION := "res://supabase/migrations/20270609100000_uhlan_cuirassier.sql"
-## Najnowsze tabele jednostek (#1088: Ułan i Kirasjer, ADR 0229).
-const UNITS_MIGRATION := "res://supabase/migrations/20270609100000_uhlan_cuirassier.sql"
+const DEFENSE_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
+## Najnowsze tabele jednostek (#1091: Dobosz, ADR 0230).
+const UNITS_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
 const SERVER_TEST := "res://supabase/tests/database/target_strength_test.sql"
 ## Przykładowy zamek i układ obrony, które ten sam test pgTAP liczy w `private.defense_strength`:
 ## budynki na terenie z seeda 1337, oddziały ze złymi wpisami (powtórzone id, zły rodzaj, liczba ponad

@@ -239,6 +239,8 @@ static func unit_body(unit: int) -> PackedStringArray:
 static func squad_line(unit: int) -> String:
 	if RecruitmentConfig.PIECE_UNITS.has(unit):
 		return Lang.t("Oddział: do %d sztuk.") % RecruitmentConfig.SQUAD_SIZE
+	if RecruitmentConfig.squad_size(unit) == 1:
+		return Lang.t("Oddział: 1 miejsce, ludzi: %d.") % RecruitmentConfig.men(unit, 1)
 	return Lang.t("Oddział: do %d miejsc po %d ludzi, pełny to %d ludzi.") % [RecruitmentConfig.SQUAD_SIZE,
 			RecruitmentConfig.men_per_unit(unit), RecruitmentConfig.men(unit, RecruitmentConfig.SQUAD_SIZE)]
 
@@ -329,7 +331,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 	for c in UnitTypes.weak_against(unit):
 		weak.append(Lang.t(RecruitmentConfig.CLASS_NAMES[c]) + (" " + Lang.t("(drzewce)") if c == RecruitmentConfig.UnitClass.LIGHT
 				and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.FAST else ""))
-	out.append(Lang.t("Dobrze bije: %s.") % _join(strong))
+	if not BattleConfig.DRUMMERS.has(unit):
+		out.append(Lang.t("Dobrze bije: %s.") % _join(strong))
 	out.append(Lang.t("Kontruje ją: %s.") % _join(weak))
 	if UnitTypes.ANTI_CAVALRY.has(unit):
 		out.append(Lang.t("Drzewce: mocno bije konnicę."))
@@ -357,6 +360,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Zsiadanie: przy pierwszym strzale zsiada i walczy pieszo."))
 	if BattleConfig.HEALERS.has(unit):
 		out.append(Lang.t("Leczenie w bitwie: idzie za swoimi i leczy najciężej rannego obok siebie."))
+	if BattleConfig.DRUMMERS.has(unit):
+		out.append(Lang.t("Bęben: swoi obok niego atakują szybciej i mają wyższe morale. Sam nie walczy."))
 	if BattleConfig.BAYONET_UNITS.has(unit):
 		out.append(Lang.t("Bagnet (po badaniu): wroga tuż obok bije mocniej i bez przeładowania."))
 	if BattleConfig.SKIRMISH_LINE_UNITS.has(unit):
@@ -661,6 +666,14 @@ static func class_entries() -> Array[Entry]:
 	healer.body.append(Lang.t("W ataku umie tylko Szturm frontalny. Działa też w obronie."))
 	healer.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.HEALERS)))
 	out.append(healer)
+	var drum := Entry.new(Lang.t("Bęben w bitwie"), -1)
+	drum.body.append(Lang.t("Dobosz nie walczy. Oddział, którego choć jeden żołnierz stoi blisko bębna, atakuje szybciej i ma wyższe morale."))
+	drum.body.append(Lang.t("Dwa bębny obok siebie nie dają więcej niż jeden. Na machiny, działa i wozy bęben nie działa."))
+	drum.body.append(Lang.t("W Składzie wyprawy dotknij bębna przy oddziale, żeby przydzielić mu Dobosza. Idzie wtedy tuż za tym oddziałem i nie zajmuje miejsca oddziału w fali."))
+	drum.body.append(Lang.t("Oddział ma najwyżej jednego Dobosza, a fala dwóch. Gdy oddział padnie albo ucieknie, Dobosz dołącza do najbliższego walczącego."))
+	drum.body.append(Lang.t("Dobosza można zabić, a wtedy premia znika. Oddziału, który już ucieka, bęben nie zawróci. Dobosz nie broni zamku."))
+	drum.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.DRUMMERS)))
+	out.append(drum)
 	var wounded := Entry.new(Lang.t("Ranni po bitwie"), -1)
 	wounded.body.append(Lang.t("Po badaniu Zielarstwo część poległych wraca po bitwie do swojego oddziału. Ilu, podaje opis badania."))
 	wounded.body.append(Lang.t("Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku."))

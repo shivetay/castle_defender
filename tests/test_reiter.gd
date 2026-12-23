@@ -105,12 +105,11 @@ func test_tech_a27() -> bool:
 
 ## Pistolet: nowy towar Puszkarza od poziomu 21, z 2 żelaza i drewna, przepis na końcu listy.
 func test_pistol_from_gunsmith() -> bool:
-	assert_eq(G.PISTOL, 47, "towar 47, na końcu listy (serwer liczy po numerach)")
-	assert_eq(GoodsConfig.count(), 48, "48 towarów")
+	assert_eq(G.PISTOL, 47, "towar 47 (serwer liczy po numerach)")
 	assert_eq(GoodsConfig.NAMES[G.PISTOL], "Pistolet", "nazwa")
-	var last: Array = GoodsConfig.RECIPES[GoodsConfig.RECIPES.size() - 1]
+	var last: Array = GoodsConfig.RECIPES[46]
 	assert_eq(last, ["gunsmith", 21, 1, {R.WOOD: 1}, {G.IRON: 2}, {G.PISTOL: 1}, {}],
-			"Puszkarz od V.1: pistolet z 2 żelaza i drewna, na końcu (ułamki cykli po pozycji)")
+			"Puszkarz od V.1: pistolet z 2 żelaza i drewna, przed bębnem (#1091; ułamki cykli po pozycji)")
 	assert_eq(PixelIcons.GOODS.size(), GoodsConfig.count(), "ikona dla każdego towaru")
 	for other: int in [G.MUSKET, G.RIFLE, G.CARBINE, G.ARQUEBUS]:
 		assert_true(PixelIcons.GOODS[G.PISTOL] != PixelIcons.GOODS[other], "ikona inna niż towar %d" % other)
@@ -277,7 +276,7 @@ func test_server_tables_and_version_gate() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
 	assert_true(sql.contains("UNIT_COUNT = 55"), "55 jednostek z Rajtarem (od #1255 najnowsze tabele w `*_dragoon.sql`)")
-	assert_true(sql.contains("GOODS_COUNT = %d" % GoodsConfig.count()), "liczba towarów")
+	assert_true(sql.contains("GOODS_COUNT = %d" % (G.PISTOL + 1)), "liczba towarów")
 	assert_true(sql.contains("REITER_SIM_VERSION = %d" % BattleConfig.REITER_SIM_VERSION)
 			and sql.contains("sim_version < %d" % BattleConfig.REITER_SIM_VERSION), "bramka wersji symulacji")
 	assert_true(sql.contains("[4, \"A27\", %d]" % K.STABLE), "reguła: epoka V, A27, Stajnia")

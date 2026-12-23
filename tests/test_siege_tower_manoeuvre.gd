@@ -125,7 +125,7 @@ func test_planner_picks_tower_squad() -> bool:
 	planner.squads = [[U.SIEGE_TOWER, 1], [U.AXE_WARRIOR, 3], [U.ARCHER, 3], [U.SIEGE_TOWER, 1]]
 	planner.age = 2
 	planner.research = _research(["A10", "A21"])
-	var units := AttackPlanner.unit_list(planner.squads)
+	var units := AttackPlan.units_of(planner.squads)
 	AttackPlanner.fit_plan(planner.plan, 4, units)
 	planner.selected = 2
 	var panel := AttackPanel.new()

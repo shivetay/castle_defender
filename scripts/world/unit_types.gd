@@ -49,6 +49,7 @@ enum Unit {
 	MORTAR, CANNON_ROYAL,
 	SAPPER, PETARDIER,
 	UHLAN, CUIRASSIER,
+	DRUMMER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -251,6 +252,9 @@ const UNITS: Array = [
 	# następca Husarza, szarży nie łamie Pikinier (BattleConfig.CHARGE_UNBREAKABLE), a kirys jest w HP. Koszty TYMCZASOWE.
 	["Ułan", C.FAST, 5, 140, 30, 2, 6, "A28", K.STABLE, {R.FOOD: 22}, {G.HORSE: 1, G.SADDLE: 1, G.LANCE: 1, G.SWORD: 1}],
 	["Kirasjer", C.FAST, 5, 220, 36, 1, 5, "A28", K.STABLE, {R.FOOD: 25}, {G.HORSE: 1, G.SADDLE: 1, G.CUIRASS: 1, G.SWORD: 1}],
+	# Dobosz (#1091, ADR 0230): nie walczy, idzie przy przydzielonym oddziale, a bęben daje swoim obok szybkość ataku i morale
+	# (BattleConfig.DRUMMERS). Szkolą go Kwatery, dopóki nie ma Sztabu (#1086). Żywność TYMCZASOWA.
+	["Dobosz", C.SPECIAL, 5, 40, 0, 0, 3, "A59", K.BARRACKS, {R.FOOD: 15}, {G.DRUM: 1}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -267,11 +271,11 @@ const AGE_GOODS_COST := {
 ## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), Cyrulik 5 (#470, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE), jej artyleria 0 (#1089),
 ## Namiot medyka 0 (#642), Strzelec konny 10 jak konnica (#624), Husarz 15 (#1254, decyzja właścicielki, TYMCZASOWE),
 ## Rajtar 10 jak konnica (#965), Dragon 10 jak konnica (#1255), Moździerz i Kartauna 0 (#1260), Saper 5 jak Górnik (#1261), Petardier 0 (#1262),
-## Ułan 10 jak konnica, Kirasjer 15 jak Husarz (#1088).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_uhlan_cuirassier.sql`),
+## Ułan 10 jak konnica, Kirasjer 15 jak Husarz (#1088), Dobosz 5 (#1091).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_drummer.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0, 10, 15]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0, 10, 15, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -283,10 +287,10 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Fizylier, Woltyżer i Grenadier też (#1087). Działo 12-funtowe i Haubica 8, Artyleria konna 6, Rakiety 4 (#1089),
 ## Namiot medyka 2 (#642), Strzelec konny 4 jak konnica (#624), Husarz 6 (#1254), Rajtar 4 jak konnica (#965),
 ## Dragon 4 jak konnica (#1255), Moździerz 12 i Kartauna 20 (#1260), Saper 2 jak Górnik (#1261), Petardier 2 (#1262),
-## Ułan 4 jak konnica, Kirasjer 6 jak Husarz (#1088).
+## Ułan 4 jak konnica, Kirasjer 6 jak Husarz (#1088), Dobosz 2 (#1091).
 ## Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2, 4, 6]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2, 4, 6, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -332,7 +336,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
 		"Muszkieter", "Strz. wyb.", "Cyrulik", "Fizylier", "Woltyżer", "Grenadier",
 		"Działo 12", "Haubica", "Art. konna", "Rakiety", "Namiot med.", "Strz. konny", "Husarz",
-		"Rajtar", "Dragon", "Moździerz", "Kartauna", "Saper", "Petardier", "Ułan", "Kirasjer"]
+		"Rajtar", "Dragon", "Moździerz", "Kartauna", "Saper", "Petardier", "Ułan", "Kirasjer", "Dobosz"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -398,6 +402,7 @@ const ROLES: Array[String] = [
 	"Raz wysadza bramę albo Barbakan i ginie w wybuchu. Z jednostkami nie walczy.",
 	"Lanca z 2 kratek: ściga najpierw strzelców. Szarża ×2, ale Pikinier ją łamie.",
 	"Ciężka jazda w kirysie. Szarża ×2, której Pikinier nie łamie. Następca Husarza.",
+	"Nie walczy. Bęben daje swoim do 3 kratek +20% szybkości ataku i morale. Tylko do ataku.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
@@ -507,12 +512,12 @@ const SCOUT_ONLY: Array[int] = [Unit.TRACKER, Unit.SCOUT]
 const SUPPORT: Array[int] = [Unit.MEDIC_TENT]
 ## Jednostki, które nie bronią zamku (#648): zwiad, Wóz, Kopacz, Podpalacz i Ogniomistrz (#625, ADR 0077) mają
 ## zadania tylko w ataku, a Taran, Kot, artyleria (także działa, #626, #1089 i #1260), Wieża oblężnicza i Wóz bojowy (#627, ADR 0080)
-## w obronie nie walczą (ADR 0046). Petardier (#1262) też nie, bo umie tylko wysadzić bramę. Cieśla, Drabiniarz, Górnik i Saper bronią się jak lekka piechota, więc ich tu nie ma.
+## w obronie nie walczą (ADR 0046). Petardier (#1262) też nie, bo umie tylko wysadzić bramę, a Dobosz (#1091) idzie tylko przy oddziale ataku. Cieśla, Drabiniarz, Górnik i Saper bronią się jak lekka piechota, więc ich tu nie ma.
 const NOT_IN_DEFENSE: Array[int] = [Unit.TRACKER, Unit.SCOUT, Unit.WAGON, Unit.DIGGER, Unit.FIRE_RAISER,
 		Unit.RAM, Unit.MANTLET, Unit.BALLISTA, Unit.PERRIER, Unit.MANGONEL, Unit.TREBUCHET, Unit.SIEGE_TOWER,
 		Unit.FIRE_MASTER, Unit.FIELD_GUN, Unit.CULVERIN, Unit.BOMBARD, Unit.WAR_WAGON,
 		Unit.TWELVE_POUNDER, Unit.HOWITZER, Unit.HORSE_ARTILLERY, Unit.ROCKETS, Unit.MORTAR, Unit.CANNON_ROYAL,
-		Unit.PETARDIER]
+		Unit.PETARDIER, Unit.DRUMMER]
 
 
 ## Czy oddział jednostki `unit` idzie do ataku i dostaje rozkaz w planie (#648). Zły rodzaj: nie.

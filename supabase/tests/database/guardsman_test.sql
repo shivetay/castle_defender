@@ -16,7 +16,7 @@ select plan(41);
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 62, '62 rodzaje jednostek (Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61)');
+select is(private.unit_count(), 63, '63 rodzaje jednostek (Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62)');
 select is(private.unit_carry(40), 5, 'Gwardzista: udźwig 5 jak piechota');
 select is(private.unit_upkeep(40), 2, 'Gwardzista: utrzymanie 2 żywności na godzinę');
 select is(private.unit_class(40), 1, 'Gwardzista to klasa ciężka');
@@ -37,7 +37,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 40, 10]]}}',
   'Gwardzista w garnizonie: 30 na jednostkę');
 
 -- ---- przepisy: kirys z Płatnerza i partyzana z Kuźni od poziomu 21 ----
-select is(jsonb_array_length(private.goods_recipes()), 47, '47 przepisów (od #643 z saletrą, od #965 z pistoletem)');
+select is(jsonb_array_length(private.goods_recipes()), 48, '48 przepisów (od #643 z saletrą, od #965 z pistoletem)');
 select is(private.goods_recipes() -> 37, '[37, 21, 1, {"38": 1}]'::jsonb, 'Płatnerz od 21: 1 cykl po 1 kirysie');
 select is(private.goods_recipes() -> 38, '[36, 21, 1, {"39": 1}]'::jsonb, 'Kuźnia od 21: 1 cykl po 1 partyzanie');
 select is(private.goods_recipe_inputs() -> 37, '{"1": 1, "23": 3}'::jsonb, 'kirys: 3 żelaza i skóra');
@@ -45,7 +45,7 @@ select is(private.goods_recipe_inputs() -> 38, '{"23": 2}'::jsonb, 'partyzana: 2
 select is(private.goods_recipes() -> 36, '[49, 1, 2, {"37": 1}]'::jsonb, 'lina bez zmian');
 select is((select array[min(rate) filter (where good = 38), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 37, 21, 0, 0, 2, 2]]}}')),
-  '{72, 48}'::bigint[], 'Płatnerz V.1: 18 kirysów na godzinę, ×4 przy pełnym skupieniu (#981), plan wszystkich 48 towarów (od #965)');
+  '{72, 49}'::bigint[], 'Płatnerz V.1: 18 kirysów na godzinę, ×4 przy pełnym skupieniu (#981), plan wszystkich 49 towarów (od #1091)');
 select is((select min(rate) filter (where good = 39)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 36, 25, 0, 0, 2, 2]]}}')),
   132::bigint, 'Kuźnia V.5: 22 partyzany na godzinę, ×6 przy pełnym skupieniu (#981)');
@@ -67,7 +67,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[39]))))), 'bad_goods', '39 towarów odrzucone');
 select is(cardinality(private.goods_amounts(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(3, array[38])))))), 48, 'zapas starszego klienta: wszystkie 48 towarów (od #965)');
+    to_jsonb(array_fill(3, array[38])))))), 49, 'zapas starszego klienta: wszystkie 49 towarów (od #1091)');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

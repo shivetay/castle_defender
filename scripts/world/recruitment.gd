@@ -2,7 +2,7 @@ class_name Recruitment
 extends RefCounted
 ## Rekrutacja (#89): armia w oddziałach i kolejki szkolenia w budynkach rekrutacji.
 ##
-## Oddział ma jeden rodzaj jednostek i najwyżej RecruitmentConfig.SQUAD_SIZE jednostek. Gracz
+## Oddział ma jeden rodzaj jednostek i najwyżej RecruitmentConfig.squad_size jednostek. Gracz
 ## szkoli do istniejącego oddziału tego rodzaju (gdy ma wolne miejsce) albo do nowego. Cała armia
 ## ma globalny limit, czyli tyle, ile zamek może teraz utrzymać (Dwór i Koszary); limit i miejsca
 ## w oddziale liczą też jednostki w szkoleniu, więc nic nie wyjdzie ponad limit po wyszkoleniu.
@@ -89,7 +89,7 @@ func add_squad(unit: int, count: int = 0) -> int:
 	s.id = _next_squad
 	_next_squad += 1
 	s.unit = unit
-	s.count = clampi(count, 0, RecruitmentConfig.SQUAD_SIZE)
+	s.count = clampi(count, 0, RecruitmentConfig.squad_size(unit))
 	squads.append(s)
 	return s.id
 
@@ -125,7 +125,7 @@ func free_in_squad(id: int) -> int:
 	if s == null:
 		return 0
 	# polegli czekający na serwer (#427) wciąż zajmują miejsce w oddziale na serwerze
-	return maxi(0, RecruitmentConfig.SQUAD_SIZE - s.count - pending_for(id) - held_for(id))
+	return maxi(0, RecruitmentConfig.squad_size(s.unit) - s.count - pending_for(id) - held_for(id))
 
 
 ## Pierwszy oddział rodzaju `unit` z wolnym miejscem albo NEW_SQUAD.
@@ -144,7 +144,7 @@ func _used_in_squad(s: Squad) -> int:
 
 ## Pary [oddział, do którego dołącza] łączenia oddziałów rodzaju `unit` (merge). Każdy oddział w kolejności założenia
 ## dołącza w całości do najwcześniejszego wcześniejszego oddziału, w którym się zmieści (razem najwyżej
-## RecruitmentConfig.SQUAD_SIZE miejsc); oddziałów się nie dzieli. Oddziały z `apart` (garnizon Dworu, #81) łączą się
+## RecruitmentConfig.squad_size miejsc); oddziałów się nie dzieli. Oddziały z `apart` (garnizon Dworu, #81) łączą się
 ## tylko między sobą, a reszta tylko z resztą, więc garnizon nie rośnie ponad Dwór.
 func _merge_pairs(unit: int, apart: Array[int]) -> Array:
 	var pairs: Array = []
@@ -153,7 +153,7 @@ func _merge_pairs(unit: int, apart: Array[int]) -> Array:
 	for s in squads_of(unit):
 		var into: Squad = null
 		for k in kept:
-			if apart.has(k.id) == apart.has(s.id) and int(used[k.id]) + _used_in_squad(s) <= RecruitmentConfig.SQUAD_SIZE:
+			if apart.has(k.id) == apart.has(s.id) and int(used[k.id]) + _used_in_squad(s) <= RecruitmentConfig.squad_size(unit):
 				into = k
 				break
 		if into == null:
@@ -179,7 +179,7 @@ func merge_cost(unit: int, apart: Array[int] = []) -> Array[int]:
 	return cost
 
 
-## Łączy oddziały rodzaju `unit`, które razem mieszczą się w RecruitmentConfig.SQUAD_SIZE (_merge_pairs). Jednostki
+## Łączy oddziały rodzaju `unit`, które razem mieszczą się w RecruitmentConfig.squad_size (_merge_pairs). Jednostki
 ## i zlecenia szkolenia przechodzą do oddziału, który zostaje, a żywność (merge_cost) schodzi z `economy`; liczba
 ## jednostek w armii się nie zmienia, więc serwer (liczy armię po rodzajach) widzi ten sam stan. Póki serwer nie odjął strat ataku (`held`), nic się nie łączy:
 ## odejmuje je po id oddziału, a wchłonięty oddział by zniknął i rozliczenie nie trafiłoby tam, gdzie gra trzyma poległych.
@@ -457,11 +457,11 @@ static func server_data(d: Dictionary) -> Dictionary:
 		for s: Variant in squad_list:
 			var row := s as Array
 			if row != null and row.size() >= 3 and int(row[0]) == id:
-				row[2] = mini(int(row[2]) + int(e[3]), RecruitmentConfig.SQUAD_SIZE)
+				row[2] = mini(int(row[2]) + int(e[3]), RecruitmentConfig.squad_size(int(row[1])))
 				found = true
 				break
 		if not found:
-			squad_list.append([id, int(e[2]), mini(int(e[3]), RecruitmentConfig.SQUAD_SIZE)])
+			squad_list.append([id, int(e[2]), mini(int(e[3]), RecruitmentConfig.squad_size(int(e[2])))])
 	return out
 
 
@@ -903,7 +903,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		var s := Squad.new()
 		s.id = int(e[0])
 		s.unit = int(e[1])
-		s.count = clampi(int(e[2]), 0, RecruitmentConfig.SQUAD_SIZE)
+		s.count = clampi(int(e[2]), 0, RecruitmentConfig.squad_size(s.unit))
 		squads.append(s)
 		_next_squad = maxi(_next_squad, s.id + 1)
 	_next_squad = maxi(_next_squad, int(d.get("next_squad", 1)))
@@ -933,7 +933,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 			skipped += 1
 			continue
 		held.append({"attack": str(e[0]), "squad": int(e[1]), "unit": int(e[2]),
-				"n": mini(int(e[3]), RecruitmentConfig.SQUAD_SIZE), "at_ms": int(e[4])})
+				"n": mini(int(e[3]), RecruitmentConfig.squad_size(int(e[2]))), "at_ms": int(e[4])})
 	_drop_empty_squads()
 	return skipped
 
