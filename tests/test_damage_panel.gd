@@ -108,7 +108,7 @@ func test_paging() -> bool:
 	return true
 
 
-## Każda nazwa budynku mieści się obok procentu i najdłuższego czasu, po polsku i po angielsku.
+## Każda nazwa budynku, także wikińska (#1215), mieści się obok procentu i najdłuższego czasu, po polsku i po angielsku.
 func test_texts_fit() -> bool:
 	Lang.load_translations()
 	var r := DamagePanel.row_rect(LEFT, RIGHT, 0)
@@ -119,9 +119,13 @@ func test_texts_fit() -> bool:
 		var percent := PixelFont.text_width(Lang.t(DamagePanel.PERCENT) % 100)
 		var time := PixelFont.text_width(Hud.format_time(6 * HOUR - 1))
 		assert_true(DamagePanel.PERCENT_X + percent + DamagePanel.TEXT_GAP <= r.size.x - 3 - time, "%s: procent i czas" % code)
-		for kind in BuildingTypes.count():
-			for level: int in [1, 6, 11, 16, 21, 26]:
-				assert_true(3 + PixelFont.text_width(BuildingTypes.name_of(kind, null, level)) + DamagePanel.TEXT_GAP
-						<= DamagePanel.PERCENT_X, "%s: „%s” mieści się" % [code, BuildingTypes.name_of(kind, null, level)])
+		for ruler: String in [Rulers.DEFAULT, Rulers.JARL]:
+			UnitLook.own_ruler = ruler
+			for kind in BuildingTypes.count():
+				for level: int in [1, 6, 11, 16, 21, 26]:
+					var building := BuildingLook.own_name(kind, null, level)
+					assert_true(3 + PixelFont.text_width(building) + DamagePanel.TEXT_GAP <= DamagePanel.PERCENT_X,
+							"%s: „%s” mieści się" % [code, building])
+	UnitLook.own_ruler = ""
 	Lang.locale = "pl"
 	return true

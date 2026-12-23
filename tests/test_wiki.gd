@@ -293,7 +293,7 @@ func test_building_entries() -> bool:
 	var hunter := _text(_find(buildings, BuildingTypes.name_of(K.HUNTER)))
 	assert_true(hunter.contains("Dla wytwórców:") and hunter.contains(BuildingTypes.name_of(K.TANNERY)), "półprodukt")
 	var seal := _text(_find(buildings, BuildingTypes.name_of(K.SEAL_HOUSE)))
-	assert_true(seal.contains("szczelność umocnień"), "Kasztelania: co robi")
+	assert_true(seal.contains("luki w murach"), "Kasztelania: co robi")
 	assert_true(seal.contains("Zniszczenia") and seal.contains("na złoto"), "Kasztelania: ruiny i odcinki bez Kontrmin (#711)")
 	var range_text := _text(_find(buildings, BuildingTypes.name_of(K.ARCHERY_RANGE)))
 	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")

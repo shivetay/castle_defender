@@ -124,7 +124,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.STAKES: "Rani konnicę wroga i spowalnia ją 2×; do II.5",
 	BuildingTypes.Kind.PLATFORM: "Na wale: 2 łuczników z premią zasięgu",
 	BuildingTypes.Kind.MOUND: "Stołp przy nim strzela dalej, strzelcy +1",
-	BuildingTypes.Kind.SEAL_HOUSE: "Sprawdza szczelność umocnień i wskazuje luki do domknięcia",
+	BuildingTypes.Kind.SEAL_HOUSE: "Wskazuje luki w murach, ryzyko podkopu i zniszczenia po ataku",
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3), szkoli Cyrulika",

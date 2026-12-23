@@ -231,6 +231,8 @@ var defense := DefensePlan.new()
 var defense_panel: DefensePanel
 ## Sprawdzanie szczelności z Komendy umocnień (#199).
 var seal_check := SealCheck.new()
+## Odcinki bez Kontrmin na otwartej karcie Kasztelanii (#711); liczone z kartą, a rysowane co klatkę bez liczenia.
+var _mine_risk: Array[int] = []
 ## Zwiad (#28) z Chaty tropicieli: misja w drodze i raporty o zamkach-celach.
 var scouting := Scouting.new()
 ## Generałowie (#31): rekrutacja w Dworze, generał ataku i komendant obrony (DefensePlan.commander).
@@ -6173,10 +6175,13 @@ func _refresh_card() -> void:
 	hud.card_output = card_output(kind, level, research, grid.age(), GoldMine.bonus_of(grid), GoldMine.level_of(grid))
 	hud.card_info_missing = PackedStringArray() if pending or level >= BuildConfig.max_level(kind, Ages.MAX_TOTAL_LEVEL) \
 			else Hud.missing_tokens(BuildConfig.segment_cost(kind, BuildConfig.next_level(kind, level), length), economy.amounts)
+	_mine_risk.clear()
 	if hud.card_seal and not pending:
 		var state := seal_card_info(seal_check, _now_ms())
-		var mines := mine_card_info(seal_check, research, _unguarded_walls().size())
+		var unguarded := _unguarded_walls()
+		var mines := mine_card_info(seal_check, research, unguarded.size())
 		if not mines.is_empty():
+			_mine_risk = unguarded
 			state += "\n" + mines
 		hud.card_info = state_card_info(state, kind, level, hud.card_info)
 	elif kind == BuildingTypes.Kind.TAX_COLLECTOR and level >= 1 and not pending:
@@ -6590,10 +6595,9 @@ func _draw_seal_gaps() -> void:
 func _draw_mine_risk() -> void:
 	if not hud.card_seal or not hud.is_card_open():
 		return
-	var ids := _unguarded_walls()
-	if mine_card_info(seal_check, research, ids.size()).is_empty():
-		return
-	for id in ids:
+	for id in _mine_risk:
+		if not grid.buildings.has(id):
+			continue
 		var r := grid.buildings[id]
 		var px := Rect2i(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL)
 		draw_rect(Rect2(px), Color(Palette.THATCH[2], 0.45))
