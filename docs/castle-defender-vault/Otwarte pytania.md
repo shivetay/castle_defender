@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Ochrona zapasów (23.12.2026, #1086, #609): G11 chroni 65%, Magazyn kazamatowy (G16, jeden na zamek) 70–78%, reklama 60%; liczy się najwyższa, bez sumowania, z kopii zamku ze startu ataku; reklama znika, gdy zamek chroni co najmniej tyle (liczby tymczasowe). [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy|ADR 0233]].
 - Sztab (23.12.2026, #1086): 2×2, jeden na zamek, od VI.1 bez technologii; szkoli Dobosza i bada Specjalne epoki VI, bez aktywnych rozkazów w oblężeniu (liczby tymczasowe). [[ADR/0231-sztab-szkoli-dobosza-i-bada-specjalne|ADR 0231]].
 - Dobosz (23.12.2026, #1091): szkoli go Sztab ([[ADR/0231-sztab-szkoli-dobosza-i-bada-specjalne|ADR 0231]]), przydziela się go do oddziału na Składzie wyprawy, 1 na oddział i 2 na falę, poza limitem oddziałów; aura 3 kratki daje +20% szybkości ataku i bieżącego morale, nie działa na machiny i nie zawraca uciekających; tylko atak (liczby tymczasowe). [[ADR/0230-dobosz-aura-bebna-i-przydzial-do-oddzialu|ADR 0230]].
 - Jazda epoki VI (23.12.2026, #1088): Kirasjer to ewolucja Husarza po A28 (szarża ×2, której Pikinier nie łamie), Ułan to osobna jednostka Stajni, która ściga najpierw strzelców (szarżę ×2 Pikinier łamie); bez nowych towarów; Pułkownik jazdy wzmacnia obu, Rotmistrz najemny tylko Ułana (liczby tymczasowe). [[ADR/0229-jazda-epoki-vi-ulan-i-kirasjer|ADR 0229]].
