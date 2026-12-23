@@ -296,9 +296,6 @@ func test_plan_hides_buildings_outside_the_region() -> bool:
 	assert_eq(all.size(), bot.grid.buildings.size(), "bez zwiadu: wszystkie budynki to zarys")
 	var keep := bot.grid.buildings[bot.objective]
 	var o := AttackPlan.Order.new()
-	assert_eq(AttackPlanner.tap(o, bot.grid, keep.position, ScoutIntel.new()), AttackPlanner.HIDDEN_TARGET,
-			"cel bez rodzaju poza zwiadem")
-	assert_eq(o.target, keep.position, "ale cel się ustawia")
 	var intel := ScoutIntel.new()
 	intel.region = keep
 	assert_true(not AttackPlanner.hidden_ids(bot.grid, intel).has(bot.objective), "odsłonięty donżon widać")
@@ -341,6 +338,63 @@ func test_fog_covers_whole_castle_area_without_holes() -> bool:
 	edge.buildings[1] = Rect2i(0, 0, 2, 2)
 	assert_eq(AttackPlanner.fog_area(edge), Rect2i(0, 0, 3, 3), "przycięte do mapy")
 	assert_eq(AttackPlanner.fog_area(BuildGrid.new(bot.grid.terrain)), ScoutIntel.NONE, "bez budynków: bez mgły")
+	return true
+
+
+## #1323: każda kratka pod mgłą odpowiada tak samo, czy stoi na niej budynek, czy nie: dotknięcie daje punkt trasy
+## (dla Wozu postój), a przeciągnięty koniec strzałki cel bez rodzaju. Przegląda cały obszar mgły bota.
+func test_fog_cells_do_not_betray_buildings() -> bool:
+	var bot := BotRoster.generate(3)
+	var fog := ScoutIntel.new()
+	var area := AttackPlanner.fog_area(bot.grid)
+	var built := 0
+	var empty := 0
+	for y in range(area.position.y, area.end.y):
+		for x in range(area.position.x, area.end.x):
+			var cell := Vector2i(x, y)
+			if not bot.grid.terrain.is_walkable(cell):
+				continue
+			if bot.grid.building_at(cell) != 0:
+				built += 1
+			else:
+				empty += 1
+			for m: int in [AttackPlan.Manoeuvre.FRONTAL, AttackPlan.Manoeuvre.CONVOY, AttackPlan.Manoeuvre.BOMBARDMENT]:
+				var o := AttackPlan.Order.new()
+				o.manoeuvre = m
+				if AttackPlanner.tap(o, bot.grid, cell, fog) != "Trasa: punkt 1 z 3" or o.waypoints != ([cell] as Array[Vector2i]) \
+						or o.target != AttackPlan.NO_TARGET:
+					return fail_at(cell, "dotknięcie")
+			var d := AttackPlan.Order.new()
+			if AttackPlanner.set_end(d, bot.grid, cell, fog) != "Cel: miejsce pod mgłą" or d.target != cell:
+				return fail_at(cell, "koniec strzałki")
+			if AttackPlanner.target_frame(bot.grid, fog, cell) != Rect2i(cell, Vector2i.ONE):
+				return fail_at(cell, "ramka celu")
+			var w := AttackPlan.Order.new()
+			w.manoeuvre = AttackPlan.Manoeuvre.CONVOY
+			w.waypoints.append(bot.spawn)
+			if AttackPlanner.set_end(w, bot.grid, cell, fog) != "Postój Wozu przeniesiony" or w.waypoints[-1] != cell:
+				return fail_at(cell, "postój Wozu")
+	assert_true(built > 0 and empty > 0, "pod mgłą są kratki z budynkiem i bez")
+	return true
+
+
+func fail_at(cell: Vector2i, what: String) -> bool:
+	assert_true(false, "%s zdradza kratkę %s" % [what, cell])
+	return true
+
+
+## #1323: Bombardowanie odmawia Donżonu także pod mgłą (jego miejsce zdradza domyślny koniec strzałki), a poza mgłą
+## i zwiadem pusta kratka dalej nie jest celem.
+func test_fog_target_limits() -> bool:
+	var bot := BotRoster.generate(3)
+	var keep := bot.grid.buildings[bot.objective]
+	var o := AttackPlan.Order.new()
+	o.manoeuvre = AttackPlan.Manoeuvre.BOMBARDMENT
+	assert_eq(AttackPlanner.set_end(o, bot.grid, keep.position, ScoutIntel.new()), AttackPlanner.BOMBARDMENT_HINT, "Donżon: odmowa")
+	assert_eq(o.target, AttackPlan.NO_TARGET, "bez celu")
+	o.manoeuvre = AttackPlan.Manoeuvre.FRONTAL
+	assert_eq(AttackPlanner.set_end(o, bot.grid, bot.spawn, ScoutIntel.new()), "Koniec trasy: wskaż budynek", "trawa poza mgłą")
+	assert_eq(o.target, AttackPlan.NO_TARGET, "bez celu poza mgłą")
 	return true
 
 

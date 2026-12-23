@@ -105,6 +105,20 @@ func test_start_entry() -> bool:
 	return true
 
 
+## Mgła w planie ataku (#1323): dotknięcie daje punkt trasy, cel w ciemno przez koniec strzałki, a plan nie zdradza budynków.
+func test_fog_plan_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Mgła w planie ataku")
+	assert_true(e != null, "hasło Mgła w planie ataku")
+	if e == null:
+		return true
+	var text := _text(e)
+	assert_true(text.contains("każda zakryta kratka lądu działa jak trawa"), "punkt trasy pod mgłą")
+	assert_true(text.contains("przeciągnij koniec strzałki"), "cel w ciemno")
+	assert_true(text.contains("najbliższe wolne miejsce"), "postój przesuwa się w bitwie")
+	assert_eq(e.age, -1, "bez epoki")
+	return true
+
+
 ## Utrzymanie machin (#535, ADR 0146): stawki z SiegeUpkeep w haśle reguł, a w hasłach machin zdanie bez liczb.
 func test_siege_upkeep_entry() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Utrzymanie machin")

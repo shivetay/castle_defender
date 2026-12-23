@@ -211,6 +211,49 @@ func test_planner_set_hold_and_clear() -> bool:
 	return true
 
 
+## #1323: pod mgłą postój staje na każdej kratce lądu, także na ukrytym budynku, i plan pokazuje go dokładnie tam;
+## po zwiadzie budynek znów go odrzuca.
+func test_fog_hold_ignores_hidden_buildings() -> bool:
+	var c := _castle()
+	var ring: Rect2i = c[2]
+	var bot := _bot(c)
+	var wall_cell := Vector2i(ring.position.x, ring.end.y - 1)
+	var fog := ScoutIntel.new()
+	var none := AttackPlan.NO_TARGET
+	var o := AttackPlan.new().add(1, M.RANGED)
+	assert_true(AttackPlanner.set_hold(o, bot, wall_cell, U.ARCHER, null, fog) != AttackPlanner.HOLD_BAD, "pod mgłą bez odmowy")
+	assert_eq(o.hold, wall_cell, "postój na ukrytym budynku")
+	assert_eq(AttackPlanner.fire_hold(o, bot, U.ARCHER, null, none, none, none, fog), wall_cell, "podgląd go nie omija")
+	var seen := ScoutIntel.new()
+	seen.region = Rect2i(wall_cell, Vector2i.ONE)
+	o.hold = none
+	assert_eq(AttackPlanner.set_hold(o, bot, wall_cell, U.ARCHER, null, seen), AttackPlanner.HOLD_BAD, "po zwiadzie: odmowa")
+	assert_eq(o.hold, none, "po zwiadzie bez zmian")
+	return true
+
+
+## #1323: automatyczny postój i strzałka dla celu pod mgłą zależą tylko od wskazanej kratki: ten sam cel na zamku
+## z budynkami i na samym obszarze mgły bez nich daje to samo.
+func test_fog_hold_preview_depends_only_on_cell() -> bool:
+	var c := _castle()
+	var ring: Rect2i = c[2]
+	var bot := _bot(c)
+	var fog := ScoutIntel.new()
+	var none := AttackPlan.NO_TARGET
+	var grid: BuildGrid = c[0]
+	var target := Vector2i(ring.position.x, ring.end.y - 1)
+	var o := AttackPlan.new().add(1, M.RANGED, target)
+	var hold := AttackPlanner.fire_hold(o, bot, U.ARCHER, null, none, none, none, fog)
+	var ground := func(cell: Vector2i) -> bool: return grid.terrain.is_walkable(cell)
+	assert_eq(hold, Battle.fire_hold_cell(bot.spawn, Rect2i(target, Vector2i.ONE), AttackPlanner.unit_range(U.ARCHER),
+			grid.terrain.size, ground), "postój od kratki celu, bez budynków")
+	assert_eq(AttackPlanner.arrow_cells(o, bot, none, hold, AttackPlanner.unit_range(U.ARCHER), 0, none, fog),
+			[hold] as Array[Vector2i], "cel w zasięgu: sam postój")
+	o.target = none
+	assert_true(AttackPlanner.fire_hold(o, bot, U.ARCHER, null, none, none, none, fog) != none, "bez celu: postój na Donżon")
+	return true
+
+
 func test_reserve_copies_manual_hold() -> bool:
 	var c := _castle()
 	var ring: Rect2i = c[2]

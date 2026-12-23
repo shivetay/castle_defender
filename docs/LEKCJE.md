@@ -53,6 +53,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Nowa jednostka, budynek albo pułapka, albo kopia funkcji SQL, która czyta ich numer z zapisu | Zakres numeru w `json_int` jest szeroki (0..255) albo równy liczbie rodzajów i pilnuje go test: nie kopiujesz zakresu z dnia, gdy rodzajów było mniej. Test przechodzi przez wszystkie rodzaje, nie tylko najstarsze | L24 |
 | Odmowa serwera w kliencie (kod błędu startu, zapisu, zakupu) | Po odmowie gra nie liczy dalej tego samego lokalnie, jeśli wynik zmienia postęp, który zna serwer. Test podaje kod odmowy i sprawdza, że stan gry jest zgodny z serwerem | L25 |
 | Kontrola zapisu zamku, która porównuje armię, towary albo surowce z poprzednim zapisem | Wyzwalacze działają po kolei według nazwy: sprawdź, czy wcześniejszy (np. `castles_army_losses`) nie zmienił już `new.data`. Wydatki licz z tego, co wysłał telefon. Test pgTAP łączy zmianę serwera (straty, łup) z wydatkiem gracza w jednym zapisie | L26 |
+| Edycja albo podgląd na zamku pod mgłą (plan ataku) | Budynek z siatki celu czytaj przez `AttackPlanner.seen_id` ze zwiadem, nie przez `target_id` ani `building_at`. Odpowiedź (stan, napis, ramka, podgląd) jest taka sama dla ukrytego budynku i pustej kratki; test przechodzi cały obszar mgły | L29 |
 
 ## Wpisy
 
@@ -442,3 +443,16 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** nowego automatu nie ma. `check_migration_order.py` pada na stanie po obu merge'ach, ale tego okna między CI
   a merge'em nie zamknie; zrobi to dopiero wymaganie aktualnej gałęzi przy merge'u (ochrona `main`), czyli decyzja
   właścicielki. Poprawka: migracja dostała numer `20270506110000`.
+
+### L29: plan ataku zdradza budynki ukryte pod mgłą (23.12.2026, zgłoszenie, #1323)
+
+- **Objaw:** bez zwiadu dotknięcie ukrytego budynku dawało „Cel: nieznany budynek” zamiast punktu trasy, a postój Ostrzału
+  i Wozu był tam odrzucany. Podgląd postoju omijał ukryte budynki.
+- **Początek:** `ba01ba5c` (#258, od 0.7.0): mgła ukryła rodzaj celu, ale nie to, że budynek tam jest. `2474d004` (#733, od
+  0.12.0) dodał ręczny postój, który o zwiadzie w ogóle nie wie.
+- **Dlaczego przeszło:** `test_plan_hides_buildings_outside_the_region` utrwalał sam przeciek („cel się ustawia”). Żaden test
+  nie porównywał odpowiedzi dla ukrytego budynku i pustej kratki.
+- **Rodzeństwo:** poprawione razem: dotknięcie, koniec strzałki (na pustej kratce mówił „wskaż budynek”), postój Wozu, postój
+  Ostrzału z podglądem i zasięgiem, ramka celu. Znany wyjątek: miejsce Donżonu, bo prowadzi do niego domyślna strzałka.
+- **Strażnik:** `test_fog_cells_do_not_betray_buildings` w `tests/test_scouting.gd` przechodzi cały obszar mgły bota,
+  a postoju pilnuje `test_fog_hold_ignores_hidden_buildings` w `tests/test_fire_hold.gd`. Oba padają bez poprawki.

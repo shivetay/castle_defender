@@ -15,9 +15,11 @@ const ZONE_RADIUS := 2
 const START_SECONDS: Array[int] = [10, 20, 30]
 ## Odwrót: kolejne wartości przycisku Odwrót (procent strat; 0 = nigdy).
 const RETREAT_STEPS: Array[int] = [0, 30, 50, 70]
-const HINT := "Dotknij budynku: cel, trawy: punkt trasy"
-## Cel w budynku spoza odsłoniętego fragmentu: bez rodzaju (#28).
-const HIDDEN_TARGET := "Cel: nieznany budynek"
+const HINT := "Dotknij budynku: cel, trawy, mgły: trasa"
+## Przeciąganie końca strzałki: na budynek albo w ciemno pod mgłę (#1323).
+const END_DRAG := "Przenieś koniec: na budynek albo mgłę"
+## Cel na kratce pod mgłą (#28, #1323): ten sam napis dla ukrytego budynku i pustego miejsca.
+const FOG_TARGET := "Cel: miejsce pod mgłą"
 ## Bombardowanie (#1089): donżon nie może być celem.
 const BOMBARDMENT_HINT := "Bombardowanie: wskaż budynek, nie Donżon"
 const WAGON_HINT := "Wóz: dotknij trawy, ostatni punkt to postój"
@@ -337,26 +339,38 @@ static func target_id(grid: BuildGrid, cell: Vector2i) -> int:
 	return 0 if id != 0 and BuildingTypes.is_decoration(grid.kinds[id]) else id
 
 
+## Budynek na kratce `cell`, o którym gracz wie (#1323): target_id tylko odsłonięty przez zwiad `scout`, a ukryty daje 0
+## jak trawa, żeby edycja planu go nie zdradzała. Bez `scout` (zamek bez mgły) to samo co target_id.
+static func seen_id(grid: BuildGrid, cell: Vector2i, scout: ScoutIntel) -> int:
+	var id := target_id(grid, cell)
+	return 0 if id != 0 and scout != null and not scout.shows(grid.buildings[id]) else id
+
+
+## Czy kratkę `cell` zakrywa mgła (#1323): w obszarze zamku, poza zwiadem i bez odsłoniętego budynku.
+static func in_fog(grid: BuildGrid, cell: Vector2i, scout: ScoutIntel) -> bool:
+	return scout != null and not scout.covers(cell) and seen_id(grid, cell, scout) == 0 and fog_area(grid).has_point(cell)
+
+
 ## Czy budynek na kratce `cell` może być celem manewru `m`: Bombardowanie (#1089, ADR 0184) nie bierze donżonu. Miejsca donżonu
 ## zwiad nie chowa (to domyślny koniec strzałki), więc odmowa niczego nie zdradza.
 static func target_fits(m: int, grid: BuildGrid, cell: Vector2i) -> bool:
 	return m != AttackPlan.Manoeuvre.BOMBARDMENT or cell == AttackPlan.NO_TARGET or target_id(grid, cell) != grid.keep_id()
 
 
-## Dotknięcie kratki `cell` mapy celu: budynek staje się celem rozkazu, trawa dodaje punkt trasy
+## Dotknięcie kratki `cell` mapy celu: budynek staje się celem rozkazu, trawa i kratka pod mgłą (#1323) dodaje punkt trasy
 ## (czwarty punkt zaczyna trasę od nowa). Tabor (#235) nie ma celu-budynku: ostatni punkt trasy
 ## to postój Wozu. Zwraca komunikat dla paska.
 static func tap(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: ScoutIntel = null) -> String:
 	if not grid.terrain.in_bounds(cell):
 		return Lang.t(HINT)
-	var id := target_id(grid, cell)
+	var id := seen_id(grid, cell, scout)
 	if id != 0 and o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
 		return Lang.t(WAGON_HINT)
 	if id != 0 and not target_fits(o.manoeuvre, grid, cell):
 		return Lang.t(BOMBARDMENT_HINT)
 	if id != 0:
 		o.target = cell
-		return target_text(grid, id, scout)
+		return target_text(grid, id)
 	if grid.terrain.get_tile(cell) == TerrainMap.Tile.WATER:
 		return Lang.t("Trasa nie prowadzi przez wodę")
 	if o.waypoints.size() >= AttackPlan.MAX_WAYPOINTS:
@@ -390,31 +404,29 @@ static func hit_end(o: AttackPlan.Order, b: BotCastle, world: Vector2, half: flo
 
 
 ## Ustawia koniec trasy na budynek w kratce `cell` (przeciągnięcie uchwytu). Trawa i woda
-## nie zmieniają celu. Tabor (#235): przenosi postój (ostatni punkt trasy) na trawę.
+## nie zmieniają celu, a każda kratka pod mgłą nim zostaje (#1323: cel w ciemno; gdy nic tam nie stoi, bitwa wybiera
+## cel sama). Tabor (#235): przenosi postój (ostatni punkt trasy) na trawę.
 ## Zwraca komunikat dla paska.
 static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: ScoutIntel = null) -> String:
 	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
-		if not grid.terrain.in_bounds(cell) or target_id(grid, cell) != 0 \
+		if not grid.terrain.in_bounds(cell) or seen_id(grid, cell, scout) != 0 \
 				or grid.terrain.get_tile(cell) == TerrainMap.Tile.WATER or o.waypoints.is_empty():
 			return Lang.t(WAGON_HINT)
 		o.waypoints[-1] = cell
 		return Lang.t("Postój Wozu przeniesiony")
 	if not grid.terrain.in_bounds(cell):
 		return Lang.t("Koniec trasy: wskaż budynek")
-	var id := target_id(grid, cell)
-	if id == 0:
+	var id := seen_id(grid, cell, scout)
+	if id == 0 and not in_fog(grid, cell, scout):
 		return Lang.t("Koniec trasy: wskaż budynek")
 	if not target_fits(o.manoeuvre, grid, cell):
 		return Lang.t(BOMBARDMENT_HINT)
 	o.target = cell
-	return target_text(grid, id, scout)
+	return target_text(grid, id) if id != 0 else Lang.t(FOG_TARGET)
 
 
-## Komunikat celu: rodzaj budynku albo, poza fragmentem odsłoniętym przez zwiad, „nieznany” (#28).
-## Bez `scout` (np. testy, stary kod) rodzaj zawsze widać.
-static func target_text(grid: BuildGrid, id: int, scout: ScoutIntel = null) -> String:
-	if scout != null and not scout.shows(grid.buildings[id]):
-		return Lang.t(HIDDEN_TARGET)
+## Komunikat celu: rodzaj widocznego budynku.
+static func target_text(grid: BuildGrid, id: int) -> String:
 	return Lang.t("Cel: %s") % Lang.t(BuildingTypes.NAMES[CastleView.display_kind(grid, id)])
 
 
@@ -479,26 +491,35 @@ static func unit_range(unit: int, research: Research = null) -> int:
 ## dla celu rozkazu (albo `end_override` przy przeciąganiu). Ręczny postój (#730: `hold_override` przy
 ## przeciąganiu albo `o.hold`) to Battle.manual_hold_cell, także bez celu. NO_TARGET, gdy rozkaz to nie Ostrzał,
 ## jednostka nie strzela z dystansu albo nie ma ani celu, ani ręcznego postoju. `camp`: obóz oddziału (camp_of),
-## bez niego pierwszy.
+## bez niego pierwszy. Ze zwiadem `scout` ukryte budynki się nie liczą (#1323), więc w bitwie postój może się od
+## podglądu różnić.
 static func fire_hold(o: AttackPlan.Order, b: BotCastle, unit: int, research: Research = null,
 		end_override: Vector2i = AttackPlan.NO_TARGET, hold_override: Vector2i = AttackPlan.NO_TARGET,
-		camp: Vector2i = AttackPlan.NO_TARGET) -> Vector2i:
+		camp: Vector2i = AttackPlan.NO_TARGET, scout: ScoutIntel = null) -> Vector2i:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED or unit < 0:
 		return AttackPlan.NO_TARGET
 	var r := unit_range(unit, research)
 	if r < BattleConfig.RANGED_MIN_RANGE:
 		return AttackPlan.NO_TARGET
 	var grid := b.grid
-	var free := func(c: Vector2i) -> bool: return grid.terrain.is_walkable(c) and target_id(grid, c) == 0
+	var free := func(c: Vector2i) -> bool: return grid.terrain.is_walkable(c) and seen_id(grid, c, scout) == 0
 	var manual := hold_override if hold_override != AttackPlan.NO_TARGET else o.hold
 	if manual != AttackPlan.NO_TARGET:
 		return Battle.manual_hold_cell(manual, grid.terrain.size, free)
 	var goal := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
-	var id := target_id(b.grid, goal) if goal != AttackPlan.NO_TARGET else 0
-	if id == 0:
+	var rect := goal_rect(b, goal, scout)
+	if not rect.has_area():
 		return AttackPlan.NO_TARGET
-	return Battle.fire_hold_cell(camp if camp != AttackPlan.NO_TARGET else b.spawn, grid.buildings[id], r, grid.terrain.size, free,
+	return Battle.fire_hold_cell(camp if camp != AttackPlan.NO_TARGET else b.spawn, rect, r, grid.terrain.size, free,
 			UnitTypes.min_range(unit))
+
+
+## Prostokąt celu na kratce `goal` do liczenia zasięgu: jak target_frame (cel pod mgłą to sama kratka, #1323), a domyślny
+## koniec strzałki, środek Donżonu, zawsze daje cały Donżon.
+static func goal_rect(b: BotCastle, goal: Vector2i, scout: ScoutIntel) -> Rect2i:
+	if b.grid.buildings.has(b.objective) and b.grid.buildings[b.objective].get_center() == goal:
+		return b.grid.buildings[b.objective]
+	return target_frame(b.grid, scout, goal)
 
 
 ## Czy `world` (piksele świata) trafia w obszar postoju Ostrzału `hold` (3×3 kratki, więcej niż 12×12 px
@@ -510,19 +531,20 @@ static func hit_hold(hold: Vector2i, size: int, world: Vector2) -> bool:
 	return Rect2(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL).has_point(world)
 
 
-## Ręczny postój Ostrzału na kratce `cell` (#730, ADR 0073): tylko na mapie, na lądzie i poza budynkiem.
+## Ręczny postój Ostrzału na kratce `cell` (#730, ADR 0073): tylko na mapie, na lądzie i poza budynkiem, o którym
+## gracz wie (seen_id ze zwiadem `scout`, #1323).
 ## Zwraca komunikat dla paska; z celem poza zasięgiem z postoju (także w martwej strefie artylerii, #751) ostrzega,
 ## ale postój ustawia.
-static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: int, research: Research = null) -> String:
+static func set_hold(o: AttackPlan.Order, b: BotCastle, cell: Vector2i, unit: int, research: Research = null,
+		scout: ScoutIntel = null) -> String:
 	if o.manoeuvre != AttackPlan.Manoeuvre.RANGED:
 		return Lang.t(HINT)
 	var grid := b.grid
-	if not grid.terrain.in_bounds(cell) or not grid.terrain.is_walkable(cell) or target_id(grid, cell) != 0:
+	if not grid.terrain.in_bounds(cell) or not grid.terrain.is_walkable(cell) or seen_id(grid, cell, scout) != 0:
 		return Lang.t(HOLD_BAD)
 	o.hold = cell
-	var goal := end_cell(o, b)
-	var id := target_id(grid, goal) if goal != AttackPlan.NO_TARGET else 0
-	if id != 0 and unit >= 0 and not Battle.cell_rect_in_range(cell, grid.buildings[id],
+	var rect := goal_rect(b, end_cell(o, b), scout)
+	if rect.has_area() and unit >= 0 and not Battle.cell_rect_in_range(cell, rect,
 			maxi(BattleConfig.RANGED_MIN_RANGE, unit_range(unit, research)), UnitTypes.min_range(unit)):
 		return Lang.t(HOLD_OUT_OF_RANGE)
 	return Lang.t(HOLD_SET)
@@ -551,16 +573,17 @@ static func hold_rect(hold: Vector2i, size: int) -> Rect2i:
 ## Ostrzał z punktem postoju `hold` (#314): strzałka zaczyna się na postoju. Bez linii marszu i z celem
 ## w zasięgu postoju to sam postój (na mapie tylko obszar); z linią marszu albo celem poza zasięgiem
 ## linia biegnie z postoju przez punkty trasy do celu, jak przy wyznaczaniu celu. Zasięg to pierścień
-## `unit_near`–`unit_reach` (martwa strefa artylerii, #751). `camp`: obóz oddziału, bez niego pierwszy.
+## `unit_near`–`unit_reach` (martwa strefa artylerii, #751). `camp`: obóz oddziału, bez niego pierwszy. `scout`: zwiad
+## (goal_rect).
 static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2i = AttackPlan.NO_TARGET,
 		hold: Vector2i = AttackPlan.NO_TARGET, unit_reach: int = 0, unit_near: int = 0,
-		camp: Vector2i = AttackPlan.NO_TARGET) -> Array[Vector2i]:
+		camp: Vector2i = AttackPlan.NO_TARGET, scout: ScoutIntel = null) -> Array[Vector2i]:
 	if hold != AttackPlan.NO_TARGET:
 		var out_hold: Array[Vector2i] = [hold]
 		var goal_cell := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
-		var id := target_id(b.grid, goal_cell)
+		var rect := goal_rect(b, goal_cell, scout)
 		var reach := maxi(BattleConfig.RANGED_MIN_RANGE, unit_reach)
-		if o.waypoints.is_empty() and id != 0 and Battle.cell_rect_in_range(hold, b.grid.buildings[id], reach, unit_near):
+		if o.waypoints.is_empty() and rect.has_area() and Battle.cell_rect_in_range(hold, rect, reach, unit_near):
 			return out_hold
 		out_hold.append_array(o.waypoints)
 		out_hold.append(goal_cell)
@@ -728,16 +751,13 @@ static func fog_rects(area: Rect2i, region: Rect2i) -> Array[Rect2i]:
 	return out
 
 
-## Ramka celu na kratce `cell` (#355): odsłonięty budynek w całości, ukryty tylko jako ta kratka,
-## żeby mgła nie zdradzała kształtu; pusta kratka bez ramki.
+## Ramka celu na kratce `cell` (#355): odsłonięty budynek w całości, kratka pod mgłą jako ona sama,
+## czy stoi na niej budynek, czy nie (#1323); pusta kratka poza mgłą bez ramki.
 static func target_frame(grid: BuildGrid, scout: ScoutIntel, cell: Vector2i) -> Rect2i:
-	var id := target_id(grid, cell)
-	if id == 0:
-		return ScoutIntel.NONE
-	var r := grid.buildings[id]
-	if scout == null or not scout.shows(r):
-		return Rect2i(cell, Vector2i.ONE)
-	return r
+	var id := seen_id(grid, cell, scout)
+	if id != 0:
+		return grid.buildings[id]
+	return Rect2i(cell, Vector2i.ONE) if in_fog(grid, cell, scout) else ScoutIntel.NONE
 
 
 ## Odsłonięty przez zwiad fragment (#28) w przerywanej ramce, z oddziałami załogi, patrolami i pułapkami
@@ -769,9 +789,9 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	var hold_preview := drag_hold_cell if o.squad == selected else AttackPlan.NO_TARGET
 	var unit := unit_of(o.squad)
 	var camp := camp_of(o.squad)
-	var hold := fire_hold(o, bot, unit, research, preview, hold_preview, camp)
+	var hold := fire_hold(o, bot, unit, research, preview, hold_preview, camp, intel)
 	var cells := arrow_cells(o, bot, preview, hold, unit_range(unit, research) if unit >= 0 else 0,
-			UnitTypes.min_range(unit) if unit >= 0 else 0, camp)
+			UnitTypes.min_range(unit) if unit >= 0 else 0, camp, intel)
 	if hold != AttackPlan.NO_TARGET:
 		if o.squad == selected:
 			# zasięg wybranego oddziału z postoju (#730), pod obszarem postoju
