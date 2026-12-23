@@ -223,6 +223,10 @@ w sekcji „Następny etap”.
   miecz; utrzymanie 4/h, udźwig 10). Pułkownik jazdy wzmacnia obu, Rotmistrz najemny tylko Ułana. Wiki ma hasło „Pościg
   za strzelcami”. Migracja `uhlan_cuirassier` uczy serwer A28 i jednostek 60 i 61 i odrzuca atak z nimi z wersji symulacji
   starszej niż 0.30.0 (wgrywa CI po merge'u). Liczby tymczasowe.
+- Ochrona zapasów przed łupem PvP (#609, #1086, ADR 0233): technologia G11 Spichlerz chroniony (epoka IV, po G8) chroni 65%
+  zapasów zamiast 50%, a Magazyn kazamatowy (epoka VI, po G16, jeden na zamek, bez pojemności) 70–78%. Liczy się najwyższa
+  ochrona, także ta za reklamę (60%), którą karta Magazynu chowa, gdy nic by nie dała. Migracja `casemate_store` liczy ochronę
+  z kopii zamku ze startu ataku i przycina łup starszej gry (wgrywa CI po merge'u, przed wydaniem). Liczby tymczasowe.
 - Sztab (#1086, ADR 0231): budynek 2×2 od VI.1, jeden na zamek i bez technologii, z własnym rysunkiem VI.1–VI.5. Szkoli Dobosza
   zamiast Kwater i bada Specjalne od epoki VI (pierwsze takie badania dojdą z S11 i S13). Koszt bazowy 150/140/100/12 i 70 s.
   Migracja `headquarters` uczy serwer budynku i przenosi Dobosza (wgrywa CI po merge'u). Liczby tymczasowe, epoka dalej zamknięta.
@@ -1325,7 +1329,7 @@ w sekcji „Następny etap”.
   `sim_version` i pack weryfikacji przed APK.
 - **Chorągwie** (#609): technologia U8 (epoka IV, po U5) daje wszystkim oddziałom atakującego +10 morale na start bitwy,
   w PvP i w ataku na boty; załoga zamku nic nie dostaje. Migracja `banners` idzie przed wydaniem gry, a wydanie dostaje
-  nowy `sim_version` i pack weryfikacji przed APK. Spichlerz chroniony (G11) zostaje w #609.
+  nowy `sim_version` i pack weryfikacji przed APK. Spichlerz chroniony (G11) ma ADR 0233.
 - **Prawo targowe** (#449, ADR 0148): technologia G7 (epoka III, po G5) daje +2% złota Poborcy i Kopalni, dodawane do
   podatku i Banku, a G15 jej wymaga. Migracja `market_law` idzie przed wydaniem gry, a gra przed otwarciem epoki V.
 - **Cechy rzemieślnicze i Manufaktury** (#1249, #1251, ADR 0209): G9 (epoka III, po G7) skraca budowę o 10%, a G14 (epoka V,

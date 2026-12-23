@@ -14,6 +14,7 @@ const OUTPUT_HEAD := "Daje"
 const GOODS_HEAD := "Daje/h"
 const FOOD_HEAD := "Żywność"
 const CAPACITY_HEAD := "Pojemność"
+const PROTECTION_HEAD := "Ochrona"
 const GOLD_HEAD := "Złoto"
 const ARMY_HEAD := "Armia"
 const GARRISON_HEAD := "Załoga"
@@ -149,6 +150,8 @@ static func _columns(kind: int, level: int, goods: Array[int], grid: BuildGrid, 
 			out.append([FOOD_HEAD, Cell.new("+%d%%" % EconomyConfig.mill_food_percent(level))])
 		BuildingTypes.Kind.WAREHOUSE:
 			out.append([CAPACITY_HEAD, Cell.new("+%d" % EconomyConfig.WAREHOUSE_CAPACITY[level - 1])])
+		BuildingTypes.Kind.CASEMATE_STORE:
+			out.append([PROTECTION_HEAD, Cell.new("%d%%" % BattleResult.casemate_protected_percent(level))])
 		BuildingTypes.Kind.GOLD_MINE:
 			out.append([GOLD_HEAD, Cell.new("+%d/24 h" % GoldMine.gold_per_day(level, GoldMine.bonus_of(grid)),
 					Hud.OUTPUT_RES, EconomyConfig.Res.GOLD)])

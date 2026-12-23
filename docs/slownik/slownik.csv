@@ -71,6 +71,7 @@ building.sluice,budynki,Śluza,Śluza,Sluice,Sluice,OK,EN draft,0,0,,#1273
 building.barbican,budynki,Barbakan,Barbakan,Barbican,Barbican,OK,EN draft,0,0,,#615
 building.ravelin,budynki,Rawelin,Rawelin,Ravelin,Ravelin,OK,EN draft,0,0,,epoka V (#1256)
 building.covered_way,budynki,Droga kryta,Droga kryta,Covered way,Cov. way,OK,EN draft,0,0,,epoka V (#1257)
+building.casemate_store,budynki,Magazyn kazamatowy,Kazamatowy,Casemate storehouse,Vaults,OK,EN draft,0,0,,G16 (#1086)
 building.headquarters,budynki,Sztab,Sztab,Headquarters,HQ,OK,EN draft,0,0,,epoka VI (#1086)
 building.bank,budynki,Bank,Bank,Bank,Bank,OK,EN draft,22,22,,Kantor od poz. 13 (epoka V, #1041)
 building.glacis,budynki,Stok,Stok,Glacis,Glacis,OK,EN draft,18,28,,epoka VI (#1085)
@@ -331,6 +332,8 @@ tech.g7,badania,Prawo targowe,,Market law,,OK,EN draft,63,48,,#449
 tech.g8,badania,Trójpolówka,,Three-field system,,OK,EN draft,54,83,,#606
 tech.g9,badania,Cechy rzemieślnicze,,Craft guilds,,OK,EN draft,0,0,,#1249
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
+tech.g11,badania,Spichlerz chroniony,,Protected granary,,OK,EN draft,0,0,,#609
+tech.g16,badania,Magazyny kazamatowe,,Casemate storehouses,,OK,EN draft,0,0,,#1086
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
 tech.g33,badania,Bankowość,,Banking,,OK,EN draft,50,40,,#1040
 tech.g14,badania,Manufaktury,,Manufactories,,OK,EN draft,0,0,,#1251

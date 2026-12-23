@@ -342,6 +342,8 @@ const AD_VOUCHER_GRANTED := "Talon na zwiad: następny zwiad pewny, koszt wróci
 const AD_GUARD_GRANTED := "Ochrona magazynu: %d%% zapasów przez %d godz."
 const AD_PVP_SPENT := "Na dziś koniec tej nagrody za reklamę"
 ## Czas ochrony magazynu w rogu karty Magazynu, np. „Ochrona 7:59:59”.
+## Linia karty obu magazynów (ADR 0233): BattleResult.protected_percent.
+const PROTECTION_INFO := "Chroni %d%% zapasów przed łupem PvP"
 const AD_GUARD_LEFT := "Ochrona %s"
 ## Porzucony atak na gracza (#240): start na serwerze liczy się jak atak na ten zamek przez dobę.
 const ABANDONED_MESSAGE := "Atak porzucony: ten zamek znowu po dobie"
@@ -5893,11 +5895,13 @@ func _watch_pvp_ad(state: int, offer: ShopNet.Offer) -> void:
 
 
 ## Pieczęć ochrony w rogu karty Magazynu (#638, ADR 0144): od poziomu 1, z reklamami; w trakcie ochrony jej czas.
+## Zamek, który sam chroni co najmniej tyle samo (G11, Magazyn kazamatowy, ADR 0233), pieczęci nie widzi.
 func _refresh_card_guard() -> void:
 	var guard: int = AdNet.PvpAd.HIDDEN
 	if _selected_id != 0 and _ad_catalog != null and _ads_visible() \
 			and int(grid.kinds.get(_selected_id, -1)) == BuildingTypes.Kind.WAREHOUSE \
-			and int(grid.levels.get(_selected_id, 0)) >= 1:
+			and int(grid.levels.get(_selected_id, 0)) >= 1 \
+			and BattleResult.protected_percent(grid, research) < AdNet.GUARD_PROTECTED_PERCENT:
 		guard = _ad_catalog.guard_ad(_now_ms())
 	var text := Lang.t(AD_GUARD_LEFT) % Hud.format_time(_ad_catalog.guard_left_ms(_now_ms())) \
 			if guard == AdNet.PvpAd.ACTIVE else ""
@@ -6234,6 +6238,10 @@ func _refresh_card() -> void:
 		# Kopalnia złota (#1036): złoto w skrzyni z serwera, pod nim koszt ulepszenia
 		hud.card_info = state_card_info(TaxNet.mine_card_info(_tax, level, Time.get_ticks_msec(), _tax_known,
 				GoldMine.bonus_of(grid)), kind, level, hud.card_info)
+	elif (kind == BuildingTypes.Kind.WAREHOUSE or kind == BuildingTypes.Kind.CASEMATE_STORE) and level >= 1 and not pending:
+		# ochrona zapasów przed łupem PvP (ADR 0233), pod nią koszt ulepszenia
+		hud.card_info = state_card_info(Lang.t(PROTECTION_INFO) % BattleResult.protected_percent(grid, research),
+				kind, level, hud.card_info)
 	elif kind == BuildingTypes.Kind.TROPHY:
 		hud.card_info = trophy_card_info(grid.trophies.get(_selected_id, Vector3i.ZERO) as Vector3i)
 		hud.card_info_missing = PackedStringArray()

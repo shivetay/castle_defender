@@ -551,6 +551,10 @@ func test_class_entries() -> bool:
 	assert_true(manor.contains("dwa badania naraz") and manor.contains("nie czekają w kolejce"), "Kwatermistrzostwo w haśle Dworu (#1253)")
 	var staff := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.HEADQUARTERS)))
 	assert_true(staff.contains("Szkoli: Dobosz") and staff.contains("bada Specjalne"), "hasło Sztabu (#1086)")
+	for kind: int in [BuildingTypes.Kind.WAREHOUSE, BuildingTypes.Kind.CASEMATE_STORE]:
+		var store := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(kind)))
+		assert_true(store.contains("chroni 50% zapasów") and store.contains("chroniony 65%") and store.contains("chroni 70% i o 2%"),
+				"ochrona zapasów w haśle %d (#1086)" % kind)
 	var horns := _text(_find(classes, "Rogi bojowe"))
 	assert_true(horns.contains("o 20%") and horns.contains("Rezerwa, Wypad konnicy i Na machiny") and horns.contains("W ataku nie działa"),
 			"hasło Rogi bojowe (#1250)")

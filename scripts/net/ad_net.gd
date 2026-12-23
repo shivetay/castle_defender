@@ -45,6 +45,7 @@ const ERROR_TEXT := {
 	"bad_resource": "Wybierz surowiec",
 	"voucher_waiting": "Talon już czeka na zwiad",
 	"protection_active": "Ochrona magazynu już trwa",
+	"protection_better": "Zamek chroni już więcej zapasów",
 	"update_required": "Zaktualizuj grę",
 	"expired": "Reklama obejrzana za późno",
 	"network": NO_CONNECTION,

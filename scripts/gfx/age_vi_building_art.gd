@@ -1,12 +1,12 @@
 class_name AgeViBuildingArt
 extends RefCounted
-## Budowle epoki VI (#1085, ADR 0180; Sztab: #1086, ADR 0231) w rzucie z góry, w stylu budowli epoki V (AgeVBuildingArt): światło z lewej góry,
+## Budowle epoki VI (#1085, ADR 0180; Sztab i Magazyn kazamatowy: #1086, ADR 0231 i 0233) w rzucie z góry, w stylu budowli epoki V (AgeVBuildingArt): światło z lewej góry,
 ## kolory z palety epoki VI (świeża darń, ciepły wapień) i ciemnych brązów wspólnych z epokami I–V, faktura
 ## z PixelCanvas.hash2. Stoją tylko od poziomu 26, więc mają własny rysunek na każdym poziomie VI.1–VI.5 (poziom w epoce
 ## 1–5). Stany zniszczeń, obrys i gruz dokłada BuildingArt.
 
 const KINDS: Array[int] = [BuildingTypes.Kind.GLACIS, BuildingTypes.Kind.CASEMATE, BuildingTypes.Kind.REDOUBT,
-		BuildingTypes.Kind.LUNETTE, BuildingTypes.Kind.HEADQUARTERS]
+		BuildingTypes.Kind.LUNETTE, BuildingTypes.Kind.HEADQUARTERS, BuildingTypes.Kind.CASEMATE_STORE]
 ## Bok rysunku budynku 2×2 w pikselach.
 const SIZE := 16
 ## Wysokość lica Kazamaty od południa (px): na nim są strzelnice dział.
@@ -31,6 +31,8 @@ static func draw(img: Image, kind: int, level: int, mask: int) -> void:
 			_draw_lunette(img, level, mask)
 		BuildingTypes.Kind.HEADQUARTERS:
 			_draw_headquarters(img, level)
+		BuildingTypes.Kind.CASEMATE_STORE:
+			_draw_casemate_store(img, level)
 
 
 ## Stok (1×1) z góry: gładki nasyp z darni, jasny od północy i zachodu, w cieniu od południa i wschodu; sąsiednie
@@ -255,4 +257,47 @@ static func _draw_headquarters(img: Image, level: int) -> void:
 		PixelCanvas.rect(img, Rect2i(6, 3, 4, 1), Palette.WARM_LIMESTONE_DARK[3])
 		PixelCanvas.rect(img, Rect2i(6, 4, 4, 2), Palette.WARM_LIMESTONE_DARK[2])
 		PixelCanvas.rect(img, Rect2i(7, 4, 2, 1), Palette.BUILDING_OUTLINE)
+		PixelCanvas.pennant(img, Vector2i(7, 1), BuildingArt.age_flag(5))
+
+
+## Magazyn kazamatowy (2×2) z góry: dwie podłużne kolebki pod darnią i wapienne lico od południa z dwiema bramami
+## piwnic. Poziomy w epoce: 1 kolebki i bramy, 2 wapienny gzyms między kolebkami, 3 beczki i skrzynie przed licem, 4 ceglane
+## łuki bram i kominki wentylacyjne, 5 żelazne kraty w bramach i proporzec epoki VI.
+static func _draw_casemate_store(img: Image, level: int) -> void:
+	for y in range(1, 9):
+		for x in range(1, 15):
+			var i := (x - 1) % 7  # kolebka ma 7 px: jasna od zachodu, w cieniu od wschodu
+			var col: Color = Palette.TURF_FRESH[1]
+			if i == 6:
+				col = Palette.WARM_LIMESTONE_DARK[2] if level >= 2 else Palette.TURF_DARK[0]
+			elif i >= 4:
+				col = Palette.TURF_FRESH[0]
+			elif i == 1 or PixelCanvas.hash2(x, y, 1089) % 6 == 0:
+				col = Palette.TURF_FRESH[2]
+			img.set_pixel(x, y, col)
+	PixelCanvas.rect(img, Rect2i(1, 8, 14, 1), Palette.WARM_LIMESTONE_DARK[3])
+	HouseKit.stone_front(img, 1, 9, 14, 4, Palette.WARM_LIMESTONE_DARK, 1090)
+	for y in range(13, 15):
+		for x in range(1, 15):
+			img.set_pixel(x, y, Palette.EARTH[1] if PixelCanvas.hash2(x >> 1, y, 1091) % 3 == 0 else Palette.EARTH[2])
+	for x: int in [3, 10]:
+		var arch: Color = Palette.BRICK_CURTAIN[2] if level >= 4 else Palette.WARM_LIMESTONE_DARK[3]
+		PixelCanvas.rect(img, Rect2i(x, 9, 3, 1), arch)
+		PixelCanvas.rect(img, Rect2i(x - 1, 10, 5, 3), arch)
+		PixelCanvas.rect(img, Rect2i(x, 10, 3, 3), Palette.BUILDING_OUTLINE)
+		if level >= 5:
+			PixelCanvas.px(img, x + 1, 10, Palette.MASONRY[1])
+			PixelCanvas.px(img, x + 1, 11, Palette.MASONRY[1])
+			PixelCanvas.px(img, x + 1, 12, Palette.MASONRY[1])
+		else:
+			PixelCanvas.rect(img, Rect2i(x, 11, 3, 2), Palette.TIMBER[1])
+	if level >= 3:
+		PixelCanvas.rect(img, Rect2i(7, 12, 2, 2), Palette.TIMBER[3])
+		PixelCanvas.rect(img, Rect2i(7, 13, 2, 1), Palette.TIMBER[0])
+		PixelCanvas.rect(img, Rect2i(1, 13, 2, 1), Palette.TIMBER[2])
+	if level >= 4:
+		for x: int in [3, 10]:
+			PixelCanvas.px(img, x, 3, Palette.BRICK_CURTAIN[3])
+			PixelCanvas.px(img, x, 4, Palette.BUILDING_OUTLINE)
+	if level >= 5:
 		PixelCanvas.pennant(img, Vector2i(7, 1), BuildingArt.age_flag(5))

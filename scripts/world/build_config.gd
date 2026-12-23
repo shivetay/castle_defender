@@ -113,6 +113,8 @@ const BASE_COST := {
 	K.COVERED_WAY: [15, 20, 10, 0],
 	# Sztab (#1086, ADR 0231): od poziomu 26, jeden na zamek. TYMCZASOWE
 	K.HEADQUARTERS: [150, 140, 100, 12],
+	# Magazyn kazamatowy (#1086, ADR 0233): od poziomu 26, jeden na zamek. TYMCZASOWE
+	K.CASEMATE_STORE: [120, 150, 40, 6],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -129,7 +131,7 @@ const BASE_TIME_S := {
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30, K.HERBALIST: 50,
 	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
 	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60, K.RAVELIN: 50, K.COVERED_WAY: 10,
-	K.HEADQUARTERS: 70,
+	K.HEADQUARTERS: 70, K.CASEMATE_STORE: 60,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
@@ -149,7 +151,7 @@ const REQUIRED_TECH := {
 	K.HERBALIST: "U13",
 	K.GLACIS: "O20", K.CASEMATE: "O21", K.REDOUBT: "O22", K.LUNETTE: "O22",
 	K.SALTPETRE_WORKS: "G10", K.HOSPITAL: "U7", K.SLUICE: "O10", K.BARBICAN: "O12", K.RAVELIN: "O16",
-	K.COVERED_WAY: "O16",
+	K.COVERED_WAY: "O16", K.CASEMATE_STORE: "G16",
 }
 ## Kapliczka (#391, ADR 0059) staje się Kaplicą na poziomie 6, a ta przebudowa wymaga U3 Wiara (level_techs).
 const CHAPEL_LEVEL_TECHS: Array[String] = ["U3"]
@@ -170,7 +172,7 @@ const FIRST_AGE := {
 	K.FOUNDRY: 4, K.BASTION: 4, K.GOLD_FOUNDRY: 1, K.EXCHANGE: 3, K.DECOY_TOWER: 2, K.HERBALIST: 2,
 	K.GLACIS: 5, K.CASEMATE: 5, K.REDOUBT: 5, K.LUNETTE: 5,
 	K.SALTPETRE_WORKS: 3, K.HOSPITAL: 2, K.SLUICE: 3, K.BARBICAN: 3, K.RAVELIN: 4,
-	K.COVERED_WAY: 4, K.HEADQUARTERS: 5,
+	K.COVERED_WAY: 4, K.HEADQUARTERS: 5, K.CASEMATE_STORE: 5,
 }
 ## Limit Bastionów (#959, ADR 0139): BASTION_LIMIT_FIRST przy Dworze V.1 i o jeden więcej na każdy kolejny poziom Dworu
 ## w epoce V (6 na V.5), a w epoce VI dalej tyle, co na V.5 (ADR 0182). Serwer sprawdza ten sam limit (`private.castle_buildings_problem`). TYMCZASOWE.

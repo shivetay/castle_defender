@@ -1895,7 +1895,8 @@ static func _apply_state(img: Image, kind: int, state: int, mask: int, level: in
 	var stone := AgeIiiBuildingArt.draws(kind, level) and kind != BuildingTypes.Kind.CHARCOAL_BURNER
 	# murowana Kaplica (#391) od poziomu 6
 	stone = stone or (kind == BuildingTypes.Kind.CHAPEL and Ages.of_level(level) >= 1) or kind == BuildingTypes.Kind.CASEMATE \
-			or kind == BuildingTypes.Kind.SLUICE or kind == BuildingTypes.Kind.BARBICAN or kind == BuildingTypes.Kind.HEADQUARTERS
+			or kind == BuildingTypes.Kind.SLUICE or kind == BuildingTypes.Kind.BARBICAN or kind == BuildingTypes.Kind.HEADQUARTERS \
+			or kind == BuildingTypes.Kind.CASEMATE_STORE
 	match state:
 		BuildingTypes.State.CRACKED:
 			_draw_cracks(img, kind)

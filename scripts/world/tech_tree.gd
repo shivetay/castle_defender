@@ -68,6 +68,8 @@ extends RefCounted
 ## i O17) zamykają Obronę epoki V (#1084, ADR 0182). Technologie epoki VI dojdą w swoich ticketach.
 ## Piechota epoki VI (#1087, ADR 0179): A17 Bagnet (epoka V, wymaga A15) daje Fizyliera, A19 Kolumna szturmowa Grenadiera,
 ## a A29 Strzelcy lekcy Woltyżera (epoka VI, wymagają A17).
+## G11 Spichlerz chroniony (#609, epoka IV, wymaga G8) i G16 Magazyny kazamatowe (#1086, epoka VI, wymaga G11): większa
+## ochrona zapasów przed łupem PvP (BattleResult.protected_percent, ADR 0233).
 ## Obrona epoki VI (#1085, ADR 0180): O20 Glacis stawia Stok, O21 Kazamaty sklepione Kazamatę, a O22 Reduty Redutę i Fort
 ## zewnętrzny.
 ## A26 Kopia husarska (#1254, ADR 0204, epoka V, wymaga A22) daje Husarza, następcę Rycerza konnego, a po niej A28 Kirys
@@ -205,11 +207,13 @@ const TECHS: Array = [
 	["G8", "Trójpolówka", Branch.ECONOMY, 2, false, ["G5"], "+25% żywności"],
 	["G9", "Cechy rzemieślnicze", Branch.ECONOMY, 2, false, ["G7"], "budowa -10% czasu"],
 	["G10", "Saletra", Branch.ECONOMY, 3, false, ["A12"], "budynki Prochownia i Saletrzarnia: proch i saletra"],
+	["G11", "Spichlerz chroniony", Branch.ECONOMY, 3, false, ["G8"], "magazyn chroni 65% zapasów przed łupem PvP zamiast 50%"],
 	["G12", "Kopalnie", Branch.ECONOMY, 3, false, ["G4"], "+25% kamienia"],
 	["G33", "Bankowość", Branch.ECONOMY, 3, true, ["G32", "G12"], "budynek Kantor: skrzynia złota na 10 dób, warunek przejścia IV → V"],
 	["G13", "Wielki piec", Branch.ECONOMY, 4, false, ["G10", "G23"], "budynek Odlewnia dział, podwaja wydobycie żelaza"],
 	["G14", "Manufaktury", Branch.ECONOMY, 4, false, ["G9"], "budowa -3% czasu, razem z Cechami -13%"],
 	["G15", "Bank i weksle", Branch.ECONOMY, 4, true, ["G33", "G13", "G7"], "Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI"],
+	["G16", "Magazyny kazamatowe", Branch.ECONOMY, 5, false, ["G11"], "budynek Magazyn kazamatowy: chroni od 70% zapasów przed łupem PvP"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],

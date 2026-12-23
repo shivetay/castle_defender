@@ -925,7 +925,7 @@ func test_pvp_constants_match_server() -> bool:
 	assert_true(sql.contains("kind = %d" % ShopNet.Kind.SCOUT_VOUCHER) and sql.contains("kind = %d" % ShopNet.Kind.WAREHOUSE_GUARD),
 			"rodzaje ofert jak ShopNet.Kind")
 	var edge := FileAccess.get_file_as_string(EDGE)
-	for code: String in ["voucher_waiting", "protection_active"]:
+	for code: String in ["voucher_waiting", "protection_active", "protection_better"]:
 		assert_true(edge.contains(code + ": 409"), "kod %s w ad_reward" % code)
 		assert_true(AdNet.ERROR_TEXT.has(code), "tekst dla kodu %s" % code)
 	assert_true(FileAccess.get_file_as_string(SCOUT_EDGE).contains("voucher: row.voucher === true"), "scout oddaje talon")

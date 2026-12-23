@@ -39,7 +39,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | Saletrzarnia | IV | saletra z żywności i drewna, bez złota: 2 Ży + 1 Dr → 1 saletra, 27/29/31/33/35 na h na IV.1–IV.5; G10 Saletra, 2×2, kamienna, start od poziomu 16, koszt bazowy 100/60/30, czas bazowy 45 s, nie wybucha. Jedna wystarcza jednej Prochowni tego samego poziomu (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach\|ADR 0183]]; liczby TYMCZASOWE) |
 | Puszkarz | IV | ręczna broń palna z żelaza i drewna, bez złota ([[ADR/0033-wytworcy-nie-zuzywaja-zlota|ADR 0033]]): hakownica (2 żelaza + 1 drewno), 13/14/15/16/17 na h na IV.1–IV.5, poziom tylko przyspiesza; A55, 2×2, z kamienia, start od poziomu 16, koszt bazowy 120/80/30, czas 65 s, IV.1 = 11160/7440/2790 (tymczasowe); hakownica dla Hakownika (#622); #620 |
 | Odlewnia dział | V | podwaja żelazo z każdej Kopalni rudy (2 z cyklu, #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]); jedna na zamek, 3×2, od V.1 po G13; działa później |
-| Magazyn kazamatowy | VI | bezpieczne zapasy podczas ostrzału |
+| Magazyn kazamatowy | VI | chroni przed łupem PvP 70/72/74/76/78% zapasów na VI.1–VI.5, bez dodatkowej pojemności; liczy się najwyższa ochrona; G16, 2×2, kamienny, jeden na zamek, koszt bazowy 120/150/40/6, czas bazowy 60 s; #1086, [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy\|ADR 0233]] (liczby TYMCZASOWE) |
 
 Łańcuchy produkcji i to, które jednostki potrzebują których towarów: [[Klasy jednostek i produkcja]].
 

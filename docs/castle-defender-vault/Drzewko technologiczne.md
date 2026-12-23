@@ -136,7 +136,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G8 | Trójpolówka | III | +25% żywności, dodawane do Żaren i Młyna (#606, [[ADR/0189-kodeks-rycerski-prog-morale-z-momentem-odwrotu\|ADR 0189]]) | G5 |
 | G9 | Cechy rzemieślnicze | III | budowa −10% czasu (#1249, [[ADR/0209-krotsza-budowa-z-technologii\|ADR 0209]]) | G7 |
 | G10 | Saletra | IV | budynki Prochownia (#616, [[ADR/0077-prochownia-i-ogniomistrz|ADR 0077]]) i Saletrzarnia (#643, [[ADR/0183-saletra-i-saletrzarnia-w-dwoch-krokach|ADR 0183]]): proch i saletra | A12 |
-| G11 | Spichlerz chroniony | IV | +15 pkt proc. surowców chronionych przed łupem PvP: magazyn chroni 65% zamiast 50% (ustalenie #609, G8 jest od #606) | G8 |
+| G11 | Spichlerz chroniony | IV | +15 pkt proc. surowców chronionych przed łupem PvP: magazyn chroni 65% zamiast 50%; z reklamą i Magazynem kazamatowym liczy się najwyższa ochrona (#609, [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy\|ADR 0233]]) | G8 |
 | G18 | Łowiectwo | I | budynek Chata łowczego (myśliwy): skóry, kość, ścięgna, pióra, trochę żywności | — |
 | G19 | Garbarstwo | I | budynek Garbarnia (wyprawiona skóra) | G18 |
 | G20 | Uprawa lnu | I | budynek Pole lnu: len na cięciwy i przeszywanice | G2 |
@@ -154,7 +154,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G13 | Wielki piec | V | budynek Odlewnia dział, podwaja wydobycie żelaza (w drzewku od #957, efekt od #960, [[ADR/0130-odlewnia-podwaja-zelazo\|ADR 0130]]) | G10, G23 |
 | G14 | Manufaktury | V | budowa −3% czasu, razem z Cechami −13% (#1251, [[ADR/0209-krotsza-budowa-z-technologii\|ADR 0209]]) | G9 |
 | G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); 20 zł jako technologia przejścia ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13, G7 |
-| G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy | G11 |
+| G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy (70–78% chronionych zapasów, #1086, [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy\|ADR 0233]]) | G11 |
 | G17 | Intendentura | VI | oddziały uzupełniają się 30% szybciej | G14 |
 
 ## Użyteczne (U)

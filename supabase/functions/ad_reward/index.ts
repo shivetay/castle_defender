@@ -35,6 +35,7 @@ const ERRORS: Record<string, number> = {
   // talon na zwiad czeka albo ochrona magazynu trwa (#636, #638, ADR 0144)
   voucher_waiting: 409,
   protection_active: 409,
+  protection_better: 409,
   too_many_pending: 429,
   // oferta wozu kupca odebrana już w tej wizycie (ADR 0174)
   bought: 409,
