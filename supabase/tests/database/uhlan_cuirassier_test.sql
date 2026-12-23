@@ -10,7 +10,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(45);
+select plan(49);
 
 -- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza ich treść: otwiera je
 -- w swojej transakcji.
@@ -184,6 +184,25 @@ select is_empty($$update public.castles set data = pg_temp.castle('[[1, 61, 1]]'
 select throws_ok($$select private.tech_tree()$$, '42501', null, 'gracz nie wywoła tech_tree');
 select throws_ok($$select private.unit_rules()$$, '42501', null, 'gracz nie wywoła unit_rules');
 select throws_ok($$select private.attacks_check_age_six_cavalry()$$, '42501', null, 'gracz nie wywoła funkcji wyzwalacza');
+reset role;
+-- żywy zapis bez A28: serwer trzyma zamek bez tej technologii, z towarami na 1 Ułana
+create function pg_temp.without_a28(p_squads jsonb, p_goods jsonb) returns jsonb language sql as
+  $$select jsonb_set(pg_temp.castle(p_squads, p_goods), '{research,done}', pg_temp.all_done() - 'A28')$$;
+grant execute on function pg_temp.without_a28(jsonb, jsonb) to authenticated;
+select set_config('session_replication_role', 'replica', true);
+update public.castles set data = pg_temp.without_a28('[]', '{"12": 1, "18": 1, "21": 1, "24": 1}')
+  where player_id = '00000000-0000-0000-0000-0000000a8801';
+select set_config('session_replication_role', 'origin', true);
+select pg_temp.age_castle(interval '1 hour');
+set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.without_a28('[[1, 60, 1]]', '{}')
+  where player_id = '00000000-0000-0000-0000-0000000a8801'$$, 'PT422', 'unit_locked', 'zapis z Ułanem bez A28 odrzucony');
+reset role;
+-- bez logowania też nic
+set local role anon;
+select throws_ok($$select private.tech_tree()$$, '42501', null, 'anon nie wywoła tech_tree');
+select throws_ok($$select private.unit_rules()$$, '42501', null, 'anon nie wywoła unit_rules');
+select throws_ok($$select private.attacks_check_age_six_cavalry()$$, '42501', null, 'anon nie wywoła funkcji wyzwalacza');
 reset role;
 
 select * from finish();

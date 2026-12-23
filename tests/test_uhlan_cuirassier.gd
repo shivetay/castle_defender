@@ -182,6 +182,12 @@ func test_uhlan_hunts_shooters() -> bool:
 			assert_eq(b._enemy_for(f), shooter if hunts else near, "%s, strona %d: cel" % [UnitTypes.unit_name(u), side])
 			shooter.hp = 0
 			assert_eq(b._enemy_for(f), near, "%s: bez strzelców najbliższy" % UnitTypes.unit_name(u))
+	var far := _battle()
+	var uhlan := _fighter(far, U.UHLAN, SIDE.ATTACKER, 10, 10)
+	var close := _fighter(far, U.AXE_WARRIOR, SIDE.DEFENDER, 11, 10)
+	var sight := UnitTypes.attack_range(U.UHLAN) + BattleConfig.AGGRO_EXTRA
+	_fighter(far, U.ARCHER, SIDE.DEFENDER, 10 + sight + 1, 10)
+	assert_eq(far._enemy_for(uhlan), close, "strzelca poza polem widzenia Ułan nie ściga")
 	assert_true(not BattleConfig.MOUNTED_SHOOTERS.has(U.UHLAN), "Ułan nie strzela w ruchu")
 	for u: int in BattleConfig.MOUNTED_SHOOTERS:
 		assert_true(BattleConfig.SHOOTER_HUNTERS.has(u), "strzelcy konni dalej szukają strzelców")
