@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(48);
+select plan(49);
 
 -- ---- kto komu pomaga ----
 select ok(private.helper_fits(21, 0) and private.helper_fits(21, 17), 'Drabiniarz przy toporniku i halabardniku');
@@ -21,6 +21,14 @@ select ok(not private.helper_fits(4, 0), 'Żagwiarz nie jest pomocnikiem');
 select ok(not private.helper_fits(20, null), 'pomocnik nie stoi na początku fali');
 
 -- ---- armia ----
+-- badania epoki III z Drabiniarzem, taranem, Kotem i Cyrulikiem, ze wszystkimi wymaganiami z drzewka
+create function pg_temp.done(p_codes text[]) returns jsonb language sql as $$
+  with recursive need(code) as (
+    select unnest(p_codes)
+    union
+    select r.v from need n, jsonb_array_elements_text(private.tech_tree() -> n.code -> 1) r(v))
+  select jsonb_agg(code order by code collate "C") from need
+$$;
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000001343a1');
 select set_config('session_replication_role', 'replica', true);
 update public.players set age = 2, created_at = now() - interval '900 days' where id = '00000000-0000-0000-0000-0000001343a1';
@@ -29,11 +37,14 @@ update public.players set age = 2, created_at = now() - interval '900 days' wher
 insert into public.castles (player_id, map_seed, save_version, data)
 select '00000000-0000-0000-0000-0000001343a1', 13431, 8, jsonb_build_object(
   'grid', '{"buildings": [[1, 5, 15, 30, 30, 2, 2], [2, 18, 15, 36, 30, 2, 2], [3, 16, 15, 40, 30, 2, 2]]}'::jsonb,
+  'research', jsonb_build_object('done', pg_temp.done('{O1, G1, A7, G30, G6, G31, A5, A6, U13}')),
   'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
   'recruitment', jsonb_build_object('squads',
     (select jsonb_agg(jsonb_build_array(i, 0, 3) order by i) from generate_series(1, 20) i)
     || '[[31, 11, 1], [32, 20, 4], [33, 21, 3], [34, 21, 1], [35, 22, 1], [36, 43, 2]]'::jsonb));
 select set_config('session_replication_role', 'origin', true);
+select is((select private.castle_resources_problem(c.player_id, c.data, c.ruler_perk_paid) from public.castles c
+  where c.player_id = '00000000-0000-0000-0000-0000001343a1'), null, 'zamek testu jest poprawny');
 
 -- armia z napisu: `t` topornik, `r` taran, `c` Cieśla, `l` Drabiniarz, `k` Kot, `m` Cyrulik, `C` 2 Cieśli w jednym wpisie
 create function pg_temp.squads(p text) returns jsonb language sql as $$
