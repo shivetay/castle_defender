@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(64);
+select plan(68);
 
 -- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza ich treść: otwiera je
 -- w swojej transakcji.
@@ -65,6 +65,9 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[50]))))), 'bad_goods', '50 towarów odrzucone');
 
+select is((private.consumption_max('{}', '{"grid": {"buildings": [[1, 13, 26, 0, 0, 2, 2]]}}'))[1],
+  2 * 47 * private.focus_lines(13, 26)::bigint, 'Rymarz VI.1: do 47 bębnów po 2 drewna na godzinę i linię skupienia');
+
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', jsonb_build_array(
@@ -93,9 +96,9 @@ select x.id, x.seed, 8, jsonb_build_object(
 from (values ('00000000-0000-0000-0000-0000001091a1'::uuid, 10911, 40), ('00000000-0000-0000-0000-0000001091a2'::uuid, 10912, 32)) as x(id, seed, squads);
 select set_config('session_replication_role', 'origin', true);
 
--- armia z napisu: `t` topornik, `d` Dobosz, `D` 2 Doboszów w oddziale
+-- armia z napisu: `t` topornik, `r` taran, `d` Dobosz, `D` 2 Doboszów w oddziale
 create function pg_temp.squads(p text) returns jsonb language sql as $$
-  select jsonb_agg(case c when 't' then '[0, 1]' when 'd' then '[62, 1]' else '[62, 2]' end::jsonb order by i)
+  select jsonb_agg(case c when 't' then '[0, 1]' when 'r' then '[11, 1]' when 'd' then '[62, 1]' else '[62, 2]' end::jsonb order by i)
   from regexp_split_to_table(p, '') with ordinality as s(c, i)
 $$;
 -- start na bota 0: 'ok' albo komunikat błędu (poprzednie ataki odsunięte w czasie)
@@ -125,6 +128,7 @@ select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'dt', null, null
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'd', null, null), 'bad_army', 'sam Dobosz');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tdd', null, null), 'bad_army', '2 Doboszów przy jednym oddziale');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tD', null, null), 'bad_army', '2 Doboszów w jednym wpisie');
+select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'trd', null, null), 'bad_army', 'Dobosz przy taranie');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'td', 1, null), 'bad_army', 'Dobosz pierwszy w 2. fali');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tttdt', 1, '{1,2,2}'), 'bad_army', 'Dobosz pierwszy w 3. fali');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a2', 'td', null, null), 'army_not_owned', 'Dobosz, którego nie ma w zamku');
@@ -154,6 +158,14 @@ select lives_ok(
   $$insert into public.attacks (attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army, sim_version)
     values ('00000000-0000-0000-0000-0000001091a2', 0, 1, 1, 'abandoned', '[[0, 5]]', 2900)$$,
   'armia bez Dobosza ze starszą wersją przechodzi');
+select lives_ok(
+  $$insert into public.attacks (attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army, sim_version, orders)
+    values ('00000000-0000-0000-0000-0000001091a2', 0, 1, 1, 'abandoned', '[[0, 5], [62, 1]]', 3000, '[{"squad": 1, "manoeuvre": 0, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]')$$,
+  'plan z rozkazem oddziału przechodzi');
+select throws_ok(
+  $$insert into public.attacks (attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army, sim_version, orders)
+    values ('00000000-0000-0000-0000-0000001091a2', 0, 1, 1, 'abandoned', '[[0, 5], [62, 1]]', 3000, '[{"squad": 2, "manoeuvre": 0, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]')$$,
+  'P0001', 'bad_plan', 'rozkaz dla Dobosza odrzucony');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.

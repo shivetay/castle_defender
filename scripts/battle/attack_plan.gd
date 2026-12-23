@@ -224,7 +224,7 @@ static func slots_in(units: Array[int], first: int, last: int) -> int:
 
 
 ## Czy Dobosze w armii `units` podzielonej na fale `sizes` stoją dobrze (ADR 0230): każdy zaraz za swoim oddziałem z tej
-## samej fali, najwyżej jeden na oddział i BattleConfig.MAX_WAVE_DRUMMERS na falę. To samo sprawdza `begin_attack`.
+## samej fali (ludzi, nie RecruitmentConfig.PIECE_UNITS), najwyżej jeden na oddział i BattleConfig.MAX_WAVE_DRUMMERS na falę. To samo sprawdza `begin_attack`.
 static func drummers_ok(units: Array[int], sizes: Array[int]) -> bool:
 	for i in sizes.size():
 		var span := wave_span(sizes, i + 1)
@@ -233,7 +233,8 @@ static func drummers_ok(units: Array[int], sizes: Array[int]) -> bool:
 			if not drummer_at(units, squad):
 				continue
 			n += 1
-			if squad == span.x or drummer_at(units, squad - 1) or n > BattleConfig.MAX_WAVE_DRUMMERS:
+			if squad == span.x or drummer_at(units, squad - 1) or n > BattleConfig.MAX_WAVE_DRUMMERS \
+					or RecruitmentConfig.PIECE_UNITS.has(units[squad - 2]):
 				return false
 	return true
 

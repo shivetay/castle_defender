@@ -238,6 +238,7 @@ func test_army_order_rules() -> bool:
 	assert_true(not ok.call([f, d, d] as Array[int], [3] as Array[int]), "dwóch przy jednym oddziale nie")
 	assert_true(not ok.call([f, d, f, d, f, d] as Array[int], [6] as Array[int]), "trzech w fali nie")
 	assert_true(ok.call([f, d, f, d, f, d] as Array[int], [4, 2] as Array[int]), "trzeci w drugiej fali")
+	assert_true(not ok.call([U.RAM, d] as Array[int], [2] as Array[int]), "przy taranie nie")
 	assert_true(not ok.call([f, f, d] as Array[int], [2, 1] as Array[int]), "przy oddziale innej fali nie")
 	var ten: Array[int] = [f, d, f, d, f, f, f, f, f, f]
 	assert_eq(AttackPlan.waves_from(10, 8, 10, null, ten), Vector2i(10, 8), "8 oddziałów i 2 Doboszów")
@@ -401,6 +402,9 @@ func test_server_tables_and_version_gate() -> bool:
 	assert_true(sql.contains("sim_version < %d" % BattleConfig.DRUMMER_SIM_VERSION), "bramka wersji symulacji")
 	assert_true(sql.contains("v_drums > %d" % BattleConfig.MAX_WAVE_DRUMMERS), "najwyżej 2 na falę")
 	assert_true(sql.contains("is not distinct from %d then" % U.DRUMMER), "serwer zna numer Dobosza w falach")
+	var pieces := RecruitmentConfig.PIECE_UNITS.duplicate()
+	pieces.sort()
+	assert_true(sql.contains("array%s" % [str(pieces)]), "machiny, działa i wozy jak w grze")
 	assert_true(sql.contains("attacker_front between 1 and %d)" % AttackPlan.MAX_WAVE_ENTRIES), "1. fala z Doboszami")
 	assert_eq(AttackPlan.MAX_WAVE_ENTRIES, AttackPlan.MAX_SQUADS_BY_AGE[-1] + BattleConfig.MAX_WAVE_DRUMMERS, "wpisy fali")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains(" to public;"),

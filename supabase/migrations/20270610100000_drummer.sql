@@ -13,7 +13,7 @@
 --    starszego klienta z 48 towarami dalej przechodzi (brakujący bęben to 0).
 -- 4. Przydział. Dobosz to wpis armii [62, 1] zaraz za oddziałem, przy którym idzie, w tej samej fali. Nie liczy się do limitu
 --    oddziałów fali, ale liczy się do miejsc i utrzymania. `private.army_waves_ok` pilnuje w `begin_attack`: najwyżej 2 na
---    falę, jeden na oddział, nigdy pierwszy w fali; inaczej `bad_army`. Kolumna `attacks.attacker_front` ma więc zakres
+--    falę, jeden na oddział ludzi, nigdy pierwszy w fali; inaczej `bad_army`. Rozkazu w planie nie ma (`bad_plan`). Kolumna `attacks.attacker_front` ma więc zakres
 --    1–10, a 1. fala może być o 2 większa niż limit oddziałów. `private.attack_field_capacity` liczy łup do 2 Doboszów
 --    ponad limit.
 -- 5. Wersja symulacji. Aurę liczy na serwerze ten sam kod GDScript (weryfikator). Starszy pack nie zna Dobosza, więc atak
@@ -52,6 +52,7 @@
 --
 --   DRUMMER_SIM_VERSION = 3000
 --   MAX_WAVE_DRUMMERS = 2
+--   PIECE_UNITS = 11, 15, 22, 23, 24, 25, 26, 27, 33, 34, 35, 36, 47, 48, 49, 50, 51, 56, 57
 
 -- ---- drzewko i koszt badań ----
 
@@ -279,7 +280,7 @@ as $$
 $$;
 revoke all on function private.goods_recipes() from public, anon, authenticated;
 
--- Wejścia towarów przepisów: pistolet z 2 żelaza (23).
+-- Wejścia towarów przepisów: bęben z 2 skór (1).
 create or replace function private.goods_recipe_inputs()
 returns jsonb
 language sql
@@ -290,7 +291,7 @@ as $$
 $$;
 revoke all on function private.goods_recipe_inputs() from public, anon, authenticated;
 
--- Zapas zbrojowni: 48 towarów (brakujące w zapisie starszego klienta to 0).
+-- Zapas zbrojowni: 49 towarów (brakujące w zapisie starszego klienta to 0).
 create or replace function private.goods_amounts(p_castle jsonb)
 returns bigint[]
 language sql
@@ -303,7 +304,7 @@ as $$
 $$;
 revoke all on function private.goods_amounts(jsonb) from public, anon, authenticated;
 
--- Poprawność zapasu zbrojowni: 48 towarów albo starsza liczba ze starszego klienta.
+-- Poprawność zapasu zbrojowni: 49 towarów albo starsza liczba ze starszego klienta.
 create or replace function private.castle_goods_problem(p_castle jsonb)
 returns text
 language plpgsql
@@ -375,7 +376,7 @@ as $$
 $$;
 revoke all on function private.consumption_max(jsonb, jsonb) from public, anon, authenticated;
 
--- Plan produkcji towarów: 48 towarów.
+-- Plan produkcji towarów: 49 towarów.
 create or replace function private.goods_plan(p_old jsonb, p_new jsonb)
 returns table (good integer, inc bigint, rate bigint, cap bigint)
 language sql
@@ -412,7 +413,7 @@ as $$
 $$;
 revoke all on function private.goods_plan(jsonb, jsonb) from public, anon, authenticated;
 
--- Bilans towarów jak w `*_powder_from_saltpetre.sql`, dla 48 towarów.
+-- Bilans towarów jak w `*_powder_from_saltpetre.sql`, dla 49 towarów.
 create or replace function private.goods_balance(p_old jsonb, p_new jsonb, p_credit jsonb, p_elapsed numeric)
 returns table (good integer, rate bigint, cap bigint, avail numeric, need_inc bigint, need_units bigint,
   need_traps bigint, need_all bigint)
@@ -706,7 +707,8 @@ revoke all on function private.castle_army_problem(jsonb) from public, anon, aut
 -- ---- przydział do oddziałów i start ataku ----
 
 -- Czy Dobosze (62) stoją dobrze w falach armii (AttackPlan.drummers_ok, slots_in): `p_sizes` to liczby wpisów w falach,
--- `p_limit` limit oddziałów epoki. Dobosz jest sam w oddziale, zaraz za oddziałem innego rodzaju z tej samej fali.
+-- `p_limit` limit oddziałów epoki. Dobosz jest sam w oddziale, zaraz za oddziałem
+-- ludzi (nie machin, dział ani wozów) z tej samej fali.
 create function private.army_waves_ok(p_army jsonb, p_sizes integer[], p_limit integer)
 returns boolean
 language plpgsql
@@ -719,13 +721,15 @@ declare
   v_squads integer;
   v_drums integer;
   v_host boolean;
+  v_unit bigint;
 begin
   foreach v_size in array p_sizes loop
     v_squads := 0;
     v_drums := 0;
     v_host := false;
     for i in v_at .. v_at + v_size - 1 loop
-      if private.json_int(p_army -> i -> 0, 0, 1000) is not distinct from 62 then
+      v_unit := private.json_int(p_army -> i -> 0, 0, 1000);
+      if v_unit is not distinct from 62 then
         if not v_host or private.json_int(p_army -> i -> 1, 1, 1) is null then
           return false;
         end if;
@@ -733,7 +737,8 @@ begin
         v_host := false;
       else
         v_squads := v_squads + 1;
-        v_host := true;
+        -- PIECE_UNITS: machiny, działa i wozy bębna nie słuchają, więc Dobosza nie dostają
+        v_host := coalesce(v_unit <> all (array[11, 15, 22, 23, 24, 25, 26, 27, 33, 34, 35, 36, 47, 48, 49, 50, 51, 56, 57]), false);
       end if;
     end loop;
     if v_squads > p_limit or v_drums > 2 then  -- MAX_WAVE_DRUMMERS = 2
@@ -1046,7 +1051,7 @@ grant execute on function public.begin_attack(uuid, uuid, smallint, jsonb, bigin
 
 -- ---- wersja symulacji ----
 
--- Atak z Doboszem tylko z wersją symulacji, która go zna (wzór `private.attacks_check_age_six_cavalry`).
+-- Atak z Doboszem tylko z wersją symulacji, która go zna, i bez rozkazu dla Dobosza w planie, bo idzie za oddziałem (wzór `private.attacks_check_age_six_cavalry`).
 create function private.attacks_check_drummer()
 returns trigger
 language plpgsql
@@ -1063,13 +1068,18 @@ begin
   if (new.sim_version is null and tg_op = 'UPDATE') or new.sim_version < 3000 then
     raise exception 'unsupported_version' using errcode = 'P0001';
   end if;
+  if jsonb_typeof(new.orders) = 'array' and exists (
+      select 1 from jsonb_array_elements(new.orders) as o
+      where private.json_int(new.attacker_army -> (private.json_int(o.value -> 'squad', 1, 1000) - 1)::integer -> 0, 0, 1000) = 62) then
+    raise exception 'bad_plan' using errcode = 'P0001';
+  end if;
   return new;
 end;
 $$;
 comment on function private.attacks_check_drummer() is
-  'Atak z Doboszem (#1091): z wersją symulacji poniżej 3000 unsupported_version.';
+  'Atak z Doboszem (#1091): z wersją symulacji poniżej 3000 unsupported_version, z rozkazem dla Dobosza bad_plan.';
 revoke all on function private.attacks_check_drummer() from public, anon, authenticated, service_role;
 
 create trigger attacks_check_drummer
-  before insert or update of attacker_army, sim_version on public.attacks
+  before insert or update of attacker_army, sim_version, orders on public.attacks
   for each row execute function private.attacks_check_drummer();
