@@ -16,9 +16,9 @@ extends RefCounted
 ## i oddaje jako `attacker_ruler` i `defender_ruler` (Rulers.has_innate albo null; nieznany to brak władcy).
 ## Wersja symulacji (#354, ADR 0008): żądanie niesie `sim_version` z project.godot, a worker weryfikacji
 ## liczy atak packiem tej wersji. Wersję bez packa serwer odrzuca kodem `unsupported_version`.
-## Strona startu: pierwszy start jest zawsze domyślny, więc żądanie nie niesie `side` (serwer odrzuca je jako
-## `bad_side`). Drugi start `side2` (#834) idzie tylko, gdy plan go ma; serwer przyjmuje go tylko na stronie odsłoniętej
-## zwiadem (inaczej `side_hidden`) i oddaje zapisane strony w odpowiedzi (`side`, `side2` albo null).
+## Strony startu: `side` (fale 1 i 3, ADR 0232) i `side2` (fale 2 i 4, #834) idą tylko, gdy gracz je wybrał; serwer
+## przyjmuje je tylko na stronach odsłoniętych zwiadem (inaczej `side_hidden`) i oddaje zapisane w odpowiedzi
+## (`side`, `side2` albo null).
 
 const PATH := "/functions/v1/launch_attack"
 
@@ -29,7 +29,7 @@ static func request(attack_id: String, plan: AttackPlan, general: int = -1) -> D
 	if general >= 0 and general < Generals.count():
 		d["general"] = general
 	if plan != null:
-		plan.put_second(d)  # drugi start (#834) tylko po wyborze
+		plan.put_sides(d)
 	return d
 
 

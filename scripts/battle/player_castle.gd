@@ -111,7 +111,7 @@ static func from_start(start: Dictionary, sent_army: Array, now_s: int, age: int
 
 
 ## Strony odsłonięte zwiadem z `start_attack` (#601; ten sam raport, który serwer sprawdza w `launch_attack`): tylko
-## na nich może stać drugi start (#834, ADR 0110, AttackSide.second_options).
+## one są do wyboru w planie (AttackSide.first_options, second_options).
 func scouted_sides() -> Array[int]:
 	return AttackSide.revealed(castle_box, intel.region)
 

@@ -136,7 +136,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0124-srodowisko-testowe-i-droga-wydania\|0124]] | Środowisko testowe i droga wydania do produkcji | przyjęty | — |
 | [[ADR/0125-koszt-i-czas-badan-z-miejsca-w-drzewku\|0125]] | Koszt i czas badań z miejsca w drzewku | przyjęty | #954 |
 | [[ADR/0126-epoka-v-szkielet-i-przejscie\|0126]] | Epoka V: szkielet, przejście IV → V i krzywa poziomów 21–25 | przyjęty | #956 |
-| [[ADR/0127-pierwszy-start-zawsze-z-dolu\|0127]] | Pierwszy start ataku zawsze z dołu mapy, wybór strony tylko po zwiadzie | przyjęty | — |
+| [[ADR/0127-pierwszy-start-zawsze-z-dolu\|0127]] | Pierwszy start ataku zawsze z dołu mapy, wybór strony tylko po zwiadzie | częściowo zastąpiony przez [[ADR/0232-strona-startu-dla-obu-grup-fal\|0232]] | — |
 | [[ADR/0128-wlasna-oferta-pieczeci-reklamy\|0128]] | Własna oferta pieczęci reklamy, poza Targiem i łącznym limitem doby | przyjęty | #33 |
 | [[ADR/0129-kurtyna-ziemna-w-tabeli-kul\|0129]] | Kurtyna ziemna z okładziną w tabeli kul | przyjęty | #958 |
 | [[ADR/0130-odlewnia-podwaja-zelazo\|0130]] | Odlewnia dział podwaja wyjście Kopalni rudy | przyjęty | #960 |
@@ -237,6 +237,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0229-jazda-epoki-vi-ulan-i-kirasjer\|0229]] | Jazda epoki VI: Kirasjer po Husarzu, Ułan ściga strzelców | przyjęty | #1088 |
 | [[ADR/0230-dobosz-aura-bebna-i-przydzial-do-oddzialu\|0230]] | Dobosz idzie przy wskazanym oddziale, bęben daje szybkość ataku i morale | przyjęty | #1091 |
 | [[ADR/0231-sztab-szkoli-dobosza-i-bada-specjalne\|0231]] | Sztab szkoli Dobosza i bada Specjalne epoki VI, bez aktywnych rozkazów w oblężeniu | przyjęty | #1086 |
+| [[ADR/0232-strona-startu-dla-obu-grup-fal\|0232]] | Po zwiadzie stronę startu wybierają obie grupy fal: 1 i 3 oraz 2 i 4; zmienia część ADR 0127 | przyjęty | — |
 | [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy\|0233]] | Ochrona zapasów przed łupem: G11 65%, Magazyn kazamatowy 70–78%, liczy się najwyższa, także z reklamą | przyjęty | #1086, #609 |
 
 Numeracja: przy merge #395 i #396 oba PR-y chciały **0010**. Na `main` zostało: **0010** = same-age PvP (#395), **0011** = Młyn / budynki od poz. 6 (#396). Pierwszy start ataku z dołu mapy (PR #974) chciał **0126** i migracji `20270107100000` (zajęte przez epokę V, #956, PR #972): to **0127** i `20270109100000_first_start_default.sql`. Kurtyna ziemna (#958, PR #975) chciała **0127** (zajęte przez pierwszy start z dołu, PR #974), a potem **0128** (zajęte przez pieczęć reklamy, #33, PR #976): to **0129**. Powtarzanie wizyty wozu kupca i push (#1013, PR #1014) chciały **0139** i migracji `20270116100000` (zajęte przez Bastion, #959, PR #1011): to **0140** i `20270117100000_merchant_visit_repeat_push.sql`. Barbakan (#615, PR #1286) chciał **0199** (zajęte przez Szpital od poziomu 16, #617, PR #1282) i migracji `20270507100000` (zajęte przez Strzelca konnego, #1284): to **0200** i `20270510100000_barbican.sql`.

@@ -1,40 +1,113 @@
 extends TestCase
-## Ekran planu ataku a strona startu (#601, ADR 0127): pierwszy start jest zawsze domyślny (z drogi u dołu mapy),
-## bez przycisku wyboru; pod kartą generała stoi tylko przycisk drugiego startu (#834). Znacznik startu na mapie.
+## Ekran planu ataku a strona startu fal 1 i 3 (#601, ADR 0232): domyślna z drogi u dołu mapy, a po zwiadzie wybór
+## przyciskiem nad stroną fal 2 i 4 (test_second_start.gd). Znacznik startu na mapie.
 
-func test_no_first_side_button() -> bool:
-	var view := Vector2(320, 180)
-	var left := float(Hud.CORNER_INSET)
-	var right := view.x - Hud.CORNER_INSET
-	var r := AttackPanel.side2_rect(left)
-	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku co najmniej 12×12")
-	assert_true(Rect2(Vector2.ZERO, view).encloses(r), "mieści się na ekranie")
-	assert_eq(r.position.y, AttackPanel.card_rect(left).end.y + AttackPanel.SIDE_GAP, "drugi start tuż pod kartą")
-	var above := Vector2(r.get_center().x, r.position.y - 1)
-	assert_true(AttackPanel.target_at(above, view, left, right, 3) != AttackPanel.Target.SIDE2,
-			"nad drugim startem nie ma przycisku pierwszego")
-	for text: String in [AttackPanel.SIDE2_NOTE_SCOUT, AttackPanel.SIDE2_NOTE_BOT, AttackPanel.SIDE2_NOTE_WAVE,
-			AttackPanel.SIDE2_OFF, AttackPanel.second_message(AttackSide.Side.SOUTH),
-			AttackPanel.second_message(AttackSide.Side.SOUTH, 4)]:
-		assert_true(PixelFont.text_width(text) <= right - left, "notka „%s” w pasku" % text)
-	return true
+const T := AttackPanel.Target
 
-
-func test_first_side_is_always_default() -> bool:
+func _panel(scouted: Array[int], waves: int = 4, on_bot: bool = false) -> AttackPanel:
 	var planner := AttackPlanner.new()
 	planner.bot = BotRoster.generate(0)
 	planner.plan = AttackPlan.new()
-	planner.plan.side = AttackSide.Side.NORTH  # np. stary zapis: panel i tak liczy od domyślnej
+	for i in waves:
+		planner.squads.append([UnitTypes.Unit.AXE_WARRIOR, 3])
+		planner.waves.append(1)
+	planner.plan.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	planner.selected = 1
 	var panel := AttackPanel.new()
 	panel.planner = planner
-	var t := planner.bot.grid.terrain
-	assert_eq(panel.current_side(), AttackSide.default_side(t), "pierwszy start: strona domyślna")
-	planner.waves = [1, 1] as Array[int]
-	panel.scouted = [0, 1, 2, 3] as Array[int]
-	assert_true(not panel.second_options().is_empty(), "są strony drugiego startu")
-	assert_true(not panel.second_options().has(AttackSide.default_side(t)), "drugi start nie na pierwszym")
-	planner.free()
+	panel.scouted = scouted
+	panel.on_bot = on_bot
+	return panel
+
+
+func _free(panel: AttackPanel) -> void:
+	panel.planner.free()
 	panel.free()
+
+
+func test_side_buttons_fit() -> bool:
+	var view := Vector2(320, 180)
+	var left := float(Hud.CORNER_INSET)
+	var right := view.x - Hud.CORNER_INSET
+	var first := AttackPanel.side_rect(left, T.SIDE1)
+	var second := AttackPanel.side_rect(left, T.SIDE2)
+	assert_eq(first.position.y, AttackPanel.card_rect(left).end.y + AttackPanel.SIDE_GAP, "fale 1 i 3 tuż pod kartą")
+	assert_eq(second.position.y, first.end.y + AttackPanel.SIDE_GAP, "fale 2 i 4 pod nimi")
+	assert_eq(AttackPanel.target_at(first.get_center(), view, left, right, 3, 4), T.SIDE1, "dotknięcie fal 1 i 3")
+	assert_eq(AttackPanel.target_at(second.get_center(), view, left, right, 3, 4), T.SIDE2, "dotknięcie fal 2 i 4")
+	for i in AttackPanel.COLUMN.size():
+		assert_true(not first.intersects(AttackPanel.column_button_rect(right, i)), "bez kolumny przycisków %d" % i)
+	var w := first.size.x - 2 * AttackPanel.SIDE_PAD - AttackPanel.SIDE_ARROW_GAP - AttackPanel.SIDE_ARROW[0].length()
+	var notes: Array[String] = [AttackPanel.SIDE_NOTE_SCOUT, AttackPanel.SIDE_NOTE_BOT, AttackPanel.SIDE_NOTE_TAKEN,
+			AttackPanel.SIDE2_NOTE_WAVE, AttackPanel.SIDE2_OFF]
+	for waves in range(1, BattleConfig.ATTACK_WAVES + 1):
+		for side in 4:
+			assert_true(PixelFont.text_width(AttackPanel.side1_label(side, waves)) <= w, "napis strony %d, fal %d" % [side, waves])
+			notes.append(AttackPanel.first_message(side, waves))
+			notes.append(AttackPanel.second_message(side, waves))
+	for text in notes:
+		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "„%s” w pasku" % text)
+	return true
+
+
+func test_side_labels_follow_waves() -> bool:
+	assert_eq(AttackPanel.side1_label(AttackSide.Side.WEST, 4), "Fale 1 i 3: Zachód", "4 fale")
+	assert_eq(AttackPanel.side1_label(AttackSide.Side.WEST, 2), "Fala 1: Zachód", "2 fale")
+	assert_eq(AttackPanel.side2_label(-1, 4), "Fale 2 i 4: jak 1 i 3", "bez wyboru razem")
+	assert_eq(AttackPanel.side2_label(-1, 3), "Fala 2: jak 1 i 3", "3 fale")
+	assert_eq(AttackPanel.side2_label(-1, 2), "Fala 2: jak 1", "2 fale bez wyboru")
+	assert_eq(AttackPanel.side2_label(-1, 1), "Fala 2: brak", "bez fali 2")
+	return true
+
+
+## Fale 1 i 3 (ADR 0232): od strony domyślnej przez odsłonięte i z powrotem, bez strony fal 2 i 4; znacznik i obóz
+## oddziału idą za planem.
+func test_first_button_cycles() -> bool:
+	var panel := _panel([0, 1, 2, 3] as Array[int])
+	var planner := panel.planner
+	var t := planner.bot.grid.terrain
+	var home := AttackSide.default_side(t)
+	panel.activate(T.SIDE2)
+	var second := planner.plan.side2
+	assert_true(second >= 0, "fale 2 i 4 mają stronę")
+	var options := panel.first_options()
+	assert_true(options[0] == home and options.size() >= 2 and not options.has(second), "domyślna i wolne odsłonięte")
+	for i in range(1, options.size()):
+		panel.activate(T.SIDE1)
+		assert_eq(planner.plan.side, options[i], "kolejna strona")
+		assert_eq(planner.camp_of(1), AttackSide.edge_cell(t, options[i]), "fala 1 z nowej strony")
+		assert_eq(planner.camp_of(2), AttackSide.edge_cell(t, second), "fala 2 bez zmian")
+		assert_true(not panel.second_options().has(options[i]), "zajętej strony nie wybiorą fale 2 i 4")
+	panel.activate(T.SIDE1)
+	assert_eq(planner.plan.side, -1, "po kole znów domyślna, bez strony w żądaniu")
+	assert_eq(planner.camp_of(1), BotCastle.edge_road(t), "z drogi")
+	_free(panel)
+	return true
+
+
+## Działa też z jedną falą, bo fala 1 zawsze jest.
+func test_first_button_with_one_wave() -> bool:
+	var panel := _panel([0, 1, 2, 3] as Array[int], 1)
+	panel.activate(T.SIDE1)
+	assert_true(panel.planner.plan.side >= 0, "fala 1 zmienia stronę")
+	assert_eq(panel.planner.plan.side2, -1, "bez drugiego startu")
+	_free(panel)
+	return true
+
+
+func test_first_button_locked_explains() -> bool:
+	var home := AttackSide.default_side(BotRoster.generate(0).grid.terrain)
+	var other: int = AttackSide.second_options(BotRoster.generate(0).grid.terrain, [0, 1, 2, 3] as Array[int], home)[0]
+	for c: Array in [[[] as Array[int], false, -1, AttackPanel.SIDE_NOTE_SCOUT], [[home] as Array[int], false, -1, AttackPanel.SIDE_NOTE_SCOUT],
+			[[0, 1, 2, 3] as Array[int], true, -1, AttackPanel.SIDE_NOTE_BOT], [[other] as Array[int], false, other, AttackPanel.SIDE_NOTE_TAKEN]]:
+		var panel := _panel(c[0], 4, c[1])
+		panel.planner.plan.side2 = c[2]
+		var hints: Array[String] = []
+		panel.hint.connect(func(m: String) -> void: hints.append(m))
+		panel.activate(T.SIDE1)
+		assert_eq(panel.planner.plan.side, -1, "bez zmiany")
+		assert_eq(hints, [c[3]] as Array[String], "notka zamiast zmiany")
+		_free(panel)
 	return true
 
 

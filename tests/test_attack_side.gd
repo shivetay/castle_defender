@@ -137,7 +137,7 @@ func test_plan_round_trip() -> bool:
 	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
 	assert_eq(p.side, -1, "nowy plan: strona domyślna")
 	p.side = S.WEST
-	assert_true(not p.to_dict().has("side"), "pierwszego startu nie zapisujemy (ADR 0127)")
+	assert_true(not p.to_dict().has("side"), "strony jednego ataku nie zapisujemy")
 	assert_eq(AttackPlan.from_dict({"orders": [], "side": S.WEST}).side, -1, "stary zapis ze stroną: domyślna")
 	return true
 
@@ -153,11 +153,12 @@ func test_plan_from_server_side() -> bool:
 	return true
 
 
-func test_requests_never_carry_first_side() -> bool:
+func test_only_launch_carries_first_side() -> bool:
 	var p := AttackPlan.new()
 	p.add(1, AttackPlan.Manoeuvre.FRONTAL)
+	assert_true(not AttackLaunch.request("a", p).has("side"), "strona domyślna bez klucza")
 	p.side = S.NORTH
-	assert_true(not AttackLaunch.request("a", p).has("side"), "launch bez pierwszej strony (ADR 0127)")
+	assert_eq(AttackLaunch.request("a", p).get("side"), S.NORTH, "launch z wybraną stroną (ADR 0232)")
 	assert_true(not AttackStart.request_bot(0, [[0, 3]], p).has("side"), "bot bez pierwszej strony")
 	assert_true(not AttackStart.request_bot(0, [[0, 3]]).has("side"), "bot bez planu")
 	return true

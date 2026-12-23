@@ -11,10 +11,10 @@ extends Control
 ## i imieniem (#597, GeneralCard), którego dotknięcie otwiera dymek premii z przyciskiem Zmień.
 ## Obok niego napis o zwiadzie na ten cel (#576), np. „Zwiad: odsłonięte 35% zamku” albo „Bez zwiadu: zamek we mgle”.
 ## Na karcie jest też siła ataku z ikoną hełmu (#604), jak siła obrony z tarczą na karcie komendanta (Obrona).
-## Pierwszy start ataku jest zawsze domyślny, z drogi u dołu mapy (AttackSide.default_side): gracz go nie wybiera.
-## Pod kartą przycisk „Obóz 2: <strona>/brak ▸” (#834) przełącza drugi start wśród stron odsłoniętych udanym zwiadem
-## (`scouted`) innych niż pierwszy; bez takich stron (i na zamku-bocie) jest wyszarzony z notką.
-## Z obozu 2 wchodzą fale 2 i 4 (ADR 0171, ADR 0172), więc bez rezerw przycisk też jest wyszarzony, a wszyscy idą z obozu 1.
+## Pod kartą stoją dwa przyciski stron startu (ADR 0232): „Fale 1 i 3: <strona> ▸” i „Fale 2 i 4: <strona>/jak 1 i 3 ▸”
+## (#834, ADR 0171). Przełączają strony odsłonięte udanym zwiadem (`scouted`), każda grupa fal inną; fale 1 i 3 mają
+## też zawsze stronę domyślną, z drogi u dołu mapy. Bez stron do wyboru (i na zamku-bocie) przyciski są wyszarzone
+## z notką, a przycisk fal 2 i 4 także bez rezerw.
 
 signal attack_requested
 signal back_requested
@@ -25,8 +25,8 @@ signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
 ## GENERAL: okrąg generała na karcie, CHANGE: Zmień w dymku premii (#597).
-## SIDE2: drugi start (#834). WAVE + numer od 0: zakładka fali (ADR 0176).
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE2, PANEL = 40, WAVE = 60,
+## SIDE1: start fal 1 i 3 (ADR 0232), SIDE2: fal 2 i 4 (#834). WAVE + numer od 0: zakładka fali (ADR 0176).
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE1, SIDE2, PANEL = 40, WAVE = 60,
 		SQUAD = 100,
 		PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
@@ -80,18 +80,21 @@ const ATTACK_GAP := 3
 const INFO_GAP := 8
 ## Wiersz „Więcej” na liście manewrów (następna strona, #106).
 const MORE := -1
-## Przyciski stron startu (#834): SIDE_GAP px pod kartą generała, napis z SIDE_PAD px marginesu i strzałką ▸
+## Przyciski stron startu (#834, ADR 0232): SIDE_GAP px pod kartą generała i pod sobą, napis z SIDE_PAD px marginesu i strzałką ▸
 ## (SIDE_ARROW, 3×5 px) SIDE_ARROW_GAP px za napisem.
 const SIDE_GAP := 3
 const SIDE_PAD := 4
 const SIDE_ARROW_GAP := 2
 const SIDE_ARROW: Array[String] = ["X..", "XX.", "XXX", "XX.", "X.."]
-## Notki wyszarzonego drugiego startu (#834): na gracza bez zwiadu innej strony, na zamku-bocie i bez fali 2
-## (ADR 0171).
-const SIDE2_NOTE_SCOUT := "Drugi obóz: zwiad innej strony"
-const SIDE2_NOTE_BOT := "Na zamku-bocie jeden obóz"
+## Notki, gdy strony nie da się zmienić (#834, ADR 0232): na gracza bez zwiadu innej strony, na zamku-bocie, bez fali 2
+## (ADR 0171) i gdy jedyną inną stronę zajęła druga grupa fal.
+const SIDE_NOTE_SCOUT := "Wybór strony: zwiad innej strony"
+const SIDE_NOTE_BOT := "Na zamku-bocie jeden obóz"
+const SIDE_NOTE_TAKEN := "Inną stronę mają już fale 2 i 4"
 const SIDE2_NOTE_WAVE := "Drugi obóz: dodaj falę 2 w składzie"
-## Pasek po wyborze i po wyłączeniu drugiego obozu (ADR 0171).
+## Pasek po wyborze strony fal 1 i 3 (ADR 0232) oraz po wyborze i po wyłączeniu drugiego obozu (ADR 0171).
+const SIDE1_WAVE := "Fala 1 wejdzie z obozu 1: %s"
+const SIDE1_WAVES := "Fale 1 i 3 wejdą z obozu 1: %s"
 const SIDE2_WAVE := "Fala 2 wejdzie z obozu 2: %s"
 const SIDE2_WAVES := "Fale 2 i 4 wejdą z obozu 2: %s"
 const SIDE2_OFF := "Wszystkie fale z obozu 1"
@@ -102,9 +105,9 @@ var generals: Generals
 var commander := -1
 ## Linia zwiadu na karcie generała (#576, #673: Scouting.plan_short; ustawia main); pusty: bez linii.
 var scout_note := ""
-## Strony odsłonięte zwiadem (#834, PlayerCastle.scouted_sides; ustawia main): drugi start tylko na nich.
+## Strony odsłonięte zwiadem (#834, PlayerCastle.scouted_sides; ustawia main): wybór startu tylko na nich.
 var scouted: Array[int] = []
-## Cel to zamek-bot (#834): drugiego startu nie ma.
+## Cel to zamek-bot (#834): stron do wyboru nie ma.
 var on_bot := false
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
@@ -255,21 +258,36 @@ static func card_loot(army: Array) -> String:
 	return text + (" (+%d)" % wagons if wagons > 0 else "")
 
 
-## Napis przycisku drugiego obozu (#834, #400): „Obóz 2: Wschód” albo „Obóz 2: brak”.
-static func side2_label(side2: int) -> String:
-	return Lang.t("Obóz 2: %s") % (Lang.t(AttackSide.NAMES[side2]) if side2 >= 0 and side2 < AttackSide.NAMES.size() else Lang.t("brak"))
+## Napis przycisku strony fal 1 i 3 (ADR 0232) w ataku z `waves` falami: „Fale 1 i 3: Zachód” albo „Fala 1: Zachód”.
+static func side1_label(side: int, waves: int) -> String:
+	return (Lang.t("Fale 1 i 3: %s") if waves >= 3 else Lang.t("Fala 1: %s")) % Lang.t(AttackSide.NAMES[side])
 
 
-## Przycisk drugiego startu (#834): pod kartą generała, szeroki na najdłuższy napis ze strzałką, wysoki jak przyciski.
-static func side2_rect(left: float) -> Rect2:
-	var labels: Array[String] = [side2_label(-1)]
-	for side in AttackSide.NAMES.size():
-		labels.append(side2_label(side))
+## Napis przycisku strony fal 2 i 4 (#834, ADR 0232): „Fale 2 i 4: Wschód” albo „Fala 2: jak 1”, a bez fali 2 „Fala 2: brak”.
+static func side2_label(side2: int, waves: int) -> String:
+	var side := Lang.t("brak") if waves < 2 else (Lang.t("jak 1 i 3") if waves >= 3 else Lang.t("jak 1"))
+	if side2 >= 0:
+		side = Lang.t(AttackSide.NAMES[side2])
+	return (Lang.t("Fale 2 i 4: %s") if waves >= 4 else Lang.t("Fala 2: %s")) % side
+
+
+## Przyciski stron startu pod kartą generała: `target` SIDE1 wyżej, SIDE2 pod nim, oba szerokie na najdłuższy napis
+## ze strzałką, wysokie jak przyciski.
+static func side_rect(left: float, target: int) -> Rect2:
+	var labels: Array[String] = []
+	for waves in range(1, BattleConfig.ATTACK_WAVES + 1):
+		labels.append(side2_label(-1, waves))
+		for side in AttackSide.NAMES.size():
+			labels.append(side1_label(side, waves))
+			labels.append(side2_label(side, waves))
 	var w := 0
 	for text in labels:
 		w = maxi(w, PixelFont.text_width(text))
 	w += 2 * SIDE_PAD + SIDE_ARROW_GAP + SIDE_ARROW[0].length()
-	return Rect2(Vector2(left, card_rect(left).end.y + SIDE_GAP), Vector2(w, Hud.BUTTON_SIZE.y))
+	var y := card_rect(left).end.y + SIDE_GAP
+	if target == Target.SIDE2:
+		y += Hud.BUTTON_SIZE.y + SIDE_GAP
+	return Rect2(Vector2(left, y), Vector2(w, Hud.BUTTON_SIZE.y))
 
 
 ## Przycisk `i` kolumny: Atakuj i Wróć ATTACK_GAP px niżej niż przyciski rozkazu.
@@ -442,8 +460,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 		return Target.GENERAL
 	if card_rect(left).has_point(p):
 		return Target.PANEL
-	if side2_rect(left).has_point(p):
-		return Target.SIDE2
+	for side: int in [Target.SIDE1, Target.SIDE2]:
+		if side_rect(left, side).has_point(p):
+			return side
 	if panel_rect(view, left, right).has_point(p):
 		return Target.PANEL
 	return Target.NONE
@@ -648,6 +667,9 @@ func activate(t: int) -> void:
 				generals.next_attack(commander)
 				changed.emit(general_message(generals))
 			return
+		Target.SIDE1:
+			next_first()
+			return
 		Target.SIDE2:
 			next_second()
 			return
@@ -676,11 +698,26 @@ func activate(t: int) -> void:
 			changed.emit(Lang.t(CLEARED_RANGED) if o.manoeuvre == AttackPlan.Manoeuvre.RANGED else Lang.t(CLEARED))
 
 
-## Strona pierwszego startu na mapie celu: zawsze domyślna, z drogi wejścia (AttackSide.default_side).
+## Strona pierwszego startu na mapie celu: z planu (ADR 0232), a bez wyboru domyślna, z drogi wejścia.
 func current_side() -> int:
 	if planner == null or planner.bot == null:
 		return AttackSide.Side.SOUTH
+	if planner.plan != null and planner.plan.side >= 0:
+		return planner.plan.side
 	return AttackSide.default_side(planner.bot.grid.terrain)
+
+
+## Strony pierwszego startu do wyboru (ADR 0232): domyślna i odsłonięte zwiadem, bez strony fal 2 i 4; na bocie żadna.
+func first_options() -> Array[int]:
+	if on_bot or planner == null or planner.plan == null or planner.bot == null:
+		return [] as Array[int]
+	return AttackSide.first_options(planner.bot.grid.terrain, scouted, planner.plan.side2)
+
+
+## Czy przycisk fal 1 i 3 jest wyszarzony: na bocie i bez odsłoniętej strony innej niż domyślna.
+func first_locked() -> bool:
+	return on_bot or planner == null or planner.bot == null \
+			or AttackSide.first_options(planner.bot.grid.terrain, scouted, -1).size() < 2
 
 
 ## Strony drugiego startu do wyboru (#834): odsłonięte zwiadem, z lądem, inne niż pierwszy start; na bocie
@@ -696,21 +733,42 @@ func _open_sides() -> Array[int]:
 	return AttackSide.second_options(planner.bot.grid.terrain, scouted, current_side())
 
 
-## Dopasowuje drugi start do pierwszego (#834): strona spoza listy (np. ta sama co nowy pierwszy start) znika,
-## a znacznik drugiego startu na mapie planu idzie za planem.
-func fit_second() -> void:
+## Dopasowuje drugi start do pierwszego (#834): strona spoza listy znika, a znaczniki obu startów na mapie planu idą
+## za planem.
+func fit_sides() -> void:
 	if planner == null or planner.plan == null or planner.bot == null:
 		return
 	if not second_options().has(planner.plan.side2):
 		planner.plan.side2 = -1
+	planner.bot.spawn = AttackSide.start_cell(planner.bot.grid.terrain, planner.plan.side)
 	planner.bot.spawn2 = AttackSide.second_cell(planner.bot.grid.terrain, planner.plan.side2, planner.bot.spawn)
 
 
 ## Notka wyszarzonego drugiego startu: dlaczego nie ma stron do wyboru.
 func _side2_note() -> String:
 	if on_bot:
-		return Lang.t(SIDE2_NOTE_BOT)
-	return Lang.t(SIDE2_NOTE_SCOUT) if _open_sides().is_empty() else Lang.t(SIDE2_NOTE_WAVE)
+		return Lang.t(SIDE_NOTE_BOT)
+	return Lang.t(SIDE_NOTE_SCOUT) if _open_sides().is_empty() else Lang.t(SIDE2_NOTE_WAVE)
+
+
+## Następna strona fal 1 i 3 (ADR 0232): domyślna, strony z listy po kolei i znów domyślna. Bez innej strony tylko notka.
+func next_first() -> void:
+	if first_locked():
+		hint.emit(Lang.t(SIDE_NOTE_BOT if on_bot else SIDE_NOTE_SCOUT))
+		return
+	var options := first_options()
+	if options.size() < 2:
+		hint.emit(Lang.t(SIDE_NOTE_TAKEN))
+		return
+	var side := options[(options.find(current_side()) + 1) % options.size()]
+	planner.plan.side = -1 if side == AttackSide.default_side(planner.bot.grid.terrain) else side
+	fit_sides()
+	changed.emit(first_message(side, planner.wave_count()))
+
+
+## Pasek po zmianie strony fal 1 i 3, np. „Fale 1 i 3 wejdą z obozu 1: Zachód”.
+static func first_message(side: int, waves: int) -> String:
+	return Lang.t(SIDE1_WAVES if waves >= 3 else SIDE1_WAVE) % Lang.t(AttackSide.NAMES[side])
 
 
 ## Następny drugi start (#834): brak, strony z listy po kolei i znów brak. Bez stron do wyboru tylko notka. Pasek
@@ -724,7 +782,7 @@ func next_second() -> void:
 		return
 	planner.plan.clear_squad_camps()
 	planner.plan.side2 = AttackSide.next_second(options, planner.plan.side2)
-	fit_second()
+	fit_sides()
 	changed.emit(second_message(planner.plan.side2, planner.wave_count()))
 
 
@@ -803,7 +861,7 @@ func _draw() -> void:
 			Hud.paint_button(self, r, Lang.t(LABELS[i]), _pressed == COLUMN[i], false)
 	if not picking:
 		_draw_card()
-		_draw_side()
+		_draw_sides()
 	var o := planner.order()
 	var span := planner.wave_span(planner.wave())
 	var units := AttackPlan.units_of(planner.squads)
@@ -867,9 +925,11 @@ func _draw_card() -> void:
 				Palette.INK if k == 0 else Palette.THATCH[2])
 
 
-## Przycisk drugiego startu (#834), wyszarzony bez stron do wyboru.
-func _draw_side() -> void:
-	_draw_side_button(side2_rect(content_left), side2_label(planner.plan.side2 if planner.plan != null else -1),
+## Przyciski stron startu (#834, ADR 0232), wyszarzone bez stron do wyboru.
+func _draw_sides() -> void:
+	var waves := planner.wave_count()
+	_draw_side_button(side_rect(content_left, Target.SIDE1), side1_label(current_side(), waves), first_locked(), Target.SIDE1)
+	_draw_side_button(side_rect(content_left, Target.SIDE2), side2_label(planner.plan.side2 if planner.plan != null else -1, waves),
 			second_options().is_empty(), Target.SIDE2)
 
 

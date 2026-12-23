@@ -33,13 +33,13 @@ extends RefCounted
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Saper (#1261) kopie szybciej, także pod Bastionem.
 ## Cel jest obowiązkowy.
 ##
-## Strona startu (#601, ADR 0127): `side` to krawędź mapy, z której wchodzi armia (AttackSide.Side), a -1 to strona
-## domyślna (droga wejścia u dołu mapy). Gracz jej nie wybiera, więc plan z gry ma zawsze -1; inną stronę mają tylko
-## stare ataki z serwera (from_server), które powtórka i weryfikacja muszą odtworzyć bez zmian.
+## Strona startu (#601, ADR 0232): `side` to krawędź mapy, z której wchodzą nieparzyste fale (AttackSide.Side), a -1 to
+## strona domyślna (droga wejścia u dołu mapy). Inną gracz wybiera tylko na zamku gracza, na stronie odsłoniętej
+## zwiadem. Idzie w kluczu żądania `launch_attack` (put_sides); zapis gry jej nie ma, bo dotyczy jednego ataku.
 ##
 ## Drugi start (#834, ADR 0110, ADR 0171): `side2` to druga krawędź, z której wchodzą parzyste fale ataku (#691),
 ## tylko na stronie odsłoniętej zwiadem (na zamku-bocie go nie ma); -1: wszystkie fale z pierwszego startu. `side2`
-## idzie w osobnym kluczu żądania `launch_attack` (put_second). Rozkaz z `second` mają tylko stare ataki z serwera:
+## idzie w osobnym kluczu żądania `launch_attack` (put_sides). Rozkaz z `second` mają tylko stare ataki z serwera:
 ## wtedy o starcie decyduje oddział, a rezerwy wchodzą z pierwszego, żeby powtórka odtworzyła je jak dawniej.
 ##
 ## Na machiny (#692, ADR 0087): konnica bije najbliższy oddział machin obrońcy (BattleConfig.HUNT_TARGETS), a bez
@@ -633,9 +633,11 @@ func to_server() -> Array:
 	return to_dict()["orders"] as Array
 
 
-## Dopisuje drugi start (#834) do żądania `launch_attack` `d`, tylko gdy plan go ma. Na zamek-bota (start_attack)
-## nie idzie: tam drugiego startu nie ma.
-func put_second(d: Dictionary) -> void:
+## Dopisuje strony startu (#834, ADR 0232) do żądania `launch_attack` `d`, tylko gdy gracz je wybrał. Na zamek-bota
+## (start_attack) nie idą: tam jest jeden start z drogi.
+func put_sides(d: Dictionary) -> void:
+	if side >= 0:
+		d["side"] = side
 	if side2 >= 0:
 		d["side2"] = side2
 
