@@ -29,7 +29,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Produkcja w grze (nowy przepis, drugie wejście, skupienie, kolejność w `RECIPES`) | Przejdź przez `goods_plan`, `goods_balance`, `consumption_max` i `focus_need`: co serwer zakłada o tym, czego użył telefon? Sprawdź skrajne wybory gracza (waga 0 i 4, brak jednego wejścia). Potem przegeneruj `goods_replay_test.sql` (`tools/make_goods_replay.gd`); nie obejmuje `consumption_max`, bo bilans surowców ma osobne testy | L1 |
 | Tolerancja i kredyt | Tolerancja jest na opóźnienia gracza. Własne przypuszczenie serwera (np. z czego powstał towar) nie może jej zużywać | L1 |
 | Nowy koszt albo wydatek w grze (`economy.spend`), także w PR „bez zmian w `supabase/`” | Najpierw migracja: bilans serwera (`build_flow`, `research_spend`, `other_spend` albo osobna funkcja jak `merge_food_max`) zna ten wydatek, a test pgTAP robi zapis zamku z tym spadkiem zapasu i bez niego. Potem wpis w `tools/test_server_spend.py`. Migracja jest na produkcji przed wydaniem gry | L5 |
-| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; pilnuje tego CI w PR-ze (`tools/check_migration_order.py`). Gdy po ostatnim CI na `main` weszła inna migracja, puść CI ponownie przed merge'em, także gdy dwa PR-y z migracjami scalasz jeden po drugim | L3, L18, L28 |
+| Nowa migracja w `supabase/migrations/` | Numer z nazwy pliku jest większy od numerów na `main` w chwili merge'u; pilnuje tego CI w PR-ze (`tools/check_migration_order.py`). Gdy po ostatnim CI na `main` weszła inna migracja, puść CI ponownie przed merge'em, także gdy dwa PR-y z migracjami scalasz jeden po drugim | L3, L18, L28, L31 |
 | Merge i wydanie | PR idzie do merge'a tylko z zielonym CI (także `Testy bazy (pgTAP)`); „Przygotuj wydanie” dopiero, gdy ostatni przebieg CI na `main` jest zielony | L4 |
 | Żądanie, które serwer sprawdza w zapisie zamku (atak, zwiad, zakup) | `flush()` tylko wysyła zapis, nie czeka na niego: żądanie idzie dopiero po zapisie (`CastleWait`). Stan, który idzie do bitwy, zapamiętaj przy starcie i z nim licz straty, bo szkolenie kończy się także w trakcie planu i bitwy | L6 |
 | Rozliczenie po id z zapisu klienta (oddziały, budynki) | Serwer nie ufa, że id z kolejki jest w zapisie: brak id albo za mało pod nim ma swoją regułę i test pgTAP. Stan, który telefon trzyma do odpowiedzi serwera, wolno zapomnieć tylko w tej odpowiedzi, nie przy starcie gry | L2 |
@@ -468,3 +468,17 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Rodzeństwo:** `done` (`research_codes`), kolejka (`research_queue`) i `active2` już odrzucały. Poprawiony `active`.
 - **Strażnik:** `supabase/tests/database/research_active_in_tree_test.sql`. Lokalnie nie puszczony (brak Postgresa),
   brak warunku potwierdzono w kodzie funkcji; liczy go CI.
+
+### L31: migracja z niższym numerem scalona 42 sekundy po wyższej (23.12.2026, wdrożenie na test)
+
+- **Objaw:** „Wdrożenie Supabase” na test padło w trzech przebiegach: `supabase db push` żądał `--include-all` dla
+  `20270604100000_remove_spy_network.sql`, bo na projekcie była już `20270605100000_siege_pay.sql`. Nie wgrały się też
+  `20270606100000_research_active_in_tree.sql` ani Edge Functions.
+- **Początek:** `0640593d` (#1330), scalony 42 sekundy po `dbb48e9f` (#1329) z wyższym numerem.
+- **Dlaczego przeszło:** powtórka L18 i L28. Ostatnie CI w #1330 skończyło się godzinę przed merge'em #1329, więc
+  `check_migration_order.py` nie widział wyższego numeru. Reguły „puść CI ponownie przed merge'em” pilnuje tylko człowiek.
+- **Rodzeństwo:** `db push` wskazał tylko tę jedną migrację. `siege_pay` nie rusza funkcji z `remove_spy_network`,
+  a `research_active_in_tree` tylko podmienia funkcję, która czyta drzewko przy wywołaniu. Zwrot S8 wyłącza wyzwalacze
+  gracza, więc może wejść ostatni.
+- **Strażnik:** nowego automatu nie ma. Okno między CI a merge'em zamknie dopiero wymaganie aktualnej gałęzi przy merge'u
+  (ochrona `main`), czyli decyzja właścicielki. Poprawka: migracja dostała numer `20270607100000`.
