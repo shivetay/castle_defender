@@ -133,14 +133,14 @@ select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'td', 1, null), 
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tttdt', 1, '{1,2,2}'), 'bad_army', 'Dobosz pierwszy w 3. fali');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a2', 'td', null, null), 'army_not_owned', 'Dobosz, którego nie ma w zamku');
 reset role;
--- 8 oddziałów po 1 toporniku w limicie i 2 Doboszów po 5; 3. Dobosz i 9. oddział już się nie liczą
+-- 8 oddziałów po 1 toporniku w limicie i wszyscy Dobosze po 5 (#1343); 9. oddział już się nie liczy
 create function pg_temp.cap(p_army jsonb) returns bigint language sql as $$
   select private.attack_field_capacity(jsonb_populate_record(null::public.attacks,
       jsonb_build_object('attacker_army', p_army, 'attacker_squad_limit', 8)),
     (select jsonb_agg(x -> 1) from jsonb_array_elements(p_army) x))
 $$;
 select is(pg_temp.cap(pg_temp.squads('tdtdtttttt')), 8 * private.unit_carry(0) + 10::bigint, 'łup pełnej fali: 8 oddziałów i 2 Doboszów');
-select is(pg_temp.cap(pg_temp.squads('tdtdttttttttdt')), 8 * private.unit_carry(0) + 10::bigint, 'rezerwy ponad limit nie dokładają łupu');
+select is(pg_temp.cap(pg_temp.squads('tdtdttttttttdt')), 8 * private.unit_carry(0) + 15::bigint, 'rezerwy ponad limit nie dokładają łupu, Dobosz z rezerwy tak');
 
 -- ---- atak: wersja symulacji ----
 select throws_ok(
@@ -258,7 +258,7 @@ select is_empty($$update public.castles set data = pg_temp.castle('[]', '{}') wh
   'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.army_waves_ok('[]', '{1}', 8)$$, '42501', null, 'gracz nie wywoła army_waves_ok');
 select throws_ok($$select private.attacks_check_drummer()$$, '42501', null, 'gracz nie wywoła funkcji wyzwalacza');
-select throws_ok($$select private.attacks_check_drummer_orders()$$, '42501', null, 'gracz nie wywoła wyzwalacza rozkazów');
+select throws_ok($$select private.attacks_check_helper_orders()$$, '42501', null, 'gracz nie wywoła wyzwalacza rozkazów');
 select throws_ok($$select private.goods_recipes()$$, '42501', null, 'gracz nie wywoła goods_recipes');
 select throws_ok($$select * from public.begin_attack('00000000-0000-0000-0000-0000001091a3', null, 0::smallint, '[[62, 1]]', 1)$$, '42501', null,
   'gracz nie zaczyna ataku z pominięciem Edge Function');

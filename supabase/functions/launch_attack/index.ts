@@ -44,6 +44,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ERRORS: Record<string, number> = {
   attack_not_found: 404,
   attack_expired: 409,
+  bad_army: 400,
   bad_plan: 400,
   bad_general: 400,
   // #826: unikalny generał ataku niezdobyty w drafcie (private.attacks_check_unique_general)
