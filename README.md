@@ -943,7 +943,8 @@ w sekcji „Następny etap”.
     5 oddziałów armii, limit epoki I). Przyciski: Manewr, Start (od razu, po 10/20/30 s, po oddziale),
     Odwrót (nigdy, 30/50/70% strat), Wyczyść, Atakuj i Wróć. Manewr otwiera listę 6 manewrów:
     dostępne z krótkim opisem, niedostępne wyszarzone z tym, czego brakuje (jednostka, epoka, badanie).
-  - **Dotyk mapy:** budynek to cel, trawa to punkt trasy (do 3).
+  - **Dotyk mapy:** budynek to cel, trawa to punkt trasy (do 3). Pod mgłą każda kratka działa jak trawa, a cel
+    w ciemno wskazuje się przeciągnięciem końca strzałki (#1323).
   - **Zapis:** plan jest w save'ie (wersja 6 z migracją). Po ataku polegli znikają z armii.
   - **Łup:** wygrany atak daje łup z zamku-bota (#99, opis w „Wynik ataku” niżej). Strefa rozstawienia
     jest jedna, przy drodze.
