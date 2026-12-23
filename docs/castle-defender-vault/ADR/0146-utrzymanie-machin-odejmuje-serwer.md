@@ -3,6 +3,7 @@
 - **Status:** przyjęty
 - **Data:** 2026-12-11
 - **Issue:** #535
+- **Uzupełniony przez:** [[ADR/0227-oplata-machin-na-zadanie|ADR 0227]] (opłata zaległej doby od razu)
 
 ## Kontekst
 

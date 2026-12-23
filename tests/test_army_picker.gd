@@ -165,6 +165,59 @@ func test_tabs_layout() -> bool:
 	return true
 
 
+## Opłać (#1327): wiersz tylko przy nieopłaconych machinach, prośba tylko ze złotem i raz naraz, a po opłacie
+## machina od razu wchodzi do fali.
+func test_pay_unpaid_machines() -> bool:
+	var rec := Recruitment.new()
+	var a := rec.add_squad(U.AXE_WARRIOR, 5)
+	var treb := rec.add_squad(U.TREBUCHET, 1)
+	var p := _picker(rec, [[a]], [3, 30, 60] as Array[int])
+	p.economy = Economy.new(0)
+	p.economy.amounts[EconomyConfig.Res.GOLD] = 2
+	var asked: Array = []
+	var hints: Array[String] = []
+	p.pay_requested.connect(func() -> void: asked.append(true))
+	p.hint.connect(func(text: String) -> void: hints.append(text))
+	assert_eq(p.unpaid_cost(), 0, "opłacone: bez wiersza")
+	rec.siege_unpaid = {U.TREBUCHET: 1}
+	assert_eq(p.unpaid_cost(), 3, "Trebusz za 3 złota")
+	assert_eq(p.toggle(treb), AttackPick.limit_message(AttackPick.Limit.UNPAID), "nieopłacony nie wchodzi")
+	p._activate(ArmyPicker.Target.PAY)
+	assert_eq(asked.size(), 0, "za mało złota: bez prośby")
+	assert_eq(hints, [Lang.t(ArmyPicker.PAY_SHORT_HINT) % 3] as Array[String], "ile potrzeba")
+	p.economy.amounts[EconomyConfig.Res.GOLD] = 3
+	p._activate(ArmyPicker.Target.PAY)
+	p.paying = true
+	p._activate(ArmyPicker.Target.PAY)
+	assert_eq(asked.size(), 1, "drugie dotknięcie w trakcie nic nie wysyła")
+	rec.siege_unpaid = {}
+	assert_eq(p.toggle(treb), "", "po opłacie wchodzi do fali")
+	p.free()
+	return true
+
+
+## Wiersz machin nad wierszem namiotu, przycisk ≥ 12 px w panelu, a kafelki i strzałki nad oboma.
+func test_pay_row_layout() -> bool:
+	var inner := ArmyPicker.panel_rect(VIEW, LEFT, RIGHT).grow(-PixelUi.PANEL_BORDER)
+	for tent: bool in [false, true]:
+		var row := ArmyPicker.unpaid_rect(VIEW, LEFT, RIGHT, tent)
+		var pay := ArmyPicker.pay_rect(row, 999)
+		assert_true(inner.encloses(row) and row.encloses(pay) and pay.size.y >= 12, "wiersz i przycisk w panelu")
+		assert_true(not tent or not row.intersects(ArmyPicker.tent_rect(VIEW, LEFT, RIGHT)), "nad namiotem")
+		assert_true(ArmyPicker.BADGE_X + PixelFont.text_width(ArmyPicker.UNPAID_LABEL % 99) + 4 <= pay.position.x - row.position.x,
+				"napis obok przycisku")
+		var footers := ArmyPicker.footer_count(tent, 999)
+		var fit := ArmyPicker.rows_fit(VIEW, footers)
+		assert_true(fit >= 2, "zostają co najmniej 2 rzędy oddziałów")
+		assert_true(not ArmyPicker.tile_rect(LEFT, RIGHT, fit * ArmyPicker.COLS - 1).intersects(row), "kafelki nad wierszem")
+		assert_true(not ArmyPicker.down_rect(VIEW, RIGHT, footers).intersects(row), "strzałka nad wierszem")
+		assert_true(not ArmyPicker.down_rect(VIEW, RIGHT, footers).intersects(ArmyPicker.up_rect(RIGHT)), "strzałki osobno")
+		assert_eq(ArmyPicker.target_at(pay.get_center(), VIEW, LEFT, RIGHT, 0, 1, 2, tent, 999), ArmyPicker.Target.PAY, "cel dotyku")
+		assert_true(ArmyPicker.target_at(pay.get_center(), VIEW, LEFT, RIGHT, 0, 1, 2, tent) != ArmyPicker.Target.PAY,
+				"bez nieopłaconych bez celu")
+	return true
+
+
 ## Kafelki w 2 kolumnach w panelu, strzałki tylko przy przepełnionej liście, przewijanie o rząd.
 func test_scroll_and_touch_targets() -> bool:
 	var fit := ArmyPicker.rows_fit(VIEW)

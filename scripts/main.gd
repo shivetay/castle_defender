@@ -347,6 +347,10 @@ const LOOT_PREFIX := "Łup z ataku: "
 const LOSS_PREFIX := "Straty z najazdu: "
 ## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
+## Opłata machin na żądanie (#1327): po opłacie, bez sieci i gdy serwer nie miał z czego pobrać.
+const SIEGE_PAID_TEXT := "Machiny opłacone, mogą iść do ataku"
+const SIEGE_PAY_OFFLINE := "Bez połączenia nie opłacisz machin"
+const SIEGE_PAY_REFUSED := "Za mało złota na opłatę machin"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
 const GOODS_REWARD_NOTE := "+towary"
 ## Serwer nie przyjął fali po samouczku, bo w ostatnich 24 h nagrodził już tyle, ile pozwala limit (#843).
@@ -620,6 +624,7 @@ func _ready() -> void:
 	army_picker.confirmed.connect(_on_army_picked)
 	army_picker.closed.connect(_on_army_pick_closed)
 	army_picker.hint.connect(func(message: String) -> void: hud.message = message)
+	army_picker.pay_requested.connect(_on_siege_pay)
 	ranking_panel = RankingPanel.new()
 	ranking_panel.visible = false
 	layer.add_child(ranking_panel)
@@ -912,6 +917,7 @@ func _ready() -> void:
 	net.army_applied.connect(_on_army_applied)
 	net.doctrine_synced.connect(doctrine.apply_server)
 	net.siege_synced.connect(_on_siege_synced)
+	net.siege_pay_done.connect(_on_siege_pay_done)
 	net.wave_started.connect(_on_wave_started)
 	net.wave_finished.connect(_on_wave_finished)
 	net.wave_rewards_loaded.connect(_on_wave_rewards_loaded)
@@ -2461,6 +2467,7 @@ func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> voi
 	var caps := AttackPick.caps(grid, research)
 	# wiersz namiotu medyka (#642) dopiero w zamku epoki, w której da się go zrobić
 	var with_tents := grid.age() >= UnitTypes.age(UnitTypes.Unit.MEDIC_TENT)
+	army_picker.economy = economy
 	army_picker.open(recruitment, available, attack_pick.resolve_waves(recruitment, defense.garrison_ids(), caps), caps,
 			recruitment.army_of(UnitTypes.Unit.MEDIC_TENT) if with_tents else -1, research.attack_wounded_percent(true, true, grid))
 
@@ -3791,6 +3798,31 @@ func _on_siege_synced(unpaid: Dictionary, charged: int) -> void:
 		economy.apply_delta(delta)
 		hud.message = Lang.t(SIEGE_UPKEEP_TEXT) % charged
 	_save()
+
+
+## Opłać na Składzie wyprawy (#1327, ADR 0227): prośba idzie z zapisem zamku, a kwotę liczy i odejmuje serwer.
+func _on_siege_pay() -> void:
+	if net == null or not net.pay_siege():
+		hud.message = Lang.t(SIEGE_PAY_OFFLINE)
+		return
+	army_picker.paying = true
+	hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
+	_tick()
+	_save()
+	net.flush()
+	army_picker.queue_redraw()
+
+
+## Odpowiedź na opłatę machin: stan i złoto zmienił już `_on_siege_synced`.
+func _on_siege_pay_done(sent: bool) -> void:
+	army_picker.paying = false
+	if not sent:
+		hud.message = Lang.t(SIEGE_PAY_OFFLINE)
+	elif recruitment.siege_unpaid.is_empty():
+		hud.message = Lang.t(SIEGE_PAID_TEXT)
+	else:
+		hud.message = Lang.t(SIEGE_PAY_REFUSED)
+	army_picker.queue_redraw()
 
 
 ## Serwer scalił łup z zapasami (#274, #282): łup z własnego ataku (na gracza albo zamek-bota), nagroda

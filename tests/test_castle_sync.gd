@@ -341,6 +341,59 @@ func test_push_reports_loot_applied() -> bool:
 	return true
 
 
+## Opłata machin (#1327): prośba idzie z jednym zapisem zamku, wynik przychodzi przed końcem prośby, a zwykły zapis
+## jej nie niesie.
+func test_siege_pay_goes_with_one_push() -> bool:
+	var c := _client(5)
+	c.sync_state.nickname = "Mieszko"
+	var log: Array = []
+	c.siege_synced.connect(func(unpaid: Dictionary, charged: int) -> void: log.append([unpaid, charged]))
+	c.siege_pay_done.connect(func(sent: bool) -> void: log.append(sent))
+	assert_true(not c.pay_siege(), "bez zamku na serwerze nie ma prośby")
+	_sync(c, 1)
+	_reply(c, 200, [_row(5)])
+	assert_true(not (_last(c)["body"] as Dictionary).has("siege_pay"), "zwykły zapis bez prośby")
+	assert_true(c.pay_siege(), "prośba przyjęta")
+	assert_true(not c.pay_siege(), "druga w trakcie nie")
+	_sync(c, 2)
+	c.flush()
+	_reply(c, 200, [{"revision": 6, "siege_unpaid": {"26": 1}, "siege_upkeep_charged": 0}])
+	assert_eq(log, [[{26: 1}, 0]], "zapis sprzed prośby jej nie kończy")
+	assert_eq((_last(c)["body"] as Dictionary).get("siege_pay"), true, "prośba w następnym zapisie")
+	_reply(c, 200, [{"revision": 7, "siege_unpaid": {}, "siege_upkeep_charged": 3, "loot_applied": [0, 0, 0, -3]}])
+	assert_eq(log.slice(1), [[{}, 3], true], "opłata, potem koniec prośby")
+	_sync(c, 3)
+	c.flush()
+	assert_true(not (_last(c)["body"] as Dictionary).has("siege_pay"), "następny zapis już bez prośby")
+	_done(c)
+	return true
+
+
+## Nieudany zapis i konflikt kończą prośbę: ponowiony zapis nie zabiera złota bez wiedzy gracza.
+func test_failed_siege_pay_is_dropped() -> bool:
+	for conflict: bool in [false, true]:
+		var c := _client(5)
+		c.sync_state.nickname = "Mieszko"
+		var done: Array = []
+		c.siege_pay_done.connect(func(sent: bool) -> void: done.append(sent))
+		_sync(c, 1)
+		_reply(c, 200, [_row(5)])
+		_reply(c, 200, [{"revision": 6}])
+		assert_true(c.pay_siege(), "prośba przyjęta")
+		c.flush()
+		if conflict:
+			_reply(c, 200, [])
+			_reply(c, 200, [_row(6)])
+		else:
+			_reply(c, 500, null)
+			c.flush()
+		assert_eq(done, [false], "koniec bez opłaty")
+		assert_eq(int(_last(c)["call"]), SupabaseClient.CastleCall.PUSH, "zapis ponowiony")
+		assert_true(not (_last(c)["body"] as Dictionary).has("siege_pay"), "bez prośby")
+		_done(c)
+	return true
+
+
 ## #801: gra zapisuje zamek już w obsłudze `loot_applied` (zakup generała po `flush`). Ten zapis nie może
 ## pójść w trakcie odpowiedzi, tylko po jej obsłudze, raz i od nowej rewizji.
 func test_save_from_loot_applied_waits_for_reply_end() -> bool:

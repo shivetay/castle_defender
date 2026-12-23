@@ -39,6 +39,33 @@ static func daily_gold(recruitment: Recruitment) -> int:
 	return sum
 
 
+## Nieopłacone machiny, które zamek jeszcze ma, {numer: sztuki} (serwer liczy tak samo w `private.siege_unpaid_cost`).
+static func unpaid_owned(recruitment: Recruitment) -> Dictionary:
+	var out: Dictionary = {}
+	for unit: int in recruitment.siege_unpaid:
+		var n := mini(int(recruitment.siege_unpaid[unit]), recruitment.army_of(unit))
+		if n > 0:
+			out[unit] = n
+	return out
+
+
+## Ile sztuk stoi bez opłaty.
+static func unpaid_count(recruitment: Recruitment) -> int:
+	var sum := 0
+	for n: int in unpaid_owned(recruitment).values():
+		sum += n
+	return sum
+
+
+## Koszt przycisku Opłać (#1327, ADR 0227): jedna doba za nieopłacone sztuki. Złoto i tak odejmuje serwer.
+static func unpaid_cost(recruitment: Recruitment) -> int:
+	var owned := unpaid_owned(recruitment)
+	var sum := 0
+	for unit: int in owned:
+		sum += int(owned[unit]) * rate(unit)
+	return sum
+
+
 ## Nieopłacone machiny z odpowiedzi serwera ({"numer": sztuki}) jako {numer: sztuki}; złe wpisy odpadają.
 static func parse_unpaid(raw: Variant) -> Dictionary:
 	var out: Dictionary = {}

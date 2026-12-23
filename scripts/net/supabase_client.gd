@@ -68,6 +68,9 @@ signal doctrine_synced(paid: int, at_s: int)
 ## Utrzymanie machin (#535, ADR 0146): nieopłacone machiny z wiersza zamku ({rodzaj: sztuki}) i złoto odjęte w tym
 ## zapisie. Odjęte złoto jest już poza `loot_applied`, więc telefon odejmuje je tylko stąd.
 signal siege_synced(unpaid: Dictionary, charged: int)
+## Koniec prośby o opłatę machin (#1327, `pay_siege`): `sent` true po odpowiedzi serwera na zapis z prośbą (wynik
+## przyszedł chwilę wcześniej w `siege_synced`), false, gdy zapis nie doszedł.
+signal siege_pay_done(sent: bool)
 ## Odpowiedź na start fali PvE (#288, WaveReport.parse_start; pusty słownik przy błędzie).
 signal wave_started(start: Dictionary, error: String)
 ## Odpowiedź na koniec fali PvE (#288): nagroda, którą serwer dopisał do zamku (zera przy przegranej), i fala
@@ -404,6 +407,9 @@ var _castle_dirty := false
 var _nickname_dirty := false
 ## Trwa obsługa odpowiedzi na zapis zamku (#801): zapis z niej czeka na jej koniec.
 var _castle_settling := false
+## Gracz prosi o opłatę machin (#1327): idzie z najbliższym zapisem zamku. `_sent`: jest w zapisie, który trwa.
+var _siege_pay := false
+var _siege_pay_sent := false
 ## Rewizja zamku, który właśnie wraca na telefon; trafia do `sync.json` dopiero po `confirm_restore`.
 var _pull_revision := -1
 ## Konto, dla którego w tej sesji odczytano zamek z serwera (pusty: trzeba odczytać).
@@ -908,6 +914,27 @@ func is_castle_unsent() -> bool:
 	if update_blocked or _castle_hold or not _can_push or not is_online():
 		return false
 	return _castle_dirty or _castle_call in [CastleCall.GET, CastleCall.INSERT, CastleCall.PUSH]
+
+
+## Prosi serwer o opłatę nieopłaconych machin (#1327) razem z najbliższym zapisem zamku; wynik w `siege_synced`
+## i `siege_pay_done`. False, gdy zapis i tak nie pójdzie (jak `is_castle_unsent`), zamek z serwera nie jest jeszcze
+## odczytany albo poprzednia prośba trwa. Wywołujący zapisuje potem zamek i woła `flush`.
+func pay_siege() -> bool:
+	if _siege_pay or update_blocked or _castle_hold or not _can_push or not is_online() \
+			or _checked_user != user_id():
+		return false
+	_siege_pay = true
+	_castle_dirty = true
+	return true
+
+
+## Kończy prośbę o opłatę machin; po nieudanym zapisie przepada, żeby złoto nie zeszło później bez wiedzy gracza.
+func _end_siege_pay(sent: bool) -> void:
+	if not _siege_pay:
+		return
+	_siege_pay = false
+	_siege_pay_sent = false
+	siege_pay_done.emit(sent)
 
 
 ## Czy stan zamku o numerze `stamp` (castle_stamp) albo nowszy jest już na serwerze.
@@ -2598,6 +2625,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 		return
 	var outcome := outcome_of(result, code)
 	if outcome != Outcome.OK:
+		_end_siege_pay(false)
 		if call == CastleCall.INSERT and player_missing(code, body):
 			# wiersza gracza nie ma, więc żaden zapis już nie przejdzie (#501): bez pętli konfliktów
 			_account_lost()
@@ -2624,6 +2652,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var revision := CastleSync.revision_from_rows(rows)
 			if revision < 0:
 				# zapis nie trafił w wiersz: ktoś zapisał zamek w międzyczasie, czytamy od nowa
+				_end_siege_pay(false)
 				_castle_conflict()
 				return
 			_failures_castle = 0
@@ -2640,6 +2669,8 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var unpaid: Variant = CastleSync.first_row(rows).get("siege_unpaid")
 			if unpaid != null:
 				siege_synced.emit(SiegeUpkeep.parse_unpaid(unpaid), charged)
+			if _siege_pay_sent:
+				_end_siege_pay(true)
 			if delta.any(func(v: int) -> bool: return v != 0):
 				loot_applied.emit(delta)
 			var goods_delta := CastleSync.goods_from_rows(rows)
@@ -2798,8 +2829,9 @@ func _castle_push() -> void:
 	_nickname_dirty = false
 	_capture_sent()
 	_push_wait = PUSH_INTERVAL_S
+	_siege_pay_sent = _siege_pay
 	_castle_send(CastleCall.PUSH, HTTPClient.METHOD_PATCH, CastleSync.push_path(user_id(), _base_revision),
-			CastleSync.update_body(_sent_save_version, _sent_data), true)
+			CastleSync.update_body(_sent_save_version, _sent_data, _siege_pay), true)
 
 
 ## Zamek na serwerze ma rewizję `revision` i jest zgodny z telefonem.
@@ -2860,6 +2892,7 @@ func _castle_ruler_locked() -> void:
 ## znikają z telefonu, a stary zamek nie idzie już na serwer (do końca sesji). Nowe konto gościa powstaje
 ## po przerwie; gra zwykle wcześniej przeładowuje scenę (`account_lost`) i nowy klient zakłada je od razu.
 func _account_lost() -> void:
+	_end_siege_pay(false)
 	session = null
 	SupabaseSession.clear(session_path)
 	sync_state = CastleSync.SyncState.new()

@@ -2195,13 +2195,20 @@ Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per 
 "Na zamku stanie najwyżej %d takich budynków, w każdej epoce Dworu. Do limitu liczą się place budowy i ruiny, a rozbiórka zwalnia miejsce.","The castle holds at most %d of these buildings, in every Manor age. Construction sites and ruins count toward it, and demolishing frees a spot."
 "Gdy dojdziesz do limitu, w panelu Buduj dokupisz za złoto najwyżej %d miejsca ponad limit (%s). Kupione miejsce działa w każdej epoce do końca sezonu.","At the limit, the Build panel lets you buy at most %d slots over the limit with gold (%s). A bought slot counts in every age until the season ends."
 "- utrzymanie machin: -%d na dobę","- siege upkeep: -%d per day"
-"Machina nieopłacona: brak złota","Machine unpaid: no gold"
+"Machina nieopłacona: najpierw Opłać","Machine unpaid: tap Pay first"
+Nieopłacone machiny: %d,Unpaid machines: %d
+Opłać,Pay
+"Za mało złota, potrzeba %d","Not enough gold, you need %d"
+"Machiny opłacone, mogą iść do ataku","Machines paid, they can attack"
+Bez połączenia nie opłacisz machin,You cannot pay for machines offline
+Za mało złota na opłatę machin,Not enough gold to pay for machines
 "Utrzymanie machin: -%d złota","Siege upkeep: -%d gold"
 "Machina bez opłaty w złocie nie idzie. Odznacz ją","An unpaid machine cannot march. Deselect it"
 "Utrzymanie machin","Siege upkeep"
 "Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).","Siege engines and guns cost gold every day, also in the garrison: %d each (%s), %d each (%s)."
 "Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper i Petardier nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman, Miner, Sapper and Petardier do not pay."
-"Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle until the next day is paid."
+"Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle."
+"Gdy zdobędziesz złoto, dotknij Opłać na Składzie wyprawy: zapłacisz za jedną dobę nieopłaconych machin i od razu mogą iść. Bez tego czekają na opłatę następnej doby.","Once you have gold, tap Pay on the Army setup screen: you pay one day for the unpaid machines and they can march at once. Otherwise they wait until the next day is paid."
 "Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku.","The Army panel shows the daily cost of one machine, and the gold window on the top bar shows the total."
 "Utrzymanie w złocie co dobę: bez złota nie idzie do ataku, ale broni (hasło Utrzymanie machin).","Daily gold upkeep: without gold it does not attack, but it defends (see Siege upkeep)."
 Brakuje na ulepszenie: %s,Not enough to upgrade: %s
