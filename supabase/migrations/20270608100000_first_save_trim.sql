@@ -167,8 +167,6 @@ begin
         if tg_op = 'INSERT' and v_slack < -v_tol then
           v_cut := ceil(-v_slack)::bigint;
           if v_cut <= v_new_amounts[i] then
-            raise log 'first_save_trimmed res=% cut=% gained=% elapsed_ms=% prod_per_h=% spend=%',
-              i - 1, v_cut, v_new_amounts[i] - v_old_amounts[i], round(v_elapsed), v_prod[i], v_spend;
             v_trim[i] := v_cut;
             v_slack := v_slack + v_cut;
           end if;
@@ -213,6 +211,9 @@ begin
       new.economy_credit := v_out_credit;
       new.hide_credit := v_out_hide;
       if v_trim <> array[0, 0, 0, 0]::bigint[] then
+        -- po bilansie wszystkich surowców: wpis nie powstaje, gdy inny surowiec odrzuca zamek
+        raise log 'first_save_trimmed cut=% amounts=% elapsed_ms=% prod_per_h=% spend=%',
+          v_trim, v_new_amounts, round(v_elapsed), v_prod, v_build_spend;
         for i in 1 .. 4 loop
           new.data := jsonb_set(new.data, array['economy', 'amounts', (i - 1)::text], to_jsonb(v_new_amounts[i] - v_trim[i]));
           v_applied[i] := -v_trim[i]::integer;
