@@ -79,6 +79,8 @@ signal stats_pressed
 signal veterans_pressed
 ## Zwiady z karty Stanicy zwiadu: zwiad w drodze i raporty (ScoutPanel).
 signal scouts_pressed
+## Zniszczenia z karty Kasztelanii (#711): lista ruin po ataku.
+signal damage_pressed
 ## Oko przy portrecie: okno nowego raportu zwiadu (ScoutNotice).
 signal scout_news_pressed
 ## Reklama ochrony w rogu karty Magazynu (#638, ADR 0144).
@@ -90,7 +92,7 @@ signal show_all_pressed
 signal tax_percent_pressed(percent: int, confirmed: bool)
 
 enum CardButton { UPGRADE, DEMOLISH, GENERALS, CLOSE, SIEGE, ATTACK, CHECK, SEAL, RANKING, STATS, HELP, VETERANS,
-		GUARD, TAX_0, TAX_5, TAX_10, SCOUTS, SHOW_ALL }
+		GUARD, TAX_0, TAX_5, TAX_10, SCOUTS, SHOW_ALL, DAMAGE }
 ## Cele dotyku: przyciski kolumny i przyciski karty.
 enum Target { NONE = -1, SIEGE = 1, BUILD = 2, DONE = 3, RESEARCH = 4, ARMY = 5, CHANGE = 6, SPEED = 7, ATTACK = 8, DEFENCE = 9, QUEUE = 10, SETTINGS = 11, CANCEL = 12, PORTRAIT = 13, LENGTH = 14, ORIENT = 15, CONFIRM = 16, DISCARD = 17, ARROW_UP = 18, ARROW_DOWN = 19, ARROW_LEFT = 20, ARROW_RIGHT = 21, AGE = 22, SKIP = 23, TAX = 24, GIFT = 25, AD = 26, SCOUT_NEWS = 27, SHIELD = 28, RESOURCE = 50, CARD = 100 }
 
@@ -513,7 +515,7 @@ static func menu_icon(t: int) -> int:
 
 
 ## Przyciski karty (CardButton) od lewej: Ulepsz, Rozbierz, Zamknij; Strażnica: Oblężenie,
-## Wyprawa, Ranking, Zamknij; Komenda umocnień: Ulepsz, Rozbierz, Sprawdź, Domknij, Zamknij (#199);
+## Wyprawa, Ranking, Zamknij; Komenda umocnień: Ulepsz, Rozbierz, Sprawdź, Domknij, Zniszczenia, Zamknij (#199, #711);
 ## donżon: sam Zamknij (#232); Dwór: Ulepsz, Rozbierz, Generałowie, Statystyki, Zamknij (#564);
 ## Stanica zwiadu: Ulepsz, Rozbierz, Zwiady, Zamknij.
 ## `no_demolish` (#770) usuwa Rozbierz z karty budynku, którego nie da się rozebrać, a `show_all` (#1224) dokłada
@@ -538,7 +540,8 @@ static func _card_buttons(pve: bool, seal: bool, plain: bool, manor: bool) -> Ar
 	if pve:
 		return [CardButton.SIEGE, CardButton.ATTACK, CardButton.RANKING, CardButton.CLOSE] as Array[int]
 	if seal:
-		return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.CHECK, CardButton.SEAL, CardButton.CLOSE] as Array[int]
+		return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.CHECK, CardButton.SEAL, CardButton.DAMAGE,
+				CardButton.CLOSE] as Array[int]
 	if manor:
 		return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.GENERALS, CardButton.STATS, CardButton.CLOSE] as Array[int]
 	return [CardButton.UPGRADE, CardButton.DEMOLISH, CardButton.CLOSE] as Array[int]
@@ -572,6 +575,8 @@ static func card_label(button: int) -> String:
 			return Lang.t(SHOW_ALL_LABEL)
 		CardButton.SCOUTS:
 			return Lang.t(ScoutPanel.TITLE)
+		CardButton.DAMAGE:
+			return Lang.t(DamagePanel.TITLE)
 	return Lang.t(CARD_LABELS[2])
 
 
@@ -1337,6 +1342,8 @@ func _activate(t: int) -> void:
 				veterans_pressed.emit()
 			CardButton.SCOUTS:
 				scouts_pressed.emit()
+			CardButton.DAMAGE:
+				damage_pressed.emit()
 			CardButton.SHOW_ALL:
 				show_all_pressed.emit()
 			CardButton.GUARD:

@@ -805,7 +805,7 @@ Strzela do atakujących (strzały ze zbrojowni),Shoots attackers (arrows from th
 "Odporniejsza, najpierw bije wroga pod murem; od epoki IV z działem (O11)","Tougher, hits foes at the wall first; a cannon from Age IV (O11)"
 Sklep z ofertami w zakładkach; pinezka przypina ofertę,Shop with offers in tabs; the pin keeps an offer
 Stawiany tylko tuż przy rzece,Built only right by the river
-Sprawdza szczelność umocnień i wskazuje luki do domknięcia,Checks the defence ring and shows gaps to close
+"Wskazuje luki w murach, ryzyko podkopu i zniszczenia po ataku","Shows wall gaps, sapping risk and damage after an attack"
 "Więcej żywności; przy rzece, od epoki II","More food; by the river, from Age II"
 Od epoki II; lina z lnu dla Taranu i Perriery,From Age II; flax rope for the Ram and Perrier
 Od epoki III; węgiel idzie do Kopalni rudy,From Age III; charcoal goes to the Ore mine
@@ -2837,3 +2837,12 @@ umiejętność władcy: Uczony i pojemność magazynów +20%,ruler skill: Schola
 "Charyzma, odwrót poniżej 20","Charisma, retreat below 20"
 - władca %s: +%d,- ruler %s: +%d
 "Umiejętność władcy Żelazna dyscyplina (epoka V) sprawia, że twoje oddziały wycofują się dopiero poniżej %d morale, w ataku i w obronie.","The Iron discipline ruler skill (age V) makes your squads retreat only below %d morale, in attack and in defence."
+Zniszczenia,Damage
+Zamek cały,Castle intact
+"Ruiny: %d, zamek cały za %s","Ruins: %d, castle intact in %s"
+zniszczony w %d%%,%d%% destroyed
+Ruiny odbudowują się same,Ruins rebuild on their own
+Złote odcinki bez Kontrmin: %d,Gold sections without Countermines: %d
+Kontrminy pilnują całego muru,Countermines guard the whole wall
+Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie.,The Damage button on the Castellany card shows buildings destroyed in another player's attack and how long they take to rebuild. Tap a row to go to the building on the map.
+"Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru i Bastiony, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu.","Once Countermines is researched, the Check button in the Castellany also marks in gold the wall sections and Bastions where no squad on Countermines would hear a tunnel."

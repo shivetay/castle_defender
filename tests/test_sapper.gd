@@ -175,9 +175,9 @@ func test_only_sapper_undermines_bastion() -> bool:
 ## Donżon (tak samo brama i inne baszty) nie jest celem Podkopu.
 func test_other_buildings_cannot_be_mined() -> bool:
 	for kind: int in [K.GATE, K.TOWER, K.ROUND_TOWER, K.KEEP, K.RAVELIN]:
-		assert_true(not Battle._minable(U.SAPPER, kind), "%s: nie" % BuildingTypes.NAMES[kind])
-	assert_true(Battle._minable(U.SAPPER, K.PALISADE) and Battle._minable(U.SAPPER, K.BASTION), "mur i Bastion tak")
-	assert_true(Battle._minable(U.MINER, K.PALISADE) and not Battle._minable(U.MINER, K.BASTION), "Górnik tylko mur")
+		assert_true(not Battle.minable(U.SAPPER, kind), "%s: nie" % BuildingTypes.NAMES[kind])
+	assert_true(Battle.minable(U.SAPPER, K.PALISADE) and Battle.minable(U.SAPPER, K.BASTION), "mur i Bastion tak")
+	assert_true(Battle.minable(U.MINER, K.PALISADE) and not Battle.minable(U.MINER, K.BASTION), "Górnik tylko mur")
 	return true
 
 

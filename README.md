@@ -257,6 +257,8 @@ w sekcji „Następny etap”.
 - Salwa oddziału (#1001, ADR 0225): Muszkieterzy i Fizylierzy jednego oddziału strzelają do jednostek naraz. Nabity czeka
   na resztę najwyżej 1 s, a od 4 luf strzał bije o 15% mocniej, w ataku i w obronie. Bez premii i czekania: budynki, bagnet,
   mokry proch i mniejsza grupa. Zmienia bitwę, więc wydanie dostaje nowy `sim_version`. Liczby tymczasowe.
+- Kasztelania (#711, ADR 0226): przycisk Zniszczenia pokazuje ruiny po ataku z czasem odbudowy, a po badaniu Kontrminy
+  Sprawdź zaznacza na złoto odcinki, pod którymi nikt z załogi nie usłyszy podkopu. Sam podgląd, bez kosztów i zmian na serwerze.
 - Strzelec wyborowy (#964, A58, ADR 0136): jednostka specjalna epoki V z Puszkarza. Gwintówka z 10 kratek, wolne
   przeładowanie; wśród wrogów w zasięgu celuje najpierw w machiny oblężnicze i działa (bez pomocników inżynierii),
   potem w strzelców, a bez nich w najbliższego, w ataku i w obronie (hasło „Wyborowy strzał” w wiki). Koszt

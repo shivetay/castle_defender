@@ -59,7 +59,7 @@ func test_watchtower_close_is_icon() -> bool:
 ## Każdy przycisk karty to ikona 12×12 w węższym przycisku (#770, #758): cele ≥ 12×12 w treści ekranu, bez
 ## nakładania, a dymek z nazwą (też Anuluj i Na pewno na miejscu Rozbierz) zostaje na ekranie.
 func test_icon_buttons() -> bool:
-	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_VETERANS + 1, "ikony kart w atlasie")
+	assert_eq(PixelIcons.ACTION.size(), PixelIcons.ACTION_DAMAGE + 1, "ikony kart w atlasie")
 	for icon: Array in PixelIcons.ACTION:
 		assert_eq(icon.size(), PixelIcons.HUD_MENU_SIZE, "12 wierszy")
 		for row: String in icon:
