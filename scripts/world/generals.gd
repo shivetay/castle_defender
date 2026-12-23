@@ -77,7 +77,7 @@ const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrz
 		"Żagwiarz +25% obrażeń w budynki", "Wrota +25% wytrzymałości", "Tarczownik -20% od strzał",
 		"Artyleria i działa +15% zasięgu", "Strzelcy za Wozem +20% obrażeń", "Atak +1 szybk., piechota +5%",
 		"Barbakan i Brama +20% wytrz.", "Podkop 30%, Kontrminy 2× szybciej",
-		"Husarz, Rajtar, Dragon +15% obrażeń", "Lekka jazda +20% szybkości", "Bastion i Rawelin +15% wytrz."]
+		"Jazda epok V i VI +15% obrażeń", "Lekka jazda +20% szybkości", "Bastion i Rawelin +15% wytrz."]
 ## Od której epoki generała da się zrekrutować (0 = I).
 const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0, 3, 3, 3, 3, 4, 4, 4, 4]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
@@ -226,10 +226,11 @@ const FORT_ENGINEER_MINE_PERCENT := 130
 ## Kontrminy (O18, #1263) załogi pod komendą Inżyniera fortyfikacji: 2× szybciej.
 const FORT_ENGINEER_COUNTERMINE_PERCENT := 200
 const CAVALRY_COLONEL_PERCENT := 115
-const COLONEL_UNITS: Array[int] = [UnitTypes.Unit.HUSSAR, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON]
+const COLONEL_UNITS: Array[int] = [UnitTypes.Unit.HUSSAR, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON,
+		UnitTypes.Unit.UHLAN, UnitTypes.Unit.CUIRASSIER]
 const MERCENARY_CAPTAIN_SPEED_PERCENT := 120
 const LIGHT_CAVALRY: Array[int] = [UnitTypes.Unit.RIDER, UnitTypes.Unit.HARCOWNIK, UnitTypes.Unit.MOUNTED_CROSSBOWMAN,
-		UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON]
+		UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON, UnitTypes.Unit.UHLAN]
 const BASTION_DEFENDER_HP_PERCENT := 115
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",

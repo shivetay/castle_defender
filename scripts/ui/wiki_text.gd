@@ -338,7 +338,7 @@ static func counter_lines(unit: int) -> PackedStringArray:
 	elif BattleConfig.CHARGE_UNITS.has(unit):
 		out.append(Lang.t("Szarża: pierwsze uderzenie bije mocniej, ale Pikinier ją łamie."))
 	if BattleConfig.CHARGE_STOPPERS.has(unit):
-		out.append(Lang.t("Łamie szarżę konnicy, poza husarią."))
+		out.append(Lang.t("Łamie szarżę konnicy, poza husarią i kirasjerami."))
 	if UnitTypes.ARMOR_PIERCING.has(unit):
 		out.append(Lang.t("Bełt przebija pancerz: mocno bije ciężką piechotę."))
 	if BattleConfig.VOLLEY_UNITS.has(unit):
@@ -349,6 +349,8 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."))
 	if BattleConfig.MOUNTED_SHOOTERS.has(unit):
 		out.append(Lang.t("Strzał w ruchu: strzela w biegu, najpierw w strzelców."))
+	elif BattleConfig.SHOOTER_HUNTERS.has(unit):
+		out.append(Lang.t("Pościg: z wrogów, których widzi, atakuje najpierw strzelców."))
 	if BattleConfig.CARACOLE_UNITS.has(unit):
 		out.append(Lang.t("Karakol: po każdym strzale odjeżdża i wraca do walki."))
 	if BattleConfig.DISMOUNT_UNITS.has(unit):
@@ -634,6 +636,11 @@ static func class_entries() -> Array[Entry]:
 	harrier.body.append(Lang.t("Nie odskakuje przed zwarciem, więc drzewce mocno go biją. Działa w ataku i w obronie."))
 	harrier.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.MOUNTED_SHOOTERS)))
 	out.append(harrier)
+	var hunt := Entry.new(Lang.t("Pościg za strzelcami"), -1)
+	hunt.body.append(Lang.t("Z wrogów, których widzi, wybiera najpierw strzelców, choćby inny wróg stał bliżej. Bez strzelców bije najbliższego."))
+	hunt.body.append(Lang.t("Działa w ataku i w obronie. Drzewce mocno go biją, więc strzelców osłaniaj pikami."))
+	hunt.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.SHOOTER_HUNTERS)))
+	out.append(hunt)
 	var caracole := Entry.new(Lang.t("Karakol"), -1)
 	caracole.body.append(Lang.t("Rajtar strzela z pistoletu z bliska, a po każdym strzale w jednostkę odjeżdża od celu."))
 	caracole.body.append(Lang.t("W odjeździe nie walczy. Gdy dojedzie albo minie chwila, wraca do walki jak konnica."))
@@ -866,7 +873,7 @@ const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
 ## Reguła spoza danych (#111, ADR 0201): które oddziały dostają premię Hetmana taboru (Battle.war_wagon_covers).
 const GENERAL_WAGON_HETMAN := "Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie."
 ## Reguła spoza danych (#114, ADR 0221): kogo Rotmistrz najemny liczy do lekkiej jazdy (Generals.LIGHT_CAVALRY).
-const GENERAL_MERCENARY_CAPTAIN := "Lekka jazda to Jeździec, Harcownik, Strzelec konny, Rajtar i Dragon, dopóki nie zsiądzie z konia."
+const GENERAL_MERCENARY_CAPTAIN := "Lekka jazda to Jeździec, Harcownik, Strzelec konny, Rajtar, Ułan i Dragon, dopóki nie zsiądzie z konia."
 ## Złoto na poziomy od 3 (#1158): tylko z łupów w atakach na graczy (Generals.pvp_gold), licznik w panelu Generałowie.
 const GENERAL_PVP_GOLD := "Poziomy od 3 wymagają też złota z łupów w atakach na graczy: to wspólna pula wszystkich generałów, a licznik stoi w wierszu generała. Pulę wydaje się razem ze złotem ze skarbca, a obrona jej nie zasila."
 const GENERAL_PERK_THEMES := "Generałowie o podobnej roli mają wspólny temat perków. Każda epoka zamku dokłada do tematu jeden perk, a działają tylko wybrane. Pierwszy wybór jest darmowy, zmiana kosztuje złoto."

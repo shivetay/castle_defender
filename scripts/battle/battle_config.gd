@@ -215,14 +215,16 @@ const ARROW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_AR
 const BOLT_UNITS: Array[int] = [UnitTypes.Unit.CROSSBOWMAN, UnitTypes.Unit.MOUNTED_CROSSBOWMAN]
 ## Drużynnik w przeszywanicy: −25% obrażeń wręcz.
 const GAMBESON_MELEE_PERCENT := 75
-## Szarża: ×2 obrażeń w pierwszym uderzeniu. Kopijnik, Rycerz konny (#469, ADR 0091) i Husarz (#1254, ADR 0204).
+## Szarża: ×2 obrażeń w pierwszym uderzeniu. Kopijnik, Rycerz konny (#469, ADR 0091) i Husarz (#1254, ADR 0204),
+## Ułan i Kirasjer (#1088, ADR 0229).
 const CHARGE_PERCENT := 200
-const CHARGE_UNITS: Array[int] = [UnitTypes.Unit.LANCER, UnitTypes.Unit.KNIGHT, UnitTypes.Unit.HUSSAR]
+const CHARGE_UNITS: Array[int] = [UnitTypes.Unit.LANCER, UnitTypes.Unit.KNIGHT, UnitTypes.Unit.HUSSAR,
+		UnitTypes.Unit.UHLAN, UnitTypes.Unit.CUIRASSIER]
 ## Na tych jednostkach szarża się łamie (#622, ADR 0072): pierwsze uderzenie bez CHARGE_PERCENT, a szarża przepada.
 const CHARGE_STOPPERS: Array[int] = [UnitTypes.Unit.PIKEMAN]
-## Szarży tych jednostek CHARGE_STOPPERS nie łamią (#1254, ADR 0204): Husarz łamie szyk Pikinierów. Drzewce dalej
-## biją go ×2 (UnitTypes.ANTI_CAVALRY).
-const CHARGE_UNBREAKABLE: Array[int] = [UnitTypes.Unit.HUSSAR]
+## Szarży tych jednostek CHARGE_STOPPERS nie łamią: Husarz (#1254, ADR 0204) i Kirasjer (#1088, ADR 0229) łamią szyk
+## Pikinierów. Drzewce dalej biją ich ×2 (UnitTypes.ANTI_CAVALRY).
+const CHARGE_UNBREAKABLE: Array[int] = [UnitTypes.Unit.HUSSAR, UnitTypes.Unit.CUIRASSIER]
 ## Salwa, potem szabla (#961, ADR 0131): te jednostki pierwszy raz uderzają z zasięgu z UnitTypes (Hajduk: rusznica
 ## z 4 kratek), a po pierwszym uderzeniu w jednostkę albo budynek (Battle.Fighter.charged) walczą wręcz z zasięgiem
 ## VOLLEY_MELEE_RANGE. Jedna salwa na jednostkę w bitwie. Ostrzału (AttackPlan) nie umieją. TYMCZASOWE.
@@ -285,10 +287,12 @@ const SKIRMISH_TRIGGER_CELLS := 1
 const SKIRMISH_JUMP_CELLS := 2
 const SKIRMISH_COOLDOWN_TICKS := 4 * TICK_HZ
 ## Strzelec konny (#624, ADR 0198): strzał w ruchu. W każdym kroku, w którym kusza jest gotowa, a jego ruch nie był
-## strzałem, bije najbliższego wroga w zasięgu (Battle._shoot_on_the_move), więc strzał nie zatrzymuje jazdy. Z celów
-## w polu widzenia wybiera najpierw strzelca (klasa strzelecka), potem najbliższego wroga (Battle._enemy_for); bez
-## wrogów idzie jak konnica. Nie odskakuje.
+## strzałem, bije najbliższego wroga w zasięgu (Battle._shoot_on_the_move), więc strzał nie zatrzymuje jazdy. Bez
+## wrogów idzie jak konnica. Nie odskakuje. Cele wybiera jak SHOOTER_HUNTERS.
 const MOUNTED_SHOOTERS: Array[int] = [UnitTypes.Unit.MOUNTED_CROSSBOWMAN]
+## Pościg za strzelcami: Strzelec konny (#624, ADR 0198) i Ułan (#1088, ADR 0229) z celów w polu widzenia wybierają
+## najpierw strzelca (klasa strzelecka), potem najbliższego wroga (Battle._enemy_for). W ataku i w obronie.
+const SHOOTER_HUNTERS: Array[int] = [UnitTypes.Unit.MOUNTED_CROSSBOWMAN, UnitTypes.Unit.UHLAN]
 ## Pierwsza wersja symulacji ze Strzelcem konnym (kod wersji gry, ADR 0008): wydanie 0.29.0. Starszy pack nie zna
 ## jednostki 52, więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja
 ## `*_mounted_crossbowman.sql`).
@@ -296,6 +300,9 @@ const MOUNTED_CROSSBOWMAN_SIM_VERSION := 2900
 ## Pierwsza wersja symulacji z Husarzem (#1254, ADR 0204): wydanie 0.29.0, jak Strzelec konny. Starszy pack nie zna
 ## jednostki 53, więc serwer odrzuca atak z nią ze starszą wersją (`unsupported_version`, migracja `*_hussar.sql`).
 const HUSSAR_SIM_VERSION := 2900
+## Pierwsza wersja symulacji z Ułanem i Kirasjerem (#1088, ADR 0229): wydanie 0.30.0. Starszy pack nie zna jednostek 60
+## i 61, więc serwer odrzuca atak z nimi ze starszą wersją (`unsupported_version`, migracja `*_uhlan_cuirassier.sql`).
+const AGE_SIX_CAVALRY_SIM_VERSION := 3000
 ## Karakol Rajtara (#965, ADR 0205), TYMCZASOWE: po każdym strzale w jednostkę odjeżdża o SKIRMISH_JUMP_CELLS kratki
 ## od celu drogą odskoku Harcownika (Battle._jump_cell) i nie walczy, aż dojedzie albo minie CARACOLE_RIDE_TICKS kroków
 ## symulacji (2 s); potem wraca do walki jak konnica. Nie ze stanowiska na murze ani z Wieży oblężniczej.
