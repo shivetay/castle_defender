@@ -1,5 +1,5 @@
 -- Testy Petardiera (#1262, ADR 0217, migracja `*_petardier.sql`), uruchamiane przez `supabase test db` (pgTAP). Kryteria:
--- serwer zna 60 rodzajów jednostek i A32 Petarda (epoka V, wymaga A16). Petardier (59) to inżynier epoki V z Kuźni (36) po
+-- serwer zna 62 rodzaje jednostek (od #1088) i A32 Petarda (epoka V, wymaga A16). Petardier (59) to inżynier epoki V z Kuźni (36) po
 -- A32: 15 żywności, 5 żelaza (23), 4 prochu (35), utrzymanie 2, udźwig 0, szkolenie 60 s, siła obrony 0. A32 w epoce IV to
 -- `research_age`, bez A16 `research_locked`. Petardier bez A32 to `unit_locked`, w epoce IV `unit_age`, bez towarów
 -- `unit_no_goods`, a atak z nim i wersją symulacji poniżej 2900 to `unsupported_version`. Te same liczby liczy
@@ -21,7 +21,7 @@ select is(private.tech_tree() -> 'A16', '[4, ["A14"]]'::jsonb, 'A16 bez zmian');
 select is(private.research_tech_cost('A32'), array[59615, 19870, 52990, 0]::bigint[], 'koszt A32, bez złota');
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 60, '60 rodzajów jednostek (Petardier 59)');
+select is(private.unit_count(), 62, '62 rodzaje jednostek (Petardier 59, od #1088 Ułan 60 i Kirasjer 61)');
 select is(private.unit_carry(59), 0, 'udźwig 0');
 select is(private.unit_upkeep(59), 2, 'utrzymanie 2');
 select is(private.unit_class(59), -1, 'inżynieria');

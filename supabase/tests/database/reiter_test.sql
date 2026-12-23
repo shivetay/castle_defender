@@ -36,7 +36,7 @@ select is(private.castle_research_problem(pg_temp.research(21, '["A13", "A27"]')
 select is(private.castle_research_problem(pg_temp.research(21, '["A13", "A15", "A27"]')), null, 'A27 w epoce V z A15 przechodzi');
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 60, '60 rodzajów jednostek (Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59)');
+select is(private.unit_count(), 62, '62 rodzaje jednostek (Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61)');
 select is(private.unit_carry(54), 10, 'Rajtar: udźwig 10');
 select is(private.unit_upkeep(54), 4, 'Rajtar: utrzymanie 4 żywności na godzinę');
 select is(private.unit_class(54), 3, 'Rajtar to klasa szybka');
@@ -54,7 +54,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 54, 10]]}}',
   'Rajtar w obronie: 23 na jednostkę');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 54, 10]]}}', '{"orders": [[1, 6, 0, 0]]}'), 250,
   'Rajtar w garnizonie: 25 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 60, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 62, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- przepis: pistolet z Puszkarza od poziomu 21 ----
 select is(jsonb_array_length(private.goods_recipes()), 47, '47 przepisów (od #965 z pistoletem na końcu)');

@@ -70,7 +70,8 @@ extends RefCounted
 ## a A29 Strzelcy lekcy Woltyżera (epoka VI, wymagają A17).
 ## Obrona epoki VI (#1085, ADR 0180): O20 Glacis stawia Stok, O21 Kazamaty sklepione Kazamatę, a O22 Reduty Redutę i Fort
 ## zewnętrzny.
-## A26 Kopia husarska (#1254, ADR 0204, epoka V, wymaga A22) daje Husarza, następcę Rycerza konnego.
+## A26 Kopia husarska (#1254, ADR 0204, epoka V, wymaga A22) daje Husarza, następcę Rycerza konnego, a po niej A28 Kirys
+## i lanca (#1088, ADR 0229, epoka VI) Kirasjera, następcę Husarza, i Ułana.
 ## A27 Pistolet kołowy (#965, ADR 0205, epoka V, wymaga A15) daje Rajtara, następcę Strzelca konnego,
 ## i Dragona, który zsiada przy pierwszym strzale (#1255, ADR 0206).
 ## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper od #1261, ADR 0214) otwiera A18
@@ -139,6 +140,7 @@ const TECHS: Array = [
 	["A32", "Petarda", Branch.ATTACK, 4, false, ["A16"], "jednostka Petardier: wysadza bramę albo Barbakan i ginie"],
 	["A19", "Kolumna szturmowa", Branch.ATTACK, 5, false, ["A17"], "jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich"],
 	["A29", "Strzelcy lekcy", Branch.ATTACK, 5, false, ["A17"], "jednostka Woltyżer (następca Hajduka)"],
+	["A28", "Kirys i lanca", Branch.ATTACK, 5, false, ["A26"], "jednostki Kirasjer (następca Husarza) i Ułan (ściga strzelców)"],
 	["A18", "Haubica", Branch.ATTACK, 5, false, ["A16"], "jednostka Haubica, manewr Bombardowanie"],
 	["A20", "Artyleria konna", Branch.ATTACK, 5, false, ["A18"], "jednostka Artyleria konna, działa epoki VI rozstawiają się 2× szybciej"],
 	["A37", "Rakiety", Branch.ATTACK, 5, false, ["A18"], "jednostka Rakiety: podpalają wnętrze twierdzy"],

@@ -183,6 +183,8 @@ unit.mortar,jednostki,Moździerz,Moździerz,Mortar,Mortar,OK,EN draft,0,0,,#1260
 unit.cannon_royal,jednostki,Kartauna,Kartauna,Cannon royal,Cannon royal,OK,EN draft,0,0,,#1260
 unit.sapper,jednostki,Saper,Saper,Sapper,Sapper,OK,EN draft,0,0,,#1261
 unit.petardier,jednostki,Petardier,Petardier,Petardier,Petardier,OK,EN draft,0,0,,#1262
+unit.uhlan,jednostki,Ułan,Ułan,Uhlan,Uhlan,OK,EN draft,0,0,,#1088
+unit.cuirassier,jednostki,Kirasjer,Kirasjer,Cuirassier,Cuirassier,OK,EN draft,0,0,,#1088
 class.0,klasy,lekka,,light,,OK,EN draft,24,22,,
 class.1,klasy,ciężka,,heavy,,OK,EN draft,28,24,,
 class.2,klasy,strzelecka,,ranged,,OK,EN draft,48,29,,

@@ -34,7 +34,7 @@ select is(private.castle_research_problem(pg_temp.research(21, '["A26"]')), 'res
 select is(private.castle_research_problem(pg_temp.research(21, '["A22", "A26"]')), null, 'A26 w epoce V z A22 przechodzi');
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 60, '60 rodzajów jednostek (Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59)');
+select is(private.unit_count(), 62, '62 rodzaje jednostek (Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61)');
 select is(private.unit_carry(53), 15, 'Husarz: udźwig 15');
 select is(private.unit_upkeep(53), 6, 'Husarz: utrzymanie 6 żywności na godzinę');
 select is(private.unit_class(53), 3, 'Husarz to klasa szybka');
@@ -52,7 +52,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 53, 10]]}}',
   'Husarz w obronie: 37 na jednostkę');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 53, 10]]}}', '{"orders": [[1, 6, 0, 0]]}'), 410,
   'Husarz w garnizonie: 41 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 60, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 62, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

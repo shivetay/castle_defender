@@ -80,7 +80,8 @@ const CLASSES: Array = [
 ## (DISMOUNTED_DRAGOON). Artyleria epoki V (#1260): moździerz (krótka, gruba lufa pionowo na drewnianym łożu, fioletowa
 ## obręcz epoki V) i kartauna (najgrubsza lufa z fioletową obręczą na łożu i dwóch kołach).
 ## Saper (#1261): skrzyżowane kilof i łopata z fioletowym uchwytem. Petardier (#1262): petarda z tlącym się
-## lontem i fioletową obręczą na desce.
+## lontem i fioletową obręczą na desce. Jazda epoki VI (#1088): ułan (granatowa rogatywka i lanca z proporcem nad podkową)
+## i kirasjer (hełm z czerwoną kitą nad stalowym kirysem z granatowymi rękawami).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -142,6 +143,8 @@ const UNITS: Array = [
 	["EEvEf", "EEvEi", "eevee", "lwwmm", "kk.kk"],
 	["fEE.v", "..wv.", ".wlw.", "w..wE", "..eEE"],
 	["...oi", ".fEi.", "fEEe.", "vvvvv", "wllwm"],
+	["nnn.f", ".n.rl", "iiinl", "fE.Ee", ".Eee."],
+	["..rr.", ".fEr.", "nfEEn", "nEEen", ".eEe."],
 ]
 
 ## Pieszy Dragon (#1255, ADR 0206): po zsiadnięciu odznaka oddziału pokazuje muszkiet nad butami zamiast podkowy.

@@ -217,6 +217,12 @@ w sekcji „Następny etap”.
   Grenadiera trafia obszar 3×3 (sąsiedzi celu połowę), a A19 daje +15 morale oddziałom ataku z samej lekkiej i ciężkiej
   piechoty. Nowe towary od VI.1: karabin (Puszkarz) i granat (Prochownia, która wchodzi do skupienia produkcji). Migracja
   `age_six_infantry` uczy serwer 47 jednostek, 46 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
+- Jazda epoki VI (#1088, ADR 0229) ze Stajni po A28 Kirys i lanca (wymaga A26). Kirasjer to następca Husarza: szarża ×2,
+  której Pikinier nie łamie (25 żywności, koń, siodło, kirys, miecz; utrzymanie 6/h, udźwig 15). Ułan to osobny kafelek:
+  z wrogów w polu widzenia bierze najpierw strzelców, a jego szarżę ×2 Pikinier łamie (22 żywności, koń, siodło, kopia,
+  miecz; utrzymanie 4/h, udźwig 10). Pułkownik jazdy wzmacnia obu, Rotmistrz najemny tylko Ułana. Wiki ma hasło „Pościg
+  za strzelcami”. Migracja `uhlan_cuirassier` uczy serwer A28 i jednostek 60 i 61 i odrzuca atak z nimi z wersji symulacji
+  starszej niż 0.30.0 (wgrywa CI po merge'u). Liczby tymczasowe.
 - Artyleria epoki VI (#1089, ADR 0184), szkoli ją Prochownia: Działo 12-funtowe (A14, z bliska kartacze 3×3), Haubica (A18,
   granaty za mury), Artyleria konna (A20) i Rakiety (A37, rozrzut z seeda bitwy, podpalają drewno). Działa epoki VI rozstawiają
   się 4 s po każdym ruchu, z A20 2 s. Manewr Bombardowanie: Haubica bije wskazany budynek za murami, aż padnie. W donżon Haubica
@@ -1330,7 +1336,7 @@ w sekcji „Następny etap”.
   pracę (Podkop, drabiny, wysiadanie z Wieży oblężniczej) przy każdym manewrze. Zmienia bitwę, więc wydanie dostaje nowy
   `sim_version`. Migracja `drill` idzie przed wydaniem gry.
 - **Generałowie epoki V** (#114, ADR 0221): do werbunku Dobromir, Inżynier fortyfikacji (Podkop +30%, Kontrminy 2×), i Jarosz,
-  Pułkownik jazdy (Husarz, Rajtar, Dragon +15% obrażeń), a w Targu za złoto Lotar, Rotmistrz najemny (lekka jazda +20%
+  Pułkownik jazdy (jazda epok V i VI +15% obrażeń), a w Targu za złoto Lotar, Rotmistrz najemny (lekka jazda +20%
   szybkości), i Wacław, Obrońca bastionu (Bastion i Rawelin +15%). Oferty dodaje się w panelu admina. Migracja
   `generals_age_v` idzie przed wydaniem gry. Liczby tymczasowe.
 - **Poziomy generała 4 i 5** (#1264, ADR 0222): poziom 4 od epoki zamku IV (500 PD, 250 złota), poziom 5 od epoki V (800 PD,

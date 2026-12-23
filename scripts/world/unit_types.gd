@@ -48,6 +48,7 @@ enum Unit {
 	DRAGOON,
 	MORTAR, CANNON_ROYAL,
 	SAPPER, PETARDIER,
+	UHLAN, CUIRASSIER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -245,6 +246,11 @@ const UNITS: Array = [
 	# Petardier (#1262, ADR 0217): HP i szybkość z notatki Jednostki, szkoli go Kuźnia (ADR 0213). Atak 0, bo z jednostkami
 	# nie walczy: raz wysadza bramę albo Barbakan za BattleConfig.PETARD_DAMAGE i ginie. Żywność i towary TYMCZASOWE.
 	["Petardier", ENGINEERING, 4, 55, 0, 1, 3, "A32", K.FORGE, {R.FOOD: 15}, {G.IRON: 5, G.POWDER: 4}],
+	# Jazda epoki VI (#1088, ADR 0229): statystyki z notatki Jednostki, szkoli ją Stajnia. Miecz z Kuźni to szabla albo
+	# pałasz, kirys robi Płatnerz. Ułan: lanca z 2 kratek (wręcz), szuka strzelców (BattleConfig.SHOOTER_HUNTERS). Kirasjer:
+	# następca Husarza, szarży nie łamie Pikinier (BattleConfig.CHARGE_UNBREAKABLE), a kirys jest w HP. Koszty TYMCZASOWE.
+	["Ułan", C.FAST, 5, 140, 30, 2, 6, "A28", K.STABLE, {R.FOOD: 22}, {G.HORSE: 1, G.SADDLE: 1, G.LANCE: 1, G.SWORD: 1}],
+	["Kirasjer", C.FAST, 5, 220, 36, 1, 5, "A28", K.STABLE, {R.FOOD: 25}, {G.HORSE: 1, G.SADDLE: 1, G.CUIRASS: 1, G.SWORD: 1}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -260,11 +266,12 @@ const AGE_GOODS_COST := {
 ## (decyzja właścicielki, TYMCZASOWE, ADR 0046). Muszkieter 5 jak Hakownik (#963, decyzja właścicielki), Strzelec
 ## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), Cyrulik 5 (#470, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE), jej artyleria 0 (#1089),
 ## Namiot medyka 0 (#642), Strzelec konny 10 jak konnica (#624), Husarz 15 (#1254, decyzja właścicielki, TYMCZASOWE),
-## Rajtar 10 jak konnica (#965), Dragon 10 jak konnica (#1255), Moździerz i Kartauna 0 (#1260), Saper 5 jak Górnik (#1261), Petardier 0 (#1262).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_petardier.sql`),
+## Rajtar 10 jak konnica (#965), Dragon 10 jak konnica (#1255), Moździerz i Kartauna 0 (#1260), Saper 5 jak Górnik (#1261), Petardier 0 (#1262),
+## Ułan 10 jak konnica, Kirasjer 15 jak Husarz (#1088).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_uhlan_cuirassier.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0, 10, 15]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -275,10 +282,11 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## (#627). Pikinier, Drab, Ogniomistrz, Hajduk, Gwardzista, Muszkieter, Strzelec wyborowy i Cyrulik (#470) 2 jak piechota,
 ## Fizylier, Woltyżer i Grenadier też (#1087). Działo 12-funtowe i Haubica 8, Artyleria konna 6, Rakiety 4 (#1089),
 ## Namiot medyka 2 (#642), Strzelec konny 4 jak konnica (#624), Husarz 6 (#1254), Rajtar 4 jak konnica (#965),
-## Dragon 4 jak konnica (#1255), Moździerz 12 i Kartauna 20 (#1260), Saper 2 jak Górnik (#1261), Petardier 2 (#1262).
+## Dragon 4 jak konnica (#1255), Moździerz 12 i Kartauna 20 (#1260), Saper 2 jak Górnik (#1261), Petardier 2 (#1262),
+## Ułan 4 jak konnica, Kirasjer 6 jak Husarz (#1088).
 ## Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2, 4, 6]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -295,7 +303,7 @@ const MIN_BUILDING_LEVEL := {Unit.BARBER_SURGEON: 6}
 ## (#962, ADR 0134). Hakownik → Muszkieter od A15 (#963, ADR 0135), więc Kusznik → Hakownik → Muszkieter to łańcuch.
 ## Epoka VI (#1087, ADR 0179): Muszkieter → Fizylier od A17, Hajduk → Woltyżer od A29, Gwardzista → Grenadier od A19.
 ## Rycerz konny → Husarz od A26 (#1254, ADR 0204), więc Kopijnik → Rycerz → Husarz to łańcuch.
-## Strzelec konny → Rajtar od A27 (#965, ADR 0205).
+## Husarz → Kirasjer od A28 (#1088, ADR 0229) przedłuża ten łańcuch. Strzelec konny → Rajtar od A27 (#965, ADR 0205).
 ## Wytyczne kolejnych ścieżek: #519.
 const EVOLUTIONS: Dictionary = {
 	Unit.AXE_WARRIOR: Unit.MERCENARY,
@@ -312,6 +320,7 @@ const EVOLUTIONS: Dictionary = {
 	Unit.HAJDUK: Unit.VOLTIGEUR,
 	Unit.GUARDSMAN: Unit.GRENADIER,
 	Unit.KNIGHT: Unit.HUSSAR,
+	Unit.HUSSAR: Unit.CUIRASSIER,
 	Unit.MOUNTED_CROSSBOWMAN: Unit.REITER,
 }
 
@@ -323,7 +332,7 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
 		"Muszkieter", "Strz. wyb.", "Cyrulik", "Fizylier", "Woltyżer", "Grenadier",
 		"Działo 12", "Haubica", "Art. konna", "Rakiety", "Namiot med.", "Strz. konny", "Husarz",
-		"Rajtar", "Dragon", "Moździerz", "Kartauna", "Saper", "Petardier"]
+		"Rajtar", "Dragon", "Moździerz", "Kartauna", "Saper", "Petardier", "Ułan", "Kirasjer"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -387,6 +396,8 @@ const ROLES: Array[String] = [
 	"Kula 140 z 4-11 kratek co 8 s: mury, wrota, baszty, Bastion i Rawelin. Nie bije jednostek.",
 	"Podkopuje mury 2× szybciej niż Górnik, także Bastion. Rozbraja pułapki do 2 kratek od siebie.",
 	"Raz wysadza bramę albo Barbakan i ginie w wybuchu. Z jednostkami nie walczy.",
+	"Lanca z 2 kratek: ściga najpierw strzelców. Szarża ×2, ale Pikinier ją łamie.",
+	"Ciężka jazda w kirysie. Szarża ×2, której Pikinier nie łamie. Następca Husarza.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.

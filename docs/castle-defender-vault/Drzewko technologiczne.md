@@ -45,7 +45,7 @@ Docelowo technologie w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki 
 | A18 | Haubica | VI | jednostka Haubica, manewr Bombardowanie (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A16 |
 | A19 | Kolumna szturmowa | VI | jednostka Grenadier, +15 morale oddziałów ataku z samej lekkiej i ciężkiej piechoty (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
 | A20 | Artyleria konna | VI | jednostka Artyleria konna, działa epoki VI rozstawiają się 2 s zamiast 4 s (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |
-| A28 | Kirys i lanca | VI | jednostki Kirasjer i Ułan | A26 |
+| A28 | Kirys i lanca | VI | jednostki Kirasjer i Ułan (#1088, [[ADR/0229-jazda-epoki-vi-ulan-i-kirasjer\|ADR 0229]]) | A26 |
 | A29 | Strzelcy lekcy | VI | jednostka Woltyżer, następca Hajduka (#1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 |
 
 ### Atak: inżynieria i artyleria (A30–A37)

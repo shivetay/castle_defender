@@ -64,8 +64,8 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 | Fizylier | strzelcy | 75 | 30 | 6 | 3 | karabin i bagnet: wroga o 1 kratkę bije +20% bez wolnego przeładowania; salwa oddziału jak Muszkieter (#1001, [[ADR/0225-salwa-oddzialu\|ADR 0225]]); następca Muszkietera (w grze od #1087, [[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A17 | Plac łuczniczy |
 | Woltyżer | piechota | 50 | 26 | 8 | 4 | szyk rozproszony, −30% obrażeń od artylerii i dział w basztach; następca Hajduka ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A29 | Kwatery |
 | Grenadier | piechota | 110 | 38 | 3 | 3 | granaty w obszar 3×3: cel całe obrażenia, sąsiedzi połowę; następca Gwardzisty. Premia na kazamaty i reduty w #1085 ([[ADR/0179-piechota-epoki-vi-bagnet-szyk-granaty\|ADR 0179]]) | A19 | Dwór drużyny (w notatce Sztab) |
-| Ułan | konnica | 140 | 30 | 2 | 6 | lanca, pościg za strzelcami | A28 | Masztalnia |
-| Kirasjer | konnica | 220 | 36 | 1 | 5 | ciężka szarża w kirysie | A28 | Masztalnia |
+| Ułan | konnica | 140 | 30 | 2 | 6 | lanca z 2 kratek (wręcz), z wrogów w polu widzenia bierze najpierw strzelców; szarża ×2, którą Pikinier łamie; osobny kafelek (w grze od #1088, [[ADR/0229-jazda-epoki-vi-ulan-i-kirasjer\|ADR 0229]]) | A28 | Masztalnia |
+| Kirasjer | konnica | 220 | 36 | 1 | 5 | szarża ×2, której Pikinier nie łamie; kirys jest w HP; następca Husarza, kontruje go Gwardzista (w grze od #1088, [[ADR/0229-jazda-epoki-vi-ulan-i-kirasjer\|ADR 0229]]) | A28 | Masztalnia |
 
 ## Inżynieria (wszystkie epoki)
 

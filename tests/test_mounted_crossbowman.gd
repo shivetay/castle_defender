@@ -67,7 +67,7 @@ func test_stats_costs_and_stable() -> bool:
 	assert_eq(UnitTypes.predecessor(m), -1, "nie jest ewolucją")
 	assert_true(UnitTypes.in_attack(m) and UnitTypes.in_defense(m), "atakuje i broni")
 	assert_true(not UnitTypes.is_legacy(m), "zwykła jednostka, nie dziedzictwo")
-	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.KNIGHT, U.HUSSAR, U.WAGON, U.MOUNTED_CROSSBOWMAN, U.REITER, U.DRAGOON] as Array[int],
+	assert_eq(RecruitPanel.units_for(K.STABLE), [U.RIDER, U.LANCER, U.KNIGHT, U.HUSSAR, U.CUIRASSIER, U.WAGON, U.MOUNTED_CROSSBOWMAN, U.REITER, U.DRAGOON, U.UHLAN] as Array[int],
 			"w Stajni, na końcu listy (nie jest ewolucją), za nim jego następca Rajtar")
 	assert_eq(UnitTypes.advantage_percent(m, U.ARCHER), 150, "szybka bije strzelców ×1,5")
 	assert_eq(UnitTypes.advantage_percent(m, U.PAVISIER), 75, "bez przebicia pancerza: ciężką bije słabo")

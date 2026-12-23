@@ -1997,8 +1997,8 @@ func _foes(side: int) -> Array:
 ## Najbliższy żywy wróg w zasięgu wzroku (zasięg + AGGRO_EXTRA); przy remisie niższe id.
 ## Jednostka bez ataku (Tropiciel) nie wdaje się w walkę. Strzelec wyborowy (BattleConfig.SNIPER_UNITS, #964) bierze
 ## najpierw machinę, potem strzelca w swoim zasięgu (_sniper_rank), a bez nich najbliższego wroga jak inni.
-## Strzelec konny (BattleConfig.MOUNTED_SHOOTERS, #624) bierze najpierw strzelca w polu widzenia (_harrier_rank).
-## Bez `prioritize` obaj biorą po prostu najbliższego (eskorta taranu szuka wroga przy taranie).
+## Strzelec konny i Ułan (BattleConfig.SHOOTER_HUNTERS, #624, #1088) biorą najpierw strzelca w polu widzenia (_harrier_rank).
+## Bez `prioritize` wszyscy biorą po prostu najbliższego (eskorta taranu szuka wroga przy taranie).
 func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 	if UnitTypes.attack(f.unit) <= 0 or BattleConfig.WALL_ONLY.has(f.unit):
 		return null  # Trebusz (#105) nie bije jednostek
@@ -2015,9 +2015,9 @@ func _enemy_for(f: Fighter, prioritize: bool = true) -> Fighter:
 	var rider := f.unit == UnitTypes.Unit.RIDER
 	var reach_walls := f.climbed or cells >= BattleConfig.RANGED_MIN_RANGE
 	var sniper := prioritize and BattleConfig.SNIPER_UNITS.has(f.unit)
-	var harrier := prioritize and BattleConfig.MOUNTED_SHOOTERS.has(f.unit)
+	var harrier := prioritize and BattleConfig.SHOOTER_HUNTERS.has(f.unit)
 	var ranked := sniper or harrier
-	# Strzelec wyborowy wybiera spośród celów w zasięgu strzału, Strzelec konny spośród celów w polu widzenia
+	# Strzelec wyborowy wybiera spośród celów w zasięgu strzału, Strzelec konny i Ułan spośród celów w polu widzenia
 	var reach := (maxi(1, cells) if sniper else cells + extra) * BattleConfig.SUB
 	var aimed: Fighter = null
 	var aimed_rank := 0
@@ -2521,7 +2521,7 @@ func _wagon_hetman(f: Fighter, dmg: int) -> int:
 	return dmg
 
 
-## Pułkownik jazdy (#114): Husarz, Rajtar i Dragon atakującego (także pieszy) biją o CAVALRY_COLONEL_PERCENT% mocniej
+## Pułkownik jazdy (#114): Husarz, Rajtar, Dragon (także pieszy), Ułan i Kirasjer (#1088) atakującego biją o CAVALRY_COLONEL_PERCENT% mocniej
 ## (jednostki i budynki, nie tylko w szarży, bo Rajtar i Dragon nie szarżują).
 func _cavalry_colonel(f: Fighter, dmg: int) -> int:
 	if f.side == Side.ATTACKER and Generals.COLONEL_UNITS.has(f.unit) and general_is(f.side, Generals.Kind.CAVALRY_COLONEL):
