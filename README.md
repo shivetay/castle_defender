@@ -223,7 +223,10 @@ w sekcji „Następny etap”.
   miecz; utrzymanie 4/h, udźwig 10). Pułkownik jazdy wzmacnia obu, Rotmistrz najemny tylko Ułana. Wiki ma hasło „Pościg
   za strzelcami”. Migracja `uhlan_cuirassier` uczy serwer A28 i jednostek 60 i 61 i odrzuca atak z nimi z wersji symulacji
   starszej niż 0.30.0 (wgrywa CI po merge'u). Liczby tymczasowe.
-- Dobosz i bęben (#1091, ADR 0230): jednostka specjalna z Kwater po A59 Bębny wojskowe (wymaga U8), 15 żywności i 1 bęben,
+- Sztab (#1086, ADR 0231): budynek 2×2 od VI.1, jeden na zamek i bez technologii, z własnym rysunkiem VI.1–VI.5. Szkoli Dobosza
+  zamiast Kwater i bada Specjalne od epoki VI (pierwsze takie badania dojdą z S11 i S13). Koszt bazowy 150/140/100/12 i 70 s.
+  Migracja `headquarters` uczy serwer budynku i przenosi Dobosza (wgrywa CI po merge'u). Liczby tymczasowe, epoka dalej zamknięta.
+- Dobosz i bęben (#1091, ADR 0230): jednostka specjalna ze Sztabu po A59 Bębny wojskowe (wymaga U8), 15 żywności i 1 bęben,
   a bęben robi Rymarz od poziomu VI.1 (2 skóra i 2 drewno, 2/h). W Składzie wyprawy bęben na kafelku oddziału przydziela mu Dobosza:
   najwyżej jednego na oddział i dwóch na falę, poza limitem oddziałów fali. Dobosz idzie za swoim oddziałem, nie walczy i daje swoim
   do 3 kratek +20% szybkości ataku i morale (bez machin, dział i wozów, dwa bębny się nie sumują). Tylko atak. Migracja `drummer`
@@ -722,9 +725,9 @@ w sekcji „Następny etap”.
   epoki i zbadanych zależności, koszt schodzi przy starcie, a koniec liczy się z zegara, także w tle.
   Kolejka budowy kończy budowy i badanie w porządku czasu, więc premia liczy się od chwili zbadania.
   Badanie wymaga też gotowego budynku badań swojej gałęzi (#165, `ResearchConfig.BRANCH_BUILDINGS`):
-  Atak bada się w Koszarach, Obronę, Gospodarkę, Użyteczne i Specjalne w Dworze, bo Targu, Kaplicy,
-  Wieży sygnałowej i Sztabu jeszcze nie ma, a Szpital (#642) tylko szkoli. Dom zwiadowców przejmie Specjalne
-  od epoki II, ale nie S3, które go odblokowuje. Ekran badań pokazuje brakujący budynek na czerwono.
+  Atak bada się w Koszarach, Obronę i Gospodarkę w Dworze, Użyteczne w Dworze, a od epoki IV w Szpitalu, Specjalne
+  w Wieży sygnałowej, od epoki II w Domu zwiadowców, a od VI w Sztabie (#1086). Budynek nie bada technologii,
+  która go odblokowuje. Ekran badań pokazuje brakujący budynek na czerwono.
 - `scripts/world/goods_config.gd` (`GoodsConfig`): 22 towary epok I–II (skóry, kość, ścięgna, pióra, len,
   zbroje, przeszywanice, tarcze, mokre skóry na Taran, broń drzewcowa, cięciwy, łuki, strzały, siodła,
   uprząż, smoła, konie) i przepisy 11 wytwórców według notatki Klasy jednostek i produkcja. Bez metalu.

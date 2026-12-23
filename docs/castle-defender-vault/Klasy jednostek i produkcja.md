@@ -63,7 +63,7 @@ Każda klasa ma własny budynek rekrutacji i własny łańcuch produkcji. Kowal 
 | Ciężka | Dwór drużyny (od I) | Garbarnia → Skórnik: zbroje skórzane, przeszywanice, tarcze | Płatnerz: kolczugi, zbroje płytowe, kirysy |
 | Strzelecka | Plac łuczniczy (od I), także broń palna ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) | Cięciwiarz (cięciwy) → Łukmistrz (łuki) + Grotnik (strzały) | Warsztat samostrzałów (III), Puszkarz + Prochownia (IV+), Grotnik robi bełty i kule |
 | Szybka | Masztalnia (od I) | Masztalnia (konie) + Rymarz (siodła, uprząż) | + Płatnerz dla ciężkiej konnicy, Puszkarz dla rajtarów i dragonów |
-| Specjalna | własny budynek każdej jednostki | Żagwiarz: Smolarnia; Tropiciel: osobny budynek zwiadu (nie Wieża ogniowa, decyzja z 20.11.2026); Zwiadowca: Dom zwiadowców | Cyrulik: Kaplica + Zielarnia; Ogniomistrz: Prochownia; Strzelec wyborowy: Puszkarz (#964); Dobosz: Kwatery (#1091), docelowo Sztab |
+| Specjalna | własny budynek każdej jednostki | Żagwiarz: Smolarnia; Tropiciel: osobny budynek zwiadu (nie Wieża ogniowa, decyzja z 20.11.2026); Zwiadowca: Dom zwiadowców | Cyrulik: Kaplica + Zielarnia; Ogniomistrz: Prochownia; Strzelec wyborowy: Puszkarz (#964); Dobosz: Sztab (#1086, [[ADR/0231-sztab-szkoli-dobosza-i-bada-specjalne\|ADR 0231]]) |
 
 ## Budynki produkcyjne i towary
 
