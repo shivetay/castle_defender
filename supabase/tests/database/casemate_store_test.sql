@@ -74,7 +74,7 @@ select is(private.castle_buildings_problem(pg_temp.castle('[[7, 69, 27, 2, 2, 2,
 select is(private.protected_percent('{}'), 50, 'pusty zamek: 50');
 select is(private.protected_percent('{"research": {"done": "G11"}}'), 50, 'zepsuta lista badań: 50');
 select is(private.protected_percent('{"research": {"done": ["G11"]}}'), 65, 'G11: 65');
-select is(private.protected_percent(pg_temp.castle('[[7, 69, 0, 2, 2, 2, 2]]')), 50, 'plac budowy nie chroni');
+select is(private.protected_percent(pg_temp.castle('[[7, 69, 0, 2, 2, 2, 2]]', 26, '[]')), 50, 'plac budowy nie chroni');
 select is((select array_agg(private.protected_percent(pg_temp.castle(jsonb_build_array(jsonb_build_array(7, 69, l, 2, 2, 2, 2)), 30,
     '["G11"]')) order by l) from generate_series(26, 30) l), '{70,72,74,76,78}'::integer[], 'VI.1–VI.5: 70–78, bez sumowania z G11');
 
