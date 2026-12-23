@@ -88,16 +88,15 @@ func test_pvp_entries() -> bool:
 	return true
 
 
-## Obóz ataku (#834, ADR 0110, ADR 0127, #400): pierwszy obóz zawsze u dołu mapy, drugi po udanym zwiadzie, na bocie jeden.
+## Obóz ataku (#834, ADR 0110, ADR 0232, #400): bez zwiadu obóz u dołu mapy, po udanym zwiadzie wybór dla obu grup fal, na bocie jeden.
 func test_start_entry() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Obóz ataku")
 	assert_true(e != null, "hasło Obóz ataku")
 	var text := _text(e)
-	assert_true(text.contains("zawsze u dołu mapy"), "pierwszy obóz bez wyboru")
-	assert_true(not text.contains("Bez zwiadu też"), "bez starej reguły wyboru")
-	assert_true(text.contains("Udany zwiad daje drugi obóz"), "drugi obóz po udanym zwiadzie")
-	assert_true(text.contains("Wchodzą z niego fale 2 i 4") and text.contains("wszystkie fale wchodzą z pierwszego"),
-			"obóz zależy od fali (ADR 0171)")
+	assert_true(text.contains("Bez zwiadu cała armia rozbija obóz u dołu mapy"), "bez zwiadu bez wyboru")
+	assert_true(text.contains("Udany zwiad pozwala wybrać obóz"), "wybór po udanym zwiadzie")
+	assert_true(text.contains("osobno dla fal 1 i 3 i osobno dla fal 2 i 4") and text.contains("z tego samego obozu co fale 1 i 3"),
+			"obóz zależy od fali (ADR 0171, ADR 0232)")
 	assert_true(text.contains("bez pustej w środku"), "fale po kolei (ADR 0172)")
 	assert_true(text.contains("własne rozkazy") and text.contains("tylko w tej samej fali"), "rozkazy każdej fali (ADR 0176)")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")

@@ -1087,7 +1087,12 @@ Tu już jest pułapka,There is a trap here already
 Wszystkie zamki zdobyte!,All castles taken!
 Fala %d %d/%d,Wave %d %d/%d
 Łup %d,Loot %d
-Obóz 2: %s,Camp 2: %s
+Fale 1 i 3: %s,Waves 1 and 3: %s
+Fala 1: %s,Wave 1: %s
+Fale 2 i 4: %s,Waves 2 and 4: %s
+Fala 2: %s,Wave 2: %s
+jak 1 i 3,as 1 and 3
+jak 1,as 1
 brak,none
 Start: %s  Odwrót: %d%%,Start: %s  Retreat: %d%%
 Siła ataku %d,Attack power %d
@@ -1679,7 +1684,10 @@ Zapisz,Save
 Miejsce %d · koniec za %s,Place %d · ends in %s
 Draft zamknięty,Draft closed
 Kolejność zapisana,Order saved
-Drugi obóz: zwiad innej strony,Second camp: scout another side
+Wybór strony: zwiad innej strony,Choosing a side: scout another side
+Inną stronę mają już fale 2 i 4,Waves 2 and 4 already hold the other side
+Fala 1 wejdzie z obozu 1: %s,Wave 1 enters from camp 1: %s
+Fale 1 i 3 wejdą z obozu 1: %s,Waves 1 and 3 enter from camp 1: %s
 Na zamku-bocie jeden obóz,One camp on a bot castle
 Drugi obóz: dodaj falę 2 w składzie,Second camp: add wave 2 to your army
 Fala 2 wejdzie z obozu 2: %s,Wave 2 enters from camp 2: %s
@@ -1961,8 +1969,8 @@ Obrona zamku,Castle defence
 "Przycisk Odwet jest w Historii obron. Napastnik musi być w Twojej epoce, a każdy atak pomścisz raz.","The Avenge button is in the Defence log. The attacker must be in your age, and each attack can be avenged once."
 "Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle.","Revenge gives wood, stone and food, but no gold. Ranking changes as usual."
 "Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet.",Revenge cannot be avenged. The attacker sees in their log that it was revenge.
-"Pierwszy obóz armia rozbija zawsze u dołu mapy, przy drodze, i stamtąd wchodzi.",The first camp is always at the bottom of the map by the road; the army enters from there.
-"Udany zwiad daje drugi obóz na stronie, którą odsłonił. Wchodzą z niego fale 2 i 4, a fale 1 i 3 zawsze idą z pierwszego obozu.","A successful scout gives a second camp on the side it revealed. Waves 2 and 4 enter from it, while waves 1 and 3 always come from the first camp."
+"Bez zwiadu cała armia rozbija obóz u dołu mapy, przy drodze, i stamtąd wchodzi.","Without a scout the whole army camps at the bottom of the map, by the road, and enters from there."
+"Udany zwiad pozwala wybrać obóz na stronach, które odsłonił: osobno dla fal 1 i 3 i osobno dla fal 2 i 4. Każda grupa wchodzi z innej strony.","A successful scout lets you choose a camp on the sides it revealed: one for waves 1 and 3, another for waves 2 and 4. Each group enters from a different side."
 "Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają.","At first your troops stand only in wave 1, and you fill the next waves in order, with no empty one in between. When a wave loses all its squads, the next ones move up."
 Jak oddział %d z fali 1,Like squad %d of wave 1
 Bez trasy: stoi w obozie,No route: stays in camp
@@ -1975,7 +1983,7 @@ Mgła w planie ataku,Fog in the attack plan
 "Mgła zakrywa zamek, którego nie odsłonił zwiad. W planie każda zakryta kratka lądu działa jak trawa: dotknięcie dodaje punkt trasy, także gdy stoi tam budynek.","Fog covers the castle where no scout has revealed it. In the plan every covered land tile works like grass: a tap adds a route point, even if a building stands there."
 "Żeby wskazać cel w ciemno, przeciągnij koniec strzałki na zakryte miejsce. Gdy w bitwie nic tam nie stoi, oddział sam wybiera cel.","To pick a target blindly, drag the end of the arrow onto a covered spot. If nothing stands there in battle, the squad picks a target itself."
 "Postój Ostrzału też postawisz pod mgłą. Gdy stoi tam budynek, w bitwie oddział zajmie najbliższe wolne miejsce.","You can place a Volley halt in the fog too. If a building stands there, in battle the squad takes the nearest free spot."
-"Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego.","Without a scout, a second wave or a chosen second camp, all waves enter from the first one."
+"Gdy nie wybierzesz strony dla fal 2 i 4, wchodzą z tego samego obozu co fale 1 i 3.","If you do not choose a side for waves 2 and 4, they enter from the same camp as waves 1 and 3."
 Na zamku-bocie jest jeden obóz.,A bot castle has a single camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."
 "Tablica, zakładka Sezon: czas do końca, Twoja liga, próg następnej, postępy i nagrody lig.","Notice board, Season tab: time left, your league, the next threshold, progress and league rewards."

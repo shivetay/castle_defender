@@ -380,14 +380,16 @@ func test_second_button_layout() -> bool:
 	var view := Vector2(320, 180)
 	var left := float(Hud.CORNER_INSET)
 	var right := view.x - Hud.CORNER_INSET
-	var r := AttackPanel.side2_rect(left)
+	var r := AttackPanel.side_rect(left, AttackPanel.Target.SIDE2)
 	assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku co najmniej 12×12")
 	assert_true(r.end.y < AttackPanel.panel_rect(view, left, right).position.y, "nad dolnym panelem")
 	for i in AttackPanel.COLUMN.size():
 		assert_true(not r.intersects(AttackPanel.column_button_rect(right, i)), "bez kolumny przycisków %d" % i)
 	var w := r.size.x - 2 * AttackPanel.SIDE_PAD - AttackPanel.SIDE_ARROW_GAP - AttackPanel.SIDE_ARROW[0].length()
-	for side in range(-1, 4):
-		assert_true(PixelFont.text_width(AttackPanel.side2_label(side)) <= w, "„%s”" % AttackPanel.side2_label(side))
+	for waves in range(1, BattleConfig.ATTACK_WAVES + 1):
+		for side in range(-1, 4):
+			var label := AttackPanel.side2_label(side, waves)
+			assert_true(PixelFont.text_width(label) <= w, "„%s”" % label)
 	assert_eq(AttackPanel.target_at(r.get_center(), view, left, right, 3), AttackPanel.Target.SIDE2,
 			"dotknięcie drugiego startu")
 	return true
@@ -419,7 +421,7 @@ func test_second_button_cycles() -> bool:
 ## Bez zwiadu, na bocie i bez fali 2 obozu 2 nie ma, a notka mówi dlaczego.
 func test_second_button_locked_explains() -> bool:
 	var all: Array[int] = [0, 1, 2, 3]
-	for c: Array in [[[] as Array[int], false, 2, AttackPanel.SIDE2_NOTE_SCOUT], [all, true, 2, AttackPanel.SIDE2_NOTE_BOT],
+	for c: Array in [[[] as Array[int], false, 2, AttackPanel.SIDE_NOTE_SCOUT], [all, true, 2, AttackPanel.SIDE_NOTE_BOT],
 			[all, false, 1, AttackPanel.SIDE2_NOTE_WAVE]]:
 		var panel := _panel(c[0], c[1], c[2])
 		var hints: Array[String] = []
@@ -428,6 +430,30 @@ func test_second_button_locked_explains() -> bool:
 		assert_eq(panel.planner.plan.side2, -1, "bez zmiany")
 		assert_eq(hints, [c[3]] as Array[String], "notka zamiast zmiany")
 		_free(panel)
+	return true
+
+
+# --- Bitwa z obu wybranych stron ------------------------------------------------------------------
+
+## ADR 0232: fale 1 i 3 z wybranej strony, 2 i 4 z drugiej, a ten sam plan daje ten sam przebieg.
+func test_both_sides_chosen_in_player_battle() -> bool:
+	var map_seed := WorldSeed.first_playable(4242)
+	var t := AttackStart.terrain_map(map_seed)
+	var sides := AttackSide.second_options(t, [0, 1, 2, 3] as Array[int], AttackSide.default_side(t))
+	assert_true(sides.size() >= 2, "mapa ma dwie strony poza domyślną")
+	var pc := PlayerCastle.from_start(_start(map_seed), [[0, 3], [0, 3]], 0)
+	assert_true(pc.apply_launch(AttackLaunch.parse_response({"id": "a", "castle": _castle(map_seed), "plan": [_order(1)],
+			"side": sides[0], "side2": sides[1]})), "kopia z obiema stronami")
+	assert_eq(pc.target.spawn, AttackSide.edge_cell(t, sides[0]), "fala 1 z wybranej strony")
+	var sums: Array[int] = []
+	for i in 2:
+		var b := Battle.create_squads(pc.target.grid, pc.target.objective, [[0, 3], [0, 3]], [], pc.target.spawn, 5)
+		b.set_plan(pc.plan)
+		assert_true(b.set_waves(1, 5), "dwie fale")
+		assert_eq([b.start_of(1), b.start_of(2)], [AttackSide.edge_cell(t, sides[0]), AttackSide.edge_cell(t, sides[1])], "obozy fal")
+		b.run(BattleConfig.time_limit_ticks())
+		sums.append(b.checksum())
+	assert_eq(sums[0], sums[1], "ten sam przebieg")
 	return true
 
 

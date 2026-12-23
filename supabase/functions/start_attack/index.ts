@@ -16,7 +16,7 @@
 // #691 (ADR 0070): armia z rezerwami idzie w kolejności wejścia z `front` (oddziały 1. fali). Limity fal sprawdza
 // begin_attack; odpowiedź oddaje zapisane fale (`front`, `squad_limit`), z których telefon i worker liczą bitwę.
 // #1147 (ADR 0172): od 3 fal żądanie niesie też `waves` (liczby oddziałów w falach), a odpowiedź je oddaje.
-// #601 (ADR 0084): pole `side` (0..3) to pierwsza strona startu na zamek-bota. Od ADR 0127 pierwszy start jest zawsze
+// #601 (ADR 0084): pole `side` (0..3) to pierwsza strona startu na zamek-bota. Na bota start jest zawsze
 // domyślny i baza odrzuca każde `side` jako `bad_side`; odpowiedź oddaje zapisaną stronę (`side`, bez klucza: domyślna).
 // #642 (ADR 0194): pole `tent` mówi tylko, czy z atakiem jedzie namiot medyka. Wolny namiot w zamku sprawdza baza
 // (`tent_not_owned`), a rannych i stratę namiotu liczy serwer z przyjętego wyniku.

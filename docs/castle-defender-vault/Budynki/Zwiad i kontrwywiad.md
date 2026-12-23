@@ -13,7 +13,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 
 Stanica zwiadu (po S3 Dom zwiadowców) i Wieża ogniowa stoją po jednej na zamek ([[ADR/0186-zasieg-zwiadu-z-poziomem-i-jeden-budynek-zwiadu|ADR 0186]]).
 
-Zwiad odsłania też strony zamku celu: obszar zabudowy dzieli się przekątnymi na 4 trójkąty (N, E, S, W), a każda strona, którą przecina obszar zwiadu, jest odsłonięta. Liczy się zwiad z danymi z ostatnich 24 h ([[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie|ADR 0084]]). Pierwszy start jest zawsze z drogi u dołu mapy i atakujący go nie wybiera ([[ADR/0127-pierwszy-start-zawsze-z-dolu|ADR 0127]]). Na odsłoniętej stronie udany zwiad daje drugi start, z którego wchodzą wybrane oddziały ([[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie|ADR 0110]]); to jedyny sposób, by wybrać miejsce ataku.
+Zwiad odsłania też strony zamku celu: obszar zabudowy dzieli się przekątnymi na 4 trójkąty (N, E, S, W), a każda strona, którą przecina obszar zwiadu, jest odsłonięta. Liczy się zwiad z danymi z ostatnich 24 h ([[ADR/0084-wybor-strony-startu-ataku-po-zwiadzie|ADR 0084]]). Bez zwiadu atak idzie z drogi u dołu mapy. Udany zwiad pozwala wybrać odsłoniętą stronę osobno dla fal 1 i 3 oraz dla fal 2 i 4 ([[ADR/0232-strona-startu-dla-obu-grup-fal|ADR 0232]]); to jedyny sposób, by wybrać miejsce ataku.
 
 Po S4 Fałszywe ślady jeden oddział załogi ma w raporcie wroga fałszywe miejsce, które gracz wskazuje na ekranie Obrona; prawdziwego miejsca i trasy patrolu raport nie pokazuje ([[ADR/0188-falszywe-slady-i-falszywe-stanowiska|ADR 0188]]). Raport nie zdradza, co jest fałszywe.
 

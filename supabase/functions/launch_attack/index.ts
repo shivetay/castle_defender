@@ -13,9 +13,9 @@
 // worker weryfikacji wybiera pack. Wersja bez packa (`private.sim_versions`) to 409 `unsupported_version`;
 // brak pola (starszy klient) oznacza najnowszą wspieraną wersję.
 // #427 (ADR 0019): odpowiedź mówi (`server_losses`), czy straty armii atakującego odejmie serwer.
-// #601 (ADR 0084): pole `side` (0..3: północ, wschód, południe, zachód) to pierwsza strona startu. Od ADR 0127
-// pierwszy start jest zawsze domyślny: baza odrzuca każde `side` jako `bad_side` (wyzwalacz attacks_side_default).
-// Odpowiedź oddaje zapisaną stronę (`side`, null: domyślna; inną mają tylko stare ataki).
+// #601 (ADR 0084): pole `side` (0..3: północ, wschód, południe, zachód) to strona startu fal 1 i 3. Od ADR 0232
+// baza przyjmuje tylko stronę odsłoniętą zwiadem (409 `side_hidden`, wyzwalacz attacks_side_check).
+// Odpowiedź oddaje zapisaną stronę (`side`, null: domyślna, z drogi).
 // #834 (ADR 0110): żądanie może nieść drugi start (`side2`, 0..3). Serwer przyjmuje tylko stronę odsłoniętą zwiadem
 // atakującego zapisanym na serwerze (409 `side_hidden`), inną niż `side` i nie przy zamku-bocie (400 `bad_side`),
 // i oddaje zapisany drugi start w odpowiedzi (`side2`, null: bez drugiego startu).
