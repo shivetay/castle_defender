@@ -13,7 +13,7 @@ Nazwy budynków, jednostek i technologii według [[ADR/0117-staropolskie-nazwy-i
 | Kapliczka (od poziomu 6 Kaplica) | I | morale załogi +1 za poziom (najwyżej +10), 1×1, po U1; Kaplica po U3 ([[ADR/0059-kapliczka-i-kaplica-morale-zalogi\|ADR 0059]], #391); po U13 Kaplica szkoli Cyrulika, Kapliczka nie (#470, [[ADR/0190-cyrulik-i-zielarnia-leczenie-w-bitwie\|ADR 0190]]) |
 | Kwatera weteranów | w Donżonie od epoki I | sekcja karty Donżonu, nie osobny budynek: szkoli jednostki dziedzictwa (sezon, kampania botów), każdą od jej epoki; widoczna tylko u gracza z odblokowaną jednostką, bez kosztu; na mapie proporzec ligi Harcownika na Donżonie ([[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa\|ADR 0095]], [[ADR/0097-harcownik-i-kwatera-weteranow\|ADR 0097]], [[ADR/0113-kwatera-w-donzonie-harcownik-trzech-lig\|ADR 0113]]) |
 | Szpital | III | szkoli namiot medyka (najwyżej 3), 2×2, jeden na zamek, po U7, od poziomu 11; #642, [[ADR/0194-szpital-i-namiot-medyka\|ADR 0194]]. Od poziomu 16 wraca 30% rannych (z namiotem po wygranej 45%), a od epoki IV bada gałąź Użyteczne; #617, [[ADR/0199-szpital-poziom-16-ranni-i-badania\|ADR 0199]] |
-| Sztab / kwatera komendanta | VI | aktywne rozkazy w czasie oblężenia |
+| Sztab | VI | szkoli Dobosza, później Miniera i Pontoniera (#1090), i bada gałąź Specjalne od epoki VI; 2×2, jeden na zamek, bez technologii, bez miejsc w armii; #1086, [[ADR/0231-sztab-szkoli-dobosza-i-bada-specjalne\|ADR 0231]] |
 
 Arsenału z pierwszej wersji notatki nie będzie (#1258, [[ADR/0213-rezygnacja-z-arsenalu|ADR 0213]]): jego jednostki szkolą budynki, które już są w grze.
 
