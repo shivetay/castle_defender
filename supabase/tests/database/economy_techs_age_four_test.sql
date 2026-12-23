@@ -1,23 +1,23 @@
 -- Testy pozostałych technologii epoki IV (#609, migracja `*_mines_spy_network.sql`), uruchamiane przez
--- `supabase test db` (pgTAP). Kryteria: serwer zna G12 Kopalnie (wymaga G4) i S8 Sieć szpiegów (wymaga S5) z epoką IV
+-- `supabase test db` (pgTAP). Kryteria: serwer zna G12 Kopalnie (wymaga G4) z epoką IV
 -- (te same liczby co TechTree.TECHS, test gry `tests/test_army_research_goods_sanity.gd`), nie są doktrynami, w zamku
 -- epoki III są odrzucone (`research_age`), bez wymagań też (`research_locked`), a G12 podnosi limit produkcji kamienia
--- o 25% (`tests/test_economy_growth.gd`). Właściciel zamku epoki IV zapisze G12 i S8, obcy gracz cudzego zamku nie
+-- o 25% (`tests/test_economy_growth.gd`). Właściciel zamku epoki IV zapisze G12, obcy gracz cudzego zamku nie
 -- zmieni, a gracz nie woła funkcji serwera. Testy biegną też na projekcie w chmurze, w transakcji, która się cofa:
 -- liczą tylko swoje konta.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(16);
+select plan(15);
 
 -- ---- drzewko ----
 select is(private.tech_tree() -> 'G12', '[3, ["G4"]]'::jsonb, 'G12 Kopalnie: epoka IV, wymaga G4');
-select is(private.tech_tree() -> 'S8', '[3, ["S5"]]'::jsonb, 'S8 Sieć szpiegów: epoka IV, wymaga S5');
+select ok(not private.tech_tree() ? 'S8', 'S8 Sieć szpiegów wypadła z drzewka');
 select is(private.tech_tree() -> 'O4', '[1, ["O3"]]'::jsonb, 'O4 z poprzedniej wersji drzewka zostaje');
-select ok(not exists (select 1 from unnest(array['G12', 'S8']) c
+select ok(not exists (select 1 from unnest(array['G12']) c
     where c = any (private.research_doctrines()) or c = any (private.research_leveled())),
-  'G12 i S8 nie są doktrynami');
+  'G12 nie jest doktryną');
 
 -- ---- limit produkcji: Kamieniołom III.5 (20 + 513 kamienia na godzinę, ADR 0145) ----
 select is(private.production_max('{}',
@@ -33,12 +33,9 @@ select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 15, 30
     "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "G12", "G30", "G31", "G22", "G23", "G32"]}}'),
   'research_age', 'G12 w epoce III odrzucona');
 select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "S1", "S8", "G30", "G31", "G22", "G23", "G32"]}}'),
-  'research_locked', 'S8 bez S5 odrzucona');
-select is(private.castle_research_problem('{"grid": {"buildings": [[1, 5, 16, 30, 30, 2, 2]]},
-    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12", "S1", "S3", "S5",
-      "G12", "S8", "G30", "G31", "G22", "G23", "G32"]}}'),
-  null, 'G12 i S8 w epoce IV z wymaganiami przechodzą');
+    "research": {"done": ["O1", "G1", "G18", "G19", "A2", "A43", "A7", "G4", "G6", "A1", "A6", "A9", "A12",
+      "G12", "G30", "G31", "G22", "G23", "G32"]}}'),
+  null, 'G12 w epoce IV z wymaganiami przechodzi');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
@@ -93,12 +90,12 @@ select throws_ok($$update public.castles set data = pg_temp.castle(15, '["G12"]'
 select lives_ok($$update public.castles set data = pg_temp.castle(16, '[]')
   where player_id = '00000000-0000-0000-0000-0000000a6091'$$, 'gracz zapisuje zamek po przebudowie Dworu na IV.1');
 reset role;
--- dwie technologie epoki IV u jednego badacza: G12 6,8 h i S8 7,4 h (ADR 0125)
-select pg_temp.age_castle(interval '15 hours');
+-- technologia epoki IV: G12 6,8 h (ADR 0125)
+select pg_temp.age_castle(interval '8 hours');
 set local role authenticated;
-select lives_ok($$update public.castles set data = pg_temp.castle(16, '["G12", "S8"]')
-  where player_id = '00000000-0000-0000-0000-0000000a6091'$$, 'właściciel zamku epoki IV zapisuje G12 i S8 po 15 h (6,8 h + 7,4 h, ADR 0125)');
-select is_empty($$update public.castles set data = pg_temp.castle(16, '["G12", "S8"]')
+select lives_ok($$update public.castles set data = pg_temp.castle(16, '["G12"]')
+  where player_id = '00000000-0000-0000-0000-0000000a6091'$$, 'właściciel zamku epoki IV zapisuje G12 po 8 h (ADR 0125)');
+select is_empty($$update public.castles set data = pg_temp.castle(16, '["G12"]')
   where player_id = '00000000-0000-0000-0000-0000000a6092' returning player_id$$, 'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.production_max('{}', '{}')$$, '42501', null, 'gracz nie wywoła production_max');
 reset role;

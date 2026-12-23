@@ -330,7 +330,6 @@ Saletra,Saltpetre
 Samouczek,Tutorial
 Sezon,Season
 Sezony i ligi,Seasons and leagues
-Sieć szpiegów,Spy network
 Siodło,Saddle
 Skarbiec,Treasury
 Skrzynia sezonu,Season chest
@@ -822,7 +821,7 @@ Rani konnicę wroga i spowalnia ją 2×; do II.5,Wounds enemy cavalry and slows 
 Na wale: 2 łuczników z premią zasięgu,On the rampart: 2 archers with a range bonus
 "Stołp przy nim strzela dalej, strzelcy +1","A tower next to it shoots further, shooters +1"
 Woda do gaszenia pożarów (zadanie obrony),Water to put out fires (defence task)
-Bada Specjalne (wykrywanie zwiadu wkrótce),Researches Special (scout detection soon)
+Bada Specjalne; utrudnia wrogom zwiad,Researches Special; hinders enemy scouts
 "Morale załogi +1 za poziom; od II Kaplica (U3), szkoli Cyrulika","Garrison morale +1 per level; Chapel from II (U3), trains the Barber-surgeon"
 Tropiciele: zwiad z ekranu Wyprawy,Trackers: scouting from the Raid screen
 Jeden na zamek; machiny i większy limit pułapek,One per castle; engines and a higher trap limit
@@ -1058,7 +1057,6 @@ budynek Wieża ogniowa,building Beacon tower
 "Stanica zwiadu staje się Domem zwiadowców, jednostka Zwiadowca, zwiad +10% zasięgu i szansy","Scouts' outpost becomes Scouts' house, unit Scout, scouting +10% range and chance"
 "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka","castle doctrine to pick: Knightly, Walls or Mercantile"
 pozwala zamienić umiejętność władcy na silniejszą: A63 albo O29,lets you swap the ruler skill for a stronger one: A63 or O29
-1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce),1 free sabotage a day without an ad (effect soon)
 epoka %s,Age %s
 Za dużo oddziałów: najwyżej %d,Too many squads: at most %d
 Najwyżej %d oddział dziedzictwa,At most %d legacy squad

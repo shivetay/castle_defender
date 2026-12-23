@@ -126,7 +126,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.MOUND: "Stołp przy nim strzela dalej, strzelcy +1",
 	BuildingTypes.Kind.SEAL_HOUSE: "Wskazuje luki w murach, ryzyko podkopu i zniszczenia po ataku",
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
-	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne (wykrywanie zwiadu wkrótce)",
+	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne; utrudnia wrogom zwiad",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3), szkoli Cyrulika",
 	BuildingTypes.Kind.HOSPITAL: "Od epoki III, jeden na zamek; szkoli Namiot medyka. Od poziomu 16 wraca 30% rannych",
 	BuildingTypes.Kind.SCOUT_HOUSE: "Tropiciele: zwiad z ekranu Wyprawy",
