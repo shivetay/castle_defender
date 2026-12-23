@@ -1202,7 +1202,7 @@ Manewry,Manoeuvres
 Cel i trasa wyczyszczone,Target and route cleared
 "Wyczyszczone, postój: auto","Cleared, halt: auto"
 "Dotknij budynku: cel, trawy: punkt trasy",Tap a building: target; grass: route point
-Cel: nieznany budynek,Target: unknown building
+Cel: miejsce pod mgłą,Target: spot in the fog
 "Wóz: dotknij trawy, ostatni punkt to postój","Wagon: tap grass, the last point is the halt"
 Ostrzał: postój ręczny,Volley: manual halt
 Postój: ręczny,Halt: manual

@@ -154,8 +154,12 @@ func test_fog_target_shows_outline_and_scouted_buildings() -> bool:
 	assert_eq([t.grid.kinds[tower], t.grid.levels[tower]], [K.TOWER, 3], "odsłonięty budynek z rodzajem")
 	var hidden := AttackPlanner.hidden_ids(t.grid, intel)
 	assert_true(hidden.has(t.grid.building_at(Vector2i(40, 40))) and not hidden.has(tower), "reszta to zarys")
+	# ukryty budynek pod mgłą działa jak trawa (#1323), odsłonięty jest celem
 	var o := AttackPlan.Order.new()
-	assert_eq(AttackPlanner.tap(o, t.grid, Vector2i(40, 40), intel), AttackPlanner.HIDDEN_TARGET, "bez rodzaju")
+	assert_eq(AttackPlanner.tap(o, t.grid, Vector2i(40, 40), intel), "Trasa: punkt 1 z 3", "ukryty: punkt trasy")
+	assert_eq([o.waypoints, o.target], [[Vector2i(40, 40)] as Array[Vector2i], AttackPlan.NO_TARGET], "bez celu")
+	AttackPlanner.tap(o, t.grid, Vector2i(14, 14), intel)
+	assert_eq(o.target, Vector2i(14, 14), "odsłonięty: cel")
 	assert_true(PlayerCastle.fog_target(seed_value, footprint, Rect2i(70, 70, 2, 2), intel) == null, "zły donżon")
 	return true
 

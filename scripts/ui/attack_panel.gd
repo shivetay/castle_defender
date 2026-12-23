@@ -529,7 +529,7 @@ func _input(event: InputEvent) -> void:
 			return
 		# obszar postoju Ostrzału (#730): przeciągnięcie ustawia ręczny postój
 		var hold := AttackPlanner.fire_hold(o, planner.bot, planner.unit_of(o.squad), planner.research,
-				AttackPlan.NO_TARGET, AttackPlan.NO_TARGET, planner.camp_of(o.squad)) if o != null else AttackPlan.NO_TARGET
+				AttackPlan.NO_TARGET, AttackPlan.NO_TARGET, planner.camp_of(o.squad), planner.intel) if o != null else AttackPlan.NO_TARGET
 		if AttackPlanner.hit_hold(hold, planner.bot.grid.terrain.size, _world_of(touch.position)):
 			get_viewport().set_input_as_handled()
 			_drag_end = true
@@ -609,7 +609,7 @@ func _finish_end_drag(screen: Vector2) -> void:
 		return
 	var cell := Vector2i((_world_of(screen) / TerrainMap.CELL).floor())
 	if was_hold:
-		changed.emit(AttackPlanner.set_hold(o, planner.bot, cell, planner.unit_of(o.squad), planner.research))
+		changed.emit(AttackPlanner.set_hold(o, planner.bot, cell, planner.unit_of(o.squad), planner.research, planner.intel))
 	else:
 		changed.emit(AttackPlanner.set_end(o, planner.bot.grid, cell, planner.intel))
 	planner.queue_redraw()
