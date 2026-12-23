@@ -4,13 +4,13 @@
 -- stronie albo spoza 0..3 (`bad_side`), ze starą wersją symulacji (`unsupported_version`), `second` bez drugiego startu
 -- i `second` inne niż true (`bad_plan`); `begin_bot_attack` odrzuca `second` (na zamku-bocie jeden start); ponowienie
 -- nie zmienia drugiego startu; powtórka i job workera go oddają; gracz nie czyta kolumny i nie woła funkcji. Pierwszy
--- start jest zawsze domyślny (ADR 0127), więc ataki niżej idą bez pierwszej strony (null). Testy
+-- start też wymaga zwiadu (ADR 0232), a obie strony naraz muszą być odsłonięte i różne. Testy
 -- biegną też na projekcie w chmurze, w transakcji, która się cofa.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(19);
+select plan(22);
 
 -- A atakuje siedem zamków po zwiadzie sukces z obszarem w lewym górnym rogu zamku (północ i zachód odsłonięte).
 -- Ranking w paśmie 66 020 (bez prawdziwych graczy).
@@ -89,7 +89,10 @@ set local role service_role;
 -- ---- atak na gracza ----
 select is(pg_temp.launch('hidden', null, 2), 'side_hidden', 'drugi start na południu nieodsłoniętym');
 select is(pg_temp.stored('hidden'), null::smallint, 'odrzucony drugi start niczego nie zapisuje');
-select is(pg_temp.launch('same', 3, 3), 'bad_side', 'drugi start na pierwszej stronie (przed wyzwalaczem)');
+select is(pg_temp.launch('same', 3, 3), 'bad_side', 'drugi start na pierwszej stronie');
+select is(pg_temp.launch('same', 2, 0), 'side_hidden', 'pierwszy start nieodsłonięty, drugi odsłonięty');
+select is(pg_temp.stored('same'), null::smallint, 'odrzucona para niczego nie zapisuje');
+select is(pg_temp.launch('same', 3, 0), '3/0/true', 'oba starty na odsłoniętych stronach');
 select is(pg_temp.launch('range', null, 4), 'bad_side', 'drugi start spoza 0..3');
 select is(pg_temp.launch('old_sim', null, 0, 'true', 1001), 'unsupported_version', 'drugi start ze starą wersją');
 select is(pg_temp.launch('orphan', null, null), 'bad_plan', '`second` bez drugiego startu');

@@ -77,7 +77,7 @@ func test_squad_tile_label_fits() -> bool:
 
 
 ## Zakładki fal (ADR 0176): cel dotyku co najmniej 12×12, obok siebie na górnej krawędzi panelu, bez zachodzenia na
-## kolumnę przycisków, drugi obóz i kafelki; napis się mieści, a kafelki najliczniejszej fali stoją w panelu.
+## kolumnę przycisków, strony startu i kafelki; napis się mieści, a kafelki najliczniejszej fali stoją w panelu.
 func test_wave_tabs_fit() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var panel := AttackPanel.panel_rect(VIEW, b.x, b.y)
@@ -86,7 +86,7 @@ func test_wave_tabs_fit() -> bool:
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "zakładka %d: cel dotyku" % i)
 		assert_eq(r.end.y, panel.position.y, "zakładka %d: na krawędzi panelu" % i)
 		assert_true(PixelFont.text_width(AttackPanel.tab_label(i)) <= r.size.x - 4, "zakładka %d: napis" % i)
-		assert_true(not r.intersects(AttackPanel.side2_rect(b.x)), "zakładka %d: pod drugim obozem" % i)
+		assert_true(not r.intersects(AttackPanel.side_rect(b.x, AttackPanel.Target.SIDE2)), "zakładka %d: pod stronami startu" % i)
 		for k in AttackPanel.COLUMN.size():
 			assert_true(not r.intersects(AttackPanel.column_button_rect(b.y, k)), "zakładka %d: kolumna %d" % [i, k])
 		if i > 0:

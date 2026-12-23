@@ -3,9 +3,8 @@ extends RefCounted
 ## Strona startu ataku (#601, ADR 0084): krawędź mapy, z której wchodzi armia atakującego.
 ##
 ## Strona domyślna to krawędź z drogą wejścia (BotCastle.edge_road); bez wyboru atak startuje dokładnie z tej
-## kratki, więc stare ataki i powtórki się nie zmieniają. Pierwszy start jest zawsze domyślny, gracz go nie wybiera
-## (ADR 0127); inną stronę mają tylko stare ataki z serwera. Udany zwiad daje drugi start (AttackPlan.side2, #834,
-## ADR 0110) na stronie odsłoniętej: prostokąt
+## kratki, więc stare ataki i powtórki się nie zmieniają. Udany zwiad pozwala wybrać stronę falom 1 i 3 (AttackPlan.side,
+## ADR 0232) i falom 2 i 4 (AttackPlan.side2, #834, ADR 0110), każdej grupie inną, na stronie odsłoniętej: prostokąt
 ## zabudowy dzielą jego przekątne na 4 trójkąty (N, E, S, W), a strona jest odsłonięta, gdy obszar zwiadu zachodzi
 ## na jej trójkąt (polem większym od zera). Serwer liczy to samo w liczbach całkowitych (`private.side_revealed`,
 ## migracja `*_attack_side.sql`). Na zamkach-botach jest tylko pierwszy start.
@@ -148,8 +147,17 @@ static func start_cell(terrain: TerrainMap, side: int) -> Vector2i:
 	return c if c != NONE else BotCastle.edge_road(terrain)
 
 
+## Strony pierwszego startu (ADR 0232): domyślna, potem rosnąco strony z listy `open` (odsłonięte zwiadem) z kratką
+## startu; bez strony drugiego startu `second` (-1: brak).
+static func first_options(terrain: TerrainMap, open: Array[int], second: int) -> Array[int]:
+	var out: Array[int] = [default_side(terrain)]
+	out.append_array(second_options(terrain, open, out[0]))
+	out.erase(second)
+	return out
+
+
 ## Strony drugiego startu (rosnąco, #834): z listy `open` (odsłonięte zwiadem), z kratką startu, inne niż pierwszy
-## start `first` (default_side).
+## start `first`.
 static func second_options(terrain: TerrainMap, open: Array[int], first: int) -> Array[int]:
 	var out: Array[int] = []
 	for side in NAMES.size():

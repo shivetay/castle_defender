@@ -197,7 +197,7 @@ func test_layout_fits_and_targets() -> bool:
 				"ostatni oddział w epoce %d" % (age + 1))
 	assert_eq(AttackPanel.target_at(AttackPanel.squad_rect(VIEW, left, 1).get_center(), VIEW, left, right, 3),
 			AttackPanel.Target.SQUAD + 1, "drugi oddział")
-	assert_eq(AttackPanel.target_at(Vector2(100, 60), VIEW, left, right, 3), AttackPanel.Target.NONE, "mapa wolna")
+	assert_eq(AttackPanel.target_at(Vector2(160, 60), VIEW, left, right, 3), AttackPanel.Target.NONE, "mapa wolna")
 	var info := AttackPanel.info_rect(VIEW, left, right)
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
 		for st: Array in [[ST.NOW, 0], [ST.AFTER_SECONDS, 30], [ST.AFTER_SQUAD, 3]]:

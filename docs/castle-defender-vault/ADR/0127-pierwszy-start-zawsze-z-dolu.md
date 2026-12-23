@@ -1,6 +1,6 @@
 # ADR 0127: Pierwszy start ataku zawsze z dołu mapy, wybór strony tylko po zwiadzie
 
-- **Status:** przyjęty
+- **Status:** częściowo zastąpiony przez [[ADR/0232-strona-startu-dla-obu-grup-fal|ADR 0232]]
 - **Data:** 2026-12-10
 - **Zastępuje częściowo:** [[ADR/0110-pierwszy-start-bez-zwiadu-drugi-po-zwiadzie|ADR 0110]] (pkt 1 i przycisk pierwszego startu z pkt 10)
 

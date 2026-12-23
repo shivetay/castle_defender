@@ -3011,15 +3011,14 @@ static func _target_key(bot: BotCastle, player: PlayerCastle) -> String:
 	return "gracz:" + player.defender_id if player != null else "bot:%d" % bot.index
 
 
-## Strony startu ataku: pierwszy start zawsze domyślny, z drogi u dołu mapy (gracz go nie wybiera), drugi (#834)
-## tylko na zamku gracza na stronie odsłoniętej udanym zwiadem. Strona ze starego zapisu planu wraca do domyślnej,
-## drugi start spoza listy znika.
+## Strony startu ataku na nowym celu: fale 1 i 3 zaczynają z drogi u dołu mapy, a wybór obu stron (ADR 0232, #834) jest
+## tylko na zamku gracza, na stronach odsłoniętych udanym zwiadem. Drugi start spoza listy znika.
 func _open_sides(bot: BotCastle, player: PlayerCastle) -> void:
 	attack_plan.side = -1
 	bot.spawn = AttackSide.start_cell(bot.grid.terrain, -1)
 	attack_panel.scouted = player.scouted_sides() if player != null else ([] as Array[int])
 	attack_panel.on_bot = player == null
-	attack_panel.fit_second()
+	attack_panel.fit_sides()
 
 
 ## Bitwa na zamku-bocie `bot` z armią `army`, przed planem i badaniami.
