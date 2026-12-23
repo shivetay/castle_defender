@@ -347,9 +347,10 @@ const LOOT_PREFIX := "Łup z ataku: "
 const LOSS_PREFIX := "Straty z najazdu: "
 ## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
-## Opłata machin na żądanie (#1327): po opłacie, bez sieci i gdy serwer nie miał z czego pobrać.
+## Opłata machin na żądanie (#1327): po opłacie, bez sieci, po nieudanym zapisie i gdy serwer nie miał z czego pobrać.
 const SIEGE_PAID_TEXT := "Machiny opłacone, mogą iść do ataku"
 const SIEGE_PAY_OFFLINE := "Bez połączenia nie opłacisz machin"
+const SIEGE_PAY_FAILED := "Nie udało się opłacić machin, spróbuj znowu"
 const SIEGE_PAY_REFUSED := "Za mało złota na opłatę machin"
 const WAVE_REWARD_PREFIX := "Nagroda za falę: "
 const GOODS_REWARD_NOTE := "+towary"
@@ -3817,7 +3818,7 @@ func _on_siege_pay() -> void:
 func _on_siege_pay_done(sent: bool) -> void:
 	army_picker.paying = false
 	if not sent:
-		hud.message = Lang.t(SIEGE_PAY_OFFLINE)
+		hud.message = Lang.t(SIEGE_PAY_FAILED)
 	elif recruitment.siege_unpaid.is_empty():
 		hud.message = Lang.t(SIEGE_PAID_TEXT)
 	else:

@@ -2201,6 +2201,7 @@ Opłać,Pay
 "Za mało złota, potrzeba %d","Not enough gold, you need %d"
 "Machiny opłacone, mogą iść do ataku","Machines paid, they can attack"
 Bez połączenia nie opłacisz machin,You cannot pay for machines offline
+"Nie udało się opłacić machin, spróbuj znowu","Payment for machines failed, try again"
 Za mało złota na opłatę machin,Not enough gold to pay for machines
 "Utrzymanie machin: -%d złota","Siege upkeep: -%d gold"
 "Machina bez opłaty w złocie nie idzie. Odznacz ją","An unpaid machine cannot march. Deselect it"
