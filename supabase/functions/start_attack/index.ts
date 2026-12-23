@@ -34,6 +34,8 @@ const cors = {
 const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "waves", "side", "revenge_of", "tent"]);
 // jak w launch_attack: AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99 (MAX_GENERAL z _shared/generals.ts)
 const MAX_ORDERS = 8;
+// #1091: wpisy armii w jednej fali razem z 2 Doboszami (AttackPlan.MAX_WAVE_ENTRIES)
+const MAX_ENTRIES = 10;
 // #1147: BattleConfig.ATTACK_WAVES
 const MAX_WAVES = 4;
 const MAX_SIM_VERSION = 999999;
@@ -146,13 +148,13 @@ Deno.serve(async (req) => {
     return json({ error: "bad_bot" }, 400);
   }
   // kształt i zakresy armii sprawdza begin_attack; tu tylko rozmiar żądania
-  if (!Array.isArray(b.army) || b.army.length < 1 || b.army.length > MAX_WAVES * MAX_ORDERS) {
+  if (!Array.isArray(b.army) || b.army.length < 1 || b.army.length > MAX_WAVES * MAX_ENTRIES) {
     return json({ error: "bad_army" }, 400);
   }
   // #691: liczba oddziałów 1. fali; limity fal względem epoki sprawdza begin_attack
   let front: number | null = null;
   if (b.front !== undefined) {
-    if (typeof b.front !== "number" || !Number.isInteger(b.front) || b.front < 1 || b.front > MAX_ORDERS) {
+    if (typeof b.front !== "number" || !Number.isInteger(b.front) || b.front < 1 || b.front > MAX_ENTRIES) {
       return json({ error: "bad_army" }, 400);
     }
     front = b.front;
@@ -161,7 +163,7 @@ Deno.serve(async (req) => {
   let waves: number[] | null = null;
   if (b.waves !== undefined) {
     if (front == null || !Array.isArray(b.waves) || b.waves.length < 3 || b.waves.length > MAX_WAVES ||
-      !b.waves.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MAX_ORDERS)) {
+      !b.waves.every((n) => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= MAX_ENTRIES)) {
       return json({ error: "bad_army" }, 400);
     }
     waves = b.waves as number[];

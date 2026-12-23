@@ -36,7 +36,7 @@ select is(private.castle_research_problem(pg_temp.research(21, '["A13", "A27"]')
 select is(private.castle_research_problem(pg_temp.research(21, '["A13", "A15", "A27"]')), null, 'A27 w epoce V z A15 przechodzi');
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 62, '62 rodzaje jednostek (Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61)');
+select is(private.unit_count(), 63, '63 rodzaje jednostek (Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62)');
 select is(private.unit_carry(54), 10, 'Rajtar: udźwig 10');
 select is(private.unit_upkeep(54), 4, 'Rajtar: utrzymanie 4 żywności na godzinę');
 select is(private.unit_class(54), 3, 'Rajtar to klasa szybka');
@@ -54,15 +54,15 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 54, 10]]}}',
   'Rajtar w obronie: 23 na jednostkę');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 54, 10]]}}', '{"orders": [[1, 6, 0, 0]]}'), 250,
   'Rajtar w garnizonie: 25 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 62, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 63, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- przepis: pistolet z Puszkarza od poziomu 21 ----
-select is(jsonb_array_length(private.goods_recipes()), 47, '47 przepisów (od #965 z pistoletem na końcu)');
+select is(jsonb_array_length(private.goods_recipes()), 48, '48 przepisów (od #965 z pistoletem na końcu)');
 select is(private.goods_recipes() -> 46, '[43, 21, 1, {"47": 1}]'::jsonb, 'Puszkarz od 21: 1 cykl po 1 pistolecie');
 select is(private.goods_recipe_inputs() -> 46, '{"23": 2}'::jsonb, 'pistolet: 2 żelaza');
 select is((select array[min(rate) filter (where good = 47), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 21, 0, 0, 2, 2]]}}')),
-  '{72, 48}'::bigint[], 'Puszkarz V.1: 18 pistoletów na godzinę, ×4 przy pełnym skupieniu (#981), plan wszystkich 48 towarów');
+  '{72, 49}'::bigint[], 'Puszkarz V.1: 18 pistoletów na godzinę, ×4 przy pełnym skupieniu (#981), plan wszystkich 49 towarów (od #1091)');
 select is((select min(rate) filter (where good = 47)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 43, 25, 0, 0, 2, 2]]}}')),
   88::bigint, 'Puszkarz V.5: 22 pistolety na godzinę, ×4 przy pełnym skupieniu (#981)');
@@ -82,7 +82,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[47]))))), null::text, 'starszy klient z 47 towarami przechodzi');
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(0, array[49]))))), 'bad_goods', '49 towarów odrzucone');
+    to_jsonb(array_fill(0, array[50]))))), 'bad_goods', '50 towarów odrzucone');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

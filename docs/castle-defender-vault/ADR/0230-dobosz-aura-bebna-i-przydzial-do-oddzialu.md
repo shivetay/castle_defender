@@ -50,8 +50,10 @@ Wszystkie liczby są TYMCZASOWE.
 ## Konsekwencje
 
 - Gra: każda epoka ma jednostkę w każdej z 5 klas. Bęben na kafelku widać, gdy w zamku stoi Dobosz.
+- Balans: morale 84 przekracza próg wysokiego morale (80, #98), więc pełny oddział w aurze ma też +10% obrażeń.
 - Kod: rosną tablice jednostek i towarów w kliencie i na serwerze (migracja `*_drummer.sql`, test `drummer_test.sql`).
-  Fala na serwerze może mieć do 10 wpisów (8 oddziałów i 2 Doboszów), więc rosną też limity w Edge Function `start_attack`.
+  Fala na serwerze może mieć do 10 wpisów (8 oddziałów i 2 Doboszów), więc rosną też limity w Edge Functions `start_attack`
+  i `finish_attack`, a łup liczy się do 2 Doboszów ponad limit oddziałów (`private.attack_field_capacity`).
 - Bezpieczeństwo: limity Doboszów, koszt, A59 i epokę sprawdza serwer, a aurę liczy powtórka na workerze. Nowych danych
   gracza nie ma.
 - Dalej: Sztab (#1086), boty i fale z Doboszem (#1092), otwarcie epoki VI (#1093).

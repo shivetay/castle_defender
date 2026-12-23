@@ -47,7 +47,7 @@ select is(private.castle_research_problem(pg_temp.study(25, pg_temp.all_done()))
 select is(private.castle_research_problem(pg_temp.study(26, pg_temp.all_done() - 'A26')), 'research_locked', 'A28 bez A26 odrzucona');
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 62, '62 rodzaje jednostek (Ułan 60 i Kirasjer 61)');
+select is(private.unit_count(), 63, '63 rodzaje jednostek (Ułan 60 i Kirasjer 61, od #1091 Dobosz 62)');
 select is((select array_agg(private.unit_class(u) order by u) from generate_series(60, 61) u), '{3, 3}'::integer[], 'klasa szybka');
 select is((select array_agg(private.unit_carry(u) order by u) from generate_series(60, 61) u), '{10, 15}'::integer[], 'udźwig 10 i 15');
 select is((select array_agg(private.unit_upkeep(u) order by u) from generate_series(60, 61) u), '{4, 6}'::integer[],
@@ -69,7 +69,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 60, 10], [2,
   'siła obrony: 29 za Ułana i 40 za Kirasjera');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 60, 10], [2, 61, 10]]}}',
   '{"orders": [[1, 6, 0, 0], [2, 6, 0, 0]]}'), 750, 'siła w garnizonie: 31 i 44');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 62, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 63, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$

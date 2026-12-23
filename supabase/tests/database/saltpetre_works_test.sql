@@ -39,12 +39,12 @@ select is(private.building_count_limit(62, 16, '{"62": 4}'), 8::bigint, 'z czter
 select is(private.building_slots_gold('{"62": 1}'), 300::bigint, 'pierwsze miejsce za 300 złota');
 
 -- ---- saletra: przepis, zapas i bilans ----
-select is(jsonb_array_length(private.goods_recipes()), 47, '47 przepisów (od #643 z saletrą, od #965 z pistoletem)');
+select is(jsonb_array_length(private.goods_recipes()), 48, '48 przepisów (od #643 z saletrą, od #965 z pistoletem)');
 select is(private.goods_recipes() -> 34, '[62, 1, 2, {"46": 1}]'::jsonb, 'Saletrzarnia: 2 cykle po 1 saletrze');
 select is(private.goods_recipe_inputs() -> 34, '{}'::jsonb, 'saletra bez towarów na wejściu');
 select is((select array[min(rate) filter (where good = 46), count(*)]
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 62, 16, 0, 0, 2, 2]]}}')),
-  '{27, 48}'::bigint[], 'Saletrzarnia IV.1: 27 saletry na godzinę, plan 48 towarów (od #965)');
+  '{27, 49}'::bigint[], 'Saletrzarnia IV.1: 27 saletry na godzinę, plan 49 towarów (od #1091)');
 select is((select min(rate) filter (where good = 46)
     from private.goods_plan('{}', '{"grid": {"buildings": [[6, 62, 20, 0, 0, 2, 2]]}}')),
   35::bigint, 'Saletrzarnia IV.5: 35 na godzinę');
@@ -55,7 +55,7 @@ select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_o
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[46]))))), null::text, 'zapis starszego klienta (46 towarów) przechodzi');
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
-    to_jsonb(array_fill(0, array[49]))))), 'bad_goods', '49 towarów odrzucone (od #965 gra zapisuje 48)');
+    to_jsonb(array_fill(0, array[50]))))), 'bad_goods', '50 towarów odrzucone (od #965 gra zapisuje 48)');
 select is(private.castle_goods_problem(jsonb_build_object('goods', jsonb_build_object('amounts',
     to_jsonb(array_fill(0, array[46]) || 1001)))), 'goods_over_capacity', 'saletra ponad zbrojownię odrzucona');
 

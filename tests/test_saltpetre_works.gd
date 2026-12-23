@@ -73,12 +73,12 @@ func test_order_needs_tech_and_age_four() -> bool:
 
 
 func test_good_and_recipe() -> bool:
-	assert_eq([G.SALTPETRE, GoodsConfig.count()], [46, 48], "saletra za granatem, od #965 przed pistoletem")
+	assert_eq([G.SALTPETRE, GoodsConfig.count()], [46, 49], "saletra za granatem, przed pistoletem (#965) i bębnem (#1091)")
 	assert_eq(GoodsConfig.NAMES[G.SALTPETRE], "Saletra", "nazwa")
 	assert_eq(GoodsConfig.capacity(G.SALTPETRE), GoodsConfig.ARMORY_CAPACITY, "limit jak inne towary")
 	assert_eq(GoodsConfig.producer_name(G.SALTPETRE), "Saletrzarnia", "z Saletrzarni")
 	var i := _recipe("saltpetre_works")
-	assert_eq([i, GoodsConfig.RECIPES.size()], [34, 47], "przepis przed prochem (44) i granatem (45); od #965 47 przepisów z pistoletem")
+	assert_eq([i, GoodsConfig.RECIPES.size()], [34, 48], "przepis przed prochem (44) i granatem (45); od #1091 48 przepisów z bębnem")
 	assert_eq(GoodsConfig.RECIPES[i], ["saltpetre_works", 1, 2, {R.FOOD: 2, R.WOOD: 1}, {}, {G.SALTPETRE: 1}, {}], "saletra")
 	var rates: Array[int] = []
 	for level in range(16, 21):

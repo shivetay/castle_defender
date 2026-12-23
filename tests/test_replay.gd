@@ -205,8 +205,8 @@ func test_server_constants_match_game() -> bool:
 		if key == "hold":
 			continue  # ręczny postój Ostrzału jest w `*_fire_hold.sql` (#730, test_fire_hold)
 		assert_true(plan_sql.contains("'%s'" % key), "klucz %s" % key)
-	# armia z rezerwami (#691): do ATTACK_WAVES × limit epoki VI; plan tylko dla 1. fali
-	assert_eq(AttackReplay.MAX_SQUADS, BattleConfig.ATTACK_WAVES * AttackPlan.MAX_SQUADS_BY_AGE[-1], "najwięcej oddziałów")
+	# armia z rezerwami (#691): do ATTACK_WAVES × limit epoki VI i 2 Dobosze (#1091) na falę
+	assert_eq(AttackReplay.MAX_SQUADS, BattleConfig.ATTACK_WAVES * (AttackPlan.MAX_SQUADS_BY_AGE[-1] + 2), "najwięcej oddziałów")
 	var fn := FileAccess.get_file_as_string("res://supabase/functions/launch_attack/index.ts")
 	assert_true(fn.contains("MAX_ORDERS = %d" % AttackPlan.MAX_SQUADS_BY_AGE[-1]), "limit rozkazów w Edge Function")
 	return true

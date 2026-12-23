@@ -252,7 +252,8 @@ func test_unit_entry_numbers() -> bool:
 	var digits := RegEx.create_from_string("[0-9]")
 	for e in WikiText.entries(S.UNITS):
 		var tent := e.title == UnitTypes.unit_name(U.MEDIC_TENT)  # poza armią, bez oddziału (#642)
-		assert_true((tent or _text(e).contains("Oddział: do ")) and (_text(e).contains("Koszt miejsca: ")
+		var single := e.title == UnitTypes.unit_name(U.DRUMMER)  # sam w oddziale (#1091)
+		assert_true((tent or _text(e).contains("Oddział: 1 miejsce" if single else "Oddział: do ")) and (_text(e).contains("Koszt miejsca: ")
 				or _text(e).contains("Koszt sztuki: ")), "%s: oddział i koszt" % e.title)
 		for line in e.body:
 			if line.begins_with("Oddział:") or line.begins_with("Koszt ") or line.begins_with("W zamku epoki"):

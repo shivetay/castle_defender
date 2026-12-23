@@ -3,6 +3,8 @@ extends TestCase
 ## Rymarz od poziomu 26. W ataku Dobosz stoi w armii zaraz za swoim oddziałem, idzie przy nim i daje oddziałom w aurze
 ## 3 kratek +20% szybkości ataku i bieżącego morale. Nie walczy, nie zajmuje miejsca w limicie fali i nie broni zamku.
 
+const MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
+const PGTAP := "res://supabase/tests/database/drummer_test.sql"
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const G := GoodsConfig.Good
@@ -383,4 +385,27 @@ func test_planner_skips_drummers() -> bool:
 	planner.open(bot, plan, [[U.AXE_WARRIOR, 5], [U.SPEARMAN, 5]], [2] as Array[int], 5)
 	assert_eq(plan.order_for(2).retreat_percent, 50, "po zabraniu Dobosza rozkaz wraca na swoje miejsce")
 	planner.free()
+	return true
+
+
+## Serwer: tabele z Doboszem i bębnem, A59 w drzewku, limity przydziału jak w grze i bramka wersji symulacji.
+func test_server_tables_and_version_gate() -> bool:
+	var sql := FileAccess.get_file_as_string(MIGRATION)
+	assert_true(not sql.is_empty(), "migracja istnieje")
+	assert_true(sql.contains("UNIT_COUNT = 63") and sql.contains("as $$ select 63 $$"), "liczba jednostek")
+	assert_true(sql.contains("[5, \"A59\", %d]]" % K.BARRACKS), "reguła: epoka VI, A59, Kwatery")
+	assert_true(sql.contains("\"A59\": [5, [\"U8\"]]"), "A59 w drzewku serwera")
+	assert_true(sql.contains("GOODS_COUNT = %d" % (G.DRUM + 1)), "liczba towarów")
+	assert_true(sql.contains("[%d, 26, 2, {\"%d\": 1}]]" % [K.SADDLER, G.DRUM]), "przepis bębna na końcu")
+	assert_eq(BattleConfig.DRUMMER_SIM_VERSION, 3000, "wydanie 0.30.0")
+	assert_true(sql.contains("sim_version < %d" % BattleConfig.DRUMMER_SIM_VERSION), "bramka wersji symulacji")
+	assert_true(sql.contains("v_drums > %d" % BattleConfig.MAX_WAVE_DRUMMERS), "najwyżej 2 na falę")
+	assert_true(sql.contains("is not distinct from %d then" % U.DRUMMER), "serwer zna numer Dobosza w falach")
+	assert_true(sql.contains("attacker_front between 1 and %d)" % AttackPlan.MAX_WAVE_ENTRIES), "1. fala z Doboszami")
+	assert_eq(AttackPlan.MAX_WAVE_ENTRIES, AttackPlan.MAX_SQUADS_BY_AGE[-1] + BattleConfig.MAX_WAVE_DRUMMERS, "wpisy fali")
+	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains(" to public;"),
+			"bez uprawnień dla klienta")
+	var test := FileAccess.get_file_as_string(PGTAP)
+	for word: String in ["unsupported_version", "unit_locked", "research_age", "goods_no_inputs", "army_not_owned"]:
+		assert_true(test.contains(word), "pgTAP: %s" % word)
 	return true

@@ -10,8 +10,8 @@ const R := EconomyConfig.Res
 const MIGRATION := "res://supabase/migrations/20261121104913_scouting.sql"
 ## Zasięg z poziomu budynku i jeden budynek zwiadu na zamek (#392).
 const LEVEL_MIGRATION := "res://supabase/migrations/20270306100000_scout_range_by_level.sql"
-## Najnowsze tabele jednostek (#1088: Ułan i Kirasjer, ADR 0229).
-const UNITS_MIGRATION := "res://supabase/migrations/20270609100000_uhlan_cuirassier.sql"
+## Najnowsze tabele jednostek (#1091: Dobosz, ADR 0230).
+const UNITS_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
 const UID := "00000000-0000-0000-0000-00000000000a"
 const DEFENDER := "00000000-0000-0000-0000-00000000000b"
 const SESSION_PATH := "user://test_scout_server_session.json"

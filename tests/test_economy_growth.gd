@@ -6,10 +6,10 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261124180000_economy_growth.sql"
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
-## Najnowsze koszty i utrzymanie jednostek (#1088: Ułan i Kirasjer, ADR 0229).
-const UNITS_MIGRATION := "res://supabase/migrations/20270609100000_uhlan_cuirassier.sql"
+## Najnowsze koszty i utrzymanie jednostek (#1091: Dobosz, ADR 0230).
+const UNITS_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
 ## Najnowsza wersja `private.consumption_max` (#965: drewno pistoletu).
-const MILL_MIGRATION := "res://supabase/migrations/20270515100000_reiter.sql"
+const MILL_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #1085 z obroną epoki VI).
 const BUILD_MIGRATION := "res://supabase/migrations/20270521100000_covered_way.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
