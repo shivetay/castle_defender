@@ -96,6 +96,11 @@ kamieniami milowymi.
   1×1 po O4, od II.1 do II.5. Konnica atakującego traci na nim 6–14 HP/s i idzie 2× wolniej. Migracja `stakes`
   + pgTAP; wgrana 04.12.2026 za zgodą właścicielki; przy wydaniu nowy `sim_version`.
 
+### 23.12.2026 — Sieć szpiegów wypada z drzewka
+
+- **S8 usunięta**: nie miała efektu, a kosztowała surowce. Migracja `remove_spy_network` zwraca koszt zamkom,
+  które za nią zapłaciły, i usuwa ją z drzewka serwera. Sabotaż (#637) może ją przywrócić.
+
 ### 05.12.2026 — Kopalnie i Sieć szpiegów
 
 - **G12 Kopalnie i S8 Sieć szpiegów** (#609, gałąź `feat/technologie-epoki-iv-kopalnie-siec-szpiegow`): G12 daje

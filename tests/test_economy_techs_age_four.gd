@@ -1,14 +1,12 @@
 extends TestCase
-## Pozostałe technologie epoki IV (#609): G12 Kopalnie (+25% kamienia, wymaga G4) i S8 Sieć szpiegów (wymaga S5,
-## efekt z sabotażem w #44). Obie są zwykłymi technologiami epoki IV: jeden poziom, stały koszt, blokuje je epoka
-## zamku. Premię G12 serwer dolicza do limitu produkcji (`private.production_max`), test zgodności jest
-## w tests/test_economy_growth.gd, a drzewko serwera pilnuje tests/test_army_research_goods_sanity.gd.
+## Pozostałe technologie epoki IV (#609): G12 Kopalnie (+25% kamienia, wymaga G4). Zwykła technologia epoki IV: jeden
+## poziom, stały koszt, blokuje ją epoka zamku. Premię serwer dolicza do limitu produkcji (`private.production_max`),
+## test zgodności jest w tests/test_economy_growth.gd, a drzewko serwera pilnuje tests/test_army_research_goods_sanity.gd.
 ## U8 Chorągwie ma własny test (tests/test_banners.gd), G11 dojdzie osobną zmianą.
 
 ## Kod → [gałąź, epoka, wymagane].
 const WANT := {
 	"G12": [TechTree.Branch.ECONOMY, 3, ["G4"]],
-	"S8": [TechTree.Branch.SPECIAL, 3, ["S5"]],
 }
 const R := EconomyConfig.Res
 
@@ -35,9 +33,7 @@ func test_tree_ages_and_requirements() -> bool:
 		assert_eq(TechTree.cost_factor(code), 1, "%s ma zwykły koszt epoki" % code)
 		assert_true(not Battle.battle_tech_codes().has(code), "%s nie działa w bitwie" % code)
 	assert_eq(TechTree.tech_name("G12"), "Kopalnie", "nazwa G12")
-	assert_eq(TechTree.tech_name("S8"), "Sieć szpiegów", "nazwa S8")
-	assert_true(TechTree.effect("S8").ends_with("(efekt wkrótce)"), "S8: efekt wejdzie z sabotażem (#44)")
-	assert_true(not TechTree.PRODUCTION_BONUS.has("S8"), "S8 nie zmienia produkcji")
+	assert_true(not TechTree.has("S8"), "S8 Sieć szpiegów wypadła z drzewka (nie miała efektu)")
 	return true
 
 
@@ -48,7 +44,6 @@ func test_age_gating() -> bool:
 		assert_eq(all.check(code, 3), Research.Result.OK, "%s w epoce IV z wymaganiami" % code)
 	var bare := _research(["G1", "S1", "S3"] as Array[String])
 	assert_eq(bare.check("G12", 3), Research.Result.MISSING_REQUIREMENTS, "G12 bez G4")
-	assert_eq(bare.check("S8", 3), Research.Result.MISSING_REQUIREMENTS, "S8 bez S5")
 	return true
 
 

@@ -78,7 +78,7 @@ func test_codes_in() -> bool:
 	assert_true(not ResearchPanel.codes_in(TechTree.Branch.ATTACK, 2, 3).has("A1"), "A1 nie w podzakładce III")
 	assert_eq(ResearchPanel.codes_in(TechTree.Branch.UTILITY, 3, 3), ["U8", "U17"] as Array[String], "Użyteczne w podzakładce IV (#609, #644)")
 	assert_true(ResearchPanel.codes_in(TechTree.Branch.SPECIAL, 4, 4).is_empty(), "Specjalne nie mają epoki V")
-	assert_eq(ResearchPanel.codes_in(TechTree.Branch.SPECIAL, 3, 3), ["S8"] as Array[String], "Specjalne w podzakładce IV (#609)")
+	assert_true(ResearchPanel.codes_in(TechTree.Branch.SPECIAL, 3, 3).is_empty(), "Specjalne nie mają technologii epoki IV (S8 wypadła)")
 	return true
 
 

@@ -58,7 +58,7 @@ extends RefCounted
 ## Konnica na machiny (#692, ADR 0087): A64 Łowcy machin (manewr) i O30 Wycieczki na machiny (zadanie obrony), epoka II.
 ## O4 Częstokół (#390, ADR 0092, epoka II, wymaga O3) stawia Częstokół, który rani i spowalnia konnicę atakującego.
 ## Pozostałe technologie epoki IV (#609): G12 Kopalnie (+25% kamienia, wymaga G4, zwykła technologia, nie doktryna)
-## i S8 Sieć szpiegów (wymaga S5; efekt, darmowy sabotaż na dzień, wejdzie z sabotażem w #44).
+## S8 Sieć szpiegów wypadła z drzewka (nie miała efektu); może wrócić z sabotażem (#637).
 ## Technologie epoki V (#957): O15 Okładziny ziemne i O17 Krzyżowy ogień (wymagają O14), G13 Wielki piec (wymaga G10
 ## i G23), A56 Hajducy (wymaga A55) i A57 Gwardia (wymaga A49 i A24). Efekty „wkrótce”: podepną je zadania bastionów
 ## z #46. O15 działa od Kurtyny ziemnej (#958), G13 od Odlewni dział (#960), A56 od Hajduka (#961), a A57 od Gwardzisty (#962).
@@ -234,7 +234,6 @@ const TECHS: Array = [
 	["S6", "Fałszywe stanowiska", Branch.SPECIAL, 2, false, ["S4"], "budynek Fałszywe stanowisko: w zwiadzie wygląda jak baszta i daje 2 fałszywe pułapki"],
 	["S5", "Doktryna", Branch.SPECIAL, 2, false, ["S3"], "doktryna zamku do wyboru: Rycerska, Murów albo Kupiecka"],
 	["S14", "Kancelaria władcy", Branch.SPECIAL, 2, false, ["S5"], "pozwala zamienić umiejętność władcy na silniejszą: A63 albo O29"],
-	["S8", "Sieć szpiegów", Branch.SPECIAL, 3, false, ["S5"], "1 darmowy sabotaż na dzień bez reklamy (efekt wkrótce)"],
 ]
 
 ## Doktryny: technologie, których cały efekt to premia liczbowa (procent ataku, zasięgu, produkcji albo
