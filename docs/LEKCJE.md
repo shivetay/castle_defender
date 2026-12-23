@@ -36,6 +36,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Czas z serwera (`expires_at`, `ends_at`) porównywany na telefonie | Nigdy wprost z zegarem telefonu: licz z czasu trwania (`expires_in`) albo z różnicy do `server_now`. Test przestawia zegar o kilka godzin w obie strony | L7 |
 | Czas z serwera porównywany z zegarem telefonu (okna premii, terminy) | Przelicz go różnicą zegarów z tej samej odpowiedzi (nagłówek `Date` albo `server_now`). Test przestawia zegar o kilka godzin w obie strony | L9 |
 | Odmowa serwera, po której gra przestaje próbować | Gracz dostaje wyjaśnienie i wyjście, a przyciski, które bez tego stanu zawsze się nie udają, są wyłączone. Test sprawdza stan po odmowie, nie tylko brak pętli żądań | L8 |
+| Limit przy założeniu zamku (INSERT) | Uczciwy gracz mógł grać długo bez sieci. Nadmiar, który da się obciąć, serwer obcina i oddaje w `loot_applied`; odmowa zostawia gracza bez zamku. Test zakłada zamek z pełnym magazynem | L32 |
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
 | Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleLayer`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
@@ -482,3 +483,18 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   gracza, więc może wejść ostatni.
 - **Strażnik:** nowego automatu nie ma. Okno między CI a merge'em zamknie dopiero wymaganie aktualnej gałęzi przy merge'u
   (ochrona `main`), czyli decyzja właścicielki. Poprawka: migracja dostała numer `20270607100000`.
+
+### L32: nowy gracz bez zamku przez pełny magazyn (23.12.2026, logi produkcji, #1336)
+
+- **Objaw:** cztery odmowy pierwszego zapisu (`economy_too_fast`, INSERT) w dwa dni. Dwa konta z 22.12 wysłały 1000 drewna
+  pół minuty po założeniu, przy limicie ok. 620, i zostały bez zamku.
+- **Początek:** `8853f8a8` (#287, od 0.7.0): bilans pierwszego zapisu zna tylko zapas startowy i 6 godzin produkcji.
+  Najpewniej to gra bez sieci przed pierwszym połączeniem; na telefonach graczy tego nie potwierdzono.
+- **Dlaczego przeszło:** test pgTAP wprost oczekiwał odmowy przy 1000 drewna. Powtórka L8: tamta poprawka tłumaczyła
+  odmowę graczowi, ale jej nie usuwała.
+- **Rodzeństwo:** `castle_reset_test` miał tę samą odmowę po „Zacznij od nowa”, teraz też obcina. Znany wyjątek: pierwszy
+  zapis dalej odrzucają `build_too_fast`, `train_too_fast`, `research_too_fast`, `goods_too_fast` i `army_over_limit`, bo
+  budynków ani wojska nie da się obciąć bez psucia zamku. W przejrzanych logach nie było ich przy zakładaniu zamku.
+- **Strażnik:** `supabase/tests/database/first_save_trim_test.sql` i `test_first_save_trimmed` w `tests/test_castle_sync.gd`.
+  pgTAP nie był puszczony lokalnie (brak Postgresa), liczy go CI. Że bez poprawki zapis pada, potwierdzał usunięty test
+  z `economy_growth_test.sql`.

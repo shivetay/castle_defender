@@ -155,13 +155,13 @@ set local role authenticated;
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data)
     values ('00000000-0000-0000-0000-0000000560a1', 999, 12, pg_temp.start_castle('[500, 300, 300, 50]'))$$,
   'PT422', 'map_seed_changed', 'nowy zamek z innym seedem odrzucony');
--- 600 kamienia ponad start: z czasem od założenia konta (30 dni) by przeszło, z 6 h od resetu nie
-select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data)
-    values ('00000000-0000-0000-0000-0000000560a1', 4242, 12, pg_temp.start_castle('[500, 900, 300, 50]'))$$,
-  'PT422', 'economy_too_fast', 'pierwszy zapis po resecie liczy produkcję od resetu');
+-- 600 kamienia ponad start: z czasem od założenia konta (30 dni) by zostało, z 6 h od resetu nadmiar znika (#1336)
 select lives_ok($$insert into public.castles (player_id, map_seed, save_version, data)
-    values ('00000000-0000-0000-0000-0000000560a1', 4242, 12, pg_temp.start_castle('[500, 300, 300, 50]'))$$,
+    values ('00000000-0000-0000-0000-0000000560a1', 4242, 12, pg_temp.start_castle('[500, 900, 300, 50]'))$$,
   'startowy zamek po resecie przechodzi strażników');
+select is((select data -> 'economy' -> 'amounts' from public.castles
+    where player_id = '00000000-0000-0000-0000-0000000560a1'), '[500, 420, 300, 50]'::jsonb,
+  'pierwszy zapis po resecie liczy produkcję od resetu');
 -- „Zacznij od nowa” kończy się dopiero zapisem nowego zamku: ranking zostaje też po nim (#999)
 reset role;
 select is((select array[attack_rating, defense_rating, attack_games, defense_games, pve_points, pve_wins]

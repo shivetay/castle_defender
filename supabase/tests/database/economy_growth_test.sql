@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(46);
+select plan(45);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000282a1');
 update public.players set attack_rating = 62820, defense_rating = 62820, age = 0 where id = '00000000-0000-0000-0000-0000000282a1';
@@ -68,13 +68,9 @@ select is(private.other_spend(pg_temp.castle('[0, 0, 0, 0]', '{"recruitment": {"
   '{0, 0, 20, 20}'::bigint[], 'koszt wyprawy dwóch zwiadowców');
 select is(private.pve_reward(0, 5), '{1250, 800, 1250, 125}'::bigint[], 'nagrody wszystkich fal PvE');
 
--- ---- pierwszy zapis: od zapasów nowej gry ----
+-- ---- pierwszy zapis: od zapasów nowej gry (nadmiar: `first_save_trim_test.sql`) ----
 set local role authenticated;
 select pg_temp.as_a();
-select throws_ok(
-  $$insert into public.castles (player_id, map_seed, save_version, data)
-    values ('00000000-0000-0000-0000-0000000282a1', 2821, 12, pg_temp.castle('[1000, 280, 230, 50]'))$$,
-  'PT422', 'economy_too_fast', 'nowe konto: drewno ponad start i 6 godzin produkcji odrzucone');
 select lives_ok(
   $$insert into public.castles (player_id, map_seed, save_version, data)
     values ('00000000-0000-0000-0000-0000000282a1', 2821, 12, pg_temp.castle('[320, 280, 230, 50]'))$$,

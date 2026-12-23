@@ -90,10 +90,25 @@ func test_loot_message() -> bool:
 	assert_eq(MAIN.loot_message([0, 0, 0, 0] as Array[int]), "", "bez zmiany bez komunikatu")
 	var worst := MAIN.loot_message([-9999, -9999, -9999, -9999] as Array[int])
 	assert_true(PixelFont.text_width(worst) <= Hud.MESSAGE_MAX_WIDTH, "najdłuższa strata w pasku")
+	var trimmed: String = MAIN.FIRST_TRIM_PREFIX + worst.substr(MAIN.LOSS_PREFIX.length())
+	assert_true(PixelFont.text_width(trimmed) <= Hud.MESSAGE_MAX_WIDTH, "obcięty nadmiar pierwszego zapisu w pasku")
 	assert_true(PixelFont.text_width(PveReport.FAILED_MESSAGE) <= Hud.MESSAGE_MAX_WIDTH, "wyprawa bez łupu w pasku")
 	assert_true(PixelFont.text_width(PveReport.OFFLINE_MESSAGE) <= Hud.MESSAGE_MAX_WIDTH, "wyprawa bez sieci w pasku")
 	assert_true(AttackStart.error_message("castle_invalid") != AttackStart.error_message("cokolwiek"),
 			"własny komunikat odrzuconego zamku")
+	return true
+
+
+## Strata po angielsku ma przetłumaczony początek (#1336): po nim gra poznaje stratę i podmienia powód.
+func test_loss_message_is_translated() -> bool:
+	Lang.load_translations()
+	Lang.locale = "en"
+	var text := MAIN.loot_message([-380, 0, 0, 0] as Array[int])
+	var prefix := Lang.t(MAIN.LOSS_PREFIX)
+	var trim := Lang.t(MAIN.FIRST_TRIM_PREFIX)
+	Lang.locale = "pl"
+	assert_true(prefix != MAIN.LOSS_PREFIX and text.begins_with(prefix), "strata po angielsku")
+	assert_true(trim != MAIN.FIRST_TRIM_PREFIX, "powód ma tłumaczenie")
 	return true
 
 

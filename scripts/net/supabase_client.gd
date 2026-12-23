@@ -57,6 +57,8 @@ signal replay_loaded(replay: Dictionary, error: String)
 ## Serwer scalił łup PvP z zapasami przy zapisie zamku (#274, CastleSync.loot_from_rows): zmiana do
 ## doliczenia na telefonie, dodatnia u atakującego, ujemna u obrońcy. Nie przychodzi dla samych zer.
 signal loot_applied(delta: Array[int])
+## Serwer obciął nadmiar surowców przy założeniu zamku (#1336, ADR 0228); zaraz potem idzie `loot_applied` z tą stratą.
+signal first_save_trimmed
 ## Serwer dopisał towary z nagrody fali przy zapisie zamku (#843, CastleSync.goods_from_rows): {towar: liczba}.
 signal goods_applied(delta: Dictionary)
 ## Udany zapis zamku z rozliczeniem poległych (#427, CastleSync.army_from_rows) dla Recruitment.settle_losses.
@@ -2671,6 +2673,8 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 				siege_synced.emit(SiegeUpkeep.parse_unpaid(unpaid), charged)
 			if _siege_pay_sent:
 				_end_siege_pay(true)
+			if call == CastleCall.INSERT and delta.any(func(v: int) -> bool: return v < 0):
+				first_save_trimmed.emit()
 			if delta.any(func(v: int) -> bool: return v != 0):
 				loot_applied.emit(delta)
 			var goods_delta := CastleSync.goods_from_rows(rows)
