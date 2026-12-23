@@ -142,7 +142,8 @@ func test_save_roundtrip_and_bad_data() -> bool:
 	assert_eq(bad.waves, [[2], [], [], []], "stary zapis: chosen to 1. fala, złe id i powtórki pominięte")
 	assert_eq(bad.offered, [] as Array[int], "zły typ pominięty")
 	assert_eq(AttackPick.from_dict({}).has_choice(), false, "stary zapis: brak wyboru")
-	assert_eq(AttackPick.from_dict({"waves": [[1, 2], [2, 3, "x"]]}).waves, [[1, 2], [3], [], []], "zapis z dwiema falami, oddział tylko w jednej fali")
+	assert_eq(AttackPick.from_dict({"waves": [[1, 2], [2, 3, "x"]]}).resolve_waves(rec, [] as Array[int], _caps()).slice(0, 2), [[1, 2], [3]],
+			"zapis z dwiema falami, oddział tylko w jednej fali")
 	pick.choose([[4], [5], [1], [2]], rec.attack_ids())
 	assert_eq(AttackPick.from_dict(JSON.parse_string(JSON.stringify(pick.to_dict()))).waves, [[4], [5], [1], [2]], "cztery fale po zapisie")
 	assert_eq(AttackPick.from_dict({"waves": "zły", "chosen": [3]}).waves, [[3], [], [], []], "złe fale: chosen")

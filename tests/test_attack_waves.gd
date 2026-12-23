@@ -242,7 +242,7 @@ func test_server_constants_match_game() -> bool:
 	assert_true(fn.contains("\"front\"") and fn.contains("p_front: front"), "start_attack przyjmuje front")
 	assert_true(fn.contains("MAX_WAVES = %d;" % BattleConfig.ATTACK_WAVES) and fn.contains("MAX_ORDERS = 8;")
 			and fn.contains("MAX_ENTRIES = %d;" % AttackPlan.MAX_WAVE_ENTRIES)
-			and fn.contains("army.length > MAX_WAVES * MAX_ENTRIES"), "Edge Function: armia do 4 × 10 wpisów, z Doboszami (#1091)")
+			and fn.contains("army.length > MAX_WAVES * MAX_ENTRIES"), "Edge Function: armia do 4 × 12 wpisów, z pomocnikami (#1343)")
 	assert_true(fn.contains("p_waves: waves") and fn.contains("payload.waves = row.waves"), "start_attack: wielkości fal")
 	var finish := FileAccess.get_file_as_string("res://supabase/functions/finish_attack/index.ts")
 	assert_true(finish.contains("survivors.length > %d" % AttackReplay.MAX_SQUADS), "finish_attack: ocaleli całej armii")

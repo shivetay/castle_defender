@@ -259,18 +259,31 @@ const SNIPER_PRIORITY_MACHINES: Array[int] = [
 const HEALERS: Array[int] = [UnitTypes.Unit.BARBER_SURGEON]
 const HEAL_EVERY_S := 1
 const HEAL_HP := 3
-## Cyrulik idący za swoimi staje tyle kratek od nich.
+## Cyrulik jako pomocnik w ataku (#1343) jest sam, więc leczy o tyle. TYMCZASOWE.
+const HELPER_HEAL_HP := 10
+## Cyrulik obrońcy idący za swoimi staje tyle kratek od nich.
 const HEALER_FOLLOW_CELLS := 1
-## Dobosz (#1091, ADR 0230), tylko w ataku: w armii stoi zaraz za swoim oddziałem i idzie DRUMMER_FOLLOW_CELLS kratek od
-## niego. Oddział, z którego ktokolwiek stoi do DRUM_RADIUS kratek od żywego Dobosza, ma DRUM_SPEED_PERCENT% szybkości
+## Pomocnicy oddziałów (#1343, ADR 0234), tylko w ataku: w armii pomocnik stoi sam (1 jednostka) zaraz za swoim oddziałem,
+## idzie HELPER_FOLLOW_CELLS kratek od niego, nie walczy i nie ma rozkazu. Do kogo pasuje: AttackPlan.helper_fits.
+const HELPERS: Array[int] = [UnitTypes.Unit.DRUMMER, UnitTypes.Unit.LADDERMAN, UnitTypes.Unit.BARBER_SURGEON,
+		UnitTypes.Unit.CARPENTER, UnitTypes.Unit.DIGGER, UnitTypes.Unit.MANTLET]
+const HELPER_FOLLOW_CELLS := 1
+## Najwięcej pomocników w jednej fali ataku; oddział ma najwyżej jednego (AttackPlan.helpers_ok, serwer: `begin_attack`).
+const MAX_WAVE_HELPERS := 4
+## Pierwsza wersja symulacji z pomocnikami (#1343): wydanie 0.30.0. Starszy atak serwer sprawdza po staremu.
+const HELPERS_SIM_VERSION := 3000
+## Cieśla i Kopacz wychodzą przed oddział do fosy na jego drodze, gdy jest najwyżej tyle kratek ścieżki przed nim. TYMCZASOWE.
+const MOAT_AHEAD_CELLS := 6
+## Kopacz zasypuje kratkę suchej fosy przez tyle sekund (#1343). TYMCZASOWE.
+const MOAT_FILL_S := 10
+## Dobosz (#1091, ADR 0230). Oddział, z którego ktokolwiek stoi do DRUM_RADIUS kratek od żywego Dobosza, ma DRUM_SPEED_PERCENT% szybkości
 ## ataku i DRUM_MORALE_PERCENT% bieżącego morale (najwyżej MORALE_MAX). Aury się nie sumują, a machin, dział i wozów
 ## (RecruitmentConfig.PIECE_UNITS) bęben nie obejmuje. TYMCZASOWE.
 const DRUMMERS: Array[int] = [UnitTypes.Unit.DRUMMER]
-const DRUMMER_FOLLOW_CELLS := 1
 const DRUM_RADIUS := 3
 const DRUM_SPEED_PERCENT := 120
 const DRUM_MORALE_PERCENT := 120
-## Najwięcej Doboszów w jednej fali ataku; oddział ma najwyżej jednego (AttackPlan.drummers_ok, serwer: `begin_attack`).
+## Najwięcej Doboszów wśród pomocników jednej fali (AttackPlan.helpers_ok, serwer: `begin_attack`).
 const MAX_WAVE_DRUMMERS := 2
 ## Pierwsza wersja symulacji z Doboszem (#1091): wydanie 0.30.0. Starszy pack nie zna jednostki 62, więc serwer odrzuca
 ## atak z nią ze starszą wersją (`unsupported_version`, migracja `*_drummer.sql`).

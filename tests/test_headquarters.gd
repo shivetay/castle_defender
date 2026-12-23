@@ -76,7 +76,7 @@ func test_trains_the_drummer() -> bool:
 	assert_true(not RecruitPanel.units_for(K.BARRACKS).has(U.DRUMMER), "Kwatery już nie")
 	assert_true(not RecruitmentConfig.ARMY_PER_LEVEL.has(K.HEADQUARTERS), "bez miejsc w armii")
 	assert_true(QueuePanel.RECRUIT_ORDER.has(K.HEADQUARTERS), "grupa w Kolejce")
-	assert_true(ArmyPicker.NO_DRUMMER.contains("Sztab"), "podpowiedź w Składzie wyprawy")
+	assert_true(ArmyPicker.no_free_text(U.DRUMMER).contains("Sztab"), "podpowiedź w Składzie wyprawy")
 	return true
 
 

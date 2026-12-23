@@ -359,7 +359,7 @@ func test_server_migration_matches_game() -> bool:
 			"technologie w komentarzu")
 	assert_true(sql.contains("v_tech := (array%s)[m + 1]" % str(AttackPlan.MANOEUVRE_TECH).replace("\"", "'")),
 			"technologie w funkcji")
-	assert_true(sql.contains("v_unit in (%d, %d)" % [AttackPlan.COVER_ENGINES[0], AttackPlan.COVER_ENGINES[1]])
+	assert_true(sql.contains("v_unit in (11, 22)")
 			and sql.contains("v_tech := '%s'" % AttackPlan.COVER_ENGINE_TECH), "Osłona machin zostaje")
 	assert_true(sql.contains("private.plan_techs_problem(p_plan, p_done, p_age, null::jsonb)"), "wersja bez armii")
 	for key in AttackPlan.ORDER_KEYS:

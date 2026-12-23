@@ -154,10 +154,10 @@ func test_icons_texts_and_manoeuvres() -> bool:
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
 		assert_eq(AttackPlan.unit_can(m, U.SIEGE_TOWER), m == M.FRONTAL or m == M.FLANK,
 				"Wieża: %s" % AttackPlan.MANOEUVRE_NAMES[m])
-	# Górnik jak Kopacz (lekka inżynieria wręcz), a do tego Podkop (#460), którego Kopacz nie umie
+	# Górnik jak Saper (lekka inżynieria wręcz), z Podkopem (#460); Kopacz jest pomocnikiem i rozkazów nie ma (#1343)
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
-		assert_eq(AttackPlan.unit_can(m, U.MINER), AttackPlan.unit_can(m, U.DIGGER) or m == M.MINE,
-				"Górnik jak Kopacz: %s" % AttackPlan.MANOEUVRE_NAMES[m])
+		assert_eq(AttackPlan.unit_can(m, U.MINER), AttackPlan.unit_can(m, U.SAPPER) or m == M.MINE,
+				"Górnik jak Saper: %s" % AttackPlan.MANOEUVRE_NAMES[m])
 	assert_true(not AttackPlan.unit_can(M.MINE, U.DIGGER), "Kopacz bez Podkopu")
 	return true
 

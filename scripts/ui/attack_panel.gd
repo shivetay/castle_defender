@@ -327,10 +327,10 @@ static func order_state(o: AttackPlan.Order, squad_count: int, age: int, researc
 	var one := AttackPlan.new()
 	one.orders.append(o)
 	# tylko jednostka tego oddziału: reguły całego planu (np. Wóz bez rozkazu) nie barwią cudzych kafelków;
-	# Dobosze zostają, bo nie liczą się do limitu fali
+	# pomocnicy zostają, bo nie liczą się do limitu fali
 	var own: Array[int] = []
 	for i in units.size():
-		own.append(units[i] if i == o.squad - 1 or AttackPlan.is_drummer(units[i]) else -1)
+		own.append(units[i] if i == o.squad - 1 or AttackPlan.is_helper(units[i]) else -1)
 	if not one.problem(squad_count, age, research, own, waves).is_empty():
 		return -1
 	return 1 if o.target != AttackPlan.NO_TARGET else 0
@@ -473,7 +473,7 @@ func _target_under(at: Vector2) -> int:
 			planner.wave_count())
 
 
-## Oddziały wybranej fali do siły i łupu na karcie, także Dobosze, którzy kafelka nie mają (AttackPlanner.tile_squads).
+## Oddziały wybranej fali do siły i łupu na karcie, także pomocnicy, którzy kafelka nie mają (AttackPlanner.tile_squads).
 func _wave_squads() -> Array:
 	var span := planner.wave_span(planner.wave())
 	return planner.squads.slice(span.x - 1, span.y)
@@ -889,8 +889,8 @@ func _draw() -> void:
 		draw_squad_tile(self, tile, int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
 				_pressed == Target.SQUAD + i or planner.selected == squad, state != 0,
 				Palette.VALID if state > 0 else Palette.ACCENT)
-		if AttackPlan.drummer_at(units, squad + 1):
-			PixelIcons.draw_unit_badge(self, Vector2(tile.end.x - PixelIcons.SIZE - 1, tile.position.y - 1), units[squad])  # Dobosz (#1091)
+		if AttackPlan.helper_at(units, squad + 1):
+			PixelIcons.draw_unit_badge(self, Vector2(tile.end.x - PixelIcons.SIZE - 1, tile.position.y - 1), units[squad])  # pomocnik (#1343)
 	if picking:
 		_draw_picker()
 	elif bubble:

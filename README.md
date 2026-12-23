@@ -223,6 +223,11 @@ w sekcji „Następny etap”.
   miecz; utrzymanie 4/h, udźwig 10). Pułkownik jazdy wzmacnia obu, Rotmistrz najemny tylko Ułana. Wiki ma hasło „Pościg
   za strzelcami”. Migracja `uhlan_cuirassier` uczy serwer A28 i jednostek 60 i 61 i odrzuca atak z nimi z wersji symulacji
   starszej niż 0.30.0 (wgrywa CI po merge'u). Liczby tymczasowe.
+- Pomocnicy oddziałów (#1343, ADR 0234): Drabiniarz, Cyrulik, Cieśla, Kopacz i Kot idą w ataku jak Dobosz, po jednym przy oddziale,
+  który wskazuje się na Składzie wyprawy. Najwyżej 4 na falę (w tym 2 Doboszów), poza limitem oddziałów, bez rozkazu i bez walki.
+  Kopacz zasypuje suchą fosę także dla Tarana, Cieśla stawia kładkę dla ludzi, Kot przejmuje strzały, Cyrulik leczy 10 HP/s.
+  Obrona bez zmian. Migracja `squad_helpers` sprawdza przydział od wersji symulacji 0.30.0, a starszej grze zostawia zwykłe oddziały
+  (wgrywa CI po merge'u, przed wydaniem). Liczby tymczasowe.
 - Ochrona zapasów przed łupem PvP (#609, #1086, ADR 0233): technologia G11 Spichlerz chroniony (epoka IV, po G8) chroni 65%
   zapasów zamiast 50%, a Magazyn kazamatowy (epoka VI, po G16, jeden na zamek, bez pojemności) 70–78%. Liczy się najwyższa
   ochrona, także ta za reklamę (60%), którą karta Magazynu chowa, gdy nic by nie dała. Migracja `casemate_store` liczy ochronę

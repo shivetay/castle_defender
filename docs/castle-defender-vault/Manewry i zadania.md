@@ -18,9 +18,9 @@ Pod mgłą plan nie zdradza budynków (#1323): dotknięcie każdej zakrytej krat
 | Ostrzał z dystansu | idzie na punkt postoju (na planie obszar 3×3) i ostrzeliwuje cel; linią marszu od postoju rusza tylko bez celu w zasięgu (#314); postój liczy bitwa albo gracz przeciąga go na planie (ręczny postój, [[ADR/0073-reczny-postoj-ostrzalu\|ADR 0073]]); na planie zasięg wybranego oddziału z postoju (#730) | I |
 | Podpalenie | celuje w drewniane budowle | I |
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
-| Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę (piechota i Drabiniarz, który idzie ze wspinającymi się, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]) | II |
+| Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę (piechota; Drabiniarz jako jej pomocnik skraca wspinanie, [[ADR/0234-pomocnicy-oddzialow\|ADR 0234]]) | II |
 | Taranowanie bramy | taran pod osłoną piechoty idzie na bramę; Petardier (epoka V, #1262, [[ADR/0217-petardier-petarda-na-brame\|ADR 0217]]) idzie sam i raz wysadza ją petardą | II |
-| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota z A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; Kot i Taran z samym A6, bez A21, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]; Wóz wojenny z samym A25, nie przejmuje strzałów, tylko osłania 4 strzelców obok, [[ADR/0080-woz-bojowy\|ADR 0080]]) | II |
+| Osłona | idzie przy wskazanym oddziale tempem wolniejszego; wieże i strzelcy celujący do 2 kratek od osłony biją osłonę (piechota z A21, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]; Taran z samym A6, bez A21, [[ADR/0046-inzynieria-i-artyleria-epok-i-iii\|ADR 0046]]; Kot osłania jako pomocnik bez rozkazu, [[ADR/0234-pomocnicy-oddzialow\|ADR 0234]]; Wóz wojenny z samym A25, nie przejmuje strzałów, tylko osłania 4 strzelców obok, [[ADR/0080-woz-bojowy\|ADR 0080]]) | II |
 | Fałszywy atak | 15 s walki przy wskazanym odcinku ściąga Rezerwę, potem powrót na start, który liczy się jako wykonanie zadania (A11, [[ADR/0030-manewry-i-zadania-epok-ii-iii\|ADR 0030]]) | III |
 | Wieża oblężnicza | piechota lekka i ciężka wskazuje oddział z Wieżą (`escort`); do 6 piechurów jedzie w środku nietrafialnych, reszta obok jak Osłona; Wieża przy murze wysadza 1 piechura na sekundę za mur, a padnięta po drodze wysadza ich do Szturmu z drabinami; fosa zalewowa ją zatrzymuje (A10, TYMCZASOWE, #458, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
 | Wybicie wyłomu | Perriera, Mangonela i Trebusz (od #626 też Kolubryna i Bombarda, [[ADR/0078-dziala-epoki-iv\|ADR 0078]], od #1089 Działo 12-funtowe, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) podchodzą na pełny zasięg od wskazanego odcinka wału, palisady, Pomostu albo bramy i biją tylko go; upadek odcinka to wykonane zadanie, potem zwykły wybór celów (A9, #459, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | III |
@@ -29,6 +29,8 @@ Pod mgłą plan nie zdradza budynków (#1323): dotknięcie każdej zakrytej krat
 | Bombardowanie | tylko Haubica: staje na pełny zasięg od wskazanego budynku za murami i bije go, aż padnie, potem najbliższy następny; cel jest obowiązkowy, a donżonu nie można wskazać (A18, TYMCZASOWE, #1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | VI |
 
 Technologia U9 Musztra (epoka V) przyspiesza o 15% marsz oddziałów ataku i ich pracę (kopanie Podkopu, wspinaczkę po drabinie, wysiadanie z Wieży oblężniczej) przy każdym manewrze ([[ADR/0219-musztra-marsz-i-praca-w-manewrach|ADR 0219]]).
+
+Pomocnicy (Dobosz, Drabiniarz, Cyrulik, Cieśla, Kopacz, Kot) nie mają manewru: idą przy swoim oddziale ([[ADR/0234-pomocnicy-oddzialow|ADR 0234]]).
 
 ## Zadania obrony
 

@@ -34,8 +34,8 @@ const cors = {
 const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "waves", "side", "revenge_of", "tent"]);
 // jak w launch_attack: AttackPlan.MAX_SQUADS_BY_AGE[-1], kod wersji do 99.99.99 (MAX_GENERAL z _shared/generals.ts)
 const MAX_ORDERS = 8;
-// #1091: wpisy armii w jednej fali razem z 2 Doboszami (AttackPlan.MAX_WAVE_ENTRIES)
-const MAX_ENTRIES = 10;
+// #1343: wpisy armii w jednej fali razem z 4 pomocnikami (AttackPlan.MAX_WAVE_ENTRIES)
+const MAX_ENTRIES = 12;
 // #1147: BattleConfig.ATTACK_WAVES
 const MAX_WAVES = 4;
 const MAX_SIM_VERSION = 999999;

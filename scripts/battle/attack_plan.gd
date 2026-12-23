@@ -64,8 +64,7 @@ const MANOEUVRE_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 0, 1, 2, 2, 2, 2, 1, 5]
 ## z A64 Łowcy machin (ADR 0087), Bombardowanie z A18 Haubica (ADR 0184).
 const MANOEUVRE_TECH: Array[String] = ["", "", "A3", "A4", "A5", "A6", "", "A21", "A11", "A9", "A10", "A30", "A64",
 		"A18"]
-## Osłona machin (#105, ADR 0046): Kot i Taran osłaniają po A6 Taran okuty, bez A21 (manoeuvre_tech).
-const COVER_ENGINES: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET]
+## Osłona machin (#105, ADR 0046): Taran osłania po A6 Taran okuty, bez A21 (manoeuvre_tech).
 const COVER_ENGINE_TECH := "A6"
 ## Osłona Wozem bojowym (#627, ADR 0080): wóz idzie przy wskazanym oddziale po A25 Tabor wozowy, bez A21, i nie
 ## przejmuje strzałów (Battle._shield_for), tylko osłania strzelców obok (Battle.war_wagon_covers).
@@ -90,7 +89,7 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
 const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran, Wóz ani Petardier",
-		"piechota lub Drabiniarz", "Taran, Petardier, piechota", "tylko Wóz", "piechota, Kot, Taran, Wóz wojenny",
+		"tylko piechota", "Taran, Petardier, piechota", "tylko Wóz", "piechota, Taran, Wóz wojenny",
 		"nie machiny bojowe, Wóz ani Petardier", "tylko machiny bez Balisty", "tylko piechota",
 		"tylko Górnik i Saper", "tylko konnica", "tylko Haubica"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
@@ -101,8 +100,8 @@ const MAX_WAYPOINTS := 3
 ## właścicielki; serwer: `begin_attack`). Ósemka to najwięcej kafelków na ekranie planu. Technologia U12
 ## i generałowie dodadzą po +1 później.
 const MAX_SQUADS_BY_AGE: Array[int] = [5, 6, 7, 8, 8, 8]
-## Najwięcej wpisów armii w jednej fali: oddziały z limitu epoki i Dobosze przy nich (#1091, ADR 0230).
-const MAX_WAVE_ENTRIES := 8 + BattleConfig.MAX_WAVE_DRUMMERS
+## Najwięcej wpisów armii w jednej fali: oddziały z limitu epoki i pomocnicy przy nich (#1343, ADR 0234).
+const MAX_WAVE_ENTRIES := 8 + BattleConfig.MAX_WAVE_HELPERS
 const NO_TARGET := Vector2i(-1, -1)
 ## Zakresy planu z serwera (#29), te same co w `private.check_plan` (migracja *_attack_replay.sql):
 ## START_VALUE_MAX = 600, RETREAT_MAX = 100, CELL_MAX = 63.
@@ -152,8 +151,8 @@ var orders: Array[Order] = []
 ## Wielkości fal, dla których ułożono rozkazy (ADR 0176): po zmianie składu refit zostawia rozkaz przy jego fali.
 ## Puste w starym zapisie: plan dotyczył wtedy samej 1. fali.
 var waves: Array[int] = []
-## Numery Doboszów (#1091) w armii, dla której ułożono rozkazy (refit).
-var drummers: Array[int] = []
+## Numery pomocników (#1343) w armii, dla której ułożono rozkazy (refit).
+var helpers: Array[int] = []
 ## Strona startu (AttackSide.Side) albo -1: domyślna (stare ataki z serwera mogą mieć inną).
 var side := -1
 ## Drugi start (#834, AttackSide.Side) albo -1: bez drugiego startu.
@@ -169,12 +168,12 @@ static func max_squads(age: int) -> int:
 ## albo atak sprzed fal) Vector2i.ZERO: bitwa bez rezerw, jak dotąd. Vector2i(-1, -1), gdy pola są złe albo armia
 ## łamie limity fal (1. fala 1..limit i nie większa niż armia, 2. fala do limitu), jak Battle.set_waves. Atak z 3
 ## albo 4 falami ma też wielkości fal `sizes_raw` (ADR 0172, sizes_ok); bez nich fale są najwyżej dwie. Z `units`
-## (rodzaj jednostek każdego oddziału) Dobosze nie liczą się do limitu, ale muszą stać przy oddziałach (drummers_ok).
+## (rodzaj jednostek każdego oddziału) pomocnicy nie liczą się do limitu, ale muszą stać przy oddziałach (helpers_ok).
 static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int, sizes_raw: Variant = null,
 		units: Array[int] = []) -> Vector2i:
 	var bad := Vector2i(-1, -1)
 	if front_raw == null and limit_raw == null:
-		return Vector2i.ZERO if sizes_raw == null and drummers_ok(units, [squads] as Array[int]) else bad
+		return Vector2i.ZERO if sizes_raw == null and helpers_ok(units, [squads] as Array[int]) else bad
 	var lim := _int_in(limit_raw, 1, MAX_SQUADS_BY_AGE[-1])
 	if lim < 1:
 		return bad
@@ -186,13 +185,13 @@ static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int, size
 	return Vector2i(front, lim) if _waves_fit(wave_list(squads, front), lim, units) else bad
 
 
-## Czy każda fala `sizes` mieści się w limicie oddziałów epoki `limit` bez Doboszów, a Dobosze stoją dobrze (drummers_ok).
+## Czy każda fala `sizes` mieści się w limicie oddziałów epoki `limit` bez pomocników, a pomocnicy stoją dobrze (helpers_ok).
 static func _waves_fit(sizes: Array[int], limit: int, units: Array[int]) -> bool:
 	for i in sizes.size():
 		var span := wave_span(sizes, i + 1)
 		if sizes[i] < 1 or slots_in(units, span.x, span.y) > limit:
 			return false
-	return drummers_ok(units, sizes)
+	return helpers_ok(units, sizes)
 
 
 ## Rodzaj jednostek każdego oddziału armii `army` ([[rodzaj, liczba], ...]), od oddziału 1.
@@ -208,33 +207,63 @@ static func is_drummer(unit: int) -> bool:
 	return BattleConfig.DRUMMERS.has(unit)
 
 
-## Czy oddział `squad` (od 1) armii `units` to Dobosz.
-static func drummer_at(units: Array[int], squad: int) -> bool:
-	return squad >= 1 and squad <= units.size() and is_drummer(units[squad - 1])
+## Czy `unit` w ataku pomaga oddziałowi, zamiast walczyć w swoim (#1343, ADR 0234).
+static func is_helper(unit: int) -> bool:
+	return BattleConfig.HELPERS.has(unit)
 
 
-## Ile miejsc w limicie epoki zajmują oddziały `first`..`last` armii `units`: Dobosz idzie przy swoim oddziale i miejsca
+## Czy pomocnik `helper` może iść przy oddziale z jednostkami `host` (-1: nieznany oddział, pasuje każdy): Drabiniarz przy
+## piechocie lekkiej i ciężkiej, Kot przy tych, których osłania (MANTLET_UNITS), a reszta przy ludziach, nie przy
+## RecruitmentConfig.PIECE_UNITS. Pomocnik nie ma własnego pomocnika. To samo sprawdza `begin_attack`.
+static func helper_fits(helper: int, host: int) -> bool:
+	if not is_helper(helper) or is_helper(host):
+		return false
+	if host < 0:
+		return true
+	if helper == UnitTypes.Unit.LADDERMAN:
+		var cls := UnitTypes.unit_class(host)
+		return cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY
+	if helper == UnitTypes.Unit.MANTLET:
+		return BattleConfig.MANTLET_UNITS.has(host)
+	return not RecruitmentConfig.PIECE_UNITS.has(host)
+
+
+## Czy oddział `squad` (od 1) armii `units` to pomocnik oddziału tuż przed nim. Dobosz zawsze; inny rodzaj z HELPERS bez
+## pasującego oddziału przed sobą jest zwykłym oddziałem. Takie armie mają tylko powtórki ataków sprzed ADR 0234: nowy
+## atak serwer przyjmuje z pomocnikami wyłącznie przy oddziałach.
+static func helper_at(units: Array[int], squad: int) -> bool:
+	if squad < 1 or squad > units.size():
+		return false
+	return is_drummer(units[squad - 1]) or (squad > 1 and helper_fits(units[squad - 1], units[squad - 2]))
+
+
+## Ile miejsc w limicie epoki zajmują oddziały `first`..`last` armii `units`: pomocnik idzie przy swoim oddziale i miejsca
 ## nie zajmuje. Ta sama liczba to numer oddziału `last` na kafelkach planu, gdy `first` zaczyna falę. Bez `units`
 ## wszystkie oddziały się liczą.
 static func slots_in(units: Array[int], first: int, last: int) -> int:
 	var n := 0
 	for squad in range(first, last + 1):
-		n += 0 if drummer_at(units, squad) else 1
+		n += 0 if helper_at(units, squad) else 1
 	return n
 
 
-## Czy Dobosze w armii `units` podzielonej na fale `sizes` stoją dobrze (ADR 0230): każdy zaraz za swoim oddziałem z tej
-## samej fali (ludzi, nie RecruitmentConfig.PIECE_UNITS), najwyżej jeden na oddział i BattleConfig.MAX_WAVE_DRUMMERS na falę. To samo sprawdza `begin_attack`.
-static func drummers_ok(units: Array[int], sizes: Array[int]) -> bool:
+## Czy pomocnicy w armii `units` podzielonej na fale `sizes` stoją dobrze (ADR 0234): najwyżej jeden na oddział,
+## BattleConfig.MAX_WAVE_HELPERS na falę, a wśród nich MAX_WAVE_DRUMMERS Doboszów, każdy zaraz za swoim oddziałem z tej samej
+## fali (helper_fits). To samo sprawdza `begin_attack`.
+static func helpers_ok(units: Array[int], sizes: Array[int]) -> bool:
 	for i in sizes.size():
 		var span := wave_span(sizes, i + 1)
 		var n := 0
+		var drums := 0
 		for squad in range(span.x, span.y + 1):
-			if not drummer_at(units, squad):
+			if not helper_at(units, squad):
 				continue
 			n += 1
-			if squad == span.x or drummer_at(units, squad - 1) or n > BattleConfig.MAX_WAVE_DRUMMERS \
-					or RecruitmentConfig.PIECE_UNITS.has(units[squad - 2]):
+			if is_drummer(units[squad - 1]):
+				drums += 1
+				if squad == span.x or not helper_fits(units[squad - 1], units[squad - 2]):
+					return false
+			if n > BattleConfig.MAX_WAVE_HELPERS or drums > BattleConfig.MAX_WAVE_DRUMMERS:
 				return false
 	return true
 
@@ -253,7 +282,7 @@ static func sizes_from(raw: Variant) -> Array[int]:
 
 
 ## Czy wielkości fal `sizes` (ADR 0172) pasują do armii z `squads` oddziałów: 3..ATTACK_WAVES fal po 1..`limit`
-## oddziałów (bez Doboszów, _waves_fit), pierwsza ma `front`, a razem dają całą armię. Dwie fale opisuje sam `front`.
+## oddziałów (bez pomocników, _waves_fit), pierwsza ma `front`, a razem dają całą armię. Dwie fale opisuje sam `front`.
 static func sizes_ok(sizes: Array[int], front: int, limit: int, squads: int, units: Array[int] = []) -> bool:
 	if sizes.size() < 3 or sizes.size() > BattleConfig.ATTACK_WAVES or sizes[0] != front:
 		return false
@@ -291,7 +320,7 @@ static func wave_span(waves: Array[int], wave: int) -> Vector2i:
 	return Vector2i(first, first + waves[wave - 1] - 1)
 
 
-## Numer oddziału `squad` w jego fali (od 1), taki jak na kafelku planu (ADR 0176); z `units` bez Doboszów (slots_in).
+## Numer oddziału `squad` w jego fali (od 1), taki jak na kafelku planu (ADR 0176); z `units` bez pomocników (slots_in).
 static func local_number(waves: Array[int], squad: int, units: Array[int] = []) -> int:
 	var wave := wave_at(waves, squad)
 	return slots_in(units, wave_span(waves, wave).x if wave > 0 else 1, squad)
@@ -352,13 +381,13 @@ func derived_order(squad: int, units: Array[int], front: int, second: bool) -> O
 
 
 ## Przenosi rozkazy na fale `sizes` (wave_list): oddział N fali W zostaje oddziałem N fali W, razem z partnerem i
-## startem po oddziale, a rozkaz oddziału, którego już nie ma, wypada. Partner spoza fali dostaje 0. Dobosze
-## (#1091) w `units` numeru nie mają, więc dodanie Dobosza nie przesuwa rozkazów na inny oddział.
+## startem po oddziale, a rozkaz oddziału, którego już nie ma, wypada. Partner spoza fali dostaje 0. Pomocnicy
+## (#1343) w `units` numeru nie mają, więc dodanie pomocnika nie przesuwa rozkazów na inny oddział.
 func refit(sizes: Array[int], units: Array[int] = []) -> void:
-	var drums: Array[int] = []
-	for squad in units.size():
-		if is_drummer(units[squad]):
-			drums.append(squad + 1)
+	var aides: Array[int] = []
+	for squad in range(1, units.size() + 1):
+		if helper_at(units, squad):
+			aides.append(squad)
 	var keep: Array[Order] = []
 	for o in orders:
 		var wave := wave_at(waves, o.squad) if not waves.is_empty() else 1
@@ -366,31 +395,31 @@ func refit(sizes: Array[int], units: Array[int] = []) -> void:
 			continue
 		var from := wave_span(waves, wave).x if not waves.is_empty() else 1
 		var to := wave_span(sizes, wave)
-		var squad := _moved(o.squad, from, to, drums)
+		var squad := _moved(o.squad, from, to, aides)
 		if squad == 0:
 			continue
 		o.squad = squad
-		o.escort = _moved(o.escort, from, to, drums)
+		o.escort = _moved(o.escort, from, to, aides)
 		if o.start == Start.AFTER_SQUAD:
-			o.start_value = _moved(o.start_value, from, to, drums)
+			o.start_value = _moved(o.start_value, from, to, aides)
 			if o.start_value == 0:
 				o.start = Start.NOW
 		keep.append(o)
 	orders = keep
 	waves = sizes.duplicate()
-	drummers = drums
+	helpers = aides
 
 
-## Nowy numer oddziału `squad` fali zaczętej od `from`: ten sam z kolei oddział fali `to`, bez Doboszów starego składu
-## (`drummers`) i nowego (`drums`); 0, gdy go nie ma.
-func _moved(squad: int, from: int, to: Vector2i, drums: Array[int]) -> int:
-	if squad < from or drummers.has(squad):
+## Nowy numer oddziału `squad` fali zaczętej od `from`: ten sam z kolei oddział fali `to`, bez pomocników starego składu
+## (`helpers`) i nowego (`aides`); 0, gdy go nie ma.
+func _moved(squad: int, from: int, to: Vector2i, aides: Array[int]) -> int:
+	if squad < from or helpers.has(squad):
 		return 0
 	var left := 0
 	for i in range(from, squad + 1):
-		left += 0 if drummers.has(i) else 1
+		left += 0 if helpers.has(i) else 1
 	for i in range(to.x, to.y + 1):
-		left -= 0 if drums.has(i) else 1
+		left -= 0 if aides.has(i) else 1
 		if left == 0:
 			return i
 	return 0
@@ -406,17 +435,17 @@ func order_for(squad: int) -> Order:
 ## Czy jednostka `unit` umie wykonać manewr `m`: Ostrzał tylko z zasięgiem co najmniej
 ## BattleConfig.RANGED_MIN_RANGE i bez salwy (Hajduk po salwie walczy wręcz, #961), Podpalenie tylko Podpalacz
 ## (tylko on rozpala ogień), Drabiny piechota
-## lekka i ciężka oraz Drabiniarz (#105: idzie ze wspinającymi się i skraca im wspinanie), Fałszywy atak bez
+## lekka i ciężka, Fałszywy atak bez
 ## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran, Petardier (#1262)
 ## i piechota w osłonie, Oskrzydlenie każdy poza Taranem i Petardierem (ten nie robi też Fałszywego ataku),
-## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran, Wybicie wyłomu Perriera, Mangonela
+## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Taran, Wybicie wyłomu Perriera, Mangonela
 ## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458),
 ## Podkop tylko Górnik (#460) i Saper (#1261), Na machiny tylko konnica (#692).
-## Wóz umie tylko Tabor i tylko on go umie. Cyrulik (#470) i Dobosz (#1091) umieją tylko Szturm frontalny: idą za swoimi.
+## Wóz umie tylko Tabor i tylko on go umie. Pomocnik (#1343) idzie za swoim oddziałem i manewru nie ma.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
 		return unit == UnitTypes.Unit.WAGON and m == Manoeuvre.CONVOY
-	if BattleConfig.HEALERS.has(unit) or is_drummer(unit):
+	if is_helper(unit):
 		return m == Manoeuvre.FRONTAL
 	var cls := UnitTypes.unit_class(unit)
 	var infantry := cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY
@@ -428,11 +457,11 @@ static func unit_can(m: int, unit: int) -> bool:
 		Manoeuvre.FLANK:
 			return unit != UnitTypes.Unit.RAM and not BattleConfig.PETARDIERS.has(unit)
 		Manoeuvre.LADDERS:
-			return infantry or unit == UnitTypes.Unit.LADDERMAN
+			return infantry
 		Manoeuvre.RAM_GATE:
 			return infantry or unit == UnitTypes.Unit.RAM or BattleConfig.PETARDIERS.has(unit)
 		Manoeuvre.COVER:
-			return infantry or unit == UnitTypes.Unit.MANTLET or unit == UnitTypes.Unit.RAM or unit == COVER_WAGON
+			return infantry or unit == UnitTypes.Unit.RAM or unit == COVER_WAGON
 		Manoeuvre.FEINT:
 			return unit != UnitTypes.Unit.RAM and not BattleConfig.ARTILLERY.has(unit) \
 					and not BattleConfig.SIEGE_TOWERS.has(unit) and not BattleConfig.PETARDIERS.has(unit)
@@ -455,9 +484,9 @@ static func uses_escort(m: int) -> bool:
 
 
 ## Czy oddział z jednostkami `unit` (-1: nieznana) może być oddziałem `escort` manewru `m`: Wieża oblężnicza
-## wskazuje tylko oddział z Wieżą, Osłona każdy poza Doboszem (#1091), który idzie przy innym oddziale.
+## wskazuje tylko oddział z Wieżą, Osłona każdy poza pomocnikiem (#1343), który idzie przy innym oddziale.
 static func escort_fits(m: int, unit: int) -> bool:
-	return not is_drummer(unit) and (m != Manoeuvre.SIEGE or unit < 0 or BattleConfig.SIEGE_TOWERS.has(unit))
+	return not is_helper(unit) and (m != Manoeuvre.SIEGE or unit < 0 or BattleConfig.SIEGE_TOWERS.has(unit))
 
 
 ## Manewr nowego rozkazu dla jednostki `unit`: Tabor dla Wozu, inaczej Szturm frontalny.
@@ -580,10 +609,10 @@ func _waits_in_cycle(squad: int) -> bool:
 
 
 ## Technologia manewru `m` dla oddziału z jednostkami `unit` (-1: nieznana jednostka): MANOEUVRE_TECH, a Osłona
-## Kota i Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0046), a Osłona Wozem bojowym A25 Tabor wozowy
+## Tarana wymaga tylko A6 Taran okuty zamiast A21 (#105, ADR 0046), a Osłona Wozem bojowym A25 Tabor wozowy
 ## (#627, ADR 0080). Tę samą regułę ma serwer (`private.plan_techs_problem`, migracja `*_war_wagon.sql`).
 static func manoeuvre_tech(m: int, unit: int = -1) -> String:
-	if m == Manoeuvre.COVER and COVER_ENGINES.has(unit):
+	if m == Manoeuvre.COVER and unit == UnitTypes.Unit.RAM:
 		return COVER_ENGINE_TECH
 	if m == Manoeuvre.COVER and unit == COVER_WAGON:
 		return COVER_WAGON_TECH
@@ -621,8 +650,8 @@ func to_dict() -> Dictionary:
 	var out := {"orders": list}
 	if not waves.is_empty():
 		out["waves"] = waves.duplicate()  # tylko w zapisie gry: serwer dostaje same rozkazy (to_server)
-	if not drummers.is_empty():
-		out["drummers"] = drummers.duplicate()  # jak waves (#1091)
+	if not helpers.is_empty():
+		out["helpers"] = helpers.duplicate()  # jak waves (#1343)
 	if side2 >= 0:
 		out["side2"] = side2  # drugi start (#834) tylko po wyborze
 	return out
@@ -775,11 +804,11 @@ static func from_dict(d: Dictionary) -> AttackPlan:
 	var p := AttackPlan.new()
 	p.side2 = maxi(-1, side_from(d.get("side2")))
 	p.waves = _saved_waves(d.get("waves"))
-	var drums: Variant = d.get("drummers")
-	for v: Variant in drums as Array if drums is Array else []:
+	var aides: Variant = d.get("helpers")
+	for v: Variant in aides as Array if aides is Array else []:
 		var squad := _int_in(v, 1, BattleConfig.ATTACK_WAVES * MAX_WAVE_ENTRIES)
-		if squad > 0 and not p.drummers.has(squad):
-			p.drummers.append(squad)
+		if squad > 0 and not p.helpers.has(squad):
+			p.helpers.append(squad)
 	for e: Variant in d.get("orders", []) as Array:
 		if not e is Dictionary:
 			continue
