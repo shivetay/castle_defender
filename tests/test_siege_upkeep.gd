@@ -99,6 +99,20 @@ func test_castle_row_carries_unpaid() -> bool:
 	return true
 
 
+## Koszt przycisku Opłać (#1327) jak w `private.siege_unpaid_cost`: doba za nieopłacone sztuki, które zamek jeszcze ma.
+func test_unpaid_cost() -> bool:
+	var rec := Recruitment.new()
+	rec.add_squad(U.RAM, 3)
+	rec.add_squad(U.TREBUCHET, 1)
+	assert_eq(SiegeUpkeep.unpaid_cost(rec), 0, "wszystko opłacone")
+	rec.siege_unpaid = {U.RAM: 2, U.TREBUCHET: 1}
+	assert_eq(SiegeUpkeep.unpaid_cost(rec), 5, "2 × 1 + 1 × 3")
+	assert_eq(SiegeUpkeep.unpaid_count(rec), 3, "3 sztuki stoją")
+	rec.siege_unpaid = {U.TREBUCHET: 2, U.MANGONEL: 1}
+	assert_eq(SiegeUpkeep.unpaid_cost(rec), 3, "straconych machin się nie opłaca")
+	return true
+
+
 func test_info_line_for_gold() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
 	var amounts: Array[int] = [0, 0, 0, 40]

@@ -952,7 +952,8 @@ static func siege_upkeep_entry() -> Entry:
 			% [SiegeUpkeep.SMALL_GOLD, _join(_names(SiegeUpkeep.SMALL)), SiegeUpkeep.BIG_GOLD, _join(_names(SiegeUpkeep.BIG))])
 	e.body.append(Lang.t("Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper i Petardier nie płacą.")
 			% SiegeUpkeep.MAX_DAYS)
-	e.body.append(Lang.t("Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku, aż opłacisz kolejną dobę."))
+	e.body.append(Lang.t("Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku."))
+	e.body.append(Lang.t("Gdy zdobędziesz złoto, dotknij Opłać na Składzie wyprawy: zapłacisz za jedną dobę nieopłaconych machin i od razu mogą iść. Bez tego czekają na opłatę następnej doby."))
 	e.body.append(Lang.t("Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku."))
 	return e
 

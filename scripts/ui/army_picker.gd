@@ -19,8 +19,10 @@ extends Node2D
 signal confirmed(waves: Array, tent: bool)
 signal closed
 signal hint(message: String)
+## Opłać nieopłacone machiny (#1327): złoto odejmuje serwer.
+signal pay_requested
 
-enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, ROW = 100 }
+enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, PAY = 12, ROW = 100 }
 
 const TITLE := "Skład wyprawy"
 const COLS := 2
@@ -28,6 +30,11 @@ const COLS := 2
 const TENT_GAIN := "wróci %d%% rannych"
 const TENT_MISSING := "brak, zrób w Szpitalu"
 const TENT_MISSING_HINT := "Namiot medyka szkolisz w Szpitalu"
+## Wiersz nieopłaconych machin (#1327) pod listą, nad namiotem: ile ich stoi i przycisk z kosztem w złocie.
+const UNPAID_LABEL := "Nieopłacone machiny: %d"
+const PAY_LABEL := "Opłać"
+const PAY_SHORT_HINT := "Za mało złota, potrzeba %d"
+const PAY_PAD := 10
 const TILE_H := 16
 const GAP := 3
 ## Zakładki fal nad panelem, przy prawej krawędzi: wysokość celu dotyku i odstęp tekstu od ramki. Na lewo od nich
@@ -55,6 +62,10 @@ const GAP_HINT := "Fala %d jest pusta: dodaj do niej oddział"
 const FULL_HINT := "Fala %d pełna: najpierw wyjmij z niej oddział"
 
 var recruitment: Recruitment
+## Zapas złota na opłatę machin (#1327).
+var economy: Economy
+## Prośba o opłatę jest w drodze: przycisk czeka na odpowiedź serwera.
+var paying := false
 ## Oddziały do wyboru (id w kolejności zamku).
 var ids: Array[int] = []
 ## Te same oddziały w kolejności kafelków (_select_wave).
@@ -134,10 +145,9 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return Rect2(left - PANEL_OUT, PANEL_TOP, right - left + 2 * PANEL_OUT, Hud.row_y(view) - 3 - PANEL_TOP)
 
 
-## Dół listy kafelków; z wierszem namiotu (`with_tent`, #642) lista kończy się nad nim.
-static func list_bottom(view: Vector2, with_tent: bool = false) -> float:
-	var bottom := Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2
-	return bottom - TILE_H - GAP if with_tent else bottom
+## Dół listy kafelków; lista kończy się nad `footers` wierszami na dole panelu (namiot #642, machiny #1327).
+static func list_bottom(view: Vector2, footers: int = 0) -> float:
+	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2 - footers * (TILE_H + GAP)
 
 
 ## Wiersz namiotu medyka na dole panelu, na całą szerokość treści.
@@ -145,9 +155,20 @@ static func tent_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return Rect2(left, list_bottom(view) - TILE_H, right - left, TILE_H)
 
 
+## Wiersz nieopłaconych machin (#1327): na dole panelu, a z wierszem namiotu (`with_tent`) nad nim.
+static func unpaid_rect(view: Vector2, left: float, right: float, with_tent: bool) -> Rect2:
+	return Rect2(left, list_bottom(view, 1 if with_tent else 0) - TILE_H, right - left, TILE_H)
+
+
+## Przycisk Opłać przy prawej krawędzi wiersza machin `row`, na szerokość napisu z kosztem `cost`.
+static func pay_rect(row: Rect2, cost: int) -> Rect2:
+	var w := PixelUi.cost_button_width(Lang.t(PAY_LABEL), cost) + PAY_PAD
+	return Rect2(row.end.x - w, row.position.y, w, row.size.y)
+
+
 ## Ile rzędów kafelków mieści panel.
-static func rows_fit(view: Vector2, with_tent: bool = false) -> int:
-	return maxi(1, int((list_bottom(view, with_tent) - LIST_Y + GAP) / (TILE_H + GAP)))
+static func rows_fit(view: Vector2, footers: int = 0) -> int:
+	return maxi(1, int((list_bottom(view, footers) - LIST_Y + GAP) / (TILE_H + GAP)))
 
 
 ## Rzędy kafelków przy `n` oddziałach.
@@ -170,8 +191,8 @@ static func up_rect(right: float) -> Rect2:
 	return Rect2(right - ARROW, LIST_Y, ARROW, ARROW)
 
 
-static func down_rect(view: Vector2, right: float, with_tent: bool = false) -> Rect2:
-	return Rect2(right - ARROW, list_bottom(view, with_tent) - ARROW, ARROW, ARROW)
+static func down_rect(view: Vector2, right: float, footers: int = 0) -> Rect2:
+	return Rect2(right - ARROW, list_bottom(view, footers) - ARROW, ARROW, ARROW)
 
 
 static func next_rect(view: Vector2, right: float) -> Rect2:
@@ -206,9 +227,9 @@ static func order_text(n: int) -> String:
 
 
 ## Cel dotyku w punkcie `p` przy `shown` widocznych kafelkach, `total` oddziałach na liście i limicie epoki `limit`
-## (zakładki).
+## (zakładki). `unpaid`: koszt opłaty machin (#1327) albo 0 bez wiersza machin.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, total: int,
-		limit: int = 1, with_tent: bool = false) -> int:
+		limit: int = 1, with_tent: bool = false, unpaid: int = 0) -> int:
 	for i in BattleConfig.ATTACK_WAVES:
 		if tab_rect(i, right, limit).has_point(p):
 			return Target.TAB + i
@@ -218,10 +239,13 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 		return Target.CLOSE
 	if with_tent and tent_rect(view, left, right).has_point(p):
 		return Target.TENT
-	var scroll := row_count(total) > rows_fit(view, with_tent)
+	if unpaid > 0 and pay_rect(unpaid_rect(view, left, right, with_tent), unpaid).has_point(p):
+		return Target.PAY
+	var footers := footer_count(with_tent, unpaid)
+	var scroll := row_count(total) > rows_fit(view, footers)
 	if scroll and up_rect(right).has_point(p):
 		return Target.UP
-	if scroll and down_rect(view, right, with_tent).has_point(p):
+	if scroll and down_rect(view, right, footers).has_point(p):
 		return Target.DOWN
 	for i in shown:
 		if tile_rect(left, right, i, scroll).has_point(p):
@@ -293,9 +317,28 @@ func _select_wave(wave: int) -> void:
 			rows_order.append_array(waves[i] as Array)
 
 
+## Ile wierszy stoi pod listą: namiot i nieopłacone machiny (koszt `unpaid` > 0).
+static func footer_count(with_tent: bool, unpaid: int) -> int:
+	return (1 if with_tent else 0) + (1 if unpaid > 0 else 0)
+
+
+## Koszt opłaty nieopłaconych machin (#1327); 0, gdy żadna nie stoi.
+func unpaid_cost() -> int:
+	return SiegeUpkeep.unpaid_cost(recruitment) if recruitment != null else 0
+
+
+## Czy złota starcza na opłatę machin.
+func can_pay() -> bool:
+	return economy != null and economy.amounts[EconomyConfig.Res.GOLD] >= unpaid_cost()
+
+
+func _footers() -> int:
+	return footer_count(tents >= 0, unpaid_cost())
+
+
 ## Oddziały w widocznych rzędach.
 func page_ids() -> Array[int]:
-	var fit := rows_fit(_view(), tents >= 0)
+	var fit := rows_fit(_view(), _footers())
 	first_row = clampi(first_row, 0, max_first_row(rows_order.size(), fit))
 	var from := first_row * COLS
 	return rows_order.slice(from, mini(from + fit * COLS, rows_order.size()))
@@ -361,10 +404,15 @@ func _activate(t: int) -> void:
 	elif t == Target.UP:
 		first_row = maxi(0, first_row - 1)
 	elif t == Target.DOWN:
-		first_row = mini(max_first_row(rows_order.size(), rows_fit(_view(), tents >= 0)), first_row + 1)
+		first_row = mini(max_first_row(rows_order.size(), rows_fit(_view(), _footers())), first_row + 1)
 	elif t == Target.TENT:
 		tent = tents > 0 and not tent
 		hint.emit(Lang.t(HINT) if tents > 0 else Lang.t(TENT_MISSING_HINT))
+	elif t == Target.PAY:
+		if not can_pay():
+			hint.emit(Lang.t(PAY_SHORT_HINT) % unpaid_cost())
+		elif not paying:
+			pay_requested.emit()
 	elif t == Target.NEXT:
 		if can_confirm():
 			visible = false
@@ -393,7 +441,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, view, content_left, content_right, page_ids().size(), rows_order.size(),
-			limits[0], tents >= 0)
+			limits[0], tents >= 0, unpaid_cost())
 	if touch.pressed:
 		_pressed = t
 		queue_redraw()
@@ -419,7 +467,7 @@ func _draw() -> void:
 		PixelUi.tab(self, tab_rect(i, content_right, limits[0]), tab_label(i, (waves[i] as Array).size(), limits[0]),
 				age, i == active, _pressed == Target.TAB + i)
 	var rows := page_ids()
-	var scroll := row_count(rows_order.size()) > rows_fit(view, tents >= 0)
+	var scroll := row_count(rows_order.size()) > rows_fit(view, _footers())
 	for i in rows.size():
 		var s := recruitment.squad(rows[i]) if recruitment != null else null
 		if s != null:
@@ -428,6 +476,8 @@ func _draw() -> void:
 		_draw_scroll(view, age)
 	if tents >= 0:
 		_draw_tent(tent_rect(view, content_left, content_right), age)
+	if unpaid_cost() > 0:
+		_draw_unpaid(unpaid_rect(view, content_left, content_right, tents >= 0), age)
 	if recruitment != null:
 		_draw_totals(view)
 	var next := next_rect(view, content_right)
@@ -498,6 +548,18 @@ func _draw_tent(r: Rect2, age: int) -> void:
 	PixelFont.draw_right(self, r.end.x - 4, text_y, count_text(tents), Palette.THATCH[2])
 
 
+## Wiersz nieopłaconych machin (#1327): ikona machiny, ile sztuk stoi i przycisk Opłać z kosztem i monetą.
+func _draw_unpaid(r: Rect2, age: int) -> void:
+	PixelUi.frame(self, r, age, false, true)
+	var unit := int(SiegeUpkeep.unpaid_owned(recruitment).keys()[0])
+	PixelIcons.draw_unit_badge(self, r.position + Vector2(4, floorf((r.size.y - PixelIcons.SIZE) / 2.0)), unit)
+	PixelFont.draw_text(self, Vector2(r.position.x + BADGE_X, r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)),
+			Lang.t(UNPAID_LABEL) % SiegeUpkeep.unpaid_count(recruitment), Palette.INK)
+	var cost := unpaid_cost()
+	PixelUi.cost_button(self, pay_rect(r, cost), Lang.t(PAY_LABEL), cost, EconomyConfig.Res.GOLD, age,
+			_pressed == Target.PAY, paying or not can_pay(), not can_pay())
+
+
 ## Suma wszystkich fal pod panelem: miecz i ludzie, ikona Wojska i miejsca, jabłko i żywność; pełny limit na czerwono.
 func _draw_totals(view: Vector2) -> void:
 	var sum := totals(recruitment, waves)
@@ -522,14 +584,14 @@ func _draw_totals(view: Vector2) -> void:
 ## Strzałki i pasek przewijania przy prawym brzegu listy (jak Kolejka).
 func _draw_scroll(view: Vector2, age: int) -> void:
 	var up := up_rect(content_right)
-	var down := down_rect(view, content_right, tents >= 0)
+	var down := down_rect(view, content_right, _footers())
 	PixelUi.framed_arrow_button(self, up, Vector2i.UP, age, _pressed == Target.UP)
 	PixelUi.framed_arrow_button(self, down, Vector2i.DOWN, age, _pressed == Target.DOWN)
 	var x := floorf(up.get_center().x - SCROLLBAR_W / 2.0)
 	var top := up.end.y + 2
 	var h := down.position.y - 2 - top
 	draw_rect(Rect2(x, top, SCROLLBAR_W, h), PixelUi.frame_ramp(age)[0])
-	var fit := rows_fit(view, tents >= 0)
+	var fit := rows_fit(view, _footers())
 	var total := row_count(rows_order.size())
 	var thumb := maxi(4, int(h) * fit / total)
 	var y := top + (h - thumb) * first_row / maxi(1, max_first_row(rows_order.size(), fit))

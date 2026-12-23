@@ -132,9 +132,13 @@ static func insert_body(player_id: String, map_seed: int, save_version: int, dat
 	}
 
 
-## Treść UPDATE: bez `map_seed` i bez `revision` (te ustala serwer / są niedostępne).
-static func update_body(save_version: int, data: Dictionary) -> Dictionary:
-	return {"save_version": save_version, "data": data}
+## Treść UPDATE: bez `map_seed` i bez `revision` (te ustala serwer / są niedostępne). `pay_siege` (#1327): prośba
+## o opłatę nieopłaconych machin; bez niej pola nie ma, więc zwykły zapis przechodzi też na serwerze bez tej kolumny.
+static func update_body(save_version: int, data: Dictionary, pay_siege: bool = false) -> Dictionary:
+	var body := {"save_version": save_version, "data": data}
+	if pay_siege:
+		body["siege_pay"] = true
+	return body
 
 
 ## Ścieżka REST do własnego wiersza zamku (filtr po `player_id`).

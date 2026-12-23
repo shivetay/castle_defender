@@ -232,10 +232,10 @@ func test_picker_row() -> bool:
 	p.free()
 	var row := ArmyPicker.tent_rect(view, left, right)
 	assert_true(ArmyPicker.panel_rect(view, left, right).grow(-PixelUi.PANEL_BORDER).encloses(row), "wiersz w panelu")
-	var fit := ArmyPicker.rows_fit(view, true)
+	var fit := ArmyPicker.rows_fit(view, 1)
 	assert_true(fit >= 3, "zostają co najmniej 3 rzędy oddziałów")
 	assert_true(not ArmyPicker.tile_rect(left, right, fit * ArmyPicker.COLS - 1).intersects(row), "kafelki nad wierszem")
-	assert_true(not ArmyPicker.down_rect(view, right, true).intersects(row), "strzałka nad wierszem")
+	assert_true(not ArmyPicker.down_rect(view, right, 1).intersects(row), "strzałka nad wierszem")
 	assert_eq(ArmyPicker.target_at(row.get_center(), view, left, right, 1, 1, 2, true), ArmyPicker.Target.TENT, "cel dotyku")
 	assert_true(ArmyPicker.target_at(row.get_center(), view, left, right, 1, 1, 2) != ArmyPicker.Target.TENT,
 			"bez wiersza bez celu")

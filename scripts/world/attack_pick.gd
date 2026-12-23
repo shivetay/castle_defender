@@ -20,7 +20,7 @@ const LIMIT_MESSAGES: Dictionary = {
 	Limit.ARMY: "Limit armii: odznacz inny oddział",
 	Limit.FOOD: "Brak żywności: odznacz inny oddział",
 	Limit.LEGACY: "Najwyżej 1 oddział dziedzictwa",
-	Limit.UNPAID: "Machina nieopłacona: brak złota",
+	Limit.UNPAID: "Machina nieopłacona: najpierw Opłać",
 }
 ## Zabezpieczenie zapisu: więcej id (w jednej liście) nie wczytujemy.
 const MAX_IDS := 64

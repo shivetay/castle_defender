@@ -128,6 +128,7 @@ func test_siege_upkeep_entry() -> bool:
 	assert_true(text.contains("3 za sztukę (Mangonela"), "duże po 3")
 	assert_true(text.contains("najwyżej za 7 dób"), "limit dób")
 	assert_true(text.contains("nie idzie do ataku, ale broni"), "nieopłacona broni")
+	assert_true(text.contains("dotknij Opłać na Składzie wyprawy"), "opłata na żądanie (#1327)")
 	assert_eq(e.age, -1, "bez epoki")
 	var units := WikiText.entries(S.UNITS)
 	assert_true(_text(_find(units, UnitTypes.unit_name(UnitTypes.Unit.TREBUCHET))).contains(WikiText.SIEGE_UNIT_TEXT),
