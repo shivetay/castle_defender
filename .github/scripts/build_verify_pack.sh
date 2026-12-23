@@ -63,16 +63,17 @@ no_errors "$log_dir/verify_pack_check.log"
 grep -qx "sim_version=${sim_version}" "$log_dir/verify_pack_check.log" \
 	|| { echo "Pack nie zgłasza sim_version=${sim_version}"; exit 1; }
 
-# 2) Fikstura z testów: job i wynik VerifyJob policzony ze źródeł.
+# 2) Fikstura z testów: joby (zwykła bitwa i artyleria epoki VI, #1089) i wyniki VerifyJob policzone ze źródeł.
 timeout 120 "$GODOT" --headless --path . --script res://tests/verify_pack_fixture.gd -- --dir "$work" \
 	>"$log_dir/verify_pack_fixture.log" 2>&1
 no_errors "$log_dir/verify_pack_fixture.log"
 
-# 3) Ten sam job w packu, tak jak woła go worker.py.
-timeout 120 "$GODOT" --headless --main-pack "$pack" -- --job "$work/job.json" --out "$work/out.json" \
-	>"$log_dir/verify_pack_job.log" 2>&1
-no_errors "$log_dir/verify_pack_job.log"
-python3 - "$work/expected.json" "$work/out.json" <<'EOF'
+# 3) Te same joby w packu, tak jak woła je worker.py.
+for suffix in "" _artillery; do
+	timeout 120 "$GODOT" --headless --main-pack "$pack" -- --job "$work/job$suffix.json" --out "$work/out$suffix.json" \
+		>"$log_dir/verify_pack_job$suffix.log" 2>&1
+	no_errors "$log_dir/verify_pack_job$suffix.log"
+	python3 - "$work/expected$suffix.json" "$work/out$suffix.json" <<'EOF'
 import json
 import sys
 
@@ -86,3 +87,4 @@ if got != expected:
     sys.exit(1)
 print(f"pack = źródło: checksum {got['checksum']}, {got['percent']}%, ticks {got['ticks']}")
 EOF
+done
