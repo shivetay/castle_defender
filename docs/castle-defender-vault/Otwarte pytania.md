@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Pomocnicy oddziałów (23.12.2026, #1343): Drabiniarz, Cyrulik, Cieśla, Kopacz i Kot idą w ataku jak Dobosz, po jednym przy oddziale, najwyżej 4 na falę (2 Doboszów), poza limitem oddziałów; Żagwiarz i inni, którzy sami zadają obrażenia, zostają oddziałami; obrona bez zmian (liczby tymczasowe). [[ADR/0234-pomocnicy-oddzialow|ADR 0234]].
 - Ochrona zapasów (23.12.2026, #1086, #609): G11 chroni 65%, Magazyn kazamatowy (G16, jeden na zamek) 70–78%, reklama 60%; liczy się najwyższa, bez sumowania, z kopii zamku ze startu ataku; reklama znika, gdy zamek chroni co najmniej tyle (liczby tymczasowe). [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy|ADR 0233]].
 - Sztab (23.12.2026, #1086): 2×2, jeden na zamek, od VI.1 bez technologii; szkoli Dobosza i bada Specjalne epoki VI, bez aktywnych rozkazów w oblężeniu (liczby tymczasowe). [[ADR/0231-sztab-szkoli-dobosza-i-bada-specjalne|ADR 0231]].
 - Dobosz (23.12.2026, #1091): szkoli go Sztab ([[ADR/0231-sztab-szkoli-dobosza-i-bada-specjalne|ADR 0231]]), przydziela się go do oddziału na Składzie wyprawy, 1 na oddział i 2 na falę, poza limitem oddziałów; aura 3 kratki daje +20% szybkości ataku i bieżącego morale, nie działa na machiny i nie zawraca uciekających; tylko atak (liczby tymczasowe). [[ADR/0230-dobosz-aura-bebna-i-przydzial-do-oddzialu|ADR 0230]].

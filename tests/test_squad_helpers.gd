@@ -239,3 +239,20 @@ func test_choice_panel_layout() -> bool:
 			assert_true(PixelFont.text_width(ArmyPicker.no_free_text(unit)) <= 312, "komunikat: %s" % ArmyPicker.no_free_text(unit))
 	TranslationServer.set_locale("pl")
 	return true
+
+
+## Cyrulik sam przy oddziale leczy o HELPER_HEAL_HP na sekundę, a obrońca dalej o HEAL_HP.
+func test_barber_heals_more_as_helper() -> bool:
+	assert_eq(BattleConfig.HELPER_HEAL_HP, 10, "decyzja właścicielki z symulacji")
+	var b := _battle([[U.HALBERDIER, 1], [U.BARBER_SURGEON, 1]], 1343, [[U.BARBER_SURGEON, 1]])
+	var man := _of(b, 1)
+	var healer := _of(b, 2)
+	_put(man, 32, 50)
+	_put(healer, 33, 50)
+	man.hp = 5
+	b._healers_act()
+	assert_eq(man.hp, 15, "pomocnik leczy o 10")
+	for f in b.fighters:
+		if f.side == SIDE.DEFENDER:
+			assert_eq(b.heal_of(f), BattleConfig.HEAL_HP, "w obronie bez zmian")
+	return true

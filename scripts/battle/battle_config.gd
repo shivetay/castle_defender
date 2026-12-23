@@ -260,7 +260,7 @@ const HEALERS: Array[int] = [UnitTypes.Unit.BARBER_SURGEON]
 const HEAL_EVERY_S := 1
 const HEAL_HP := 3
 ## Cyrulik jako pomocnik w ataku (#1343) jest sam, więc leczy o tyle. TYMCZASOWE.
-const HELPER_HEAL_HP := 3
+const HELPER_HEAL_HP := 10
 ## Cyrulik obrońcy idący za swoimi staje tyle kratek od nich.
 const HEALER_FOLLOW_CELLS := 1
 ## Pomocnicy oddziałów (#1343, ADR 0234), tylko w ataku: w armii pomocnik stoi sam (1 jednostka) zaraz za swoim oddziałem,

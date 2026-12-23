@@ -503,6 +503,9 @@ func test_class_entries() -> bool:
 		assert_true(_text(_find(classes, pair[0] as String)).contains(pair[1] as String), "hasło %s" % pair[0])
 	assert_true(_text(_find(classes, "Kolumna szturmowa")).contains("wyższym morale"), "hasło Kolumna szturmowa")
 	assert_true(_text(_find(classes, "Bęben w bitwie")).contains(UnitTypes.unit_name(U.DRUMMER)), "hasło Bęben w bitwie (#1091)")
+	var helpers := _text(_find(classes, "Pomocnicy oddziałów"))
+	for unit: int in BattleConfig.HELPERS:
+		assert_true(helpers.contains(UnitTypes.unit_name(unit)), "hasło Pomocnicy oddziałów: %s (#1343)" % UnitTypes.unit_name(unit))
 	var hunt := _text(_find(classes, "Pościg za strzelcami"))
 	assert_true(hunt.contains(UnitTypes.unit_name(U.UHLAN)) and hunt.contains(UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN)), "hasło Pościg za strzelcami (#1088)")
 	var harrier := _text(_find(classes, "Strzał w ruchu"))
