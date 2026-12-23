@@ -235,7 +235,7 @@ func test_same_seed_same_battle() -> bool:
 func test_server_tables_and_version_gate() -> bool:
 	assert_eq(BattleConfig.PETARDIER_SIM_VERSION, 2900, "wydanie 0.29.0")
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_true(sql.contains("UNIT_COUNT = %d" % UnitTypes.count()) and sql.contains("as $$ select 60 $$"), "60 rodzajów")
+	assert_true(sql.contains("UNIT_COUNT = %d" % (U.PETARDIER + 1)) and sql.contains("as $$ select 60 $$"), "60 rodzajów")
 	assert_true(sql.contains("\"A32\": [4, [\"A16\"]]"), "A32 w drzewku serwera")
 	assert_true(sql.contains("[4, \"A32\", %d]]" % K.FORGE), "reguła: epoka V, A32, Kuźnia")
 	assert_true(sql.contains("between 0 and %d" % U.PETARDIER), "siła obrony zna Petardiera")

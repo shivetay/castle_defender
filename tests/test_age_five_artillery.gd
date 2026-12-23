@@ -105,7 +105,7 @@ func test_stats_and_costs() -> bool:
 		for other in UnitTypes.count():
 			assert_true(other == u or PixelIcons.UNITS[u] != PixelIcons.UNITS[other], "%s: własna ikona" % e[0])
 	assert_true(TechTree.effect("A14").contains("Moździerz i Kartauna"), "A14 mówi o nowych działach")
-	assert_eq([UnitTypes.SHORT_NAMES.size(), UnitTypes.ROLES.size(), PixelIcons.UNITS.size()], [60, 60, 60], "tabele znają nowe działa (od #1261 też Sapera, od #1262 Petardiera)")
+	assert_eq([UnitTypes.SHORT_NAMES.size(), UnitTypes.ROLES.size(), PixelIcons.UNITS.size()], [62, 62, 62], "tabele znają nowe działa (od #1261 też Sapera, od #1262 Petardiera, od #1088 Ułana i Kirasjera)")
 	return true
 
 

@@ -12,7 +12,7 @@ func _plain(b: Battle, f: Battle.Fighter) -> Battle.Fighter:
 	var extra := BattleConfig.DEFENDER_AGGRO_EXTRA if f.side == Battle.Side.DEFENDER else BattleConfig.AGGRO_EXTRA
 	var sight := (b.range_of(f) + extra) * BattleConfig.SUB
 	var sniper := BattleConfig.SNIPER_UNITS.has(f.unit)
-	var harrier := BattleConfig.MOUNTED_SHOOTERS.has(f.unit)  # Strzelec konny (#624): strzelcy w polu widzenia
+	var harrier := BattleConfig.SHOOTER_HUNTERS.has(f.unit)  # Strzelec konny (#624) i Ułan (#1088): strzelcy w polu widzenia
 	var reach := maxi(1, b.range_of(f)) * BattleConfig.SUB if sniper else sight
 	var blind := b.min_range_of(f) * BattleConfig.SUB
 	var walls := f.climbed or b.range_of(f) >= BattleConfig.RANGED_MIN_RANGE

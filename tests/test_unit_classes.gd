@@ -8,8 +8,8 @@ const C := RecruitmentConfig.UnitClass
 
 
 func test_mvp_units_and_their_classes() -> bool:
-	assert_eq(UnitTypes.count(), 60,
-			"13 jednostek MVP (Plan MVP), Kmieć epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz wojenny (#627), Rycerz (#469), Harcownik (#817), Hajduk (#961), Gwardzista (#962), Muszkieter (#963), Strzelec wyborowy (#964), Cyrulik (#470), Fizylier, Woltyżer i Grenadier (#1087), artyleria epoki VI (#1089), Namiot medyka (#642), Strzelec konny (#624), Husarz (#1254), Rajtar (#965), Dragon (#1255), Moździerz i Kartauna (#1260), Saper (#1261), Petardier (#1262)")
+	assert_eq(UnitTypes.count(), 62,
+			"13 jednostek MVP (Plan MVP), Kmieć epoki I, Zwiadowca (#92), Wóz (#235), Pawężnik i Halabardnik (#466), Kusznik (#467), Puklerznik (#468), Cieśla, Drabiniarz i Kot (#105), artyleria, Wieża oblężnicza i Górnik (#105), Pikinier i Hakownik (#622), Drab (#623), Ogniomistrz (#625), działa epoki IV (#626), Wóz wojenny (#627), Rycerz (#469), Harcownik (#817), Hajduk (#961), Gwardzista (#962), Muszkieter (#963), Strzelec wyborowy (#964), Cyrulik (#470), Fizylier, Woltyżer i Grenadier (#1087), artyleria epoki VI (#1089), Namiot medyka (#642), Strzelec konny (#624), Husarz (#1254), Rajtar (#965), Dragon (#1255), Moździerz i Kartauna (#1260), Saper (#1261), Petardier (#1262), Ułan i Kirasjer (#1088)")
 	var expected := {
 		U.AXE_WARRIOR: C.LIGHT, U.JAVELINEER: C.LIGHT, U.SPEARMAN: C.LIGHT,
 		U.SHIELDBEARER: C.HEAVY, U.GAMBESON_WARRIOR: C.HEAVY,
@@ -26,6 +26,7 @@ func test_mvp_units_and_their_classes() -> bool:
 		U.FIELD_GUN: UnitTypes.ENGINEERING, U.CULVERIN: UnitTypes.ENGINEERING, U.BOMBARD: UnitTypes.ENGINEERING,
 		U.WAR_WAGON: UnitTypes.ENGINEERING, U.KNIGHT: C.FAST, U.HARCOWNIK: C.FAST,
 		U.MOUNTED_CROSSBOWMAN: C.FAST, U.HUSSAR: C.FAST, U.REITER: C.FAST, U.DRAGOON: C.FAST,
+		U.UHLAN: C.FAST, U.CUIRASSIER: C.FAST,
 	}
 	for unit: int in expected:
 		assert_eq(UnitTypes.unit_class(unit), expected[unit], "%s: klasa z notatki" % UnitTypes.unit_name(unit))

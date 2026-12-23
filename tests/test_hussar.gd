@@ -90,7 +90,7 @@ func test_tech_a26() -> bool:
 func test_evolution_of_knight() -> bool:
 	assert_eq(UnitTypes.successor(U.KNIGHT), U.HUSSAR, "Rycerz → Husarz")
 	assert_eq(UnitTypes.predecessor(U.HUSSAR), U.KNIGHT, "Husarz po Rycerzu")
-	assert_eq(UnitTypes.successor(U.HUSSAR), -1, "Husarz nie ma następcy")
+	assert_eq(UnitTypes.successor(U.HUSSAR), U.CUIRASSIER, "Husarz → Kirasjer (#1088)")
 	var list := RecruitPanel.units_for(K.STABLE)
 	assert_eq(list.find(U.HUSSAR), list.find(U.KNIGHT) + 1, "Husarz zaraz za Rycerzem")
 	return true

@@ -152,13 +152,13 @@ func test_fort_engineer_digs_faster() -> bool:
 
 
 func test_cavalry_colonel_damage() -> bool:
-	var b := _battle([[U.HUSSAR, 1], [U.REITER, 1], [U.DRAGOON, 1], [U.KNIGHT, 1]], [[U.HUSSAR, 1]])
+	var b := _battle([[U.HUSSAR, 1], [U.REITER, 1], [U.DRAGOON, 1], [U.UHLAN, 1], [U.CUIRASSIER, 1], [U.KNIGHT, 1]], [[U.HUSSAR, 1]])
 	var enemy := _first(b, SIDE.DEFENDER)
 	var keep: Battle.Structure = null
 	for id: int in b.structures:
 		if b.structures[id].kind == K.KEEP:
 			keep = b.structures[id]
-	var units := [U.HUSSAR, U.REITER, U.DRAGOON, U.KNIGHT]
+	var units := [U.HUSSAR, U.REITER, U.DRAGOON, U.UHLAN, U.CUIRASSIER, U.KNIGHT]
 	var plain := {}
 	for u: int in units:
 		var f := _first(b, SIDE.ATTACKER, u)
@@ -187,8 +187,8 @@ func _path(b: Battle, f: Battle.Fighter) -> int:
 
 
 func test_mercenary_captain_speed() -> bool:
-	var light := [U.RIDER, U.HARCOWNIK, U.MOUNTED_CROSSBOWMAN, U.REITER, U.DRAGOON]
-	var heavy := [U.LANCER, U.KNIGHT, U.HUSSAR, U.AXE_WARRIOR]
+	var light := [U.RIDER, U.HARCOWNIK, U.MOUNTED_CROSSBOWMAN, U.REITER, U.DRAGOON, U.UHLAN]
+	var heavy := [U.LANCER, U.KNIGHT, U.HUSSAR, U.CUIRASSIER, U.AXE_WARRIOR]
 	var army: Array = []
 	for u: int in light + heavy:
 		army.append([u, 1])

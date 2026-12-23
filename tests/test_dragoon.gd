@@ -85,7 +85,7 @@ func test_stats_costs_and_stable() -> bool:
 	assert_true(UnitTypes.in_attack(d) and UnitTypes.in_defense(d), "atakuje i broni")
 	assert_eq([UnitTypes.successor(d), UnitTypes.predecessor(d)], [-1, -1], "nie jest ewolucją")
 	var list := RecruitPanel.units_for(K.STABLE)
-	assert_eq(list[list.size() - 1], U.DRAGOON, "na końcu listy Stajni")
+	assert_eq(list.slice(-2), [U.DRAGOON, U.UHLAN] as Array[int], "na końcu listy Stajni, przed Ułanem (#1088)")
 	assert_true(BattleConfig.WET_POWDER_UNITS.has(d), "proch moknie w zalanej fosie")
 	assert_true(TechTree.effect("A27").contains("Dragon") and not TechTree.effect("A27").contains("wkrótce"),
 			"A27 odblokowuje Dragona")
