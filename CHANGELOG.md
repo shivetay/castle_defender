@@ -11,6 +11,47 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.29.0] - 2026-12-23
+
+### Dodane
+
+- Strzelec konny: szybka jednostka epoki IV strzela w ruchu (#624) (#1284)
+- Szpital od poziomu 16: 30% rannych wraca (#617) (#1282)
+- Chorągwie: +10 morale oddziałów ataku (#609) (#1285)
+- Barbakan: przedbramie, które po zburzeniu staje się szyją pod ostrzałem (#615) (#1286)
+- Generałowie epoki IV: Działomistrz, Hetman taboru, Kondotier i Starosta barbakanu (#111) (#1289)
+- Targ: skrócenie budowy o 4 h za reklamę raz na 7 dni (#1288)
+- Perki władcy epoki IV: Pogromca murów, Niezłomny, Uczony i Charyzma (#644) (#1290)
+- Husarz: ciężka szarża konnicy epoki V, której Pikinier nie łamie (#1254) (#1291)
+- Rajtar: karakol z pistoletami, następca Strzelca konnego (#965) (#1297)
+- Wojsko: dzielenie oddziału na pół (#1299) (#1300)
+- Rawelin: dzieło przed kurtyną, które osłania mur przed kulami (#1256) (#1303)
+- Tytuły gracza: serwer, katalog, nadawanie za ligę i wybór (#1293) (#1301)
+- Cechy rzemieślnicze i Manufaktury: szybsza budowa z badań (#1249, #1251) (#1304)
+- Droga kryta: strzelcy przed fosą (#1257) (#1305)
+- Zamki-boty epoki V: Droga kryta z Muszkieterami i Rawelin (#1306) (#1308)
+- Moździerz i Kartauna: artyleria epoki V (#1260) (#1307)
+- Saper: szybszy podkop, podkop pod Bastionem i rozbrajanie pułapek (#1261) (#1310)
+- Rogi bojowe: załoga szybciej rusza do zadań obrony (#1250) (#1311)
+- Musztra: oddziały w ataku maszerują i pracują 15% szybciej (#1252) (#1316)
+- Generałowie epoki V: Dobromir, Jarosz, Lotar i Wacław (#114) (#1318)
+- Perki władcy epoki V: Strateg, Mistrz fortyfikacji, Szafarz i Żelazna dyscyplina (#47) (#1321)
+- Salwa oddziału: Muszkieterzy i Fizylierzy strzelają razem (#1001) (#1322)
+- Kasztelania: lista zniszczeń i odcinki muru bez Kontrmin (#711) (#1326)
+- Machiny: przycisk „Opłać” od razu odblokowuje nieopłacone machiny (#1327) (#1329)
+
+### Zmienione
+
+- Opisy Google Play dla 0.27.0 i 0.28.0 (#1281)
+- Arsenał nie powstanie: jego jednostki szkolą istniejące budynki (#1258) (#1309)
+
+### Naprawione
+
+- Plan ataku: mgła nie zdradza ukrytych budynków (#1323) (#1328)
+- Badania: Sieć szpiegów wypada z drzewka, a jej koszt wraca do zamku (#1330)
+- Badania: serwer nie przyjmuje technologii spoza drzewka jako trwającej (#1331)
+- Wdrożenie bazy: migracja usunięcia Sieci szpiegów ma numer wyższy niż poprzednie (#1333)
+
 ## [0.28.0] - 2026-12-20
 
 ### Naprawione
