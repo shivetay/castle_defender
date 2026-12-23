@@ -81,7 +81,8 @@ const CLASSES: Array = [
 ## obręcz epoki V) i kartauna (najgrubsza lufa z fioletową obręczą na łożu i dwóch kołach).
 ## Saper (#1261): skrzyżowane kilof i łopata z fioletowym uchwytem. Petardier (#1262): petarda z tlącym się
 ## lontem i fioletową obręczą na desce. Jazda epoki VI (#1088): ułan (granatowa rogatywka i lanca z proporcem nad podkową)
-## i kirasjer (hełm z czerwoną kitą nad stalowym kirysem z granatowymi rękawami).
+## i kirasjer (hełm z czerwoną kitą nad stalowym kirysem z granatowymi rękawami). Dobosz (#1091): dwie pałeczki nad bębnem
+## z granatowym kadłubem.
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -145,6 +146,7 @@ const UNITS: Array = [
 	["...oi", ".fEi.", "fEEe.", "vvvvv", "wllwm"],
 	["nnn.f", ".n.rl", "iiinl", "fE.Ee", ".Eee."],
 	["..rr.", ".fEr.", "nfEEn", "nEEen", ".eEe."],
+	["l...l", ".l.l.", "iiiii", "nTnTn", "wwwww"],
 ]
 
 ## Pieszy Dragon (#1255, ADR 0206): po zsiadnięciu odznaka oddziału pokazuje muszkiet nad butami zamiast podkowy.
@@ -177,7 +179,7 @@ const VIKING_UNITS: Dictionary[int, Array] = {
 ## (pozioma lufa z lunetą i fioletowym zamkiem epoki V nad drewnianą kolbą), #964, zioła (pęk liści przewiązany sznurkiem)
 ## i opatrunek (zwój lnianego płótna z odwiniętym końcem), #470, a karabin (ukośna lufa z bagnetem i granatowym zamkiem
 ## epoki VI) i granat (stalowa kula z granatowym pasem i lontem), #1087, oraz pistolet (krótka lufa z fioletowym
-## kołem zamka epoki V nad zagiętą kolbą), #965.
+## kołem zamka epoki V nad zagiętą kolbą), #965, i bęben (jasna membrana na granatowym kadłubie ze sznurami), #1091.
 const GOODS: Array = [
 	["l...m", "lllwm", ".lwm.", "lwwwm", "l...m"],
 	["lwww.", "lllwm", "wllwm", "wwwwm", ".mmmm"],
@@ -227,6 +229,7 @@ const GOODS: Array = [
 	["...a.", "..m..", ".eEe.", "ennne", ".eee."],
 	["..i..", ".iTi.", "iTiTi", "lwwwm", ".mmm."],
 	[".....", "fEEvw", "...vm", "...wm", "...mm"],
+	[".iii.", "wiiiw", "nTnTn", "nnTnn", ".www."],
 ]
 
 ## Ikony 7×7 głównej kolumny HUD-u (#150), w kolejności Hud.column_targets(false): Buduj (młotek),

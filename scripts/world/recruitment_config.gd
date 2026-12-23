@@ -43,10 +43,10 @@ const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 3
 ## Namiot medyka 600 (#642), Strzelec konny 60 (#624), Husarz 90 (#1254, TYMCZASOWE), Rajtar 100 (#965, TYMCZASOWE),
 ## Dragon 100 (#1255, TYMCZASOWE), Moździerz i Kartauna po 120 jak inne działa (#1260, TYMCZASOWE),
 ## Saper 45 (#1261, TYMCZASOWE), Petardier 60 (#1262, TYMCZASOWE),
-## Ułan i Kirasjer po 100 jak piechota epoki VI (#1088, TYMCZASOWE).
+## Ułan i Kirasjer po 100 jak piechota epoki VI (#1088, TYMCZASOWE), Dobosz 100 (#1091, TYMCZASOWE).
 const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30, 20, 25, 75,
 		60, 80, 100, 120, 150, 30, 70, 75, 25, 60, 120, 120, 120, 90, 75, 45, 35, 80, 80, 80, 60, 100, 100, 100,
-		120, 120, 120, 120, 600, 60, 90, 100, 100, 120, 120, 45, 60, 100, 100]
+		120, 120, 120, 120, 600, 60, 90, 100, 100, 120, 120, 45, 60, 100, 100, 100]
 ## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i budynków klas z ARMY_PER_LEVEL (#89, #81, ADR 0168).
 ## Każdy poziom Dworu daje tyle miejsc, ile wpis jego epoki (indeks = epoka): 10 w epoce I, 8 w epoce II
 ## (#262), 6 w epoce III (ADR 0022), 5 w epoce IV (ADR 0060), 4 w epoce V (ADR 0126) i 3 w epoce VI (ADR 0182),
@@ -70,6 +70,8 @@ const GARRISON_PER_MANOR_LEVEL := 4
 const DESERT_MS := 3600 * 1000
 ## Najwięcej jednostek w jednym oddziale (oddział ma jeden rodzaj jednostek). TYMCZASOWE.
 const SQUAD_SIZE := 10
+## Jednostki, których oddział ma zawsze jedną sztukę (#1091, ADR 0230): Dobosza przydziela się do oddziału pojedynczo.
+const SINGLE_UNITS: Array[int] = [UnitTypes.Unit.DRUMMER]
 ## Żywność za każdy oddział wchłonięty przy łączeniu (Recruitment.merge). Decyzja balansowa właścicielki.
 const MERGE_FOOD := 250
 ## Skala armii (#862, ADR 0121): jedno miejsce w oddziale to tylu ludzi, zależnie od klasy (indeks = UnitClass).
@@ -109,6 +111,11 @@ static func men_per_unit(unit: int) -> int:
 		return 1
 	var c := UnitTypes.unit_class(unit)
 	return MEN_PER_ENGINEER if c == UnitTypes.ENGINEERING else MEN_PER_CLASS[c]
+
+
+## Ile jednostek `unit` mieści jeden oddział.
+static func squad_size(unit: int) -> int:
+	return 1 if SINGLE_UNITS.has(unit) else SQUAD_SIZE
 
 
 ## Ilu ludzi to `count` miejsc jednostki `unit`.

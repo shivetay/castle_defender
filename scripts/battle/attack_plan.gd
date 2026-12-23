@@ -101,6 +101,8 @@ const MAX_WAYPOINTS := 3
 ## właścicielki; serwer: `begin_attack`). Ósemka to najwięcej kafelków na ekranie planu. Technologia U12
 ## i generałowie dodadzą po +1 później.
 const MAX_SQUADS_BY_AGE: Array[int] = [5, 6, 7, 8, 8, 8]
+## Najwięcej wpisów armii w jednej fali: oddziały z limitu epoki i Dobosze przy nich (#1091, ADR 0230).
+const MAX_WAVE_ENTRIES := 8 + BattleConfig.MAX_WAVE_DRUMMERS
 const NO_TARGET := Vector2i(-1, -1)
 ## Zakresy planu z serwera (#29), te same co w `private.check_plan` (migracja *_attack_replay.sql):
 ## START_VALUE_MAX = 600, RETREAT_MAX = 100, CELL_MAX = 63.
@@ -164,20 +166,74 @@ static func max_squads(age: int) -> int:
 ## oddziałów 1. fali i limit oddziałów epoki atakującego, dla armii z `squads` oddziałów. Bez obu pól (stary serwer
 ## albo atak sprzed fal) Vector2i.ZERO: bitwa bez rezerw, jak dotąd. Vector2i(-1, -1), gdy pola są złe albo armia
 ## łamie limity fal (1. fala 1..limit i nie większa niż armia, 2. fala do limitu), jak Battle.set_waves. Atak z 3
-## albo 4 falami ma też wielkości fal `sizes_raw` (ADR 0172, sizes_ok); bez nich fale są najwyżej dwie.
-static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int, sizes_raw: Variant = null) -> Vector2i:
+## albo 4 falami ma też wielkości fal `sizes_raw` (ADR 0172, sizes_ok); bez nich fale są najwyżej dwie. Z `units`
+## (rodzaj jednostek każdego oddziału) Dobosze nie liczą się do limitu, ale muszą stać przy oddziałach (drummers_ok).
+static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int, sizes_raw: Variant = null,
+		units: Array[int] = []) -> Vector2i:
 	var bad := Vector2i(-1, -1)
 	if front_raw == null and limit_raw == null:
-		return Vector2i.ZERO if sizes_raw == null else bad
+		return Vector2i.ZERO if sizes_raw == null and drummers_ok(units, [squads] as Array[int]) else bad
 	var lim := _int_in(limit_raw, 1, MAX_SQUADS_BY_AGE[-1])
 	if lim < 1:
 		return bad
-	var front := _int_in(front_raw, 1, lim)
+	var front := _int_in(front_raw, 1, MAX_WAVE_ENTRIES)
 	if front < 1 or squads < front:
 		return bad
 	if sizes_raw != null:
-		return Vector2i(front, lim) if sizes_ok(sizes_from(sizes_raw), front, lim, squads) else bad
-	return Vector2i(front, lim) if squads <= front + lim else bad
+		return Vector2i(front, lim) if sizes_ok(sizes_from(sizes_raw), front, lim, squads, units) else bad
+	return Vector2i(front, lim) if _waves_fit(wave_list(squads, front), lim, units) else bad
+
+
+## Czy każda fala `sizes` mieści się w limicie oddziałów epoki `limit` bez Doboszów, a Dobosze stoją dobrze (drummers_ok).
+static func _waves_fit(sizes: Array[int], limit: int, units: Array[int]) -> bool:
+	for i in sizes.size():
+		var span := wave_span(sizes, i + 1)
+		if sizes[i] < 1 or slots_in(units, span.x, span.y) > limit:
+			return false
+	return drummers_ok(units, sizes)
+
+
+## Rodzaj jednostek każdego oddziału armii `army` ([[rodzaj, liczba], ...]), od oddziału 1.
+static func units_of(army: Array) -> Array[int]:
+	var out: Array[int] = []
+	for e: Array in army:
+		out.append(int(e[0]))
+	return out
+
+
+## Czy `unit` to Dobosz (#1091, ADR 0230).
+static func is_drummer(unit: int) -> bool:
+	return BattleConfig.DRUMMERS.has(unit)
+
+
+## Czy oddział `squad` (od 1) armii `units` to Dobosz.
+static func drummer_at(units: Array[int], squad: int) -> bool:
+	return squad >= 1 and squad <= units.size() and is_drummer(units[squad - 1])
+
+
+## Ile miejsc w limicie epoki zajmują oddziały `first`..`last` armii `units`: Dobosz idzie przy swoim oddziale i miejsca
+## nie zajmuje. Ta sama liczba to numer oddziału `last` na kafelkach planu, gdy `first` zaczyna falę. Bez `units`
+## wszystkie oddziały się liczą.
+static func slots_in(units: Array[int], first: int, last: int) -> int:
+	var n := 0
+	for squad in range(first, last + 1):
+		n += 0 if drummer_at(units, squad) else 1
+	return n
+
+
+## Czy Dobosze w armii `units` podzielonej na fale `sizes` stoją dobrze (ADR 0230): każdy zaraz za swoim oddziałem z tej
+## samej fali, najwyżej jeden na oddział i BattleConfig.MAX_WAVE_DRUMMERS na falę. To samo sprawdza `begin_attack`.
+static func drummers_ok(units: Array[int], sizes: Array[int]) -> bool:
+	for i in sizes.size():
+		var span := wave_span(sizes, i + 1)
+		var n := 0
+		for squad in range(span.x, span.y + 1):
+			if not drummer_at(units, squad):
+				continue
+			n += 1
+			if squad == span.x or drummer_at(units, squad - 1) or n > BattleConfig.MAX_WAVE_DRUMMERS:
+				return false
+	return true
 
 
 ## Wielkości fal z serwera (ADR 0172): liczby oddziałów w kolejnych falach, pusta lista bez nich albo gdy są złe.
@@ -186,7 +242,7 @@ static func sizes_from(raw: Variant) -> Array[int]:
 	if not raw is Array or (raw as Array).size() > BattleConfig.ATTACK_WAVES:
 		return out
 	for v: Variant in raw as Array:
-		var n := _int_in(v, 1, MAX_SQUADS_BY_AGE[-1])
+		var n := _int_in(v, 1, MAX_WAVE_ENTRIES)
 		if n < 1:
 			return [] as Array[int]
 		out.append(n)
@@ -194,16 +250,14 @@ static func sizes_from(raw: Variant) -> Array[int]:
 
 
 ## Czy wielkości fal `sizes` (ADR 0172) pasują do armii z `squads` oddziałów: 3..ATTACK_WAVES fal po 1..`limit`
-## oddziałów, pierwsza ma `front`, a razem dają całą armię. Dwie fale opisuje sam `front`.
-static func sizes_ok(sizes: Array[int], front: int, limit: int, squads: int) -> bool:
+## oddziałów (bez Doboszów, _waves_fit), pierwsza ma `front`, a razem dają całą armię. Dwie fale opisuje sam `front`.
+static func sizes_ok(sizes: Array[int], front: int, limit: int, squads: int, units: Array[int] = []) -> bool:
 	if sizes.size() < 3 or sizes.size() > BattleConfig.ATTACK_WAVES or sizes[0] != front:
 		return false
 	var sum := 0
 	for n in sizes:
-		if n < 1 or n > limit:
-			return false
 		sum += n
-	return sum == squads
+	return sum == squads and _waves_fit(sizes, limit, units)
 
 
 ## Wielkości wszystkich fal armii z `squads` oddziałów (ADR 0176): `sizes` przy 3 i 4 falach, inaczej 1. fala `front`
@@ -339,11 +393,11 @@ func order_for(squad: int) -> Order:
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Kot i Taran, Wybicie wyłomu Perriera, Mangonela
 ## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458),
 ## Podkop tylko Górnik (#460) i Saper (#1261), Na machiny tylko konnica (#692).
-## Wóz umie tylko Tabor i tylko on go umie. Cyrulik (#470) umie tylko Szturm frontalny: idzie za swoimi.
+## Wóz umie tylko Tabor i tylko on go umie. Cyrulik (#470) i Dobosz (#1091) umieją tylko Szturm frontalny: idą za swoimi.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
 		return unit == UnitTypes.Unit.WAGON and m == Manoeuvre.CONVOY
-	if BattleConfig.HEALERS.has(unit):
+	if BattleConfig.HEALERS.has(unit) or is_drummer(unit):
 		return m == Manoeuvre.FRONTAL
 	var cls := UnitTypes.unit_class(unit)
 	var infantry := cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY
@@ -420,8 +474,9 @@ static func missing(m: int, unit: int, age: int, research: Research = null) -> S
 ## wykonać swój manewr, i limit oddziałów dziedzictwa (#817, UnitTypes.MAX_LEGACY_SQUADS).
 func problem(squad_count: int, age: int, research: Research = null, units: Array[int] = [], waves: Array[int] = []) -> String:
 	var sizes := waves if not waves.is_empty() else ([squad_count] as Array[int])
-	for n in sizes:
-		if n > max_squads(age):
+	for i in sizes.size():
+		var all := wave_span(sizes, i + 1)
+		if slots_in(units, all.x, all.y) > max_squads(age):
 			return Lang.t("Za dużo oddziałów: najwyżej %d") % max_squads(age)
 	var legacy := 0
 	for unit in units:

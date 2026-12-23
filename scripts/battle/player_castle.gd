@@ -91,7 +91,8 @@ static func from_start(start: Dictionary, sent_army: Array, now_s: int, age: int
 	pc.map_seed = int(start.get("map_seed", 0))
 	pc.battle_seed = int(start.get("battle_seed", 0))
 	pc.army = sent_army.duplicate(true)
-	pc.waves = AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), sent_army.size(), start.get("waves"))
+	pc.waves = AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), sent_army.size(), start.get("waves"),
+			AttackPlan.units_of(sent_army))
 	pc.wave_sizes = AttackPlan.sizes_from(start.get("waves"))
 	if pc.waves.x < 0:
 		return null  # fale łamią limity: serwer by ich nie przyjął (#691)

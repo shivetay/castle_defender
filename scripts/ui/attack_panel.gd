@@ -763,7 +763,7 @@ func choose(m: int) -> void:
 	o = planner.edit()
 	if AttackPlan.uses_escort(m):
 		var span := planner.wave_span(planner.wave())
-		var units := AttackPlanner.unit_list(planner.squads)
+		var units := AttackPlan.units_of(planner.squads)
 		var was := o.manoeuvre
 		var was_escort := o.escort
 		o.manoeuvre = m
@@ -816,7 +816,7 @@ func _draw() -> void:
 		if inherited.is_empty():
 			PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1,
 					info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title), span.x), Palette.THATCH[2])
-	var units := AttackPlanner.unit_list(planner.squads)
+	var units := AttackPlan.units_of(planner.squads)
 	var tiles := _wave_squads()
 	var step := squad_step(content_left, content_right, tiles.size())
 	for i in tiles.size():

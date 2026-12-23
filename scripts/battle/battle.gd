@@ -343,6 +343,10 @@ var _reserve_orders: Dictionary[int, AttackPlan.Order] = {}
 ## Tick wejścia oddziału rezerwy (ADR 0176); oddziałów, które stoją na polu od początku, tu nie ma.
 var _entered: Dictionary[int, int] = {}
 var _waves_ready := false
+## Dobosze (#1091, ADR 0230): oddziały ataku w aurze bębna w tym kroku i te, które zaczęły uciekać. Uciekającym bęben już nie
+## pomaga, więc nie wracają do bitwy i nie uciekają od nowa. Puste bez Doboszów w armii.
+var _drummed: Dictionary[int, bool] = {}
+var _drum_lost: Dictionary[int, bool] = {}
 ## Zdarzenie: [tick, Fx, jednostka albo FX_TOWER, x0, y0, x1, y1]. SHOT i HIT w podjednostkach
 ## (HIT: x1, y1 to punkt trafienia), COLLAPSE w kratkach (pozycja i rozmiar budynku).
 var _fx: Array[PackedInt32Array] = []
@@ -991,6 +995,7 @@ func step() -> void:
 	tick += 1
 	if front > 0:
 		_waves_enter()
+	_drum_beat()
 	if _has_reserve:
 		_refresh_threat(false)
 	if _has_retreat and not _walls_fallen:
@@ -1056,10 +1061,10 @@ func fighting_count(side: int) -> int:
 	return n
 
 
-## Czy jednostka walczy: Wóz, Kot, Cyrulik (#470) i wieże oblężnicze nie, więc same nie przedłużają bitwy (fighting_count).
+## Czy jednostka walczy: Wóz, Kot, Cyrulik (#470), Dobosz (#1091) i wieże oblężnicze nie, więc same nie przedłużają bitwy (fighting_count).
 static func is_combatant(unit: int) -> bool:
 	return unit != UnitTypes.Unit.WAGON and unit != UnitTypes.Unit.MANTLET and not BattleConfig.SIEGE_TOWERS.has(unit) \
-			and not BattleConfig.HEALERS.has(unit)
+			and not BattleConfig.HEALERS.has(unit) and not AttackPlan.is_drummer(unit)
 
 
 ## Czy po stronie `side` żyje walcząca jednostka w odwrocie (is_combatant, routed).
@@ -1077,13 +1082,47 @@ static func _squad_key(side: int, squad: int) -> int:
 
 
 ## Morale oddziału, które widzi bitwa i gracz: prawdziwe (`morale`) albo próg Kodeksu rycerskiego (U5, #606), gdy
-## jest wyższy i jeszcze trzyma.
+## jest wyższy i jeszcze trzyma. Oddział ataku w aurze bębna (#1091) ma DRUM_MORALE_PERCENT% morale.
 func squad_morale(side: int, squad: int) -> int:
 	var key := _squad_key(side, squad)
 	var value := int(morale.get(key, BattleConfig.MORALE_START))
 	if value < BattleConfig.MORALE_U5_MIN and _code_holds(side, key):
 		return BattleConfig.MORALE_U5_MIN
+	if _drummed.has(key):
+		@warning_ignore("integer_division")
+		return mini(BattleConfig.MORALE_MAX, value * BattleConfig.DRUM_MORALE_PERCENT / 100)
 	return value
+
+
+## Bęben (#1091, ADR 0230), na początku kroku: które oddziały ataku stoją w aurze żywego Dobosza, który nie ucieka.
+## Oddział, który już ucieka, zostaje poza aurą do końca bitwy.
+func _drum_beat() -> void:
+	var drummers: Array[Fighter] = []
+	for key: int in _sq_first:
+		var f := _sq_first[key]
+		if f.side == Side.ATTACKER and AttackPlan.is_drummer(f.unit):  # oddział Dobosza ma jedną sztukę
+			drummers.append(f)
+	if drummers.is_empty():
+		return
+	for f in fighters:
+		if f.side == Side.ATTACKER and routed(f):
+			_drum_lost[_squad_key(f.side, f.squad)] = true
+	_drummed.clear()
+	for d in drummers:
+		if not d.alive() or _waiting.has(d.squad) or routed(d):
+			continue
+		for f in fighters:
+			var key := _squad_key(f.side, f.squad)
+			if f.side == Side.ATTACKER and f.alive() and not _drummed.has(key) and not _drum_lost.has(key) \
+					and not AttackPlan.is_drummer(f.unit) and not RecruitmentConfig.PIECE_UNITS.has(f.unit) \
+					and _in_range(d, f.x, f.y, BattleConfig.DRUM_RADIUS):
+				_drummed[key] = true
+
+
+## Ticki między uderzeniami jednostki `f` po bębnie (#1091): w aurze DRUM_SPEED_PERCENT% szybkości ataku.
+func _drum_ticks(f: Fighter, ticks: int) -> int:
+	@warning_ignore("integer_division")
+	return ticks * 100 / BattleConfig.DRUM_SPEED_PERCENT if _drummed.has(_squad_key(f.side, f.squad)) else ticks
 
 
 ## Czy Kodeks rycerski (U5, ADR 0189) trzyma morale oddziału `key`: załoga zamku z U5, która nie straciła jeszcze
@@ -1348,6 +1387,10 @@ func checksum() -> int:
 	for key: int in _sq_first_hit:  # tylko z Taktykiem, więc stare sumy bez zmian
 		h = _mix(h, key + 126500)
 		h = _mix(h, _sq_first_hit[key])
+	for key: int in _drummed:  # tylko z Doboszem (#1091): stare sumy bez zmian
+		h = _mix(h, key + 109100)
+	for key: int in _drum_lost:
+		h = _mix(h, key + 1091000)
 	if front > 0:
 		# fale ataku (#691): tylko z rezerwami, więc stare sumy bez zmian
 		for sq: int in _queue:
@@ -1660,6 +1703,9 @@ func _act(f: Fighter) -> void:
 		return
 	if BattleConfig.HEALERS.has(f.unit) and _healer_act(f):
 		return
+	if AttackPlan.is_drummer(f.unit):
+		_drummer_act(f)
+		return
 	if f.unit == UnitTypes.Unit.CARPENTER:
 		# Cieśla (#105, ADR 0046): w ataku kładka na fosie, w obronie naprawy, bez zadania w planie
 		if f.side == Side.ATTACKER and _build_bridge(f):
@@ -1740,6 +1786,17 @@ func _healer_act(f: Fighter) -> bool:
 	return true
 
 
+## Dobosz (#1091, ADR 0230): idzie za najbliższą walczącą jednostką swojego oddziału (stoi w armii zaraz przed nim), a gdy
+## oddział padł albo ucieka, za najbliższą własną walczącą. Nie walczy i nie ma rozkazu; bez walczących stoi.
+func _drummer_act(f: Fighter) -> void:
+	f.target = 0
+	var ally := _nearest_ally(f, f.squad - 1, false)
+	if ally == null:
+		ally = _nearest_ally(f, -1, false)
+	if ally != null and not _in_range(f, ally.x, ally.y, BattleConfig.DRUMMER_FOLLOW_CELLS):
+		_walk(f, ally.cell(), ally.x, ally.y, false, _retreat_astar)
+
+
 ## Za kim idzie Cyrulik `f`: najbliższy ranny z oddziału najbliższej własnej walczącej jednostki, a gdy oddział jest cały,
 ## ta jednostka. Przy remisie wcześniejsza w kolejności jednostek; bez walczących null.
 func _ally_to_follow(f: Fighter) -> Fighter:
@@ -1751,13 +1808,14 @@ func _ally_to_follow(f: Fighter) -> Fighter:
 
 
 ## Najbliższa własna walcząca jednostka, którą można leczyć i która nie ucieka, z oddziału `squad` (-1: z każdego),
-## a z `wounded` tylko ranna.
+## a z `wounded` tylko ranna (także Dobosz, #1091, który sam nie walczy).
 func _nearest_ally(f: Fighter, squad: int, wounded: bool) -> Fighter:
 	var best: Fighter = null
 	var best_d := 0
 	_near_refresh()
 	for o: Fighter in _live[f.side]:
-		if not _treatable(o) or routed(o) or (squad >= 0 and o.squad != squad) or (wounded and o.hp >= max_hp_of(o)):
+		if not _treatable(o) or routed(o) or (squad >= 0 and o.squad != squad) \
+				or (o.hp >= max_hp_of(o) if wounded else not is_combatant(o.unit)):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
 		if best == null or d < best_d:
@@ -2334,7 +2392,7 @@ func _land_strike(f: Fighter, enemy: Fighter, percent: int = 100) -> void:
 		if shield != enemy and _in_range(f, shield.x, shield.y, range_of(f) + bonus):
 			enemy = shield
 			bayonet = _with_bayonet(f, enemy)  # osłona może stać o 1 kratkę, choć cel stał dalej
-	f.cooldown = BattleConfig.ATTACK_COOLDOWN_TICKS if bayonet else reload_of(f)
+	f.cooldown = _drum_ticks(f, BattleConfig.ATTACK_COOLDOWN_TICKS) if bayonet else reload_of(f)
 	if (BattleConfig.AREA_UNITS.has(f.unit) and f.wet == 0) or _with_canister(f, enemy):
 		_area_hit(f, enemy.cell(), enemy)  # Perriera i Mangonela (#105), kartacze (#1089): obszar 3×3 wokół celu
 		return
@@ -2396,7 +2454,7 @@ func reload_of(f: Fighter) -> int:
 		@warning_ignore("integer_division")
 		ticks = ticks * 100 / Generals.GUNNER_RATE_PERCENT
 	if f.side != Side.DEFENDER:
-		return ticks
+		return _drum_ticks(f, ticks)
 	var percent := 100
 	if BattleConfig.ARROW_UNITS.has(f.unit):
 		percent = arrow_fire_percent
@@ -3034,7 +3092,8 @@ func wave_of(squad: int) -> int:
 ## AttackPlan.max_squads); gdy 1. fala jest krótsza, rezerwa od razu zajmuje wolne miejsca. Oddział, który
 ## zginie w całości albo się wycofa, zwalnia swoje miejsce raz, a następna rezerwa wchodzi w starcie swojej fali
 ## po BattleConfig.RESERVE_ENTRY_S sekundach. Rezerwa ma swój rozkaz z planu albo wyprowadzony z 1. fali (_reserve_order).
-## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd.
+## Bez wywołania (albo bez rezerw przy pełnej 1. fali) bitwa idzie jak dotąd. Dobosz (#1091, ADR 0230) nie zajmuje miejsca:
+## wchodzi razem z oddziałem, za którym stoi w armii.
 ## `sizes`: wielkości fal przy 3 i 4 falach (ADR 0172); bez nich fale są najwyżej dwie.
 ## False, gdy skład łamie limity fal (1. fala poza 1..limit, 2. fala ponad limit, `sizes` niezgodne z armią):
 ## bitwa przycina go wtedy sama do dwóch fal (oddziały ponad pułap nie wchodzą i nie mają strat), a wołający
@@ -3045,12 +3104,13 @@ func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 		if f.side == Side.ATTACKER:
 			squads = maxi(squads, f.squad)
 	var lim := maxi(1, limit)
-	front = clampi(front_count, 1, mini(lim, maxi(1, squads)))
-	var cap := front + lim
+	var units := _attacker_units()
+	front = clampi(front_count, 1, maxi(1, _squads_within(units, 0, lim)))
+	var cap := _squads_within(units, front, lim)
 	var ok := limit >= 1 and front_count == front
 	if sizes.is_empty():
-		ok = ok and squads <= cap
-	elif ok and AttackPlan.sizes_ok(sizes, front, lim, squads):
+		ok = ok and squads <= cap and AttackPlan.drummers_ok(units, AttackPlan.wave_list(squads, front))
+	elif ok and AttackPlan.sizes_ok(sizes, front, lim, squads, units):
 		_wave_sizes = sizes.duplicate()
 		cap = squads
 	else:
@@ -3058,7 +3118,7 @@ func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 	if squads <= front:
 		front = 0  # bez rezerw: dokładnie stary przebieg
 		return ok
-	var active := mini(squads, lim)
+	var active := _squads_within(units, 0, lim)
 	var keep: Array[Fighter] = []
 	for f in fighters:
 		if f.side == Side.ATTACKER and f.squad > active:
@@ -3068,12 +3128,23 @@ func set_waves(front_count: int, limit: int, sizes: Array[int] = []) -> bool:
 		else:
 			keep.append(f)
 	fighters = keep
-	for sq in range(1, active + 1):
-		_field[sq] = true
-	for sq in range(active + 1, mini(squads, cap) + 1):
-		_queue.append(sq)
+	for sq in range(1, mini(squads, cap) + 1):
+		if AttackPlan.drummer_at(units, sq):
+			continue
+		if sq <= active:
+			_field[sq] = true
+		else:
+			_queue.append(sq)
 	_move_to_second(front + 1)  # rezerwy, które od razu stoją na polu
 	return ok
+
+
+## Ostatni oddział armii `units`, który mieści się w `limit` oddziałach za oddziałem `after`, razem z ich Doboszami.
+static func _squads_within(units: Array[int], after: int, limit: int) -> int:
+	var last := after
+	while last < units.size() and AttackPlan.slots_in(units, after + 1, last + 1) <= limit:
+		last += 1
+	return last
 
 
 ## Czy rezerwa jeszcze wejdzie: jest w kolejce, a miejsce już się zwolniło.
@@ -3091,7 +3162,10 @@ func _waves_enter() -> void:
 	while not _entries.is_empty() and _entries[0] <= tick:
 		_entries.pop_front()
 		if not _queue.is_empty():
-			_enter(_queue.pop_front())
+			var squad: int = _queue.pop_front()
+			_enter(squad)
+			if _waiting.has(squad + 1) and AttackPlan.is_drummer((_waiting[squad + 1][0] as Fighter).unit):
+				_enter(squad + 1)  # Dobosz wchodzi ze swoim oddziałem (#1091)
 
 
 ## Koniec kroku z falami: oddział z pola wybity w całości albo wycofany (morale, odwrót z planu) zwalnia miejsce.
@@ -3127,8 +3201,10 @@ func _enter(squad: int) -> void:
 		f.rally = cell
 		fighters.append(f)
 	_waiting.erase(squad)
-	_field[squad] = true
 	_entered[squad] = tick
+	if AttackPlan.drummer_at(_attacker_units(), squad):
+		return  # nie zajmuje miejsca i nie ma rozkazu (#1091)
+	_field[squad] = true
 	_reserve_order(squad)
 
 

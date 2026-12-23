@@ -41,7 +41,8 @@ static func spawn_of(bot: BotCastle, plan: AttackPlan) -> Vector2i:
 static func from_start(bot: BotCastle, army: Array, start: Dictionary) -> Battle:
 	if bot == null or army.is_empty() or int(start.get("bot_idx", -1)) != bot.index:
 		return null
-	var waves := AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), army.size(), start.get("waves"))
+	var waves := AttackPlan.waves_from(start.get("front"), start.get("squad_limit"), army.size(), start.get("waves"),
+			AttackPlan.units_of(army))
 	if waves.x < 0:
 		return null
 	var sizes := AttackPlan.sizes_from(start.get("waves"))

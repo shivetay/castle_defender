@@ -422,7 +422,7 @@ static func squad_label(r: Recruitment, unit: int, squad_id: int) -> String:
 	var list := r.squads_of(unit)
 	for i in list.size():
 		if list[i].id == squad_id:
-			return "%d: %d/%d" % [i + 1, list[i].count + r.pending_for(squad_id), RecruitmentConfig.SQUAD_SIZE]
+			return "%d: %d/%d" % [i + 1, list[i].count + r.pending_for(squad_id), RecruitmentConfig.squad_size(unit)]
 	return "?"
 
 

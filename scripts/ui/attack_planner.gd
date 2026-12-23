@@ -108,7 +108,7 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: A
 	waves = army_waves
 	age = current_age
 	show_plan = true
-	fit_plan(plan, squads.size(), unit_list(squads), waves)
+	fit_plan(plan, squads.size(), AttackPlan.units_of(squads), waves)
 	selected = clampi(selected, 1, maxi(1, wave_span(1).y))
 	visible = true
 	queue_redraw()
@@ -129,14 +129,6 @@ func _refresh_lights(hidden: Dictionary) -> void:
 ## tak samo dla bota i gracza, nie epoka atakującego.
 static func terrain_age(target: BotCastle) -> int:
 	return target.grid.age()
-
-
-## Rodzaj jednostek każdego oddziału armii [rodzaj, liczba].
-static func unit_list(army: Array) -> Array[int]:
-	var out: Array[int] = []
-	for sq: Array in army:
-		out.append(int(sq[0]))
-	return out
 
 
 ## Dopasowuje plan do `count` oddziałów w falach `wave_sizes` (bez nich jedna fala): rozkazy zostają przy swoich falach
@@ -212,7 +204,7 @@ func order_of(squad: int) -> AttackPlan.Order:
 	var own := plan.order_for(squad)
 	if own != null or not inherits(squad):
 		return own
-	return plan.derived_order(squad, unit_list(squads), _wave_sizes()[0], from_second(squad))
+	return plan.derived_order(squad, AttackPlan.units_of(squads), _wave_sizes()[0], from_second(squad))
 
 
 ## Czy oddział `squad` z rezerwy nie ma własnego rozkazu i walczy według 1. fali (ADR 0176).
@@ -222,7 +214,7 @@ func inherits(squad: int) -> bool:
 
 ## Opis oddziału rezerwy bez własnego rozkazu: po kim bierze rozkaz albo co zrobi bez wzoru w 1. fali.
 func inherited_text(squad: int) -> String:
-	var from := plan.source_for(squad, unit_list(squads), _wave_sizes()[0])
+	var from := plan.source_for(squad, AttackPlan.units_of(squads), _wave_sizes()[0])
 	if from > 0:
 		return Lang.t("Jak oddział %d z fali 1") % from
 	return Lang.t("Bez trasy: stoi w obozie") if unit_of(squad) == UnitTypes.Unit.WAGON else Lang.t("Bez rozkazu: szturm Donżonu")
@@ -243,7 +235,7 @@ func edit() -> AttackPlan.Order:
 func _own_copy() -> AttackPlan.Order:
 	var o := order()
 	var span := wave_span(wave())
-	var units := unit_list(squads)
+	var units := AttackPlan.units_of(squads)
 	if AttackPlan.uses_escort(o.manoeuvre):
 		next_escort(o, span.y, units, span.x)
 		if o.escort == 0:
@@ -260,7 +252,7 @@ func settle(chosen: bool = false) -> void:
 	if own == null or wave() == 1:
 		return
 	if (not chosen and made != null and own.same_as(made)) \
-			or own.same_as(plan.derived_order(selected, unit_list(squads), _wave_sizes()[0], from_second(selected))):
+			or own.same_as(plan.derived_order(selected, AttackPlan.units_of(squads), _wave_sizes()[0], from_second(selected))):
 		plan.orders.erase(own)
 
 
