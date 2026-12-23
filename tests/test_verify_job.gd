@@ -4,6 +4,12 @@ extends TestCase
 
 const REPLAY := preload("res://tests/test_replay.gd")
 const U := UnitTypes.Unit
+const K := BuildingTypes.Kind
+## Artyleria epoki VI (#1089): po oddziale każdego działa i piechota, plan z Bombardowaniem oraz badania, które ją zmieniają.
+const ARTILLERY_ARMY := [[U.HOWITZER, 2], [U.ROCKETS, 3], [U.TWELVE_POUNDER, 2], [U.HORSE_ARTILLERY, 2], [U.FUSILIER, 6]]
+const ARTILLERY_TECHS := ["A14", "A16", "A17", "A18", "A20", "A37"]
+const ARTILLERY_SEED := 5
+const ARTILLERY_BATTLE_SEED := 1089
 
 
 ## Job w kształcie odpowiedzi `attack_replay` (+ sim_version projektu), przez JSON jak z workera.
@@ -24,6 +30,54 @@ func _job(plan: AttackPlan, techs: Array, result: BattleResult = null) -> Dictio
 		"sim_version": VerifyJob.project_sim_version(),
 	}
 	return REPLAY._wire(raw) as Dictionary
+
+
+## Zamek epoki VI: donżon i dwie chaty drwali za zamkniętym murem. Zwraca [siatka, id chaty
+## do Bombardowania].
+static func _walled_grid() -> Array:
+	var grid := BuildGrid.new(TerrainMap.generate(ARTILLERY_SEED))
+	grid.place(grid.manor_spot(WorldSeed.MANOR_MAX_RING), K.MANOR, 26)
+	var keep := grid.place(grid.keep_spot(WorldSeed.KEEP_MAX_RING), K.KEEP, 26)
+	var ring := grid.buildings[keep].grow(4)
+	for y in range(ring.position.y, ring.end.y):
+		for x in range(ring.position.x, ring.end.x):
+			if x == ring.position.x or x == ring.end.x - 1 or y == ring.position.y or y == ring.end.y - 1:
+				grid.place(Rect2i(x, y, 1, 1), K.PALISADE, 21)
+	# mur nie stoi na drodze, więc w te przerwy idzie brama (wchodzi też w sąsiedni odcinek muru)
+	var gate := BuildingTypes.size_of(K.GATE)
+	for y in range(ring.position.y, ring.end.y):
+		for x in range(ring.position.x, ring.end.x):
+			var rim := x == ring.position.x or x == ring.end.x - 1 or y == ring.position.y or y == ring.end.y - 1
+			if rim and grid.building_at(Vector2i(x, y)) == 0:
+				var flat := y == ring.position.y or y == ring.end.y - 1
+				grid.place(Rect2i(Vector2i(x, y), gate if flat else Vector2i(gate.y, gate.x)), K.GATE, 21)
+	var hut := BuildingTypes.size_of(K.LUMBER_HUT)
+	var target := grid.place(Rect2i(ring.position + Vector2i.ONE, hut), K.LUMBER_HUT, 1)
+	grid.place(Rect2i(Vector2i(ring.end.x - 1 - hut.x, ring.position.y + 1), hut), K.LUMBER_HUT, 1)
+	return [grid, target]
+
+
+## Job z artylerią epoki VI (#1089): Haubice bombardują chatę za murem, Rakiety strzelają z rozrzutem z seeda bitwy.
+## Ten sam job liczy pack weryfikacji (`verify_pack_fixture.gd`).
+static func artillery_job(battle_seed: int = ARTILLERY_BATTLE_SEED) -> Dictionary:
+	var made := _walled_grid()
+	var grid := made[0] as BuildGrid
+	var rec := Recruitment.new()
+	rec.load_data({"squads": [[1, U.ARCHER, 6]]}, grid, 0)
+	var save := SaveGame.to_dict(ARTILLERY_SEED, grid, Economy.new(0), BuildQueue.new(), Research.new(), null, rec)
+	var plan := AttackPlan.new()
+	plan.add(1, AttackPlan.Manoeuvre.BOMBARDMENT, grid.buildings[made[1] as int].position)
+	return REPLAY._wire({
+		"id": REPLAY.ATTACK,
+		"map_seed": ARTILLERY_SEED,
+		"battle_seed": battle_seed,
+		"castle": CastleSync.castle_data(save),
+		"defense": {},
+		"army": ARTILLERY_ARMY,
+		"plan": plan.to_server(),
+		"techs": ARTILLERY_TECHS,
+		"sim_version": VerifyJob.project_sim_version(),
+	}) as Dictionary
 
 
 func _run_to_result(b: Battle) -> Dictionary:
@@ -90,6 +144,33 @@ func test_matches_attacker_battle() -> bool:
 	var with_result := _job(plan, techs, pc.result_of(live))
 	var again := VerifyJob.verify(with_result)
 	assert_eq(again.get("checksum"), expected.get("checksum"), "z wynikiem w jobie: ten sam checksum")
+	return true
+
+
+## Job z artylerią epoki VI (#1089), ten sam, który liczy pack: strzela każde działo, Bombardowanie burzy wskazaną chatę
+## za murem, a wynik zależy tylko od seeda bitwy.
+func test_artillery_job() -> bool:
+	var job := artillery_job()
+	var got := VerifyJob.verify(job)
+	assert_true(not got.has(VerifyJob.ERROR_KEY), "verify OK")
+	var other := VerifyJob.verify(artillery_job(ARTILLERY_BATTLE_SEED + 1))
+	assert_true(other.get("checksum") != got.get("checksum"), "inny seed bitwy, inny przebieg")
+	var replay := BattleReplay.from_response(AttackReplay.parse_response(VerifyJob._normalize(job)))
+	var b := replay.create_battle()
+	var hut := _walled_grid()[1] as int
+	assert_eq(b.structures[hut].kind, K.LUMBER_HUT, "chata z planu jest w kopii zamku")
+	assert_true(b.bombard_target(replay.castle.plan.order_for(1), 1) == b.structures[hut], "Bombardowanie wskazuje chatę za murem")
+	b = replay.create_battle()
+	b.record_fx = true
+	b.run(BattleConfig.time_limit_ticks())
+	assert_eq(b.checksum(), got.get("checksum"), "ta sama bitwa co w VerifyJob")
+	var shooters := {}
+	for e in b.take_fx():
+		if e[1] == Battle.Fx.SHOT:
+			shooters[e[2]] = true
+	for u: int in [U.HOWITZER, U.ROCKETS, U.TWELVE_POUNDER, U.HORSE_ARTILLERY]:
+		assert_true(shooters.has(u), "%s strzela" % UnitTypes.unit_name(u))
+	assert_true((got.get("destroyed_ids") as Array).has(hut), "wskazana chata pada")
 	return true
 
 
