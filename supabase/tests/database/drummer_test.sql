@@ -81,10 +81,11 @@ select is(private.castle_army_problem(pg_temp.army(25, pg_temp.all_done(), '[[1,
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000001091a1'), ('00000000-0000-0000-0000-0000001091a2'), ('00000000-0000-0000-0000-0000001091a3');
 -- A: epoka VI, 32 oddziały po 3 toporniki i 8 Doboszów; B: bez Dobosza. Zapis serwera, bez wyzwalaczy.
 select set_config('session_replication_role', 'replica', true);
-update public.players set age = 5 where id in ('00000000-0000-0000-0000-0000001091a1', '00000000-0000-0000-0000-0000001091a2');
+update public.players set age = 5, created_at = now() - interval '900 days' where id in ('00000000-0000-0000-0000-0000001091a1', '00000000-0000-0000-0000-0000001091a2');
 insert into public.castles (player_id, map_seed, save_version, data)
 select x.id, x.seed, 8, jsonb_build_object(
     'grid', '{"buildings": [[1, 5, 26, 30, 30, 2, 2], [2, 18, 26, 36, 30, 2, 2], [3, 16, 26, 40, 30, 2, 2]]}'::jsonb,
+    'research', jsonb_build_object('done', pg_temp.all_done()),
     'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb,
     'recruitment', jsonb_build_object('squads',
       (select jsonb_agg(jsonb_build_array(i, case when i <= 32 then 0 else 62 end, case when i <= 32 then 3 else 1 end) order by i)
