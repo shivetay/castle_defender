@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(71);
+select plan(72);
 
 -- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza ich treść: otwiera je
 -- w swojej transakcji.
@@ -236,6 +236,21 @@ select pg_temp.server_goods('{"48": 1}', interval '1 hour');
 set local role authenticated;
 select throws_ok($$update public.castles set data = pg_temp.castle('[[1, 62, 1], [2, 62, 1]]', '{}') where player_id = '00000000-0000-0000-0000-0000001091a3'$$,
   'PT422', 'goods_no_inputs', '2 Doboszów z 1 bębnem odrzuconych');
+reset role;
+-- ten sam zamek z Kwaterami zamiast Sztabu (#1086): bęben jest, ale nie ma kto szkolić
+create function pg_temp.barracks_castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as $$
+  select jsonb_set(pg_temp.castle(p_squads, p_goods), '{grid, buildings, 1}', '[2, 18, 26, 10, 10, 2, 2]')
+$$;
+grant execute on function pg_temp.barracks_castle(jsonb, jsonb) to authenticated;
+set local session_replication_role = replica;
+update public.castles set data = pg_temp.barracks_castle('[]', '{"48": 1}') where player_id = '00000000-0000-0000-0000-0000001091a3';
+set local session_replication_role = origin;
+set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.barracks_castle('[[1, 62, 1]]', '{}') where player_id = '00000000-0000-0000-0000-0000001091a3'$$,
+  'PT422', 'unit_no_building', 'Dobosz z samymi Kwaterami odrzucony');
+reset role;
+select pg_temp.server_goods('{"48": 1}', interval '1 hour');
+set local role authenticated;
 select lives_ok($$update public.castles set data = pg_temp.castle('[[1, 62, 1]]', '{}') where player_id = '00000000-0000-0000-0000-0000001091a3'$$,
   'Dobosz z bębnem w zbrojowni przechodzi');
 select is((select data -> 'recruitment' -> 'squads' from public.castles where player_id = '00000000-0000-0000-0000-0000001091a3'), '[[1, 62, 1]]'::jsonb, 'oddział zapisany');
