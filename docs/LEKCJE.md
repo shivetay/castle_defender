@@ -54,6 +54,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Odmowa serwera w kliencie (kod błędu startu, zapisu, zakupu) | Po odmowie gra nie liczy dalej tego samego lokalnie, jeśli wynik zmienia postęp, który zna serwer. Test podaje kod odmowy i sprawdza, że stan gry jest zgodny z serwerem | L25 |
 | Kontrola zapisu zamku, która porównuje armię, towary albo surowce z poprzednim zapisem | Wyzwalacze działają po kolei według nazwy: sprawdź, czy wcześniejszy (np. `castles_army_losses`) nie zmienił już `new.data`. Wydatki licz z tego, co wysłał telefon. Test pgTAP łączy zmianę serwera (straty, łup) z wydatkiem gracza w jednym zapisie | L26 |
 | Edycja albo podgląd na zamku pod mgłą (plan ataku) | Budynek z siatki celu czytaj przez `AttackPlanner.seen_id` ze zwiadem, nie przez `target_id` ani `building_at`. Odpowiedź (stan, napis, ramka, podgląd) jest taka sama dla ukrytego budynku i pustej kratki; test przechodzi cały obszar mgły | L29 |
+| Kody z zapisu klienta (technologie, budynki, jednostki), także po usunięciu któregoś z drzewka | Każde miejsce zapisu, które trzyma kod, odrzuca nieznany: `done`, `active`, `active2`, kolejka. Test pgTAP wstawia zmyślony kod w każde z nich | L30 |
 
 ## Wpisy
 
@@ -456,3 +457,14 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   Ostrzału z podglądem i zasięgiem, ramka celu. Znany wyjątek: miejsce Donżonu, bo prowadzi do niego domyślna strzałka.
 - **Strażnik:** `test_fog_cells_do_not_betray_buildings` w `tests/test_scouting.gd` przechodzi cały obszar mgły bota,
   a postoju pilnuje `test_fog_hold_ignores_hidden_buildings` w `tests/test_fire_hold.gd`. Oba padają bez poprawki.
+
+### L30: kod spoza drzewka przechodził w pierwszym slocie badania (23.12.2026, review #1330)
+
+- **Objaw:** zmodyfikowany klient mógł zapisać usuniętą S8 (albo dowolny napis) jako trwające badanie, bez kosztu.
+  Żadnego efektu to nie dawało. Znalezione w review, nie w logach.
+- **Początek:** `5f990459` (#339, od 0.7.0): pierwsza kontrola `research.active` sprawdzała tylko poziom doktryny.
+- **Dlaczego przeszło:** testy pgTAP usunięcia S8 sprawdzały tylko `done`. Założenie „serwer nie zna kodu, więc go
+  odrzuci” nie było sprawdzone dla każdego miejsca w zapisie.
+- **Rodzeństwo:** `done` (`research_codes`), kolejka (`research_queue`) i `active2` już odrzucały. Poprawiony `active`.
+- **Strażnik:** `supabase/tests/database/research_active_in_tree_test.sql`. Lokalnie nie puszczony (brak Postgresa),
+  brak warunku potwierdzono w kodzie funkcji; liczy go CI.
