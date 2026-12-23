@@ -112,7 +112,7 @@ grant execute on function pg_temp.squads(text), pg_temp.start(uuid, text, int, s
 set local role service_role;
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tdt', null, null), 'ok', 'Dobosz za swoim oddziałem przechodzi');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tdtdtttttt', null, null), 'ok', '8 oddziałów i 2 Doboszów w fali');
-select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tdtdttttttttttttdtdt', 10, null), 'bad_army', 'więcej niż 8 oddziałów w 2. fali');
+select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tdtdttttttttttttttt', 10, null), 'bad_army', 'więcej niż 8 oddziałów w 2. fali');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', 'tdtdtttttttdtdtttttt', 10, null), 'ok', 'dwie pełne fale z Doboszami');
 select is(pg_temp.start('00000000-0000-0000-0000-0000001091a1', repeat('tdtdtttttt', 4), 10, '{10,10,10,10}'), 'ok', '4 pełne fale z 8 Doboszami');
 select is((select a.attacker_front from public.attacks a where a.attacker_id = '00000000-0000-0000-0000-0000001091a1' order by a.started_at desc limit 1),
