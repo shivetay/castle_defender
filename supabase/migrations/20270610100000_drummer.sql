@@ -1051,7 +1051,7 @@ grant execute on function public.begin_attack(uuid, uuid, smallint, jsonb, bigin
 
 -- ---- wersja symulacji ----
 
--- Atak z Doboszem tylko z wersją symulacji, która go zna, i bez rozkazu dla Dobosza w planie, bo idzie za oddziałem (wzór `private.attacks_check_age_six_cavalry`).
+-- Atak z Doboszem tylko z wersją symulacji, która go zna (wzór `private.attacks_check_age_six_cavalry`).
 create function private.attacks_check_drummer()
 returns trigger
 language plpgsql
@@ -1068,6 +1068,26 @@ begin
   if (new.sim_version is null and tg_op = 'UPDATE') or new.sim_version < 3000 then
     raise exception 'unsupported_version' using errcode = 'P0001';
   end if;
+  return new;
+end;
+$$;
+comment on function private.attacks_check_drummer() is
+  'Atak z Doboszem (#1091): z wersją symulacji poniżej 3000 unsupported_version.';
+revoke all on function private.attacks_check_drummer() from public, anon, authenticated, service_role;
+
+create trigger attacks_check_drummer
+  before insert or update of attacker_army, sim_version on public.attacks
+  for each row execute function private.attacks_check_drummer();
+
+-- Dobosz idzie za swoim oddziałem, więc rozkazu w planie nie ma. Osobny wyzwalacz, bo czyszczenie starych ataków zeruje
+-- `orders` także w atakach porzuconych bez wersji symulacji.
+create function private.attacks_check_drummer_orders()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
   if jsonb_typeof(new.orders) = 'array' and exists (
       select 1 from jsonb_array_elements(new.orders) as o
       where private.json_int(new.attacker_army -> (private.json_int(o.value -> 'squad', 1, 1000) - 1)::integer -> 0, 0, 1000) = 62) then
@@ -1076,10 +1096,10 @@ begin
   return new;
 end;
 $$;
-comment on function private.attacks_check_drummer() is
-  'Atak z Doboszem (#1091): z wersją symulacji poniżej 3000 unsupported_version, z rozkazem dla Dobosza bad_plan.';
-revoke all on function private.attacks_check_drummer() from public, anon, authenticated, service_role;
+comment on function private.attacks_check_drummer_orders() is
+  'Plan ataku z rozkazem dla Dobosza (#1091): bad_plan.';
+revoke all on function private.attacks_check_drummer_orders() from public, anon, authenticated, service_role;
 
-create trigger attacks_check_drummer
-  before insert or update of attacker_army, sim_version, orders on public.attacks
-  for each row execute function private.attacks_check_drummer();
+create trigger attacks_check_drummer_orders
+  before insert or update of orders on public.attacks
+  for each row execute function private.attacks_check_drummer_orders();

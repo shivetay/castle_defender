@@ -9,7 +9,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(68);
+select plan(71);
 
 -- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza ich treść: otwiera je
 -- w swojej transakcji.
@@ -167,6 +167,13 @@ select throws_ok(
     values ('00000000-0000-0000-0000-0000001091a2', 0, 1, 1, 'abandoned', '[[0, 5], [62, 1]]', 3000, '[{"squad": 2, "manoeuvre": 0, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]')$$,
   'P0001', 'bad_plan', 'rozkaz dla Dobosza odrzucony');
 
+select lives_ok(
+  $$with a as (insert into public.attacks (attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army)
+      values ('00000000-0000-0000-0000-0000001091a2', 0, 1, 2, 'abandoned', '[[0, 5], [62, 1]]') returning id) select id from a$$,
+  'porzucony atak z Doboszem bez wersji');
+select lives_ok($$update public.attacks set orders = '[]' where attacker_id = '00000000-0000-0000-0000-0000001091a2' and battle_seed = 2$$,
+  'czyszczenie starych ataków zeruje plan mimo braku wersji');
+
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
 create function pg_temp.economy_free() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -236,6 +243,7 @@ select is_empty($$update public.castles set data = pg_temp.castle('[]', '{}') wh
   'cudzy zamek: 0 wierszy');
 select throws_ok($$select private.army_waves_ok('[]', '{1}', 8)$$, '42501', null, 'gracz nie wywoła army_waves_ok');
 select throws_ok($$select private.attacks_check_drummer()$$, '42501', null, 'gracz nie wywoła funkcji wyzwalacza');
+select throws_ok($$select private.attacks_check_drummer_orders()$$, '42501', null, 'gracz nie wywoła wyzwalacza rozkazów');
 select throws_ok($$select private.goods_recipes()$$, '42501', null, 'gracz nie wywoła goods_recipes');
 select throws_ok($$select * from public.begin_attack('00000000-0000-0000-0000-0000001091a3', null, 0::smallint, '[[62, 1]]', 1)$$, '42501', null,
   'gracz nie zaczyna ataku z pominięciem Edge Function');
