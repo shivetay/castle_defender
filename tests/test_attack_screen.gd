@@ -164,7 +164,9 @@ func test_end_point_can_be_repositioned() -> bool:
 	assert_eq(preview[-1], keep, "podgląd przeciągania nadpisuje koniec")
 	assert_true(PixelFont.text_width(AttackPlanner.HINT) <= Hud.MESSAGE_MAX_WIDTH, "podpowiedź mieści się")
 	assert_true(PixelFont.text_width("Koniec trasy: wskaż budynek") <= Hud.MESSAGE_MAX_WIDTH, "odrzucenie mieści się")
-	assert_true(PixelFont.text_width("Przenieś koniec: upuść na budynek") <= Hud.MESSAGE_MAX_WIDTH, "przenoszenie mieści się")
+	assert_true(PixelFont.text_width(AttackPlanner.END_DRAG) <= Hud.MESSAGE_MAX_WIDTH, "przenoszenie mieści się")
+	assert_true(AttackPlanner.HINT.contains("mgły") and AttackPlanner.END_DRAG.contains("mgłę"), "podpowiedzi mówią o mgle (#1323)")
+	assert_true(PixelFont.text_width("Oddział 5: %s" % AttackPlanner.HINT) <= Hud.MESSAGE_MAX_WIDTH, "z numerem oddziału")
 	return true
 
 

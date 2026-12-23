@@ -708,6 +708,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
 	out.append(start_entry())
+	out.append(fog_plan_entry())
 	out.append(siege_upkeep_entry())
 	out.append(season_entry())
 	out.append(hall_entry())
@@ -967,6 +968,15 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
 	return start
+
+
+## Mgła w planie ataku (#1323): co robi dotknięcie zakrytej kratki, reguła spoza danych gry, obok Obozu ataku.
+static func fog_plan_entry() -> Entry:
+	var fog := Entry.new(Lang.t("Mgła w planie ataku"), -1)
+	fog.body.append(Lang.t("Mgła zakrywa zamek, którego nie odsłonił zwiad. W planie każda zakryta kratka lądu działa jak trawa: dotknięcie dodaje punkt trasy, także gdy stoi tam budynek."))
+	fog.body.append(Lang.t("Żeby wskazać cel w ciemno, przeciągnij koniec strzałki na zakryte miejsce. Gdy w bitwie nic tam nie stoi, oddział sam wybiera cel."))
+	fog.body.append(Lang.t("Postój Ostrzału też postawisz pod mgłą. Gdy stoi tam budynek, w bitwie oddział zajmie najbliższe wolne miejsce."))
+	return fog
 
 
 ## Sezony i ligi (#640, ADR 0111), ze Skarbcem (#832, ADR 0108): reguły PvP spoza danych gry, obok Odwetu. Bez liczb, bo progi, minimum ataków

@@ -525,7 +525,7 @@ func _input(event: InputEvent) -> void:
 			_drag_index = touch.index
 			planner.drag_end_cell = AttackPlanner.end_cell(o, planner.bot)
 			planner.queue_redraw()
-			hint.emit(Lang.t("Przenieś koniec: upuść na budynek"))
+			hint.emit(Lang.t(AttackPlanner.END_DRAG))
 			return
 		# obszar postoju Ostrzału (#730): przeciągnięcie ustawia ręczny postój
 		var hold := AttackPlanner.fire_hold(o, planner.bot, planner.unit_of(o.squad), planner.research,

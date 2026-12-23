@@ -1096,7 +1096,7 @@ Siła ataku %d,Attack power %d
 Najpierw zwerbuj generała w Dworze,First recruit a general at the Manor
 Generał ataku: %s,Attack general: %s
 Atak bez generała,Attack without a general
-Przenieś koniec: upuść na budynek,Move the end: drop on a building
+Przenieś koniec: na budynek albo mgłę,Move the end: onto a building or fog
 Oddział %d: %s,Squad %d: %s
 Oddział %d: wybierz manewr,Squad %d: pick a manoeuvre
 Start: %s,Start: %s
@@ -1201,7 +1201,7 @@ Fala %d jest pusta: dodaj do niej oddział,Wave %d is empty: add a squad to it
 Manewry,Manoeuvres
 Cel i trasa wyczyszczone,Target and route cleared
 "Wyczyszczone, postój: auto","Cleared, halt: auto"
-"Dotknij budynku: cel, trawy: punkt trasy",Tap a building: target; grass: route point
+"Dotknij budynku: cel, trawy, mgły: trasa","Tap a building: target; grass, fog: route"
 Cel: miejsce pod mgłą,Target: spot in the fog
 "Wóz: dotknij trawy, ostatni punkt to postój","Wagon: tap grass, the last point is the halt"
 Ostrzał: postój ręczny,Volley: manual halt
@@ -1973,6 +1973,10 @@ Fala %d: %s,Wave %d: %s
 Fala %d wchodzi z obozu %d,Wave %d enters from camp %d
 "Każda fala ma swoją zakładkę w planie i własne rozkazy. Oddział dalszej fali bez rozkazu robi to, co podobny oddział fali 1, albo szturmuje Donżon.","Each wave has its own tab in the plan and its own orders. A later-wave squad without an order does what a similar wave 1 squad does, or assaults the Keep."
 "Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali.","A timed start counts from when the squad enters the field. Cover and starting after another squad work only within the same wave."
+Mgła w planie ataku,Fog in the attack plan
+"Mgła zakrywa zamek, którego nie odsłonił zwiad. W planie każda zakryta kratka lądu działa jak trawa: dotknięcie dodaje punkt trasy, także gdy stoi tam budynek.","Fog covers the castle where no scout has revealed it. In the plan every covered land tile works like grass: a tap adds a route point, even if a building stands there."
+"Żeby wskazać cel w ciemno, przeciągnij koniec strzałki na zakryte miejsce. Gdy w bitwie nic tam nie stoi, oddział sam wybiera cel.","To pick a target blindly, drag the end of the arrow onto a covered spot. If nothing stands there in battle, the squad picks a target itself."
+"Postój Ostrzału też postawisz pod mgłą. Gdy stoi tam budynek, w bitwie oddział zajmie najbliższe wolne miejsce.","You can place a Volley halt in the fog too. If a building stands there, in battle the squad takes the nearest free spot."
 "Bez zwiadu, bez fali 2 albo bez wyboru drugiego obozu wszystkie fale wchodzą z pierwszego.","Without a scout, a second wave or a chosen second camp, all waves enter from the first one."
 Na zamku-bocie jest jeden obóz.,A bot castle has a single camp.
 "Sezon trwa kilka tygodni. Liga zależy od Elo z ataku albo obrony, od %s do %s.","A season lasts a few weeks. Your league depends on attack or defence Elo, from %s to %s."

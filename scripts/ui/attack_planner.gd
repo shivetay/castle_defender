@@ -15,7 +15,9 @@ const ZONE_RADIUS := 2
 const START_SECONDS: Array[int] = [10, 20, 30]
 ## Odwrót: kolejne wartości przycisku Odwrót (procent strat; 0 = nigdy).
 const RETREAT_STEPS: Array[int] = [0, 30, 50, 70]
-const HINT := "Dotknij budynku: cel, trawy: punkt trasy"
+const HINT := "Dotknij budynku: cel, trawy, mgły: trasa"
+## Przeciąganie końca strzałki: na budynek albo w ciemno pod mgłę (#1323).
+const END_DRAG := "Przenieś koniec: na budynek albo mgłę"
 ## Cel na kratce pod mgłą (#28, #1323): ten sam napis dla ukrytego budynku i pustego miejsca.
 const FOG_TARGET := "Cel: miejsce pod mgłą"
 ## Bombardowanie (#1089): donżon nie może być celem.
