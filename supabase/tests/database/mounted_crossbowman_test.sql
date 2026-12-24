@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(31);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 63, '63 rodzaje jednostek (Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62)');
+select is(private.unit_count(), 65, '65 rodzajów jednostek (Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62, od #1090 Minier 63 i Pontonier 64)');
 select is(private.unit_carry(52), 10, 'Strzelec konny: udźwig 10 jak konnica');
 select is(private.unit_upkeep(52), 4, 'Strzelec konny: utrzymanie 4 żywności na godzinę jak konnica');
 select is(private.unit_class(52), 3, 'Strzelec konny to klasa szybka');
@@ -31,7 +31,7 @@ select is(private.defense_strength('{"recruitment": {"squads": [[1, 52, 10]]}}',
   'Strzelec konny w obronie: 17 na jednostkę');
 select is(private.defense_strength('{"recruitment": {"squads": [[1, 52, 10]]}}', '{"orders": [[1, 6, 0, 0]]}'), 190,
   'Strzelec konny w garnizonie: 19 na jednostkę');
-select is(private.defense_strength('{"recruitment": {"squads": [[1, 63, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
+select is(private.defense_strength('{"recruitment": {"squads": [[1, 65, 10]]}}', null), 0, 'rodzaj spoza tablicy: 0');
 
 -- ---- reguły armii w zapisie ----
 create function pg_temp.army(p_manor integer, p_done jsonb, p_squads jsonb) returns jsonb language sql as $$
