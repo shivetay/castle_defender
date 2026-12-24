@@ -1032,6 +1032,7 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali."))
 	start.body.append(Lang.t("Gdy nie wybierzesz strony dla fal 2 i 4, wchodzą z tego samego obozu co fale 1 i 3."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
+	start.body.append(Lang.t("Zamek otacza pas dzikiego terenu na obóz wroga. Nie wolno tam budować ani ustawiać oddziałów i pułapek, ale trasa ataku i postój Ostrzału mogą na nim leżeć."))
 	return start
 
 

@@ -23,8 +23,8 @@ var traps: Array = []
 ## ma tylko Bastion (#959), reszta -1. Przy zamku-bocie puste, bo plan ma cały zamek w siatce.
 var buildings: Array = []
 
-## Najwięcej wpisów z serwera w każdej liście: liczba kratek mapy, jak w `private.scout_intel`.
-const MAX_ENTRIES := TerrainMap.SIZE * TerrainMap.SIZE
+## Najwięcej wpisów z serwera w każdej liście: liczba kratek terenu zamku, jak w `private.scout_intel`.
+const MAX_ENTRIES := TerrainMap.CORE_SIZE * TerrainMap.CORE_SIZE
 
 
 func is_empty() -> bool:
@@ -137,19 +137,19 @@ static func mark_traps(defense: DefensePlan, area: Rect2i) -> int:
 
 ## Intel z odpowiedzi serwera (`intel` z `scout_reports` albo `start_attack`, #28): {region,
 ## buildings, squads, patrols, traps}. Dane pochodzą od innego gracza, więc są niezaufane: wszystko
-## musi leżeć na mapie i w obszarze, rodzaje w zakresie, listy ograniczone; zły wpis odpada, a zły
-## obszar daje pusty intel.
+## musi leżeć na terenie zamku i w obszarze, rodzaje w zakresie, listy ograniczone; zły wpis odpada, a zły
+## obszar daje pusty intel. Serwer liczy w kratkach zapisu, a wynik jest w kratkach mapy (TerrainMap.from_save).
 static func from_server(raw: Variant) -> ScoutIntel:
 	var intel := ScoutIntel.new()
 	if not raw is Dictionary:
 		return intel
 	var d := raw as Dictionary
-	var map := Rect2i(0, 0, TerrainMap.SIZE, TerrainMap.SIZE)
+	var core := TerrainMap.rect_from_save(Rect2i(0, 0, TerrainMap.CORE_SIZE, TerrainMap.CORE_SIZE))
 	var r := _ints(d.get("region"), 4)
 	if r.is_empty():
 		return intel
-	var area := Rect2i(r[0], r[1], r[2], r[3])
-	if area.size.x < 1 or area.size.y < 1 or not map.encloses(area):
+	var area := TerrainMap.rect_from_save(Rect2i(r[0], r[1], r[2], r[3]))
+	if area.size.x < 1 or area.size.y < 1 or not core.encloses(area):
 		return intel
 	intel.region = area
 	for e: Variant in _list(d.get("buildings")):
@@ -157,34 +157,40 @@ static func from_server(raw: Variant) -> ScoutIntel:
 		var b := _ints(e, 7) if e is Array and (e as Array).size() == 7 else _ints(e, 6)
 		if b.is_empty():
 			continue
-		var rect := Rect2i(b[0], b[1], b[2], b[3])
+		var rect := TerrainMap.rect_from_save(Rect2i(b[0], b[1], b[2], b[3]))
 		var facing := -1
 		if b.size() == 7 and BuildingTypes.has_facing(b[4]) and b[6] >= 0 and b[6] < BuildingTypes.FACING_DIRS.size():
 			facing = b[6]
-		if rect.size.x >= 1 and rect.size.y >= 1 and map.encloses(rect) and area.intersects(rect) \
+		if rect.size.x >= 1 and rect.size.y >= 1 and core.encloses(rect) and area.intersects(rect) \
 				and b[4] >= 0 and b[4] < BuildingTypes.count():
 			intel.buildings.append([rect, b[4], clampi(b[5], 0, Ages.MAX_TOTAL_LEVEL), facing])
 	for e: Variant in _list(d.get("squads")):
 		var q := _ints(e, 3)
-		if not q.is_empty() and q[0] >= UnitTypes.ENGINEERING and q[0] < RecruitmentConfig.CLASS_NAMES.size() \
-				and intel.covers(Vector2i(q[1], q[2])):
-			intel.squads.append([q[0], Vector2i(q[1], q[2])])
+		if q.is_empty() or q[0] < UnitTypes.ENGINEERING or q[0] >= RecruitmentConfig.CLASS_NAMES.size():
+			continue
+		var cell := TerrainMap.from_save(Vector2i(q[1], q[2]))
+		if intel.covers(cell):
+			intel.squads.append([q[0], cell])
 	for e: Variant in _list(d.get("patrols")):
 		var points: Array[Vector2i] = []
 		var seen := false
 		for p: Variant in _list(e):
 			var c := _ints(p, 2)
-			if c.is_empty() or not map.has_point(Vector2i(c[0], c[1])) or points.size() > DefensePlan.MAX_ROUTE:
+			var cell := TerrainMap.from_save(Vector2i(c[0], c[1])) if not c.is_empty() else Vector2i(-1, -1)
+			if not core.has_point(cell) or points.size() > DefensePlan.MAX_ROUTE:
 				points.clear()
 				break
-			points.append(Vector2i(c[0], c[1]))
+			points.append(cell)
 			seen = seen or intel.covers(points[-1])
 		if points.size() >= 2 and seen:
 			intel.patrols.append(points)
 	for e: Variant in _list(d.get("traps")):
 		var t := _ints(e, 3)
-		if not t.is_empty() and t[0] >= 0 and t[0] < TrapConfig.count() and intel.covers(Vector2i(t[1], t[2])):
-			intel.traps.append([t[0], Vector2i(t[1], t[2])])
+		if t.is_empty() or t[0] < 0 or t[0] >= TrapConfig.count():
+			continue
+		var cell := TerrainMap.from_save(Vector2i(t[1], t[2]))
+		if intel.covers(cell):
+			intel.traps.append([t[0], cell])
 	return intel
 
 

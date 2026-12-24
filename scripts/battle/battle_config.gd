@@ -294,6 +294,9 @@ const MAX_WAVE_DRUMMERS := 2
 ## Pierwsza wersja symulacji z Doboszem (#1091): wydanie 0.30.0. Starszy pack nie zna jednostki 62, więc serwer odrzuca
 ## atak z nią ze starszą wersją (`unsupported_version`, migracja `*_drummer.sql`).
 const DRUMMER_SIM_VERSION := 3000
+## Pierwsza wersja symulacji na mapie z pasem dookoła zamku (#1364, ADR 0240, wydanie 0.31.0): plan ataku sięga kratki 71,
+## a starszych bitew nie da się odtworzyć (`attacks_check_plan_cells` i `old_map` w migracji `*_map_strip.sql`).
+const STRIP_SIM_VERSION := 3100
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).

@@ -4,8 +4,8 @@ extends Node2D
 ## najnowszego, po PER_PAGE na stronę ze strzałkami. Wiersz ma dwie linie: data i godzina końca ataku,
 ## wynik (odparty albo zdobyty, procent zniszczeń) i 3 tarcze obrońcy, a pod spodem nick napastnika,
 ## siła jego armii i przedział siły obrony jego zamku z serwera (#293, np. „Obr. 200-250”, „Obr. ?” bez zamku). Dotknięcie
-## wiersza pyta serwer o powtórkę tej obrony; obrona bez powtórki (sprzed #29) jest wyszarzona i nic nie
-## robi. Wróć zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
+## wiersza pyta serwer o powtórkę tej obrony; obrona bez powtórki (sprzed #29 albo na mapie sprzed pasa,
+## #1364, wtedy z dopiskiem OLD_MAP_TEXT zamiast siły) jest wyszarzona i nic nie robi. Wróć zamyka okno. Okno samo obsługuje dotyk, więc nic nie trafia do kamery ani do HUD.
 ## Odwet (#41, ADR 0105): wiersz ataku, który da się pomścić, ma po prawej przycisk „Odwet” na całą wysokość
 ## wiersza; gdy limit raz na 24 h jest zużyty, przycisk jest wyszarzony z czasem pod napisem („za 4h”).
 ## Atak, który sam był Odwetem, ma dopisek „Odwet” w pierwszej linii.
@@ -46,6 +46,7 @@ const LOST := "Zdobyty"
 ## Siła obrony zamku napastnika: przedział z serwera (#293), „?”, gdy zamku już nie ma.
 const DEFENSE_LABEL := "Obr."
 const DEFENSE_UNKNOWN := "Obr. ?"
+const OLD_MAP_TEXT := "Powtórka z poprzedniej wersji gry"
 ## Tarcza obrońcy 5×5 za każdy z 3 celów: pełna, gdy atakujący nie zdobył gwiazdki, pęknięta, gdy zdobył.
 const SHIELD: Array[String] = ["#####", "#####", "#####", ".###.", "..#.."]
 const CRACKED: Array[String] = ["##.##", "#.###", "##.##", ".#.#.", "..#.."]
@@ -93,7 +94,7 @@ func choose(t: int) -> void:
 		_:
 			if t >= REVENGE and t - REVENGE < reports.size() and reports[t - REVENGE].revenge_s == 0:
 				revenge_requested.emit(reports[t - REVENGE].id)
-			elif t >= 0 and t < reports.size() and reports[t].has_replay:
+			elif t >= 0 and t < reports.size() and reports[t].can_replay():
 				replay_requested.emit(reports[t].id)
 	queue_redraw()
 
@@ -167,8 +168,11 @@ static func row_text(r: DefenseLog.Report, bias_min: int) -> String:
 	return text + " " + Lang.t(REVENGE_LABEL) if r.was_revenge else text
 
 
-## Druga linia wiersza: nick napastnika, siła jego armii i siła obrony jego zamku.
+## Druga linia wiersza: nick napastnika, siła jego armii i siła obrony jego zamku, a przy bitwie na starej mapie (#1364)
+## powód, dla którego nie ma powtórki.
 static func detail_text(r: DefenseLog.Report) -> String:
+	if r.has_replay and r.old_map:
+		return "%s  %s" % [r.nickname, Lang.t(OLD_MAP_TEXT)]
 	var defense := Lang.t(DEFENSE_UNKNOWN) if r.defense < 0 else "%s %s" % [Lang.t(DEFENSE_LABEL), Strength.range_text(r.defense)]
 	return Lang.t("%s  Siła %d  %s") % [r.nickname, r.army_power, defense]
 
@@ -247,10 +251,10 @@ func _draw() -> void:
 
 
 func _draw_row(r: Rect2, rep: DefenseLog.Report, bias: int, pressed: bool, revenge_pressed: bool) -> void:
-	draw_rect(r, Palette.WOOD[2] if pressed and rep.has_replay else Palette.WOOD[1])
-	var ink: Color = Palette.INK if rep.has_replay else Palette.LOCKED[0]
+	draw_rect(r, Palette.WOOD[2] if pressed and rep.can_replay() else Palette.WOOD[1])
+	var ink: Color = Palette.INK if rep.can_replay() else Palette.LOCKED[0]
 	PixelFont.draw_text(self, Vector2(r.position.x + 3, r.position.y + 1), row_text(rep, bias),
-			Palette.ACCENT if rep.result.won and rep.has_replay else ink)
+			Palette.ACCENT if rep.result.won and rep.can_replay() else ink)
 	var right := r.end.x
 	if rep.revenge_s >= 0:
 		var b := revenge_rect(r)
@@ -266,7 +270,7 @@ func _draw_row(r: Rect2, rep: DefenseLog.Report, bias: int, pressed: bool, reven
 	# nick napastnika z herbem, odznaką i tytułem na pokaz (#832, ADR 0108), do przycisku Odwetu; herb wystaje
 	# o DETAIL_RISE, żeby zmieścić się w wierszu (nad nim cyfry daty, bez ogonków)
 	ShowcaseLine.draw(self, Vector2(r.position.x + 3, r.position.y + 1 + PixelFont.LINE), rep.showcase, detail_text(rep),
-			detail_width(r, rep), Palette.WOOD[3] if rep.has_replay else ink, DETAIL_RISE)
+			detail_width(r, rep), Palette.WOOD[3] if rep.can_replay() else ink, DETAIL_RISE)
 	for i in 3:
 		_draw_shield(Vector2i(x0 + i * (SHIELD_W + SHIELD_GAP), int(r.position.y) + 3), rep.result.stars[i])
 

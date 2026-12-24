@@ -26,7 +26,7 @@ func _research(codes: Array) -> Research:
 
 ## Bitwa z armią przy SPAWN; `buildings` to [rodzaj, kratka] poziomu 26, na równym, suchym terenie.
 func _battle(army: Array, buildings: Array = [], defenders: Array = [], seed_value: int = 1090) -> Battle:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 26)
 	for row: Array in buildings:
 		var id := grid.place(Rect2i(row[1] as Vector2i, BuildingTypes.size_of(int(row[0]))), int(row[0]), 26)
@@ -104,7 +104,7 @@ func test_stats_costs_and_tech() -> bool:
 
 
 func test_recruit_needs_age_tech_and_goods() -> bool:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	grid.place_kind(grid.keep_spot(64).position, K.MANOR, 26)
 	var staff := grid.place(grid.spot_near(Vector2i(8, 8), K.HEADQUARTERS, 40), K.HEADQUARTERS, 26)
 	var rec := Recruitment.new()

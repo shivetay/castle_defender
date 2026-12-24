@@ -127,6 +127,8 @@ class Report:
 	var nickname := UNKNOWN_NICK
 	var army_power := 0
 	var has_replay := false
+	## Bitwa na mapie sprzed pasa dookoła zamku (#1364, BattleConfig.STRIP_SIM_VERSION): ta gra jej nie odtworzy.
+	var old_map := false
 	## Siła obrony zamku napastnika (#293): dolna granica przedziału z serwera, -1 bez zamku.
 	var defense := -1
 	## Odwet (#41, ADR 0105): za ile sekund od pobrania historii można pomścić ten atak (0 teraz), -1 wcale.
@@ -135,6 +137,10 @@ class Report:
 	var was_revenge := false
 	## Nagrody napastnika na pokaz przy nicku (#832, ADR 0108).
 	var showcase := Showcase.new()
+
+	## Czy z listy da się obejrzeć powtórkę.
+	func can_replay() -> bool:
+		return has_replay and not old_map
 
 
 ## Odpowiedź `defense_history` ({"rows": [...]}), od najnowszej. Wiersze bez poprawnego id, wyniku
@@ -158,6 +164,7 @@ static func parse_history(data: Variant) -> Array[Report]:
 		r.nickname = nick if not nick.is_empty() else UNKNOWN_NICK
 		r.army_power = army_power(AttackReplay.parse_army(d.get("army")))
 		r.has_replay = d.get("has_replay") == true
+		r.old_map = d.get("old_map") == true
 		r.defense = TargetSearch.parse_strength(d.get("defense"))
 		r.revenge_s = parse_revenge_s(d.get("revenge_s"))
 		var was: Variant = d.get("was_revenge")

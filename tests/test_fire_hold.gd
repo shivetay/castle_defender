@@ -79,7 +79,7 @@ func test_from_server_checks_hold_like_server() -> bool:
 			"bez hold: automat")
 	assert_true(AttackPlan.from_server([_order(M.FRONTAL, [12, 40])], 1) == null, "hold przy Szturmie odrzucony")
 	assert_true(AttackPlan.from_server([_order(M.RANGED, [-1, -1])], 1) == null, "hold (-1, -1) odrzucony")
-	assert_true(AttackPlan.from_server([_order(M.RANGED, [12, 64])], 1) == null, "hold poza mapą odrzucony")
+	assert_true(AttackPlan.from_server([_order(M.RANGED, [12, 72])], 1) == null, "hold poza mapą odrzucony")
 	assert_true(AttackPlan.from_server([_order(M.RANGED, [12.5, 4])], 1) == null, "hold z ułamkiem odrzucony")
 	assert_true(AttackPlan.from_server([_order(M.RANGED, "12,40")], 1) == null, "hold nie jako tablica odrzucony")
 	return true

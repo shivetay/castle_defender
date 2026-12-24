@@ -69,8 +69,9 @@ static func next_candidate(first: int, attempt: int) -> int:
 	return value if value != 0 else FALLBACK_SEED
 
 
+## Ocenia sam teren zamku, bez pasa (#1364): od tego wyboru zależy teren istniejących zamków.
 static func is_playable(map_seed: int) -> bool:
-	return is_playable_map(TerrainMap.generate(map_seed))
+	return is_playable_map(TerrainMap.generate_core(map_seed))
 
 
 ## Czy na mapie zmieszczą się Dwór i donżon (#120) i czy od Dworu biegnie droga do krawędzi mapy

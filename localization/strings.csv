@@ -2089,6 +2089,7 @@ Zrób miejsce 2×2 na Tablicę,Clear a 2×2 space for the Notice board
 "Fale, wyprawy i rankingi","Waves, raids and rankings"
 "Trofeum Sezonu %d: bez kosztu, staje od razu","Season %d trophy: free, placed at once"
 Tu nie postawisz trofeum,You cannot place the trophy here
+Tu nie wolno budować: miejsce na obóz wroga,No building here: enemy camp ground
 Trofeum Sezonu %d stoi na zamku,The Season %d trophy stands on your castle
 Trofeum wróciło do kolekcji,The trophy went back to your collection
 Tego trofeum nie ma w kolekcji,This trophy is not in your collection
@@ -3021,3 +3022,5 @@ Pałac,Palace
 "Zamek Jana wygląda od epoki IV jak barokowa rezydencja, wcześniej tylko w dodatkach. Jeden budynek ma własną nazwę:","Jan's castle looks like a baroque residence from age IV, before that only in details. One building has its own name:"
 "Zamek Mieszka wygląda jak gród Piastów, od epoki IV tylko w dodatkach. Jeden budynek ma własną nazwę:","Mieszko's castle looks like a Piast stronghold, from age IV only in details. One building has its own name:"
 "Rozmiary, koszty i działanie budynków są takie jak zwykle.","Building sizes, costs and effects are the same as usual."
+Powtórka z poprzedniej wersji gry,Replay from an older game version
+"Zamek otacza pas dzikiego terenu na obóz wroga. Nie wolno tam budować ani ustawiać oddziałów i pułapek, ale trasa ataku i postój Ostrzału mogą na nim leżeć.","A strip of wild land for the enemy camp surrounds the castle. You cannot build or place squads and traps there, but an attack route and a Volley fire halt may lie on it."

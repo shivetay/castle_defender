@@ -6,7 +6,9 @@ extends RefCounted
 ## Kafelki bazowe (trawa każdej wysokości, ścieżka wzdłuż osi, płytka i głęboka woda) powstają raz,
 ## a potem kopiuje się je przez blit_rect. Piksel po pikselu liczone są tylko kratki na styku wysokości
 ## (poszarpane przejście z cieniem stoku i jasną krawędzią), brzegi ścieżek i wody, mosty oraz drobne
-## ozdoby, dzięki czemu mapa 512×512 px generuje się bez widocznego przycięcia.
+## ozdoby, dzięki czemu mapa 576×576 px generuje się bez widocznego przycięcia.
+## Hasze wyglądu liczą się od rogu terenu zamku (_seed_cell), więc pas dookoła (#1364) nie zmienił wyglądu istniejących
+## zamków. Sam pas jest gęściej zarośnięty (STRIP_*), żeby było widać, że to dziki teren.
 ## Siatkę budowy (krzyżyki na rogach kratek trawy) rysuje osobno build_grid, jako warstwę nad terenem.
 ## Zimą (motyw z panelu admina, #729, ADR 0143) gotowy obraz przechodzi przez winterize: trawa pod śniegiem,
 ## ścieżki i żwir z ubitego śniegu, woda skuta lodem, śnieg na najjaśniejszych kamieniach. Tylko wygląd.
@@ -26,6 +28,10 @@ const DECOR_FLOWERS := 15
 const DECOR_STONE := 18
 const DECOR_BUSH := 21
 const DECOR_DRY := 24
+## To samo na pasie dookoła zamku (#1364): bez kwiatków i suchych łat, za to dużo kęp, kamieni i krzaków.
+const STRIP_TUFT := 18
+const STRIP_STONE := 24
+const STRIP_BUSH := 42
 ## Krycie krzyżyków siatki budowy: najciemniejsza trawa położona na teren, więc krzyżyk jest zawsze
 ## o ton ciemniejszy od trawy pod nim, także na zboczach.
 const GRID_ALPHA := 0.6
@@ -60,12 +66,17 @@ class RoadArt:
 			for v in VARIANTS:
 				tiles.append(TerrainRenderer._path_tile(axis, v) if age == 0 else TerrainRenderer._gravel_tile(axis, v))
 
+	## Miejsce we wzorze nawierzchni dla piksela mapy `p`.
+	static func _at(map: TerrainMap, p: Vector2i) -> Vector2i:
+		var k := p - TerrainRenderer._seed_shift(map)
+		return Vector2i(posmod(k.x, SURFACE), posmod(k.y, SURFACE))
+
 	## Wklejenie wypełnienia kratki drogi `c`.
 	func blit(img: Image, map: TerrainMap, c: Vector2i) -> void:
 		var cell := TerrainMap.CELL
 		var src := Rect2i(0, 0, cell, cell)
 		if surface != null:
-			src.position = Vector2i(c.x * cell % SURFACE, c.y * cell % SURFACE)
+			src.position = _at(map, c * cell)
 			img.blit_rect(surface, src, c * cell)
 		else:
 			img.blit_rect(tiles[TerrainRenderer._path_axis(map, c) * VARIANTS + TerrainRenderer._variant(map, c)], src, c * cell)
@@ -73,7 +84,7 @@ class RoadArt:
 	## Kolor drogi w pikselu mapy `p`, tak jakby kratka `c` (droga) sięgała do niego.
 	func pixel(map: TerrainMap, c: Vector2i, p: Vector2i) -> Color:
 		if surface != null:
-			return surface.get_pixel(p.x % SURFACE, p.y % SURFACE)
+			return surface.get_pixelv(_at(map, p))
 		return tiles[TerrainRenderer._path_axis(map, c) * VARIANTS + TerrainRenderer._variant(map, c)].get_pixel(p.x & 7, p.y & 7)
 
 
@@ -174,8 +185,9 @@ static func pixel_int(c: Color) -> int:
 
 
 ## Siatka budowy (#667, ADR 0068): przezroczysty obraz wielkości mapy z krzyżykiem na każdym rogu kratek
-## (piksel rogu i po 1 px w każdą stronę). Piksel krzyżyka stoi tylko na kratce trawy, bo tylko na niej
-## wolno budować. Powstaje raz z mapy; gra pokazuje ją wyłącznie w trybie budowy (Hud.build_grid_visible).
+## (piksel rogu i po 1 px w każdą stronę). Piksel krzyżyka stoi tylko na kratce trawy terenu zamku, bo tylko na niej
+## wolno budować, a granicę z pasem (#1364) obrysowuje linia. Powstaje raz z mapy; gra pokazuje ją wyłącznie
+## w trybie budowy (Hud.build_grid_visible).
 static func build_grid(map: TerrainMap) -> Image:
 	var cell := TerrainMap.CELL
 	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
@@ -188,9 +200,22 @@ static func build_grid(map: TerrainMap) -> Image:
 				var p := q + d
 				if p.x < 0 or p.y < 0 or p.x > last or p.y > last:
 					continue
-				if map.get_tile(Vector2i(p.x / cell, p.y / cell)) == TerrainMap.Tile.GRASS:
+				if map.is_buildable(Vector2i(p.x / cell, p.y / cell)):
 					img.set_pixelv(p, col)
+	if map.margin > 0:
+		_draw_border(img, map)
 	return img
+
+
+## Linia 1 px po zewnętrznej stronie terenu zamku: dalej nie wolno budować (#1364).
+static func _draw_border(img: Image, map: TerrainMap) -> void:
+	var core := map.core_rect()
+	var r := Rect2i(core.position * TerrainMap.CELL, core.size * TerrainMap.CELL).grow(1)
+	var col: Color = Palette.THATCH[2]
+	img.fill_rect(Rect2i(r.position, Vector2i(r.size.x, 1)), col)
+	img.fill_rect(Rect2i(r.position.x, r.end.y - 1, r.size.x, 1), col)
+	img.fill_rect(Rect2i(r.position, Vector2i(1, r.size.y)), col)
+	img.fill_rect(Rect2i(r.end.x - 1, r.position.y, 1, r.size.y), col)
 
 
 ## Czy piksel (lx, ly) w kratce leży na krzyżyku siatki budowy (róg kratki albo 1 px obok rogu).
@@ -201,7 +226,18 @@ static func is_grid_pixel(lx: int, ly: int) -> bool:
 	return (lx == 0 and corner_y) or (ly == 0 and corner_x)
 
 
+## Kratka `c` liczona od rogu terenu zamku: z niej idą wszystkie hasze wyglądu kratki.
+static func _seed_cell(map: TerrainMap, c: Vector2i) -> Vector2i:
+	return c - Vector2i.ONE * map.margin
+
+
+## Przesunięcie rogu terenu zamku na mapie w pikselach, dla haszy liczonych z piksela.
+static func _seed_shift(map: TerrainMap) -> Vector2i:
+	return Vector2i.ONE * map.margin * TerrainMap.CELL
+
+
 static func _variant(map: TerrainMap, c: Vector2i) -> int:
+	c = _seed_cell(map, c)
 	return PixelCanvas.hash2(c.x, c.y, map.world_seed + 11) % VARIANTS
 
 
@@ -210,6 +246,7 @@ static func _variant(map: TerrainMap, c: Vector2i) -> int:
 static func _grass_index(map: TerrainMap, c: Vector2i, level: int) -> int:
 	var s := map.world_seed
 	var v := _variant(map, c)
+	c = _seed_cell(map, c)
 	var patch := PixelCanvas.hash2(c.x >> 1, c.y >> 1, s + 13) % 11 == 0 \
 			or PixelCanvas.hash2((c.x + 1) >> 1, (c.y + 1) >> 1, s + 14) % 11 == 0
 	return level * TILES_PER_LEVEL + (VARIANTS + v % PATCH_VARIANTS if patch else v)
@@ -218,7 +255,14 @@ static func _grass_index(map: TerrainMap, c: Vector2i, level: int) -> int:
 ## Ozdoba kratki trawy (stała dla seeda). Tylko na kratkach otoczonych trawą, żeby nie wchodziła
 ## na brzegi ścieżek i wody.
 static func decor_at(map: TerrainMap, c: Vector2i) -> int:
-	var roll := PixelCanvas.hash2(c.x, c.y, map.world_seed + 77) % 100
+	var k := _seed_cell(map, c)
+	var roll := PixelCanvas.hash2(k.x, k.y, map.world_seed + 77) % 100
+	if not map.in_core(c):
+		if roll >= STRIP_BUSH or not _grass_all_around(map, c):
+			return Decor.NONE
+		if roll < STRIP_TUFT:
+			return Decor.TUFT
+		return Decor.STONE if roll < STRIP_STONE else Decor.BUSH
 	if roll >= DECOR_DRY or not _grass_all_around(map, c):
 		return Decor.NONE
 	if roll < DECOR_TUFT:
@@ -605,6 +649,7 @@ static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[P
 	var cell := TerrainMap.CELL
 	var o := c * cell
 	var s := map.world_seed
+	var shift := _seed_shift(map)
 	var water := Palette.TERRAIN_WATER
 	var earth := Palette.TERRAIN_PATH
 	for dir: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
@@ -615,7 +660,7 @@ static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[P
 		var land := other == TerrainMap.Tile.GRASS or other == TerrainMap.Tile.PATH
 		if tile == TerrainMap.Tile.WATER and land:
 			for i in cell:
-				var h := _segment(o + _edge_pixel(dir, i, 0), dir, s + 8)
+				var h := _segment(o + _edge_pixel(dir, i, 0) - shift, dir, s + 8)
 				img.set_pixelv(o + _edge_pixel(dir, i, 0), water[2])
 				img.set_pixelv(o + _edge_pixel(dir, i, 1), water[2] if h % 3 == 0 else water[1])
 				if h % 2 == 0:
@@ -623,7 +668,7 @@ static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[P
 		elif tile == TerrainMap.Tile.GRASS and other == TerrainMap.Tile.WATER:
 			for i in cell:
 				var p := o + _edge_pixel(dir, i, 0)
-				var h := _segment(p, dir, s + 10)
+				var h := _segment(p - shift, dir, s + 10)
 				img.set_pixelv(p, earth[0] if h % 3 == 0 else earth[1])
 				if h % 2 == 0:
 					img.set_pixelv(o + _edge_pixel(dir, i, 1), earth[1])
@@ -632,14 +677,14 @@ static func _draw_edges(img: Image, map: TerrainMap, c: Vector2i, grass: Array[P
 			var under := grass[_grass_index(map, n, map.get_height(n))]
 			for i in cell:
 				# ile pikseli brzegu ścieżki zarasta trawą: 0, 1 albo 2, stałe na odcinku 2 px
-				var eaten: int = EATEN[_segment(o + _edge_pixel(dir, i, 0), dir, s + 9) % 4]
+				var eaten: int = EATEN[_segment(o + _edge_pixel(dir, i, 0) - shift, dir, s + 9) % 4]
 				for depth in eaten:
 					var p := o + _edge_pixel(dir, i, depth)
 					img.set_pixelv(p, under[(p.y & 7) * cell + (p.x & 7)])
 		elif tile == TerrainMap.Tile.GRASS and other == TerrainMap.Tile.PATH:
 			for i in cell:
 				var p := o + _edge_pixel(dir, i, 0)
-				if _segment(p, dir, s + 15) % 4 == 0:
+				if _segment(p - shift, dir, s + 15) % 4 == 0:
 					img.set_pixelv(p, earth[1])
 	_round_corners(img, map, c, grass, road)
 
@@ -709,7 +754,8 @@ static func _draw_reeds(img: Image, map: TerrainMap, c: Vector2i, dir: Vector2i)
 	var tip: Color = g[mini(map.get_height(c) + 3, g.size() - 1)]
 	for i in range(1, cell - 1):
 		var p := o + _edge_pixel(dir, i, 2)
-		if PixelCanvas.hash2(p.x, p.y, map.world_seed + 12) % 5 != 0:
+		var k := p - _seed_shift(map)
+		if PixelCanvas.hash2(k.x, k.y, map.world_seed + 12) % 5 != 0:
 			continue
 		if p.y - 1 < o.y:
 			continue
@@ -722,7 +768,8 @@ static func _draw_decor(img: Image, map: TerrainMap, c: Vector2i) -> void:
 	var kind := decor_at(map, c)
 	if kind == Decor.NONE:
 		return
-	var h := PixelCanvas.hash2(c.x, c.y, map.world_seed + 78)
+	var at := _seed_cell(map, c)
+	var h := PixelCanvas.hash2(at.x, at.y, map.world_seed + 78)
 	var o := c * TerrainMap.CELL + Vector2i(1 + h % 3, 1 + (h / 3) % 3)
 	var level := map.get_height(c)
 	var g := Palette.TERRAIN_GRASS

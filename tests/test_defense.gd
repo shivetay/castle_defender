@@ -49,7 +49,7 @@ func test_posts_stand_on_free_ground_near_the_keep() -> bool:
 	assert_eq(rad, DefensePlan.RADIUS, "Dwór 1 bez O25: promień bazowy")
 	assert_eq(zone.size, Vector2i.ONE * (2 * rad + 1), "strefa: %d kratek wokół donżonu" % rad)
 	assert_true(zone.has_point(c), "donżon w środku strefy")
-	assert_eq(DefensePlan.post_problem(grid, Vector2i(64, 3)), "Poza mapą", "poza mapą")
+	assert_eq(DefensePlan.post_problem(grid, Vector2i(72, 3)), "Poza mapą", "poza mapą")
 	assert_eq(DefensePlan.post_problem(grid, c + Vector2i(rad + 1, 0)),
 			"Za daleko od donżonu: najwyżej %d kratek" % rad, "za strefą")
 	assert_eq(DefensePlan.post_problem(grid, grid.buildings[grid.manor_id()].position), "Tu stoi %s" % BuildingTypes.NAMES[K.MANOR],
@@ -72,15 +72,15 @@ func test_plan_round_trip_and_prune() -> bool:
 	var p := DefensePlan.new()
 	p.set_post(b, Vector2i(30, 31))
 	p.set_post(a, Vector2i(28, 29))
-	p.set_post(99, Vector2i(1, 1))
+	p.set_post(99, Vector2i(5, 5))
 	var d := p.to_dict()
-	assert_eq(d, {"orders": [[a, 0, 28, 29, []], [b, 0, 30, 31, []], [99, 0, 1, 1, []]], "tower_priority": 0, "traps": [],
+	assert_eq(d, {"orders": [[a, 0, 24, 25, []], [b, 0, 26, 27, []], [99, 0, 1, 1, []]], "tower_priority": 0, "traps": [],
 			"commander": -1},
-			"zapis w kolejności id")
+			"zapis w kolejności id, w kratkach terenu zamku (#1364)")
 	var q := DefensePlan.from_dict(JSON.parse_string(JSON.stringify(d)) as Dictionary)
 	assert_eq(q.to_dict(), d, "odczyt z JSON (liczby jako float)")
 	assert_eq(q.squad_at(Vector2i(30, 31)), b, "oddział na posterunku")
-	assert_eq(q.squad_at(Vector2i(5, 5)), 0, "pusta kratka")
+	assert_eq(q.squad_at(Vector2i(6, 6)), 0, "pusta kratka")
 	q.prune(r)
 	assert_eq(q.post_for(99), NO, "posterunek rozwiązanego oddziału znika")
 	assert_eq(q.battle_posts(r.battle_ids()), [Vector2i(28, 29), Vector2i(30, 31)] as Array[Vector2i],
@@ -112,7 +112,7 @@ func test_save_keeps_defense_and_migrates() -> bool:
 	assert_true(m != null and m.defense.orders.is_empty(), "zapis z wersji 6: cała załoga przy donżonie")
 	var v7 := d.duplicate(true)
 	v7["version"] = 7
-	v7["defense"] = {"posts": [[id, 20, 21]]}
+	v7["defense"] = {"posts": [[id, 16, 17]]}
 	var n := SaveGame.from_dict(JSON.parse_string(JSON.stringify(v7)) as Dictionary, 0)
 	assert_eq(n.defense.order_for(id).task, DefensePlan.Task.HOLD, "zapis z wersji 7: posterunek to Obrona odcinka")
 	assert_eq(n.defense.post_for(id), Vector2i(20, 21), "na tej samej kratce")

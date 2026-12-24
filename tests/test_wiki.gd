@@ -100,6 +100,7 @@ func test_start_entry() -> bool:
 	assert_true(text.contains("bez pustej w środku"), "fale po kolei (ADR 0172)")
 	assert_true(text.contains("własne rozkazy") and text.contains("tylko w tej samej fali"), "rozkazy każdej fali (ADR 0176)")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
+	assert_true(text.contains("pas dzikiego terenu") and text.contains("Nie wolno tam budować"), "pas bez zabudowy (#1364)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
 

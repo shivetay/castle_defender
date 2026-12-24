@@ -23,8 +23,8 @@ func test_server_constants_match_game() -> bool:
 	var tasks_sql := FileAccess.get_file_as_string(TASKS_MIGRATION)
 	assert_true(tasks_sql.contains("TASKS = %d" % tasks), "liczba zadań w komentarzu")
 	assert_true(tasks_sql.contains("private.json_int(e -> 1, 0, %d)" % (tasks - 1)), "zadania w funkcji")
-	assert_true(sql.contains("MAP_SIZE = %d" % TerrainMap.SIZE), "mapa w komentarzu")
-	assert_true(sql.contains("private.json_int(p -> 0, -1, %d)" % (TerrainMap.SIZE - 1)), "mapa w funkcji")
+	assert_true(sql.contains("MAP_SIZE = %d" % TerrainMap.CORE_SIZE), "mapa w komentarzu")
+	assert_true(sql.contains("private.json_int(p -> 0, -1, %d)" % (TerrainMap.CORE_SIZE - 1)), "mapa w funkcji")
 	assert_eq(DefensePlan.NO_POST, Vector2i(-1, -1), "NO_POST jak w funkcji")
 	assert_true(sql.contains("MAX_ROUTE = %d" % DefensePlan.MAX_ROUTE), "trasa w komentarzu")
 	assert_true(sql.contains("jsonb_array_length(e -> 4) > %d" % DefensePlan.MAX_ROUTE), "trasa w funkcji")
@@ -73,8 +73,8 @@ func test_game_save_has_server_shape() -> bool:
 	patrol.route.append(Vector2i(25, 20))
 	patrol.route.append(Vector2i(25, 25))
 	plan.set_task(2, DefensePlan.Task.KEEP)
-	plan.add_trap(TrapConfig.Kind.PIT, Vector2i(10, 12))
-	plan.add_trap(TrapConfig.Kind.PITCH, Vector2i(63, 0)).revealed = true
+	plan.add_trap(TrapConfig.Kind.PIT, Vector2i(14, 16))
+	plan.add_trap(TrapConfig.Kind.PITCH, Vector2i(67, 4)).revealed = true
 	plan.tower_priority = DefensePlan.TowerPriority.CAVALRY
 	plan.commander = Generals.count() - 1
 	var d := plan.to_dict()
@@ -86,7 +86,7 @@ func test_game_save_has_server_shape() -> bool:
 		ids.append(int(a[0]))
 		assert_true(int(a[1]) >= 0 and int(a[1]) < DefensePlan.TASK_NAMES.size(), "zadanie z listy")
 		var post := Vector2i(int(a[2]), int(a[3]))
-		assert_true(post == DefensePlan.NO_POST or Rect2i(0, 0, TerrainMap.SIZE, TerrainMap.SIZE).has_point(post),
+		assert_true(post == DefensePlan.NO_POST or Rect2i(0, 0, TerrainMap.CORE_SIZE, TerrainMap.CORE_SIZE).has_point(post),
 				"kratka na mapie albo NO_POST")
 		assert_true((a[4] as Array).size() <= DefensePlan.MAX_ROUTE, "trasa w limicie")
 	assert_eq(ids, [1, 2, 3] as Array[int], "wszystkie oddziały, rosnąco")

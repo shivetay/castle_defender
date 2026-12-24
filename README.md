@@ -204,6 +204,11 @@ w sekcji „Następny etap”.
   Od #966 (ADR 0141) fala epoki V ma Hajduków, Muszkieterów, Gwardzistów i Rycerza (do Rajtara, #965) i daje też
   proch, a Wyprawa ma 20 botów epoki V na poziomach 21–25 z Bastionami; jedno i drugie gracz zobaczy dopiero w epoce V.
   Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
+- Mapa 72×72 z pasem bez zabudowy (#1364, ADR 0240, pierwsze wydanie po 0.30.0, wersja symulacji 3100): teren zamku 64×64 zostaje
+  co do kratki, a dookoła dochodzi pas 4 kratek dzikiego terenu, przez który biegną rzeka i drogi i na którego krawędzi stoją
+  obozy. Na pasie nie stanie budynek, posterunek, patrol ani pułapka, a trasa ataku i postój Ostrzału tak. Zapis zamku, obrona
+  i dane na serwerze zostają w kratkach 0..63, plan ataku ma 0..71 (migracja `map_strip`: wyżej niż 63 tylko od wersji 3100).
+  Obrony sprzed zmiany tracą powtórkę („Powtórka z poprzedniej wersji gry”), a wynik i łup zostają.
 - Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
   rysunek na każdym poziomie. Epoki V i VI są zamknięte (`Ages.OPEN_COUNT` = 4) i od migracji `age_six_balance` pilnuje
   tego też serwer (`private.open_ages`): zapis z Dworem zamkniętej epoki to `building_locked`. Otwarcie epoki podnosi obie
