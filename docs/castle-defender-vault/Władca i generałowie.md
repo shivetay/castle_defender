@@ -104,23 +104,23 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 | V | Pułkownik jazdy | Jarosz | atak | Husarz, Rajtar, Dragon, Ułan i Kirasjer (#1088) +15% obrażeń, nie tylko w szarży |
 | V 🛒 | Rotmistrz najemny | Lotar | atak | lekka jazda (Jeździec, Harcownik, Strzelec konny, Rajtar, Ułan i Dragon na koniu) +20% szybkości |
 | V 🛒 | Obrońca bastionu | Wacław | obrona | Bastion i Rawelin +15% wytrzymałości; tylko jako komendant obrony |
-| VI | Marszałek | Ulven | atak | +1 oddział w planie, manewry 10% szybciej |
-| VI | Komendant twierdzy | Varo | obrona | bastiony, kazamaty i reduty +15% obrażeń |
-| VI | Generał artylerii | Wend | atak, obrona | artyleria polowa i haubice +15% obrażeń |
-| VI 🛒 | Pułkownik gwardii | Yorr | atak | piechota liniowa +15% obrażeń, morale nie spada poniżej 40 |
+| VI | Marszałek | Stanimir | atak | marsz i praca oddziałów 10% szybciej (mnoży się z Musztrą), +10 morale ([[ADR/0238-generalowie-epoki-vi-i-perk-sztab\|ADR 0238]]) |
+| VI | Komendant twierdzy | Bogusz | obrona | strzały i działa Bastionu, Kazamaty, Reduty i Fortu zewnętrznego +15% obrażeń; tylko jako komendant obrony |
+| VI 🛒 | Generał artylerii | Arnulf | atak | Taraśnica, Działo 12-funtowe, Artyleria konna i Haubica +15% obrażeń |
+| VI 🛒 | Pułkownik gwardii | Gerard | atak | Muszkieter, Fizylier i Grenadier +10% obrażeń, ich morale nie spada poniżej 40 |
 
 **Pula perków dodatkowych (poziom 3 i 5)**
 
-Perki na poziomie 3 i 5 wybiera się z tematu generała ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]], #1184): każda epoka zamku I–V dokłada jeden perk, działają tylko wybrane, dwa różne na poziomie 5, pierwszy wybór na każde miejsce jest darmowy, zmiana kosztuje 50 zł. Liczby TYMCZASOWE.
+Perki na poziomie 3 i 5 wybiera się z tematu generała ([[ADR/0178-perki-generalow-wedlug-tematu|ADR 0178]], #1184): każda epoka zamku I–VI dokłada jeden perk (w epoce VI wspólny dla wszystkich tematów Sztab), działają tylko wybrane, dwa różne na poziomie 5, pierwszy wybór na każde miejsce jest darmowy, zmiana kosztuje 50 zł. Liczby TYMCZASOWE.
 
-| Temat | Generałowie | I | II | III | IV | V |
-| --- | --- | --- | --- | --- | --- | --- |
-| Piechota | Aren, Hale, Lorn, Piran | Zaprawieni (piechota +8% życia) | Ostrożny | Natchniony | Zimna krew | Taktyk |
-| Rajd | Borr, Evar | Szybki marsz | Pościg (+15% obrażeń w strzelców) | Natchniony | Zimna krew | Taktyk |
-| Oblężenie | Fenn, Iven, Nolt | Solidne machiny (inżynieria i artyleria +10% życia) | Wyłom (+10% obrażeń w umocnienia) | Natchniony | Artylerzysta | Saper |
-| Strzelcy | Kael, Maren | Celne oko (strzelcy +5% obrażeń) | Ostrożny | Zapas strzał (strzelcy 10% szybciej) | Zimna krew | Taktyk |
-| Obrona | Cael, Garr, Joren, Osric | Mocne domy (budynki poza umocnieniami +10%) | Czujne wieże (baszty +10% obrażeń) | Mistrz pułapek | Artylerzysta | Saper |
-| Morale | Dain | Pieśń (+5 morale na start) | Ostrożny | Natchniony | Zimna krew | Taktyk |
+| Temat | Generałowie | I | II | III | IV | V | VI |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Piechota | Aren, Hale, Lorn, Piran, Stanimir, Gerard | Zaprawieni (piechota +8% życia) | Ostrożny | Natchniony | Zimna krew | Taktyk | Sztab |
+| Rajd | Borr, Evar | Szybki marsz | Pościg (+15% obrażeń w strzelców) | Natchniony | Zimna krew | Taktyk | Sztab |
+| Oblężenie | Fenn, Iven, Nolt, Arnulf | Solidne machiny (inżynieria i artyleria +10% życia) | Wyłom (+10% obrażeń w umocnienia) | Natchniony | Artylerzysta | Saper | Sztab |
+| Strzelcy | Kael, Maren | Celne oko (strzelcy +5% obrażeń) | Ostrożny | Zapas strzał (strzelcy 10% szybciej) | Zimna krew | Taktyk | Sztab |
+| Obrona | Cael, Garr, Joren, Osric, Bogusz | Mocne domy (budynki poza umocnieniami +10%) | Czujne wieże (baszty +10% obrażeń) | Mistrz pułapek | Artylerzysta | Saper | Sztab |
+| Morale | Dain | Pieśń (+5 morale na start) | Ostrożny | Natchniony | Zimna krew | Taktyk | Sztab |
 
 Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały Szybki marsz (wszyscy +1 szybkości) i Ostrożny (wszyscy −15% od strzał). Weteran i Twardy nie mają sensu bez postaci na siatce, a Okrutny czeka na łup z generałem liczony na serwerze. Wódz drużyny: piechota +10% obrażeń i +10 morale całej armii. Koszty MVP (tymczasowe, obniżone 22.11.2026): rekrutacja 50 zł, poziom 2: 100 PD i 80 zł, poziom 3: 300 PD i 150 zł; 20 PD za bitwę, +20 za wygraną. Głównym źródłem złota i PD jest PvP: boty i fale PvE wystarczają najwyżej na poziom 2, poziom 3 tylko za PD i złoto z PvP. Awans robi się w Dworze (Wyszkol) i zużywa PD oraz złoto z zamku. Serwer przy zapisie zamku sprawdza, czy złoto i PD generałów mają pokrycie w łupach, nagrodach fal i bitwach zapisanych na serwerze (anti-cheat).
 
@@ -137,6 +137,6 @@ Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały S
 | Zimna krew | IV | pierwsze 30 s bitwy oddziały nie tracą morale |
 | Saper | V | Podkop ataku i Kontrminy obrony 25% szybciej, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
 | Taktyk | V | atak: oddział, który rusza po sekundach albo po innym oddziale, +10% obrażeń przez 15 s od pierwszego trafienia, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
-| Sztab | VI | aura obejmuje całą siatkę, ale słabsza o połowę |
+| Sztab | VI | jednostki strony +5% obrażeń, w ataku i w obronie, bez strzał i dział z budynków, [[ADR/0238-generalowie-epoki-vi-i-perk-sztab\|ADR 0238]] |
 
 Powiązane: [[Koncept gry]], [[Jednostki]], [[Manewry i zadania]], [[Drzewko technologiczne]], [[Ekonomia i złoto]]
