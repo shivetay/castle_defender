@@ -709,7 +709,7 @@ func set_ruler_perk(side: int, perk: int) -> void:
 ## Władca atakującego z perkiem wrodzonym (#872, #1213, #1353, Rulers.has_innate; z serwera przy ataku na gracza,
 ## z profilu przy ataku na bota).
 ## Wołać po create i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Wódz od razu daje oddziałom ataku
-## +10 morale, a Mieszko -10. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
+## +10 morale, a Mieszko -5. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
 func set_ruler(side: int, id: String) -> void:
 	if side != Side.ATTACKER or not Rulers.has_innate(id) or rulers.has(side):
 		return
