@@ -3,7 +3,8 @@
 -- A16). Minier (63) i Pontonier (64) to inżynierowie (klasa -1) ze Sztabu (68), utrzymanie 2, szkolenie 100 s, siła obrony 0.
 -- Minier: 20 żywności, 5 żelaza (23) i 10 prochu (35), udźwig 0. Pontonier: 20 żywności, 40 drewna i 2 liny (37), udźwig 5,
 -- pomocnik każdego oddziału poza Wozem. A33 i A34 w epoce V to `research_age`, bez wymaganego badania `research_locked`. Bez
--- towarów zapis odpada (`unit_no_goods`), zamek epoki V dostaje `unit_age`, a bez badania `unit_locked`. Atak z nimi i wersją
+-- towarów zapis odpada (`unit_no_goods`), zamek epoki V dostaje `unit_age`, a bez badania `unit_locked`,
+-- a bez Sztabu `unit_no_building`. Pontonier nie ma rozkazu (`bad_plan`). Atak z nimi i wersją
 -- symulacji poniżej 3000 to `unsupported_version`. Te same liczby liczy `tests/test_age_six_engineers.gd`. Właściciel zapisuje
 -- swój zamek, obcy gracz cudzego nie zmieni, a gracz nie woła funkcji serwera. Testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa.
@@ -11,7 +12,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(62);
+select plan(66);
 
 -- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza ich treść: otwiera je
 -- w swojej transakcji.
@@ -123,6 +124,21 @@ select lives_ok(
     values ('00000000-0000-0000-0000-0000000a9002', 0, 1, 1, 'abandoned', '[[53, 1], [0, 5]]', 2900)$$,
   'armia bez inżynierów epoki VI ze starszą wersją przechodzi');
 
+-- ---- rozkazy: Minier ma, Pontonier (pomocnik) nie ----
+create function pg_temp.order_for(p_squad integer) returns text language plpgsql as $$
+begin
+  insert into public.attacks (attacker_id, bot_idx, map_seed, battle_seed, status, attacker_army, sim_version, orders)
+  values ('00000000-0000-0000-0000-0000000a9001', 0, 1, 1, 'abandoned', '[[63, 1], [64, 1]]', 3000, jsonb_build_array(jsonb_build_object(
+    'squad', p_squad, 'manoeuvre', 0, 'target', '[-1, -1]'::jsonb, 'waypoints', '[]'::jsonb, 'start', 0, 'start_value', 0, 'retreat', 0,
+    'flank_left', true)));
+  return 'ok';
+exception when others then
+  return sqlerrm;
+end;
+$$;
+select is(pg_temp.order_for(1), 'ok', 'rozkaz Miniera przechodzi');
+select is(pg_temp.order_for(2), 'bad_plan', 'rozkaz Pontoniera odrzucony');
+
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
 create function pg_temp.economy_free() returns trigger language plpgsql security definer set search_path = '' as $$
@@ -211,6 +227,21 @@ select pg_temp.age_castle(interval '1 hour');
 set local role authenticated;
 select throws_ok($$update public.castles set data = pg_temp.without_a33('[[1, 63, 1]]', '{}')
   where player_id = '00000000-0000-0000-0000-0000000a9001'$$, 'PT422', 'unit_locked', 'zapis z Minierem bez A33 odrzucony');
+reset role;
+-- ten sam zamek z Kwaterami zamiast Sztabu: towary i badania są, ale nie ma kto szkolić
+create function pg_temp.barracks_castle(p_squads jsonb, p_goods jsonb) returns jsonb language sql as
+  $$select jsonb_set(pg_temp.castle(p_squads, p_goods), '{grid, buildings, 1}', '[2, 18, 26, 10, 10, 2, 2]')$$;
+grant execute on function pg_temp.barracks_castle(jsonb, jsonb) to authenticated;
+select set_config('session_replication_role', 'replica', true);
+update public.castles set data = pg_temp.barracks_castle('[]', '{"23": 5, "35": 10, "37": 2}')
+  where player_id = '00000000-0000-0000-0000-0000000a9001';
+select set_config('session_replication_role', 'origin', true);
+select pg_temp.age_castle(interval '1 hour');
+set local role authenticated;
+select throws_ok($$update public.castles set data = pg_temp.barracks_castle('[[1, 63, 1]]', '{}')
+  where player_id = '00000000-0000-0000-0000-0000000a9001'$$, 'PT422', 'unit_no_building', 'Minier bez Sztabu odrzucony');
+select throws_ok($$update public.castles set data = pg_temp.barracks_castle('[[1, 64, 1]]', '{}')
+  where player_id = '00000000-0000-0000-0000-0000000a9001'$$, 'PT422', 'unit_no_building', 'Pontonier bez Sztabu odrzucony');
 reset role;
 -- bez logowania też nic
 set local role anon;
