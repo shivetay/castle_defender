@@ -1,5 +1,5 @@
 extends TestCase
-## Sprzedaż Jarla i Konunga w kliencie (#1217, ADR 0192): oferta z katalogu zakupów, przebieg zakupu bez złota, zakładka
+## Sprzedaż Jarla i Konunga (#1217, ADR 0192) oraz portretów Mieszka i Jana (#1357) w kliencie: oferta z katalogu zakupów, przebieg zakupu bez złota, zakładka
 ## Władcy z kafelkami i oknem, która istnieje tylko w czasie sprzedaży. Władcę przyznaje wyłącznie serwer.
 
 const VIEWS: Array[Vector2] = [Vector2(320, 180), Vector2(384, 180), Vector2(427, 180)]
@@ -16,6 +16,20 @@ func _row(ruler: String, extra: Dictionary = {}) -> Dictionary:
 	return r
 
 
+## Oferta portretu `letter` władcy; `second`: gracz ma już władcę i dostaje tańszy produkt.
+func _portrait_row(ruler: String, letter: String, second: bool = false, extra: Dictionary = {}) -> Dictionary:
+	var item := Rulers.portrait_item(ruler, BillingNet.PORTRAIT_LETTERS.find(letter))
+	var r := _row(ruler, {"offer_id": 30 + item, "group_id": 13 + Rulers.CASTLE_RULERS.find(ruler),
+			"product_id": "%s_%s_%s" % ["portrait" if second else "ruler", ruler, letter], "portrait": item % 2, "ruler_owned": second})
+	r.merge(extra, true)
+	return r
+
+
+func _polish_rows() -> Array:
+	return [_portrait_row(Rulers.MIESZKO, "a"), _portrait_row(Rulers.MIESZKO, "b"), _portrait_row(Rulers.JAN, "a"),
+			_portrait_row(Rulers.JAN, "b")]
+
+
 func _gold_row() -> Dictionary:
 	return {"offer_id": 5, "group_id": 9, "group_name": "Skarbiec", "slot": 1, "name": "Mieszek", "product_id": "gold_150",
 			"gold": 150, "weekly_limit": 6, "weekly_used": 0}
@@ -25,7 +39,10 @@ func _catalog(rows: Array, extra: Dictionary = {}) -> BillingNet.Catalog:
 	var d := {"open": true, "google": true, "blocked": false, "season_used": 1000, "season_limit": 1000, "offers": rows}
 	d.merge(extra, true)
 	var c := BillingNet.parse_catalog(d)
-	c.set_prices({"gold_150": "12,99 PLN", "ruler_jarl": "19,99 PLN", "ruler_konung": "19,99 PLN"} as Dictionary[String, String])
+	var prices: Dictionary[String, String] = {}
+	for product in c.product_ids():
+		prices[product] = "9,99 PLN" if product.begins_with(BillingNet.PORTRAIT_PRODUCT) else "19,99 PLN"
+	c.set_prices(prices)
 	return c
 
 
@@ -59,6 +76,42 @@ func test_offer_contract() -> bool:
 	assert_eq(BillingNet.parse_start(start).get("gold"), 0, "zgoda na władcę bez złota")
 	start.erase("gold")
 	assert_true(BillingNet.parse_start(start).is_empty(), "zgoda bez pola gold jest zła")
+	return true
+
+
+## Portret (#1357): osiem produktów, wariant i władca z produktu muszą zgadzać się z wierszem.
+func test_portrait_contract() -> bool:
+	var o := BillingNet.offer_from(_portrait_row(Rulers.JAN, "b"))
+	assert_eq([o.ruler, o.portrait, o.ruler_owned, o.product, o.name], ["jan", 1, false, "ruler_jan_b", "Jan III"], "pełny produkt")
+	o = BillingNet.offer_from(_portrait_row(Rulers.MIESZKO, "a", true, {"owned": true}))
+	assert_eq([o.ruler, o.portrait, o.ruler_owned, o.owned], ["mieszko", 0, true, true], "tańszy produkt")
+	for bad: Dictionary in [{"portrait": 1}, {"portrait": null}, {"ruler": "jan"}, {"product_id": "ruler_mieszko"},
+			{"product_id": "ruler_mieszko_c"}, {"product_id": "portrait_jarl_a", "ruler": "jarl"},
+			{"product_id": "ruler_jarl_a", "ruler": "jarl"}, {"product_id": "gold_mieszko_a"}]:
+		assert_true(BillingNet.offer_from(_portrait_row(Rulers.MIESZKO, "a", false, bad)) == null, "zły wiersz %s" % bad)
+	assert_eq(_catalog(_polish_rows()).rulers(), [Rulers.MIESZKO, Rulers.JAN] as Array[String], "władcy na sprzedaż")
+	assert_eq([BillingNet.ruler_title("ruler_jan_a"), BillingNet.ruler_title("portrait_jan_b")], ["Jan III", "Jan III, portret"], "nazwa zakupu")
+	for code: String in BillingNet.PORTRAIT_TEXT:
+		assert_true(BillingNet.text(code, "portrait_jan_b").contains("portret"), "portret: %s" % code)
+	return true
+
+
+## Cztery oferty na stronie; piąta przechodzi na drugą, a dotyk kafelka zawsze otwiera swoją ofertę.
+func test_pages() -> bool:
+	var view := VIEWS[0]
+	var p := _panel(_polish_rows())
+	p.scroll(1)
+	assert_eq([p.ruler_page().size(), p.first], [4, 0], "cztery portrety: jedna strona bez strzałek")
+	p.set_paid(_catalog(_polish_rows() + [_row(Rulers.JARL), _row(Rulers.KONUNG)]))
+	p.scroll(1)
+	assert_eq([p.ruler_page().size(), p.first], [2, 1], "sześć ofert: druga strona")
+	var second := p.ruler_page()[1]
+	p.activate(p.target_at(RulerOfferCard.tile_rect(view, 1, 2).get_center(), view))
+	assert_true(p.confirm_pay == second, "kafelek z drugiej strony")
+	p.activate(ShopPanel.Target.CONFIRM_CANCEL)
+	p.set_paid(_catalog(_polish_rows()))
+	assert_eq(p.first, 0, "mniej ofert: powrót na pierwszą stronę")
+	p.free()
 	return true
 
 
@@ -146,7 +199,7 @@ func test_layout_and_texts_fit() -> bool:
 	Lang.load_translations()
 	for view in VIEWS:
 		var close := ShopPanel.close_rect(view)
-		for count: int in [1, 2]:
+		for count: int in [1, 2, RulerOfferCard.PER_PAGE]:
 			for i in count:
 				var tile := RulerOfferCard.tile_rect(view, i, count)
 				assert_true(tile.position.y >= ShopPanel.LIST_TOP and tile.end.y <= close.position.y, "kafelek nad Zamknij")
@@ -169,29 +222,33 @@ func test_layout_and_texts_fit() -> bool:
 			assert_true(PixelFont.text_width(Lang.t(ShopPanel.TAB_LABELS[i])) <= int(tabs[i].size.x) - 4, "%s zakładka %d" % [lang, i])
 			assert_true(tabs[i].position.x >= tabs[i - 1].end.x, "zakładki obok siebie")
 		var side := int(RulerOfferCard.WINDOW.x) - RulerOfferCard.SIDE_X - PixelUi.PANEL_BORDER
-		for ruler in Rulers.VIKINGS:
+		for ruler in Rulers.CASTLE_RULERS:
+			assert_true(PixelFont.text_width(Rulers.ruler_name(ruler)) <= int(RulerOfferCard.TILE.x) - 6, "nazwa %s" % ruler)
 			assert_eq(Rulers.innate_perk(ruler).split(", ").size(), 2, "%s plus i minus %s" % [lang, ruler])
 			for line in RulerOfferCard.perk_lines(ruler):
 				assert_true(PixelFont.text_width(line) <= side, "%s: %s" % [lang, line])
-		for line in RulerOfferCard.INFO:
+		for line in RulerOfferCard.INFO + RulerOfferCard.INFO_PORTRAIT + RulerOfferCard.INFO_SECOND:
 			assert_true(PixelFont.text_width(Lang.t(line)) <= int(RulerOfferCard.WINDOW.x) - 16, "%s: %s" % [lang, line])
 			assert_true(lang == "pl" or Lang.t(line) != line, "tłumaczenie: %s" % line)
 		for label: String in ["12999,99 HUF", Lang.t("Posiadasz"), Lang.t("W toku"), Lang.t("Zablokowane")]:
-			assert_true(PixelFont.text_width(label) <= int(RulerOfferCard.BUTTON.x) - 4, "%s przycisk: %s" % [lang, label])
+			assert_true(PixelFont.text_width(label) <= int(RulerOfferCard.tile_button_rect(Rect2(Vector2.ZERO, RulerOfferCard.TILE)).size.x) - 2,
+					"%s przycisk: %s" % [lang, label])
 		for code: String in BillingNet.RULER_TEXT:
 			assert_true(PixelFont.text_width(BillingNet.text(code, "ruler_jarl")) <= Hud.MESSAGE_MAX_WIDTH, "%s pasek %s" % [lang, code])
+		for code: String in BillingNet.PORTRAIT_TEXT:
+			assert_true(PixelFont.text_width(BillingNet.text(code, "portrait_jan_a")) <= Hud.MESSAGE_MAX_WIDTH, "%s pasek portretu %s" % [lang, code])
 	Lang.locale = was
 	return true
 
 
 func test_village_is_complete_and_stable() -> bool:
-	for ruler in Rulers.VIKINGS:
+	for ruler in Rulers.CASTLE_RULERS:
 		var g := RulerScene.village(ruler)
 		var walls := 2 * (RulerScene.CELLS.x + RulerScene.CELLS.y) - 4 - RulerScene.GATE.size.x
 		assert_eq(g.buildings.size(), walls + 1 + RulerScene.BUILDINGS.size(), "każdy budynek stoi")
 		assert_eq([g.ruler, g.buildings], [ruler, RulerScene.village(ruler).buildings], "ta sama osada")
 		for id: int in g.buildings:
-			assert_true(not Rulers.forbids(ruler, g.kinds[id], g.levels[id]), "bez budynków zakazanych wikingowi")
+			assert_true(not Rulers.forbids(ruler, g.kinds[id], g.levels[id]), "bez budynków zakazanych władcy")
 	return true
 
 

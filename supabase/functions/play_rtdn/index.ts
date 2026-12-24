@@ -1,6 +1,6 @@
 // play_rtdn (#893, ADR 0116, ADR 0167): powiadomienia Google Play o zakupach i zwrotach, wysyłane przez Pub/Sub (push).
-// Zakup: ten sam odczyt w Google i to samo `purchase_apply`, co z telefonu, więc złoto albo władca (#1217) dochodzi także wtedy,
-// gdy gracz zamknął grę zaraz po zapłacie. Zwrot: `purchase_refund` (złota nie zabiera, kupionego władcę tak; 3 zwroty
+// Zakup: ten sam odczyt w Google i to samo `purchase_apply`, co z telefonu, więc złoto, władca (#1217) albo portret (#1357) dochodzi także wtedy,
+// gdy gracz zamknął grę zaraz po zapłacie. Zwrot: `purchase_refund` (złota nie zabiera, kupionego władcę i portret tak; 3 zwroty
 // w sezonie blokują zakupy).
 //
 // `verify_jwt = false` (config.toml, wgranie z `--no-verify-jwt`), bo Pub/Sub nie ma tokenu Supabase; funkcja sama

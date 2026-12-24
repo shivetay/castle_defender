@@ -126,9 +126,13 @@ class Offer:
 	var price_text := ""
 	var weekly_limit := 0
 	var weekly_used := 0
-	## Władca za pieniądze (#1217): id z Rulers.VIKINGS; `owned` mówi, że gracz już go ma, a `payment_pending`, że
+	## Władca za pieniądze (#1217, #1357): id z Rulers.CASTLE_RULERS; `owned` mówi, że gracz już go ma, a `payment_pending`, że
 	## serwer czeka na zapłatę z poprzedniego razu. Pusty: paczka złota.
 	var ruler := ""
+	## Sprzedawany portret Mieszka albo Jana (wariant z PortraitArt.variants); wtedy `owned` dotyczy tego portretu, a
+	## `ruler_owned` mówi, że gracz ma już władcę i kupuje sam portret, taniej. Wiking ma zawsze 0 i false.
+	var portrait := 0
+	var ruler_owned := false
 	var payment_pending := false
 	## Chwila (ms na zegarze `now_ms` z parse_catalog), od której oferta znowu jest do odbioru; 0: teraz.
 	var ready_at_ms := 0
