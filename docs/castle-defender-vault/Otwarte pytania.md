@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Władcy Mieszko I i Jan III (24.12.2026, #270): druga para płatnych władców ze stylem, z imionami; Mieszko wzmacnia piechotę w obronie i osłabia morale ataku, Jan chroni konnicę w ataku przed strzałami i osłabia ciężką piechotę; po 4 nazwy jednostek, Dwór jako „Palatium” i „Pałac”, ostrokół zostaje (liczby tymczasowe). [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]].
 - Wojsko epoki VI (24.12.2026, #794): Intendentura skraca każde szkolenie o 30%, Ordre de bataille daje +1 oddział w każdej fali, a Chirurgia polowa zwraca 50% rannych bez sumowania ze Szpitalem (liczby tymczasowe). [[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura|ADR 0237]].
 - Boty epoki VI i fale z artylerią (24.12.2026, #1092): zamki 101–120 na poziomach 26–30 mają od pierwszego 6 Bastionów, Fosę wodną, Drogę krytą, Rawelin i Stok, a z poziomem 2–4 Kazamaty oraz po 1–3 Forty i Reduty; załoga ma O11, ale bez Prochowni strzelają tylko Reduty; fala epoki VI ma Działo 12-funtowe i Haubicę, a w nagrodzie saletrę (liczby tymczasowe). [[ADR/0236-boty-epoki-vi-i-fale-z-artyleria|ADR 0236]].
 - Inżynieria epoki VI (23.12.2026, #1090): Minier zakłada w 5 s minę 2000 obrażeń pod Kazamatą, Bastionem albo murem i ginie; Kontrminy niszczą ją jak podkop. Pontonier to pomocnik także machin, 20 s na kratkę mostu na Fosie zalewowej; machina czeka, ludzie nie (liczby tymczasowe). [[ADR/0235-minier-i-pontonier-mina-i-most|ADR 0235]].
@@ -170,6 +171,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
+- Cena Mieszka I i Jana III w Google Play (#270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): do ustalenia przed sprzedażą.
 - Cena Jarla i Konunga w Google Play (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]): do ustalenia przed sprzedażą.
 - [ ] Łup złota z PvP i jego limity: [[Ekonomia i złoto]].
 

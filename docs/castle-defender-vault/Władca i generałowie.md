@@ -43,7 +43,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 ## Władcy z perkiem wrodzonym (sezony)
 
 - Władców z perkiem wrodzonym dostaje na stałe tylko top 4 rankingu na koniec sezonu, draftem: 1. miejsce wybiera z 4, 2. z 3, 3. z 2, 4. dostaje ostatniego; tylko gracz co najmniej w Złotej, inaczej władca nie jest przyznany ([[ADR/0099-progi-sezonu|ADR 0099]]; [[ADR/0096-wladcy-sezonu-1-draft-top-4|ADR 0096]], zmienia [[ADR/0095-sezon-zeruje-zamki-nagrody-dziedzictwa|ADR 0095]]). Władca nie jest nagrodą w każdym sezonie: top 4 zawsze dostaje coś unikalnego, ale rodzaj nagrody się zmienia. Każdy perk ma plus i wyraźny minus i działa na inny parametr niż linie z technologii.
-- Gracz wybiera władcę na starcie sezonu i nie zmienia go do końca sezonu. Kasztelan bez perka jest zawsze dostępny. Władcy mają same tytuły, bez imion i wariantów płci.
+- Gracz wybiera władcę na starcie sezonu i nie zmienia go do końca sezonu. Kasztelan bez perka jest zawsze dostępny. Władcy mają same tytuły, bez imion i wariantów płci; imię może mieć tylko postać historyczna ([[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]).
 - Draft na preferencjach: przez 48 h po zamknięciu sezonu każdy z top 4 ustawia kolejność władców (list „Draft władców” w poczcie), potem serwer przydziela ich w kolejności miejsc; bez listy pierwszy wolny w kolejności Wojewoda, Starosta, Komes, Wódz. Władca z draftu działa od kolejnego sezonu; wybór jeden na sezon, a zapis zamku z władcą spoza wyboru serwer odrzuca (`ruler_locked`). Odblokowania i wybór trzyma serwer ([[ADR/0112-wladcy-odblokowania-draft-wybor-na-sezon|ADR 0112]]).
 - W grze (#871): gracz z odblokowanymi władcami wybiera władcę na ekranie „Nowy sezon” po „Dalej” (Kasztelan zaznaczony), a gdy wybór się nie udał, przyciskiem „Wybierz władcę” w panelu władcy. Kolejność w drafcie ustawia się w oknie z listu „Draft władców” (przycisk Kolejność) albo z panelu władcy. Onboarding zostaje z Kasztelanem i pustymi miejscami pod przyszłych władców do kupienia. Portrety mają format Kasztelana, z obrysem jak generałowie.
 - Władcy Sezonu 1 (TYMCZASOWE): Wojewoda (szkolenie −20% czasu, utrzymanie armii +15% żywności), Starosta (+15% produkcji drewna i kamienia, −10 morale załogi w obronie), Komes (pułapki +20% obrażeń, budowa budynków gospodarczych +10% czasu), Wódz (oddziały ataku +10 morale na start, łup z PvP −10%).
@@ -58,6 +58,13 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Budynki wikinga w epokach I–III są w grze (#1215): długie domy ze smoczymi głowami, dachy z darni, gontu i klepek, tarcze na wale, murze i bramie, czerwono-czarne u Jarla i niebiesko-złote u Konunga. Kapliczka epoki I to Kamień runiczny. Styl widać też w zwiadzie, bitwie i powtórce. W epokach IV–VI zostają zwykłe budynki z akcentami (#1216): głowy smoków, tarcze przy wejściach i na co 4. kratce muru oraz proporce w kolorze władcy.
 - Sprzedaż (#1217) ma gotowy serwer: zgoda przed zapłatą, władca raz na konto, zwrot zostawia Kasztelana. Nikt jej nie widzi, dopóki admin nie doda oferty i nie włączy flagi `purchases`; w Targu jest wtedy zakładka „Władcy”: kafelek z portretem, dekoracjami i ceną, a po dotknięciu okno z osadą w stylu władcy, plusem i minusem perka i trzema informacjami przed zapłatą. Bez sprzedaży nie ma zakładki ani zdania o zakupie w Wiki. Formularz w panelu admina powstanie osobno.
 - W epokach I–II wiking nie buduje Ostrokołu, tylko Wał grodowy, rów, bramę i baszty. Mury ma od epoki III. Kafelek muru ma wtedy kłódkę, uszczelnianie i samouczek biorą wał, a serwer odrzuca zapis z ostrokołem (`viking_palisade`).
+
+## Mieszko I i Jan III (plan)
+
+- Druga para płatnych władców ze stylem (#270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]), jeszcze nie w grze. Zakup, wybór przy nowym zamku i zwrot jak u wikingów; cena jest otwarta.
+- Perki (TYMCZASOWE): Mieszko I „Cedynia” (lekka i ciężka piechota w obronie +10% obrażeń, oddziały ataku −10 morale na start), Jan III „Odsiecz” (konnica w ataku −15% obrażeń od strzał, własna ciężka piechota −10% obrażeń w ataku i w obronie).
+- Nazwy u Mieszka: Topornik to Woj, Jeździec Konny woj, Drużynnik Pancerny, Kopijnik Witeź, a Dwór Palatium. U Jana: Drab to Wybraniec, Muszkieter Janczar, Gwardzista z partyzaną Drabant, Rajtar Arkebuzer, a Dwór Pałac.
+- Budynki: pełny styl Mieszka w epokach I–III, Jana w epokach IV–VI, w pozostałych tylko akcenty. Obaj budują ostrokół.
 
 ## Nagroda top 4 sezonu
 

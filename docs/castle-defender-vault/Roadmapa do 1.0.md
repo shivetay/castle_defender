@@ -32,7 +32,7 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 ## Po wersji 1.0
 
 - Klany i sojusze: wsparcie posiłkami, wspólne wojny klanów, czat klanowy.
-- Państwa i frakcje z własnymi jednostkami i bonusami (świadomie poza 1.0). Wcześniej powstają tylko płatni władcy ze stylem, Jarl i Konung: perk oraz wygląd i nazwy istniejących jednostek i budynków ([[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]], #270).
+- Państwa i frakcje z własnymi jednostkami i bonusami (świadomie poza 1.0). Wcześniej powstają tylko płatni władcy ze stylem, Jarl i Konung oraz Mieszko I i Jan III ([[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): perk oraz wygląd i nazwy istniejących jednostek i budynków ([[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]], #270).
 - Mapa świata z sąsiadami zamiast losowego doboru przeciwnika.
 - Turnieje sezonowe i wydarzenia tematyczne.
 - Wersja na iOS (Godot eksportuje też na iOS).
