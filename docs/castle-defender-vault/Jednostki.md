@@ -6,7 +6,7 @@ Jednostka w każdej z 5 klas w każdej z 6 epok, od ok. 500 r. do 1815 r. (kryte
 
 Przewagi: piechota z włóczniami, halabardami i pikami jest silna przeciw konnicy; konnica przeciw strzelcom i artylerii; strzelcy przeciw zwykłej piechocie; artyleria przeciw murom i budynkom; inżynieria otwiera drogę (fosy, bramy, mury). HP = wytrzymałość, Atak = obrażenia na uderzenie lub strzał, Zasięg w kratkach siatki, Szybkość 1–6. Kolumna „Wymaga” to kod z [[Drzewko technologiczne]], manewry w [[Manewry i zadania]].
 
-Jednostki specjalne działają tylko we własnym kontekście ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]): Tropiciel i Zwiadowca chodzą tylko na zwiad, nie atakują i nie bronią. Wóz, Kopacz, Żagwiarz, Taran, Kot, artyleria i Wieża oblężnicza idą do ataku, ale nie bronią zamku. Górnik atakuje i broni się jak lekka piechota. Drabiniarz, Cyrulik, Cieśla, Kopacz, Kot i Dobosz idą w ataku jako pomocnicy: po jednym przy oddziale, najwyżej 4 na falę, poza limitem oddziałów ([[ADR/0234-pomocnicy-oddzialow|ADR 0234]]). W obronie Cieśla, Drabiniarz i Cyrulik to zwykłe oddziały. W Wojsku widać wszystkich.
+Jednostki specjalne działają tylko we własnym kontekście ([[ADR/0061-jednostki-specjalne-tylko-we-wlasciwym-kontekscie|ADR 0061]]): Tropiciel i Zwiadowca chodzą tylko na zwiad, nie atakują i nie bronią. Wóz, Kopacz, Żagwiarz, Taran, Kot, artyleria i Wieża oblężnicza idą do ataku, ale nie bronią zamku. Górnik atakuje i broni się jak lekka piechota. Drabiniarz, Cyrulik, Cieśla, Kopacz, Kot, Dobosz i Pontonier idą w ataku jako pomocnicy: po jednym przy oddziale, najwyżej 4 na falę, poza limitem oddziałów ([[ADR/0234-pomocnicy-oddzialow|ADR 0234]]). W obronie Cieśla, Drabiniarz i Cyrulik to zwykłe oddziały. Minier atakuje sam, ale zamku nie broni. W Wojsku widać wszystkich.
 
 Każda epoka ma jednostki w 5 klasach bojowych (lekka, ciężka, strzelecka, szybka, specjalna), a rekrutacja zużywa towary z budynków produkcyjnych: [[Klasy jednostek i produkcja]].
 
@@ -83,8 +83,8 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 | Pionier | IV | 65 | 6 | 1 | 2 | stawia szaniec z koszy, artyleria za nim −40% obrażeń; w obronie naprawia mury | A31 | Kuźnia |
 | Saper | V | 70 | 10 | 1 | 2 | Podkop 2× szybszy niż Górnika, jako jedyny także pod Bastionem; rozbraja pułapki do 2 kratek od siebie; 20 żywności, 5 żelaza (#1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki\|ADR 0214]]) | A16 (Podkop: A30) | Kuźnia ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) |
 | Petardier | V | 55 | 600 (tylko brama i Barbakan, jednorazowo) | 1 | 3 | wysadza bramę petardą i ginie w wybuchu, morale nie spada; Brony nie omija; 15 żywności, 5 żelaza, 4 prochu (#1262, [[ADR/0217-petardier-petarda-na-brame\|ADR 0217]]) | A32 | Kuźnia ([[ADR/0213-rezygnacja-z-arsenalu\|ADR 0213]]) |
-| Minier | VI | 70 | 250 (mury, jednorazowo) | 1 | 2 | mina prochowa pod bastionem lub kazamatą | A33 | Sztab |
-| Pontonier | VI | 70 | — | — | 2 | buduje most przez fosę zalewową w 20 s | A34 | Sztab |
+| Minier | VI | 70 | 2000 (Kazamata, Bastion i mur, jednorazowo) | 1 | 2 | w 5 s zakłada minę i ginie w wybuchu, morale nie spada; bez rozkazu najbliższa dostępna Kazamata albo Bastion, potem mur, a Podkop wskazuje budynek; Kontrminy niszczą minę, mokry proch musi wyschnąć; 20 żywności, 5 żelaza, 10 prochu (#1090, [[ADR/0235-minier-i-pontonier-mina-i-most\|ADR 0235]]) | A33 | Sztab |
+| Pontonier | VI | 70 | — | — | 2 | pomocnik w ataku, także przy machinach: stawia most na kratce Fosy zalewowej w 20 s; most nie spowalnia, chroni proch i stoi do końca bitwy, a machina czeka na niego na brzegu; 20 żywności, 40 drewna, 2 liny (#1090, [[ADR/0235-minier-i-pontonier-mina-i-most\|ADR 0235]]) | A34 | Sztab |
 
 ## Artyleria (wszystkie epoki)
 
