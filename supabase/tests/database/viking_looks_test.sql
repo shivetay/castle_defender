@@ -22,12 +22,12 @@ insert into auth.users (id) values
 
 -- ---- katalog ----
 select results_eq($$select kind, item::int, name_pl, name_en, obtained from public.cosmetic_items
-    where subcategory = 'Wikingowie' and kind <> 'ruler' order by kind, item$$,
+    where subcategory = 'Wikingowie' and kind <> 'ruler' and not on_sale order by kind, item$$,
   $$values ('portrait_ornament', 3, 'Skrzyżowane topory', 'Crossed axes', '{ruler}'::text[]),
     ('portrait_ornament', 4, 'Skrzyżowane włócznie', 'Crossed spears', '{ruler}'),
     ('portrait_set', 16, 'Okrągła tarcza Jarla', 'Jarl''s round shield', '{ruler}'),
     ('portrait_set', 17, 'Okrągła tarcza Konunga', 'Konung''s round shield', '{ruler}')$$,
-  'katalog: dekoracje tylko z władcą');
+  'katalog: dekoracje władców nie są na sprzedaż (sprzedawane: paid_decorations_test)');
 insert into public.shop_groups (name, sort_order, active) values ('Test 1212', 1, true);
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, cosmetic_kind, cosmetic_item, price_gold,
     cooldown_minutes) select id, 1, 'Tarcza', 8, 'portrait_set', 16, 100, 60 from public.shop_groups where name = 'Test 1212'$$,

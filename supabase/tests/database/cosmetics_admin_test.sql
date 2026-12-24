@@ -99,10 +99,10 @@ select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-000000
 -- element tylko ze sklepu (tymczasowy wiersz katalogu)
 reset role;
 insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained)
-values ('portrait_ornament', 9, 'Ozdoby pod portretem', 'Rogi', 'Test', 'Test', '{shop}');
+values ('portrait_ornament', 200, 'Ozdoby pod portretem', 'Rogi', 'Test', 'Test', '{shop}');
 set local role service_role;
 select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001068f1',
-    '00000000-0000-0000-0000-0000001068a1', 'portrait_ornament', 9, 'Sklep')$$, 'P0001', 'not_grantable',
+    '00000000-0000-0000-0000-0000001068a1', 'portrait_ornament', 200, 'Sklep')$$, 'P0001', 'not_grantable',
   'element bez admin w sposobie zdobycia');
 select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001068f1',
     '00000000-0000-0000-0000-0000001068a1', 'portrait_set', 200, 'Brak')$$, 'P0001', 'not_grantable',

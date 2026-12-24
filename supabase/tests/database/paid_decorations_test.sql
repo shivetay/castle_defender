@@ -45,7 +45,7 @@ grant select, insert, update on ids to service_role;
 -- ---- katalog ----
 select is((select array_agg(k.kind || ':' || k.n || ':' || k.lo || '-' || k.hi order by k.kind) from (
     select kind, count(*) as n, min(item) as lo, max(item) as hi from public.cosmetic_items where on_sale group by kind) k),
-  array['castle_flag:215:0-214', 'portrait_ornament:20:7-26', 'portrait_set:20:20-39'], 'na sprzedaż: 20 chorągwi, 20 ozdób, 215 flag');
+  array['castle_flag:221:0-220', 'portrait_ornament:26:7-32', 'portrait_set:26:20-45'], 'na sprzedaż: 26 chorągwi, 26 ozdób, 221 flag');
 select ok((select bool_and(obtained = '{cash,admin}'::text[]) from public.cosmetic_items where on_sale), 'za pieniądze i od admina');
 select is((select count(*)::int from (select kind, name_pl from public.cosmetic_items where kind = 'castle_flag'
     group by 1, 2 having count(*) > 1) x), 0, 'nazwy flag się nie powtarzają');
@@ -74,7 +74,7 @@ select is(public.purchase_catalog('00000000-0000-0000-0000-0000000241a1'), '{"op
   'bez flagi gracz nie widzi dekoracji');
 select throws_ok($$select pg_temp.start('00000000-0000-0000-0000-0000000241a1', 'castle_flag', 0)$$, 'P0001',
   'purchases_disabled', 'bez flagi nie ma zgody');
-select is(jsonb_array_length(pg_temp.deco('00000000-0000-0000-0000-0000000241c1', 'castle_flag') -> 'items'), 215,
+select is(jsonb_array_length(pg_temp.deco('00000000-0000-0000-0000-0000000241c1', 'castle_flag') -> 'items'), 221,
   'konto testowe widzi wszystkie flagi');
 select is(pg_temp.deco('00000000-0000-0000-0000-0000000241c1', 'portrait_set') - 'items',
   '{"kind": "portrait_set", "product_id": "deco_banner", "owned": [], "pending": false}'::jsonb, 'jeden produkt na rodzaj');
