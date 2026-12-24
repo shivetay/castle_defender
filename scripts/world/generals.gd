@@ -27,14 +27,16 @@ extends RefCounted
 ## Unikalni (#826, ADR 0115): BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER (UNIQUE).
 ## Epoka IV (#111, ADR 0201): zwykli MASTER_GUNNER i WAGON_HETMAN, sklepowi CONDOTTIERO i BARBICAN_WARDEN.
 ## Epoka V (#114, ADR 0221): zwykli FORT_ENGINEER i CAVALRY_COLONEL, sklepowi MERCENARY_CAPTAIN i BASTION_DEFENDER.
+## Epoka VI (#117, ADR 0239): zwykli MARSHAL i FORTRESS_COMMANDANT, sklepowi ARTILLERY_GENERAL i GUARD_COLONEL.
 enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT,
 		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER, BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER,
 		MASTER_GUNNER, WAGON_HETMAN, CONDOTTIERO, BARBICAN_WARDEN,
-		FORT_ENGINEER, CAVALRY_COLONEL, MERCENARY_CAPTAIN, BASTION_DEFENDER }
+		FORT_ENGINEER, CAVALRY_COLONEL, MERCENARY_CAPTAIN, BASTION_DEFENDER,
+		MARSHAL, FORTRESS_COMMANDANT, ARTILLERY_GENERAL, GUARD_COLONEL }
 ## Perki dodatkowe (poziom 3), do wyboru według tematu generała (KIND_THEME, #1184). Numery dopisujemy na końcu. Okrutny (+10% łupu, −5 morale) czeka, aż serwer będzie
 ## liczył limit łupu z generałem (także przy zamkach-botach); bez tego odrzuciłby wyższy łup.
 enum Perk { NONE = -1, FAST_MARCH, CAREFUL, INSPIRED, TRAP_MASTER, HARDENED, PURSUIT, STURDY_ENGINES, BREACH, SHARP_EYE,
-		FULL_QUIVERS, STRONG_HOUSES, WATCHFUL_TOWERS, SONG, COLD_BLOOD, GUNNER, SAPPER, TACTICIAN }
+		FULL_QUIVERS, STRONG_HOUSES, WATCHFUL_TOWERS, SONG, COLD_BLOOD, GUNNER, SAPPER, TACTICIAN, HEADQUARTERS }
 ## Temat perków dodatkowych (#1184, ADR 0178): generałowie o podobnej roli wybierają z tej samej listy.
 enum PerkTheme { INFANTRY, RAID, SIEGE, RANGED, DEFENSE, MORALE }
 enum Result { OK, FULL, TAKEN, NO_GOLD, UNKNOWN, MAX_LEVEL, NO_XP, NO_PERK_YET, PERK_SET, PERK_LOCKED, NO_MANOR,
@@ -50,22 +52,23 @@ const NAMES: Array[String] = ["Wódz drużyny", "Łowczy", "Budowniczy kopców",
 		"Mistrz taranów", "Strażnik motte", "Rycerz najemny", "Mistrz oblężniczy", "Kasztelan", "Mistrz kuszników",
 		"Komtur", "Mistrz łuku", "Mistrz ognia", "Strażnik bramy", "Mistrz tarcz", "Działomistrz", "Hetman taboru",
 		"Kondotier", "Starosta barbakanu", "Inżynier fortyfikacji", "Pułkownik jazdy", "Rotmistrz najemny",
-		"Obrońca bastionu"]
+		"Obrońca bastionu", "Marszałek", "Komendant twierdzy", "Generał artylerii", "Pułkownik gwardii"]
 ## Stałe imiona (#595, ADR 0055): w epokach I–III i u unikalnych neutralne, od epoki IV słowiańskie albo frankijskie
 ## (ADR 0201). Gracz ich nie zmienia, a w zapisie zostaje tylko rodzaj, więc imię nie trafia na serwer.
 const GIVEN_NAMES: Array[String] = ["Aren", "Borr", "Cael", "Dain", "Evar", "Fenn", "Garr", "Hale", "Iven", "Joren",
 		"Kael", "Lorn", "Maren", "Nolt", "Osric", "Piran", "Radomir", "Zbyszko", "Odo", "Mirosz",
-		"Dobromir", "Jarosz", "Lotar", "Wacław"]
+		"Dobromir", "Jarosz", "Lotar", "Wacław", "Stanimir", "Bogusz", "Arnulf", "Gerard"]
 ## Krótkie nazwy na przyciskach (do ok. 60 px).
 const SHORT_NAMES: Array[String] = ["Wódz", "Łowczy", "Budown.", "Wieszcz", "M. konn.", "M. tar.", "Strażnik",
 		"Rycerz", "M. obl.", "Kasztel.", "M. kusz.", "Komtur", "M. łuku", "M. ognia", "Str. br.", "M. tarcz",
-		"Działom.", "Hetman", "Kondot.", "Starosta", "Inżynier", "Pułkown.", "Rotmistrz", "Obr. bast."]
+		"Działom.", "Hetman", "Kondot.", "Starosta", "Inżynier", "Pułkown.", "Rotmistrz", "Obr. bast.",
+		"Marszał.", "Komend.", "Gen. art.", "Płk gw."]
 ## Specjalizacje rodzajów (Spec), pierwsza jest główna (tło portretu). Łowczy dostanie zwiad z bonusem (#768).
 const SPECS: Array[Array] = [[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.MORALE], [Spec.ATTACK],
 		[Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE],
 		[Spec.ATTACK], [Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE],
 		[Spec.ATTACK], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK, Spec.DEFENSE], [Spec.ATTACK], [Spec.ATTACK],
-		[Spec.DEFENSE]]
+		[Spec.DEFENSE], [Spec.ATTACK], [Spec.DEFENSE], [Spec.ATTACK], [Spec.ATTACK]]
 const SPEC_NAMES: Array[String] = ["atak", "obrona", "zwiad", "morale"]
 ## Perk główny (poziom 1).
 const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrzydlenie 20% szybciej",
@@ -77,38 +80,41 @@ const MAIN_PERKS: Array[String] = ["Piechota +10% obrażeń, +10 morale", "Oskrz
 		"Żagwiarz +25% obrażeń w budynki", "Wrota +25% wytrzymałości", "Tarczownik -20% od strzał",
 		"Artyleria i działa +15% zasięgu", "Strzelcy za Wozem +20% obrażeń", "Atak +1 szybk., piechota +5%",
 		"Barbakan i Brama +20% wytrz.", "Podkop 30%, Kontrminy 2× szybciej",
-		"Jazda epok V i VI +15% obrażeń", "Lekka jazda +20% szybkości", "Bastion i Rawelin +15% wytrz."]
+		"Jazda epok V i VI +15% obrażeń", "Lekka jazda +20% szybkości", "Bastion i Rawelin +15% wytrz.",
+		"Marsz i praca +10%, +10 morale", "Bastiony i forty +15% obrażeń", "Działa polowe i haubice +15%",
+		"Gwardia +10%, morale min. 40"]
 ## Od której epoki generała da się zrekrutować (0 = I).
-const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0, 3, 3, 3, 3, 4, 4, 4, 4]
+const KIND_AGE: Array[int] = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5]
 ## Generał ze sklepu (ADR 0055, #598): kupuje się go w Targu (#599), nie werbuje w Dworze. Poza tym działa jak zwykły.
 ## Od epoki IV dwóch zwykłych i dwóch ze sklepu (ADR 0201).
 const SHOP: Array[bool] = [false, false, false, true, false, false, false, true, false, false, false, true, false, false,
-		false, false, false, false, true, true, false, false, true, true]
+		false, false, false, false, true, true, false, false, true, true, false, false, true, true]
 ## Unikalny generał (#826, ADR 0100, ADR 0115): nagroda główna top 4 Sezonu 2, zdobywa się go w drafcie na stałe. Działa jak
 ## generał ze sklepu (bez rekrutacji w Dworze, rezerwa), ale nie da się go kupić. Serwer przepuszcza go tylko zdobytego
 ## (`public.player_generals`); gra dopisuje zdobytych z odpowiedzi `rulers` (`add_unique`).
 const UNIQUE: Array[bool] = [false, false, false, false, false, false, false, false, false, false, false, false, true,
-		true, true, true, false, false, false, false, false, false, false, false]
+		true, true, true, false, false, false, false, false, false, false, false, false, false, false, false]
 
 const PERK_NAMES: Array[String] = ["Szybki marsz", "Ostrożny", "Natchniony", "Mistrz pułapek", "Zaprawieni", "Pościg",
 		"Solidne machiny", "Wyłom", "Celne oko", "Zapas strzał", "Mocne domy", "Czujne wieże", "Pieśń", "Zimna krew",
-		"Artylerzysta", "Saper", "Taktyk"]
+		"Artylerzysta", "Saper", "Taktyk", "Sztab"]
 const PERK_DESC: Array[String] = ["Wszyscy +1 szybkości", "Wszyscy -15% od strzał", "+10 morale za budynek/machinę",
 		"Pułapki +30% (obrona)", "Piechota +8% życia", "+15% obrażeń w strzelców", "Inżynieria +10% życia",
 		"+10% obrażeń w umocnienia", "Strzelcy +5% obrażeń", "Strzelcy strzelają 10% szybciej",
 		"Domy +10% wytrz. (obrona)", "Baszty +10% obrażeń (obrona)", "+5 morale na start", "30 s bez utraty morale",
-		"Artyleria ładuje 20% szybciej", "Podkop i Kontrminy 25% szybciej", "Start z warunkiem: 15 s +10% obrażeń"]
+		"Artyleria ładuje 20% szybciej", "Podkop i Kontrminy 25% szybciej", "Start z warunkiem: 15 s +10% obrażeń",
+		"Oddziały +5% obrażeń"]
 ## Od której epoki zamku perk da się wybrać (0 = I).
-const PERK_AGE: Array[int] = [0, 1, 2, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 3, 3, 4, 4]
+const PERK_AGE: Array[int] = [0, 1, 2, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 3, 3, 4, 4, 5]
 const THEME_NAMES: Array[String] = ["piechota", "rajd", "oblężenie", "strzelcy", "obrona", "morale"]
-## Perki tematu, po jednym na epokę I–V (#1184, #1265, liczby TYMCZASOWE).
+## Perki tematu, po jednym na epokę I–VI (#1184, #1265, #117, liczby TYMCZASOWE).
 const THEME_PERKS: Array[Array] = [
-	[Perk.HARDENED, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN],
-	[Perk.FAST_MARCH, Perk.PURSUIT, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN],
-	[Perk.STURDY_ENGINES, Perk.BREACH, Perk.INSPIRED, Perk.GUNNER, Perk.SAPPER],
-	[Perk.SHARP_EYE, Perk.CAREFUL, Perk.FULL_QUIVERS, Perk.COLD_BLOOD, Perk.TACTICIAN],
-	[Perk.STRONG_HOUSES, Perk.WATCHFUL_TOWERS, Perk.TRAP_MASTER, Perk.GUNNER, Perk.SAPPER],
-	[Perk.SONG, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN],
+	[Perk.HARDENED, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN, Perk.HEADQUARTERS],
+	[Perk.FAST_MARCH, Perk.PURSUIT, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN, Perk.HEADQUARTERS],
+	[Perk.STURDY_ENGINES, Perk.BREACH, Perk.INSPIRED, Perk.GUNNER, Perk.SAPPER, Perk.HEADQUARTERS],
+	[Perk.SHARP_EYE, Perk.CAREFUL, Perk.FULL_QUIVERS, Perk.COLD_BLOOD, Perk.TACTICIAN, Perk.HEADQUARTERS],
+	[Perk.STRONG_HOUSES, Perk.WATCHFUL_TOWERS, Perk.TRAP_MASTER, Perk.GUNNER, Perk.SAPPER, Perk.HEADQUARTERS],
+	[Perk.SONG, Perk.CAREFUL, Perk.INSPIRED, Perk.COLD_BLOOD, Perk.TACTICIAN, Perk.HEADQUARTERS],
 ]
 ## Temat każdego rodzaju (Kind). KONTRAKT z serwerem: `private.general_kind_perks()`.
 const KIND_THEME: Array[int] = [
@@ -118,6 +124,7 @@ const KIND_THEME: Array[int] = [
 	PerkTheme.RANGED, PerkTheme.SIEGE, PerkTheme.DEFENSE, PerkTheme.INFANTRY,
 	PerkTheme.SIEGE, PerkTheme.RANGED, PerkTheme.RAID, PerkTheme.DEFENSE,
 	PerkTheme.SIEGE, PerkTheme.RAID, PerkTheme.RAID, PerkTheme.DEFENSE,
+	PerkTheme.INFANTRY, PerkTheme.DEFENSE, PerkTheme.SIEGE, PerkTheme.INFANTRY,
 ]
 
 const MAX := 3
@@ -203,6 +210,9 @@ const GUNNER_RATE_PERCENT := 120
 const SAPPER_WORK_PERCENT := 125
 const TACTICIAN_PERCENT := 110
 const TACTICIAN_S := 15
+## Perk epoki VI (#117, ADR 0239, TYMCZASOWE). Sztab: jednostki strony, w ataku i w obronie, ×1,05 obrażeń. Strzał i dział
+## z budynków nie wzmacnia.
+const HEADQUARTERS_PERCENT := 105
 ## Unikalni generałowie (#826, ADR 0115, TYMCZASOWE): Łucznik, Łucznik refleksyjny i Oszczepnik ×1,15 obrażeń (jednostki
 ## i budynki); Podpalacz ×1,25 obrażeń w budynki; komendant obrony Strażnik bramy: brama ×1,25 wytrzymałości;
 ## Tarczownik dostaje od strzał ×0,8.
@@ -232,6 +242,21 @@ const MERCENARY_CAPTAIN_SPEED_PERCENT := 120
 const LIGHT_CAVALRY: Array[int] = [UnitTypes.Unit.RIDER, UnitTypes.Unit.HARCOWNIK, UnitTypes.Unit.MOUNTED_CROSSBOWMAN,
 		UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON, UnitTypes.Unit.UHLAN]
 const BASTION_DEFENDER_HP_PERCENT := 115
+## Generałowie epoki VI (#117, ADR 0239, TYMCZASOWE): Marszałek: marsz i praca oddziałów ataku (jak Musztra) +10%
+## i +10 morale ataku; komendant obrony Komendant twierdzy: strzały i działa COMMANDANT_KINDS +15% obrażeń; Generał artylerii:
+## FIELD_ARTILLERY ataku +15% obrażeń; Pułkownik gwardii: GUARD_UNITS ataku +10% obrażeń, a morale ich oddziałów nie spada
+## poniżej GUARD_MORALE_MIN.
+const MARSHAL_PACE_PERCENT := 110
+const MARSHAL_MORALE := 10
+const COMMANDANT_PERCENT := 115
+const COMMANDANT_KINDS: Array[int] = [BuildingTypes.Kind.BASTION, BuildingTypes.Kind.CASEMATE, BuildingTypes.Kind.REDOUBT,
+		BuildingTypes.Kind.LUNETTE]
+const ARTILLERY_GENERAL_PERCENT := 115
+const FIELD_ARTILLERY: Array[int] = [UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.TWELVE_POUNDER,
+		UnitTypes.Unit.HORSE_ARTILLERY, UnitTypes.Unit.HOWITZER]
+const GUARD_COLONEL_PERCENT := 110
+const GUARD_MORALE_MIN := 40
+const GUARD_UNITS: Array[int] = [UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.GRENADIER]
 
 const MESSAGES: Array[String] = ["", "Masz już 3 generałów", "Ten generał już służy",
 		"Brakuje złota", "Nie ma takiego generała", "Najwyższy poziom w tej wersji",

@@ -199,6 +199,21 @@ func test_mercenary_captain_rule() -> bool:
 	return true
 
 
+## Generałowie epoki VI (#117): hasła wyliczają te same budynki i jednostki co dane bitwy.
+func test_age_vi_general_rules() -> bool:
+	var entries := WikiText.entries(S.GENERALS)
+	for kind: int in WikiText.GENERAL_RULES:
+		assert_true(_text(_find(entries, Generals.NAMES[kind])).contains(WikiText.GENERAL_RULES[kind] as String), "reguła przy %d" % kind)
+	for kind in Generals.COMMANDANT_KINDS:
+		assert_true(WikiText.GENERAL_FORTRESS_COMMANDANT.contains(BuildingTypes.NAMES[kind]), "Komendant twierdzy: %d" % kind)
+	for unit in Generals.FIELD_ARTILLERY:
+		assert_true(WikiText.GENERAL_ARTILLERY_GENERAL.contains(UnitTypes.unit_name(unit)), "Generał artylerii: %d" % unit)
+	for unit in Generals.GUARD_UNITS:
+		assert_true(WikiText.GENERAL_GUARD_COLONEL.contains(UnitTypes.unit_name(unit)), "gwardia: %d" % unit)
+	assert_true(_text(entries[-1]).contains(WikiText.GENERAL_HEADQUARTERS), "zakres perka Sztab")
+	return true
+
+
 ## Tematy perków generałów (#1184): każdy generał podaje swój temat, a dział mówi o wyborze i opłacie za zmianę.
 func test_general_perk_themes() -> bool:
 	var entries := WikiText.entries(S.GENERALS)
