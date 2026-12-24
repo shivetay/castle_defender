@@ -1,6 +1,7 @@
 class_name MineRisk
 extends RefCounted
-## Zagrożenie podkopem na karcie Kasztelanii (#711): gotowe budynki, które da się podkopać (Battle.minable), a żaden
+## Zagrożenie podkopem na karcie Kasztelanii (#711): gotowe budynki, które da się podkopać albo
+## zaminować (Battle.minable; najwięcej umie Minier, #1090), a żaden
 ## oddział z Kontrminami nie usłyszy kopania pod nimi. Zasięg liczy ta sama funkcja co bitwa (Battle.mine_distance).
 
 
@@ -13,7 +14,7 @@ static func unguarded(grid: BuildGrid, orders: Array[DefensePlan.Order]) -> Arra
 			posts.append(o.post)
 	var out: Array[int] = []
 	for id: int in grid.buildings:
-		if grid.levels[id] >= 1 and Battle.minable(UnitTypes.Unit.SAPPER, grid.kinds[id]) \
+		if grid.levels[id] >= 1 and Battle.minable(UnitTypes.Unit.POWDER_MINER, grid.kinds[id]) \
 				and not _heard(grid.buildings[id], posts):
 			out.append(id)
 	return out

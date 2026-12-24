@@ -43,10 +43,12 @@ const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 3
 ## Namiot medyka 600 (#642), Strzelec konny 60 (#624), Husarz 90 (#1254, TYMCZASOWE), Rajtar 100 (#965, TYMCZASOWE),
 ## Dragon 100 (#1255, TYMCZASOWE), Moździerz i Kartauna po 120 jak inne działa (#1260, TYMCZASOWE),
 ## Saper 45 (#1261, TYMCZASOWE), Petardier 60 (#1262, TYMCZASOWE),
-## Ułan i Kirasjer po 100 jak piechota epoki VI (#1088, TYMCZASOWE), Dobosz 100 (#1091, TYMCZASOWE).
+## Ułan i Kirasjer po 100 jak piechota epoki VI (#1088, TYMCZASOWE), Dobosz 100 (#1091, TYMCZASOWE),
+## Minier i Pontonier po 100 (#1090, TYMCZASOWE).
 const TRAIN_TIME_S: Array[int] = [20, 20, 25, 40, 30, 30, 45, 25, 50, 35, 60, 90, 15, 10, 40, 45, 50, 60, 45, 30, 20, 25, 75,
 		60, 80, 100, 120, 150, 30, 70, 75, 25, 60, 120, 120, 120, 90, 75, 45, 35, 80, 80, 80, 60, 100, 100, 100,
-		120, 120, 120, 120, 600, 60, 90, 100, 100, 120, 120, 45, 60, 100, 100, 100]
+		120, 120, 120, 120, 600, 60, 90, 100, 100, 120, 120, 45, 60, 100, 100, 100,
+		100, 100]
 ## Limit armii (wyszkoleni i szkoleni): za każdy poziom Dworu i budynków klas z ARMY_PER_LEVEL (#89, #81, ADR 0168).
 ## Każdy poziom Dworu daje tyle miejsc, ile wpis jego epoki (indeks = epoka): 10 w epoce I, 8 w epoce II
 ## (#262), 6 w epoce III (ADR 0022), 5 w epoce IV (ADR 0060), 4 w epoce V (ADR 0126) i 3 w epoce VI (ADR 0182),
@@ -78,7 +80,7 @@ const MERGE_FOOD := 250
 ## To tylko prezentacja: symulacja, limity, zapis i serwer liczą miejsca, a HP i atak jednostki są siłą całej grupy.
 ## Lekka 15, ciężka 10, strzelecka 20, szybka 5, specjalna 2.
 const MEN_PER_CLASS: Array[int] = [15, 10, 20, 5, 2]
-## Inżynieria bez machin (Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier): ludzie jak specjalni.
+## Inżynieria bez machin (Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier, Minier, Pontonier): ludzie jak specjalni.
 const MEN_PER_ENGINEER := 2
 ## Machiny i wozy liczą się w sztukach: jedno miejsce to jedna machina (Wóz taborowy jest w klasie specjalnej).
 const PIECE_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.WAGON, UnitTypes.Unit.MANTLET,

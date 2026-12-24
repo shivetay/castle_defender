@@ -7,6 +7,8 @@ const K := BuildingTypes.Kind
 const SIDE := Battle.Side
 const SPAWN := Vector2i(32, 60)
 const MIGRATION := "res://supabase/migrations/20270614100000_squad_helpers.sql"
+## Najnowsze `private.helper_units` i `private.helper_fits` (#1090: Pontonier, ADR 0235).
+const FITS_MIGRATION := "res://supabase/migrations/20270615100000_powder_miner_pontoneer.sql"
 const PGTAP := "res://supabase/tests/database/squad_helpers_test.sql"
 
 
@@ -198,12 +200,14 @@ func test_canonical_squads_like_server() -> bool:
 func test_server_rules_match_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja istnieje")
+	var fits := FileAccess.get_file_as_string(FITS_MIGRATION)
 	for list: Array[int] in [BattleConfig.HELPERS, BattleConfig.MANTLET_UNITS, RecruitmentConfig.PIECE_UNITS]:
 		var ids := list.duplicate()
 		ids.sort()
-		assert_true(sql.contains("array%s" % str(ids)), "lista %s" % str(ids))
-	assert_true(sql.contains("when %d then private.unit_class(p_host) in (0, 1)" % U.LADDERMAN), "Drabiniarz przy piechocie")
-	assert_true(sql.contains("when %d then p_host = any" % U.MANTLET), "Kot przy osłanianych")
+		assert_true(fits.contains("array%s" % str(ids)), "lista %s" % str(ids))
+	assert_true(fits.contains("when %d then private.unit_class(p_host) in (0, 1)" % U.LADDERMAN), "Drabiniarz przy piechocie")
+	assert_true(fits.contains("when %d then p_host = any" % U.MANTLET), "Kot przy osłanianych")
+	assert_true(fits.contains("when %d then p_host <> %d" % [U.PONTONEER, U.WAGON]), "Pontonier nie przy Wozie")
 	assert_true(sql.contains("v_helpers > %d or v_drums > %d" % [BattleConfig.MAX_WAVE_HELPERS, BattleConfig.MAX_WAVE_DRUMMERS]), "limity fali")
 	assert_eq(BattleConfig.HELPERS_SIM_VERSION, 3000, "wydanie 0.30.0")
 	assert_true(sql.contains("HELPERS_SIM_VERSION = %d" % BattleConfig.HELPERS_SIM_VERSION), "bramka wersji symulacji")

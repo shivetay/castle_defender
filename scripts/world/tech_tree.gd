@@ -80,7 +80,8 @@ extends RefCounted
 ## Artyleria epoki VI (#1089, ADR 0184): A16 Szkoła saperów (epoka V, wymaga A14; Saper od #1261, ADR 0214) otwiera A18
 ## Haubica (manewr Bombardowanie), a ta A20 Artyleria konna (krótsze rozstawianie dział) i A37 Rakiety. Działo 12-funtowe
 ## daje A14 w epoce VI, a Moździerz i Kartaunę (#1260, ADR 0212) A14 w epoce V. A32 Petarda (epoka V, wymaga A16) daje
-## Petardiera (#1262, ADR 0217). O18 Kontrminy (#1263, ADR 0220, epoka V, wymaga O15) daje zadanie obrony Kontrminy.
+## Petardiera (#1262, ADR 0217). Inżynieria epoki VI (#1090, ADR 0235): A33 Miny prochowe (wymaga A32) daje Miniera, a A34 Mosty
+## pontonowe (wymaga A16) Pontoniera. O18 Kontrminy (#1263, ADR 0220, epoka V, wymaga O15) daje zadanie obrony Kontrminy.
 
 enum Branch { ATTACK, DEFENSE, ECONOMY, UTILITY, SPECIAL }
 
@@ -144,6 +145,8 @@ const TECHS: Array = [
 	["A19", "Kolumna szturmowa", Branch.ATTACK, 5, false, ["A17"], "jednostka Grenadier, w ataku +15 morale oddziałów lekkich i ciężkich"],
 	["A29", "Strzelcy lekcy", Branch.ATTACK, 5, false, ["A17"], "jednostka Woltyżer (następca Hajduka)"],
 	["A28", "Kirys i lanca", Branch.ATTACK, 5, false, ["A26"], "jednostki Kirasjer (następca Husarza) i Ułan (ściga strzelców)"],
+	["A33", "Miny prochowe", Branch.ATTACK, 5, false, ["A32"], "jednostka Minier: mina pod Kazamatą, Bastionem albo murem, Minier ginie"],
+	["A34", "Mosty pontonowe", Branch.ATTACK, 5, false, ["A16"], "jednostka Pontonier: most na Fosie zalewowej, także dla machin"],
 	["A59", "Bębny wojskowe", Branch.ATTACK, 5, false, ["U8"], "jednostka Dobosz: szybkość ataku i morale oddziałów obok"],
 	["A18", "Haubica", Branch.ATTACK, 5, false, ["A16"], "jednostka Haubica, manewr Bombardowanie"],
 	["A20", "Artyleria konna", Branch.ATTACK, 5, false, ["A18"], "jednostka Artyleria konna, działa epoki VI rozstawiają się 2× szybciej"],
@@ -171,7 +174,7 @@ const TECHS: Array = [
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Basteja", Branch.DEFENSE, 2, false, ["O6"], "budynek Basteja: odporniejsza, najpierw bije wroga pod murem"],
 	["O9", "Machikuły", Branch.DEFENSE, 2, false, ["O5", "O6"], "Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem"],
-	["O10", "Fosa zalewowa", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław; od epoki IV Śluza: moczy wrogom proch"],
+	["O10", "Fosa zalewowa", Branch.DEFENSE, 2, false, ["O3", "O6"], "budynek Fosa zalewowa: Taran nie przejedzie jej bez mostu, piechota idzie wpław; od epoki IV Śluza: moczy wrogom proch"],
 	["O26", "Odwody", Branch.DEFENSE, 2, false, ["O6"], "zadanie obrony Rezerwa"],
 	["O27", "Ostatnia linia", Branch.DEFENSE, 2, false, ["O26"], "zadanie obrony Odwrót do donżonu"],
 	["O11", "Otwory strzelnicze", Branch.DEFENSE, 3, false, ["A12"], "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia"],

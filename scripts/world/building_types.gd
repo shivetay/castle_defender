@@ -129,7 +129,7 @@ enum Kind {
 	## Droga kryta (#1257, O16, ADR 0210): kratka 1×1 przed fosą (BuildGrid.touches_moat), stawiana odcinkami od poziomu 21.
 	## Nie jest przeszkodą. Dwaj strzelcy obrońcy na kratce dostają mniej od strzał (Battle.covered_way).
 	COVERED_WAY,
-	## Sztab (#1086, ADR 0231): szkoli Dobosza i bada Specjalne epoki VI; jeden na zamek, od poziomu 26, bez technologii.
+	## Sztab (#1086, ADR 0231): szkoli Dobosza, Miniera i Pontoniera (#1090) i bada Specjalne epoki VI; jeden na zamek, od poziomu 26, bez technologii.
 	HEADQUARTERS,
 	## Magazyn kazamatowy (#1086, G16, ADR 0233): chroni 70–78% zapasów przed łupem PvP (BattleResult.protected_percent);
 	## jeden na zamek, od poziomu 26, bez dodatkowej pojemności.

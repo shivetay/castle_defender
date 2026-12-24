@@ -392,7 +392,7 @@ func test_mantlet_cuts_arrows_for_engines_only() -> bool:
 	_put(kot, at + Vector2i(1, 0))
 	kot.hp = 0
 	assert_eq(b.mantlet_damage(ram, 100), 100, "martwy Kot nie chroni")
-	assert_eq(BattleConfig.MANTLET_UNITS, [U.RAM, U.DIGGER, U.CARPENTER, U.MINER, U.SAPPER, U.PETARDIER] as Array[int], "lista chronionych (z Górnikiem od #105 PR (c), Saperem od #1261 i Petardierem od #1262)")
+	assert_eq(BattleConfig.MANTLET_UNITS, [U.RAM, U.DIGGER, U.CARPENTER, U.MINER, U.SAPPER, U.PETARDIER, U.POWDER_MINER, U.PONTONEER] as Array[int], "lista chronionych (z Górnikiem od #105 PR (c), Saperem od #1261, Petardierem od #1262, Minierem i Pontonierem od #1090)")
 	return true
 
 

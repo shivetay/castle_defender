@@ -74,6 +74,7 @@ const HELPER_TEXTS: Dictionary = {
 	UnitTypes.Unit.CARPENTER: "kładka na fosie",
 	UnitTypes.Unit.DIGGER: "zasypuje suchą fosę",
 	UnitTypes.Unit.MANTLET: "osłona od strzał i smoły",
+	UnitTypes.Unit.PONTONEER: "most na Fosie zalewowej",
 }
 ## Strzałki przewijania 12×12 z paskiem między nimi (jak Kolejka).
 const ARROW := 12

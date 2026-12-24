@@ -7,8 +7,8 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261130200000_goods_consumption.sql"
 ## Najnowsza wersja `private.goods_recipe_inputs` (#965: pistolet).
 const RECIPES_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
-## Najnowsze towary jednostek `private.unit_goods_cost` (#1091: Dobosz).
-const UNITS_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
+## Najnowsze towary jednostek `private.unit_goods_cost` (#1090: Minier i Pontonier).
+const UNITS_MIGRATION := "res://supabase/migrations/20270615100000_powder_miner_pontoneer.sql"
 ## Najnowsza wersja `private.goods_balance` (ADR 0156: towar z dwóch przepisów; #1091: 49 towarów).
 const BALANCE_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
 
