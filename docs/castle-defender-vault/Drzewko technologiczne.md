@@ -57,8 +57,8 @@ Docelowo technologie w 5 gałęziach, rozłożonych na 6 epok. Przejście epoki 
 | A30 | Sztuka minierska | III | jednostka Górnik, manewr Podkop (wolny, [[ADR/0049-manewry-oblezenia-epoki-iii\|ADR 0049]]) | A6 |
 | A31 | Kosze szańcowe | IV | jednostka Pionier | A12 |
 | A32 | Petarda | V | jednostka Petardier: wysadza bramę albo Barbakan i ginie (#1262, [[ADR/0217-petardier-petarda-na-brame\|ADR 0217]]) | A16 |
-| A33 | Miny prochowe | VI | jednostka Minier | A32 |
-| A34 | Mosty pontonowe | VI | jednostka Pontonier | A16 |
+| A33 | Miny prochowe | VI | jednostka Minier: mina pod Kazamatą, Bastionem albo murem (#1090, [[ADR/0235-minier-i-pontonier-mina-i-most\|ADR 0235]]) | A32 |
+| A34 | Mosty pontonowe | VI | jednostka Pontonier: most na Fosie zalewowej, także dla machin (#1090, [[ADR/0235-minier-i-pontonier-mina-i-most\|ADR 0235]]) | A16 |
 | A37 | Rakiety | VI | jednostka Rakiety (#1089, [[ADR/0184-artyleria-epoki-vi-i-bombardowanie\|ADR 0184]]) | A18 |
 
 ### Atak: klasy, rekrutacja i wytwórcy (A38–A59)

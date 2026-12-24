@@ -30,6 +30,8 @@ const DOT := 2
 const PLATFORM_DOT_SHIFT := 1
 ## Podkop (#460): najwięcej tyle pikseli ziemi pod kopanym odcinkiem.
 const MINE_HEAP_PX := 4
+## Rzędy desek mostu Pontoniera (#1090) na kratce 8×8.
+const PONTOON_PLANKS := 4
 ## Szerokość wieżyczki Bramy z broną (AgeIiiBuildingArt._draw_gate): brona zamyka przejazd między wieżyczkami.
 const PORTCULLIS_INSET := 6
 ## Tyle mikrosekund jednej klatki obrazu może zająć symulacja (#1157); klatka przy 60 FPS ma 16 700.
@@ -145,6 +147,7 @@ func _draw() -> void:
 		return
 	if tent_shown:
 		draw_texture(MedicTentArt.texture(), Vector2(tent_at))
+	draw_pontoons(self, battle)
 	effects.draw(self, battle, fx_tick)
 	draw_mines(self, battle)
 	draw_portcullis(self, battle)
@@ -182,7 +185,8 @@ static func draw_portcullis(ci: CanvasItem, b: Battle) -> void:
 
 
 ## Podkop (#460): pod odcinkiem, pod którym kopią Górnicy, rośnie kupka ziemi, od 1 do MINE_HEAP_PX pikseli w dolnym
-## wierszu pierwszej kratki odcinka, w miarę postępu kopania. Tylko wygląd z Battle.mine_work.
+## wierszu pierwszej kratki odcinka, w miarę postępu kopania. Nad kropką Miniera (#1090), który zakłada minę, tli się lont.
+## Tylko wygląd z Battle.mine_work i Fighter.fuse.
 static func draw_mines(ci: CanvasItem, b: Battle) -> void:
 	for id: int in b.mine_work:
 		var s: Battle.Structure = b.structures.get(id, null)
@@ -194,6 +198,29 @@ static func draw_mines(ci: CanvasItem, b: Battle) -> void:
 		var at := s.rect.position * TerrainMap.CELL + Vector2i(1, TerrainMap.CELL - 1)
 		for i in n:
 			ci.draw_rect(Rect2(at.x + i * 2, at.y, 1, 1), Palette.EARTH[3])
+	for f in b.fighters:
+		if f.fuse > 0 and f.alive():
+			var p := dot_origin(f.x, f.y)
+			ci.draw_rect(Rect2(p.x + DOT, p.y - 1, 1, 1), Palette.TRAP)
+
+
+## Mosty Pontoniera (#1090): deski na kratkach Fosy zalewowej, a na budowanej tyle rzędów, ile już położył. Tylko wygląd
+## z Battle.pontoons i Battle.pontoon_progress.
+static func draw_pontoons(ci: CanvasItem, b: Battle) -> void:
+	for c in b.pontoons:
+		_draw_planks(ci, c, PONTOON_PLANKS)
+	var work := b.pontoon_progress()
+	for c in work:
+		@warning_ignore("integer_division")
+		_draw_planks(ci, c, work[c] * PONTOON_PLANKS / 100)
+
+
+## `rows` desek mostu na kratce `c`: deska jasna u góry, ciemna spodem.
+static func _draw_planks(ci: CanvasItem, c: Vector2i, rows: int) -> void:
+	var at := c * TerrainMap.CELL
+	for i in rows:
+		ci.draw_rect(Rect2(at.x, at.y + i * 2, TerrainMap.CELL, 1), Palette.WOOD[3])
+		ci.draw_rect(Rect2(at.x, at.y + i * 2 + 1, TerrainMap.CELL, 1), Palette.WOOD[1])
 
 
 ## Przesunięcie kropki strzelca na Pomoście strzeleckim (#389): dwaj strzelcy stoją w tej samej kratce, więc

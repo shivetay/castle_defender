@@ -72,7 +72,7 @@ func test_placing() -> bool:
 
 
 func test_trains_the_drummer() -> bool:
-	assert_eq(RecruitPanel.units_for(K.HEADQUARTERS), [U.DRUMMER] as Array[int], "Sztab szkoli Dobosza")
+	assert_eq(RecruitPanel.units_for(K.HEADQUARTERS), [U.DRUMMER, U.POWDER_MINER, U.PONTONEER] as Array[int], "Sztab szkoli Dobosza, Miniera i Pontoniera (#1090)")
 	assert_true(not RecruitPanel.units_for(K.BARRACKS).has(U.DRUMMER), "Kwatery już nie")
 	assert_true(not RecruitmentConfig.ARMY_PER_LEVEL.has(K.HEADQUARTERS), "bez miejsc w armii")
 	assert_true(QueuePanel.RECRUIT_ORDER.has(K.HEADQUARTERS), "grupa w Kolejce")

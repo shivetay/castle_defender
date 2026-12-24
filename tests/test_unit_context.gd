@@ -19,7 +19,7 @@ func test_defense_matrix() -> bool:
 			U.BALLISTA, U.PERRIER, U.MANGONEL, U.TREBUCHET, U.SIEGE_TOWER, U.FIRE_MASTER,
 			U.FIELD_GUN, U.CULVERIN, U.BOMBARD, U.WAR_WAGON,
 			U.TWELVE_POUNDER, U.HOWITZER, U.HORSE_ARTILLERY, U.ROCKETS, U.MEDIC_TENT,
-			U.MORTAR, U.CANNON_ROYAL, U.PETARDIER, U.DRUMMER]
+			U.MORTAR, U.CANNON_ROYAL, U.PETARDIER, U.DRUMMER, U.POWDER_MINER, U.PONTONEER]
 	for unit in UnitTypes.UNITS.size():
 		assert_eq(UnitTypes.in_defense(unit), not hidden.has(unit), "%s w obronie" % UnitTypes.unit_name(unit))
 	for unit: int in [U.CARPENTER, U.LADDERMAN, U.MINER, U.SAPPER, U.AXE_WARRIOR, U.PEASANT]:

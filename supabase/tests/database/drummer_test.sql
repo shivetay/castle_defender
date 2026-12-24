@@ -1,5 +1,5 @@
 -- Testy Dobosza i bębna (#1091, ADR 0230, migracja `*_drummer.sql`), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: serwer zna 63 rodzaje jednostek, 49 towarów i A59 Bębny wojskowe (epoka VI, wymaga U8). Dobosz (62) to jednostka
+-- Kryteria: serwer zna 65 rodzajów jednostek (od #1090), 49 towarów i A59 Bębny wojskowe (epoka VI, wymaga U8). Dobosz (62) to jednostka
 -- specjalna (4) epoki VI ze Sztabu (68, #1086) po A59: 15 żywności i bęben (48), udźwig 5, utrzymanie 2, siła obrony 0, w oddziale
 -- sam. Bęben robi Rymarz (13) od poziomu 26 z 2 skór i 2 drewna. W armii ataku Dobosz stoi zaraz za swoim oddziałem, najwyżej
 -- 2 na falę, poza limitem oddziałów; inaczej `bad_army`. Atak z nim i wersją symulacji poniżej 3000 to `unsupported_version`.
@@ -42,7 +42,7 @@ select is(private.castle_research_problem(pg_temp.study(25, pg_temp.all_done()))
 select is(private.castle_research_problem(pg_temp.study(26, pg_temp.all_done() - 'U8')), 'research_locked', 'A59 bez U8 odrzucona');
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 63, '63 rodzaje jednostek (Dobosz 62)');
+select is(private.unit_count(), 65, '65 rodzajów jednostek (Dobosz 62, od #1090 Minier 63 i Pontonier 64)');
 select is(private.unit_class(62), 4, 'klasa specjalna');
 select is(private.unit_carry(62), 5, 'udźwig 5');
 select is(private.unit_upkeep(62), 2, 'utrzymanie 2 żywności na godzinę');

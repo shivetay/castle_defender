@@ -10,6 +10,10 @@ const ARTILLERY_ARMY := [[U.HOWITZER, 2], [U.ROCKETS, 3], [U.TWELVE_POUNDER, 2],
 const ARTILLERY_TECHS := ["A14", "A16", "A17", "A18", "A20", "A37"]
 const ARTILLERY_SEED := 5
 const ARTILLERY_BATTLE_SEED := 1089
+## Inżynieria epoki VI (#1090): Minierzy bez rozkazu przy zamkniętym murze, Pontonier przy Taranie i piechota.
+const ENGINEER_ARMY := [[U.POWDER_MINER, 6], [U.RAM, 1], [U.PONTONEER, 1], [U.FUSILIER, 6]]
+const ENGINEER_TECHS := ["A14", "A16", "A32", "A33", "A34"]
+const ENGINEER_BATTLE_SEED := 1090
 
 
 ## Job w kształcie odpowiedzi `attack_replay` (+ sim_version projektu), przez JSON jak z workera.
@@ -34,11 +38,14 @@ func _job(plan: AttackPlan, techs: Array, result: BattleResult = null) -> Dictio
 
 ## Zamek epoki VI: donżon i dwie chaty drwali za zamkniętym murem. Zwraca [siatka, id chaty
 ## do Bombardowania].
-static func _walled_grid() -> Array:
+## Z `flooded` mur ma dookoła dwa rzędy Fosy zalewowej (poza drogą, gdzie fosa nie stoi) i bramę od zachodu.
+static func _walled_grid(flooded: bool = false) -> Array:
 	var grid := BuildGrid.new(TerrainMap.generate(ARTILLERY_SEED))
 	grid.place(grid.manor_spot(WorldSeed.MANOR_MAX_RING), K.MANOR, 26)
 	var keep := grid.place(grid.keep_spot(WorldSeed.KEEP_MAX_RING), K.KEEP, 26)
 	var ring := grid.buildings[keep].grow(4)
+	if flooded:
+		grid.place(Rect2i(ring.position + Vector2i(0, 4), Vector2i(BuildingTypes.size_of(K.GATE).y, BuildingTypes.size_of(K.GATE).x)), K.GATE, 21)
 	for y in range(ring.position.y, ring.end.y):
 		for x in range(ring.position.x, ring.end.x):
 			if x == ring.position.x or x == ring.end.x - 1 or y == ring.position.y or y == ring.end.y - 1:
@@ -51,6 +58,12 @@ static func _walled_grid() -> Array:
 			if rim and grid.building_at(Vector2i(x, y)) == 0:
 				var flat := y == ring.position.y or y == ring.end.y - 1
 				grid.place(Rect2i(Vector2i(x, y), gate if flat else Vector2i(gate.y, gate.x)), K.GATE, 21)
+	if flooded:
+		var moat := ring.grow(2)
+		for y in range(moat.position.y, moat.end.y):
+			for x in range(moat.position.x, moat.end.x):
+				if not ring.has_point(Vector2i(x, y)):
+					grid.place(Rect2i(x, y, 1, 1), K.WATER_MOAT, 11)
 	var hut := BuildingTypes.size_of(K.LUMBER_HUT)
 	var target := grid.place(Rect2i(ring.position + Vector2i.ONE, hut), K.LUMBER_HUT, 1)
 	grid.place(Rect2i(Vector2i(ring.end.x - 1 - hut.x, ring.position.y + 1), hut), K.LUMBER_HUT, 1)
@@ -61,21 +74,35 @@ static func _walled_grid() -> Array:
 ## Ten sam job liczy pack weryfikacji (`verify_pack_fixture.gd`).
 static func artillery_job(battle_seed: int = ARTILLERY_BATTLE_SEED) -> Dictionary:
 	var made := _walled_grid()
+	var plan := AttackPlan.new()
+	plan.add(1, AttackPlan.Manoeuvre.BOMBARDMENT, (made[0] as BuildGrid).buildings[made[1] as int].position)
+	return _age_six_job(made[0] as BuildGrid, ARTILLERY_ARMY, plan, ARTILLERY_TECHS, battle_seed)
+
+
+## Job z inżynierią epoki VI (#1090): mina pod murem za Fosą zalewową i most dla Tarana. Liczy go też pack.
+static func engineer_job(battle_seed: int = ENGINEER_BATTLE_SEED) -> Dictionary:
+	var made := _walled_grid(true)
 	var grid := made[0] as BuildGrid
+	var plan := AttackPlan.new()
+	plan.add(4, AttackPlan.Manoeuvre.FRONTAL, grid.buildings[made[1] as int].position)
+	var job := _age_six_job(grid, ENGINEER_ARMY, plan, ENGINEER_TECHS, battle_seed)
+	job["side"] = AttackSide.Side.WEST  # z tej strony nie ma drogi, więc nie ma suchego przejścia
+	return job
+
+
+static func _age_six_job(grid: BuildGrid, army: Array, plan: AttackPlan, techs: Array, battle_seed: int) -> Dictionary:
 	var rec := Recruitment.new()
 	rec.load_data({"squads": [[1, U.ARCHER, 6]]}, grid, 0)
 	var save := SaveGame.to_dict(ARTILLERY_SEED, grid, Economy.new(0), BuildQueue.new(), Research.new(), null, rec)
-	var plan := AttackPlan.new()
-	plan.add(1, AttackPlan.Manoeuvre.BOMBARDMENT, grid.buildings[made[1] as int].position)
 	return REPLAY._wire({
 		"id": REPLAY.ATTACK,
 		"map_seed": ARTILLERY_SEED,
 		"battle_seed": battle_seed,
 		"castle": CastleSync.castle_data(save),
 		"defense": {},
-		"army": ARTILLERY_ARMY,
+		"army": army,
 		"plan": plan.to_server(),
-		"techs": ARTILLERY_TECHS,
+		"techs": techs,
 		"sim_version": VerifyJob.project_sim_version(),
 	}) as Dictionary
 
@@ -171,6 +198,22 @@ func test_artillery_job() -> bool:
 	for u: int in [U.HOWITZER, U.ROCKETS, U.TWELVE_POUNDER, U.HORSE_ARTILLERY]:
 		assert_true(shooters.has(u), "%s strzela" % UnitTypes.unit_name(u))
 	assert_true((got.get("destroyed_ids") as Array).has(hut), "wskazana chata pada")
+	return true
+
+
+## Job z inżynierią epoki VI (#1090), ten sam, który liczy pack: Minier wysadza mur, a Pontonier stawia most.
+func test_engineer_job() -> bool:
+	var job := engineer_job()
+	var got := VerifyJob.verify(job)
+	assert_true(not got.has(VerifyJob.ERROR_KEY), "verify OK")
+	assert_eq(VerifyJob.verify(engineer_job()), got, "ten sam seed, ten sam wynik")
+	var replay := BattleReplay.from_response(AttackReplay.parse_response(VerifyJob._normalize(job)))
+	var b := replay.create_battle()
+	b.run(BattleConfig.time_limit_ticks())
+	assert_eq(b.checksum(), got.get("checksum"), "ta sama bitwa co w VerifyJob")
+	assert_true(not b.pontoons.is_empty(), "Pontonier postawił most")
+	assert_true(b.fighters.any(func(f: Battle.Fighter) -> bool: return f.unit == U.POWDER_MINER and f.hp <= 0), "Minier zginął")
+	assert_true(not (got.get("destroyed_ids") as Array).is_empty(), "mina zburzyła odcinek")
 	return true
 
 

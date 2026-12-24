@@ -1,5 +1,5 @@
 extends TestCase
-## Podkop (#460, ostatnia część #106, ADR 0049): tylko Górnik i Saper (#1261), cel obowiązkowy. Górnicy idą pod wskazany odcinek wału,
+## Podkop (#460, ostatnia część #106, ADR 0049): tylko Górnik, Saper (#1261) i Minier (#1090), cel obowiązkowy. Górnicy idą pod wskazany odcinek wału,
 ## palisady albo Pomostu (bez bramy) i kopią, stojąc przy nim; każdy żywy Górnik dodaje sekundę kopania na sekundę, a po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom, co jest wykonanym zadaniem i budzi Rezerwę oraz
 ## Odwrót. Martwy Górnik nie kopie. Inna jednostka i brama jako cel walczą jak w Szturmie frontalnym. Ten sam seed daje
@@ -105,7 +105,7 @@ func test_rules() -> bool:
 	assert_true(PixelFont.text_width(AttackPlan.MANOEUVRE_DESC[M.MINE])
 			<= PixelFont.text_width(AttackPlan.MANOEUVRE_DESC[M.BREACH]), "opis mieści się jak opis Wybicia wyłomu")
 	for u in UnitTypes.count():
-		assert_eq(AttackPlan.unit_can(M.MINE, u), u == U.MINER or u == U.SAPPER, "%s: Podkop" % UnitTypes.unit_name(u))
+		assert_eq(AttackPlan.unit_can(M.MINE, u), u in [U.MINER, U.SAPPER, U.POWDER_MINER], "%s: Podkop" % UnitTypes.unit_name(u))
 	assert_true(AttackPanel.pick_list(U.MINER).has(M.MINE), "Górnik ma manewr na liście")
 	assert_true(not AttackPanel.pick_list(U.DIGGER).has(M.MINE), "Kopacz bez Podkopu")
 	assert_eq(TechTree.effect("A30"), "jednostka Górnik, manewr Podkop", "A30 bez „wkrótce”")

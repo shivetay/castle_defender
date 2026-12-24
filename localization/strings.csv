@@ -816,7 +816,7 @@ Od epoki III; pancerze z żelaza i skóry,From Age III; armour from iron and lea
 "Gotowa Odlewnia dział podwaja żelazo z każdej Kopalni rudy: 2 żelaza z tego samego kamienia i węgla. Stoi jedna na zamek.","A finished Cannon foundry doubles iron from every Ore mine: 2 iron from the same stone and charcoal. Only one per castle."
 "Większy limit drewna, kamienia i żywności","Higher limit for wood, stone and food"
 Rów: wróg idzie w nim 2× wolniej,Ditch: foes cross it 2× slower
-"Taran nie przejedzie, piechota 4× wolniej, a w wodzie mocniej obrywa od strzał i kul","Rams cannot cross, infantry 4× slower and takes more damage from arrows and shot in the water"
+"Taran nie przejedzie bez mostu, piechota 4× wolniej, a w wodzie mocniej obrywa od strzał i kul","Rams need a bridge, infantry 4× slower and takes more damage from arrows and shot in the water"
 Rani konnicę wroga i spowalnia ją 2×; do II.5,Wounds enemy cavalry and slows it 2×; up to II.5
 Na wale: 2 łuczników z premią zasięgu,On the rampart: 2 archers with a range bonus
 "Stołp przy nim strzela dalej, strzelcy +1","A tower next to it shoots further, shooters +1"
@@ -1020,7 +1020,7 @@ obrońcy na stanowisku -25% obrażeń od strzał,posted defenders -25% arrow dam
 "Brama z broną: po wyłamaniu opada brona (+50% HP), raz","Portcullis gate: when broken the portcullis drops (+50% HP), once"
 "budynek Basteja: odporniejsza, najpierw bije wroga pod murem","building Round bastion: tougher, hits foes at the wall first"
 "Mur, baszty i Brama od poz. 11: kamienie ranią wroga pod murem","Wall, towers and Gate from lvl 11: stones hurt foes at the wall"
-"budynek Fosa zalewowa: Taran jej nie przejedzie, piechota idzie wpław; od epoki IV Śluza: moczy wrogom proch","building Flooded moat: rams cannot cross, infantry swims; from age IV the Sluice: wets foes' powder"
+"budynek Fosa zalewowa: Taran nie przejedzie jej bez mostu, piechota idzie wpław; od epoki IV Śluza: moczy wrogom proch","building Flooded moat: rams cannot cross without a bridge, infantry swims; from age IV the Sluice: wets foes' powder"
 zadanie obrony Rezerwa,defence task Reserve
 zadanie obrony Odwrót do donżonu,defence task Fall back to keep
 "Baszta artyleryjska (od poz. 16): działo, gdy stoi Prochownia",Artillery tower (from lvl 16): a cannon when a Powder house stands
@@ -1269,14 +1269,14 @@ Górnicy kopią pod murem aż do wyłomu,Miners dig under the wall until it brea
 nie Wóz,not the Wagon
 tylko strzelcy,ranged only
 tylko Żagwiarze,Firebrands only
-"nie Taran, Wóz ani Petardier","not Ram, Wagon or Petardier"
+"nie Taran, Wóz, Petardier ani Minier","not Ram, Wagon, Petardier or Mine Layer"
 "Taran, Petardier, piechota","Ram, Petardier, infantry"
 tylko Wóz,Wagon only
 "piechota, Taran, Wóz wojenny","infantry, Ram, War wagon"
-"nie machiny bojowe, Wóz ani Petardier","not engines, Wagon or Petardier"
+"nie machiny, Wóz, Petardier ani Minier","not engines, Wagon, Petardier, Mine Layer"
 tylko machiny bez Balisty,"engines only, not the Ballista"
 tylko piechota,infantry only
-tylko Górnik i Saper,Miner and Sapper only
+"tylko Górnik, Saper i Minier","Miner, Sapper and Mine Layer only"
 tylko konnica,cavalry only
 "Stoi przy odcinku i bije, kto podejdzie",Holds a section and hits whoever comes
 Krąży między 2-3 punktami trasy,Walks between 2-3 route points
@@ -2236,7 +2236,7 @@ Za mało złota na opłatę machin,Not enough gold to pay for machines
 "Machina bez opłaty w złocie nie idzie. Odznacz ją","An unpaid machine cannot march. Deselect it"
 "Utrzymanie machin","Siege upkeep"
 "Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).","Siege engines and guns cost gold every day, also in the garrison: %d each (%s), %d each (%s)."
-"Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper i Petardier nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman, Miner, Sapper and Petardier do not pay."
+"Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier, Minier i Pontonier nie płacą.","Gold is taken when the castle is saved, for full days, at most %d days at once. Digger, Carpenter, Ladderman, Miner, Sapper, Petardier, Mine Layer and Pontoneer do not pay."
 "Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku.","Without enough gold, small machines are paid first. An unpaid machine does not attack, but it defends the castle."
 "Gdy zdobędziesz złoto, dotknij Opłać na Składzie wyprawy: zapłacisz za jedną dobę nieopłaconych machin i od razu mogą iść. Bez tego czekają na opłatę następnej doby.","Once you have gold, tap Pay on the Army setup screen: you pay one day for the unpaid machines and they can march at once. Otherwise they wait until the next day is paid."
 "Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku.","The Army panel shows the daily cost of one machine, and the gold window on the top bar shows the total."
@@ -2698,7 +2698,7 @@ Ranni po bitwie,Wounded after a battle
 "Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku.","The Hospital trains the Medic tent. In the Raid party you choose whether one rides with the attack. After a win more wounded return and the tent comes back to the castle."
 "Szpital rozbudowany do epoki IV sam zwraca więcej rannych, po ataku i po obronie przed falą. Z namiotem po wygranej wraca ich jeszcze więcej.","A Hospital upgraded to Age IV returns more wounded on its own, after an attack and after defending against a wave. With a tent, even more return after a win."
 "Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy.","After a lost attack the tent is gone. It does not work in defence or in Watchtower waves."
-"W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców.","Attackers in the water are exposed: the defender's arrows and cannonballs hit them harder, more with each moat level. Foes on a Carpenter's footbridge are not exposed. It works best within range of towers and shooters."
+"W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli i na moście Pontoniera wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców.","Attackers in the water are exposed: the defender's arrows and cannonballs hit them harder, more with each moat level. Foes on a Carpenter's footbridge or a Pontoneer's bridge are not exposed. It works best within range of towers and shooters."
 Śluza,Sluice
 skrót:Śluza,Sluice
 Mokry proch,Wet powder
@@ -2706,7 +2706,7 @@ Mokry proch,Wet powder
 Śluzę stawiasz bokiem przy Fosie zalewowej,The Sluice must stand side by side with a Flooded moat
 Postawisz ją tylko bokiem przy Fosie zalewowej.,You can only place it side by side with a Flooded moat.
 "Działa na całą Fosę zalewową zamku. Z mokrym prochem wróg nie strzela i nie rzuca granatów, tylko bije wręcz, a po wyjściu z wody proch jeszcze schnie: im wyższy poziom, tym dłużej. Łuki, kusze i działa strzelają dalej.","It works on the castle's whole Flooded moat. With wet powder a foe cannot shoot or throw grenades, only fight hand to hand, and after leaving the water the powder still has to dry: the higher the level, the longer. Bows, crossbows and cannons keep shooting."
-"Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem.",The effect ends when the Sluice falls. A Carpenter's footbridge lets foes cross with dry powder.
+"Efekt znika, gdy Śluza padnie. Kładka Cieśli i most Pontoniera pozwalają przejść z suchym prochem.",The effect ends when the Sluice falls. A Carpenter's footbridge and a Pontoneer's bridge let foes cross with dry powder.
 "Mokry proch: w Fosie zalewowej zamku ze Śluzą nie strzela, dopóki proch nie wyschnie.",Wet powder: in the Flooded moat of a castle with a Sluice it cannot shoot until the powder dries.
 Cel niedostępny,Target gone
 Strzelec konny,Mounted crossbowman
@@ -2851,7 +2851,7 @@ Słyszy podkop do 5 kratek i go niszczy,"Hears a tunnel within 5 tiles, destroys
 zadanie obrony Kontrminy: Górnik i Saper niszczą podkop pod murem,Countermines defence task: Miners and Sappers destroy tunnels under walls
 Kontrminy: w obronie po badaniu niszczy podkopy pod murem.,"Countermines: in defence, once researched, it destroys tunnels under the walls."
 Badanie Kontrminy (epoka V) daje Górnikom i Saperom zadanie obrony Kontrminy. Oddział stoi na swojej kratce i słyszy każdy podkop do %d kratek od niej.,The Countermines research (age V) gives Miners and Sappers the Countermines defence task. The squad stays on its tile and hears every tunnel within %d tiles of it.
-"Zniszczony podkop rani kopiących, a tego odcinka nie da się już podkopać w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.","A destroyed tunnel wounds the diggers, and that wall section can't be undermined again in this battle. A Sapper works %d times faster, and with an enemy next to it the squad fights first."
+"Zniszczony podkop rani kopiących, a tego miejsca nie da się już podkopać ani zaminować w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.","A destroyed tunnel wounds the diggers, and that spot can't be undermined or mined again in this battle. A Sapper works %d times faster, and with an enemy next to it the squad fights first."
 Ten poziom jest od późniejszej epoki,This level needs a later age
 Perk,Perk
 Perk %d,Perk %d
@@ -2883,7 +2883,7 @@ Ruiny odbudowują się same,Ruins rebuild on their own
 Złote odcinki bez Kontrmin: %d,Gold sections without Countermines: %d
 Kontrminy pilnują całego muru,Countermines guard the whole wall
 Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie.,The Damage button on the Castellany card shows buildings destroyed in another player's attack and how long they take to rebuild. Tap a row to go to the building on the map.
-"Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru i Bastiony, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu.","Once Countermines is researched, the Check button in the Castellany also marks in gold the wall sections and Bastions where no squad on Countermines would hear a tunnel."
+"Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny.","Once Countermines is researched, the Check button in the Castellany also marks in gold the wall sections, Bastions and Casemates where no squad on Countermines would hear a tunnel or a mine."
 Ułan,Uhlan
 skrót:Ułan,Uhlan
 Kirasjer,Cuirassier
@@ -2914,7 +2914,7 @@ Bęben w bitwie,The drum in battle
 "Dobosza można zabić, a wtedy premia znika. Oddziału, który już ucieka, bęben nie zawróci. Dobosz nie broni zamku.","The Drummer can be killed, and then the bonus is gone. The drum does not turn back a squad that is already fleeing. The Drummer does not defend the castle."
 Sztab,Headquarters
 skrót:Sztab,HQ
-"Epoka VI, jeden na zamek; szkoli Dobosza i bada Specjalne epoki VI","Age VI, one per castle; trains the Drummer and researches Age VI Special"
+"Epoka VI, jeden na zamek; szkoli Dobosza, Miniera i Pontoniera, bada Specjalne VI","Age VI, one per castle; trains Drummer, Mine Layer and Pontoneer, researches Special VI"
 Magazyn kazamatowy,Casemate storehouse
 skrót:Kazamatowy,Vaults
 Spichlerz chroniony,Protected granary
@@ -2943,8 +2943,24 @@ Pomocnicy oddziałów,Squad helpers
 "W Składzie wyprawy dotknij kwadratu przy oddziale i wybierz pomocnika. Schodzi ze swojego oddziału w zamku, a reszta zostaje w domu.","In Raid party, tap the square next to a squad and choose a helper. It leaves its squad in the castle, and the rest stay home."
 "Oddział ma najwyżej jednego pomocnika, a fala czterech, w tym dwóch Doboszów.","A squad has at most one helper, and a wave four, two of them Drummers."
 "Gdy oddział padnie albo ucieknie, pomocnik dołącza do najbliższego walczącego. Sami pomocnicy bitwy nie przedłużą.","When the squad falls or flees, the helper joins the nearest fighting one. Helpers alone do not keep the battle going."
-"Drabiniarz pomaga piechocie lekkiej i ciężkiej, Kot Taranowi i inżynierom, a pozostali ludziom, nie machinom.","The Ladderman helps light and heavy infantry, the Mantlet the Ram and engineers, and the others help men, not machines."
+"Drabiniarz pomaga piechocie lekkiej i ciężkiej, Kot Taranowi i inżynierom, Pontonier ludziom i machinom, a pozostali tylko ludziom.","The Ladderman helps light and heavy infantry, the Mantlet the Ram and engineers, the Pontoneer men and machines, and the others only men."
 "Cieśla i Kopacz wychodzą przed oddział do fosy na jego drodze, kończą pracę i wracają. Oddział na nich nie czeka.","The Carpenter and the Digger go ahead of the squad to a moat in its way, finish the work and return. The squad does not wait for them."
 Kładka Cieśli pomaga ludziom na suchej i wodnej fosie. Zasypana przez Kopacza sucha fosa nie spowalnia także machin.,The Carpenter's footbridge helps men over a dry or water moat. A dry moat filled by the Digger does not slow machines either.
 "W obronie Cieśla, Drabiniarz i Cyrulik działają jak zwykłe oddziały.","In defence the Carpenter, the Ladderman and the Barber-surgeon work as normal squads."
 Pomocnik: w ataku idzie sam przy jednym oddziale i mu pomaga.,Helper: in attack goes alone beside one squad and helps it.
+Minier,Mine Layer
+skrót:Minier,Mine Layer
+Pontonier,Pontoneer
+skrót:Pontonier,Pontoneer
+"W 5 s zakłada minę pod Kazamatą, Bastionem albo murem (2000 obrażeń) i ginie w wybuchu.","Lays a mine under a Casemate, Bastion or wall in 5 s (2000 damage) and dies in the blast."
+"Pomocnik w ataku: w 20 s stawia na Fosie zalewowej most, po którym przejadą także machiny.",Attack helper: in 20 s builds a bridge on the Flooded moat that machines can cross too.
+Miny prochowe,Powder mines
+Mosty pontonowe,Pontoon bridges
+"jednostka Minier: mina pod Kazamatą, Bastionem albo murem, Minier ginie","unit Mine Layer: a mine under a Casemate, Bastion or wall, the Mine Layer dies"
+"jednostka Pontonier: most na Fosie zalewowej, także dla machin","unit Pontoneer: a bridge on the Flooded moat, for machines too"
+most na Fosie zalewowej,bridge on the Flooded moat
+"Mina: raz wysadza Kazamatę, Bastion albo mur i ginie w wybuchu. Zabity wcześniej nie wysadzi niczego.","Mine: blows up a Casemate, Bastion or wall once and dies in the blast. Killed earlier, it blows up nothing."
+"Bez rozkazu idzie pod najbliższą dostępną Kazamatę albo Bastion, a bez nich pod mur. Podkop wskazuje mu konkretny budynek.","Without an order it goes to the nearest Casemate or Bastion it can reach, or else to a wall. Undermining points it at one building."
+"Kontrminy niszczą minę, zanim wybuchnie. Mokry proch: Minier czeka, aż proch wyschnie.",Countermines destroy the mine before it blows. Wet powder: the Mine Layer waits until it dries.
+"Most: na Fosie zalewowej, dla ludzi i machin. Nie spowalnia, chroni proch i stoi do końca bitwy. Wróg go nie zniszczy.","Bridge: on the Flooded moat, for men and machines. No slowdown, keeps powder dry and stands until the battle ends. Foes cannot destroy it."
+"Pontonier stawia most na Fosie zalewowej. Machina czeka na niego na brzegu, a ludzie idą dalej wpław.","The Pontoneer builds a bridge on the Flooded moat. A machine waits for it on the bank, while men swim on."

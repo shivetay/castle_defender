@@ -50,6 +50,7 @@ enum Unit {
 	SAPPER, PETARDIER,
 	UHLAN, CUIRASSIER,
 	DRUMMER,
+	POWDER_MINER, PONTONEER,
 }
 
 ## Klasa „inżynieria”: poza 5 klasami bojowymi.
@@ -255,6 +256,11 @@ const UNITS: Array = [
 	# Dobosz (#1091, ADR 0230): nie walczy, idzie przy przydzielonym oddziale, a bęben daje swoim obok szybkość ataku i morale
 	# (BattleConfig.DRUMMERS). Szkoli go Sztab (#1086, ADR 0231). Żywność TYMCZASOWA.
 	["Dobosz", C.SPECIAL, 5, 40, 0, 0, 3, "A59", K.HEADQUARTERS, {R.FOOD: 15}, {G.DRUM: 1}],
+	# Inżynierowie epoki VI (#1090, ADR 0235): HP i szybkość z notatki Jednostki, szkoli ich Sztab. Atak 0, bo z jednostkami
+	# nie walczą. Minier raz wysadza Kazamatę, Bastion albo mur za BattleConfig.POWDER_MINE_DAMAGE i ginie. Pontonier to pomocnik
+	# (BattleConfig.HELPERS), buduje most na Fosie zalewowej, także dla machin. Żywność, drewno i towary TYMCZASOWE.
+	["Minier", ENGINEERING, 5, 70, 0, 1, 2, "A33", K.HEADQUARTERS, {R.FOOD: 20}, {G.IRON: 5, G.POWDER: 10}],
+	["Pontonier", ENGINEERING, 5, 70, 0, 1, 2, "A34", K.HEADQUARTERS, {R.FOOD: 20, R.WOOD: 40}, {G.ROPE: 2}],
 ]
 
 ## Nowszy sprzęt w późniejszej epoce zamku (#534, ADR 0079): jednostka → [od epoki zamku (0 = I), koszt w towarach].
@@ -271,11 +277,12 @@ const AGE_GOODS_COST := {
 ## wyborowy 5 jak Muszkieter (#964, TYMCZASOWE), Cyrulik 5 (#470, TYMCZASOWE), piechota epoki VI 5 (#1087, TYMCZASOWE), jej artyleria 0 (#1089),
 ## Namiot medyka 0 (#642), Strzelec konny 10 jak konnica (#624), Husarz 15 (#1254, decyzja właścicielki, TYMCZASOWE),
 ## Rajtar 10 jak konnica (#965), Dragon 10 jak konnica (#1255), Moździerz i Kartauna 0 (#1260), Saper 5 jak Górnik (#1261), Petardier 0 (#1262),
-## Ułan 10 jak konnica, Kirasjer 15 jak Husarz (#1088), Dobosz 5 (#1091).
-## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_drummer.sql`),
+## Ułan 10 jak konnica, Kirasjer 15 jak Husarz (#1088), Dobosz 5 (#1091), Minier 0 i Pontonier 5 (#1090).
+## Tę samą tabelę ma serwer (`private.unit_carry`, najnowsza wersja w migracji `*_powder_miner_pontoneer.sql`),
 ## a test pilnuje zgodności.
 const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 5,
-		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0, 10, 15, 5]
+		5, 5, 5, 5, 0, 0, 0, 0, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 10, 15, 10, 10, 0, 0, 5, 0, 10, 15, 5,
+		0, 5]
 
 ## Utrzymanie (#214): ile żywności na godzinę zajmuje jedna jednostka (w armii albo w szkoleniu).
 ## Suma utrzymania nie może przekroczyć produkcji żywności zamku (Recruitment.upkeep_limit).
@@ -287,10 +294,11 @@ const CARRY: Array[int] = [5, 5, 5, 5, 5, 5, 10, 5, 5, 5, 10, 0, 5, 5, 10, 50, 5
 ## Fizylier, Woltyżer i Grenadier też (#1087). Działo 12-funtowe i Haubica 8, Artyleria konna 6, Rakiety 4 (#1089),
 ## Namiot medyka 2 (#642), Strzelec konny 4 jak konnica (#624), Husarz 6 (#1254), Rajtar 4 jak konnica (#965),
 ## Dragon 4 jak konnica (#1255), Moździerz 12 i Kartauna 20 (#1260), Saper 2 jak Górnik (#1261), Petardier 2 (#1262),
-## Ułan 4 jak konnica, Kirasjer 6 jak Husarz (#1088), Dobosz 2 (#1091).
+## Ułan 4 jak konnica, Kirasjer 6 jak Husarz (#1088), Dobosz 2 (#1091), Minier i Pontonier 2 (#1090).
 ## Decyzja balansowa właścicielki, TYMCZASOWE.
 const UPKEEP: Array[int] = [2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 4, 10, 2, 2, 4, 4, 2, 2, 6, 2, 2, 2, 8, 6, 10, 12, 16, 20, 2,
-		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2, 4, 6, 2]
+		2, 6, 2, 2, 8, 12, 16, 8, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 8, 8, 6, 4, 2, 4, 6, 4, 4, 12, 20, 2, 2, 4, 6, 2,
+		2, 2]
 
 ## Jednostki tylko na epokę I (pospolite ruszenie): od epoki II nie da się ich szkolić.
 const ERA_I_ONLY: Array[int] = [Unit.PEASANT]
@@ -336,7 +344,8 @@ const SHORT_NAMES: Array[String] = ["Topornik", "Oszczepnik", "Łucznik", "Tarcz
 		"Taraśnica", "Kolubryna", "Bombarda", "Wóz woj.", "Rycerz", "Harcownik", "Hajduk", "Gwardzista",
 		"Muszkieter", "Strz. wyb.", "Cyrulik", "Fizylier", "Woltyżer", "Grenadier",
 		"Działo 12", "Haubica", "Art. konna", "Rakiety", "Namiot med.", "Strz. konny", "Husarz",
-		"Rajtar", "Dragon", "Moździerz", "Kartauna", "Saper", "Petardier", "Ułan", "Kirasjer", "Dobosz"]
+		"Rajtar", "Dragon", "Moździerz", "Kartauna", "Saper", "Petardier", "Ułan", "Kirasjer", "Dobosz",
+		"Minier", "Pontonier"]
 
 ## Krótki opis roli każdej jednostki (ekran Wojsko, przycisk Opis), z notatki Jednostki.
 const ROLES: Array[String] = [
@@ -403,6 +412,8 @@ const ROLES: Array[String] = [
 	"Lanca z 2 kratek: ściga najpierw strzelców. Szarża ×2, ale Pikinier ją łamie.",
 	"Ciężka jazda w kirysie. Szarża ×2, której Pikinier nie łamie. Następca Husarza.",
 	"Nie walczy. Bęben daje swoim do 3 kratek +20% szybkości ataku i morale. Tylko do ataku.",
+	"W 5 s zakłada minę pod Kazamatą, Bastionem albo murem (2000 obrażeń) i ginie w wybuchu.",
+	"Pomocnik w ataku: w 20 s stawia na Fosie zalewowej most, po którym przejadą także machiny.",
 ]
 
 ## Minimalny zasięg artylerii w kratkach (#751, ADR 0088), TYMCZASOWE: pierścień min–max z attack_range.
@@ -512,12 +523,13 @@ const SCOUT_ONLY: Array[int] = [Unit.TRACKER, Unit.SCOUT]
 const SUPPORT: Array[int] = [Unit.MEDIC_TENT]
 ## Jednostki, które nie bronią zamku (#648): zwiad, Wóz, Kopacz, Podpalacz i Ogniomistrz (#625, ADR 0077) mają
 ## zadania tylko w ataku, a Taran, Kot, artyleria (także działa, #626, #1089 i #1260), Wieża oblężnicza i Wóz bojowy (#627, ADR 0080)
-## w obronie nie walczą (ADR 0046). Petardier (#1262) też nie, bo umie tylko wysadzić bramę, a Dobosz (#1091) idzie tylko przy oddziale ataku. Cieśla, Drabiniarz, Górnik i Saper bronią się jak lekka piechota, więc ich tu nie ma.
+## w obronie nie walczą (ADR 0046). Petardier (#1262) też nie, bo umie tylko wysadzić bramę, a Dobosz (#1091) idzie tylko przy oddziale ataku. Minier i Pontonier (#1090) mają
+## zadania tylko w ataku. Cieśla, Drabiniarz, Górnik i Saper bronią się jak lekka piechota, więc ich tu nie ma.
 const NOT_IN_DEFENSE: Array[int] = [Unit.TRACKER, Unit.SCOUT, Unit.WAGON, Unit.DIGGER, Unit.FIRE_RAISER,
 		Unit.RAM, Unit.MANTLET, Unit.BALLISTA, Unit.PERRIER, Unit.MANGONEL, Unit.TREBUCHET, Unit.SIEGE_TOWER,
 		Unit.FIRE_MASTER, Unit.FIELD_GUN, Unit.CULVERIN, Unit.BOMBARD, Unit.WAR_WAGON,
 		Unit.TWELVE_POUNDER, Unit.HOWITZER, Unit.HORSE_ARTILLERY, Unit.ROCKETS, Unit.MORTAR, Unit.CANNON_ROYAL,
-		Unit.PETARDIER, Unit.DRUMMER]
+		Unit.PETARDIER, Unit.DRUMMER, Unit.POWDER_MINER, Unit.PONTONEER]
 
 
 ## Czy oddział jednostki `unit` idzie do ataku i dostaje rozkaz w planie (#648). Zły rodzaj: nie.

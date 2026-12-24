@@ -12,7 +12,7 @@ set search_path = public, extensions;
 select plan(32);
 
 -- ---- tabele jednostek ----
-select is(private.unit_count(), 63, '63 rodzaje jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62)');
+select is(private.unit_count(), 65, '65 rodzajów jednostek (od #622 Pikinier 29 i Hakownik 30, od #623 Drab 31, od #625 Ogniomistrz 32, od #626 działa 33–35, od #627 Wóz bojowy 36, od #469 Rycerz konny 37, od #817 Harcownik 38, od #961 Hajduk 39, od #962 Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62, od #1090 Minier 63 i Pontonier 64)');
 select is(array[private.unit_carry(16), private.unit_carry(17)], '{5, 5}'::integer[], 'udźwig jak piechota');
 select is(array[private.unit_upkeep(16), private.unit_upkeep(17)], '{2, 2}'::integer[], 'utrzymanie 2/h (ADR 0145)');
 select is(array[private.unit_class(16), private.unit_class(17)], '{1, 1}'::integer[], 'obaj w klasie ciężkiej');
@@ -48,8 +48,8 @@ select is(private.castle_army_problem(jsonb_set(pg_temp.army('["O1", "G1", "A7",
     '{grid,buildings,0,2}', '10')), 'unit_age', 'Pawężnik w epoce II odrzucony');
 select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "A21", "A8", "G4", "G30", "G31"]', '[[1, 3, 5]]')),
   null::text, 'Tarczownik po A8 dalej przechodzi (ewolucja tylko w kliencie)');
-select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 63, 5]]')), 'bad_army',
-  'rodzaj 60 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy, 43 Cyrulik, 44–46 piechota epoki VI, 47–50 artyleria epoki VI, 51 Namiot medyka, 52 Strzelec konny, 53 Husarz, 54 Rajtar, 55 Dragon)');
+select is(private.castle_army_problem(pg_temp.army('["O1", "G1", "A7", "G6", "G4", "G30", "G31"]', '[[1, 65, 5]]')), 'bad_army',
+  'rodzaj 65 nie istnieje (19 to Puklerznik, 20–22 inżynieria, 23–26 artyleria, 27–28 Wieża i Górnik, 29–30 Pikinier i Hakownik, 31 Drab, 32 Ogniomistrz, 33–35 działa, 36 Wóz bojowy, 37 Rycerz konny, 38 Harcownik, 39 Hajduk, 40 Gwardzista, 41 Muszkieter, 42 Strzelec wyborowy, 43 Cyrulik, 44–46 piechota epoki VI, 47–50 artyleria epoki VI, 51 Namiot medyka, 52 Strzelec konny, 53 Husarz, 54 Rajtar, 55 Dragon)');
 
 -- ---- bilans towarów (ADR 0035) ----
 select is((select array_agg(b.need_units order by b.good) filter (where b.good in (8, 25, 26))

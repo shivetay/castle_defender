@@ -45,9 +45,9 @@ godot --headless --path . --export-pack "Verifier" server/verifier/packs/verify_
 godot --headless --main-pack server/verifier/packs/verify_501.pck -- --check   # sim_version=501
 ```
 
-`--check` w skrypcie: pack zgłasza swoją `sim_version`, a oba joby z fikstury
-`tests/verify_pack_fixture.gd` (te same dane co `tests/test_verify_job.gd`: zwykła bitwa i artyleria
-epoki VI z Bombardowaniem) dają w packu dokładnie ten sam wynik i checksum co `VerifyJob` ze źródeł. Ten krok jest też w `run_checks.sh`.
+`--check` w skrypcie: pack zgłasza swoją `sim_version`, a wszystkie joby z fikstury
+`tests/verify_pack_fixture.gd` (te same dane co `tests/test_verify_job.gd`: zwykła bitwa, artyleria
+epoki VI z Bombardowaniem oraz Minier z Pontonierem) dają w packu dokładnie ten sam wynik i checksum co `VerifyJob` ze źródeł. Ten krok jest też w `run_checks.sh`.
 
 Smoke w obrazie workera (pack zamontowany tylko do odczytu, kod wyjścia 0 przy zgodnej wersji):
 

@@ -31,6 +31,7 @@ extends RefCounted
 ##
 ## Podkop (#460, ADR 0049): Górnicy kopią pod wskazanym odcinkiem wału, palisady albo Pomostu (bez bramy); po
 ## BattleConfig.MINE_S górniko-sekundach odcinek wali się w wyłom. Saper (#1261) kopie szybciej, także pod Bastionem.
+## Minier (#1090, ADR 0235) zakłada pod wskazanym budynkiem minę, także pod Bastionem i Kazamatą.
 ## Cel jest obowiązkowy.
 ##
 ## Strona startu (#601, ADR 0232): `side` to krawędź mapy, z której wchodzą nieparzyste fale (AttackSide.Side), a -1 to
@@ -88,10 +89,10 @@ const MANOEUVRE_DESC: Array[String] = ["Idzie na cel i burzy, co stoi na drodze"
 		"Haubice biją budynek za murami"]
 ## Komunikat, gdy jednostka oddziału nie umie wykonać manewru (po teście na telefonie Chłopi mieli
 ## Ostrzał z dystansu).
-const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran, Wóz ani Petardier",
+const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiarze", "nie Taran, Wóz, Petardier ani Minier",
 		"tylko piechota", "Taran, Petardier, piechota", "tylko Wóz", "piechota, Taran, Wóz wojenny",
-		"nie machiny bojowe, Wóz ani Petardier", "tylko machiny bez Balisty", "tylko piechota",
-		"tylko Górnik i Saper", "tylko konnica", "tylko Haubica"]
+		"nie machiny, Wóz, Petardier ani Minier", "tylko machiny bez Balisty", "tylko piechota",
+		"tylko Górnik, Saper i Minier", "tylko konnica", "tylko Haubica"]
 ## Wóz rusza najwcześniej po tylu sekundach bitwy, także przy starcie „od razu” (decyzja właścicielki,
 ## TYMCZASOWE). Dłuższe opóźnienie albo czekanie na oddział ustawia się w planie jak zwykle.
 const WAGON_DELAY_S := 20
@@ -213,8 +214,8 @@ static func is_helper(unit: int) -> bool:
 
 
 ## Czy pomocnik `helper` może iść przy oddziale z jednostkami `host` (-1: nieznany oddział, pasuje każdy): Drabiniarz przy
-## piechocie lekkiej i ciężkiej, Kot przy tych, których osłania (MANTLET_UNITS), a reszta przy ludziach, nie przy
-## RecruitmentConfig.PIECE_UNITS. Pomocnik nie ma własnego pomocnika. To samo sprawdza `begin_attack`.
+## piechocie lekkiej i ciężkiej, Kot przy tych, których osłania (MANTLET_UNITS), Pontonier (#1090) przy każdym poza Wozem,
+## a reszta przy ludziach, nie przy RecruitmentConfig.PIECE_UNITS. Pomocnik nie ma własnego pomocnika. To samo sprawdza `begin_attack`.
 static func helper_fits(helper: int, host: int) -> bool:
 	if not is_helper(helper) or is_helper(host):
 		return false
@@ -225,6 +226,8 @@ static func helper_fits(helper: int, host: int) -> bool:
 		return cls == RecruitmentConfig.UnitClass.LIGHT or cls == RecruitmentConfig.UnitClass.HEAVY
 	if helper == UnitTypes.Unit.MANTLET:
 		return BattleConfig.MANTLET_UNITS.has(host)
+	if helper == UnitTypes.Unit.PONTONEER:
+		return host != UnitTypes.Unit.WAGON
 	return not RecruitmentConfig.PIECE_UNITS.has(host)
 
 
@@ -437,10 +440,10 @@ func order_for(squad: int) -> Order:
 ## (tylko on rozpala ogień), Drabiny piechota
 ## lekka i ciężka, Fałszywy atak bez
 ## artylerii i Wieży oblężniczej (#105: machiny nie wracają po 15 s), Taranowanie Taran, Petardier (#1262)
-## i piechota w osłonie, Oskrzydlenie każdy poza Taranem i Petardierem (ten nie robi też Fałszywego ataku),
+## i piechota w osłonie, Oskrzydlenie każdy poza Taranem, Petardierem i Minierem (ci dwaj nie robią też Fałszywego ataku),
 ## Osłona piechota lekka i ciężka (#106), a od #105 (ADR 0046) także Taran, Wybicie wyłomu Perriera, Mangonela
 ## i Trebusz (#459, ADR 0049; Balista strzela jak zwykły strzelec), Wieża oblężnicza piechota lekka i ciężka (#458),
-## Podkop tylko Górnik (#460) i Saper (#1261), Na machiny tylko konnica (#692).
+## Podkop tylko Górnik (#460), Saper (#1261) i Minier (#1090), Na machiny tylko konnica (#692).
 ## Wóz umie tylko Tabor i tylko on go umie. Pomocnik (#1343) idzie za swoim oddziałem i manewru nie ma.
 static func unit_can(m: int, unit: int) -> bool:
 	if unit == UnitTypes.Unit.WAGON or m == Manoeuvre.CONVOY:
@@ -455,7 +458,8 @@ static func unit_can(m: int, unit: int) -> bool:
 		Manoeuvre.FIRE:
 			return unit == UnitTypes.Unit.FIRE_RAISER
 		Manoeuvre.FLANK:
-			return unit != UnitTypes.Unit.RAM and not BattleConfig.PETARDIERS.has(unit)
+			return unit != UnitTypes.Unit.RAM and not BattleConfig.PETARDIERS.has(unit) \
+					and not BattleConfig.POWDER_MINERS.has(unit)
 		Manoeuvre.LADDERS:
 			return infantry
 		Manoeuvre.RAM_GATE:
@@ -464,13 +468,14 @@ static func unit_can(m: int, unit: int) -> bool:
 			return infantry or unit == UnitTypes.Unit.RAM or unit == COVER_WAGON
 		Manoeuvre.FEINT:
 			return unit != UnitTypes.Unit.RAM and not BattleConfig.ARTILLERY.has(unit) \
-					and not BattleConfig.SIEGE_TOWERS.has(unit) and not BattleConfig.PETARDIERS.has(unit)
+					and not BattleConfig.SIEGE_TOWERS.has(unit) and not BattleConfig.PETARDIERS.has(unit) \
+					and not BattleConfig.POWDER_MINERS.has(unit)
 		Manoeuvre.BREACH:
 			return BREACH_UNITS.has(unit)
 		Manoeuvre.SIEGE:
 			return infantry
 		Manoeuvre.MINE:
-			return unit == UnitTypes.Unit.MINER or BattleConfig.SAPPERS.has(unit)
+			return unit == UnitTypes.Unit.MINER or BattleConfig.SAPPERS.has(unit) or BattleConfig.POWDER_MINERS.has(unit)
 		Manoeuvre.HUNT:
 			return cls == RecruitmentConfig.UnitClass.FAST
 		Manoeuvre.BOMBARDMENT:

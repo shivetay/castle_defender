@@ -189,6 +189,8 @@ unit.petardier,jednostki,Petardier,Petardier,Petardier,Petardier,OK,EN draft,0,0
 unit.uhlan,jednostki,Ułan,Ułan,Uhlan,Uhlan,OK,EN draft,0,0,,#1088
 unit.cuirassier,jednostki,Kirasjer,Kirasjer,Cuirassier,Cuirassier,OK,EN draft,0,0,,#1088
 unit.drummer,jednostki,Dobosz,Dobosz,Drummer,Drummer,OK,EN draft,0,0,,#1091
+unit.powder_miner,jednostki,Minier,Minier,Mine Layer,Mine Layer,OK,EN draft,0,0,,#1090
+unit.pontoneer,jednostki,Pontonier,Pontonier,Pontoneer,Pontoneer,OK,EN draft,0,0,,#1090
 class.0,klasy,lekka,,light,,OK,EN draft,24,22,,
 class.1,klasy,ciężka,,heavy,,OK,EN draft,28,24,,
 class.2,klasy,strzelecka,,ranged,,OK,EN draft,48,29,,

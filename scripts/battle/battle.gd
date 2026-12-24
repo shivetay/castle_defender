@@ -98,6 +98,10 @@ class Fighter:
 	## Salwa oddziału (#1001): krok, od którego nabity strzelec czeka na resztę, i ostatni krok, w którym celował.
 	var aim_from := 0
 	var aim_last := -1
+	## Mina Miniera (#1090): id budynku, pod który ją zakłada (0: jeszcze nie wybrał, -1: nie ma czego wysadzić), i ile
+	## górniko-ticków już pracuje.
+	var charge := 0
+	var fuse := 0
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -223,6 +227,13 @@ var _bridge_tick: Dictionary[Vector2i, int] = {}
 var filled: Dictionary[Vector2i, bool] = {}
 ## Kratka fosy, do której pomocnik (id jednostki) poszedł budować albo zasypywać (_moat_job).
 var _moat_jobs: Dictionary[int, Vector2i] = {}
+## Mosty Pontoniera (#1090, ADR 0235): kratki Fosy zalewowej, które dla atakującego są zwykłym terenem, także dla machin, i postęp
+## budowy (kratka → ile ticków pracowano, raz na tick, i tick ostatniej pracy).
+var pontoons: Dictionary[Vector2i, bool] = {}
+var _pontoon_work: Dictionary[Vector2i, int] = {}
+var _pontoon_tick: Dictionary[Vector2i, int] = {}
+## Pontonierzy: oddział → Pontonier, który przy nim idzie (_find_helpers).
+var _pontoneers: Dictionary[int, Fighter] = {}
 ## Oddziały ataku, które są pomocnikami (#1343, AttackPlan.helper_at), i Koty: oddział → Kot, który przy nim idzie.
 ## Liczone przy pierwszym użyciu, bo skład się w bitwie nie zmienia.
 var _helper_squads: Dictionary[int, bool] = {}
@@ -246,6 +257,11 @@ var _rider_astar := AStarGrid2D.new()
 ## Drogi wycofania (#98): każdy żywy budynek jest nieprzechodni, więc wycofany oddział omija mury
 ## i wraca przez bramy wyłomów, zamiast stać w murze.
 var _retreat_astar := AStarGrid2D.new()
+## Drogi Tarana i Wieży oblężniczej z Pontonierem (#1090): jak drogi Tarana, ale przez fosę wodną, z ceną budowy mostu. Null,
+## póki nikt ich nie potrzebuje (_machine_grid).
+var _pontoon_astar: AStarGrid2D
+## Spójne obszary drogi wycofania (kratka → numer, 0: nieprzechodnia), do wyboru celu miny (_region_at). Puste: policz od nowa.
+var _regions := PackedInt32Array()
 ## Siatka szukania wroga (_enemy_for): żywe jednostki z początku kroku w polach NEAR_CELLS × NEAR_CELLS kratek, osobno
 ## dla stron, i prostokąt zajętych pól strony. Nieaktualna po przeskoku jednostki (_put; jadących w Wieży
 ## oblężniczej nikt nie szuka, więc ich jazda jej nie zmienia); poza krokiem (testy, widok)
@@ -1110,6 +1126,8 @@ func _find_helpers() -> void:
 			_helper_squads[squad] = true
 			if units[squad - 1] == UnitTypes.Unit.MANTLET:
 				_mantlets[squad - 1] = _sq_first[_squad_key(Side.ATTACKER, squad)]
+			elif units[squad - 1] == UnitTypes.Unit.PONTONEER:
+				_pontoneers[squad - 1] = _sq_first[_squad_key(Side.ATTACKER, squad)]
 
 
 ## Czy po stronie `side` żyje walcząca jednostka w odwrocie (is_combatant, routed).
@@ -1376,6 +1394,8 @@ func checksum() -> int:
 			h = _mix(h, f.deploy)  # tylko działa epoki VI (#1089): stare sumy bez zmian
 		if f.wet != 0:
 			h = _mix(h, f.wet + 1273)  # tylko przy Śluzie (#1273): stare sumy bez zmian
+		if f.charge != 0:
+			h = _mix(h, f.charge * 1024 + f.fuse + 1090)  # tylko Minier (#1090): stare sumy bez zmian
 		h = _mix(h, f.post.x * 256 + f.post.y)
 	for id: int in structures:
 		h = _mix(h, id)
@@ -1412,6 +1432,11 @@ func checksum() -> int:
 		h = _mix(h, _bridge_work[c])
 	for c: Vector2i in filled:  # tylko z Kopaczem przy oddziale (#1343): stare sumy bez zmian
 		h = _mix(h, c.x * 256 + c.y + 134300)
+	for c: Vector2i in pontoons:  # tylko z Pontonierem (#1090): stare sumy bez zmian
+		h = _mix(h, c.x * 256 + c.y + 196608)
+	for c: Vector2i in _pontoon_work:
+		h = _mix(h, c.x * 256 + c.y + 327680)
+		h = _mix(h, _pontoon_work[c])
 	for id: int in mine_work:
 		h = _mix(h, id + 262144)  # tylko przy Podkopie (#460): stare sumy bez zmian
 		h = _mix(h, mine_work[id])
@@ -1726,6 +1751,7 @@ func _act(f: Fighter) -> void:
 		f.target = 0
 		f.tower = 0
 		f.economy = 0
+		f.fuse = 0  # Minier (#1090) porzuca minę
 		if not f.retreating:
 			f.retreating = true
 			f.path.clear()
@@ -1770,7 +1796,7 @@ func _act(f: Fighter) -> void:
 
 
 ## Mokry proch (#1273, ADR 0196): atakujący z bronią na proch moczy go na kratce fosy wodnej, póki Śluza stoi, i suszy
-## po wyjściu. Kładka Cieśli (#105) trzyma go nad wodą, a zburzona Śluza kończy efekt od razu.
+## po wyjściu. Kładka Cieśli (#105) i most Pontoniera (#1090) trzymają go nad wodą, a zburzona Śluza kończy efekt od razu.
 func _soak(f: Fighter) -> void:
 	if f.side != Side.ATTACKER or not BattleConfig.WET_POWDER_UNITS.has(f.unit):
 		return
@@ -1824,7 +1850,7 @@ func _healer_act(f: Fighter) -> bool:
 
 ## Pomocnik (#1343, ADR 0234): idzie za najbliższą walczącą jednostką swojego oddziału (stoi w armii zaraz przed nim),
 ## Cyrulik najpierw za ranną, a gdy oddział padł albo ucieka, za najbliższą własną walczącą, najpierw taką, której pomaga
-## (AttackPlan.helper_fits). Cieśla i Kopacz idą przodem do fosy na drodze oddziału i wracają (_moat_act). Nie walczy i nie
+## (AttackPlan.helper_fits). Cieśla, Kopacz i Pontonier idą przodem do fosy na drodze oddziału i wracają (_moat_act). Nie walczy i nie
 ## ma rozkazu; bez walczących stoi.
 func _helper_act(f: Fighter) -> void:
 	f.target = 0
@@ -1844,14 +1870,15 @@ func _helper_act(f: Fighter) -> void:
 		_walk(f, ally.cell(), ally.x, ally.y, false, _ram_astar if machine else _retreat_astar)
 
 
-## Najbliższa własna walcząca jednostka na polu, która nie ucieka, z oddziału `squad` (-1: z każdego), a z `fits` tylko
-## taka, której `f` pomaga. Przy remisie wcześniejsza w kolejności jednostek; bez walczących null.
+## Najbliższa własna walcząca jednostka na polu, która nie ucieka, z oddziału `squad` (-1: z każdego; w swoim oddziale także
+## Wieża oblężnicza, #1090), a z `fits` tylko taka, której `f` pomaga. Przy remisie wcześniejsza w kolejności jednostek; bez walczących null.
 func _nearest_host(f: Fighter, squad: int, fits: bool) -> Fighter:
 	var best: Fighter = null
 	var best_d := 0
 	_near_refresh()
 	for o: Fighter in _live[f.side]:
-		if not o.alive() or o.aboard != 0 or routed(o) or not _fights(o) or (squad >= 0 and o.squad != squad) \
+		if not o.alive() or o.aboard != 0 or routed(o) or (squad >= 0 and o.squad != squad) \
+				or not (_fights(o) or (squad >= 0 and BattleConfig.SIEGE_TOWERS.has(o.unit))) \
 				or (fits and not AttackPlan.helper_fits(f.unit, o.unit)):
 			continue
 		var d := _dist2(f.x, f.y, o.x, o.y)
@@ -2040,7 +2067,8 @@ func _jump_cell(f: Fighter, enemy: Fighter) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-## Zachowanie bez rozkazu: obrońca broni posterunku, atakujący idzie na cel bitwy, Taran i Petardier na bramę.
+## Zachowanie bez rozkazu: obrońca broni posterunku, atakujący idzie na cel bitwy, Taran i Petardier na bramę, a Minier z miną
+## pod Kazamatę, Bastion albo mur.
 ## Wóz bez zaplanowanej trasy stoi tam, gdzie jest (#235).
 func _default_act(f: Fighter) -> void:
 	if f.unit == UnitTypes.Unit.WAGON:
@@ -2048,6 +2076,9 @@ func _default_act(f: Fighter) -> void:
 		return
 	if f.unit == UnitTypes.Unit.RAM or BattleConfig.PETARDIERS.has(f.unit):
 		_ram_act(f)
+		return
+	if BattleConfig.POWDER_MINERS.has(f.unit):
+		_mine_act(f, null)
 		return
 	if f.side == Side.ATTACKER and _aims(f.unit):
 		_artillery_act(f, null)
@@ -2260,6 +2291,8 @@ func _walk(f: Fighter, goal: Vector2i, px: int, py: int, breach: bool, grid: ASt
 		ty = next.y * BattleConfig.SUB + BattleConfig.SUB / 2
 	elif next != goal:
 		return  # brak drogi
+	if _waits_for_pontoon(f, next):
+		return
 	var blocker := _structure_at(next)
 	if blocker != null and f.side == Side.DEFENDER and grid == _rider_astar \
 			and (blocker.kind == BuildingTypes.Kind.GATE or _barbican_gate.has(blocker.id)):
@@ -2302,9 +2335,9 @@ func _move_toward(f: Fighter, tx: int, ty: int) -> void:
 	if f.side == Side.ATTACKER and _mounted(f) and _in_caltrops(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * TrapConfig.CALTROPS_SLOW_PERCENT / 100)
-	if f.side == Side.ATTACKER and (filled.has(f.cell()) \
+	if f.side == Side.ATTACKER and (filled.has(f.cell()) or pontoons.has(f.cell()) \
 			or (bridges.has(f.cell()) and not RecruitmentConfig.PIECE_UNITS.has(f.unit))):
-		pass  # kładka Cieśli (#105) dla ludzi, a zasypana fosa (#1343) także dla machin: bez spowolnienia
+		pass  # kładka Cieśli (#105) dla ludzi, a zasypana fosa (#1343) i most (#1090) także dla machin: bez spowolnienia
 	elif f.side == Side.ATTACKER and water_moat.has(f.cell()):
 		@warning_ignore("integer_division")
 		step_len = maxi(1, step_len * BattleConfig.WATER_MOAT_SPEED_PERCENT / 100)
@@ -2747,7 +2780,7 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 
 ## Obrażenia jednostki `unit` w budynek `kind` na poziomie `level` przed rozrzutem (#15): topór ×1,5
 ## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy i Barbakan (#615),
-## Petardier (#1262) tylko w nie i za PETARD_DAMAGE. Garnek
+## Petardier (#1262) tylko w nie i za PETARD_DAMAGE, Minier (#1090) tylko pod to, co umie zaminować (minable). Garnek
 ## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT). Ogień stromy (STEEP_FIRE_UNITS) słabiej bije
 ## Kazamatę, a granat mocniej Kazamatę i Redutę (#1085, ADR 0180).
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
@@ -2755,6 +2788,8 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 		return 0
 	if BattleConfig.PETARDIERS.has(unit):
 		return BattleConfig.PETARD_DAMAGE if _petard_kind(kind) else 0
+	if BattleConfig.POWDER_MINERS.has(unit):
+		return BattleConfig.POWDER_MINE_DAMAGE if minable(unit, kind) else 0
 	if BattleConfig.WALL_ONLY.has(unit) and not _siege_kind(unit, kind):
 		return 0  # Trebusz (#105), Bombarda (#626) i Kartauna (#1260) biją tylko umocnienia
 	var dmg := UnitTypes.attack(unit)
@@ -2846,7 +2881,7 @@ func ricochet(from: Vector2i, hit: Vector2i) -> bool:
 
 ## Obrażenia `dmg` od strzały albo kuli obrońcy w `t`: atakujący na Stoku (#1085) i w fosie wodnej (#1271, ADR 0195) jest
 ## odsłonięty i dostaje o BattleConfig.glacis_exposed_percent / water_moat_exposed_percent(poziom)% więcej. Kładka Cieśli
-## (#105) znosi premię fosy.
+## (#105) i most Pontoniera (#1090) znoszą premię fosy.
 func exposed_damage(t: Fighter, dmg: int) -> int:
 	if t.side != Side.ATTACKER or t.aboard != 0:
 		return dmg
@@ -2854,7 +2889,7 @@ func exposed_damage(t: Fighter, dmg: int) -> int:
 	var percent := 0
 	if glacis.has(c):
 		percent = BattleConfig.glacis_exposed_percent(glacis[c])
-	elif water_moat.has(c) and not bridges.has(c):
+	elif _in_water(c):
 		percent = BattleConfig.water_moat_exposed_percent(water_moat[c])
 	@warning_ignore("integer_division")
 	return dmg * (100 + percent) / 100
@@ -2912,12 +2947,14 @@ func _ram_act(f: Fighter, target_gate: Structure = null) -> void:
 		return
 	f.repath_in -= 1
 	if f.path.is_empty() or f.path_index >= f.path.size() or f.repath_in <= 0:
-		f.path = (_rider_astar if petard else _ram_astar).get_id_path(f.cell(), gate.rect.position)
+		f.path = (_rider_astar if petard else _machine_grid(f)).get_id_path(f.cell(), gate.rect.position)
 		f.path_index = 1
 		f.repath_in = BattleConfig.REPATH_TICKS
 	if f.path_index >= f.path.size():
 		return
 	var next := f.path[f.path_index]
+	if _waits_for_pontoon(f, next):
+		return
 	var tx := next.x * BattleConfig.SUB + BattleConfig.SUB / 2
 	var ty := next.y * BattleConfig.SUB + BattleConfig.SUB / 2
 	if f.x == tx and f.y == ty:
@@ -2947,9 +2984,14 @@ func _petard(f: Fighter, gate: Structure) -> void:
 	_strike_structure(f, gate)
 	f.hp = 0
 	_count_loss(f)
+	_blast_fx(gate.rect)
+
+
+## Błysk wybuchu petardy albo miny na kratkach `rect` (tylko widok, record_fx).
+func _blast_fx(rect: Rect2i) -> void:
 	if record_fx:
-		for y in range(gate.rect.position.y, gate.rect.end.y):
-			for x in range(gate.rect.position.x, gate.rect.end.x):
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
 				_trap_fx(Vector2i(x, y))
 
 
@@ -2969,9 +3011,9 @@ func _dry_spot(f: Fighter, gate: Structure) -> Vector2i:
 	return best
 
 
-## Czy kratka `c` to fosa wodna bez kładki Cieśli (#1273): tu proch moknie.
+## Czy kratka `c` to fosa wodna bez kładki Cieśli i mostu Pontoniera (#1273, #1090): tu proch moknie, a atakujący jest odsłonięty.
 func _in_water(c: Vector2i) -> bool:
-	return water_moat.has(c) and not bridges.has(c)
+	return water_moat.has(c) and not bridges.has(c) and not pontoons.has(c)
 
 
 ## Żywy Barbakan przed Bramą `gate` (#615): Taran rozbija go najpierw; bez niego sama brama.
@@ -3033,12 +3075,17 @@ func _destroy(s: Structure) -> void:
 			_ram_astar.set_point_solid(Vector2i(x, y), false)
 			_rider_astar.set_point_solid(Vector2i(x, y), false)
 			_retreat_astar.set_point_solid(Vector2i(x, y), false)
+			if _pontoon_astar != null:
+				_pontoon_astar.set_point_solid(Vector2i(x, y), false)
+	_regions.clear()
 	if _barbican_gate.has(s.id):
 		for y in range(s.rect.position.y, s.rect.end.y):
 			for x in range(s.rect.position.x, s.rect.end.x):
 				neck[Vector2i(x, y)] = _barbican_gate[s.id]  # przedbramie staje się szyją (#615)
 	for f in fighters:
 		f.repath_in = 0  # wyłom zmienia najkrótszą drogę
+		if f.fuse == 0:
+			f.charge = 0  # i cel Miniera (#1090)
 	if BattleConfig.POWDER_BLAST_KINDS.has(s.kind) and not s.exploded:
 		_explode(s)
 
@@ -3407,8 +3454,9 @@ func _act_order(f: Fighter, o: AttackPlan.Order) -> void:
 		if absi(f.cell().x - w.x) <= 1 and absi(f.cell().y - w.y) <= 1:
 			f.wp += 1
 		elif not _hold(f):
-			# Na machiny (#692): konnica nie burzy po drodze, objeżdża budynki; Petardier (#1262) idzie drogami do bramy
-			var around: AStarGrid2D = _retreat_astar if hunt else (_rider_astar if BattleConfig.PETARDIERS.has(f.unit) else null)
+			# Na machiny (#692): konnica nie burzy po drodze, objeżdża budynki, Minier (#1090) też; Petardier (#1262) idzie
+			# drogami do bramy
+			var around: AStarGrid2D = _retreat_astar if hunt or BattleConfig.POWDER_MINERS.has(f.unit) else (_rider_astar if BattleConfig.PETARDIERS.has(f.unit) else null)
 			_walk(f, w, w.x * BattleConfig.SUB + BattleConfig.SUB / 2, w.y * BattleConfig.SUB + BattleConfig.SUB / 2,
 					not hunt, around)
 		return
@@ -3524,6 +3572,9 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	if BattleConfig.PETARDIERS.has(f.unit):
 		_ram_act(f)  # Petardier (#1262) także w szturmie idzie na bramę
+		return
+	if BattleConfig.POWDER_MINERS.has(f.unit):
+		_mine_act(f, null)  # Minier (#1090) także w szturmie sam wybiera, co wysadzi
 		return
 	if _aims(f.unit):
 		_artillery_act(f, t)
@@ -4366,7 +4417,7 @@ func _bombardable(s: Structure) -> bool:
 ## co uruchamia Rezerwę i Odwrót), a zadanie jest wykonane. Po upadku odcinka (także z innej przyczyny) Górnicy walczą
 ## jak bez rozkazu. Saper (#1261, ADR 0214) robi to samo SAPPER_MINE_RATE× szybciej i podkopie też Bastion. Bez takiego
 ## celu albo dla innej jednostki (np. zmieniony klient): Szturm frontalny. Po Kontrminach (#1263) pod odcinkiem nie da się
-## już kopać: oddział walczy jak bez rozkazu.
+## już kopać: oddział walczy jak bez rozkazu. Minier (#1090) zakłada pod wskazanym budynkiem minę (_mine_act).
 func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	var seg := mine_segment(o, key, f.unit) if AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, f.unit) else null
 	if seg == null:
@@ -4375,6 +4426,9 @@ func _order_mine(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	if seg.hp <= 0 or countermined.has(seg.id):
 		_sq_done[key] = true
 		_default_act(f)
+		return
+	if BattleConfig.POWDER_MINERS.has(f.unit):
+		_mine_act(f, seg)
 		return
 	if _touches(f.cell(), seg.rect):
 		f.target = 0
@@ -4414,9 +4468,11 @@ static func mine_ticks(kind: int) -> int:
 	return (BattleConfig.BASTION_MINE_S if kind == BuildingTypes.Kind.BASTION else BattleConfig.MINE_S) * BattleConfig.TICK_HZ
 
 
-## Czy jednostka `unit` podkopie budynek `kind`: odcinek muru każda z Podkopem, Bastion tylko Saper (#1261).
+## Czy jednostka `unit` podkopie budynek `kind`: odcinek muru każda z Podkopem, Bastion tylko Saper (#1261), a Minier (#1090)
+## zaminuje mur, Bastion i Kazamatę (POWDER_MINE_KINDS).
 static func minable(unit: int, kind: int) -> bool:
-	return BuildingTypes.is_wall_line(kind) or (kind == BuildingTypes.Kind.BASTION and BattleConfig.SAPPERS.has(unit))
+	return BuildingTypes.is_wall_line(kind) or (kind == BuildingTypes.Kind.BASTION and BattleConfig.SAPPERS.has(unit)) \
+			or (BattleConfig.POWDER_MINE_KINDS.has(kind) and BattleConfig.POWDER_MINERS.has(unit))
 
 
 ## Kratka, z której Górnik `f` kopie pod odcinkiem `seg`: wolna, przy odcinku, od zewnątrz murów (poza _inside),
@@ -4437,7 +4493,7 @@ func _mine_spot(f: Fighter, seg: Structure) -> Vector2i:
 	return best if best_d >= 0 else _approach(f, seg)
 
 
-## Cel Podkopu oddziału jednostek `unit` (klucz `key`): wał, palisada albo Pomost, a dla Sapera też Bastion (minable), na
+## Cel Podkopu oddziału jednostek `unit` (klucz `key`): wał, palisada albo Pomost, a dla Sapera i Miniera też inne (minable), na
 ## kratce celu, ustalony raz, także po upadku (hp 0). Null, gdy na celu nie ma takiego budynku (wtedy cel ustala Szturm
 ## frontalny).
 func mine_segment(o: AttackPlan.Order, key: int, unit: int) -> Structure:
@@ -4450,6 +4506,121 @@ func mine_segment(o: AttackPlan.Order, key: int, unit: int) -> Structure:
 	if not structures.has(id) or not minable(unit, structures[id].kind):
 		return null
 	return structures[id]
+
+
+# --- Mina Miniera (#1090, ADR 0235) --------------------------------------------------------------------
+
+## Minier idzie z miną pod budynek `aim` (Podkop), a bez niego, albo gdy nie ma do niego dojścia, pod najbliższą dostępną Kazamatę
+## lub Bastion, a bez nich pod najbliższy dostępny mur (_nearest_mine_target). Przy budynku zakłada ją przez POWDER_MINE_S
+## górniko-sekund (z premiami Podkopu, _mine_step) i ginie w wybuchu. Z mokrym prochem (#1273) czeka na suchym, aż wyschnie.
+## Bez celu stoi.
+func _mine_act(f: Fighter, aim: Structure) -> void:
+	f.target = 0
+	if f.charge > 0 and not _mine_open(structures[f.charge]):
+		f.charge = 0
+		f.fuse = 0
+	if aim != null and f.fuse == 0 and f.charge != aim.id and _charge_spot(f, aim).x >= 0:
+		f.charge = aim.id
+	if f.charge == 0:
+		f.charge = _nearest_mine_target(f)
+	if f.charge < 0:
+		return
+	var s := structures[f.charge]
+	var here := f.cell()
+	var beside := _touches(here, s.rect)
+	if beside and f.wet == 0:
+		f.fuse += _mine_step(f)
+		if f.fuse >= BattleConfig.POWDER_MINE_S * BattleConfig.TICK_HZ:
+			_blow_mine(f, s)
+		return
+	if beside and not _in_water(here):
+		return  # proch schnie
+	var spot := _charge_spot(f, s)
+	if spot.x >= 0 and spot != here:
+		_walk(f, spot, spot.x * BattleConfig.SUB + BattleConfig.SUB / 2, spot.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
+				_retreat_astar)
+
+
+## Wybuch miny Miniera `f` pod budynkiem `s`. Minier ginie jak Petardier: zwykła strata (_count_loss), bez spadku morale oddziału.
+func _blow_mine(f: Fighter, s: Structure) -> void:
+	f.cooldown = 0
+	_strike_structure(f, s)
+	f.hp = 0
+	_count_loss(f)
+	_blast_fx(s.rect)
+
+
+## Czy pod budynkiem `s` da się jeszcze założyć minę: stoi, a Kontrminy (#1263) nie zniszczyły pod nim podkopu.
+func _mine_open(s: Structure) -> bool:
+	return s.hp > 0 and not countermined.has(s.id)
+
+
+## Id budynku, pod który Minier `f` idzie bez wskazania: najbliższy z POWDER_MINE_KINDS, do którego ma dojście, a bez takiego
+## najbliższy odcinek muru; przy remisie pierwszy w kolejności budynków. -1, gdy nie ma żadnego.
+func _nearest_mine_target(f: Fighter) -> int:
+	for walls: bool in [false, true]:
+		var best := -1
+		var best_d := 0
+		for id: int in structures:
+			var s := structures[id]
+			if not (BuildingTypes.is_wall_line(s.kind) if walls else BattleConfig.POWDER_MINE_KINDS.has(s.kind)) or not _mine_open(s):
+				continue
+			var d := _rect_dist2(f, s.rect)
+			if (best < 0 or d < best_d) and _charge_spot(f, s).x >= 0:
+				best = id
+				best_d = d
+		if best >= 0:
+			return best
+	return -1
+
+
+## Kratka przy budynku `s`, na której Minier `f` zakłada minę: wolna, z dojściem, najpierw sucha, potem najbliższa jemu.
+## (-1, -1), gdy takiej nie ma.
+func _charge_spot(f: Fighter, s: Structure) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_d := 0
+	var best_dry := false
+	var here := f.cell()
+	var region := _region_at(here)
+	if region == 0:
+		return best
+	for c in _ring(s.rect):
+		if not _free_ground(c) or _region_at(c) != region:
+			continue
+		var dry := not _in_water(c)
+		var d := (c - here).length_squared()
+		if best.x < 0 or (dry and not best_dry) or (dry == best_dry and d < best_d):
+			best = c
+			best_d = d
+			best_dry = dry
+	return best
+
+
+## Numer spójnego obszaru dróg omijających żywe budynki (_retreat_astar), w którym leży kratka `c`; 0 dla nieprzechodniej i poza
+## mapą. Z kratki do kratki da się dojść tylko w tym samym obszarze. Liczone od nowa po upadku budynku (_destroy).
+func _region_at(c: Vector2i) -> int:
+	if not _terrain.in_bounds(c):
+		return 0
+	var size := _terrain.size
+	if _regions.is_empty():
+		_regions.resize(size * size)
+		var n := 0
+		for start in size * size:
+			@warning_ignore("integer_division")
+			var from := Vector2i(start % size, start / size)
+			if _regions[start] != 0 or _retreat_astar.is_point_solid(from):
+				continue
+			n += 1
+			_regions[start] = n
+			var queue: Array[Vector2i] = [from]
+			while not queue.is_empty():
+				var at: Vector2i = queue.pop_back()
+				for d: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+					var to := at + d
+					if _terrain.in_bounds(to) and _regions[to.y * size + to.x] == 0 and not _retreat_astar.is_point_solid(to):
+						_regions[to.y * size + to.x] = n
+						queue.append(to)
+	return _regions[c.y * size + c.x]
 
 
 # --- Kontrminy (#1263, ADR 0220) -----------------------------------------------------------------------
@@ -4470,12 +4641,12 @@ func _countermine_act(f: Fighter) -> void:
 		_collapse_mine(seg)
 
 
-## Zaczęty podkop pod żywym budynkiem do COUNTERMINE_RADIUS kratek (w pionie i poziomie) od posterunku `post`, najbliższy,
+## Zaczęty podkop albo zakładana mina (_mines) pod żywym budynkiem do COUNTERMINE_RADIUS kratek (w pionie i poziomie) od posterunku `post`, najbliższy,
 ## przy remisie o niższym id; null, gdy załoga nic nie słyszy.
 func _heard_mine(post: Vector2i) -> Structure:
 	var best: Structure = null
 	var best_d := BattleConfig.COUNTERMINE_RADIUS + 1
-	for id: int in mine_work:
+	for id: int in _mines():
 		var s := structures[id]
 		if s.hp <= 0:
 			continue
@@ -4486,6 +4657,15 @@ func _heard_mine(post: Vector2i) -> Structure:
 	return best
 
 
+## Id budynków, pod którymi trwa podkop albo jakiś Minier (#1090) zakłada właśnie minę.
+func _mines() -> Array:
+	var out := mine_work.keys()
+	for f in fighters:
+		if f.fuse > 0 and f.alive() and not out.has(f.charge):
+			out.append(f.charge)
+	return out
+
+
 ## Odległość budynku `rect` od posterunku `post` w kratkach, większa z pionowej i poziomej; 0 na budynku. Tak samo liczy
 ## ją karta Kasztelanii (MineRisk, #711).
 static func mine_distance(post: Vector2i, rect: Rect2i) -> int:
@@ -4493,8 +4673,8 @@ static func mine_distance(post: Vector2i, rect: Rect2i) -> int:
 	return maxi(gap.x, gap.y)
 
 
-## Zniszczony podkop pod `seg`: postęp przepada, odcinka nie da się już podkopać, a każdy, kto pod nim kopie, dostaje
-## COUNTERMINE_DAMAGE obrażeń.
+## Zniszczony podkop pod `seg`: postęp przepada, odcinka nie da się już podkopać, a każdy, kto pod nim kopie albo
+## zakłada minę (#1090), dostaje COUNTERMINE_DAMAGE obrażeń.
 func _collapse_mine(seg: Structure) -> void:
 	mine_work.erase(seg.id)
 	countermine_work.erase(seg.id)
@@ -4503,10 +4683,14 @@ func _collapse_mine(seg: Structure) -> void:
 		if f.side != Side.ATTACKER or not f.alive() or routed(f) or not _touches(f.cell(), seg.rect):
 			continue
 		var o := _order(f)
-		if o != null and o.manoeuvre == AttackPlan.Manoeuvre.MINE and mine_segment(o, _squad_key(f.side, f.squad), f.unit) == seg:
+		var digs := f.fuse > 0 and f.charge == seg.id if BattleConfig.POWDER_MINERS.has(f.unit) else (o != null
+				and o.manoeuvre == AttackPlan.Manoeuvre.MINE and mine_segment(o, _squad_key(f.side, f.squad), f.unit) == seg)
+		if digs:
 			if record_fx:
 				_trap_fx(f.cell())
 			_hurt(f, BattleConfig.COUNTERMINE_DAMAGE)
+			f.fuse = 0
+			f.charge = 0
 
 
 # --- Rezerwa i Odwrót do donżonu (#106, ADR 0030) -------------------------------------------------------
@@ -4753,11 +4937,11 @@ func _keep_slot(keep: Structure) -> Vector2i:
 # --- Inżynieria (#105, ADR 0046) ----------------------------------------------------------------------
 
 ## Fosa na drodze oddziału (#1343, ADR 0234): Cieśla robi na niej kładkę (BRIDGE_BUILD_S, sucha i wodna), a Kopacz
-## zasypuje suchą (MOAT_FILL_S). Wychodzi przed oddział, gdy fosa jest najwyżej MOAT_AHEAD_CELLS kratek ścieżki przed nim,
+## zasypuje suchą (MOAT_FILL_S). Pontonier (#1090, ADR 0235) stawia na wodnej most (PONTOON_BUILD_S). Wychodzi przed oddział, gdy fosa jest najwyżej MOAT_AHEAD_CELLS kratek ścieżki przed nim,
 ## stoi na niej, aż skończy, i wraca. Kilku na jednej kratce nie robi szybciej (praca liczy się raz na tick). True, gdy
 ## pomocnik w tym ticku szedł do fosy albo pracował.
 func _moat_act(f: Fighter) -> bool:
-	if f.unit != UnitTypes.Unit.CARPENTER and f.unit != UnitTypes.Unit.DIGGER:
+	if f.unit != UnitTypes.Unit.CARPENTER and f.unit != UnitTypes.Unit.DIGGER and f.unit != UnitTypes.Unit.PONTONEER:
 		return false
 	if _moat_jobs.has(f.id) and not _moat_open(f.unit, _moat_jobs[f.id]):
 		_moat_jobs.erase(f.id)
@@ -4774,6 +4958,9 @@ func _moat_act(f: Fighter) -> bool:
 			_moat_jobs.erase(f.id)  # nie ma dojścia
 			return false
 		return true
+	if f.unit == UnitTypes.Unit.PONTONEER:
+		_build_pontoon(c)
+		return true
 	if int(_bridge_tick.get(c, -1)) != tick:
 		_bridge_tick[c] = tick
 		_bridge_work[c] = int(_bridge_work.get(c, 0)) + 1
@@ -4785,8 +4972,78 @@ func _moat_act(f: Fighter) -> bool:
 	return true
 
 
-## Czy pomocnik `unit` ma co robić na kratce `c`: sucha fosa bez kładki i niezasypana, a dla Cieśli także wodna bez kładki.
+## Tick budowy mostu (#1090) na kratce `c`. Gotowy most otwiera drogę Tarana wszystkim machinom, więc szukają jej od nowa.
+func _build_pontoon(c: Vector2i) -> void:
+	if int(_pontoon_tick.get(c, -1)) == tick:
+		return
+	_pontoon_tick[c] = tick
+	_pontoon_work[c] = int(_pontoon_work.get(c, 0)) + 1
+	if _pontoon_work[c] < BattleConfig.PONTOON_BUILD_S * BattleConfig.TICK_HZ:
+		return
+	pontoons[c] = true
+	_pontoon_work.erase(c)
+	_pontoon_tick.erase(c)
+	_ram_astar.set_point_solid(c, false)
+	if _pontoon_astar != null:
+		_pontoon_astar.set_point_weight_scale(c, BattleConfig.FREE_PATH_WEIGHT)
+	for f in fighters:
+		if f.side == Side.ATTACKER and RecruitmentConfig.PIECE_UNITS.has(f.unit):
+			f.repath_in = 0
+
+
+## Ile procent mostu stoi już na budowanych kratkach (kratka → 0..99), dla widoku.
+func pontoon_progress() -> Dictionary[Vector2i, int]:
+	var out: Dictionary[Vector2i, int] = {}
+	for c in _pontoon_work:
+		@warning_ignore("integer_division")
+		out[c] = _pontoon_work[c] * 100 / (BattleConfig.PONTOON_BUILD_S * BattleConfig.TICK_HZ)
+	return out
+
+
+## Drogi Tarana albo Wieży oblężniczej `f`: _ram_astar, a z żywym Pontonierem przy oddziale (#1090) także przez fosę wodną, którą
+## on zabuduje (_pontoon_astar).
+func _machine_grid(f: Fighter) -> AStarGrid2D:
+	if water_moat.is_empty() or not _has_pontoneer(f):
+		return _ram_astar
+	if _pontoon_astar == null:
+		_pontoon_astar = AStarGrid2D.new()
+		_pontoon_astar.region = _ram_astar.region
+		_pontoon_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+		_pontoon_astar.update()
+		for y in _terrain.size:
+			for x in _terrain.size:
+				var c := Vector2i(x, y)
+				if water_moat.has(c) and not pontoons.has(c):
+					_pontoon_astar.set_point_weight_scale(c, BattleConfig.PONTOON_PATH_WEIGHT)
+				elif _ram_astar.is_point_solid(c):
+					_pontoon_astar.set_point_solid(c, true)
+	return _pontoon_astar
+
+
+## Czy przy oddziale atakującego `f` idzie Pontonier (#1090), który żyje i nie ucieka.
+func _has_pontoneer(f: Fighter) -> bool:
+	if f.side != Side.ATTACKER:
+		return false
+	_find_helpers()
+	return _pontoneers.has(f.squad) and _pontoneers[f.squad].alive() and not routed(_pontoneers[f.squad])
+
+
+## Czy machina `f` stoi na brzegu, bo następna kratka `next` to fosa wodna bez mostu (#1090): z Pontonierem przy oddziale czeka, aż
+## go postawi, a Taran i Wieża oblężnicza nie wjadą do wody nigdy, także gdy Pontonier padł.
+func _waits_for_pontoon(f: Fighter, next: Vector2i) -> bool:
+	if water_moat.is_empty() or pontoons.has(next) or not water_moat.has(next) or f.side != Side.ATTACKER \
+			or not RecruitmentConfig.PIECE_UNITS.has(f.unit) or routed(f):
+		return false
+	if water_moat.has(f.cell()) and not pontoons.has(f.cell()):
+		return false  # już w wodzie: płynie dalej
+	return _has_pontoneer(f) or (_pontoon_astar != null and (f.unit == UnitTypes.Unit.RAM or BattleConfig.SIEGE_TOWERS.has(f.unit)))
+
+
+## Czy pomocnik `unit` ma co robić na kratce `c`: sucha fosa bez kładki i niezasypana, dla Cieśli także wodna bez kładki i mostu,
+## a dla Pontoniera (#1090) tylko wodna bez mostu.
 func _moat_open(unit: int, c: Vector2i) -> bool:
+	if unit == UnitTypes.Unit.PONTONEER or pontoons.has(c):
+		return water_moat.has(c) and not pontoons.has(c)
 	return not bridges.has(c) and not filled.has(c) \
 			and (moat.has(c) or (unit == UnitTypes.Unit.CARPENTER and water_moat.has(c)))
 
@@ -4905,7 +5162,7 @@ func war_wagon_covers(t: Fighter) -> bool:
 
 ## Wieża oblężnicza atakującego nie walczy: jedzie pod odcinek muru `wall` (wskazany w rozkazie) albo pod najbliższy
 ## żywy wał, palisadę, Pomost lub bramę, staje przy nim i tam przyjmuje ostrzał. Bez muru stoi. Jedzie drogami Tarana
-## (#458, ADR 0049): fosy wodnej nie przejedzie, więc za nią stoi. Piechotę na mur wprowadza manewr Wieża oblężnicza.
+## (#458, ADR 0049): fosy wodnej nie przejedzie bez mostu Pontoniera (#1090), więc za nią stoi. Piechotę na mur wprowadza manewr Wieża oblężnicza.
 func _siege_tower_act(f: Fighter, wall: Structure) -> void:
 	f.target = 0
 	var w := wall if wall != null and wall.hp > 0 else siege_tower_wall(f)
@@ -4913,7 +5170,7 @@ func _siege_tower_act(f: Fighter, wall: Structure) -> void:
 		return
 	var a := _approach(f, w)
 	_walk(f, a, a.x * BattleConfig.SUB + BattleConfig.SUB / 2, a.y * BattleConfig.SUB + BattleConfig.SUB / 2, false,
-			_ram_astar)
+			_machine_grid(f))
 
 
 ## Najbliższy żywy odcinek muru albo brama (_breach_kind) dla Wieży `f` (przy remisie pierwszy w kolejności budynków).

@@ -82,7 +82,8 @@ const CLASSES: Array = [
 ## Saper (#1261): skrzyżowane kilof i łopata z fioletowym uchwytem. Petardier (#1262): petarda z tlącym się
 ## lontem i fioletową obręczą na desce. Jazda epoki VI (#1088): ułan (granatowa rogatywka i lanca z proporcem nad podkową)
 ## i kirasjer (hełm z czerwoną kitą nad stalowym kirysem z granatowymi rękawami). Dobosz (#1091): dwie pałeczki nad bębnem
-## z granatowym kadłubem.
+## z granatowym kadłubem. Inżynieria epoki VI (#1090): minier (beczka prochu z granatową obręczą i tlącym się lontem)
+## i pontonier (pomost z desek na dwóch granatowych łodziach nad wodą).
 const UNITS: Array = [
 	[".fEm.", "fEEm.", ".Eem.", "...w.", "...k."],
 	["..f.f", ".l.l.", "l.l..", ".m...", "m...."],
@@ -147,6 +148,8 @@ const UNITS: Array = [
 	["nnn.f", ".n.rl", "iiinl", "fE.Ee", ".Eee."],
 	["..rr.", ".fEr.", "nfEEn", "nEEen", ".eEe."],
 	["l...l", ".l.l.", "iiiii", "nTnTn", "wwwww"],
+	["...oT", "..f..", ".lwm.", ".nnn.", ".lwm."],
+	["lwlwl", "mmmmm", ".n.n.", "LSLSL", "....."],
 ]
 
 ## Pieszy Dragon (#1255, ADR 0206): po zsiadnięciu odznaka oddziału pokazuje muszkiet nad butami zamiast podkowy.

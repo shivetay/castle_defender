@@ -370,7 +370,7 @@ static func class_tasks(unit_class: int, unit: int = -1) -> Array[int]:
 		out.append(Task.HUNT)
 	if unit_class == RecruitmentConfig.UnitClass.LIGHT:
 		out.append(Task.FIREFIGHT)
-	if unit >= 0 and AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, unit):
+	if UnitTypes.in_defense(unit) and AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, unit):
 		out.append(Task.COUNTERMINE)
 	if unit_class != RecruitmentConfig.UnitClass.SPECIAL and unit_class != UnitTypes.ENGINEERING:
 		out.append(Task.RESERVE)
