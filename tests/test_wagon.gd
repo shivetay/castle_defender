@@ -52,7 +52,7 @@ func test_wagon_stats() -> bool:
 
 ## Bez Stajni nie da się zrekrutować Wozu; w Stajni za konia i uprząż tak.
 func test_wagon_needs_stable() -> bool:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	grid.place_kind(_free_cell(grid, K.MANOR), K.MANOR, 3)
 	var barracks := grid.place_kind(_free_cell(grid, K.BARRACKS), K.BARRACKS, 1)
 	var rich := _rich()
@@ -157,7 +157,7 @@ func _wagons(b: Battle) -> Array[Battle.Fighter]:
 
 
 func _battle(plan: AttackPlan, attackers: Array) -> Battle:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var keep := grid.place(grid.manor_spot(64), K.KEEP, 1)
 	var b := Battle.create_squads(grid, keep, attackers, [[U.PEASANT, 2]], SPAWN, 5)
 	if plan != null:
