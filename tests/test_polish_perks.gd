@@ -1,6 +1,6 @@
 extends TestCase
 ## Perki Mieszka I i Jana III (#1353, ADR 0238): Mieszko „Cedynia” (lekka i ciężka piechota w obronie +10% obrażeń,
-## oddziały ataku -10 morale na start), Jan „Odsiecz” (konnica w ataku -15% obrażeń od strzał, własna ciężka piechota
+## oddziały ataku -5 morale na start), Jan „Odsiecz” (konnica w ataku -10% obrażeń od strzał, własna ciężka piechota
 ## -10% obrażeń). Ta sama bitwa z tym samym władcą daje zawsze ten sam przebieg.
 
 const U := UnitTypes.Unit
@@ -50,7 +50,7 @@ func test_mieszko_infantry_defends_harder() -> bool:
 	return true
 
 
-## Oddziały ataku Mieszka zaczynają z morale niższym o 10; załoga jego zamku bez zmian. Charyzma to znosi.
+## Oddziały ataku Mieszka zaczynają z morale niższym o 5; załoga jego zamku bez zmian. Charyzma dodaje swoje 10.
 func test_mieszko_attack_morale() -> bool:
 	var army: Array = [[U.AXE_WARRIOR, 2], [U.ARCHER, 2]]
 	var plain := _battle("", "", army, army)
@@ -58,20 +58,20 @@ func test_mieszko_attack_morale() -> bool:
 	var home := _battle("", Rulers.MIESZKO, army, army)
 	for squad in 2:
 		var a := _first(plain, SIDE.ATTACKER).squad + squad
-		assert_eq(attack.squad_morale(SIDE.ATTACKER, a), plain.squad_morale(SIDE.ATTACKER, a) - 10, "atak -10")
+		assert_eq(attack.squad_morale(SIDE.ATTACKER, a), plain.squad_morale(SIDE.ATTACKER, a) - 5, "atak -5")
 	var d := _first(plain, SIDE.DEFENDER).squad
 	assert_eq(home.squad_morale(SIDE.DEFENDER, d), plain.squad_morale(SIDE.DEFENDER, d), "załoga bez zmian")
 	attack.set_ruler_perk(SIDE.ATTACKER, RulerPerks.Perk.CHARISMA)
 	var first := _first(plain, SIDE.ATTACKER).squad
-	assert_eq(attack.squad_morale(SIDE.ATTACKER, first), plain.squad_morale(SIDE.ATTACKER, first), "z Charyzmą jak bez perka")
+	assert_eq(attack.squad_morale(SIDE.ATTACKER, first), plain.squad_morale(SIDE.ATTACKER, first) + 5, "z Charyzmą +5")
 	return true
 
 
-## Strzał w konnicę ataku Jana: 85%; konnica w obronie, uderzenie wręcz, inne klasy i pieszy Dragon bez zmian.
+## Strzał w konnicę ataku Jana: 90%; konnica w obronie, uderzenie wręcz, inne klasy i pieszy Dragon bez zmian.
 func test_jan_cavalry_takes_less_from_shots() -> bool:
-	for c: Array in [[U.MUSKETEER, U.RIDER, SIDE.DEFENDER, 85], [U.MUSKETEER, U.RIDER, SIDE.ATTACKER, 100],
+	for c: Array in [[U.MUSKETEER, U.RIDER, SIDE.DEFENDER, 90], [U.MUSKETEER, U.RIDER, SIDE.ATTACKER, 100],
 			[U.AXE_WARRIOR, U.RIDER, SIDE.DEFENDER, 100], [U.MUSKETEER, U.AXE_WARRIOR, SIDE.DEFENDER, 100],
-			[U.MUSKETEER, U.DRAGOON, SIDE.DEFENDER, 85]]:
+			[U.MUSKETEER, U.DRAGOON, SIDE.DEFENDER, 90]]:
 		var plain := _hit("", int(c[0]), int(c[1]), int(c[2]), false)
 		assert_eq(_hit(Rulers.JAN, int(c[0]), int(c[1]), int(c[2]), false), plain * int(c[3]) / 100, "%s w %s, strona %d" % [
 				UnitTypes.unit_name(int(c[0])), UnitTypes.unit_name(int(c[1])), int(c[2])])
@@ -86,7 +86,7 @@ func test_jan_cavalry_takes_less_from_shots() -> bool:
 
 ## Wieża strzela w konnicę Jana słabiej, a działa na wieżach nie mają zniżki (jak u Konunga).
 func test_jan_towers() -> bool:
-	assert_eq(Rulers.arrow_damage(100, U.RIDER, Rulers.JAN, true), 85, "konny w ataku")
+	assert_eq(Rulers.arrow_damage(100, U.RIDER, Rulers.JAN, true), 90, "konny w ataku")
 	assert_eq(Rulers.arrow_damage(100, U.RIDER, Rulers.JAN, false), 100, "konny w obronie albo pieszo")
 	assert_eq(Rulers.arrow_damage(100, U.GAMBESON_WARRIOR, Rulers.KONUNG, false), 85, "Konung bez zmian")
 	assert_eq(Rulers.arrow_damage(100, U.RIDER, Rulers.KONUNG, true), 100, "Konung nie chroni konnicy")

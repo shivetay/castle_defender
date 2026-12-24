@@ -57,8 +57,8 @@ const INNATE := {
 	WODZ: "Morale ataku +10 na start, łup z PvP -10%",
 	JARL: "Lekka w ataku +1 szybkości, mury i brama -10%",
 	KONUNG: "Ciężka -15% od strzał, strzelcy -10% obrażeń",
-	MIESZKO: "Piechota w obronie bije +10%, morale ataku -10",
-	JAN: "Konnica ataku -15% od strzał, ciężka bije -10%",
+	MIESZKO: "Piechota w obronie bije +10%, morale ataku -5",
+	JAN: "Konnica ataku -10% od strzał, ciężka bije -10%",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -84,10 +84,10 @@ const KONUNG_RANGED_PERCENT := 90
 ## Mieszko I, „Cedynia” (#1353, TYMCZASOWE): obrażenia własnej lekkiej i ciężkiej piechoty w obronie w procentach
 ## i morale oddziałów ataku na start bitwy.
 const MIESZKO_INFANTRY_PERCENT := 110
-const MIESZKO_ATTACK_MORALE := -10
+const MIESZKO_ATTACK_MORALE := -5
 ## Jan III, „Odsiecz” (#1353, TYMCZASOWE): obrażenia od strzał w konnicę ataku i obrażenia własnej ciężkiej piechoty
 ## w procentach, w ataku i w obronie.
-const JAN_ARROW_PERCENT := 85
+const JAN_ARROW_PERCENT := 90
 const JAN_HEAVY_PERCENT := 90
 ## Pierwsza epoka (0 = I), w której wiking stawia mur.
 const VIKING_WALL_AGE := 2
@@ -229,7 +229,7 @@ static func wall_hp(hp: int, kind: int, id: String) -> int:
 
 
 ## Obrażenia `dmg` od strzału w jednostkę `unit` strony z władcą `id`: Konung: ciężka piechota -15%, Jan: konnica
-## w ataku -15% (`riding_attack`: jednostka ataku na koniu, więc nie Dragon, który zsiadł), w dół.
+## w ataku -10% (`riding_attack`: jednostka ataku na koniu, więc nie Dragon, który zsiadł), w dół.
 static func arrow_damage(dmg: int, unit: int, id: String, riding_attack: bool) -> int:
 	if id == JAN and riding_attack:
 		@warning_ignore("integer_division")
