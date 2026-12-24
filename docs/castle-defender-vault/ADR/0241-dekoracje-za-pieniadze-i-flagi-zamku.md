@@ -13,9 +13,12 @@ elementów wymagałoby kilkudziesięciu grup zakładanych ręcznie.
 
 ## Decyzja
 
-**1. Rodzaje.** Chorągwie (za portretem, `portrait_set` 20–39), ozdoby pod portretem (`portrait_ornament` 7–26) i nowy rodzaj:
-flagi zamku (`castle_flag` 0–214), czyli 20 wzorów i 195 państw. Lista państw to członkowie ONZ oraz obserwatorzy: Watykan
+**1. Rodzaje.** Chorągwie (za portretem, `portrait_set` 20–45), ozdoby pod portretem (`portrait_ornament` 7–32) i nowy rodzaj:
+flagi zamku (`castle_flag` 0–220), czyli 20 wzorów, 195 państw i 6 flag wikingów. Lista państw to członkowie ONZ oraz obserwatorzy: Watykan
 i Palestyna.
+
+W każdym rodzaju 6 elementów to zestaw wikingów. Jego chorągwie są okrągłymi tarczami z malowanym polem i godłem; tarcze
+Jarla i Konunga dalej są tylko z władcami.
 
 **2. Flaga zamku** stoi na Dworze obok proporca ligi, który się nie zmienia. Nie ma domyślnej: bez wyboru zamek jej nie ma.
 
@@ -37,7 +40,7 @@ zgodę na zakup.
 
 - **Jeden produkt na rodzaj** (wybrana): 3 produkty w Play Console i nowy element bez zmian w Play. Cena jest wspólna dla
   rodzaju, a przy płatności w toku kolejny element tego rodzaju czeka.
-- **Produkt na element**: osobne ceny, ale 255 produktów do założenia i utrzymania.
+- **Produkt na element**: osobne ceny, ale 273 produkty do założenia i utrzymania.
 - **Oferty w grupach sklepu**: działa dziś, ale wymaga kilkudziesięciu grup.
 - **Dachy albo mury jako trzeci rodzaj**: więcej pracy w rysunkach każdego budynku i epoki; zostaje na później.
 

@@ -1,8 +1,8 @@
--- Dekoracje za pieniądze (#1069, #60, ADR 0241): 20 chorągwi, 20 ozdób pod portretem i 215 flag zamku (20 wzorów
--- i 195 państw).
+-- Dekoracje za pieniądze (#1069, #60, ADR 0241): 26 chorągwi, 26 ozdób pod portretem i 221 flag zamku (20 wzorów,
+-- 195 państw i 6 wikingów); w każdym rodzaju jest 6 elementów z zestawu wikingów.
 --
 -- - Katalog: nowy rodzaj `castle_flag` (flaga na Dworze; proporzec ligi zostaje obok) i kolumna `on_sale`: przełącznik
---   sprzedaży z panelu admina. Zestawy portretu 20-39, ozdoby 7-26, flagi 0-214. Sposób zdobycia `cash` i `admin`.
+--   sprzedaży z panelu admina. Zestawy portretu 20-45, ozdoby 7-32, flagi 0-220. Sposób zdobycia `cash` i `admin`.
 -- - Cena: jeden produkt Google Play na rodzaj (`deco_banner`, `deco_ornament`, `deco_flag`), a zgoda pamięta, który
 --   element gracz kupuje. Bez oferty w Targu: wszystkie elementy z `on_sale` idą w `purchase_catalog` pod kluczem
 --   `decorations`. Flaga `purchases` i konta testowe działają jak przy złocie.
@@ -48,6 +48,24 @@ comment on column public.cosmetic_items.on_sale_by is 'Id admina, który ostatni
 grant update (on_sale, on_sale_at, on_sale_by) on public.cosmetic_items to service_role;
 
 insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained, on_sale) values
+  ('portrait_set', 40, 'Zestawy portretu', 'Wikingowie', 'Tarcza: drakkar', 'Shield: longship', '{cash,admin}', true),
+  ('portrait_set', 41, 'Zestawy portretu', 'Wikingowie', 'Tarcza: młot Thora', 'Shield: Thor''s hammer', '{cash,admin}', true),
+  ('portrait_set', 42, 'Zestawy portretu', 'Wikingowie', 'Tarcza: runy', 'Shield: runes', '{cash,admin}', true),
+  ('portrait_set', 43, 'Zestawy portretu', 'Wikingowie', 'Tarcza: wilk Fenrir', 'Shield: Fenrir the wolf', '{cash,admin}', true),
+  ('portrait_set', 44, 'Zestawy portretu', 'Wikingowie', 'Tarcza: wąż morski', 'Shield: sea serpent', '{cash,admin}', true),
+  ('portrait_set', 45, 'Zestawy portretu', 'Wikingowie', 'Tarcza: kruk Odyna', 'Shield: Odin''s raven', '{cash,admin}', true),
+  ('portrait_ornament', 27, 'Ozdoby pod portretem', 'Wikingowie', 'Brodate topory', 'Bearded axes', '{cash,admin}', true),
+  ('portrait_ornament', 28, 'Ozdoby pod portretem', 'Wikingowie', 'Młoty Thora', 'Thor''s hammers', '{cash,admin}', true),
+  ('portrait_ornament', 29, 'Ozdoby pod portretem', 'Wikingowie', 'Smocze dzioby', 'Dragon prows', '{cash,admin}', true),
+  ('portrait_ornament', 30, 'Ozdoby pod portretem', 'Wikingowie', 'Włócznie runiczne', 'Runic spears', '{cash,admin}', true),
+  ('portrait_ornament', 31, 'Ozdoby pod portretem', 'Wikingowie', 'Wiosła drakkaru', 'Longship oars', '{cash,admin}', true),
+  ('portrait_ornament', 32, 'Ozdoby pod portretem', 'Wikingowie', 'Okrągłe tarcze', 'Round shields', '{cash,admin}', true),
+  ('castle_flag', 215, 'Flagi zamku', 'Wikingowie', 'Kruczy sztandar', 'Raven banner', '{cash,admin}', true),
+  ('castle_flag', 216, 'Flagi zamku', 'Wikingowie', 'Młot Thora', 'Thor''s hammer', '{cash,admin}', true),
+  ('castle_flag', 217, 'Flagi zamku', 'Wikingowie', 'Żagiel drakkaru', 'Longship sail', '{cash,admin}', true),
+  ('castle_flag', 218, 'Flagi zamku', 'Wikingowie', 'Wilk Fenrir', 'Fenrir the wolf', '{cash,admin}', true),
+  ('castle_flag', 219, 'Flagi zamku', 'Wikingowie', 'Runa', 'Rune', '{cash,admin}', true),
+  ('castle_flag', 220, 'Flagi zamku', 'Wikingowie', 'Wąż morski', 'Sea serpent', '{cash,admin}', true),
   ('portrait_set', 20, 'Zestawy portretu', 'Chorągwie', 'Królewska lilia', 'Royal lily', '{cash,admin}', true),
   ('portrait_set', 21, 'Zestawy portretu', 'Chorągwie', 'Płomień', 'Flame', '{cash,admin}', true),
   ('portrait_set', 22, 'Zestawy portretu', 'Chorągwie', 'Nocne niebo', 'Night sky', '{cash,admin}', true),
