@@ -31,6 +31,7 @@ export type Showcase = Partial<
 > & {
   badge_kind?: string;
   legacy?: Record<string, number>;
+  ruler_portraits?: number[];
 };
 
 function league(v: unknown): v is number {
