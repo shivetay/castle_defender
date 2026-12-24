@@ -30,11 +30,11 @@ const BASTION_TEXT := "Przy stawianiu przycisk orientacji obraca grot o 45° (8 
 const MACHICOLATION_TEXT := "Machikuły (O9): od epoki III kamienie z tego umocnienia co chwilę ranią każdego, kto stoi pod murem. Nie zużywają smoły. Kot i Wóz wojenny osłaniają tych, których kryją przed strzałami."
 const CROSSFIRE_TEXT := "Krzyżowy ogień (O17): strzały i kule Bastionu biją o 25% mocniej, a Bastion najpierw bije wrogów pod murem."
 ## Premia za poziom Fosy zalewowej (#1271, ADR 0195).
-const WATER_MOAT_TEXT := "W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców."
+const WATER_MOAT_TEXT := "W ataku wróg w wodzie jest odsłonięty: strzały i kule obrońcy biją go mocniej, z każdym poziomem fosy bardziej. Na kładce Cieśli i na moście Pontoniera wróg nie jest odsłonięty. Najlepiej działa w zasięgu baszt i strzelców."
 ## Śluza (#1273, ADR 0196): miejsce, mokry proch i co na niego pomaga.
 const SLUICE_TEXTS: Array[String] = ["Postawisz ją tylko bokiem przy Fosie zalewowej.",
 		"Działa na całą Fosę zalewową zamku. Z mokrym prochem wróg nie strzela i nie rzuca granatów, tylko bije wręcz, a po wyjściu z wody proch jeszcze schnie: im wyższy poziom, tym dłużej. Łuki, kusze i działa strzelają dalej.",
-		"Efekt znika, gdy Śluza padnie. Kładka Cieśli pozwala przejść z suchym prochem."]
+		"Efekt znika, gdy Śluza padnie. Kładka Cieśli i most Pontoniera pozwalają przejść z suchym prochem."]
 ## Barbakan (#615, ADR 0200): miejsce, Taran i szyja po zburzeniu.
 const BARBICAN_TEXTS: Array[String] = ["Postawisz go tylko przed Bramą, od zewnątrz, dłuższym bokiem przy niej.",
 		"Taran najpierw rozbija Barbakan, a dopiero potem bramę. Własna konnica przejeżdża przez niego jak przez bramę.",
@@ -71,7 +71,7 @@ const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fa
 const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę."
 ## Kasztelania (#711, ADR 0226): lista ruin i odcinki bez Kontrmin.
 const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie."
-const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru i Bastiony, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu."
+const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
@@ -313,7 +313,7 @@ static func counter_lines(unit: int) -> PackedStringArray:
 			out.append(Lang.t("Bije budynki za murami, ale nigdy Donżon."))
 		if BattleConfig.TOWER_BREAKERS.has(unit):
 			out.append(Lang.t("Kruszy mury, bramy, baszty, Bastion i dzieła przed murem. W jednostki nie strzela."))
-		if AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, unit):
+		if UnitTypes.in_defense(unit) and AttackPlan.unit_can(AttackPlan.Manoeuvre.MINE, unit):
 			out.append(Lang.t("Kontrminy: w obronie po badaniu niszczy podkopy pod murem."))
 		if BattleConfig.SAPPERS.has(unit):
 			out.append(Lang.t("Podkop: kopie szybciej niż Górnik i jako jedyny podkopie Bastion."))
@@ -321,6 +321,12 @@ static func counter_lines(unit: int) -> PackedStringArray:
 		if BattleConfig.PETARDIERS.has(unit):
 			out.append(Lang.t("Petarda: raz wysadza bramę albo Barbakan i ginie w wybuchu. Najpierw bije Barbakan."))
 			out.append(Lang.t("Mokry proch: po Fosie zalewowej zamku ze Śluzą czeka pod bramą, aż proch wyschnie."))
+		if BattleConfig.POWDER_MINERS.has(unit):
+			out.append(Lang.t("Mina: raz wysadza Kazamatę, Bastion albo mur i ginie w wybuchu. Zabity wcześniej nie wysadzi niczego."))
+			out.append(Lang.t("Bez rozkazu idzie pod najbliższą dostępną Kazamatę albo Bastion, a bez nich pod mur. Podkop wskazuje mu konkretny budynek."))
+			out.append(Lang.t("Kontrminy niszczą minę, zanim wybuchnie. Mokry proch: Minier czeka, aż proch wyschnie."))
+		if unit == UnitTypes.Unit.PONTONEER:
+			out.append(Lang.t("Most: na Fosie zalewowej, dla ludzi i machin. Nie spowalnia, chroni proch i stoi do końca bitwy. Wróg go nie zniszczy."))
 		if BattleConfig.SCATTER_UNITS.has(unit):
 			out.append(Lang.t("Rozrzut: spada blisko celu, nie zawsze w cel, i podpala drewno."))
 		return out
@@ -678,9 +684,10 @@ static func class_entries() -> Array[Entry]:
 	helper.body.append(Lang.t("W Składzie wyprawy dotknij kwadratu przy oddziale i wybierz pomocnika. Schodzi ze swojego oddziału w zamku, a reszta zostaje w domu."))
 	helper.body.append(Lang.t("Oddział ma najwyżej jednego pomocnika, a fala czterech, w tym dwóch Doboszów."))
 	helper.body.append(Lang.t("Gdy oddział padnie albo ucieknie, pomocnik dołącza do najbliższego walczącego. Sami pomocnicy bitwy nie przedłużą."))
-	helper.body.append(Lang.t("Drabiniarz pomaga piechocie lekkiej i ciężkiej, Kot Taranowi i inżynierom, a pozostali ludziom, nie machinom."))
+	helper.body.append(Lang.t("Drabiniarz pomaga piechocie lekkiej i ciężkiej, Kot Taranowi i inżynierom, Pontonier ludziom i machinom, a pozostali tylko ludziom."))
 	helper.body.append(Lang.t("Cieśla i Kopacz wychodzą przed oddział do fosy na jego drodze, kończą pracę i wracają. Oddział na nich nie czeka."))
 	helper.body.append(Lang.t("Kładka Cieśli pomaga ludziom na suchej i wodnej fosie. Zasypana przez Kopacza sucha fosa nie spowalnia także machin."))
+	helper.body.append(Lang.t("Pontonier stawia most na Fosie zalewowej. Machina czeka na niego na brzegu, a ludzie idą dalej wpław."))
 	helper.body.append(Lang.t("W obronie Cieśla, Drabiniarz i Cyrulik działają jak zwykłe oddziały."))
 	helper.body.append(Lang.t("Jednostki: %s.") % _join(_names(BattleConfig.HELPERS)))
 	out.append(helper)
@@ -795,7 +802,7 @@ static func countermine_entry() -> Entry:
 	var e := Entry.new(Lang.t("Kontrminy"), -1)
 	e.body.append(Lang.t("Badanie Kontrminy (epoka V) daje Górnikom i Saperom zadanie obrony Kontrminy. Oddział stoi na swojej kratce i słyszy każdy podkop do %d kratek od niej.")
 			% BattleConfig.COUNTERMINE_RADIUS)
-	e.body.append(Lang.t("Zniszczony podkop rani kopiących, a tego odcinka nie da się już podkopać w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.")
+	e.body.append(Lang.t("Zniszczony podkop rani kopiących, a tego miejsca nie da się już podkopać ani zaminować w tej bitwie. Saper pracuje %d razy szybciej, a z wrogiem obok oddział najpierw walczy.")
 			% BattleConfig.SAPPER_MINE_RATE)
 	e.body.append(Lang.t(MINE_RISK_TEXT))
 	return e
@@ -986,7 +993,7 @@ static func siege_upkeep_entry() -> Entry:
 	var e := Entry.new(Lang.t("Utrzymanie machin"), -1)
 	e.body.append(Lang.t("Machiny i działa kosztują złoto co dobę, także w garnizonie: %d za sztukę (%s), %d za sztukę (%s).")
 			% [SiegeUpkeep.SMALL_GOLD, _join(_names(SiegeUpkeep.SMALL)), SiegeUpkeep.BIG_GOLD, _join(_names(SiegeUpkeep.BIG))])
-	e.body.append(Lang.t("Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper i Petardier nie płacą.")
+	e.body.append(Lang.t("Złoto schodzi przy zapisie zamku, za pełne doby, najwyżej za %d dób naraz. Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier, Minier i Pontonier nie płacą.")
 			% SiegeUpkeep.MAX_DAYS)
 	e.body.append(Lang.t("Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku."))
 	e.body.append(Lang.t("Gdy zdobędziesz złoto, dotknij Opłać na Składzie wyprawy: zapłacisz za jedną dobę nieopłaconych machin i od razu mogą iść. Bez tego czekają na opłatę następnej doby."))

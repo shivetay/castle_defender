@@ -223,6 +223,12 @@ w sekcji „Następny etap”.
   miecz; utrzymanie 4/h, udźwig 10). Pułkownik jazdy wzmacnia obu, Rotmistrz najemny tylko Ułana. Wiki ma hasło „Pościg
   za strzelcami”. Migracja `uhlan_cuirassier` uczy serwer A28 i jednostek 60 i 61 i odrzuca atak z nimi z wersji symulacji
   starszej niż 0.30.0 (wgrywa CI po merge'u). Liczby tymczasowe.
+- Inżynieria epoki VI (#1090, ADR 0235) ze Sztabu. Minier (A33 Miny prochowe, po A32; 20 żywności, 5 żelaza, 10 prochu) w 5 s
+  zakłada minę pod najbliższą dostępną Kazamatą albo Bastionem, a bez nich pod murem: 2000 obrażeń, raz, i ginie bez straty
+  morale. Podkop wskazuje mu budynek, a Kontrminy niszczą minę jak podkop. Pontonier (A34 Mosty pontonowe, po A16; 20 żywności,
+  40 drewna, 2 liny) to pomocnik ludzi i machin: w 20 s stawia na kratce Fosy zalewowej most, po którym przejedzie także Taran.
+  Oba tylko w ataku. Migracja `powder_miner_pontoneer` uczy serwer A33, A34 i jednostek 63 i 64 i odrzuca atak z nimi z wersji
+  symulacji starszej niż 0.30.0 (wgrywa CI po merge'u, przed wydaniem). Liczby tymczasowe, epoka dalej zamknięta.
 - Pomocnicy oddziałów (#1343, ADR 0234): Drabiniarz, Cyrulik, Cieśla, Kopacz i Kot idą w ataku jak Dobosz, po jednym przy oddziale,
   który wskazuje się na Składzie wyprawy. Najwyżej 4 na falę (w tym 2 Doboszów), poza limitem oddziałów, bez rozkazu i bez walki.
   Kopacz zasypuje suchą fosę także dla Tarana, Cieśla stawia kładkę dla ludzi, Kot przejmuje strzały, Cyrulik leczy 10 HP/s.

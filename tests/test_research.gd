@@ -30,9 +30,9 @@ func _finish(r: Research, code: String, economy: Economy) -> bool:
 ## i G7 Prawo targowe (#449), S4 i S6 (#448), G8 Trójpolówka i U5 Kodeks rycerski (#606), U8 Chorągwie (#609), G9 Cechy (#1249) i G14 Manufaktury (#1251), U4 Rogi bojowe i U6 Drugi plac budowy (#1250), U10 Kwatermistrzostwo (#1253)
 ## i perki władcy epoki IV A65, O31, G34 i U17 (#644) oraz A26 Kopia husarska (#1254) i A27 Pistolet kołowy (#965), A32 Petarda (#1262), U9 Musztra (#1252), O18 Kontrminy (#1263)
 ## i perki władcy epoki V A66, O32, G35 i U18 (#47) oraz A28 Kirys i lanca (#1088) i A59 Bębny wojskowe (#1091), G11 Spichlerz chroniony (#609) i G16 Magazyny kazamatowe (#1086).
-func test_tree_has_151_unique_technologies() -> bool:
-	assert_eq(TechTree.count(), 151,
-			"34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), 10 z #461, 3 z #106, A23 (#466), A35, A36, A9, A10 i A30 (#105), S5 (#107), 7 perków epoki III z S14 (#39), A12 (#607), A24, A52–A55 (#619) O11–O13 (#611), G10 (#616), A13 i A14 (#626), A25 (#627), A64 i O30 (#692), G28 (#372), O4 (#390), G12 (#609), G29 (#819), O14 (#956), O15, O17, G13, A56 i A57 (#957), A15 (#963), A58 (#964), G30 (#1036), G31 (#1038), G32 (#1039), G33 (#1040), G15 (#1041) O16 i O19 (#1084), A17, A19 i A29 (#1087) O20–O22 (#1085) A16, A18, A20 i A37 (#1089), G7 (#449), S4 i S6 (#448) G8 i U5 (#606), U7 (#642), U8 (#609), 4 perki epoki IV (#644), A26 (#1254), A27 (#965), G9 (#1249), G14 (#1251), U4 (#1250), U9 (#1252), O18 (#1263) 4 perki epoki V (#47), G11 (#609) i G16 (#1086)")
+func test_tree_has_153_unique_technologies() -> bool:
+	assert_eq(TechTree.count(), 153,
+			"34 technologie MVP, S3, 8 perków władcy, O25, G5 (#388), O5–O10 (#442), 10 z #461, 3 z #106, A23 (#466), A35, A36, A9, A10 i A30 (#105), S5 (#107), 7 perków epoki III z S14 (#39), A12 (#607), A24, A52–A55 (#619) O11–O13 (#611), G10 (#616), A13 i A14 (#626), A25 (#627), A64 i O30 (#692), G28 (#372), O4 (#390), G12 (#609), G29 (#819), O14 (#956), O15, O17, G13, A56 i A57 (#957), A15 (#963), A58 (#964), G30 (#1036), G31 (#1038), G32 (#1039), G33 (#1040), G15 (#1041) O16 i O19 (#1084), A17, A19 i A29 (#1087) O20–O22 (#1085) A16, A18, A20 i A37 (#1089), G7 (#449), S4 i S6 (#448) G8 i U5 (#606), U7 (#642), U8 (#609), 4 perki epoki IV (#644), A26 (#1254), A27 (#965), G9 (#1249), G14 (#1251), U4 (#1250), U9 (#1252), O18 (#1263) 4 perki epoki V (#47), G11 (#609), G16 (#1086), A33 i A34 (#1090)")
 	var seen := {}
 	for code in TechTree.codes():
 		assert_true(not seen.has(code), "kod %s jest unikalny" % code)
@@ -41,7 +41,7 @@ func test_tree_has_151_unique_technologies() -> bool:
 	var sizes: Array[int] = []
 	for b in TechTree.BRANCH_NAMES.size():
 		sizes.append(TechTree.in_branch(b).size())
-	assert_eq(sizes, [63, 32, 33, 16, 7] as Array[int], "Atak 63, Obrona 32, Gospodarka 33, Użyteczne 16, Specjalne 7")
+	assert_eq(sizes, [65, 32, 33, 16, 7] as Array[int], "Atak 65, Obrona 32, Gospodarka 33, Użyteczne 16, Specjalne 7")
 	var mvp: Array[String] = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A21", "A22", "A38", "A39", "A40", "A41",
 			"A42", "A43", "A44", "A45", "A46", "A47", "O1", "O2", "O3", "G1", "G2", "G4", "G6", "G18", "G19", "G20",
 			"G21", "G24", "U1", "S1", "S2", "S3"]
@@ -122,6 +122,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 		"A26": ["A22"],
 		"A59": ["U8"],  # Bębny wojskowe (#1091, ADR 0230): Dobosz
 		"A28": ["A26"],  # Kirys i lanca (#1088, ADR 0229): Ułan i Kirasjer
+		"A33": ["A32"], "A34": ["A16"],  # inżynieria epoki VI (#1090, ADR 0235)
 		"A32": ["A16"],  # Petarda (#1262, ADR 0217): Petardier
 		# A27 Pistolet kołowy (#965, ADR 0205): Rajtar
 		"A27": ["A15"],
@@ -159,7 +160,7 @@ func test_dependencies_and_ages_from_note() -> bool:
 			"O14", "G33", "A65", "O31", "G34", "U17"]
 	var age_five: Array[String] = ["O15", "O17", "G13", "A56", "A57", "A15", "A58", "A17", "A16", "G14", "G15", "O16", "O18", "O19", "A26", "A27", "A32", "U9",
 			"A66", "O32", "G35", "U18"]
-	var age_six: Array[String] = ["A19", "A29", "A28", "A59", "A18", "A20", "A37", "O20", "O21", "O22", "G16"]
+	var age_six: Array[String] = ["A19", "A29", "A28", "A59", "A18", "A20", "A37", "O20", "O21", "O22", "G16", "A33", "A34"]
 	for code in TechTree.codes():
 		var want := 5 if age_six.has(code) else 4 if age_five.has(code) else 3 if age_four.has(code) else (2 if age_three.has(code) else (1 if age_two.has(code) else 0))
 		assert_eq(TechTree.age(code), want, "%s: epoka" % code)

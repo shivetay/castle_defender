@@ -63,13 +63,13 @@ no_errors "$log_dir/verify_pack_check.log"
 grep -qx "sim_version=${sim_version}" "$log_dir/verify_pack_check.log" \
 	|| { echo "Pack nie zgłasza sim_version=${sim_version}"; exit 1; }
 
-# 2) Fikstura z testów: joby (zwykła bitwa i artyleria epoki VI, #1089) i wyniki VerifyJob policzone ze źródeł.
+# 2) Fikstura z testów: joby (zwykła bitwa, artyleria #1089 i inżynieria #1090 epoki VI) i wyniki VerifyJob policzone ze źródeł.
 timeout 120 "$GODOT" --headless --path . --script res://tests/verify_pack_fixture.gd -- --dir "$work" \
 	>"$log_dir/verify_pack_fixture.log" 2>&1
 no_errors "$log_dir/verify_pack_fixture.log"
 
 # 3) Te same joby w packu, tak jak woła je worker.py.
-for suffix in "" _artillery; do
+for suffix in "" _artillery _engineers; do
 	timeout 120 "$GODOT" --headless --main-pack "$pack" -- --job "$work/job$suffix.json" --out "$work/out$suffix.json" \
 		>"$log_dir/verify_pack_job$suffix.log" 2>&1
 	no_errors "$log_dir/verify_pack_job$suffix.log"

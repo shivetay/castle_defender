@@ -286,8 +286,10 @@ func test_unit_special_counters() -> bool:
 			[U.TWELVE_POUNDER, "Kartacze:"], [U.HOWITZER, "nigdy Donżon"], [U.HORSE_ARTILLERY, "Rozstawia się"], [U.ROCKETS, "Rozrzut:"],
 			[U.MORTAR, "nigdy Donżon"], [U.CANNON_ROYAL, "Bastion"],
 			[U.SAPPER, "podkopie Bastion"], [U.SAPPER, "Rozbraja pułapki"],
-			[U.PETARDIER, "raz wysadza bramę"], [U.PETARDIER, "aż proch wyschnie"]]:
-		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089, #1260, #1261, #1262)" % pair[1])
+			[U.PETARDIER, "raz wysadza bramę"], [U.PETARDIER, "aż proch wyschnie"],
+			[U.POWDER_MINER, "raz wysadza Kazamatę, Bastion albo mur"], [U.POWDER_MINER, "Kontrminy niszczą minę"],
+			[U.PONTONEER, "dla ludzi i machin"]]:
+		assert_true(_text(_find(units, UnitTypes.unit_name(pair[0] as int))).contains(pair[1] as String), "%s (#1087, #1089, #1090, #1260, #1261, #1262)" % pair[1])
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.SHARPSHOOTER))).contains("Wyborowy strzał: najpierw machiny oblężnicze i działa, potem strzelcy."),
 			"Strzelec wyborowy: celuje w machiny i strzelców (#964)")
 	assert_true(_text(_find(units, UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN))).contains("Strzał w ruchu: strzela w biegu, najpierw w strzelców."),
@@ -506,6 +508,7 @@ func test_class_entries() -> bool:
 	var helpers := _text(_find(classes, "Pomocnicy oddziałów"))
 	for unit: int in BattleConfig.HELPERS:
 		assert_true(helpers.contains(UnitTypes.unit_name(unit)), "hasło Pomocnicy oddziałów: %s (#1343)" % UnitTypes.unit_name(unit))
+	assert_true(helpers.contains("Machina czeka na niego na brzegu"), "Pomocnicy oddziałów: most Pontoniera (#1090)")
 	var hunt := _text(_find(classes, "Pościg za strzelcami"))
 	assert_true(hunt.contains(UnitTypes.unit_name(U.UHLAN)) and hunt.contains(UnitTypes.unit_name(U.MOUNTED_CROSSBOWMAN)), "hasło Pościg za strzelcami (#1088)")
 	var harrier := _text(_find(classes, "Strzał w ruchu"))
@@ -553,7 +556,7 @@ func test_class_entries() -> bool:
 	assert_true(manor.contains("dwie rzeczy naraz") and manor.contains("zostało więcej czasu"), "Drugi plac budowy w haśle Dworu (#1250)")
 	assert_true(manor.contains("dwa badania naraz") and manor.contains("nie czekają w kolejce"), "Kwatermistrzostwo w haśle Dworu (#1253)")
 	var staff := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.HEADQUARTERS)))
-	assert_true(staff.contains("Szkoli: Dobosz") and staff.contains("bada Specjalne"), "hasło Sztabu (#1086)")
+	assert_true(staff.contains("Szkoli: Dobosz, Minier, Pontonier") and staff.contains("bada Specjalne"), "hasło Sztabu (#1086, #1090)")
 	for kind: int in [BuildingTypes.Kind.WAREHOUSE, BuildingTypes.Kind.CASEMATE_STORE]:
 		var store := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(kind)))
 		assert_true(store.contains("chroni 50% zapasów") and store.contains("chroniony 65%") and store.contains("chroni 70% i o 2%"),
@@ -562,8 +565,8 @@ func test_class_entries() -> bool:
 	assert_true(horns.contains("o 20%") and horns.contains("Rezerwa, Wypad konnicy i Na machiny") and horns.contains("W ataku nie działa"),
 			"hasło Rogi bojowe (#1250)")
 	var mines := _text(_find(classes, "Kontrminy"))
-	assert_true(mines.contains("do 5 kratek") and mines.contains("Górnikom i Saperom") and mines.contains("rani kopiących"),
-			"hasło Kontrminy (#1263)")
+	assert_true(mines.contains("do 5 kratek") and mines.contains("Górnikom i Saperom") and mines.contains("rani kopiących")
+			and mines.contains("ani zaminować"), "hasło Kontrminy (#1263, #1090)")
 	for unit in UnitTypes.count():
 		assert_eq("\n".join(WikiText.counter_lines(unit)).contains("Kontrminy:"), unit in [U.MINER, U.SAPPER],
 				"wiersz Kontrmin: %s" % UnitTypes.unit_name(unit))

@@ -244,8 +244,8 @@ const SQUAD_VOLLEY_WAIT_TICKS := TICK_HZ
 ## W ataku i w obronie.
 const SNIPER_UNITS: Array[int] = [UnitTypes.Unit.SHARPSHOOTER]
 ## Machiny, w które Strzelec wyborowy celuje najpierw (decyzja właścicielki, #964): cała artyleria (ARTILLERY) oraz
-## Taran, Kot, Wieża oblężnicza i Wóz wojenny. Pomocnicy z klasy inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier)
-## to ludzie, nie machiny, więc tu ich nie ma.
+## Taran, Kot, Wieża oblężnicza i Wóz wojenny. Pomocnicy z klasy inżynieryjnej (Kopacz, Cieśla, Drabiniarz, Górnik, Saper, Petardier,
+## Minier, Pontonier) to ludzie, nie machiny, więc tu ich nie ma.
 const SNIPER_PRIORITY_MACHINES: Array[int] = [
 	UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET,
 	UnitTypes.Unit.FIELD_GUN, UnitTypes.Unit.CULVERIN, UnitTypes.Unit.BOMBARD,
@@ -266,16 +266,22 @@ const HEALER_FOLLOW_CELLS := 1
 ## Pomocnicy oddziałów (#1343, ADR 0234), tylko w ataku: w armii pomocnik stoi sam (1 jednostka) zaraz za swoim oddziałem,
 ## idzie HELPER_FOLLOW_CELLS kratek od niego, nie walczy i nie ma rozkazu. Do kogo pasuje: AttackPlan.helper_fits.
 const HELPERS: Array[int] = [UnitTypes.Unit.DRUMMER, UnitTypes.Unit.LADDERMAN, UnitTypes.Unit.BARBER_SURGEON,
-		UnitTypes.Unit.CARPENTER, UnitTypes.Unit.DIGGER, UnitTypes.Unit.MANTLET]
+		UnitTypes.Unit.CARPENTER, UnitTypes.Unit.DIGGER, UnitTypes.Unit.MANTLET, UnitTypes.Unit.PONTONEER]
 const HELPER_FOLLOW_CELLS := 1
 ## Najwięcej pomocników w jednej fali ataku; oddział ma najwyżej jednego (AttackPlan.helpers_ok, serwer: `begin_attack`).
 const MAX_WAVE_HELPERS := 4
 ## Pierwsza wersja symulacji z pomocnikami (#1343): wydanie 0.30.0. Starszy atak serwer sprawdza po staremu.
 const HELPERS_SIM_VERSION := 3000
-## Cieśla i Kopacz wychodzą przed oddział do fosy na jego drodze, gdy jest najwyżej tyle kratek ścieżki przed nim. TYMCZASOWE.
+## Cieśla, Kopacz i Pontonier wychodzą przed oddział do fosy na jego drodze, gdy jest najwyżej tyle kratek ścieżki przed nim. TYMCZASOWE.
 const MOAT_AHEAD_CELLS := 6
 ## Kopacz zasypuje kratkę suchej fosy przez tyle sekund (#1343). TYMCZASOWE.
 const MOAT_FILL_S := 10
+## Pontonier (#1090, ADR 0235), TYMCZASOWE: stawia most na kratce Fosy zalewowej przez tyle sekund. Po moście przejadą także machiny,
+## nikt na nim nie zwalnia, nie moczy prochu i nie jest odsłonięty. Trwa do końca bitwy.
+const PONTOON_BUILD_S := 20
+## Droga machiny z Pontonierem: kratka fosy bez mostu waży tyle co jazda Tarana przez PONTOON_BUILD_S (szybkość 1, ok. 4,7
+## kratki) i sama kratka, więc machina jedzie suchym objazdem, gdy jest szybszy od budowy.
+const PONTOON_PATH_WEIGHT := 6
 ## Dobosz (#1091, ADR 0230). Oddział, z którego ktokolwiek stoi do DRUM_RADIUS kratek od żywego Dobosza, ma DRUM_SPEED_PERCENT% szybkości
 ## ataku i DRUM_MORALE_PERCENT% bieżącego morale (najwyżej MORALE_MAX). Aury się nie sumują, a machin, dział i wozów
 ## (RecruitmentConfig.PIECE_UNITS) bęben nie obejmuje. TYMCZASOWE.
@@ -394,7 +400,7 @@ const RESERVE_ENTRY_S := 6
 
 ## Inżynieria epok I–II (#105, ADR 0046). TYMCZASOWE.
 ## Cieśla atakującego na kratce fosy (suchej albo wodnej) stawia kładkę w tyle sekund. Kratka z kładką nie spowalnia
-## atakujących, a kolce O3 na niej nie ranią. Taran dalej nie przejedzie fosy wodnej (ADR 0037).
+## atakujących, a kolce O3 na niej nie ranią. Taran przejedzie fosę wodną tylko po moście Pontoniera (ADR 0037, 0235).
 const BRIDGE_BUILD_S := 10
 ## Cieśla obrońcy sam (bez zadania) naprawia najbliższą uszkodzoną palisadę albo bramę najwyżej tyle kratek od siebie,
 ## tyle punktów na sekundę, do pełnej wytrzymałości. Zburzonego budynku nie podnosi.
@@ -409,11 +415,12 @@ const CLIMBER_UNITS: Array[int] = [UnitTypes.Unit.MERCENARY]
 const CLIMBER_PERCENT := 70
 ## Kot: jednostki z MANTLET_UNITS najwyżej MANTLET_RADIUS kratek od żywego Kota swojej strony (atakującego) dostają
 ## MANTLET_PERCENT% obrażeń od strzał (strzelcy, wieże) i od smoły (−60%), także Górnik (#105 PR (c)), Saper (#1261)
-## i Petardier (#1262).
+## Petardier (#1262), Minier i Pontonier (#1090).
 const MANTLET_RADIUS := 1
 const MANTLET_PERCENT := 40
 const MANTLET_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.DIGGER, UnitTypes.Unit.CARPENTER,
-		UnitTypes.Unit.MINER, UnitTypes.Unit.SAPPER, UnitTypes.Unit.PETARDIER]
+		UnitTypes.Unit.MINER, UnitTypes.Unit.SAPPER, UnitTypes.Unit.PETARDIER,
+		UnitTypes.Unit.POWDER_MINER, UnitTypes.Unit.PONTONEER]
 ## Wóz bojowy (#627, ADR 0080): każdy żywy Wóz bojowy atakującego osłania najwyżej WAR_WAGON_SEATS najbliższych
 ## jednostek strzeleckich swojej strony (klasa strzelecka) najdalej WAR_WAGON_RADIUS kratek od siebie (przy remisie
 ## niższe id). Osłonięty dostaje WAR_WAGON_PERCENT% obrażeń od strzał i kul (strzelcy, wieże) i od smoły, nie od walki
@@ -589,7 +596,7 @@ const HUNT_TARGETS: Array[int] = [UnitTypes.Unit.BALLISTA, UnitTypes.Unit.PERRIE
 const HUNT_PATH_CHECKS := 6
 
 ## Wieża oblężnicza (#105 PR (c), ADR 0046): bez ataku jedzie pod najbliższy odcinek muru (albo wskazany w rozkazie)
-## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: nie przejedzie fosy wodnej (ADR 0049).
+## i tam stoi, przyjmując ostrzał. W obronie stoi. Jeździ drogami Tarana: fosę wodną przejedzie tylko po moście Pontoniera (ADR 0049, 0235).
 const SIEGE_TOWERS: Array[int] = [UnitTypes.Unit.SIEGE_TOWER]
 ## Manewr Wieża oblężnicza (#458, ADR 0049), TYMCZASOWE: w każdej Wieży jedzie najwyżej tylu piechurów (nie do trafienia),
 ## a przy murze wysiada z niej za mur jeden co tyle sekund.
@@ -622,6 +629,17 @@ const PETARD_DAMAGE := 600
 ## Pierwsza wersja symulacji z Petardierem (#1262, ADR 0217): wydanie 0.29.0, jak Saper. Ze starszą wersją serwer odrzuca atak
 ## z jednostką 59 (`unsupported_version`, migracja `*_petardier.sql`).
 const PETARDIER_SIM_VERSION := 2900
+## Minier (#1090, ADR 0235), TYMCZASOWE: pod Kazamatą, Bastionem albo odcinkiem muru zakłada minę przez POWDER_MINE_S górniko-sekund
+## (każdy swoją), wysadza go za POWDER_MINE_DAMAGE obrażeń (rozrzut i premie jak przy petardzie) i ginie (Battle._mine_act). Zakładanie
+## słychać w Kontrminach jak podkop. Innym budynkom i jednostkom nie robi nic.
+const POWDER_MINERS: Array[int] = [UnitTypes.Unit.POWDER_MINER]
+const POWDER_MINE_S := 5
+const POWDER_MINE_DAMAGE := 2000
+## Budynki, pod które Minier idzie bez rozkazu najpierw; bez nich idzie pod mur.
+const POWDER_MINE_KINDS: Array[int] = [BuildingTypes.Kind.CASEMATE, BuildingTypes.Kind.BASTION]
+## Pierwsza wersja symulacji z Minierem i Pontonierem (#1090): wydanie 0.30.0. Ze starszą wersją serwer odrzuca atak z jednostkami
+## 63 i 64 (`unsupported_version`, migracja `*_powder_miner_pontoneer.sql`).
+const AGE_SIX_ENGINEERS_SIM_VERSION := 3000
 
 ## Wieża drewniana strzela do atakujących (łucznicy na wieży). TYMCZASOWE.
 const TOWER_ATTACK := 6
@@ -631,7 +649,7 @@ const TOWER_RANGE := 6
 ## Fosa sucha: atakujący na jej kratce idzie z tylu procentami szybkości (−50%, notatka Budynki).
 const MOAT_SPEED_PERCENT := 50
 ## Fosa wodna (#446, ADR 0037): atakujący idzie po niej wpław z tylu procentami szybkości (4× wolniej), na każdym
-## poziomie tak samo. Taran atakującego jej nie przejedzie. TYMCZASOWE.
+## poziomie tak samo. Taran atakującego przejedzie ją tylko po moście Pontoniera (#1090). TYMCZASOWE.
 const WATER_MOAT_SPEED_PERCENT := 25
 ## Atakujący w fosie wodnej dostaje od strzał i kul obrońcy o WATER_MOAT_EXPOSED_PERCENT% więcej na III.1 i o
 ## WATER_MOAT_EXPOSED_STEP punkt procentowy więcej z każdym poziomem, do 29% na VI.5 (#1271, ADR 0195). TYMCZASOWE.
@@ -645,10 +663,10 @@ const NECK_HP_PERCENT := 2
 ## Śluza (#1273, ADR 0196): póki stoi, atakujący z bronią na proch (WET_POWDER_UNITS) moczy go w fosie wodnej. Z mokrym
 ## prochem nie strzela, tylko bije wręcz (Battle.wet_melee), jeszcze WET_POWDER_TICKS ticków po wyjściu z wody na IV.1
 ## (3 s) i o WET_POWDER_STEP_TICKS (0,2 s) dłużej z każdym poziomem, do 5,8 s na VI.5. Artyleria strzela dalej,
-## a Petardier (#1262) czeka pod bramą, aż proch wyschnie. TYMCZASOWE.
+## a Petardier (#1262) i Minier (#1090) czekają pod celem, aż proch wyschnie. TYMCZASOWE.
 const WET_POWDER_UNITS: Array[int] = [UnitTypes.Unit.ARQUEBUSIER, UnitTypes.Unit.MUSKETEER, UnitTypes.Unit.SHARPSHOOTER,
 		UnitTypes.Unit.HAJDUK, UnitTypes.Unit.FUSILIER, UnitTypes.Unit.VOLTIGEUR, UnitTypes.Unit.GRENADIER,
-		UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON, UnitTypes.Unit.PETARDIER]
+		UnitTypes.Unit.FIRE_MASTER, UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON, UnitTypes.Unit.PETARDIER, UnitTypes.Unit.POWDER_MINER]
 const WET_POWDER_TICKS := 90
 const WET_POWDER_STEP_TICKS := 6
 ## Uderzenie kolbą przy mokrym prochu zadaje tyle procent obrażeń strzału; szabla Hajduka i bagnet (A17) biją jak zawsze. TYMCZASOWE.
