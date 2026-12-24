@@ -1,6 +1,6 @@
 extends TestCase
 ## Wygląd Mieszka I i Jana III (#1352, ADR 0238): dwa portrety na władcę i wybór między nimi (RulerLook, Skarbiec, pokaz),
-## tarcze 18 i 19, ozdoby 5 i 6, wybór do nowego zamku i hasło w Wiki.
+## tarcze 18 i 19, ozdoby 5 i 6, wybór do nowego zamku. Hasło w Wiki sprawdza `test_wiki.gd`.
 
 const VIEW := Vector2(320, 180)
 const MIGRATION := "res://supabase/migrations/20270619100000_polish_rulers.sql"
@@ -234,19 +234,4 @@ func test_new_castle_row() -> bool:
 			for text: String in [Rulers.ruler_name(id), Rulers.perk_text(id), SeasonRulerPanel.choose_hint(id)]:
 				assert_true(not text.is_empty() and PixelFont.text_width(text) <= NewSeasonPanel.text_width(), "%s: „%s”" % [locale, text])
 	Lang.locale = was
-	return true
-
-
-## Wiki: hasło tylko dla posiadacza, tylko z jego władcami; samo nie dodaje hasła o wikingach.
-func test_wiki_only_for_owner() -> bool:
-	var section: int = WikiText.Section.CLASSES
-	var base := WikiText.entries(section).size()
-	var entries := WikiText.entries(section, [Rulers.JAN] as Array[String])
-	assert_eq(entries.size(), base + 1, "posiadacz ma jedno hasło więcej")
-	assert_eq(entries[base].title, "Mieszko I i Jan III", "hasło")
-	var text := "\n".join(entries[base].body)
-	assert_true(text.contains("Jan III: ") and not text.contains("Mieszko I: "), "tylko posiadani")
-	assert_eq(WikiText.entries(section, [Rulers.JARL, Rulers.JAN] as Array[String]).size(), base + 2, "z Jarlem dwa hasła")
-	for e in WikiText.entries(section, [Rulers.JARL] as Array[String]):
-		assert_true(not (e.title + "\n".join(e.body)).contains("Mieszko"), "%s: bez wzmianki dla innych" % e.title)
 	return true
