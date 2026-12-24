@@ -5,14 +5,18 @@ extends RefCounted
 ## złoty dach Długiego domu. Jarl i Konung różnią się tylko kolorem tarcz i proporców. Obrys w kratkach, statystyki
 ## i rodzaje się nie zmieniają, więc symulacja o tym nie wie. Place budowy i gruz zostają zwykłe, a epoki IV–VI mają zwykłe
 ## budynki z akcentami: głowy smoków, tarcze i proporce w kolorze władcy (#1216).
+## Mieszko I (#1355, ADR 0238) ma ten sam układ: strzechę i gont, skrzyżowane deski zamiast głów smoków i biało-czerwone
+## tarcze, a Palatium i Kapliczkę rysuje PolishBuildingArt.
+## Jan III (#1356) odwrotnie: w epokach I–III same proporce i tarcze, a własny styl w IV–VI: czerwone dachówki ze złotą
+## kalenicą i gałkami, Pałac i barokowa Kaplica (PolishBuildingArt).
 ## Zimą dachy mają od razu śnieżną rampę, bo ich drewno i darń to też kolory ścian i rekwizytów, których SnowCover
 ## nie może zabielić.
 @warning_ignore_start("integer_division")
 
 ## Kto rządzi zamkiem: NONE to zwykłe budynki.
-enum Style { NONE, JARL, KONUNG }
+enum Style { NONE, JARL, KONUNG, MIESZKO, JAN }
 
-## Najwyższa epoka (indeks) z rysunkami i dachami wikinga; w wyższych są tylko akcenty.
+## Najwyższa epoka (indeks) z rysunkami i dachami wikinga; w wyższych są tylko akcenty. U Jana odwrotnie.
 const LAST_OWN_AGE := 2
 ## Budynki z własnym rysunkiem w epokach I–III; reszta domów dostaje tylko dach, głowy smoków i kolor proporca.
 const OWN_KINDS: Array[int] = [BuildingTypes.Kind.MANOR, BuildingTypes.Kind.KEEP, BuildingTypes.Kind.GATE,
@@ -38,15 +42,22 @@ const SHIELD_EVERY: Array[int] = [2, 2, 4, 4, 4, 4]
 const KEEP_SHIELDS: Array[Vector2i] = [Vector2i(2, 12), Vector2i(11, 12)]
 const GATE_SHIELDS: Array[Vector2i] = [Vector2i(1, 4), Vector2i(20, 4)]
 const GATE_SHIELDS_V: Array[Vector2i] = [Vector2i(3, 2), Vector2i(3, 19)]
+## Tarcze na słupach drewnianych wrót epok I–II.
+const POST_SHIELDS: Array[Vector2i] = [Vector2i(0, 4), Vector2i(21, 4)]
+const POST_SHIELDS_V: Array[Vector2i] = [Vector2i(3, 0), Vector2i(3, 21)]
 ## Lewy górny róg tarczy na kratce muru.
 const SHIELD_AT := Vector2i(2, 3)
 
 const TURF: Array[Color] = [Palette.TURF_DARK[0], Palette.TURF_DARK[1], Palette.TURF[1], Palette.GRASS[3]]
 const SHINGLE: Array[Color] = [Palette.TIMBER[1], Palette.TIMBER[3], Palette.WOOD[2], Palette.WOOD[3]]
+## Strzecha chat i domów Mieszka.
+const POLE_THATCH: Array[Color] = [Palette.WOOD[1], Palette.THATCH[0], Palette.THATCH[1], Palette.THATCH[2]]
 const STAVE: Array[Color] = [Palette.TIMBER[0], Palette.TIMBER[2], Palette.TIMBER[3], Palette.WOOD[3]]
 ## Złoty dach Długiego domu: w epokach I–II i ciemniejszy w III.
 const GOLD: Array[Color] = [Palette.WOOD[1], Palette.WOOD[3], Palette.THATCH[1], Palette.THATCH[2]]
 const GOLD_STAVE: Array[Color] = [Palette.WOOD[0], Palette.WOOD[2], Palette.THATCH[0], Palette.THATCH[2]]
+## Dachówki Jana ze złotą kalenicą.
+const RED_TILE: Array[Color] = [Palette.ROOF_TILE_RED[0], Palette.BRICK_RED[1], Palette.BRICK_RED[2], Palette.SANDSTONE[0]]
 
 ## Tarcze na mury (shield_for), rysowane raz.
 static var _shields: Dictionary[int, ImageTexture] = {}
@@ -62,23 +73,38 @@ class Look:
 	## Poziom w epoce 1–5; gdy epoka ma jeden rysunek (BuildingTextures.art_level) albo same akcenty (IV–VI), zawsze 5.
 	var level := 1
 
-	## Kolor proporców: czerwień Jarla, błękit Konunga, w każdej epoce.
-	func flag() -> Color:
-		return Palette.ACCENT if style == Style.JARL else Palette.AGE_II_ACCENT
+	## Czy epoka ma pełny styl władcy (własne rysunki i dachy), a nie same akcenty.
+	func is_full() -> bool:
+		return (age > LAST_OWN_AGE) == (style == Style.JAN)
 
-	## Drugi kolor tarcz: czerń Jarla, złoto Konunga.
+	## Kolor proporców: czerwień Jarla i Mieszka, błękit Konunga, karmazyn Jana, w każdej epoce. Zawsze
+	## z Palette.BUILDING_FLAGS, inaczej proporzec nie łopocze (BuildingTextures.find_flags).
+	func flag() -> Color:
+		match style:
+			Style.KONUNG:
+				return Palette.AGE_II_ACCENT
+			Style.JAN:
+				return Palette.BUILDING_FLAGS[2]
+		return Palette.ACCENT
+
+	## Drugi kolor tarcz: czerń Jarla, złoto Konunga i Jana, biel Mieszka.
 	func trim() -> Color:
-		return Palette.TIMBER[0] if style == Style.JARL else gold()
+		match style:
+			Style.JARL:
+				return Palette.TIMBER[0]
+			Style.MIESZKO:
+				return Palette.INK
+		return gold()
 
 	## Złoto głów smoków; zimą kolor, którego śnieg nie rusza (SnowCover).
 	func gold() -> Color:
 		return Palette.WINDOW_GLOW[2] if snowy else Palette.THATCH[2]
 
-	## Rampa dachu; zimą ten sam cień okapu i śnieg, a złoty dach zachowuje złotą kalenicę.
+	## Rampa dachu; zimą ten sam cień okapu i śnieg, a złoty dach i dachówki Jana zachowują złotą kalenicę.
 	func roof(ramp: Array[Color]) -> Array[Color]:
 		if not snowy:
 			return ramp
-		var top := gold() if ramp == GOLD or ramp == GOLD_STAVE else Palette.SNOW[3]
+		var top := gold() if ramp in [GOLD, GOLD_STAVE, RED_TILE] else Palette.SNOW[3]
 		return [ramp[0], Palette.SNOW_GROUND[5], Palette.SNOW_GROUND[6], top]
 
 
@@ -88,6 +114,10 @@ static func style_of(ruler: String) -> Style:
 			return Style.JARL
 		Rulers.KONUNG:
 			return Style.KONUNG
+		Rulers.MIESZKO:
+			return Style.MIESZKO
+		Rulers.JAN:
+			return Style.JAN
 	return Style.NONE
 
 
@@ -101,27 +131,35 @@ static func look_of(kind: int, level: int, state: int, style: Style, snowy: bool
 	out.age = Ages.of_level(level)
 	var grows := out.age <= LAST_OWN_AGE and (out.age == 0 or kind == BuildingTypes.Kind.MANOR \
 			or AgeIiiBuildingArt.draws(kind, level) or (out.age == 1 and AgeIiBuildingArt.draws_levels(kind)))
+	if style == Style.JAN and kind == BuildingTypes.Kind.MANOR:
+		grows = true  # Pałac rośnie także w epokach IV–VI
 	out.level = Ages.local_level(level) if grows else BuildingTypes.MAX_LEVEL
 	return out
 
 
 # --- Dachy domów ---------------------------------------------------------------------------
 
-## Czy domy mają dach wikinga (epoki I–III), a nie zwykły.
+## Czy domy mają dach władcy (epoki I–III, u Jana IV–VI), a nie zwykły.
 static func has_roof(look: Look) -> bool:
-	return look != null and look.age <= LAST_OWN_AGE
+	return look != null and look.is_full()
 
 
 ## Rampa dachu domu bez własnego rysunku: darń na chatach gospodarki (I–II) i wojsku epoki I, gont wytwórców
-## i wojska epoki II, klepki w epoce III.
+## i wojska epoki II, klepki w epoce III. U Mieszka strzecha zamiast darni, a gont także w epoce III. U Jana dachówki.
 static func house_roof(look: Look, kind: int) -> Array[Color]:
+	if look.style == Style.JAN:
+		return look.roof(RED_TILE)
+	if look.style == Style.MIESZKO:
+		return look.roof(POLE_THATCH if _has_turf(look, kind) else SHINGLE)
 	if look.age >= 2:
 		return look.roof(STAVE)
 	return look.roof(TURF if _has_turf(look, kind) else SHINGLE)
 
 
 static func house_tex(look: Look, kind: int) -> int:
-	return HouseKit.Tex.THATCH if look.age < 2 and _has_turf(look, kind) else HouseKit.Tex.SHINGLE
+	if look.style == Style.JAN:
+		return HouseKit.Tex.TILE
+	return HouseKit.Tex.THATCH if (look.age < 2 or look.style == Style.MIESZKO) and _has_turf(look, kind) else HouseKit.Tex.SHINGLE
 
 
 static func _has_turf(look: Look, kind: int) -> bool:
@@ -130,15 +168,27 @@ static func _has_turf(look: Look, kind: int) -> bool:
 			or (look.age == 0 and cat != BuildingTypes.Category.PRODUCERS)
 
 
+## Dach dużych budynków z własnym rysunkiem (Kwatery, izba bramna, brama epoki III): darń, gont i klepki wikinga,
+## strzecha i gont Mieszka.
+static func _hall_roof(look: Look) -> Array[Color]:
+	if look.style == Style.MIESZKO:
+		return look.roof(POLE_THATCH if look.age == 0 else SHINGLE)
+	return look.roof(([TURF, SHINGLE, STAVE] as Array[Array])[look.age] as Array[Color])
+
+
 ## Znaki wikinga na rysunku zwykłego budynku: dach budynków spoza _draw_workshop, proporce w kolorze władcy,
 ## głowy smoków na kalenicy, a na przybudówce długiego domu i na wieży epok I–II także tarcze. W epokach IV–VI dach
-## zostaje, a tarcze wiszą też przy wejściu Dworu, Donżonu i bramy (`vertical`: brama 1×3).
+## zostaje, a tarcze wiszą też przy wejściu Dworu, Donżonu i bramy (`vertical`: brama 1×3). Jan w epokach I–III ma same
+## proporce i tarcze, a w IV–VI dachówki także zamiast łupku.
 static func dress(img: Image, look: Look, kind: int, lean: int, vertical: bool) -> void:
 	var own := has_roof(look)
+	var jan := look.style == Style.JAN
 	var roof := house_roof(look, kind) if own else _plain_roof(look, kind)
 	if own and (kind in [BuildingTypes.Kind.LUMBER_HUT, BuildingTypes.Kind.MILL] or AgeIiiBuildingArt.PRODUCER_KINDS.has(kind)):
 		for ramp: Array[Color] in [Palette.ROOF_THATCH, Palette.ROOF_GONT, Palette.ROOF_TILE_DARK]:
 			_recolor(img, ramp, roof)
+	if own and jan:
+		_recolor(img, Palette.ROOF_SLATE, roof)
 	_recolor_flags(img, look)
 	if BuildingTypes.is_tower(kind):
 		if kind == BuildingTypes.Kind.TOWER and look.age < 2 and look.level >= 3:
@@ -151,15 +201,21 @@ static func dress(img: Image, look: Look, kind: int, lean: int, vertical: bool) 
 		_accent_hall(img, look)
 		return
 	if not own and kind == BuildingTypes.Kind.CHAPEL:
+		if jan:
+			return
 		_head(img, look, Vector2i(1, 2), -1)
 		_head(img, look, Vector2i(6, 2), 1)
 		return
-	if not own and kind in HEADLESS_KINDS:
+	if (jan or not own) and kind in HEADLESS_KINDS:
+		if look.level < 3:
+			return
 		if kind == BuildingTypes.Kind.KEEP:
 			_shield_row(img, look, KEEP_SHIELDS)
 		elif kind == BuildingTypes.Kind.GATE:
-			_shield_row(img, look, GATE_SHIELDS_V if vertical else GATE_SHIELDS)
+			_shield_row(img, look, _gate_shields(look, vertical))
 		return
+	if own and jan and OWN_KINDS.has(kind):
+		_deepen_door(img, roof[0])
 	if OWN_KINDS.has(kind) and lean != BuildingArt.Lean.SOUTH and look.level >= 3:
 		var used := img.get_used_rect()
 		var gap := used.size.x * 2 / 3 - 4
@@ -167,8 +223,17 @@ static func dress(img: Image, look: Look, kind: int, lean: int, vertical: bool) 
 		var x0 := used.end.x - gap - 5 if lean == BuildingArt.Lean.EAST else used.position.x + 2
 		for n in 2:
 			_shield(img, look, Vector2i(x0 + n * gap, used.end.y - 4), n)
-	if look.level >= HEADS_LEVEL:
+	if look.level >= HEADS_LEVEL and (own or not jan):
 		_ridge_heads(img, look, roof[3], BuildingArt.shape_of(kind) == BuildingArt.Shape.PLAIN_NS)
+
+
+## Drzwi Kwater widać spod okapu na 1 px: cień okapu nad nimi jest w kolorze drzwi, a nie dachówki, żeby stała przy nich
+## pochodnia (BuildingTextures.find_door).
+static func _deepen_door(img: Image, eave: Color) -> void:
+	for y in range(1, img.get_height()):
+		for x in img.get_width():
+			if img.get_pixel(x, y).is_equal_approx(Palette.TIMBER[0]) and img.get_pixel(x, y - 1).is_equal_approx(eave):
+				img.set_pixel(x, y - 1, Palette.TIMBER[0])
 
 
 ## Rampa zwykłego dachu w epokach IV–VI: wytwórcy epoki III i Rusznikarnia mają dach epoki, reszta własny.
@@ -179,12 +244,15 @@ static func _plain_roof(look: Look, kind: int) -> Array[Color]:
 
 
 ## Akcenty Dworu epok IV–VI: głowy smoków na końcach kalenicy i tarcze po bokach frontu. Dwór na poziomie 1 epoki
-## jest o piksel węższy z każdej strony.
+## jest o piksel węższy z każdej strony. U Jana (epoki I–III) same tarcze, od poziomu 3.
 static func _accent_hall(img: Image, look: Look) -> void:
 	var left := clampi(img.get_used_rect().position.x, 1, 2)
 	var right := img.get_width() - 1 - left
-	_head(img, look, Vector2i(2, 5), -1)
-	_head(img, look, Vector2i(img.get_width() - 3, 5), 1)
+	if look.style != Style.JAN:
+		_head(img, look, Vector2i(2, 5), -1)
+		_head(img, look, Vector2i(img.get_width() - 3, 5), 1)
+	elif look.level < 3:
+		return
 	_shield_row(img, look, [Vector2i(left, 10), Vector2i(right - 2, 10)])
 
 
@@ -231,19 +299,42 @@ static func _ridge_heads(img: Image, look: Look, ridge: Color, north_south: bool
 
 # --- Części ----------------------------------------------------------------------------------
 
-## Głowa smoka na końcu kalenicy `at`: wygięta belka na zewnątrz, `dir` -1 na zachód, 1 na wschód.
+## Głowa smoka na końcu kalenicy `at`: wygięta belka na zewnątrz, `dir` -1 na zachód, 1 na wschód. U Mieszka skrzyżowane
+## deski szczytowe, u Jana złota gałka, takie same po obu stronach.
 static func _head(img: Image, look: Look, at: Vector2i, dir: int) -> void:
+	if look.style == Style.MIESZKO:
+		# jasny krzyż 3×3 na ciemnym tle, żeby odcinał się od strzechy i od gontu; tło tylko na budynku
+		for y in range(-2, 1):
+			for x in range(-1, 2):
+				var p := at + Vector2i(x, y)
+				if (x + y) % 2 != 0:
+					PixelCanvas.px(img, p.x, p.y, Palette.THATCH[2])
+				elif Rect2i(Vector2i.ZERO, img.get_size()).has_point(p) and img.get_pixel(p.x, p.y).a > 0.0:
+					PixelCanvas.px(img, p.x, p.y, Palette.WOOD[0])
+		return
+	if look.style == Style.JAN:
+		PixelCanvas.rect(img, Rect2i(at.x, at.y - 1, 1, 2), look.gold())
+		return
 	PixelCanvas.px(img, at.x, at.y, Palette.WOOD[3])
 	PixelCanvas.px(img, at.x + dir, at.y - 1, look.gold() if look.snowy else Palette.THATCH[1])
 	PixelCanvas.px(img, at.x + dir, at.y - 2, look.gold())
 	PixelCanvas.px(img, at.x + 2 * dir, at.y - 2, look.gold())
 
 
-## Okrągła tarcza 3×3 z umbem, w ćwiartkach kolorów władcy; `n` nieparzyste zamienia kolory.
+## Okrągła tarcza 3×3 z umbem, w ćwiartkach kolorów władcy; `n` nieparzyste zamienia kolory. Tarcza
+## Mieszka jest zawsze taka sama: biało-czerwona po skosie. Tarcza Jana też: karmazynowy krzyż na złocie z fioletowym umbem.
 static func _shield(img: Image, look: Look, at: Vector2i, n: int) -> void:
 	var a := look.flag() if n % 2 == 0 else look.trim()
 	var b := look.trim() if n % 2 == 0 else look.flag()
 	var cols: Array[Color] = [b, a, a, a, Palette.STONE[2], b, b, b, a]
+	if look.style == Style.MIESZKO:
+		var w := look.trim()
+		var r := look.flag()
+		cols = [w, w, r, w, look.gold(), r, w, r, r]
+	elif look.style == Style.JAN:
+		var g := look.trim()
+		var c := look.flag()
+		cols = [g, c, g, c, Palette.AGE_V_ACCENT, c, g, c, g]
 	for i in cols.size():
 		PixelCanvas.px(img, at.x + i % 3, at.y + i / 3, cols[i])
 
@@ -325,13 +416,17 @@ static func _shield_row(img: Image, look: Look, spots: Array[Vector2i]) -> void:
 
 # --- Własne rysunki --------------------------------------------------------------------------
 
-## Czy budynek ma własny rysunek (epoki I–III); przy murze długie domy zostają przybudówkami (BuildingArt._draw_workshop i dress).
+## Czy budynek ma własny rysunek (epoki I–III, a u Jana Pałac i Kaplica w IV–VI); przy murze długie domy zostają przybudówkami (BuildingArt._draw_workshop i dress).
 static func draws(look: Look, kind: int, lean: int) -> bool:
-	return has_roof(look) and OWN_KINDS.has(kind) and lean == BuildingArt.Lean.NONE
+	return has_roof(look) and lean == BuildingArt.Lean.NONE \
+			and (PolishBuildingArt.KINDS if look.style == Style.JAN else OWN_KINDS).has(kind)
 
 
 ## Rysuje cały (nieuszkodzony) budynek z OWN_KINDS, z obrysem i ozdobami.
 static func draw(img: Image, look: Look, kind: int, vertical: bool) -> void:
+	if look.style in [Style.MIESZKO, Style.JAN] and PolishBuildingArt.KINDS.has(kind):
+		PolishBuildingArt.draw(img, look, kind)
+		return
 	match kind:
 		BuildingTypes.Kind.MANOR:
 			_draw_hall(img, look)
@@ -400,13 +495,14 @@ static func _draw_keep(img: Image, look: Look) -> void:
 	else:
 		HouseKit.stone_front(img, roof.position.x, 11, roof.size.x, 4, Palette.LIMESTONE_DARK, 77)
 		PixelCanvas.rect(img, Rect2i(7, 13, 2, 2), Palette.TIMBER[0])
-	var top := _tiered_roof(img, roof, look.roof(SHINGLE if look.age < 2 else STAVE), HouseKit.Roof.HIP, lv >= 3)
+	var top := _tiered_roof(img, roof, look.roof(SHINGLE if look.age < 2 or look.style == Style.MIESZKO else STAVE), HouseKit.Roof.HIP, lv >= 3)
 	if lv >= 5:
 		_flag(img, look, Vector2i(6, 3))
 	BuildingArt._outline_and_light(img)
 	if lv >= HEADS_LEVEL:
-		_head(img, look, top.position + Vector2i(1, 2), -1)
-		_head(img, look, Vector2i(top.end.x - 2, top.position.y + 2), 1)
+		var inset := 0 if look.style == Style.MIESZKO else 1  # szersze deski Mieszka nie wchodzą na proporzec
+		_head(img, look, top.position + Vector2i(inset, 2), -1)
+		_head(img, look, Vector2i(top.end.x - 1 - inset, top.position.y + 2), 1)
 	if lv >= 5:
 		_shield_row(img, look, KEEP_SHIELDS)
 
@@ -415,8 +511,7 @@ static func _draw_keep(img: Image, look: Look) -> void:
 ## 2 z dymnikiem, 3 z parą tarcz, 4 z głowami smoków, 5 z pełnym rzędem tarcz i proporcem.
 static func _draw_quarters(img: Image, look: Look) -> void:
 	var lv := look.level
-	var ramps: Array[Array] = [TURF, SHINGLE, STAVE]
-	var ramp := look.roof(ramps[look.age] as Array[Color])
+	var ramp := _hall_roof(look)
 	var tex := HouseKit.Tex.THATCH if look.age == 0 else HouseKit.Tex.SHINGLE
 	var size := img.get_size()
 	var wide := size.x > 2 * BuildingArt.CELL
@@ -439,14 +534,14 @@ static func _draw_gate(img: Image, look: Look, vertical: bool) -> void:
 	var spots: Array[Vector2i] = []
 	if look.age == 2:
 		AgeIiiBuildingArt.draw(img, BuildingTypes.Kind.GATE, lv, 0, vertical, BuildingTypes.State.INTACT, look.age)
-		_recolor(img, Palette.ROOF_TILE_DARK, look.roof(STAVE))
+		_recolor(img, Palette.ROOF_TILE_DARK, _hall_roof(look))
 		_recolor_flags(img, look)
 		if lv >= 3:
-			spots = GATE_SHIELDS_V if vertical else GATE_SHIELDS
+			spots = _gate_shields(look, vertical)
 	elif lv < HEADS_LEVEL:
 		BuildingArt._draw_gate(img, lv, vertical)
 		if lv >= 3:
-			spots.assign([Vector2i(3, 0), Vector2i(3, 21)] if vertical else [Vector2i(0, 4), Vector2i(21, 4)])
+			spots = _gate_shields(look, vertical)
 	else:
 		_gate_house(img, look, vertical, length)
 		spots.assign([Vector2i(3, 21)] if vertical else [Vector2i(3, 5), Vector2i(7, 5), Vector2i(14, 5), Vector2i(18, 5)])
@@ -456,9 +551,16 @@ static func _draw_gate(img: Image, look: Look, vertical: bool) -> void:
 	_shield_row(img, look, spots)
 
 
+## Miejsca tarcz na bramie: na słupach wrót epok I–II i na wieżyczkach kamiennej bramy.
+static func _gate_shields(look: Look, vertical: bool) -> Array[Vector2i]:
+	if look.age >= 2:
+		return GATE_SHIELDS_V if vertical else GATE_SHIELDS
+	return POST_SHIELDS_V if vertical else POST_SHIELDS
+
+
 ## Izba bramna epok I–II: słupy na końcach i długi dach nad przejazdem; w bramie poziomej od południa widać ścianę.
 static func _gate_house(img: Image, look: Look, vertical: bool, length: int) -> void:
-	var ramp := look.roof(TURF if look.age == 0 else SHINGLE)
+	var ramp := _hall_roof(look)
 	var tex := HouseKit.Tex.THATCH if look.age == 0 else HouseKit.Tex.SHINGLE
 	for a: int in [0, length - 3]:
 		var post := Rect2i(1, a, 6, 3) if vertical else Rect2i(a, 1, 3, 7)
@@ -476,9 +578,7 @@ static func _gate_house(img: Image, look: Look, vertical: bool, length: int) -> 
 ## w kolorze władcy, 5 dary u stóp.
 static func _draw_rune_stone(img: Image, look: Look) -> void:
 	if look.level >= 2:
-		for y in range(5, 8):
-			for x in range(1, 7):
-				PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1]))
+		_trodden_ground(img)
 	var rune := look.flag() if look.level >= 4 else Palette.STONE_DARK[0]
 	if look.level < 3:
 		HouseKit.stamp(img, Vector2i(2, 2), [".77.", "7886", "7A86", "78A6", "7765"] as Array[String], rune, Palette.STONE_DARK)
@@ -486,9 +586,21 @@ static func _draw_rune_stone(img: Image, look: Look) -> void:
 	HouseKit.stamp(img, Vector2i(1, 0), [".777..", "78887.", "78A876", "7A8A76", "78A876", "78AA76", "777665"] as Array[String],
 			rune, Palette.STONE_DARK)
 	if look.level >= 5:
-		for x: int in [0, 7]:
-			PixelCanvas.px(img, x, 6, look.gold())
-			PixelCanvas.px(img, x, 7, Palette.WOOD[1])
+		_offerings(img, look)
+
+
+## Udeptana ziemia przed Kapliczką epoki I.
+static func _trodden_ground(img: Image) -> void:
+	for y in range(5, 8):
+		for x in range(1, 7):
+			PixelCanvas.px(img, x, y, PixelCanvas.dither(x, y, Palette.EARTH[2], Palette.EARTH[1]))
+
+
+## Dary po bokach Kapliczki epoki I.
+static func _offerings(img: Image, look: Look) -> void:
+	for x: int in [0, 7]:
+		PixelCanvas.px(img, x, 6, look.gold())
+		PixelCanvas.px(img, x, 7, Palette.WOOD[1])
 
 
 ## Kaplica (1×1) jak kościół słupowy: ściana z desek z drzwiami pod stromym dachem. Poziomy w epoce II: 1 jeden dach,

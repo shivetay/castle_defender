@@ -1113,7 +1113,7 @@ static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> En
 		e.body.append(UnitLook.both_names(unit, Rulers.JARL))
 	e.body.append(Lang.t("Budynki mają wikiński wygląd, od epoki IV tylko w dodatkach, a dwa także własną nazwę:"))
 	for kind: int in BuildingLook.VIKING_NAMES:
-		e.body.append(BuildingLook.both_names(kind))
+		e.body.append(BuildingLook.both_names(kind, Rulers.JARL))
 	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle. Tarcze i proporce mają kolory władcy."))
 	e.body.append(Lang.t("Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portretem: topory Jarla albo"
 			+ " włócznie Konunga."))
@@ -1122,7 +1122,7 @@ static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> En
 	return e
 
 
-## Mieszko I i Jan III (#1352, ADR 0238): zasady wyboru, perki, nazwy jednostek (#1354), dekoracje i dwa portrety władców posiadanych (`owned`).
+## Mieszko I i Jan III (#1352, ADR 0238): zasady wyboru, perki, nazwy jednostek (#1354) i Dworu (#1355, #1356), dekoracje i dwa portrety władców posiadanych (`owned`).
 static func polish_entry(owned: Array[String]) -> Entry:
 	var e := Entry.new(Lang.t("Mieszko I i Jan III"), -1)
 	e.body.append(Lang.t("Mieszka I i Jana III wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
@@ -1133,6 +1133,15 @@ static func polish_entry(owned: Array[String]) -> Entry:
 			e.body.append(Lang.t("Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
 			for unit: int in UnitLook.names_of(id):
 				e.body.append(UnitLook.both_names(unit, id))
+	if owned.has(Rulers.MIESZKO):
+		e.body.append(Lang.t("Zamek Mieszka wygląda jak gród Piastów, od epoki IV tylko w dodatkach. Jeden budynek ma własną nazwę:"))
+		for kind: int in BuildingLook.MIESZKO_NAMES:
+			e.body.append(BuildingLook.both_names(kind, Rulers.MIESZKO))
+	if owned.has(Rulers.JAN):
+		e.body.append(Lang.t("Zamek Jana wygląda od epoki IV jak barokowa rezydencja, wcześniej tylko w dodatkach. Jeden budynek ma własną nazwę:"))
+		for kind: int in BuildingLook.JAN_NAMES:
+			e.body.append(BuildingLook.both_names(kind, Rulers.JAN))
+	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle."))
 	if owned.has(Rulers.JAN):
 		e.body.append(Lang.t("Osłona Jana działa na konnicę w siodle. Dragon, który zsiadł z konia, już jej nie ma."))
 	e.body.append(Lang.t("Z Mieszkiem dostajesz migdałową tarczę i skrzyżowane miecze, a z Janem kartusz i skrzydła husarskie."))
