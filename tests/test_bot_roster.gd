@@ -468,15 +468,16 @@ func test_ages_recruit_buildings_and_outer_wall() -> bool:
 	return true
 
 
-## Najtrudniejszy zamek da się zaatakować: bitwa kończy się w limicie czasu i daje ten sam wynik.
+## Najtrudniejszy zamek da się zaatakować (z O11 załogi, więc Reduty strzelają): bitwa kończy się w limicie czasu i daje ten sam wynik.
 func test_hardest_castle_battle_runs() -> bool:
 	var bot := BotRoster.generate(BotRoster.COUNT - 1)
 	assert_eq(BotRoster.age_of(bot.index), 5, "ostatni zamek z epoki VI")
 	var army := [[U.AXE_WARRIOR, 10], [U.ARCHER, 10], [U.RIDER, 6]]
 	var seed_value := PixelCanvas.hash2(bot.seed_value, bot.index, 0xa77) & 0x7fffffff
-	var a := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, seed_value)
+	var a := BotBattle.create(bot, army, seed_value, AttackPlan.new(), Research.new(), null, -1)
+	assert_true(a.has_tech(Battle.Side.DEFENDER, "O11"), "załoga ma O11")
 	a.run()
-	var b := Battle.create_squads(bot.grid, bot.objective, army, bot.defenders, bot.spawn, seed_value)
+	var b := BotBattle.create(BotRoster.generate(bot.index), army, seed_value, AttackPlan.new(), Research.new(), null, -1)
 	b.run()
 	assert_true(a.winner != Battle.Winner.NONE, "bitwa się kończy")
 	assert_eq(a.checksum(), b.checksum(), "deterministycznie")
