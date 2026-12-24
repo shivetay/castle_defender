@@ -69,12 +69,30 @@ func test_longer_battle_threshold() -> bool:
 	return true
 
 
-## Przy prawie samych przegranych „bez zmian” nic nie znaczy, więc raport to mówi.
-func test_too_few_wins_are_reported() -> bool:
-	var before := _rows([50, 50, 50, 10, 9, 0])
-	assert_eq(WinRate.blind_ages(before), [5, 6] as Array[int], "epoki poniżej 10%")
-	assert_true(WinRate.comparison(before, before).contains("w epokach: 5, 6."), "ostrzeżenie w porównaniu")
-	assert_true(not WinRate.comparison(_rows([50]), _rows([50])).contains("za mało wygranych"), "bez ostrzeżenia")
+## Do oceny spadku wchodzą tylko zestawy od 10% wygranych; reszta zaniżałaby średnią (ADR 0240).
+func test_sets_with_few_wins_do_not_dilute() -> bool:
+	var before := _rows([50, 50, 50, 50, 50, 9], 100, [50, 50, 50, 50, 9, 0])
+	var measurable := WinRate.measurable_keys(before)
+	assert_eq(measurable[4].size(), 200, "epoka IV cała")
+	assert_eq(measurable[5].size(), 100, "epoka V tylko z piechotą")
+	assert_eq(measurable[6].size(), 0, "epoka VI nie do oceny")
+	assert_eq(WinRate.measurable_keys(_rows([10]))[1].size(), 200, "równo 10% wchodzi")
+	assert_eq(WinRate.blind_sets(before), ["5 maly artyleria", "6 maly piechota", "6 maly artyleria"] as Array[String],
+			"zestawy nie do oceny")
+	# Średnio 3,4 punktu spadku w zestawach, w których go widać; ze ślepymi zestawami wyszłoby 2,6, poniżej progu.
+	var after := _rows([46, 46, 46, 46, 47, 9], 100, [47, 47, 47, 47, 9, 0])
+	assert_true(WinRate.needs_longer_battle(before, after), "ślepe zestawy nie zaniżają średniej")
+	var text := WinRate.comparison(before, after)
+	assert_true(text.contains("5 maly artyleria, 6 maly piechota, 6 maly artyleria."), "lista w porównaniu")
+	assert_true(text.contains("| 6 | 0 z 200 | brak | brak | nie do oceny |"), "wiersz epoki VI")
+	return true
+
+
+func test_nothing_to_judge() -> bool:
+	var lost := _rows([0, 0, 0, 0, 0, 0])
+	assert_true(WinRate.comparison(lost, lost).contains("Limit bitwy: nie do oceny"), "same przegrane")
+	assert_true(not WinRate.comparison(_rows([50]), _rows([50])).contains("Nie do oceny"), "bez ślepych zestawów")
+	assert_true(WinRate.needs_gun_rule(lost, _rows([0, 0, 0, 0, 0, 0], 100, [6, 6, 6, 6, 6, 6])), "zysk dział widać od zera")
 	return true
 
 
