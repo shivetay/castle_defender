@@ -1,10 +1,11 @@
 extends SceneTree
-## Symulacje balansu władców (#1213, ADR 0192): te same armie, zamki i seedy z każdym władcą, odsetek wygranych w ataku
-## i w obronie według epok, kombinacje z generałami oraz wał kontra ostrokół w epokach I i II. Uruchom po zmianie liczb
-## w `Rulers`. Jedna bitwa trwa 5–30 s, więc epoki i strony puszcza się osobnymi procesami (epoka od 0):
-##   godot --headless --path . --script res://tools/ruler_balance.gd -- 0 atak
-##   godot --headless --path . --script res://tools/ruler_balance.gd -- 0 obrona
-## Próg właścicielki: wiking najwyżej 5 punktów procentowych wygranych ponad najlepszego władcę sezonowego.
+## Symulacje balansu władców (#1213, ADR 0192; #1353, ADR 0238): te same armie, zamki i seedy z każdym władcą,
+## odsetek wygranych w ataku i w obronie według epok, kombinacje z generałami oraz wał kontra ostrokół w epokach I i II.
+## Uruchom po zmianie liczb w `Rulers`. Jedna bitwa trwa 5–30 s, więc epoki i strony puszcza się osobnymi procesami
+## (epoka od 0):
+##   godot --headless --path . --script res://tools/ruler_balance.gd -- 0 atak wikingowie
+##   godot --headless --path . --script res://tools/ruler_balance.gd -- 0 obrona slowianie
+## Próg właścicielki: władca na jeden zamek najwyżej 5 punktów procentowych wygranych ponad najlepszego władcę sezonowego.
 ## Wojewody nie ma, bo w bitwie nic nie zmienia, a Komesa, bo działa tylko na pułapki, których te zamki nie mają:
 ## obaj wypadają jak „bez perka”.
 @warning_ignore_start("integer_division")
@@ -31,8 +32,11 @@ const MIXES: Dictionary = {
 	"lekka": [C.LIGHT, C.LIGHT, C.LIGHT, C.RANGED],
 	"ciężka": [C.HEAVY, C.HEAVY, C.HEAVY, C.RANGED],
 	"strzelcy": [C.RANGED, C.RANGED, C.HEAVY, C.LIGHT],
+	"konnica": [C.FAST, C.FAST, C.FAST, C.RANGED],
 	"mieszana": [C.LIGHT, C.HEAVY, C.RANGED, C.FAST],
 }
+## Epoka, od której jest Charyzma (U17, TechTree).
+const CHARISMA_AGE := 3
 ## Składy strony badanej i przeciwnika.
 const MINE: Array[String] = ["lekka", "ciężka", "strzelcy"]
 const THEIRS: Array[String] = ["mieszana", "strzelcy"]
@@ -40,14 +44,22 @@ const THEIRS: Array[String] = ["mieszana", "strzelcy"]
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or not args[0].is_valid_int() or not args[1] in ["atak", "obrona"]:
-		printerr("Użycie: -- <epoka od 0> atak|obrona")
+	if args.size() != 3 or not args[0].is_valid_int() or not args[1] in ["atak", "obrona"] \
+			or not args[2] in ["wikingowie", "slowianie"]:
+		printerr("Użycie: -- <epoka od 0> atak|obrona wikingowie|slowianie")
 		quit(1)
 		return
+	var age := clampi(int(args[0]), 0, Ages.COUNT - 1)
+	var vikings := args[2] == "wikingowie"
 	if args[1] == "atak":
-		_attack(clampi(int(args[0]), 0, Ages.COUNT - 1))
+		if vikings:
+			_attack(age)
+		else:
+			_polish_attack(age)
+	elif vikings:
+		_defense(age)
 	else:
-		_defense(clampi(int(args[0]), 0, Ages.COUNT - 1))
+		_polish_defense(age)
 	quit(0)
 
 
@@ -73,6 +85,31 @@ func _defense(age: int) -> void:
 	if age < Rulers.VIKING_WALL_AGE:
 		for wall: int in [K.PALISADE, K.RAMPART]:
 			_row(age, "obrona, pierścień: %s" % BuildingTypes.NAMES[wall], "", _wins(age, MINE, {"wall": wall}))
+
+
+## Mieszko I i Jan III w ataku (#1353): wszystkie składy razem, sama konnica, Jan z generałami konnicy i Mieszko
+## z Charyzmą. Wódz to najlepszy władca sezonowy w ataku, więc jest w każdym zestawie.
+func _polish_attack(age: int) -> void:
+	var all: Array[String] = MINE + (["konnica"] as Array[String])
+	for ruler: String in ["", Rulers.WODZ, Rulers.MIESZKO, Rulers.JAN]:
+		_row(age, "atak", ruler, _wins(age, all, {"attacker": ruler}))
+	for ruler: String in ["", Rulers.WODZ, Rulers.JAN]:
+		_row(age, "atak, konnica", ruler, _wins(age, ["konnica"], {"attacker": ruler}))
+	for kind: int in [Generals.Kind.CAVALRY_MASTER, Generals.Kind.CAVALRY_COLONEL]:
+		if Generals.KIND_AGE[kind] > age:
+			continue
+		for ruler: String in ["", Rulers.WODZ, Rulers.JAN]:
+			_row(age, "atak, konnica, %s" % Generals.GIVEN_NAMES[kind], ruler,
+					_wins(age, ["konnica"], {"attacker": ruler, "attack_general": _general(kind, Generals.Perk.NONE)}))
+	if age >= CHARISMA_AGE:
+		for ruler: String in ["", Rulers.WODZ, Rulers.MIESZKO]:
+			_row(age, "atak, Charyzma", ruler, _wins(age, all, {"attacker": ruler, "attack_perk": RulerPerks.Perk.CHARISMA}))
+
+
+## Mieszko I i Jan III w obronie (#1353). Najlepszy władca sezonowy w obronie to „bez perka” (Wojewoda, Komes, Wódz).
+func _polish_defense(age: int) -> void:
+	for ruler: String in ["", Rulers.STAROSTA, Rulers.MIESZKO, Rulers.JAN]:
+		_row(age, "obrona", ruler, _wins(age, MINE, {"defender": ruler}))
 
 
 ## Wiersz tabeli Markdown: wygrane strony władcy na liczbę bitew.
@@ -112,6 +149,8 @@ func _battle(age: int, rank: int, attackers: Array, defenders: Array, seed_value
 	grid.ruler = o.get("defender", "") as String
 	var b := Battle.create_squads(grid, bot.objective, attackers, defenders, bot.spawn, seed_value)
 	b.set_ruler(SIDE.ATTACKER, o.get("attacker", "") as String)
+	if o.has("attack_perk"):
+		b.set_ruler_perk(SIDE.ATTACKER, int(o["attack_perk"]))
 	if o.has("attack_general"):
 		b.set_general(SIDE.ATTACKER, o["attack_general"] as Generals.General)
 	if o.has("defense_general"):

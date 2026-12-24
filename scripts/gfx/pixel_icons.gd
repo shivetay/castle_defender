@@ -167,6 +167,30 @@ const VIKING_UNITS: Dictionary[int, Array] = {
 	UnitTypes.Unit.GAMBESON_WARRIOR: ["fEE..", "fEEl.", "fEEl.", "fE.l.", "...m."],
 	UnitTypes.Unit.HALBERDIER: ["f.T.f", "fEtEf", "f.l.f", "..w..", "..m.."],
 }
+## Ikony jednostek Mieszka I (#1354, ADR 0238, makiety z #270), jak w UnitLook.MIESZKO_NAMES: Woj (biało-czerwona tarcza
+## w kształcie migdała), Konny woj (głowa konia), Pancerny (hełm ze złotym czubkiem i kolczugą) i Witeź
+## (kopia z proporcem).
+const MIESZKO_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.AXE_WARRIOR: ["iiaaa", "iiTaa", "iiaaa", ".iaa.", "..a.."],
+	UnitTypes.Unit.RIDER: ["..l.l", ".lwwm", "lwxwm", "ww.wm", "..wwm"],
+	UnitTypes.Unit.GAMBESON_WARRIOR: ["..T..", ".fEe.", "tTTTt", "ExExE", "eEeEe"],
+	UnitTypes.Unit.LANCER: ["f.aaa", ".laa.", "..l..", "...l.", "....m"],
+}
+## Ikony jednostek Jana III, jak w UnitLook.JAN_NAMES: Wybraniec (berdysz), Janczar (biały kaftan z czerwonym pasem),
+## Drabant (partyzana z szarfą) i Arkebuzer (arkebuz z zamkiem).
+const JAN_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.MERCENARY: [".ffw.", "ffEw.", "fE.w.", ".f.w.", "...m."],
+	UnitTypes.Unit.MUSKETEER: [".iiT.", ".iif.", "aaaaa", ".i..f", "....f"],
+	UnitTypes.Unit.GUARDSMAN: ["..T..", ".TtT.", "a.l.a", ".al..", "..m.."],
+	UnitTypes.Unit.REITER: ["E....", ".E.T.", "..Ew.", "..wlm", "...mm"],
+}
+## Władca → ikony jego jednostek, te same klucze co w UnitLook.RULER_NAMES.
+const RULER_UNITS: Dictionary[String, Dictionary] = {
+	Rulers.JARL: VIKING_UNITS,
+	Rulers.KONUNG: VIKING_UNITS,
+	Rulers.MIESZKO: MIESZKO_UNITS,
+	Rulers.JAN: JAN_UNITS,
+}
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,
 ## wyprawiona skóra, kość, ścięgna, pióra, len, zbroja skórzana, przeszywanica, tarcza, mokre skóry,
@@ -505,7 +529,7 @@ const SPECIAL_BADGE_COLORS: Array = [
 static var _special_badge_atlas: ImageTexture
 static var _unit_atlas: ImageTexture
 static var _dismounted_atlas: ImageTexture
-static var _viking_atlas: ImageTexture
+static var _ruler_atlases: Dictionary[String, ImageTexture] = {}
 ## Klepsydra 7×7 (#673) przy czasie budowy w tekście (PixelFont.TIME_MARK): drewniane denka, piasek u góry
 ## i usypany u dołu, strużka w szyjce.
 const HOURGLASS: Array = [["kwwwwwk", ".kTTTk.", "..kTk..", "...T...", "..kLk..", ".kLTLk.", "kwwwwwk"]]
@@ -608,13 +632,14 @@ static func unit_region(unit: int) -> Rect2:
 
 
 ## Rysuje ikonę jednostki `unit` lewym górnym rogiem w `pos`; dla jednostki bez ikony nic nie rysuje. `ruler`: władca
-## strony, do której należy oddział; wiking ma własne ikony (VIKING_UNITS).
+## strony, do której należy oddział; władca ze stylem ma własne ikony (RULER_UNITS).
 static func draw_unit(ci: CanvasItem, pos: Vector2, unit: int, ruler: String = "") -> void:
 	if UnitLook.is_restyled(unit, ruler):
-		if _viking_atlas == null:
-			_viking_atlas = ImageTexture.create_from_image(make_atlas(VIKING_UNITS.values()))
-		ci.draw_texture_rect_region(_viking_atlas, Rect2(pos.floor(), Vector2(SIZE, SIZE)),
-				Rect2(VIKING_UNITS.keys().find(unit) * SIZE, 0, SIZE, SIZE))
+		var icons := RULER_UNITS[ruler]
+		if not _ruler_atlases.has(ruler):
+			_ruler_atlases[ruler] = ImageTexture.create_from_image(make_atlas(icons.values()))
+		ci.draw_texture_rect_region(_ruler_atlases[ruler], Rect2(pos.floor(), Vector2(SIZE, SIZE)),
+				Rect2(icons.keys().find(unit) * SIZE, 0, SIZE, SIZE))
 		return
 	var region := unit_region(unit)
 	if not region.has_area():
