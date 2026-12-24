@@ -6,9 +6,9 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(57);
+select plan(63);
 
--- A: kupuje, B: portret od admina, C: płatności w toku, D: obcy, F: admin
+-- A: kupuje, B: portret od admina, bez zakupów, C: płatności w toku, D: dwie zgody naraz, F: admin
 insert into auth.users (id, is_anonymous) values
   ('00000000-0000-0000-0000-0000001357a1', false), ('00000000-0000-0000-0000-0000001357b1', false),
   ('00000000-0000-0000-0000-0000001357c1', false), ('00000000-0000-0000-0000-0000001357d1', false),
@@ -182,10 +182,18 @@ select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357c1', 'jan', 0), 'rul
 select throws_ok($$select * from public.purchase_start('00000000-0000-0000-0000-0000001357c1', pg_temp.offer('ruler_mieszko_b'))$$,
   'P0001', 'purchase_pending', 'nie zapłaci dwa razy pełnej ceny');
 select is(pg_temp.pay('c-ma', '00000000-0000-0000-0000-0000001357c1', 'ruler_mieszko_a', 'p-5'), 'granted 0 t', 'po zapłacie jest portret');
+-- ---- dwie zgody naraz: pełną cenę płaci się raz ----
+select is(pg_temp.consent('d-ma', '00000000-0000-0000-0000-0000001357d1', 'ruler_mieszko_a'), 'ruler_mieszko_a 0', 'pierwsza zgoda');
+select is(pg_temp.consent('d-mb', '00000000-0000-0000-0000-0000001357d1', 'ruler_mieszko_b'), 'ruler_mieszko_b 0', 'druga zgoda przed zapłatą');
+select is(pg_temp.pay('d-ma', '00000000-0000-0000-0000-0000001357d1', 'ruler_mieszko_a', 'p-6'), 'granted 0 t', 'pierwsza zapłata daje władcę');
+select is(pg_temp.pay('d-mb', '00000000-0000-0000-0000-0000001357d1', 'ruler_mieszko_b', 'p-7'), 'no_consent 0 f',
+  'druga pełna cena odrzucona, pieniądze oddaje Google');
+select is(pg_temp.pay('d-ma', '00000000-0000-0000-0000-0000001357d1', 'ruler_mieszko_a', 'p-6'), 'already 0 t', 'ponowione potwierdzenie pierwszej dalej działa');
+select is(pg_temp.consent('d-mb-2', '00000000-0000-0000-0000-0000001357d1', 'ruler_mieszko_b'), 'portrait_mieszko_b 0', 'drugi portret można kupić taniej');
 reset role;
 
 -- ---- prywatność i konto ----
-select pg_temp.as_player('00000000-0000-0000-0000-0000001357d1');
+select pg_temp.as_player('00000000-0000-0000-0000-0000001357b1');
 set local role authenticated;
 select is((select count(*)::int from public.purchases), 0, 'obcy nie widzi zakupów');
 select pg_temp.as_player('00000000-0000-0000-0000-0000001357a1');

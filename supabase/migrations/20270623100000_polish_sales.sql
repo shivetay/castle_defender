@@ -8,7 +8,8 @@
 --   ten, kto ma już władcę, także od admina. Telefon nie podaje produktu przy zgodzie.
 -- - Zgoda: posiadany portret to `already_owned`, a płatność w toku za którykolwiek portret tego władcy `purchase_pending`.
 -- - Przyznanie: odblokowanie portretu ze źródłem `cash`, raz na token; władcę i dekoracje dokładają wyzwalacze (#1352).
---   Tańszy produkt bez władcy w chwili zapłaty: `no_consent`, bez consume, więc Google oddaje pieniądze.
+--   Produkt inny niż ten, który należy się w chwili zapłaty (tańszy bez władcy albo pełny, gdy władca już jest):
+--   `no_consent`, bez consume, więc Google oddaje pieniądze i nikt nie płaci dwa razy pełnej ceny.
 -- - Zwrot zabiera kupiony portret, a władcę dopiero z ostatnim portretem. Znane i przyjęte: kto kupi oba portrety i zwróci
 --   droższy, zostaje z władcą za niższą cenę. Zwrot liczy się do blokady po 3 zwrotach.
 --
@@ -328,9 +329,9 @@ begin
     end if;
   end if;
   if i.ruler_portrait is not null then
-    -- tańszy produkt należy się tylko temu, kto dalej ma władcę (mógł go stracić przez zwrot po zgodzie)
-    if i.product_id = private.portrait_product(i.ruler_portrait, true)
-        and not private.owns_item(i.player_id, 'ruler', i.ruler_portrait / 2) then
+    -- produkt musi być ten, który należy się teraz: tańszy nie po zwrocie władcy, a pełny nie po zakupie drugiego
+    -- portretu (dwie zgody naraz); pieniądze oddaje Google, a gracz może kupić jeszcze raz we właściwej cenie
+    if i.product_id is distinct from private.offer_product(i.player_id, 'ruler_portrait', i.ruler_portrait, null) then
       return query select 'no_consent'::text, 0, false;
       return;
     end if;
