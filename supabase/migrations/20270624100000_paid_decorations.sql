@@ -20,7 +20,7 @@
 --
 -- Dane gracza: kupiony element przy zgodzie i zakupie oraz wybrana flaga (bez danych osobowych), retencja i kasowanie jak
 -- w `*_purchases.sql` i `*_showcase_picks.sql`. Bez wpływu na symulację bitwy.
--- Funkcje zakupów jak w `20270504110000_viking_sales.sql`, pokazu jak w `20270620100000_ruler_portraits.sql`.
+-- Funkcje zakupów jak w `20270623100000_polish_sales.sql`, pokazu jak w `20270620100000_ruler_portraits.sql`.
 -- pgTAP: `supabase/tests/database/paid_decorations_test.sql`.
 
 -- ---------------------------------------------------------------------------------------------
@@ -385,7 +385,7 @@ revoke all on function public.cosmetics_sale(uuid, text, integer[], boolean) fro
 grant execute on function public.cosmetics_sale(uuid, text, integer[], boolean) to service_role;
 
 -- ---------------------------------------------------------------------------------------------
--- Zgody i zakupy: złoto, władca albo dekoracja
+-- Zgody i zakupy: złoto, władca, portret władcy albo dekoracja
 -- ---------------------------------------------------------------------------------------------
 
 alter table private.purchase_intents
@@ -394,7 +394,8 @@ alter table private.purchase_intents
   add column decoration_item smallint check (decoration_item between 0 and 255),
   drop constraint purchase_intents_gold_check,
   add constraint purchase_intents_gold_check check (
-    (num_nonnulls(ruler, decoration_item) = 0 and gold > 0) or (num_nonnulls(ruler, decoration_item) = 1 and gold = 0)),
+    (num_nonnulls(ruler, ruler_portrait, decoration_item) = 0 and gold > 0)
+    or (num_nonnulls(ruler, ruler_portrait, decoration_item) = 1 and gold = 0)),
   add constraint purchase_intents_decoration check ((decoration_kind is null) = (decoration_item is null)
     and (offer_id is null) = (decoration_item is not null));
 alter table public.purchases
@@ -402,7 +403,8 @@ alter table public.purchases
   add column decoration_item smallint check (decoration_item between 0 and 255),
   drop constraint purchases_gold_check,
   add constraint purchases_gold_check check (
-    (num_nonnulls(ruler, decoration_item) = 0 and gold > 0) or (num_nonnulls(ruler, decoration_item) = 1 and gold = 0)),
+    (num_nonnulls(ruler, ruler_portrait, decoration_item) = 0 and gold > 0)
+    or (num_nonnulls(ruler, ruler_portrait, decoration_item) = 1 and gold = 0)),
   add constraint purchases_decoration check ((decoration_kind is null) = (decoration_item is null));
 comment on column private.purchase_intents.decoration_item is
   'Kupowana dekoracja (ADR 0241): item z cosmetic_items, rodzaj w decoration_kind; wtedy bez oferty i gold = 0.';
@@ -433,14 +435,20 @@ as $$
       private.purchase_week_start(private.purchase_week_start(now()) + interval '8 days') - now()))::integer,
     'offers', coalesce((select jsonb_agg(jsonb_build_object(
         'offer_id', o.id, 'group_id', g.id, 'group_name', g.name, 'group_name_en', g.name_en, 'group_icon', g.icon,
-        'slot', o.slot, 'name', o.name, 'name_en', o.name_en, 'icon', o.icon, 'product_id', o.play_product_id,
+        'slot', o.slot, 'name', o.name, 'name_en', o.name_en, 'icon', o.icon,
+        'product_id', private.offer_product(p_player, o.cosmetic_kind, o.cosmetic_item, o.play_product_id),
         'gold', o.amount, 'weekly_limit', o.weekly_limit,
         'weekly_used', private.purchase_count(p_player, o.play_product_id, private.purchase_week_start(now())))
-        || case when o.kind = 8 then jsonb_build_object(
+        || case when o.cosmetic_kind = 'ruler' then jsonb_build_object(
           'ruler', (private.viking_ruler_ids())[o.cosmetic_item + 1],
           'owned', exists (select 1 from public.entitlements e
             where e.player_id = p_player and e.kind = 'ruler' and e.item = o.cosmetic_item),
-          'pending', private.purchase_pending(p_player, o.play_product_id)) else '{}'::jsonb end
+          'pending', private.purchase_pending(p_player, o.play_product_id))
+        when o.cosmetic_kind = 'ruler_portrait' then jsonb_build_object(
+          'ruler', (private.castle_ruler_ids())[o.cosmetic_item / 2 + 1],
+          'portrait', o.cosmetic_item % 2,
+          'owned', private.owns_item(p_player, 'ruler_portrait', o.cosmetic_item),
+          'pending', private.portrait_pending(p_player, o.cosmetic_item / 2)) else '{}'::jsonb end
       order by g.sort_order, g.id, o.slot)
       from public.shop_offers o join public.shop_groups g on g.id = o.group_id
       where o.play_product_id is not null and o.active and o.archived_at is null
@@ -496,6 +504,7 @@ as $$
 declare
   o public.shop_offers%rowtype;
   v_intent uuid;
+  v_product text;
 begin
   perform private.purchase_gate(p_player);
   select t.* into o from public.shop_offers t join public.shop_groups g on g.id = t.group_id
@@ -505,7 +514,16 @@ begin
   if not found then
     raise exception 'offer_unavailable' using errcode = 'P0001';
   end if;
-  if o.kind = 8 then
+  v_product := private.offer_product(p_player, o.cosmetic_kind, o.cosmetic_item, o.play_product_id);
+  if o.cosmetic_kind = 'ruler_portrait' then
+    -- portret: raz na konto; płatność w toku za drugi portret też wstrzymuje, bo po niej ten będzie tańszy
+    if private.owns_item(p_player, 'ruler_portrait', o.cosmetic_item) then
+      raise exception 'already_owned' using errcode = 'P0001';
+    end if;
+    if private.portrait_pending(p_player, o.cosmetic_item / 2) then
+      raise exception 'purchase_pending' using errcode = 'P0001';
+    end if;
+  elsif o.kind = 8 then
     -- władca: raz na konto, bez limitów złota
     if exists (select 1 from public.entitlements e
         where e.player_id = p_player and e.kind = 'ruler' and e.item = o.cosmetic_item) then
@@ -523,12 +541,15 @@ begin
       raise exception 'season_limit' using errcode = 'P0001';
     end if;
   end if;
-  insert into private.purchase_intents as i (player_id, offer_id, product_id, gold, ruler)
-  values (p_player, o.id, o.play_product_id, coalesce(o.amount, 0), o.cosmetic_item)
+  insert into private.purchase_intents as i (player_id, offer_id, product_id, gold, ruler, ruler_portrait)
+  values (p_player, o.id, v_product, coalesce(o.amount, 0),
+    case when o.cosmetic_kind = 'ruler' then o.cosmetic_item end,
+    case when o.cosmetic_kind = 'ruler_portrait' then o.cosmetic_item end)
   on conflict (player_id, product_id, (coalesce(decoration_item, -1))) where status = 'open'
-    do update set offer_id = excluded.offer_id, gold = excluded.gold, ruler = excluded.ruler, updated_at = now()
+    do update set offer_id = excluded.offer_id, gold = excluded.gold, ruler = excluded.ruler,
+      ruler_portrait = excluded.ruler_portrait, updated_at = now()
   returning i.id into v_intent;
-  return query select v_intent, o.play_product_id, private.purchase_account(p_player), coalesce(o.amount, 0);
+  return query select v_intent, v_product, private.purchase_account(p_player), coalesce(o.amount, 0);
 end;
 $$;
 
@@ -631,22 +652,38 @@ begin
       return query select 'no_consent'::text, 0, false;
       return;
     end if;
-  elsif i.decoration_item is not null then
+  end if;
+  if i.ruler_portrait is not null then
+    -- produkt musi być ten, który należy się teraz: tańszy nie po zwrocie władcy, a pełny nie po zakupie drugiego
+    -- portretu (dwie zgody naraz); pieniądze oddaje Google, a gracz może kupić jeszcze raz we właściwej cenie
+    if i.product_id is distinct from private.offer_product(i.player_id, 'ruler_portrait', i.ruler_portrait, null) then
+      return query select 'no_consent'::text, 0, false;
+      return;
+    end if;
+    insert into public.entitlements (player_id, kind, item, source)
+    values (i.player_id, 'ruler_portrait', i.ruler_portrait, 'cash')
+    on conflict do nothing;
+    if not found then
+      return query select 'no_consent'::text, 0, false;
+      return;
+    end if;
+  end if;
+  if i.decoration_item is not null then
     insert into public.entitlements (player_id, kind, item, source)
     values (i.player_id, i.decoration_kind, i.decoration_item, 'cash')
     on conflict do nothing;
     if not found then
-      -- jak wyżej: dekoracja zdobyta już po zgodzie, Google odda pieniądze
+      -- dekoracja zdobyta już po zgodzie (np. od admina): bez consume Google sam odda pieniądze
       return query select 'no_consent'::text, 0, false;
       return;
     end if;
   end if;
   -- czas po blokadzie gracza, nie z początku transakcji: reset, który ją wyprzedził, ma wcześniejszą epokę zamku,
   -- więc `gold_budget` liczy to złoto
-  insert into public.purchases (player_id, offer_id, product_id, gold, ruler, decoration_kind, decoration_item,
-    purchase_token, order_id, test, purchased_at, granted_at)
-  values (i.player_id, i.offer_id, i.product_id, i.gold, i.ruler, i.decoration_kind, i.decoration_item,
-    p_token, p_order, coalesce(p_test, false), coalesce(p_purchased_at, now()), clock_timestamp());
+  insert into public.purchases (player_id, offer_id, product_id, gold, ruler, ruler_portrait, decoration_kind,
+    decoration_item, purchase_token, order_id, test, purchased_at, granted_at)
+  values (i.player_id, i.offer_id, i.product_id, i.gold, i.ruler, i.ruler_portrait, i.decoration_kind,
+    i.decoration_item, p_token, p_order, coalesce(p_test, false), coalesce(p_purchased_at, now()), clock_timestamp());
   update private.purchase_intents t set status = 'used', purchase_token = null, updated_at = now() where t.id = i.id;
   if i.gold > 0 then
     perform private.add_loot_pending(i.player_id, array[0, 0, 0, i.gold]::bigint[]);
@@ -665,6 +702,7 @@ as $$
 declare
   v_player uuid;
   v_ruler smallint;
+  v_portrait smallint;
   v_kind text;
   v_item smallint;
   v_from timestamptz;
@@ -676,7 +714,8 @@ begin
   perform 1 from public.players x where x.id = v_player for update;
   update public.purchases p set status = 'refunded', refunded_at = now()
   where p.purchase_token = p_token and p.status = 'granted'
-  returning p.ruler, p.decoration_kind, p.decoration_item into v_ruler, v_kind, v_item;
+  returning p.ruler, p.ruler_portrait, p.decoration_kind, p.decoration_item
+  into v_ruler, v_portrait, v_kind, v_item;
   if not found then
     return 'already';
   end if;
@@ -684,6 +723,11 @@ begin
   if v_ruler is not null then
     delete from public.entitlements e
     where e.player_id = v_player and e.kind = 'ruler' and e.item = v_ruler and e.source = 'cash';
+  end if;
+  -- władcę zabiera wyzwalacz na `entitlements`, gdy to był ostatni portret
+  if v_portrait is not null then
+    delete from public.entitlements e
+    where e.player_id = v_player and e.kind = 'ruler_portrait' and e.item = v_portrait and e.source = 'cash';
   end if;
   -- wybór w `player_showcase_picks` może zostać: pokaz bierze tylko posiadane
   if v_item is not null then
@@ -701,6 +745,11 @@ begin
   return 'refunded';
 end;
 $$;
+
+comment on function public.purchase_apply(text, text, text, uuid, text, text, boolean, timestamptz) is
+  'Złoto, władca (#1217), portret władcy (#1357) albo dekoracja (ADR 0241) za zakup sprawdzony w Google, raz na token (#893). Tylko service_role (Edge Functions purchase i play_rtdn).';
+comment on function public.purchase_refund(text) is
+  'Zwrot zakupu i blokada po 3 zwrotach w sezonie (#893); złoto zostaje, a kupiony władca (#1217), portret (#1357) i dekoracja (ADR 0241) znikają. Z ostatnim portretem znika jego władca. Tylko service_role (Edge Function play_rtdn).';
 
 -- ---------------------------------------------------------------------------------------------
 -- Flaga zamku: wybór i pokaz

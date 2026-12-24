@@ -4,8 +4,8 @@
 //   jako obfuscatedAccountId i `intent_id` jako obfuscatedProfileId; bez nich zakup nie da złota;
 // - `{"action": "start", "kind": "castle_flag", "item": 7}` → `purchase_start_decoration`: to samo dla dekoracji z listy
 //   `decorations` w katalogu (ADR 0241); wspólny produkt na rodzaj, a element pamięta zgoda;
-// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto, władca (#1217) albo dekoracja
-//   raz na token, consume.
+// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto, władca (#1217), portret (#1357)
+//   albo dekoracja raz na token, consume.
 // Wynik liczy serwer: telefon nie podaje ceny, ilości ani stanu zakupu. Tokenu zakupu nie logujemy.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
