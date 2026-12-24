@@ -1,7 +1,8 @@
 class_name PolishBuildingArt
 extends RefCounted
-## Własne rysunki budynków Mieszka I w epokach I–III (#1355, ADR 0238, makiety z #270): Palatium (Dwór) i Kapliczka.
-## Dachy, bramę, Kwatery, Donżon, tarcze i akcenty epok IV–VI rysuje VikingBuildingArt, wspólnie z wikingami.
+## Własne rysunki budynków polskich władców (ADR 0238, makiety z #270): Dwór i Kapliczka Mieszka I w epokach I–III (#1355,
+## Palatium) i Jana III w epokach IV–VI (#1356, Pałac). Dachy, bramę, Kwatery, Donżon, tarcze i akcenty pozostałych epok
+## rysuje VikingBuildingArt, wspólnie z wikingami.
 ## Obrys w kratkach i statystyki się nie zmieniają.
 
 const KINDS: Array[int] = [BuildingTypes.Kind.MANOR, BuildingTypes.Kind.CHAPEL]
@@ -21,10 +22,23 @@ const IDOL: Array[String] = ["...mm...", "..mBBm..", "..BKBK..", "..mBBm..", "..
 ## Kamienna rotunda (Kapliczka od epoki II), bez krzyża.
 const ROTUNDA: Array[String] = ["...Bb...", "..BBbm..", ".BBBbbm.", ".SSSsst.", ".SSddst.", ".SSddst."]
 const CROSS: Array[String] = [".G.", "GGG", ".G."]
+## Pałac Jana: korpus między dwiema wieżami o cebulastych hełmach, bez gałek, attyki, gzymsu, portalu i proporca.
+const ROYAL_PALACE: Array[String] = ["................", ".CCc........CCc.", "CCCcc......CCCcc", ".IIi........IIi.",
+		".IwiNNNNNNNNIwi.", ".IIiNNNNNNNNIIi.", ".IIinnnnnnnnIIi.", ".iiiiiiiiiiiiii.", ".IwiIwIIIwIiIwi.", ".IIiIwIIIwIiIIi.",
+		".IIiIIIIIIIiIIi.", ".IwiIwIddwIiIwi.", ".IIiIwIddwIiIIi.", ".tttttttttttttt."]
+## Attyka z oknem nad środkiem korpusu.
+const ATTIC: Array[String] = ["..GG..", ".GIIG.", "GIwwIG"]
+## Barokowa Kaplica z cebulastym hełmem.
+const BAROQUE_CHAPEL: Array[String] = ["...G....", "..CCc...", ".CCCcc..", "..IIi...", ".NNNNnn.", ".IwIIwi.", ".IIddIi.", ".IIddIi."]
 
 
 static func draw(img: Image, look: VikingBuildingArt.Look, kind: int) -> void:
-	if kind == BuildingTypes.Kind.MANOR:
+	if look.style == VikingBuildingArt.Style.JAN:
+		if kind == BuildingTypes.Kind.MANOR:
+			_draw_royal_palace(img, look)
+		else:
+			_paint(img, look, Vector2i.ZERO, BAROQUE_CHAPEL)
+	elif kind == BuildingTypes.Kind.MANOR:
 		_draw_palatium(img, look)
 	elif look.age == 0:
 		_draw_idol(img, look)
@@ -95,6 +109,31 @@ static func _draw_rotunda(img: Image, look: VikingBuildingArt.Look) -> void:
 			PixelCanvas.px(img, x, 7, look.trim() if look.level >= 5 else Palette.LIMESTONE[1])
 
 
+## Pałac Jana. Poziomy w epoce: 1 korpus z wieżami, 2 złote gałki na hełmach, 3 tarcze przy wejściu, 4 attyka i złoty
+## gzyms, 5 złoty portal i proporzec. Epoka IV ma jasny tynk, V kremowy piaskowiec, a VI także okna w dachu i ogród od frontu.
+static func _draw_royal_palace(img: Image, look: VikingBuildingArt.Look) -> void:
+	var lv := look.level
+	_paint(img, look, Vector2i.ZERO, ROYAL_PALACE)
+	if look.age >= 5:
+		for x: int in [9, 11]:
+			PixelCanvas.px(img, x, 5, Palette.WINDOW_GLOW[2])
+		for x in range(1, 15):
+			if x < 7 or x > 8:
+				PixelCanvas.px(img, x, 14, Palette.TURF_FRESH[2 if x % 2 == 0 else 0])
+	if lv >= 4:
+		_paint(img, look, Vector2i(5, 1), ATTIC)
+		PixelCanvas.rect(img, Rect2i(1, 7, 14, 1), look.gold())
+	if lv >= 5:
+		PixelCanvas.rect(img, Rect2i(7, 9, 2, 2), look.gold())
+		VikingBuildingArt._flag(img, look, Vector2i(4, 4))
+	BuildingArt._outline_and_light(img)
+	if lv >= 2:
+		for x: int in [2, 13]:
+			PixelCanvas.px(img, x, 0, look.gold())
+	if lv >= 3:
+		VikingBuildingArt._shield_row(img, look, [Vector2i(4, 10), Vector2i(9, 10)])
+
+
 static func _paint(img: Image, look: VikingBuildingArt.Look, at: Vector2i, rows: Array[String]) -> void:
 	var legend := _legend(look)
 	for y in rows.size():
@@ -107,9 +146,13 @@ static func _paint(img: Image, look: VikingBuildingArt.Look, at: Vector2i, rows:
 static func _legend(look: VikingBuildingArt.Look) -> Dictionary[String, Color]:
 	var roof := look.roof(VikingBuildingArt.SHINGLE)
 	var red := look.roof(ROTUNDA_ROOF)
+	var tile := look.roof(VikingBuildingArt.RED_TILE)
+	# jasny tynk epoki IV i zimą: śnieg nie bieli tego koloru, a piaskowiec tak (SnowCover)
+	var wall := Palette.WARM_LIMESTONE if look.age <= 3 or look.snowy else Palette.SANDSTONE
 	return {
 		"B": roof[3], "b": roof[2], "m": roof[0], "R": red[3], "r": red[2], "G": look.gold(),
 		"S": Palette.LIMESTONE[3], "s": Palette.LIMESTONE[1], "t": Palette.LIMESTONE[0],
 		"x": Palette.TIMBER[3], "y": Palette.TIMBER[1],
+		"N": tile[2], "n": tile[1], "C": Palette.WATER[2], "c": Palette.WATER[1], "I": wall[1], "i": wall[0],
 		"w": Palette.WATER[0], "d": Palette.TIMBER[0], "K": Palette.BUILDING_OUTLINE,
 	}

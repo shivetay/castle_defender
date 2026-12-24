@@ -1,8 +1,8 @@
 class_name BuildingLook
 extends RefCounted
 ## Nazwy budynków według władcy gracza (#1215, ADR 0192): u wikinga Dwór to w każdej epoce „Długi dom”, a Kapliczka
-## epoki I „Kamień runiczny”; u Mieszka I Dwór to „Palatium” (#1355, ADR 0238). Reszta budynków, warunki („wymaga Dworu 5”), zadania i cudze zamki zostają przy nazwach
-## z BuildingTypes. Władcę bierze z UnitLook.own_ruler, a wygląd rysuje VikingBuildingArt.
+## epoki I „Kamień runiczny”; u Mieszka I Dwór to „Palatium” (#1355, ADR 0238), a u Jana III „Pałac” (#1356). Reszta budynków, warunki
+## („wymaga Dworu 5”), zadania i cudze zamki zostają przy nazwach z BuildingTypes. Władcę bierze z UnitLook.own_ruler, a wygląd rysuje VikingBuildingArt.
 
 ## Rodzaj → nazwa u wikinga (Jarl i Konung tak samo).
 const VIKING_NAMES: Dictionary[int, String] = {
@@ -12,11 +12,15 @@ const VIKING_NAMES: Dictionary[int, String] = {
 const MIESZKO_NAMES: Dictionary[int, String] = {
 	BuildingTypes.Kind.MANOR: "Palatium",
 }
+const JAN_NAMES: Dictionary[int, String] = {
+	BuildingTypes.Kind.MANOR: "Pałac",
+}
 ## Władca → jego nazwy budynków; kto nie ma tu wpisu, ma zwykłe.
 const RULER_NAMES: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_NAMES,
 	Rulers.KONUNG: VIKING_NAMES,
 	Rulers.MIESZKO: MIESZKO_NAMES,
+	Rulers.JAN: JAN_NAMES,
 }
 ## Skróty nazw, które nie mieszczą się na kafelku budowy.
 const VIKING_SHORT_NAMES: Dictionary[int, String] = {
