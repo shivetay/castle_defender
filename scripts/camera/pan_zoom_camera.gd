@@ -3,7 +3,8 @@ extends Camera2D
 ## Kamera widoku zamku: przeciągnięcie jednym palcem przesuwa, szczypanie zmienia zoom
 ## (0,5×, 1×, 2×), kółko myszy działa jak szczypanie. Pozycja jest zawsze w całych pikselach
 ## świata (przy 0,5× w parzystych, żeby piksel ekranu trafiał zawsze w ten sam piksel świata), a kamera
-## nie wychodzi poza mapę. Krótkie dotknięcie bez ruchu emituje `tapped`.
+## nie wychodzi poza mapę; wyjątek to pas pod dolnym panelem Ataku i Obrony (`bottom_inset`).
+## Krótkie dotknięcie bez ruchu emituje `tapped`.
 ## 0,5× to wyjątek od zasady ostrych pikseli (decyzja właściciela po teście na telefonie): widać
 ## 4× więcej zamku, ale co drugi piksel grafiki znika.
 @warning_ignore_start("integer_division")
@@ -21,6 +22,14 @@ var world_size := Vector2i(512, 512)
 var zoom_level := 100
 ## Rozmiar widoku podany z zewnątrz (testy bez drzewa sceny). Zero oznacza rozmiar viewportu.
 var view_size_override := Vector2.ZERO
+## Ile px ekranu od dołu zasłania panel (Atak, Obrona): o tyle kamera wyjeżdża za dolną krawędź mapy, żeby
+## ostatnie rzędy kratek dało się wysunąć nad panel. Zero: kamera staje na krawędzi mapy.
+var bottom_inset := 0.0:
+	set(value):
+		if value == bottom_inset:
+			return
+		bottom_inset = value
+		_apply()
 
 var _center := Vector2.ZERO
 var _touches: Dictionary[int, Vector2] = {}
@@ -86,9 +95,11 @@ static func step_zoom(level: int, dir: int) -> int:
 	return ZOOMS[i]
 
 
-## Środek widoku przycięty tak, żeby kamera nie pokazywała nic poza mapą. Gdy mapa jest
-## mniejsza niż widok w danej osi, kamera staje na jej środku.
-static func clamp_center(center: Vector2, view: Vector2, level: int, world: Vector2i) -> Vector2i:
+## Środek widoku przycięty tak, żeby kamera poza pasem `bottom` nie pokazywała nic poza mapą. Gdy mapa jest
+## mniejsza niż widok w danej osi, kamera staje na jej środku. `bottom` px ekranu od dołu zasłania panel
+## (bottom_inset): granica dolna schodzi o ten pas niżej, więc dół mapy da się wysunąć nad panel.
+static func clamp_center(center: Vector2, view: Vector2, level: int, map_size: Vector2i, bottom: float = 0.0) -> Vector2i:
+	var world := map_size + Vector2i(0, ceili(bottom / scale_of(level)))
 	var half := view / scale_of(level) * 0.5
 	# przy pomniejszeniu krok środka to tyle pikseli świata, ile mieści się w pikselu ekranu
 	var step := maxi(1, 100 / level)
@@ -187,7 +198,7 @@ func _view_size() -> Vector2:
 
 
 func _apply() -> void:
-	var c := clamp_center(_center, _view_size(), zoom_level, world_size)
+	var c := clamp_center(_center, _view_size(), zoom_level, world_size, bottom_inset)
 	# akumulator też się przycina, żeby po dojechaniu do krawędzi kamera od razu ruszała z powrotem;
 	# okno to pół kroku środka (przy 0,5× krok to 2 px), inaczej drobne ruchy nie przesuwają kamery
 	var h := maxi(1, 100 / zoom_level) * 0.5
