@@ -151,7 +151,7 @@ select throws_ok($$select pg_temp.push('00000000-0000-0000-0000-0000000816d1', '
 select pg_temp.as_player('00000000-0000-0000-0000-0000000816a1');
 select throws_ok($$select pg_temp.push('00000000-0000-0000-0000-0000000816a1', 'wodz')$$, 'PT422', 'ruler_locked',
   'zapis z władcą spoza wyboru odrzucony');
-select lives_ok($$select pg_temp.push('00000000-0000-0000-0000-0000000816a1', 'mieszko')$$,
+select lives_ok($$select pg_temp.push('00000000-0000-0000-0000-0000000816a1', 'dawny')$$,
   'starszy, nieznany identyfikator przechodzi jak dotąd');
 
 -- ---- RLS i uprawnienia ----

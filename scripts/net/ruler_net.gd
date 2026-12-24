@@ -5,7 +5,8 @@ extends RefCounted
 ## Odpowiedź jest niezaufana: nieznane identyfikatory władców i liczby spoza zakresu odpadają.
 ## Draft top 4 ma rodzaj nagrody (#826, ADR 0115): władcy sezonowi (`ruler`) albo unikalni generałowie (`general`,
 ## warianty to rodzaje Generals.UNIQUE zapisane tekstem, np. "12").
-## Wikingowie (#1212, ADR 0192): posiadani władcy na jeden zamek, do wyboru tylko bez zamku na serwerze.
+## Władcy ze stylem (wikingowie #1212, ADR 0192; Mieszko I i Jan III #1351, ADR 0238): posiadani władcy na jeden zamek, do
+## wyboru tylko bez zamku na serwerze. Pole `vikings` nazywa się jak klucz odpowiedzi, ale niesie ich wszystkich.
 
 const PATH := "/functions/v1/rulers"
 const KIND_RULER := "ruler"
@@ -50,11 +51,11 @@ class State:
 	var season := 0
 	## Wybór na sezon; pusty, gdy gracz jeszcze nie wybrał.
 	var chosen := ""
-	## Posiadani wikingowie (Rulers.VIKINGS), także bez sezonu.
+	## Posiadani władcy ze stylem (Rulers.CASTLE_RULERS), także bez sezonu.
 	var vikings: Array[String] = []
-	## Władca wybrany do obecnego zamku (wiking, a po cofnięciu Kasztelan); pusty: obowiązuje wybór na sezon.
+	## Władca wybrany do obecnego zamku (władca ze stylem, a po cofnięciu Kasztelan); pusty: obowiązuje wybór na sezon.
 	var castle := ""
-	## Czy gracz nie ma zamku na serwerze (wikinga można wybrać).
+	## Czy gracz nie ma zamku na serwerze (władcę ze stylem można wybrać).
 	var new_castle := false
 	## Draft, w którym gracz jest (ostatni rozliczony sezon, miejsce w top 4).
 	var has_draft := false
@@ -70,20 +71,20 @@ class State:
 		return now_s + maxi(0, ticks_ms - received_ms) / 1000
 
 	## Czy gracz może jeszcze wybrać władcę na sezon: sezon jest, wyboru nie ma, a jest kogo wybrać poza Kasztelanem.
-	## W trakcie zamku wikinga wybór na sezon czeka (`castle_running`).
+	## W trakcie zamku władcy ze stylem wybór na sezon czeka (`castle_running`).
 	func can_choose() -> bool:
 		return season > 0 and chosen.is_empty() and not usable.is_empty() and (new_castle or castle.is_empty())
 
-	## Wikingowie do wyboru do nowego zamku; pusto w trakcie zamku.
+	## Władcy ze stylem do wyboru do nowego zamku; pusto w trakcie zamku.
 	func viking_choices() -> Array[String]:
 		var none: Array[String] = []
 		return vikings if new_castle else none
 
-	## Władca, którego gracz ma bez wikinga: wybór na sezon albo Kasztelan.
+	## Władca, którego gracz ma bez władcy ze stylem: wybór na sezon albo Kasztelan.
 	func base_ruler() -> String:
 		return chosen if Rulers.is_known(chosen) else Rulers.DEFAULT
 
-	## Władcy na ekranie po „Zacznij od nowa”: ten, którego gracz ma i tak, a za nim wikingowie.
+	## Władcy na ekranie po „Zacznij od nowa”: ten, którego gracz ma i tak, a za nim władcy ze stylem.
 	func new_castle_choices() -> Array[String]:
 		var out: Array[String] = [base_ruler()]
 		out.append_array(viking_choices())
@@ -99,7 +100,7 @@ class State:
 			new_castle = true
 			castle = ""
 
-	## Władcy do wyboru po kolei: Kasztelan, a za nim odblokowani przed startem sezonu. Wikingów tu na razie nie ma
+	## Władcy do wyboru po kolei: Kasztelan, a za nim odblokowani przed startem sezonu. Władców ze stylem tu na razie nie ma
 	## (decyzja właścicielki, #1212): wybiera się ich tylko po „Zacznij od nowa” (`new_castle_choices`).
 	func choices() -> Array[String]:
 		var out: Array[String] = [Rulers.DEFAULT]
@@ -238,7 +239,7 @@ static func parse_state(data: Variant, ticks_ms: int = 0) -> State:
 	s.chosen = chosen if s.season > 0 and Rulers.is_known(chosen) else ""
 	raw = d.get("vikings")
 	if raw is Array:
-		for id in Rulers.VIKINGS:
+		for id in Rulers.CASTLE_RULERS:
 			if (raw as Array).has(id):
 				s.vikings.append(id)
 	var castle_ruler := str(d.get("castle")) if d.get("castle") is String else ""

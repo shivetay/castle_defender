@@ -3,6 +3,8 @@ extends RefCounted
 ## Zestawy portretu władcy (#60, ADR 0157): gotowa całość z kształtu i koloru tarczy za portretem oraz ramki
 ## portretu. Id 0..5 to zestawy ligowe (0 Drewniana..5 Cesarska), id 6..15 zestawy ze sklepu (#1069, ADR 0159).
 ## Id 16 i 17 to zestawy wikingów (#1212, ADR 0192): okrągła tarcza z umbem przy dolnym brzegu i ramka z plecionki.
+## Id 18 i 19 to zestawy Mieszka i Jana (#1352, ADR 0238): migdałowa tarcza w bieli i czerwieni ze złotym umbem i kartusz
+## barokowy w karmazynie i złocie z małą tarczką.
 ## Inne id (przyszłe) i -1 rysują się jak bez zestawu: tarcza PixelUi.crest w kolorach epoki i zwykły portret.
 ## Tarcza ma obrys SHADOW i listwę materiału epoki (PixelUi.frame_ramp), pole w kolorach ligi (Palette.LEAGUES
 ## i LEAGUE_SHADES). Ramka zastępuje złoty pierścień portretu tonami ligi, z sękami, blokami, nitami, rombami
@@ -26,8 +28,12 @@ const SHOP_NAMES: Array[String] = ["Jaskółczy ogon, czerwień", "Trzy szpice, 
 ## Zestawy wikingów: id VIKING_FIRST + pozycja w Rulers.VIKINGS, gracz dostaje je razem z władcą.
 const VIKING_FIRST := SHOP_FIRST + SHOP_COUNT
 const VIKING_NAMES: Array[String] = ["Okrągła tarcza Jarla", "Okrągła tarcza Konunga"]
+## Zestawy Mieszka i Jana, też razem z władcą. Zestaw władcy ma id VIKING_FIRST + pozycja w Rulers.CASTLE_RULERS.
+const MIESZKO_SET := VIKING_FIRST + 2
+const JAN_SET := MIESZKO_SET + 1
+const POLISH_NAMES: Array[String] = ["Tarcza Mieszka", "Kartusz Jana"]
 ## Ile zestawów umie narysować klient.
-const TOTAL := VIKING_FIRST + 2
+const TOTAL := JAN_SET + 1
 ## Ramka z plecionki: liczba odcinków pierścienia (trzy tony na zmianę).
 const BRAID := 24
 ## Klinów na okrągłej tarczy i nitów na jej obręczy.
@@ -56,7 +62,17 @@ static func is_shop(set_id: int) -> bool:
 
 ## Czy `set_id` to zestaw wikinga.
 static func is_viking(set_id: int) -> bool:
-	return set_id >= VIKING_FIRST and set_id < TOTAL
+	return set_id >= VIKING_FIRST and set_id < MIESZKO_SET
+
+
+## Czy `set_id` to zestaw Mieszka albo Jana.
+static func is_polish(set_id: int) -> bool:
+	return set_id == MIESZKO_SET or set_id == JAN_SET
+
+
+## Czy `set_id` przychodzi tylko z władcą na jeden zamek, więc nie jest towarem.
+static func comes_with_ruler(set_id: int) -> bool:
+	return is_viking(set_id) or is_polish(set_id)
 
 
 ## Kształt zestawu ze sklepu: 0 Jaskółczy ogon, 1 Trzy szpice, 2 Drobne zęby, 3 Rozdarta płachta, 4 Trzy języki.
@@ -69,12 +85,16 @@ static func split_field(set_id: int) -> bool:
 	return is_shop(set_id) and set_id >= SHOP_FIRST + SHOP_SHAPES
 
 
-## Kolory zestawu `set_id` (valid) [jasny, ciemny]: tony ligi, barwa zestawu ze sklepu albo barwy wikinga.
+## Kolory zestawu `set_id` (valid) [jasny, ciemny]: tony ligi, barwa zestawu ze sklepu albo barwy władcy.
 static func colors(set_id: int) -> Array[Color]:
 	if set_id == VIKING_FIRST:
 		return [Palette.ACCENT, Palette.SHADOW]
 	if is_viking(set_id):
 		return [Palette.THATCH[2], Palette.AGE_II_ACCENT]
+	if set_id == MIESZKO_SET:
+		return [Palette.INK, Palette.ACCENT]
+	if set_id == JAN_SET:
+		return [Palette.THATCH[2], Palette.AGE_III_ACCENT]
 	if is_shop(set_id):
 		var shape := shop_shape(set_id)
 		return [Palette.SHOP_SET_TINCTURES[shape], Palette.SHOP_SET_TINCTURE_SHADES[shape]]
@@ -106,6 +126,8 @@ static func inside(set_id: int, x: int, y: int, w: int, h: int) -> bool:
 		return y + 0.5 <= h * (1.0 - shop_cut(shop_shape(set_id), (x + 0.5) / w))
 	if is_viking(set_id):
 		return Vector2(x, y).distance_to(_round_center(w, h)) <= w / 2.0
+	if is_polish(set_id):
+		return _inside_polish(set_id, absf((x + 0.5) / w * 2.0 - 1.0), (y + 0.5) / h)
 	var fx := (x + 0.5) / w * 2.0 - 1.0
 	var fy := (y + 0.5) / h
 	var ax := absf(fx)
@@ -130,6 +152,22 @@ static func inside(set_id: int, x: int, y: int, w: int, h: int) -> bool:
 	return classic
 
 
+## Czy punkt tarczy Mieszka albo Jana leży w środku: `ax` to odległość od osi (0..1), `fy` wysokość od góry (0..1).
+static func _inside_polish(set_id: int, ax: float, fy: float) -> bool:
+	if set_id == MIESZKO_SET:  # migdał: okrągła góra i długie ostrze
+		if fy < 0.38:
+			return ax * ax + pow((0.38 - fy) / 0.40, 2.0) <= 1.0
+		return ax <= 1.0 - pow((fy - 0.38) / 0.62, 1.7)
+	# kartusz: zwinięte rogi, wcięte boki, okrągły dół
+	if fy < 0.10:
+		return ax < 0.30 or (ax > 0.62 and ax < 0.96)
+	if fy < 0.24:
+		return true
+	if fy < 0.62:
+		return ax <= 0.90 + 0.10 * absf((fy - 0.43) / 0.19)
+	return ax * ax + pow((fy - 0.62) / 0.38, 2.0) <= 1.0
+
+
 ## Odległość piksela od brzegu tarczy (1 = brzeg), najwyżej 4.
 static func _depth(set_id: int, x: int, y: int, w: int, h: int) -> int:
 	for d in range(1, 4):
@@ -145,6 +183,8 @@ static func _depth(set_id: int, x: int, y: int, w: int, h: int) -> int:
 static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
 	if is_viking(set_id):
 		return _round_shield(set_id, size)
+	if is_polish(set_id):
+		return _polish_shield(set_id, size)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var c := PixelUi.frame_ramp(age)
 	for y in size.y:
@@ -163,6 +203,52 @@ static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
 				col = field_color(set_id, x, size.x)
 			img.set_pixel(x, y, col)
 	return img
+
+
+## Tarcza Mieszka albo Jana: obrys, okucie (stal albo złoto) i pole dzielone w słup. Nie zależy od epoki.
+static func _polish_shield(set_id: int, size: Vector2i) -> Image:
+	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var rim: Array[Color] = [Palette.GREY_STONE[3], Palette.GREY_STONE[1]]
+	if set_id == JAN_SET:
+		rim = [Palette.THATCH[2], Palette.THATCH[0]]
+	for y in size.y:
+		for x in size.x:
+			if not inside(set_id, x, y, size.x, size.y):
+				continue
+			var d := _depth(set_id, x, y, size.x, size.y)
+			var col := Palette.SHADOW
+			if d == 2 or d == 3:
+				col = rim[d - 2]
+			elif d > 3:
+				col = _mieszko_field(x, y, size) if set_id == MIESZKO_SET else _jan_field(x, y, size)
+			img.set_pixel(x, y, col)
+	return img
+
+
+## Pole tarczy Mieszka: biała i czerwona połowa z desek, złota listwa na osi i umbo widoczne pod portretem.
+static func _mieszko_field(x: int, y: int, size: Vector2i) -> Color:
+	var big := size.x >= ROUND_BIG
+	var boss := Vector2(x + 0.5 - size.x / 2.0, y - size.y * 0.80)
+	var r := 4.6 if big else 2.6
+	if boss.length() < r:
+		if boss.length() > r - 1.0:
+			return Palette.SHADOW
+		return Palette.THATCH[2] if boss.x + boss.y < 0.0 else Palette.THATCH[1]
+	if absf(boss.x) < 1.0:
+		return Palette.THATCH[1]
+	var white := x < size.x / 2
+	if big and x % 6 == 2:
+		return Palette.STONE[2] if white else Palette.ROOF_TILE_RED[2]
+	return Palette.INK if white else Palette.ACCENT
+
+
+## Pole kartusza Jana: karmazyn jasny i ciemny, a pod portretem mała tarczka w złotej ramce.
+static func _jan_field(x: int, y: int, size: Vector2i) -> Color:
+	var half := Vector2(6, 5) if size.x >= ROUND_BIG else Vector2(3, 3)
+	var at := Vector2(absf(x + 0.5 - size.x / 2.0), absf(y - size.y * 0.86))
+	if at.x < half.x and at.y < half.y:
+		return Palette.THATCH[2] if at.x > half.x - 1.0 or at.y > half.y - 1.0 else Palette.AGE_V_ACCENT
+	return Palette.AGE_III_ACCENT if x < size.x / 2 else Palette.ROOF_TILE_RED[1]
 
 
 ## Środek okrągłej tarczy w prostokącie w×h: tarcza na całą szerokość stoi przy dolnym brzegu.
@@ -259,7 +345,7 @@ static func draw_shield(ci: CanvasItem, r: Rect2, set_id: int, age: int) -> void
 ## Ramka zestawu `set_id` na portrecie PortraitArt.SIZE: obrys SHADOW, pierścień w tonach zestawu i ozdoby ligi.
 ## Zestaw ze sklepu nie ma ozdób: A ma pierścień ze światłem z lewej góry, B z 8 odcinków bieli i barwy.
 static func frame(img: Image, set_id: int) -> void:
-	if is_viking(set_id):
+	if comes_with_ruler(set_id):
 		_braid_frame(img, set_id)
 		return
 	var tones := colors(set_id)
@@ -306,11 +392,17 @@ static func frame(img: Image, set_id: int) -> void:
 		img.set_pixelv(s, stud)
 
 
-## Ramka wikinga: obrys, pierścień z trzech tonów na zmianę jak plecionka i guz na każdym skosie.
+## Ramka zestawu władcy na jeden zamek: obrys, pierścień z trzech tonów na zmianę jak plecionka i guz na każdym skosie.
 static func _braid_frame(img: Image, set_id: int) -> void:
 	var strands: Array[Color] = [Palette.ACCENT, Palette.STONE[2], Palette.ROOF_TILE_RED[0]]
 	var stud := Palette.STONE[2]
-	if set_id != VIKING_FIRST:
+	if set_id == MIESZKO_SET:
+		strands = [Palette.THATCH[1], Palette.ACCENT, Palette.THATCH[2]]
+		stud = Palette.THATCH[2]
+	elif set_id == JAN_SET:
+		strands = [Palette.THATCH[2], Palette.THATCH[1], Palette.AGE_III_ACCENT]
+		stud = Palette.INK
+	elif set_id != VIKING_FIRST:
 		strands = [Palette.THATCH[2], Palette.INK, Palette.AGE_II_ACCENT]
 		stud = Palette.THATCH[2]
 	var c := (PortraitArt.SIZE - 1) / 2.0
@@ -326,18 +418,19 @@ static func _braid_frame(img: Image, set_id: int) -> void:
 		img.set_pixelv(s, stud)
 
 
-## Portret władcy `ruler_id` z ramką zestawu `set_id` (valid).
-static func portrait_image(ruler_id: String, set_id: int) -> Image:
-	var img := PortraitArt.ruler_image(ruler_id)
+## Portret władcy `ruler_id` w wariancie `variant` z ramką zestawu `set_id` (valid).
+static func portrait_image(ruler_id: String, set_id: int, variant: int = 0) -> Image:
+	var img := PortraitArt.ruler_image(ruler_id, variant)
 	frame(img, set_id)
 	return img
 
 
 ## Portret władcy do rysowania: z ramką zestawu `set_id`, a gdy klient go nie zna, zwykły (PortraitArt).
-static func portrait_texture(ruler_id: String, set_id: int) -> ImageTexture:
+static func portrait_texture(ruler_id: String, set_id: int, variant: int = 0) -> ImageTexture:
 	if not valid(set_id):
-		return PortraitArt.ruler_texture(ruler_id)
-	var key := "%s:%d" % [ruler_id, set_id]
+		return PortraitArt.ruler_texture(ruler_id, variant)
+	var v := PortraitArt.known_variant(ruler_id, variant)
+	var key := "%s:%d:%d" % [ruler_id, set_id, v]
 	if not _portraits.has(key):
-		_portraits[key] = ImageTexture.create_from_image(portrait_image(ruler_id, set_id))
+		_portraits[key] = ImageTexture.create_from_image(portrait_image(ruler_id, set_id, v))
 	return _portraits[key]

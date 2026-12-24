@@ -58,11 +58,12 @@ insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000001211f1');
 
 -- ---- posiadanie ----
-select results_eq($$select item::int, name_pl, obtained from public.cosmetic_items where kind = 'ruler' order by item$$,
+select results_eq($$select item::int, name_pl, obtained from public.cosmetic_items where kind = 'ruler' and subcategory = 'Wikingowie'
+    order by item$$,
   $$values (0, 'Jarl', '{admin,cash}'::text[]), (1, 'Konung', '{admin,cash}'::text[])$$,
   'katalog: Jarl i Konung od admina albo za pieniądze');
 select is(private.viking_ruler_ids(), (select array_agg(lower(name_pl) order by item) from public.cosmetic_items
-  where kind = 'ruler'), 'kolejność identyfikatorów zgodna z id w katalogu');
+  where kind = 'ruler' and subcategory = 'Wikingowie'), 'kolejność identyfikatorów zgodna z id w katalogu');
 insert into public.shop_groups (name, sort_order, active) values ('Test 1211', 1, true);
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, cosmetic_kind, cosmetic_item, price_gold,
     cooldown_minutes) select id, 1, 'Jarl', 8, 'ruler', 0, 100, 60 from public.shop_groups where name = 'Test 1211'$$,

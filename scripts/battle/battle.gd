@@ -339,9 +339,10 @@ var generals: Dictionary[int, Generals.General] = {}
 ## w create_squads, atakujący przez set_ruler_perk. Perki ataku działają tylko u atakującego, a obrony
 ## tylko u obrońcy.
 var ruler_perks: Dictionary[int, int] = {}
-## Władcy z perkiem wrodzonym (#872, #1213, Rulers.has_innate): strona → identyfikator. Obrońca dostaje władcę z siatki
+## Władcy z perkiem wrodzonym (#872, #1213, #1353, Rulers.has_innate): strona → identyfikator. Obrońca dostaje władcę z siatki
 ## zamku (BuildGrid.ruler) w create_squads, atakujący przez set_ruler. Starosta i Komes działają w obronie, Wódz w ataku,
-## Jarl przyspiesza atak i osłabia własne mury, a Konung działa po obu stronach.
+## Jarl przyspiesza atak i osłabia własne mury, Mieszko wzmacnia piechotę obrony i obniża morale ataku, a Konung
+## i Jan działają po obu stronach.
 var rulers: Dictionary[int, String] = {}
 ## Doktryny zamków (#107, CastleDoctrine.Doctrine): strona → doktryna. Obrońca dostaje ją z siatki zamku
 ## (BuildGrid.doctrine) w create_squads, atakujący przez set_doctrine. Rycerska działa tylko u atakującego,
@@ -705,10 +706,10 @@ func set_ruler_perk(side: int, perk: int) -> void:
 		add_side_morale(side, morale_bonus)  # Charyzma (#644): +10 morale oddziałów ataku
 
 
-## Władca atakującego z perkiem wrodzonym (#872, #1213, Rulers.has_innate; z serwera przy ataku na gracza,
+## Władca atakującego z perkiem wrodzonym (#872, #1213, #1353, Rulers.has_innate; z serwera przy ataku na gracza,
 ## z profilu przy ataku na bota).
 ## Wołać po create i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Wódz od razu daje oddziałom ataku
-## +10 morale. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
+## +10 morale, a Mieszko -5. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
 func set_ruler(side: int, id: String) -> void:
 	if side != Side.ATTACKER or not Rulers.has_innate(id) or rulers.has(side):
 		return
@@ -2647,7 +2648,7 @@ func unit_damage(f: Fighter, enemy: Fighter) -> int:
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.SHIELD_MASTER_ARROW_PERCENT / 100  # Mistrz tarcz (#826): Tarczownik od strzał
 	if ranged:
-		dmg = Rulers.arrow_damage(dmg, enemy.unit, ruler_of(enemy.side))  # Konung (#1213): ciężka piechota od strzał
+		dmg = _ruler_arrow_damage(enemy, dmg)
 	if ranged and not BattleConfig.GRENADE_UNITS.has(f.unit):
 		dmg = exposed_damage(enemy, dmg)  # Stok (#1085) i fosa wodna (#1271): strzały i kule, nie granaty
 	dmg = _innate_damage(f, _age_six_general(f, _cavalry_colonel(f, _wagon_hetman(f, _bow_master(f, _crossbow_master(f, dmg))))))
@@ -2715,9 +2716,16 @@ func _age_six_general(f: Fighter, dmg: int) -> int:
 	return dmg
 
 
-## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213: klasa strzelecka -10%, jednostki i budynki).
+## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213: klasa strzelecka -10%,
+## Jan i Mieszko, #1353: piechota), w jednostki i budynki.
 func _innate_damage(f: Fighter, dmg: int) -> int:
-	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side))
+	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side), f.side == Side.DEFENDER)
+
+
+## Perk wrodzony władcy strony `target` w obrażeniach od strzały albo kuli, także z wieży (Konung, #1213: ciężka piechota,
+## Jan, #1353: konnica w ataku).
+func _ruler_arrow_damage(target: Fighter, dmg: int) -> int:
+	return Rulers.arrow_damage(dmg, target.unit, ruler_of(target.side), target.side == Side.ATTACKER and _mounted(target))
 
 
 ## Mistrz oblężniczy (#789): artyleria strony, którą dowodzi, bije umocnienia (fortification) o SIEGE_MASTER_PERCENT%
@@ -6047,7 +6055,7 @@ func _tower_act(s: Structure) -> void:
 	if general_perk(best.side, Generals.Perk.CAREFUL):
 		@warning_ignore("integer_division")
 		dmg = dmg * Generals.CAREFUL_ARROW_PERCENT / 100  # Ostrożny (#31): wieże też strzelają strzałami
-	dmg = Rulers.arrow_damage(dmg, best.unit, ruler_of(best.side))  # Konung (#1213), jak Ostrożny bez dział
+	dmg = _ruler_arrow_damage(best, dmg)  # jak Ostrożny bez dział
 	dmg = crossfire_damage(s, dmg)  # O17 (#959): Bastion bije mocniej
 	dmg = exposed_damage(best, mantlet_damage(best, dmg))  # Kot (#105): wieża strzela strzałami; Stok (#1085)
 	_hurt(best, _roll(dmg, _tower_percent(s)))
