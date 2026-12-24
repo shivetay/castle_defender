@@ -171,7 +171,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
-- Cena Mieszka I i Jana III w Google Play (#270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): do ustalenia przed sprzedażą.
+- Ceny czterech ofert Mieszka I i Jana III w Google Play, w tym niższa cena drugiego portretu (#270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): do ustalenia przed sprzedażą.
 - Cena Jarla i Konunga w Google Play (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]): do ustalenia przed sprzedażą.
 - [ ] Łup złota z PvP i jego limity: [[Ekonomia i złoto]].
 

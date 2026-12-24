@@ -36,15 +36,16 @@ tytułach. Wariantów płci nadal nie ma.
 
 „Strzały” znaczą to samo co u Konunga: strzały i kule jednostek oraz strzały wież, bez dział na wieżach.
 
-**4. Portrety.** Każdy z nich ma dwa wyglądy do wyboru na ekranie „Wygląd władcy” (#1352):
+**4. Portrety.** Każdy z nich ma dwa portrety, które gracz posiada osobno (#1352):
 
-| Władca | Wygląd pierwszy (domyślny) | Wygląd drugi |
+| Władca | Portret A | Portret B |
 |---|---|---|
 | Mieszko I | złocony hełm z diademem, krótka broda, kolczuga i jasny płaszcz | długa broda i laska z krzyżem |
 | Jan III | korona, sumiaste wąsy, gronostajowy kołnierz i karmazynowy płaszcz | wieniec laurowy i łuskowa zbroja |
 
-Wybór jest jeden na konto (`player_showcase_picks.portrait_variant`), zapisuje go serwer i widzą go rywale. Inni władcy
-mają jeden portret.
+Portret to element katalogu (`ruler_portrait`). Pierwszy portret daje władcę, perk, tarczę i ozdobę, a drugi dokłada tylko
+siebie. Kto ma oba, przełącza je na ekranie „Wygląd władcy”. Wybór zapisuje serwer i widzą go rywale. Inni władcy mają jeden
+portret.
 
 **5. Dekoracje.** Mieszko: tarcza w kształcie migdała, biało-czerwona, ze złotym umbem, i skrzyżowane miecze. Jan: karmazynowy
 kartusz barokowy ze złotą listwą i małą tarczką oraz skrzydła husarskie. Bez czerwonego krzyża na bieli, bo to znak
@@ -75,8 +76,11 @@ i nazwy innych budynków się nie zmieniają.
 
 **9. Ostrokół zostaje.** Obaj budują wszystko. Zakaz ostrokołu z ADR 0192 dotyczy tylko wikingów.
 
-**10. Sprzedaż** jak w ADR 0192: prawdziwe pieniądze, dwa osobne, trwałe produkty, raz na konto, wybór tylko przy nowym
-zamku, zwrot zostawia Kasztelana. **Cena jest otwarta.** Do czasu oferty z panelu admina gracz ich nie widzi.
+**10. Sprzedaż** jak w ADR 0192: prawdziwe pieniądze, trwałe produkty, raz na konto, wybór tylko przy nowym zamku. Oferty są
+cztery: Mieszko A, Mieszko B, Jan A i Jan B. Każda daje władcę z tym samym perkiem, dekoracje i jeden portret. Kto ma już
+władcę, dostaje z drugiej oferty tylko portret, więc powinna kosztować go mniej. Zwrot zabiera kupiony portret, a władcę
+dopiero wtedy, gdy nie zostaje żaden; wtedy zamek dostaje Kasztelana. **Ceny są otwarte.** Do czasu ofert z panelu admina
+gracz ich nie widzi.
 
 **11. Balans.** Próg jak u wikingów: najwyżej 5 punktów procentowych wygranych ponad najlepszego władcę sezonowego, osobno
 w ataku i w obronie. Osobno liczy się Jan z Evarem i z Jaroszem oraz Mieszko z perkiem Charyzma, który znosi jego minus.
@@ -87,7 +91,8 @@ w ataku i w obronie. Osobno liczy się Jan z Evarem i z Jaroszem oraz Mieszko z 
 - **Same tytuły jak dotąd**: odrzucone z tego powodu.
 - **Jan: mocniejsza pierwsza szarża**: odrzucona, bo w epoce I nic nie daje.
 - **Jan: konnica +obrażenia**: odrzucone, sumuje się z Evarem i Jaroszem.
-- **Dwa portrety na władcę, wybiera gracz** (wybrana): właścicielka chce obu wersji z makiet.
+- **Dwa portrety na władcę, każdy w osobnej ofercie** (wybrana): właścicielka chce obu wersji z makiet i czterech ofert.
+- **Oba portrety razem z władcą**: odrzucone, bo wtedy są tylko dwie oferty.
 - **Tylko jeden portret, wersja A**: tak było w pierwszej wersji tej decyzji, zmienione przy #1352.
 - **Pełny styl we wszystkich epokach**: odrzucony. Pałac barokowy w epoce I i gród w epoce VI nie pasują do epok.
 - **Bez ostrokołu jak u wikingów**: odrzucone, nie ma powodu w stylu ani w balansie.
@@ -100,7 +105,7 @@ w ataku i w obronie. Osobno liczy się Jan z Evarem i z Jaroszem oraz Mieszko z 
   Sezonu 2.
 - Ryzyko „pay to win” jest takie samo jak u wikingów. Chronią minus perka, symulacje i udział wyborów w panelu admina.
 - Serwer: dwaj nowi władcy i ich dekoracje w katalogu, wybór przy nowym zamku i perk w ataku. Klient nie przyznaje władcy.
-  Jedyna nowa dana gracza to wybrany portret (0 albo 1) w wierszu wyborów Skarbca, kasowanym razem z kontem.
+  Nowe dane gracza to posiadane i wybrane portrety, kasowane razem z kontem.
 - Każda kolejna epoka i jednostka musi odpowiedzieć, jak wygląda u czterech władców ze stylem.
 
 ## Dotknięte notatki
