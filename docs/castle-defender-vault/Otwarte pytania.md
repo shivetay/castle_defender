@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Generałowie epoki VI (24.12.2026, #117): zwykli Marszałek (tempo ataku +10%, +10 morale, bez dodatkowego oddziału) i Komendant twierdzy, ze sklepu za złoto z gry Generał artylerii i Pułkownik gwardii; perk Sztab to +5% obrażeń jednostek strony zamiast aury (liczby tymczasowe). [[ADR/0239-generalowie-epoki-vi-i-perk-sztab|ADR 0239]].
 - Wojsko epoki VI (24.12.2026, #794): Intendentura skraca każde szkolenie o 30%, Ordre de bataille daje +1 oddział w każdej fali, a Chirurgia polowa zwraca 50% rannych bez sumowania ze Szpitalem (liczby tymczasowe). [[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura|ADR 0237]].
 - Boty epoki VI i fale z artylerią (24.12.2026, #1092): zamki 101–120 na poziomach 26–30 mają od pierwszego 6 Bastionów, Fosę wodną, Drogę krytą, Rawelin i Stok, a z poziomem 2–4 Kazamaty oraz po 1–3 Forty i Reduty; załoga ma O11, ale bez Prochowni strzelają tylko Reduty; fala epoki VI ma Działo 12-funtowe i Haubicę, a w nagrodzie saletrę (liczby tymczasowe). [[ADR/0236-boty-epoki-vi-i-fale-z-artyleria|ADR 0236]].
 - Inżynieria epoki VI (23.12.2026, #1090): Minier zakłada w 5 s minę 2000 obrażeń pod Kazamatą, Bastionem albo murem i ginie; Kontrminy niszczą ją jak podkop. Pontonier to pomocnik także machin, 20 s na kratkę mostu na Fosie zalewowej; machina czeka, ludzie nie (liczby tymczasowe). [[ADR/0235-minier-i-pontonier-mina-i-most|ADR 0235]].
