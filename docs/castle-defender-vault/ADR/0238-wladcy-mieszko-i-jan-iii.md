@@ -36,8 +36,15 @@ tytułach. Wariantów płci nadal nie ma.
 
 „Strzały” znaczą to samo co u Konunga: strzały i kule jednostek oraz strzały wież, bez dział na wieżach.
 
-**4. Portrety**, wariant A z makiet. Mieszko: złocony hełm z diademem, wąsy z krótką brodą, kolczuga i jasny płaszcz. Jan:
-korona, sumiaste wąsy, gronostajowy kołnierz i karmazynowy płaszcz.
+**4. Portrety.** Każdy z nich ma dwa wyglądy do wyboru na ekranie „Wygląd władcy” (#1352):
+
+| Władca | Wygląd pierwszy (domyślny) | Wygląd drugi |
+|---|---|---|
+| Mieszko I | złocony hełm z diademem, krótka broda, kolczuga i jasny płaszcz | długa broda i laska z krzyżem |
+| Jan III | korona, sumiaste wąsy, gronostajowy kołnierz i karmazynowy płaszcz | wieniec laurowy i łuskowa zbroja |
+
+Wybór jest jeden na konto (`player_showcase_picks.portrait_variant`), zapisuje go serwer i widzą go rywale. Inni władcy
+mają jeden portret.
 
 **5. Dekoracje.** Mieszko: tarcza w kształcie migdała, biało-czerwona, ze złotym umbem, i skrzyżowane miecze. Jan: karmazynowy
 kartusz barokowy ze złotą listwą i małą tarczką oraz skrzydła husarskie. Bez czerwonego krzyża na bieli, bo to znak
@@ -80,8 +87,8 @@ w ataku i w obronie. Osobno liczy się Jan z Evarem i z Jaroszem oraz Mieszko z 
 - **Same tytuły jak dotąd**: odrzucone z tego powodu.
 - **Jan: mocniejsza pierwsza szarża**: odrzucona, bo w epoce I nic nie daje.
 - **Jan: konnica +obrażenia**: odrzucone, sumuje się z Evarem i Jaroszem.
-- **Mieszko z długą brodą i krzyżem na lasce, Jan w wieńcu laurowym i łuskowej zbroi** (warianty B): odrzucone. Korona
-  odróżnia Jana od generałów.
+- **Dwa portrety na władcę, wybiera gracz** (wybrana): właścicielka chce obu wersji z makiet.
+- **Tylko jeden portret, wersja A**: tak było w pierwszej wersji tej decyzji, zmienione przy #1352.
 - **Pełny styl we wszystkich epokach**: odrzucony. Pałac barokowy w epoce I i gród w epoce VI nie pasują do epok.
 - **Bez ostrokołu jak u wikingów**: odrzucone, nie ma powodu w stylu ani w balansie.
 
@@ -93,7 +100,7 @@ w ataku i w obronie. Osobno liczy się Jan z Evarem i z Jaroszem oraz Mieszko z 
   Sezonu 2.
 - Ryzyko „pay to win” jest takie samo jak u wikingów. Chronią minus perka, symulacje i udział wyborów w panelu admina.
 - Serwer: dwaj nowi władcy i ich dekoracje w katalogu, wybór przy nowym zamku i perk w ataku. Klient nie przyznaje władcy.
-  Nowych rodzajów danych gracza nie ma, więc kasowanie z kontem działa jak dotąd.
+  Jedyna nowa dana gracza to wybrany portret (0 albo 1) w wierszu wyborów Skarbca, kasowanym razem z kontem.
 - Każda kolejna epoka i jednostka musi odpowiedzieć, jak wygląda u czterech władców ze stylem.
 
 ## Dotknięte notatki

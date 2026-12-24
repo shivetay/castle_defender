@@ -64,6 +64,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Druga para płatnych władców ze stylem (#270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]), jeszcze nie w grze. Zakup, wybór przy nowym zamku i zwrot jak u wikingów; cena jest otwarta.
 - Perki (TYMCZASOWE): Mieszko I „Cedynia” (lekka i ciężka piechota w obronie +10% obrażeń, oddziały ataku −10 morale na start), Jan III „Odsiecz” (konnica w ataku −15% obrażeń od strzał, własna ciężka piechota −10% obrażeń w ataku i w obronie).
 - Nazwy u Mieszka: Topornik to Woj, Jeździec Konny woj, Drużynnik Pancerny, Kopijnik Witeź, a Dwór Palatium. U Jana: Drab to Wybraniec, Muszkieter Janczar, Gwardzista z partyzaną Drabant, Rajtar Arkebuzer, a Dwór Pałac.
+- Portrety: każdy ma dwa do wyboru na ekranie „Wygląd władcy”, a wybór widzą rywale.
 - Budynki: pełny styl Mieszka w epokach I–III, Jana w epokach IV–VI, w pozostałych tylko akcenty. Obaj budują ostrokół.
 
 ## Nagroda top 4 sezonu
