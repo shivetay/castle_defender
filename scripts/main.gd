@@ -1281,9 +1281,21 @@ func _process(delta: float) -> void:
 	if not queue.orders.is_empty() and _selected_id != 0:
 		_refresh_card()
 	_place_preview_controls()
+	_fit_camera()
 	if _shows_build_grid() != _grid_shown:
 		_grid_shown = not _grid_shown
 		queue_redraw()
+
+
+## Dolny panel Ataku i Obrony zasłania dół mapy (obóz ataku, wielki zamek), więc kamera może tam zjechać niżej.
+func _fit_camera() -> void:
+	var view := get_viewport_rect().size
+	if attack_panel.visible:
+		camera.bottom_inset = AttackPanel.covered_height(view, planner.wave_count())
+	elif defense_panel.visible:
+		camera.bottom_inset = AttackPanel.covered_height(view)
+	else:
+		camera.bottom_inset = 0.0
 
 
 ## Siatka budowy nad terenem, pod budynkami: tryb budowy bez bitwy, nakładki i mapy celu.
@@ -2998,6 +3010,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	generals.set_attack(generals.attack_kind, defense.commander)
 	attack_panel.visible = true
 	hud.overlay = true
+	_fit_camera()
 	camera.look_at_world(Vector2(bot.grid.buildings[bot.objective].get_center() * TerrainMap.CELL))
 	# skład wybrał gracz na ekranie Skład wyprawy (#653, ADR 0063); pasek mówi, ilu zostaje w domu
 	var all := recruitment.attack_squads(defense.garrison_ids()).size()
@@ -4063,6 +4076,7 @@ func _on_defence_pressed() -> void:
 	defense_panel.recruitment = recruitment
 	defense_panel.open(defense, army, recruitment.defense_ids(), grid, grid.age())
 	hud.overlay = true
+	_fit_camera()
 	camera.look_at_world(Vector2(DefensePlan.keep_center(grid) * TerrainMap.CELL))
 	hud.message = Lang.t(DefensePanel.HINT)
 	queue_redraw()
