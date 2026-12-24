@@ -1,6 +1,6 @@
 extends TestCase
 ## Mieszko I i Jan III (#1351, ADR 0238): identyfikatory jak na serwerze, stan z Edge Function `rulers`, wybór do nowego
-## zamku jak u wikingów, a ostrokół, nazwy i budynki jak u Kasztelana. Perki dochodzą w #1353, wygląd w #1352.
+## zamku jak u wikingów, a ostrokół, nazwy i budynki jak u Kasztelana. Perki dochodzą w #1353, wygląd sprawdza `test_polish_looks.gd`.
 
 const NOW := 1_800_000_000
 const MIGRATION := "res://supabase/migrations/20270619100000_polish_rulers.sql"
@@ -27,21 +27,11 @@ func test_ids_match_server() -> bool:
 	return true
 
 
-## Bez perków aż do #1353: bitwa nie zna władcy, a opis nie obiecuje premii.
-func test_no_perk_yet() -> bool:
-	for id in OURS:
-		assert_eq(Rulers.innate_id(id), "", "%s bez perka w bitwie" % id)
-		assert_eq(Rulers.perk_text(id), Lang.t(Rulers.NO_PERKS), "%s: opis" % id)
-	return true
-
-
-## Zakaz ostrokołu, nazwy jednostek i budynków dotyczą tylko wikingów.
+## Zakaz ostrokołu dotyczy tylko wikingów; nazwy jednostek sprawdza `test_polish_units.gd`.
 func test_not_treated_as_vikings() -> bool:
 	for id in OURS:
 		for level: int in [1, 10, 11]:
 			assert_true(not Rulers.forbids(id, BuildingTypes.Kind.PALISADE, level), "%s stawia ostrokół %d" % [id, level])
-		for unit: int in UnitLook.VIKING_NAMES:
-			assert_true(not UnitLook.is_restyled(unit, id), "%s bez wikińskich nazw" % id)
 	assert_true(Rulers.forbids(Rulers.JARL, BuildingTypes.Kind.PALISADE, 1), "wiking dalej bez ostrokołu")
 	return true
 
@@ -68,13 +58,4 @@ func test_new_castle_screen() -> bool:
 		assert_true(p.needs_server(), "%s tylko z serwerem" % id)
 		assert_eq(SeasonRulerPanel.choose_hint(id), Lang.t(SeasonRulerPanel.CHOOSE_HINT_CASTLE), "%s: podpowiedź" % id)
 	p.free()
-	return true
-
-
-## Sam Mieszko albo Jan nie pokazuje w Wiki hasła o wikingach.
-func test_no_viking_entry_in_wiki() -> bool:
-	var plain := WikiText.entries(WikiText.Section.CLASSES).size()
-	assert_eq(WikiText.entries(WikiText.Section.CLASSES, OURS).size(), plain, "bez hasła Wikingowie")
-	assert_eq(WikiText.entries(WikiText.Section.CLASSES, [Rulers.JAN, Rulers.JARL] as Array[String]).size(), plain + 1,
-			"z Jarlem hasło jest")
 	return true

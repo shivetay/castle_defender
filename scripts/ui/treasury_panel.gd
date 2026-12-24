@@ -540,7 +540,7 @@ func _draw_item(r: Rect2, i: int) -> void:
 ## Portret władcy `ruler` na tarczy `crest` w zestawie `set_id` (PortraitSets; -1 bez zestawu).
 func _draw_ruler(crest: Rect2, ruler: String, set_id: int) -> void:
 	PortraitSets.draw_shield(self, crest, set_id, PixelUi.theme_age)
-	draw_texture(PortraitSets.portrait_texture(ruler, set_id), crest.position + CREST_PAD)
+	draw_texture(PortraitSets.portrait_texture(ruler, set_id, state.variant(ruler)), crest.position + CREST_PAD)
 
 
 ## Proporzec jednostki dziedzictwa w kolorze ligi `league` (jak na Donżonie, BuildingArt.draw_veteran_banner):

@@ -21,7 +21,8 @@ const LEGEND := {
 ## Wojewoda w hełmie ze złotą opaską i nosalem, w kolczudze i czerwonym płaszczu, z buławą po prawej; Starosta
 ## w niebieskim kołpaku z piórem i futrzanym otokiem, z wąsem, w zielonym żupanie ze złotym łańcuchem; Komes ze złotą
 ## opaską na długich włosach, z wąsem, w czerwonym płaszczu spiętym złotą fibulą; Wódz w kapturze z wilczej skóry
-## z uszami, z czerwonymi pasami barwy pod oczami i w futrze na ramionach.
+## z uszami, z czerwonymi pasami barwy pod oczami i w futrze na ramionach. Mieszko I (#1352) w złoconym hełmie
+## z nosalem i białym płaszczu, Jan III w koronie, z sumiastym wąsem i w karmazynowej delii.
 const PATTERNS := {
 	Rulers.DEFAULT: [
 		"......................",
@@ -190,6 +191,108 @@ const PATTERNS := {
 		".KVVKKBbKxTyyKbBKKVVK.",
 		".KVVvvKKvKyyKvKKvvVVK.",
 	],
+	Rulers.MIESZKO: [
+		"......................",
+		"..........KK..........",
+		".........KTyK.........",
+		"........KLTyMK........",
+		".......KLMTyMmK.......",
+		"......KLMMTyMMmK......",
+		"......KTTTTTTTyK......",
+		"......KyrTTvTryK......",
+		"......KSsKssKsSK......",
+		"......KssssSsssK......",
+		"......KsbbbbbbsK......",
+		"......KbbsKKsbbK......",
+		"......KbBbbbbBbK......",
+		".......KbBBBbbK.......",
+		"....KiiKKbbbbKKiiK....",
+		"...KiiiiKMmMmKiiIIK...",
+		"..KiiiiiKmMmMKiiiIIK..",
+		"..KiiiiiiKMmKiiiiIIK..",
+		".KiiiiiiiKKiiiiiiIIIK.",
+		".KiiiiiiiKTxKiiiiIIIK.",
+		".KiiiiiiiixTiiiiiIIIK.",
+		".KiiiiiiiixTiiiiiIIIK.",
+	],
+	Rulers.JAN: [
+		"......................",
+		"..........TT..........",
+		".......T.TrrT.T.......",
+		"......KTxTTTTxTK......",
+		"......KyTrTTvTyK......",
+		"......KbbbbbbbbK......",
+		"......KSsssssSsK......",
+		"......KsKssssKsK......",
+		"......KssssSsssK......",
+		".....KKsbbbbbbsKK.....",
+		".....KbbbsKKsbbbK.....",
+		"......KsssssssSK......",
+		"......KSsssssSSK......",
+		".......KSssssSK.......",
+		"....KKiiIKssKIiiKK....",
+		"...KiiKiiIKKIiiKiiK...",
+		"..KiKiiiKiIIiKiiiKiK..",
+		"..KrrKiiiKTTKiiiKrrK..",
+		".KRrrrKKKrTTrKKKrrrRK.",
+		".KRrrrrrrrxTrrrrrrrRK.",
+		".KRrrrrrrrTxrrrrrrrRK.",
+		".KRrrrrrrrxTrrrrrrrRK.",
+	],
+}
+
+## Drugi wygląd władcy (#1352, ADR 0238): `VARIANT_PATTERNS[id][w - 1]` to wzór wariantu `w`, a wariant 0 leży
+## w PATTERNS. Gracz wybiera go na ekranie „Wygląd władcy”. Mieszko z długą brodą i laską z krzyżem, Jan w wieńcu
+## laurowym i karacenie.
+const VARIANT_PATTERNS := {
+	Rulers.MIESZKO: [[
+		"......................",
+		"..........TT..........",
+		".........TTTT.........",
+		"........KKTTKK........",
+		".......KbbBBbbK...T...",
+		"......KTxTxTxTxK..T...",
+		"......KTTrTTvTyK.TTT..",
+		".....KbSsssssSsbK.T...",
+		".....KbsKsssKsSbK.T...",
+		".....KbssssSsssbK.T...",
+		".....KbsbbbbbbsbK.T...",
+		".....KbbbsKKsbbbK.T...",
+		".....KBbbbbbbbbBK.T...",
+		".....KBbBbbbbBbBK.T...",
+		"....KKKbbBBBBbbKKKT...",
+		"...KVVVKbbBBbbKvvvT...",
+		"..KVVvvvKKbbKKvvvvTK..",
+		"..KVvvvvxTKKTxvvvvvK..",
+		".KVVvvvvvxTTxvvvvvvvK.",
+		".KVVvvvvvxTTxvvvvvvvK.",
+		".KVVvvvvvxTTxvvvvvvvK.",
+		".KVVvvvvvxTTxvvvvvvvK.",
+	]],
+	Rulers.JAN: [[
+		"......................",
+		"......................",
+		"........KKKKKK........",
+		".......KSsssssK.......",
+		"......KCcCsscCcK......",
+		"......KcSssssScK......",
+		"......KsssssssSK......",
+		"......KssKssKssK.KKK..",
+		"......KssssSsssK.xTy..",
+		".....KKsbbbbbbsKKxTy..",
+		".....KbbbsKKsbbbK.y...",
+		"......KSssssssSK..y...",
+		".......KSssssSK...y...",
+		"........KSssSK....y...",
+		"....KKyyKKssKKyyKKy...",
+		"...KrrKTyTyyTyTKrry...",
+		"..KrrrKyTyTTyTyKrryK..",
+		"..KrrrKTyTyyTyTKrrrK..",
+		".KrrrrKyTyrryTyKrrrRK.",
+		".KrrrrKTyTyyTyTKrrrRK.",
+		".KrrrrKyTyTTyTyKrrrRK.",
+		".KrrrrKTyTyyTyTKrrrRK.",
+	]],
 }
 
 ## Legenda wzorów generałów: obrys, skóra, metal (m, M, L), broda (b, B), siwizna (g, G), futro (f, F),
@@ -835,6 +938,8 @@ const LOCKED_PATTERN: Array[String] = [
 static var seasonal_legend: Dictionary = _seasonal_legend()
 ## Legenda wikingów (#1212): legenda władców sezonowych, rude warkocze, skóra i morski płaszcz.
 static var viking_legend: Dictionary = _viking_legend()
+## Legendy Mieszka i Jana (#1352): legenda władców sezonowych i biel, u Jana też karmazyn.
+static var polish_legends: Dictionary = _polish_legends()
 
 ## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
 const GENERAL_KEY := "_general_%d"
@@ -844,16 +949,31 @@ const LOCKED_KEY := "_locked"
 static var _cache: Dictionary[String, ImageTexture] = {}
 
 
-## Obraz portretu: wzór w kole o średnicy SIZE, pierścień i obrys na brzegu, poza kołem przezroczysto.
-static func ruler_image(ruler_id: String) -> Image:
+## Ile wyglądów do wyboru ma władca `ruler_id`: 1, a z drugim wyglądem 2.
+static func variants(ruler_id: String) -> int:
+	return 1 + (VARIANT_PATTERNS[ruler_id] as Array).size() if VARIANT_PATTERNS.has(ruler_id) else 1
+
+
+## Wariant, który klient narysuje: `variant`, gdy władca go ma, inaczej 0.
+static func known_variant(ruler_id: String, variant: int) -> int:
+	return variant if variant > 0 and variant < variants(ruler_id) else 0
+
+
+## Obraz portretu w wariancie `variant` (nieznany: 0): wzór w kole o średnicy SIZE, pierścień i obrys na brzegu, poza
+## kołem przezroczysto.
+static func ruler_image(ruler_id: String, variant: int = 0) -> Image:
 	var id := ruler_id if PATTERNS.has(ruler_id) else Rulers.DEFAULT
-	return _circle(PATTERNS[id], ruler_legend(id), Palette.WATER[1], Palette.THATCH[1])
+	var v := known_variant(id, variant)
+	var rows: Array = PATTERNS[id] if v == 0 else VARIANT_PATTERNS[id][v - 1]
+	return _circle(rows, ruler_legend(id), Palette.WATER[1], Palette.THATCH[1])
 
 
 ## Znaki wzoru władcy `id` i ich kolory.
 static func ruler_legend(id: String) -> Dictionary:
 	if Rulers.is_viking(id):
 		return viking_legend
+	if polish_legends.has(id):
+		return polish_legends[id]
 	return seasonal_legend if Rulers.is_seasonal(id) else LEGEND
 
 
@@ -874,6 +994,15 @@ static func _viking_legend() -> Dictionary:
 	out["v"] = Palette.WATER[0]
 	out["V"] = Palette.AGE_II_ACCENT
 	return out
+
+
+static func _polish_legends() -> Dictionary:
+	var mieszko: Dictionary = _seasonal_legend()
+	mieszko["i"] = Palette.INK
+	mieszko["I"] = Palette.STONE[2]
+	var jan := mieszko.duplicate()
+	jan["r"] = Palette.AGE_III_ACCENT
+	return {Rulers.MIESZKO: mieszko, Rulers.JAN: jan}
 
 
 ## Portret generała `kind`: srebrny pierścień, tło według głównej specjalizacji. Unikalny (#826): złoty pierścień
@@ -912,10 +1041,12 @@ static func _circle(rows: Array, legend: Dictionary, back: Color, ring: Color) -
 	return img
 
 
-static func ruler_texture(ruler_id: String) -> ImageTexture:
-	if not _cache.has(ruler_id):
-		_cache[ruler_id] = ImageTexture.create_from_image(ruler_image(ruler_id))
-	return _cache[ruler_id]
+static func ruler_texture(ruler_id: String, variant: int = 0) -> ImageTexture:
+	var v := known_variant(ruler_id, variant)
+	var key := ruler_id if v == 0 else "%s:%d" % [ruler_id, v]
+	if not _cache.has(key):
+		_cache[key] = ImageTexture.create_from_image(ruler_image(ruler_id, v))
+	return _cache[key]
 
 
 static func locked_texture() -> ImageTexture:

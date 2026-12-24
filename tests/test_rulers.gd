@@ -53,7 +53,7 @@ func test_seasonal_rulers_match_server() -> bool:
 ## Portret każdego władcy: 22×22, deterministyczny, inny niż pozostałe; nieznany dostaje Kasztelana.
 func test_portraits() -> bool:
 	var seen: Array[PackedByteArray] = []
-	for id: String in [Rulers.DEFAULT] + Rulers.SEASONAL + Rulers.VIKINGS:
+	for id: String in [Rulers.DEFAULT] + Rulers.SEASONAL + Rulers.CASTLE_RULERS:
 		var rows: Array = PortraitArt.PATTERNS[id]
 		assert_eq(rows.size(), PortraitArt.SIZE, "%s: wiersze" % id)
 		for row: String in rows:

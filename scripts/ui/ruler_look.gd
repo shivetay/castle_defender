@@ -8,12 +8,14 @@ extends RefCounted
 ## Zestawów (ligowe i ze sklepu, #1069) może być więcej niż mieści rząd: wtedy rząd ma strony po SET_ROW - 1 kafelków,
 ## a ostatni kafelek ze strzałką przełącza na następną stronę (po ostatniej wraca do pierwszej). Rząd ozdób działa
 ## tak samo (ORNAMENT_ROW, od ozdób wikingów #1212).
+## Pod podglądem stoją dwa portrety władcy, gdy gracz ma oba (Mieszko I i Jan III, #1352, ADR 0238).
 ## Jasny kafelek to podgląd, zielony znak to wybór na serwerze. Dotknięcie kafelka online wysyła wybór od razu
-## (jedno żądanie na zmianę, TreasuryNet.portrait_request albo ornament_request) i do odpowiedzi blokuje kafelki;
+## (jedno żądanie na zmianę, TreasuryNet.portrait_request, ornament_request albo
+## ruler_portrait_request) i do odpowiedzi blokuje kafelki;
 ## offline zmienia tylko podgląd, a linia pod opisem mówi, że zmiana wymaga gońca. Bez zestawu i ozdoby w kolekcji
 ## zamiast kafelków krótkie wyjaśnienie, skąd się biorą.
 
-enum Target { NONE = -1, SET = 0, MORE = 99, ORNAMENT = 100, MORE_ORNAMENTS = 199 }
+enum Target { NONE = -1, SET = 0, MORE = 99, ORNAMENT = 100, MORE_ORNAMENTS = 199, VARIANT = 200 }
 
 ## Prostokąt treści: tyle px zajmuje komponent.
 const AREA := Vector2(246, 102)
@@ -43,6 +45,8 @@ const ORNAMENT_TILE := Vector2(38, 22)
 ## Ile kafelków ozdób mieści rząd obok podglądu.
 const ORNAMENT_ROW := int((AREA.x - COLUMN + TILE_GAP) / (ORNAMENT_TILE.x + TILE_GAP))
 const TILE_GAP := 2
+## Kafelek portretu do wyboru: portret z ramką, jak na wyborze władcy.
+const VARIANT_TILE := SeasonRulerPanel.PICK_SIZE
 ## Najwięcej linii opisu podglądu: nazwa zestawu i nazwa ozdoby.
 const DETAIL_LINES: Array[int] = [2, 1]
 
@@ -60,6 +64,8 @@ var notice := ""
 ## Podgląd: zestaw (-1 bez) i ozdoba (-1 bez).
 var focus_set := PortraitSets.NONE
 var focus_ornament := PortraitOrnaments.NONE
+## Podgląd: wygląd władcy (0: pierwszy).
+var focus_variant := 0
 ## Strona rzędu zestawów (0: pierwsza), gdy zestawów jest więcej niż SET_ROW.
 var set_page := 0
 ## Strona rzędu ozdób, gdy ozdób jest więcej niż ORNAMENT_ROW.
@@ -94,6 +100,7 @@ func set_state(s: TreasuryNet.State, error: String) -> void:
 func reset_focus() -> void:
 	focus_set = shown_set()
 	focus_ornament = shown_ornament()
+	focus_variant = shown_variant()
 	set_page = page_of(set_items(), focus_set, SET_ROW)
 	ornament_page = page_of(ornament_items(), focus_ornament, ORNAMENT_ROW)
 
@@ -108,6 +115,22 @@ func shown_set() -> int:
 func shown_ornament() -> int:
 	var o := state.shown_ornament() if state != null else PortraitOrnaments.NONE
 	return o if PortraitOrnaments.valid(o) else PortraitOrnaments.NONE
+
+
+## Wygląd władcy na pokazie (0: pierwszy), tylko taki, który klient umie narysować.
+func shown_variant() -> int:
+	return state.variant(ruler) if state != null else 0
+
+
+## Ile portretów do wyboru stoi pod podglądem: 0, gdy władca ma jeden wygląd albo gracz nie ma wszystkich.
+func variant_tiles() -> int:
+	var n := PortraitArt.variants(ruler)
+	if n < 2 or state == null:
+		return 0
+	for i in n:
+		if not state.ruler_portraits.has(Rulers.portrait_item(ruler, i)):
+			return 0
+	return n
 
 
 ## Czy jest coś do wyboru (zestaw albo ozdoba w kolekcji).
@@ -184,6 +207,8 @@ static func set_title(set_id: int) -> String:
 		return Lang.t(PortraitSets.SHOP_NAMES[set_id - PortraitSets.SHOP_FIRST])
 	if PortraitSets.is_viking(set_id):
 		return Lang.t(PortraitSets.VIKING_NAMES[set_id - PortraitSets.VIKING_FIRST])
+	if PortraitSets.is_polish(set_id):
+		return Lang.t(PortraitSets.POLISH_NAMES[set_id - PortraitSets.MIESZKO_SET])
 	return Lang.t(SET_NAME) % Lang.t(SeasonLadder.NAMES_GEN[set_id])
 
 
@@ -219,7 +244,13 @@ func tap(t: int) -> Dictionary:
 	if busy:
 		return {}
 	var body := {}
-	if t >= Target.ORNAMENT:
+	if t >= Target.VARIANT:
+		if t - Target.VARIANT >= variant_tiles():
+			return {}
+		focus_variant = t - Target.VARIANT
+		if focus_variant != shown_variant():
+			body = TreasuryNet.ruler_portrait_request(ruler, focus_variant)
+	elif t >= Target.ORNAMENT:
 		var items := page_ornaments()
 		if t - Target.ORNAMENT >= items.size():
 			return {}
@@ -245,6 +276,13 @@ func tap(t: int) -> Dictionary:
 ## Tarcza podglądu w rozmiarze okienka władcy: w lewej kolumnie, nad ozdobą.
 static func ruler_crest_rect(area: Rect2) -> Rect2:
 	return Rect2(area.position + Vector2((PortraitOrnaments.LARGE.x - RULER_CREST.x) / 2.0, 0), RULER_CREST)
+
+
+## Kafelek wyglądu `i` z `count`: rząd na środku lewej kolumny, pod ozdobą podglądu, przy dolnym brzegu treści.
+static func variant_tile_rect(area: Rect2, i: int, count: int) -> Rect2:
+	var span := count * VARIANT_TILE.x + (count - 1) * SeasonRulerPanel.PICK_GAP
+	var x := area.position.x + floorf((PortraitOrnaments.LARGE.x - span) / 2.0)
+	return Rect2(Vector2(x + i * (VARIANT_TILE.x + SeasonRulerPanel.PICK_GAP), area.end.y - VARIANT_TILE.y), VARIANT_TILE)
 
 
 static func column_x(area: Rect2) -> float:
@@ -297,6 +335,9 @@ func target_at(p: Vector2, area: Rect2) -> int:
 			return Target.ORNAMENT + i
 	if ornament_pages() > 1 and ornament_tile_rect(area, ORNAMENT_ROW - 1).has_point(p):
 		return Target.MORE_ORNAMENTS
+	for i in variant_tiles():
+		if variant_tile_rect(area, i, variant_tiles()).has_point(p):
+			return Target.VARIANT + i
 	return Target.NONE
 
 
@@ -304,24 +345,24 @@ func target_at(p: Vector2, area: Rect2) -> int:
 
 ## Tarcza z portretem 2× i ozdobą pod nią jak w okienku władcy (RulerPanel).
 static func draw_ruler_crest(ci: CanvasItem, crest: Rect2, ruler_id: String, set_id: int, ornament: int,
-		age: int) -> void:
+		variant: int, age: int) -> void:
 	PortraitOrnaments.draw_under(ci, crest, ornament, PortraitOrnaments.LARGE, PortraitOrnaments.LARGE_DROP, set_id, age)
 	PortraitSets.draw_shield(ci, crest, set_id, age)
-	ci.draw_texture_rect(PortraitSets.portrait_texture(ruler_id, set_id), RulerPanel.portrait_in(crest), false)
+	ci.draw_texture_rect(PortraitSets.portrait_texture(ruler_id, set_id, variant), RulerPanel.portrait_in(crest), false)
 
 
 ## Tarcza z portretem i ozdobą pod nią jak na karcie celu (TargetPicker).
 static func draw_card_crest(ci: CanvasItem, crest: Rect2, ruler_id: String, set_id: int, ornament: int,
-		age: int) -> void:
+		variant: int, age: int) -> void:
 	PortraitOrnaments.draw_under(ci, crest, ornament, PortraitOrnaments.CARD, PortraitOrnaments.CARD_DROP, set_id, age)
 	PortraitSets.draw_shield(ci, crest, set_id, age)
-	ci.draw_texture(PortraitSets.portrait_texture(ruler_id, set_id), TargetPicker.portrait_at(crest))
+	ci.draw_texture(PortraitSets.portrait_texture(ruler_id, set_id, variant), TargetPicker.portrait_at(crest))
 
 
 ## Komponent w prostokącie `area`; `pressed` to cel pod palcem (Target).
 func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 	var age := PixelUi.theme_age
-	draw_ruler_crest(ci, ruler_crest_rect(area), ruler, focus_set, focus_ornament, age)
+	draw_ruler_crest(ci, ruler_crest_rect(area), ruler, focus_set, focus_ornament, focus_variant, age)
 	var column := column_rect(area)
 	if state == null:
 		var wait := TreasuryPanel.LOADING_TEXT if online else TreasuryPanel.NO_DATA_TEXT
@@ -335,6 +376,12 @@ func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 				y += LINE_H
 			y += 2
 		return
+	for i in variant_tiles():
+		var r := variant_tile_rect(area, i, variant_tiles())
+		PixelUi.frame(ci, r, age, i == focus_variant or pressed == Target.VARIANT + i)
+		ci.draw_texture(PortraitArt.ruler_texture(ruler, i), r.position + Vector2(2, 2))
+		if i == shown_variant():
+			_mark(ci, r.end - Vector2(MARK + 2, MARK + 2))
 	PixelFont.draw_text(ci, Vector2(column.position.x, set_label_y(area)), Lang.t(SET_LABEL), Palette.THATCH[2])
 	var sets := page_sets()
 	for i in sets.size():
@@ -360,7 +407,7 @@ func draw(ci: CanvasItem, area: Rect2, pressed: int) -> void:
 			_mark(ci, Vector2(floorf(r.get_center().x - MARK / 2.0), r.position.y + 2))
 	if ornament_pages() > 1:
 		_more_tile(ci, ornament_tile_rect(area, ORNAMENT_ROW - 1), age, pressed == Target.MORE_ORNAMENTS)
-	draw_card_crest(ci, card_crest_rect(area), ruler, focus_set, focus_ornament, age)
+	draw_card_crest(ci, card_crest_rect(area), ruler, focus_set, focus_ornament, focus_variant, age)
 	var detail := detail_rect(area)
 	var y := detail.position.y
 	var lines := detail_lines()

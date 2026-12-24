@@ -5229,6 +5229,7 @@ func _on_portrait_pressed() -> void:
 	ruler_panel.action_label = _ruler_action(net.rulers if net != null else null)
 	ruler_panel.portrait_set = _portrait_set()
 	ruler_panel.portrait_ornament = _portrait_ornament()
+	ruler_panel.portrait_variant = _portrait_variant()
 	ruler_panel.player_title = _player_title()
 	ruler_panel.open(identity.ruler, Lang.t("Gracz: %s · Zamek: %s") % [identity.player_name, identity.castle_name],
 			research, grid.age(), league, SeasonText.league_line(season) if league >= 0 else "")
@@ -5345,6 +5346,7 @@ func _on_treasury_loaded(state: TreasuryNet.State, error: String) -> void:
 		ruler_panel.treasury_news = _treasury_news()
 		ruler_panel.portrait_set = _portrait_set()
 		ruler_panel.portrait_ornament = _portrait_ornament()
+		ruler_panel.portrait_variant = _portrait_variant()
 		ruler_panel.player_title = _player_title()
 		ruler_panel.queue_redraw()
 	ruler_look_panel.set_state(state, error)
@@ -5389,6 +5391,12 @@ func _portrait_set() -> int:
 func _portrait_ornament() -> int:
 	var state := _treasury_state()
 	return state.shown_ornament() if state != null else -1
+
+
+## Własny wygląd władcy (#1352, ADR 0238) ze stanu Skarbca, także z pliku offline; 0: pierwszy.
+func _portrait_variant() -> int:
+	var state := _treasury_state()
+	return state.variant(identity.ruler) if state != null and identity != null else 0
 
 
 ## Własny tytuł gracza (#1292, ADR 0208) ze stanu Skarbca, także z pliku offline; -1 bez tytułu.
@@ -5611,6 +5619,7 @@ func _shop_look() -> void:
 	shop_panel.ruler = identity.ruler if identity != null else Rulers.DEFAULT
 	shop_panel.look_set = _portrait_set()
 	shop_panel.look_ornament = _portrait_ornament()
+	shop_panel.look_variant = _portrait_variant()
 
 
 ## „Załóż” na kupionej kosmetyce (#1069): Targ chowa się bez komunikatu zamknięcia, a ekran „Wygląd władcy” przejmuje
@@ -6606,6 +6615,7 @@ func _draw() -> void:
 			{}, _banner_league())
 	ambient.pennant_league = _pennant_league()
 	hud.portrait_set = _portrait_set()
+	hud.portrait_variant = _portrait_variant()
 	_draw_mine_risk()
 	_draw_seal_gaps()
 	var frame := grid.segment_rect(_selected_id) if _selected_id != 0 else _cursor

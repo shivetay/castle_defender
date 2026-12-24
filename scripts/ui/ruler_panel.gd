@@ -71,6 +71,8 @@ var action_label := ""
 var portrait_set := -1
 ## Ozdoba pod portretem na pokazie (#60, ADR 0158, PortraitOrnaments); -1: bez ozdoby.
 var portrait_ornament := -1
+## Wygląd władcy na pokazie (#1352, PortraitArt.variants); 0: pierwszy.
+var portrait_variant := 0
 ## Tytuł gracza na pokazie (#1292, PlayerTitles); -1: bez tytułu.
 var player_title := PlayerTitles.NONE
 var _pressed: int = Target.NONE
@@ -303,7 +305,8 @@ func _draw() -> void:
 	var box := box_for(view)
 	PixelUi.popup(self, view, box, ruler_name)
 	var orn := has_ornament()
-	RulerLook.draw_ruler_crest(self, crest_rect(box), ruler_id, portrait_set, portrait_ornament, PixelUi.theme_age)
+	RulerLook.draw_ruler_crest(self, crest_rect(box), ruler_id, portrait_set, portrait_ornament, portrait_variant,
+			PixelUi.theme_age)
 	_draw_lines(box, head, text_top(box, orn))
 	if not perk.is_empty():
 		var inner := box.grow(-PAD)

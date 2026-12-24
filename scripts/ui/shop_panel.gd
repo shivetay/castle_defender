@@ -184,6 +184,7 @@ var castle_age := 0
 ## Wygląd gracza do podglądu kosmetyki (#1069): władca, zestaw i ozdoba na pokazie (-1: bez).
 var ruler := Rulers.DEFAULT
 var look_set := PortraitSets.NONE
+var look_variant := 0
 var look_ornament := PortraitOrnaments.NONE
 ## Kolejka budowy zamku: skrócenie budowy działa tylko przy zleceniu w toku.
 var queue: BuildQueue
@@ -1656,7 +1657,7 @@ func _draw_grid(view: Vector2) -> void:
 		PortraitOrnaments.draw_under(self, crest, look_ornament if is_set else o.cosmetic_item, TILE_ORNAMENT,
 				TILE_ORNAMENT_DROP, set_id, age)
 		PortraitSets.draw_shield(self, crest, set_id, age)
-		draw_texture_rect(PortraitSets.portrait_texture(ruler, set_id), RulerPanel.portrait_in(crest), false)
+		draw_texture_rect(PortraitSets.portrait_texture(ruler, set_id, look_variant), RulerPanel.portrait_in(crest), false)
 		var st := card_state(o, now, none, none, pending_offer)
 		var button := tile_button_rect(tile)
 		var pressed := _pressed == (Target.WEAR if o.owned else Target.CARD + o.id) and button.has_point(_press_at)
