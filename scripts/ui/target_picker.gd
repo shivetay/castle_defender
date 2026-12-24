@@ -545,7 +545,7 @@ func _draw_card(r: Rect2, t: TargetSearch.Target, i: int) -> void:
 	var active := not gone and (i == selected or _pressed == Target.CARD + i)
 	PixelUi.panel(self, r, PixelUi.theme_age, active)
 	RulerLook.draw_card_crest(self, crest_rect(r), t.ruler, t.showcase.portrait_set, t.showcase.portrait_ornament,
-			PixelUi.theme_age)
+			t.showcase.portrait_variant, PixelUi.theme_age)
 	var o := r.position
 	var lines := card_lines(t, int(r.size.x), scout_mark(t), gone)
 	for k in lines.size():

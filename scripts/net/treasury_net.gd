@@ -22,6 +22,8 @@ const SLOT_PORTRAIT := "portrait"
 const SLOT_ORNAMENT := "ornament"
 ## Tytuł gracza (#1292, ADR 0208); `title` to dalej ukrycie tytułu ligi.
 const SLOT_PLAYER_TITLE := "player_title"
+## Wygląd Mieszka I i Jana III (#1352, ADR 0238).
+const SLOT_VARIANT := "variant"
 
 ## Rodzaje odznak (indeks = Badge.kind): odznaka ligi, „Pionier”, top 10 PvE epoki.
 enum BadgeKind { LEAGUE, PIONEER, PVE_TOP10 }
@@ -78,6 +80,8 @@ class State:
 	var player_titles: Array[int] = []
 	## Wybrany tytuł gracza (-1: bez tytułu; tytuł nie ma domyślnego).
 	var player_title_pick := -1
+	## Wybrany wygląd władcy (0: pierwszy); liczy się tylko u władcy z drugim wyglądem (PortraitArt.variants).
+	var portrait_variant := 0
 	## Pokaz, który widzą inni (klucze jak w `_shared/showcase.ts`).
 	var showcase: Dictionary = {}
 
@@ -206,6 +210,11 @@ static func player_title_request(id: int) -> Dictionary:
 	return {"action": "pick", "slot": SLOT_PLAYER_TITLE, "title": id}
 
 
+## Wygląd władcy `variant` (0: pierwszy).
+static func variant_request(variant: int) -> Dictionary:
+	return {"action": "pick", "slot": SLOT_VARIANT, "variant": maxi(0, variant)}
+
+
 static func _int(v: Variant, lo: int, hi: int) -> int:
 	if not (v is int or v is float):
 		return lo - 1
@@ -281,6 +290,7 @@ static func parse_state(data: Variant) -> State:
 			s.portrait_pick = _int(p.get("portrait_set"), 0, Showcase.PORTRAIT_SET_MAX)
 		s.ornament_pick = _int(p.get("portrait_ornament"), 0, Showcase.PORTRAIT_ORNAMENT_MAX)
 		s.player_title_pick = _int(p.get("player_title"), 0, Showcase.PLAYER_TITLE_MAX)
+		s.portrait_variant = maxi(0, _int(p.get("portrait_variant"), 1, Showcase.PORTRAIT_VARIANT_MAX))
 	for v: Variant in _list(d.get("portrait_sets")):
 		var set_id := _int(v, 0, Showcase.PORTRAIT_SET_MAX)
 		if set_id >= 0 and not s.portrait_sets.has(set_id):
@@ -331,6 +341,8 @@ static func to_data(s: State) -> Dictionary:
 		picks["portrait_ornament"] = s.ornament_pick
 	if s.player_title_pick >= 0:
 		picks["player_title"] = s.player_title_pick
+	if s.portrait_variant > 0:
+		picks["portrait_variant"] = s.portrait_variant
 	if s.crest_pick > 0:
 		picks["crest_season"] = s.crest_pick
 	if s.badge_pick_kind >= 0:

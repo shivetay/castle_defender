@@ -566,7 +566,8 @@ func _draw_row(r: Rect2, row: RankingBoard.Row) -> void:
 	if row.is_me:
 		draw_rect(r.grow(-2), Palette.FLAG_ACCENTS[clampi(ta, 0, Palette.FLAG_ACCENTS.size() - 1)])
 	PortraitSets.draw_shield(self, crest_rect(r), row.showcase.portrait_set, ta)
-	draw_texture(PortraitSets.portrait_texture(row.ruler, row.showcase.portrait_set), r.position + Vector2(PLACE_W, 1))
+	draw_texture(PortraitSets.portrait_texture(row.ruler, row.showcase.portrait_set, row.showcase.portrait_variant),
+			r.position + Vector2(PLACE_W, 1))
 	var lines := row_lines(row, int(r.size.x))
 	for k in lines.size():
 		var line: Array = lines[k]

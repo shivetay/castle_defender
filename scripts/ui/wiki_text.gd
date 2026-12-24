@@ -147,7 +147,8 @@ const RULER_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz wikinga za pieni�
 
 
 ## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
-## (wśród posiadanych władców ze stylem `vikings`) albo może go kupić (`sold`, #1217).
+## (wśród posiadanych władców ze stylem `vikings`) albo może go kupić (`sold`, #1217), a hasło o Mieszku i Janie
+## (#1352) tylko dla posiadacza któregoś z nich.
 static func entries(section: int, vikings: Array[String] = [], sold: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
@@ -158,6 +159,8 @@ static func entries(section: int, vikings: Array[String] = [], sold: Array[Strin
 			var out := class_entries()
 			if vikings.any(Rulers.is_viking) or not sold.is_empty():
 				out.append(viking_entry(vikings, sold))
+			if vikings.has(Rulers.MIESZKO) or vikings.has(Rulers.JAN):
+				out.append(polish_entry(vikings))
 			return out
 		Section.GOODS:
 			return good_entries()
@@ -1114,6 +1117,22 @@ static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> En
 	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle. Tarcze i proporce mają kolory władcy."))
 	e.body.append(Lang.t("Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portretem: topory Jarla albo"
 			+ " włócznie Konunga."))
+	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
+			% Lang.t(RulerLookPanel.TITLE))
+	return e
+
+
+## Mieszko I i Jan III (#1352, ADR 0238): zasady wyboru, perki, dekoracje i dwa portrety władców posiadanych (`owned`).
+static func polish_entry(owned: Array[String]) -> Entry:
+	var e := Entry.new(Lang.t("Mieszko I i Jan III"), -1)
+	e.body.append(Lang.t("Mieszka I i Jana III wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
+	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	for id: String in [Rulers.MIESZKO, Rulers.JAN]:
+		if owned.has(id):
+			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	e.body.append(Lang.t("Z Mieszkiem dostajesz migdałową tarczę i skrzyżowane miecze, a z Janem kartusz i skrzydła husarskie."))
+	e.body.append(Lang.t("Każdy z nich ma dwa portrety. Wybierasz jeden na ekranie %s, a widzą go też inni gracze.")
+			% Lang.t(RulerLookPanel.TITLE))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))
 	return e

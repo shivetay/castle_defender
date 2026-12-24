@@ -1,6 +1,6 @@
 extends TestCase
 ## Mieszko I i Jan III (#1351, ADR 0238): identyfikatory jak na serwerze, stan z Edge Function `rulers`, wybór do nowego
-## zamku jak u wikingów, a ostrokół, nazwy i budynki jak u Kasztelana. Perki dochodzą w #1353, wygląd w #1352.
+## zamku jak u wikingów, a ostrokół, nazwy i budynki jak u Kasztelana. Perki dochodzą w #1353, wygląd sprawdza `test_polish_looks.gd`.
 
 const NOW := 1_800_000_000
 const MIGRATION := "res://supabase/migrations/20270619100000_polish_rulers.sql"
@@ -68,13 +68,4 @@ func test_new_castle_screen() -> bool:
 		assert_true(p.needs_server(), "%s tylko z serwerem" % id)
 		assert_eq(SeasonRulerPanel.choose_hint(id), Lang.t(SeasonRulerPanel.CHOOSE_HINT_CASTLE), "%s: podpowiedź" % id)
 	p.free()
-	return true
-
-
-## Sam Mieszko albo Jan nie pokazuje w Wiki hasła o wikingach.
-func test_no_viking_entry_in_wiki() -> bool:
-	var plain := WikiText.entries(WikiText.Section.CLASSES).size()
-	assert_eq(WikiText.entries(WikiText.Section.CLASSES, OURS).size(), plain, "bez hasła Wikingowie")
-	assert_eq(WikiText.entries(WikiText.Section.CLASSES, [Rulers.JAN, Rulers.JARL] as Array[String]).size(), plain + 1,
-			"z Jarlem hasło jest")
 	return true

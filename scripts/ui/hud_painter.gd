@@ -88,7 +88,7 @@ static func _goal(hud: Hud) -> void:
 ## Portret władcy (#228), przyciemniony pod palcem, ze zwojem nowej poczty (#411).
 static func _portrait(hud: Hud, active: bool) -> void:
 	var pr := hud.portrait_now()
-	var tex := PortraitSets.portrait_texture(hud.ruler_id, hud.portrait_set)
+	var tex := PortraitSets.portrait_texture(hud.ruler_id, hud.portrait_set, hud.portrait_variant)
 	hud.draw_texture(tex, pr.position)
 	if active:
 		hud.draw_texture(tex, pr.position, Color(Palette.SHADOW, PixelUi.DIM_TINT))

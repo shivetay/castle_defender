@@ -276,6 +276,8 @@ var goal_text := ""
 var ruler_id := ""
 ## Zestaw portretu na pokazie (#60, ADR 0157): ramka portretu (PortraitSets), bez tarczy; -1: bez zestawu.
 var portrait_set := -1
+## Wygląd władcy na pokazie (#1352, PortraitArt.variants); 0: pierwszy.
+var portrait_variant := 0
 ## Ochrona przed atakiem (#1234): tarcza przy portrecie stoi, dopóki trwa. Main podaje tu stan z serwera.
 var attack_shield := AttackShield.new()
 ## Czy dymek tarczy jest otwarty; dotknięcie tarczy albo dymku go przełącza, a każde inne zamyka.

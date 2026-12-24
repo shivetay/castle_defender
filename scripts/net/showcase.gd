@@ -14,6 +14,8 @@ const PORTRAIT_SET_MAX := 255
 const PORTRAIT_ORNAMENT_MAX := 255
 ## Najwyższe id tytułu gracza, jak w `_shared/showcase.ts` (#1292, ADR 0208).
 const PLAYER_TITLE_MAX := 255
+## Najwyższy numer wyglądu władcy, jak w `_shared/showcase.ts` (#1352, ADR 0238).
+const PORTRAIT_VARIANT_MAX := 255
 
 ## Herb: sezon (od 1) i liga (0 Drewniana..5 Cesarska); liga -1: bez herbu.
 var crest_season := 0
@@ -37,6 +39,9 @@ var portrait_ornament := -1
 ## Tytuł gracza pod imieniem władcy (#1292, ADR 0208); -1: bez tytułu (brak klucza). Id, którego klient nie zna
 ## (PlayerTitles.valid), się nie pokazuje.
 var player_title := -1
+## Wygląd władcy (#1352, ADR 0238); 0: pierwszy (brak klucza). Wygląd, którego klient nie zna
+## (PortraitArt.known_variant), rysuje się jak pierwszy.
+var portrait_variant := 0
 
 
 static func _league(v: Variant) -> int:
@@ -80,6 +85,7 @@ static func parse(raw: Variant) -> Showcase:
 	s.portrait_set = _whole(d.get("portrait_set"), 0, PORTRAIT_SET_MAX)
 	s.portrait_ornament = _whole(d.get("portrait_ornament"), 0, PORTRAIT_ORNAMENT_MAX)
 	s.player_title = _whole(d.get("player_title"), 0, PLAYER_TITLE_MAX)
+	s.portrait_variant = maxi(0, _whole(d.get("portrait_variant"), 1, PORTRAIT_VARIANT_MAX))
 	if d.get("legacy") is Dictionary:
 		var lg := d.get("legacy") as Dictionary
 		for key: Variant in lg.keys():

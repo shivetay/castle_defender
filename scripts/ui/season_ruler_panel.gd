@@ -243,11 +243,12 @@ static func choose_hint(id: String) -> String:
 	return Lang.t(CHOOSE_HINT_CASTLE) if Rulers.is_castle_ruler(id) else Lang.t(CHOOSE_HINT)
 
 
-## Rząd portretów w ramkach epoki; zaznaczony ma wciśniętą ramkę.
-static func draw_pick(ci: CanvasItem, rects: Array[Rect2], ids: Array[String], chosen: String, pressed: int) -> void:
+## Rząd portretów w ramkach epoki; zaznaczony ma wciśniętą ramkę. `variant` to wygląd wybrany przez gracza (#1352).
+static func draw_pick(ci: CanvasItem, rects: Array[Rect2], ids: Array[String], chosen: String, pressed: int,
+		variant: int = 0) -> void:
 	for i in mini(rects.size(), ids.size()):
 		PixelUi.frame(ci, rects[i], PixelUi.theme_age, ids[i] == chosen or pressed == i)
-		ci.draw_texture(PortraitArt.ruler_texture(ids[i]), rects[i].position + Vector2(2, 2))
+		ci.draw_texture(PortraitArt.ruler_texture(ids[i], variant), rects[i].position + Vector2(2, 2))
 
 
 ## Nazwa i perk władcy `id` wyśrodkowane od wysokości `y`.

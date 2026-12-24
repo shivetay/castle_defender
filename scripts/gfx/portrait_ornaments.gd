@@ -2,7 +2,8 @@ class_name PortraitOrnaments
 extends RefCounted
 ## Ozdoby pod portretem władcy (#60, ADR 0158): dwa przedmioty skrzyżowane pod ostrzem tarczy (wariant B
 ## z makiety). Rysują się za tarczą, więc górne końce wystają po bokach jej dolnej części, a dolne spod ostrza.
-## Id: 0 rogi, 1 flagi, 2 trąby, 3 topory Jarla i 4 włócznie Konunga (#1212, gracz dostaje je razem z władcą); inne id
+## Id: 0 rogi, 1 flagi, 2 trąby, 3 topory Jarla, 4 włócznie Konunga (#1212), 5 miecze Mieszka i 6 skrzydła
+## husarskie Jana (#1352); ozdoby 3..6 gracz dostaje razem z władcą. Inne id
 ## (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
 ## kolor pokazanego zestawu portretu (PortraitSets.colors: ligi albo barwa zestawu ze sklepu), a bez zestawu kolor
 ## proporca epoki.
@@ -11,13 +12,13 @@ extends RefCounted
 ## jako tekstura na rodzaj, rozmiar, zestaw i epokę.
 @warning_ignore_start("integer_division")
 
-enum Kind { HORNS, FLAGS, TRUMPETS, AXES, SPEARS }
+enum Kind { HORNS, FLAGS, TRUMPETS, AXES, SPEARS, SWORDS, WINGS }
 
-const COUNT := 5
+const COUNT := 7
 ## Ozdoby z płatem w kolorze zestawu albo epoki; reszta ma jedną teksturę na rozmiar.
 const WITH_CLOTH: Array[int] = [Kind.FLAGS, Kind.TRUMPETS]
-## Ozdoby wikingów w kolejności Rulers.VIKINGS.
-const VIKING: Array[int] = [Kind.AXES, Kind.SPEARS]
+## Ozdoby władców na jeden zamek w kolejności Rulers.CASTLE_RULERS.
+const RULER: Array[int] = [Kind.AXES, Kind.SPEARS, Kind.SWORDS, Kind.WINGS]
 ## Bez ozdoby.
 const NONE := -1
 ## Rozmiary: pod tarczą okienka władcy (52×64), na kafelku wyboru i pod tarczą karty celu (28×32).
@@ -29,7 +30,7 @@ const LARGE_DROP := 8
 const CARD_DROP := 2
 ## Nazwy jak w katalogu `cosmetic_items` (indeks = id).
 const NAMES: Array[String] = ["Skrzyżowane rogi", "Skrzyżowane flagi", "Skrzyżowane trąby",
-		"Skrzyżowane topory", "Skrzyżowane włócznie"]
+		"Skrzyżowane topory", "Skrzyżowane włócznie", "Skrzyżowane miecze", "Skrzydła husarskie"]
 ## Wiersz skrzyżowania jako część wysokości obrazka.
 const CROSS := 0.78
 ## Ile punktów łamanej na przedmiot.
@@ -76,6 +77,10 @@ static func image(id: int, size: Vector2i, set_id: int, age: int) -> Image:
 				_axe(img, side)
 			Kind.SPEARS:
 				_spear(img, side)
+			Kind.SWORDS:
+				_sword(img, side)
+			Kind.WINGS:
+				_wing(img, side)
 	_outline(img)
 	return img
 
@@ -308,6 +313,49 @@ static func _spear(img: Image, side: int) -> void:
 					_put(img, x, y, Palette.GREY_STONE[3] if out < 0.0 else Palette.GREY_STONE[1])
 			elif down > length and down <= length + h * 0.06 and absf(out) <= 1.6:
 				_put(img, x, y, Palette.GOLD[1])
+
+
+## Miecz Mieszka: rękojeść u góry na zewnątrz ze złotą głowicą i jelcem, głownia schodzi pod tarczę. Brzeg obrazka zostaje
+## na obrys.
+static func _sword(img: Image, side: int) -> void:
+	var k := img.get_height() / 26.0
+	var ends := _ends(img, side, Vector2(1.5 + 3.0 * k, 1.5 + 2.0 * k), 1.5)
+	var dirs := _axes_of(ends, side)
+	var length := ends[0].distance_to(ends[1])
+	for y in range(1, img.get_height() - 1):
+		for x in range(1, img.get_width() - 1):
+			var p := Vector2(x, y) - ends[1]
+			var down := -p.dot(dirs[0])
+			var out := p.dot(dirs[1])
+			var a := absf(out)
+			if down < -1.0 or down > length:
+				continue
+			if down < 2.0 * k and a <= 1.9 * k:
+				_put(img, x, y, Palette.GOLD[1])
+			elif down < 6.5 * k and a <= maxf(0.9 * k, 0.5):
+				_put(img, x, y, Palette.WOOD[1])
+			elif down >= 6.5 * k and down < 8.5 * k and a <= 5.0 * k:
+				_put(img, x, y, Palette.GOLD[1] if down < 7.5 * k else Palette.GOLD[0])
+			elif down >= 8.5 * k and a <= maxf(1.7 * k, 0.7):
+				_put(img, x, y, Palette.GREY_STONE[3] if out < 0.0 else Palette.GREY_STONE[1])
+
+
+## Skrzydło husarskie Jana: wygięta listwa w złocie i rząd białych piór na zewnątrz. Brzeg obrazka zostaje na obrys.
+static func _wing(img: Image, side: int) -> void:
+	var h := img.get_height()
+	var w := img.get_width()
+	var c := w / 2.0 - 0.5
+	for y in range(1, h - 1):
+		var t := 1.0 - float(y) / h
+		var spine := w * (0.04 + 0.36 * pow(t, 0.75))
+		var length := w * (0.06 + 0.05 * t)
+		for x in range(1, w - 1):
+			var out := (x - c) * side - spine
+			var row := (y + int(out)) % 4
+			if out >= -1.6 and out < 0.4:
+				_put(img, x, y, Palette.GOLD[1] if out < -0.6 else Palette.WOOD[1])
+			elif out >= 0.4 and out <= length and row != 3:
+				_put(img, x, y, Palette.INK if row < 2 else Palette.STONE[2])
 
 
 ## Obrys SHADOW wokół nieprzezroczystych pikseli (sąsiedztwo czwórkowe).
