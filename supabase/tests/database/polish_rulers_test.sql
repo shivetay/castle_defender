@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(41);
+select plan(43);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -78,6 +78,12 @@ select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-000000135
   'ruler_locked', 'nieposiadany Mieszko odrzucony');
 select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-0000001351a1', 'chrobry')$$, 'P0001',
   'bad_ruler', 'nieznany władca odrzucony');
+select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001351f1',
+    '00000000-0000-0000-0000-0000001351a1', 'portrait_ornament', 5, 'test')$$, 'P0001', 'not_grantable',
+  'samej ozdoby Mieszka admin nie nada');
+select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001351f1',
+    '00000000-0000-0000-0000-0000001351a1', 'portrait_set', 19, 'test')$$, 'P0001', 'not_grantable',
+  'samego kartusza Jana też nie');
 select lives_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001351f1',
     '00000000-0000-0000-0000-0000001351a1', 'ruler_portrait', 4, 'test')$$, 'admin nadaje Mieszka');
 select is(pg_temp.owned('00000000-0000-0000-0000-0000001351a1'),
