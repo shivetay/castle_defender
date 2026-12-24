@@ -1,16 +1,17 @@
 class_name RulerScene
 extends RefCounted
-## Obrazek osady wikinga do okna sprzedaży władcy w Targu (#1217): mała, zawsze ta sama osada epoki II w jego stylu
-## (VikingBuildingArt), rysowana tym samym kodem co zamek (CastleView). Rysunki liczy raz na władcę.
+## Obrazek osady do okna sprzedaży władcy w Targu (#1217, #1357): mała, zawsze ta sama osada w jego stylu (epoka II, a u Jana
+## V, bo jego barok zaczyna się od epoki IV), rysowana tym samym kodem co zamek (CastleView). Rysunki liczy raz na władcę.
 
 ## Obrazek w pikselach logicznych; osada zajmuje całą szerokość.
 const SIZE := Vector2i(16 * TerrainMap.CELL, 84)
 ## Ile trawy widać nad wałem.
 const TOP := 2
 const LEVEL := 10
+const JAN_LEVEL := 25
 ## Odcień trawy (wysokość w TerrainMap), jaśniejszy od nizin, żeby budynki się odcinały.
 const GRASS := 1
-## Wał 16×10 kratek z bramą na środku dolnego boku.
+## Wał (u Jana mur) 16×10 kratek z bramą na środku dolnego boku.
 const CELLS := Vector2i(16, 10)
 const GATE := Rect2i(6, 9, 3, 1)
 ## Budynki osady: kratki i rodzaj.
@@ -38,14 +39,16 @@ static func village(ruler: String) -> BuildGrid:
 	map.heights.fill(GRASS)
 	var grid := BuildGrid.new(map)
 	grid.ruler = ruler
+	var level := JAN_LEVEL if ruler == Rulers.JAN else LEVEL
+	var wall := BuildingTypes.Kind.PALISADE if ruler == Rulers.JAN else BuildingTypes.Kind.RAMPART
 	for x in CELLS.x:
 		for y in CELLS.y:
 			var c := Vector2i(x, y)
 			if (x == 0 or y == 0 or x == CELLS.x - 1 or y == CELLS.y - 1) and not GATE.has_point(c):
-				grid.place_outline(Rect2i(c, Vector2i.ONE), BuildingTypes.Kind.RAMPART, LEVEL)
-	grid.place_outline(GATE, BuildingTypes.Kind.GATE, LEVEL)
+				grid.place_outline(Rect2i(c, Vector2i.ONE), wall, level)
+	grid.place_outline(GATE, BuildingTypes.Kind.GATE, level)
 	for r in BUILDINGS:
-		grid.place_outline(r, BUILDINGS[r], LEVEL)
+		grid.place_outline(r, BUILDINGS[r], level)
 	return grid
 
 
