@@ -1066,6 +1066,11 @@ static func season_entry() -> Entry:
 	season.body.append(Lang.t("Zestawy z postrzępionym dołem tarczy i ozdoby kupisz za złoto w Targu, w zakładce"
 			+ " Dekoracje. Każdy element kupujesz raz, na zawsze, a zakładasz go sam na ekranie %s.") % Lang.t(RulerLookPanel.TITLE))
 
+	season.body.append(Lang.t("W tej samej zakładce są chorągwie, ozdoby i flagi zamku za pieniądze. Też zostają na zawsze,"
+			+ " także po nowym zamku, i zmieniają tylko wygląd. Zwrot pieniędzy zabiera kupiony element."))
+	season.body.append(Lang.t("Flaga zamku powiewa na Dworze obok proporca ligi. Wybierasz ją na ekranie %s, w zakładce %s,"
+			+ " a atakujący widzi ją jak proporzec.") % [Lang.t(RulerLookPanel.TITLE),
+			Lang.t(RulerLookPanel.TAB_LABELS[RulerLookPanel.Tab.FLAG])])
 	season.body.append(Lang.t("Ozdobę widać w okienku władcy i na karcie celu. Gdy masz zestaw albo ozdobę, wybierzesz"
 			+ " wygląd też przy tworzeniu zamku i na starcie sezonu."))
 	# tytuły gracza (#1292, ADR 0208): osobno od tytułu ligi ze Skarbca

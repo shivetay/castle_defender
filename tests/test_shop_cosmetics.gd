@@ -32,7 +32,7 @@ func _panel(offers: Array[ShopNet.Offer]) -> ShopPanel:
 
 
 ## Katalog zakupów z dekoracjami za pieniądze i cenami z Google.
-func _paid(owned_flags: Array = [], prices: Dictionary = {"deco_banner": "9,99 zł", "deco_ornament": "4,99 zł", "deco_flag": "7,99 zł"},
+func _paid(owned_flags: Array = [], prices: Dictionary[String, String] = {"deco_banner": "9,99 zł", "deco_ornament": "4,99 zł", "deco_flag": "7,99 zł"},
 		pending: bool = false) -> BillingNet.Catalog:
 	var c := BillingNet.parse_catalog({"open": true, "google": true, "blocked": false, "offers": [], "decorations": [
 		{"kind": "portrait_set", "product_id": "deco_banner", "items": [20, 40], "owned": [], "pending": false},

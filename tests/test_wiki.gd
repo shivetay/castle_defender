@@ -67,6 +67,8 @@ func test_pvp_entries() -> bool:
 	assert_true(not text.contains("zakładka Portret"), "bez zakładki Portret w Skarbcu (ADR 0158)")
 	assert_true(text.contains("za złoto w Targu") and text.contains(ShopPanel.TAB_LABELS[ShopPanel.Tab.DECOR])
 			and text.contains("raz, na zawsze"), "kosmetyka w sklepie: za złoto, gdzie, raz na zawsze (#1069)")
+	assert_true(text.contains("za pieniądze") and text.contains("Zwrot pieniędzy") and text.contains("Flaga zamku powiewa na Dworze")
+			and text.contains("zakładce Flaga"), "dekoracje za pieniądze i flaga zamku (ADR 0241)")
 	assert_true(text.contains("tytuł gracza") and text.contains("Tytuły") and text.contains("lig niższych")
 			and text.contains("od admina") and text.contains("osobna nagroda"), "tytuły gracza: gdzie, skąd, osobno od tytułu ligi (#1292)")
 	Lang.load_translations()

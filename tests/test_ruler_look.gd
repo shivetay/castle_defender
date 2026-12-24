@@ -84,7 +84,7 @@ func test_shown_ornament() -> bool:
 
 func test_has_look() -> bool:
 	assert_true(_state().has_look(), "zestaw i ozdoba")
-	assert_true(not _state({"portrait_sets": [200], "portrait_ornaments": [9]}).has_look(), "tylko nieznane id: nic")
+	assert_true(not _state({"portrait_sets": [200], "portrait_ornaments": [200]}).has_look(), "tylko nieznane id: nic")
 	assert_true(_state({"portrait_sets": [6], "portrait_ornaments": []}).has_look(), "sam zestaw ze sklepu")
 	assert_true(_state({"portrait_sets": [], "portrait_ornaments": [2]}).has_look(), "sama ozdoba")
 	assert_true(_state({"portrait_sets": [5], "portrait_ornaments": []}).has_look(), "sam zestaw")
@@ -116,7 +116,8 @@ func test_ornament_images() -> bool:
 					var cloth := PortraitOrnaments.cloth(set_id, age)
 					var allowed := _rgba([Palette.SHADOW, Palette.GOLD[0], Palette.GOLD[1], Palette.WOOD[0], Palette.WOOD[1],
 							Palette.WOOD[2], Palette.WOOD[3], Palette.THATCH[0], Palette.THATCH[1], Palette.THATCH[2],
-							cloth[0], cloth[1], Palette.INK, Palette.STONE[2]] + Palette.GREY_STONE)
+							cloth[0], cloth[1], Palette.INK, Palette.STONE[2]] + Palette.GREY_STONE
+							+ (Palette.DECO.values() if PortraitOrnaments.is_paid(id) else []))
 					var opaque := 0
 					for y in size.y:
 						for x in size.x:
@@ -196,7 +197,7 @@ func test_ruler_panel_ornament() -> bool:
 	assert_eq(panel.target_at(crest.get_center(), VIEW), RulerPanel.Target.LOOK, "dotknięcie dużego portretu")
 	panel.activate(RulerPanel.Target.LOOK)
 	assert_true(looks[0] == 1 and not panel.visible, "otwiera ekran „Wygląd władcy”")
-	panel.portrait_ornament = 7
+	panel.portrait_ornament = PortraitOrnaments.COUNT
 	assert_true(not panel.has_ornament(), "nieznana ozdoba: bez miejsca")
 	panel.free()
 	return true

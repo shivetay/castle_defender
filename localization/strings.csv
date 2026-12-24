@@ -3236,7 +3236,7 @@ Polska,Poland
 Portugalia,Portugal
 Republika Południowej Afryki,South Africa
 Republika Środkowoafrykańska,Central African Republic
-Republika Zielonego Przylądka,Cape Verde
+Rep. Zielonego Przylądka,Cape Verde
 Rosja,Russia
 Rumunia,Romania
 Rwanda,Rwanda
@@ -3301,3 +3301,18 @@ Płatność za portret jest w toku,Portrait payment is pending
 Portret zmienia tylko wygląd,The portrait only changes the look
 Założysz go na ekranie Wygląd władcy,Wear it on the Ruler's look screen
 "W Targu, w zakładce Władcy, kupisz portret za pieniądze. Pierwszy daje też władcę i jego dekoracje, a drugi tego samego władcy jest tańszy. Zwrot pieniędzy zabiera portret, a z ostatnim także władcę, a zamek zostaje z Kasztelanem.","In the Market, in the Rulers tab, you can buy a portrait for money. The first one also gives the ruler and his decorations, and the second one of the same ruler is cheaper. A refund takes the portrait away, and with the last one also the ruler, and the castle stays with the Castellan."
+"W tej samej zakładce są chorągwie, ozdoby i flagi zamku za pieniądze. Też zostają na zawsze, także po nowym zamku, i zmieniają tylko wygląd. Zwrot pieniędzy zabiera kupiony element.","The same tab has banners, ornaments and castle flags for money. They also stay forever, even after a new castle, and only change the look. A refund takes the bought item away."
+"Flaga zamku powiewa na Dworze obok proporca ligi. Wybierasz ją na ekranie %s, w zakładce %s, a atakujący widzi ją jak proporzec.","The castle flag flies on the Manor next to the league pennant. You pick it on the %s screen, in the %s tab, and an attacker sees it like the pennant."
+"Płatność w toku, dekoracja dotrze po niej","Payment pending, decoration comes after it"
+"Zakup przyjęty, dekoracja dotrze wkrótce","Purchase accepted, decoration comes soon"
+Masz już tę dekorację,You already own this decoration
+Płatność za inną dekorację jest w toku,Another decoration payment is pending
+dekoracja,decoration
+Ozdoby,Ornaments
+Flagi zamku,Castle flags
+Flaga,Flag
+Kupić za %s?,Buy for %s?
+"Zostaje na zawsze, w każdym zamku","Stays forever, in every castle"
+Bez flagi,No flag
+Nie masz jeszcze flagi zamku.,You have no castle flag yet.
+"Flagi kupisz w Targu, w zakładce Dekoracje. Flaga stoi na Dworze i widzą ją inni gracze.","Buy flags in the Market, in the Decorations tab. The flag stands on the Manor and other players see it."

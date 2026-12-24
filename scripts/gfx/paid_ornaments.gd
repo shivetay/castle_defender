@@ -47,8 +47,20 @@ static func image(i: int, size: Vector2i) -> Image:
 		if kind == "prow":
 			_dragon(layer, side)
 		PortraitOrnaments._outline(layer)
+		_close_edges(layer)
 		img.blend_rect(layer, Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
 	return img
+
+
+## Obrys na brzegu obrazka tam, gdzie wzór do niego sięga: nic nie wygląda na ucięte.
+static func _close_edges(img: Image) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	for y in h:
+		var step := 1 if y == 0 or y == h - 1 else w - 1
+		for x in range(0, w, step):
+			if img.get_pixel(x, y).a > 0.0:
+				img.set_pixel(x, y, Palette.SHADOW)
 
 
 static func _dragon(img: Image, side: int) -> void:

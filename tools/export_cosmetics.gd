@@ -3,8 +3,9 @@ extends SceneTree
 ## Uruchom po zmianie rysunków: godot --headless --path . --script res://tools/export_cosmetics.gd
 
 const OUT := "res://tools/cosmetics.json"
-## Znaki kolorów po kolei (bez kropki: to przezroczysty piksel).
-const CHARS := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&()*+,-/:;<=>?@[]^_{|}~"
+## Znaki kolorów po kolei (bez kropki: to przezroczysty piksel); po ASCII litery łacińskie z akcentami (U+00C0–U+017F).
+const CHARS := "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&()*+,-/:;<=>?@[]^_{|}~" \
+		+ "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿĀāĂăĄąĆćĈĉĊċČčĎďĐđĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĦħĨĩĪīĬĭĮįİıĲĳĴĵĶķĸĹĺĻļĽľĿŀŁłŃńŅņŇňŉŊŋŌōŎŏŐőŒœŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŦŧŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſ"
 ## Epoka listwy tarczy i płatów ozdób na obrazkach.
 const AGE := 0
 
@@ -39,13 +40,15 @@ static func data() -> Dictionary:
 
 
 ## Obrazki po kluczu: zestaw jak na karcie celu (tarcza z portretem Kasztelana), ozdoba w rozmiarze okienka władcy
-## oraz władca zamku i jego portrety do przyznania (Mieszko I i Jan III mają po dwa).
+## (jak w Targu), flaga zamku z masztem oraz władca zamku i jego portrety do przyznania (Mieszko I i Jan III mają po dwa).
 static func pictures() -> Dictionary:
 	var out := {}
 	for id in PortraitSets.TOTAL:
 		out["portrait_set:%d" % id] = _set_image(id)
 	for id in PortraitOrnaments.COUNT:
 		out["portrait_ornament:%d" % id] = PortraitOrnaments.image(id, PortraitOrnaments.LARGE, PortraitSets.NONE, AGE)
+	for id in CastleFlags.TOTAL:
+		out["castle_flag:%d" % id] = CastleFlags.image(id)
 	for i in Rulers.CASTLE_RULERS.size():
 		var id := Rulers.CASTLE_RULERS[i]
 		out["ruler:%d" % i] = PortraitArt.ruler_image(id)

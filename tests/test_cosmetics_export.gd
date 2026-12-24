@@ -13,7 +13,7 @@ func test_file_up_to_date() -> bool:
 func test_every_item_has_picture() -> bool:
 	var data := Export.data()
 	var items := data["items"] as Dictionary
-	assert_eq(items.size(), PortraitSets.TOTAL + PortraitOrnaments.COUNT
+	assert_eq(items.size(), PortraitSets.TOTAL + PortraitOrnaments.COUNT + CastleFlags.TOTAL
 			+ Rulers.CASTLE_RULERS.size() + 4, "obrazek na element, w tym 4 portrety Mieszka i Jana")
 	assert_true((data["colors"] as Dictionary).size() <= Export.CHARS.length(), "każdy kolor ma swój znak")
 	for key: String in items:

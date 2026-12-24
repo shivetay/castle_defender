@@ -165,7 +165,7 @@ const ITEMS: Array[Array] = [
 	["Portugalia", "f:r r:0,0,5,9,g o:5,4,2,y i:crest,4,3,w p:5,4,b"],
 	["Republika Południowej Afryki", "h:rrrwgwbbb t:g,9 t:y,6 t:k,5 r:4,4,9,1,g"],
 	["Republika Środkowoafrykańska", "h:bbwwggyyy r:6,0,1,9,r p:2,0,y p:2,1,y"],
-	["Republika Zielonego Przylądka", "h:bbbbbwrwb p:4,3,y p:6,5,y p:2,5,y p:4,7,y p:3,4,y p:5,4,y"],
+	["Rep. Zielonego Przylądka", "h:bbbbbwrwb p:4,3,y p:6,5,y p:2,5,y p:4,7,y p:3,4,y p:5,4,y"],
 	["Rosja", "h:wbr"],
 	["Rumunia", "v:byr"],
 	["Rwanda", "h:lllllyygg i:cross,9,1,y"],
