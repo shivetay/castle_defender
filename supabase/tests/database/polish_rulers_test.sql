@@ -1,13 +1,13 @@
 -- Testy Mieszka I i Jana III na serwerze (#1351, migracja `*_polish_rulers.sql`, ADR 0238), `supabase test db` (pgTAP).
 -- Kryteria: nadaje i cofa ich admin, a gracz sobie nie; wybór tylko posiadanego (`ruler_locked`) i tylko bez zamku
 -- (`castle_running`); zapis zamku przyjmuje tylko wybranego władcę, a ostrokół może w nim stać (u wikinga dalej nie);
--- dekoracje przychodzą i znikają z władcą; cofnięcie w trakcie zamku zostawia Kasztelana; do ataku bez perku (#1353);
--- sprzedaży jeszcze nie ma (#1357). Wspólne reguły władców ze stylem: `viking_rulers_test.sql`.
+-- dekoracje przychodzą i znikają z władcą; cofnięcie w trakcie zamku zostawia Kasztelana;
+-- sprzedaży jeszcze nie ma (#1357). Atak: `polish_perks_test.sql`. Wspólne reguły władców ze stylem: `viking_rulers_test.sql`.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(41);
+select plan(39);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -144,12 +144,6 @@ select lives_ok($$insert into ruler_probe values ('00000000-0000-0000-0000-00000
   'Jan stawia ostrokół');
 reset role;
 select pg_temp.as_server();
-
--- ---- atak ----
-select is(private.season_ruler_of('00000000-0000-0000-0000-0000001351a1'), null, 'do ataku bez perku, jak Kasztelan');
-select lives_ok($$insert into public.attacks (attacker_id, bot_idx, battle_seed)
-    values ('00000000-0000-0000-0000-0000001351a1', 0, 1)$$, 'atak z zamku Mieszka się zapisuje');
-delete from public.attacks where attacker_id = '00000000-0000-0000-0000-0000001351a1';
 
 -- ---- cofnięcie ----
 set local role service_role;
