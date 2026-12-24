@@ -1110,7 +1110,7 @@ static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> En
 	e.body.append(Lang.t("Wiking nie stawia ostrokołu, tylko wał. Mur ma od epoki III."))
 	e.body.append(Lang.t("Siedem jednostek ma u wikinga własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
 	for unit: int in UnitLook.VIKING_NAMES:
-		e.body.append(UnitLook.both_names(unit))
+		e.body.append(UnitLook.both_names(unit, Rulers.JARL))
 	e.body.append(Lang.t("Budynki mają wikiński wygląd, od epoki IV tylko w dodatkach, a dwa także własną nazwę:"))
 	for kind: int in BuildingLook.VIKING_NAMES:
 		e.body.append(BuildingLook.both_names(kind))
@@ -1122,7 +1122,7 @@ static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> En
 	return e
 
 
-## Mieszko I i Jan III (#1352, ADR 0238): zasady wyboru, perki, dekoracje i dwa portrety władców posiadanych (`owned`).
+## Mieszko I i Jan III (#1352, ADR 0238): zasady wyboru, perki, nazwy jednostek (#1354), dekoracje i dwa portrety władców posiadanych (`owned`).
 static func polish_entry(owned: Array[String]) -> Entry:
 	var e := Entry.new(Lang.t("Mieszko I i Jan III"), -1)
 	e.body.append(Lang.t("Mieszka I i Jana III wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
@@ -1130,6 +1130,9 @@ static func polish_entry(owned: Array[String]) -> Entry:
 	for id: String in [Rulers.MIESZKO, Rulers.JAN]:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+			e.body.append(Lang.t("Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
+			for unit: int in UnitLook.names_of(id):
+				e.body.append(UnitLook.both_names(unit, id))
 	if owned.has(Rulers.JAN):
 		e.body.append(Lang.t("Osłona Jana działa na konnicę w siodle. Dragon, który zsiadł z konia, już jej nie ma."))
 	e.body.append(Lang.t("Z Mieszkiem dostajesz migdałową tarczę i skrzyżowane miecze, a z Janem kartusz i skrzydła husarskie."))

@@ -744,6 +744,7 @@ func test_polish_rulers_only_for_owner() -> bool:
 	assert_eq(entries[base].title, "Mieszko I i Jan III", "hasło")
 	var text := "\n".join(entries[base].body)
 	assert_true(text.contains("Jan III: ") and not text.contains("Mieszko I: "), "tylko posiadani")
+	assert_true(text.contains("Arkebuzer (Rajtar)") and not text.contains("Woj (Topornik)"), "jednostki tylko posiadanego (#1354)")
 	assert_eq(WikiText.entries(section, [Rulers.JARL, Rulers.JAN] as Array[String]).size(), base + 2, "z Jarlem dwa hasła")
 	for e in WikiText.entries(section, [Rulers.JARL] as Array[String]):
 		assert_true(not (e.title + "\n".join(e.body)).contains("Mieszko"), "%s: bez wzmianki dla innych" % e.title)

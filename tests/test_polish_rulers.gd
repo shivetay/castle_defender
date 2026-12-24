@@ -27,13 +27,11 @@ func test_ids_match_server() -> bool:
 	return true
 
 
-## Zakaz ostrokołu, nazwy jednostek i budynków dotyczą tylko wikingów.
+## Zakaz ostrokołu dotyczy tylko wikingów; nazwy jednostek sprawdza `test_polish_units.gd`.
 func test_not_treated_as_vikings() -> bool:
 	for id in OURS:
 		for level: int in [1, 10, 11]:
 			assert_true(not Rulers.forbids(id, BuildingTypes.Kind.PALISADE, level), "%s stawia ostrokół %d" % [id, level])
-		for unit: int in UnitLook.VIKING_NAMES:
-			assert_true(not UnitLook.is_restyled(unit, id), "%s bez wikińskich nazw" % id)
 	assert_true(Rulers.forbids(Rulers.JARL, BuildingTypes.Kind.PALISADE, 1), "wiking dalej bez ostrokołu")
 	return true
 
