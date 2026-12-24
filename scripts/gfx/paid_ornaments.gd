@@ -183,7 +183,7 @@ static func _paint(k: StringName, d: float, o: float, n: float) -> String:
 			if d < 0.5 and d > -3.0 and (ao < 0.8 or (absf(d + 1.0) < 0.8 and ao < 2.0)): return "gold"
 			if r < 4.0: return "white" if r < 3.0 and o < -1.0 and d < 4.0 else "crimson"
 			if r < 5.0: return "gold"
-			if posmod(int(d), 8) == 2 and ao < 2.2 and d > 8.0: return "yellow"
+			if posmod(int(d), 8) == 2 and ao < 2.2 and d > 8.0 and d < n: return "yellow"
 			return _shaft(d, o, n, "gold", "dgold", 1.0)
 		&"quill":
 			if d > 0.0 and d < n - 9.0:
@@ -236,7 +236,7 @@ static func _paint(k: StringName, d: float, o: float, n: float) -> String:
 			return _shaft(d, o, n, "lwood" if int(d) % 3 != 0 else "gold", "wood", 1.3)
 		&"prow":
 			# szyja; głowę dokleja image()
-			if d > 2.0 and d < n and ao < 2.6: return "gold" if posmod(int(d), 5) == 0 else ("red" if o > 0.0 else "dred")
+			if d > -3.0 and d < n and ao < 2.6: return "gold" if posmod(int(d), 5) == 0 else ("red" if o > 0.0 else "dred")
 		&"rune_spear":
 			if d > -2.0 and d < 11.0:
 				var leaf := 3.4 * sin(clampf((d + 2.0) / 13.0, 0.0, 1.0) * PI) + 0.2
