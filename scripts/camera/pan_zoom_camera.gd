@@ -3,7 +3,8 @@ extends Camera2D
 ## Kamera widoku zamku: przeciągnięcie jednym palcem przesuwa, szczypanie zmienia zoom
 ## (0,5×, 1×, 2×), kółko myszy działa jak szczypanie. Pozycja jest zawsze w całych pikselach
 ## świata (przy 0,5× w parzystych, żeby piksel ekranu trafiał zawsze w ten sam piksel świata), a kamera
-## nie wychodzi poza mapę. Krótkie dotknięcie bez ruchu emituje `tapped`.
+## nie wychodzi poza mapę; wyjątek to pas pod dolnym panelem Ataku i Obrony (`bottom_inset`).
+## Krótkie dotknięcie bez ruchu emituje `tapped`.
 ## 0,5× to wyjątek od zasady ostrych pikseli (decyzja właściciela po teście na telefonie): widać
 ## 4× więcej zamku, ale co drugi piksel grafiki znika.
 @warning_ignore_start("integer_division")
@@ -94,7 +95,7 @@ static func step_zoom(level: int, dir: int) -> int:
 	return ZOOMS[i]
 
 
-## Środek widoku przycięty tak, żeby kamera nie pokazywała nic poza mapą. Gdy mapa jest
+## Środek widoku przycięty tak, żeby kamera poza pasem `bottom` nie pokazywała nic poza mapą. Gdy mapa jest
 ## mniejsza niż widok w danej osi, kamera staje na jej środku. `bottom` px ekranu od dołu zasłania panel
 ## (bottom_inset): granica dolna schodzi o ten pas niżej, więc dół mapy da się wysunąć nad panel.
 static func clamp_center(center: Vector2, view: Vector2, level: int, map_size: Vector2i, bottom: float = 0.0) -> Vector2i:
