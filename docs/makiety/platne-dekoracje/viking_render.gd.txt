@@ -1,0 +1,36 @@
+extends SceneTree
+## Arkusz zestawu wikingów: 6 chorągwi, 6 ozdób, 6 flag (indeksy 20..25).
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var dir := OS.get_cmdline_user_args()[0]
+	var art: GDScript = load(dir + "/mock_art.gd")
+	var img := Image.create(576, 214, false, Image.FORMAT_RGBA8)
+	img.fill(Palette.SLATE[0].darkened(0.45))
+	for n in 6:
+		var i := 20 + n
+		var x := n * 96
+		_put(img, art.banner_look(i, true), Vector2i(x + 4, 4), 1)
+		_put(img, art.banner_look(i, false), Vector2i(x + 62, 36), 1)
+		_label(img, x, 71, art.BANNERS[i][0])
+		_put(img, art.ornament(i), Vector2i(x + 6, 124), 1)
+		var s := PortraitSets.shield_image(6, Vector2i(52, 64), 2)
+		var p := PortraitSets.portrait_image("kasztelan", 6)
+		p.resize(44, 44, Image.INTERPOLATE_NEAREST)
+		s.blend_rect(p, Rect2i(0, 0, 44, 44), Vector2i(4, 4))
+		_put(img, s, Vector2i(x + 22, 88), 1)
+		_label(img, x, 162, art.ORNAMENTS[i][0])
+		_put(img, art.flag(i), Vector2i(x + 24, 180), 1)
+		_put(img, art.flag(i), Vector2i(x + 46, 176), 1)
+		_label(img, x, 201, art.FLAGS[i][0])
+	img.resize(img.get_width() * 3, img.get_height() * 3, Image.INTERPOLATE_NEAREST)
+	img.save_png(dir + "/wikingowie.png")
+	quit()
+
+func _put(img: Image, a: Image, at: Vector2i, _s: int) -> void:
+	img.blend_rect(a, Rect2i(Vector2i.ZERO, a.get_size()), at)
+
+func _label(img: Image, x: int, y: int, t: String) -> void:
+	PixelFont.render(img, Vector2i(x + maxi(1, (96 - PixelFont.text_width(t)) / 2), y), t, Palette.INK)

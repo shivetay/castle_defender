@@ -23,6 +23,11 @@ const CLAW := ["#..#..#", "#..#..#", "##.#.##", ".#####.", ".#####.", "..###.."]
 const SWORD := ["...#...", "...#...", "...#...", "...#...", ".#####.", "...#...", "...#..."]
 const HEART := [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."]
 const EYE := ["..###..", ".#...#.", "#..#..#", ".#...#.", "..###.."]
+const SHIP := ["...#####...", "...#####...", "...#####...", "#....#....#", "##...#...##", "###########", ".#########."]
+const MJOLNIR := ["#######", "#######", "#######", "..###..", "...#...", "...#...", "..###.."]
+const WOLF := ["#.....#", "##...##", "#######", "#.###.#", "#######", ".#####.", "..###..", "...#..."]
+const SERPENT := ["..###......", ".##.##.....", "###.##...##", "....##..##.", "...##...##.", "..##....##.", "..##...##..", "...######.."]
+const RUNE := ["#..#..#", "##.#.##", ".#####.", "..###..", "...#...", "...#...", "...#..."]
 const HORSE := ["..#.#..", "..####.", ".#####.", "######.", "##.###.", "..####.", ".#####."]
 
 
@@ -60,6 +65,13 @@ const BANNERS := [
 	["Pasy turniejowe", "tongues", "stripes", "sand", "brick", [], "gold", "gold"],
 	["Koronny szkarłat", "fringe", "lozenge", "crimson", "dcrimson", CROWN, "gold", "gold"],
 	["Kruk", "feathers", "plain", "violet", "purple", RAVEN, "white", "steel"],
+	# Zestaw wikingów
+	["Tarcza: drakkar", "disc", "wedges", "crimson", "white", SHIP, "gold", "steel"],
+	["Tarcza: młot Thora", "disc", "quarters", "blue", "navy", MJOLNIR, "white", "steel"],
+	["Tarcza: runy", "disc", "ring", "grey", "dgrey", RUNE, "crimson", "dgrey"],
+	["Tarcza: wilk Fenrir", "disc", "swirl", "dgrey", "black", WOLF, "white", "steel"],
+	["Tarcza: wąż morski", "disc", "scales", "green", "dgreen", SERPENT, "gold", "gold"],
+	["Tarcza: kruk Odyna", "disc", "halves", "white", "dcrimson", RAVEN, "coal", "gold"],
 ]
 
 # --- Ozdoby: nazwa i rodzaj ---------------------------------------------------------------------------
@@ -69,6 +81,8 @@ const ORNAMENTS := [
 	["Strzały", "arrow"], ["Kopie turniejowe", "lance"], ["Pochodnie", "torch"], ["Klucze do bram", "key"],
 	["Berła", "sceptre"], ["Gęsie pióra", "quill"], ["Gałązki laurowe", "laurel"], ["Kłosy zboża", "wheat"],
 	["Kości", "bone"], ["Muszkiety", "musket"], ["Kosy", "scythe"], ["Orle skrzydła", "wing"],
+	["Brodate topory", "beard_axe"], ["Młoty Thora", "mjolnir"], ["Smocze dzioby", "prow"], ["Włócznie runiczne", "rune_spear"],
+	["Wiosła drakkaru", "oar"], ["Okrągłe tarcze", "round_shield"],
 ]
 
 # --- Flagi: nazwa, krój, wzór, jasny, ciemny, dodatek --------------------------------------------------
@@ -83,6 +97,9 @@ const FLAGS := [
 	["Lodowa", "swallow", "fess", "ice", "blue"], ["Purpura z koroną", "swallow", "crown", "dcrimson", "gold"],
 	["Leśna", "swallow", "pale", "green", "dgreen"], ["Cztery pola", "rect", "quarter", "red", "gold"],
 	["Postrzępiona", "rags", "plain", "dgrey", "coal"], ["Cesarski orzeł", "rect", "eagle", "gold", "coal"],
+	["Kruczy sztandar", "raven", "raven", "white", "coal"], ["Młot Thora", "swallow", "mjolnir", "navy", "steel"],
+	["Żagiel drakkaru", "rect", "sail", "white", "crimson"], ["Wilk Fenrir", "rags", "wolf", "black", "white"],
+	["Runa", "swallow", "rune", "dgreen", "gold"], ["Wąż morski", "pennon", "serpent", "dblue", "gold"],
 ]
 
 
@@ -139,12 +156,63 @@ static func field(pat: String, x: int, y: int, w: int, h: int) -> bool:
 		"cross": return absi(x * 2 + 1 - w) <= w / 5
 		"hex": return posmod(y, 5) == 4 or posmod(x + (y / 5 % 2) * 3, 6) == 0
 		"stripes": return x / s % 2 == 1
+		"runes": return bit(["#.#.##..#.", "##..#.#.##", "#.#.##..#.", "#...#...#."], x % 12 - 1, y % 7 - 1)
 		"lozenge": return (absi(posmod(x, 8) - 4) + absi(posmod(y, 8) - 4)) > 4
 	return false
 
 
+## Okrągła tarcza wikinga (jak PortraitSets._round_shield): obręcz z nitami, malowane deski, godło zamiast umba.
+static func disc(i: int, w: int, h: int) -> Image:
+	var b: Array = BANNERS[i]
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var big := w >= 40
+	var r := w / 2.0
+	var m := Vector2(r - 0.5, h - r - 0.5)
+	var trim := c(b[7])
+	for y in h:
+		for x in w:
+			var p := Vector2(x, y) - m
+			var d := p.length()
+			if d > r:
+				continue
+			var col: Color
+			if d > r - 1.0:
+				col = P.SHADOW
+			elif d > r - (3.0 if big else 2.0):
+				col = trim if p.x + p.y < 0.0 else trim.lerp(P.SHADOW, 0.35)
+			else:
+				var second := false
+				var turn := (p.angle() + PI) / TAU
+				match b[2] as String:
+					"wedges": second = int(turn * 8.0) % 2 == 0
+					"quarters": second = (p.x > 0.0) != (p.y > 9.0 * r / 26.0)
+					"ring": second = field("runes", x, y, w, h)
+					"swirl": second = int(fposmod(turn + d / r * 0.35, 1.0) * 6.0) % 2 == 0
+					"scales": second = field("scales", x, y, w, h)
+					"halves": second = absf(p.x) > r * 0.52
+				col = c(b[4]) if second else c(b[3])
+				if big and x % 6 == 2 and b[2] != "ring" and b[2] != "scales":
+					col = col.lerp(P.SHADOW, 0.3)
+			img.set_pixel(x, y, col)
+	if big:
+		for k in 12:
+			img.set_pixelv(Vector2i((m + Vector2.from_angle(TAU * k / 12) * (r - 2.0)).round()), P.INK if b[7] != "gold" else c("dgold"))
+		var rows: Array = b[5]
+		var rw: int = (rows[0] as String).length()
+		var at := Vector2i((w - rw) / 2, h - 5 - rows.size())
+		for y in range(-1, rows.size() + 1):
+			for x in range(-1, rw + 1):
+				if bit(rows, x, y):
+					img.set_pixelv(at + Vector2i(x, y), c(b[6]))
+				elif bit(rows, x + 1, y) or bit(rows, x - 1, y) or bit(rows, x, y + 1) or bit(rows, x, y - 1):
+					img.set_pixelv(at + Vector2i(x, y), P.SHADOW if b[6] != "coal" else c("straw"))
+	return img
+
+
 static func banner(i: int, w: int, h: int) -> Image:
 	var b: Array = BANNERS[i]
+	if b[1] == "disc":
+		return disc(i, w, h)
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var big := w >= 40
 	var trim := c(b[7])
@@ -225,9 +293,26 @@ static func ornament(i: int, w: int = 84, h: int = 36) -> Image:
 	for side: int in [-1, 1]:
 		var layer := Image.create(w, h, false, Image.FORMAT_RGBA8)
 		_item(layer, kind, side)
+		if kind == "prow":
+			_dragon(layer, side)
 		PortraitOrnaments._outline(layer)
 		img.blend_rect(layer, Rect2i(0, 0, w, h), Vector2i.ZERO)
 	return img
+
+
+## Głowa smoka (r czerwień, g złoto, y oko, c paszcza, w kły), patrzy na zewnątrz; rysunek patrzy w lewo.
+const DRAGON := ["....g..g....", "...ggg.gg...", "..rrrrrrrg..", ".rryyrrrrrg.", "rrrrrrrrrrg.", "rrrrrrrrrrrg", "w.wccrrrrrrg", "ccccc.rrrrrg", "rrrrr.rrrrrg", ".rrr..rrrrg."]
+
+
+static func _dragon(img: Image, side: int) -> void:
+	var s := img.get_height() / 36.0
+	for y in int(DRAGON.size() * s):
+		for x in int(12 * s):
+			var k: String = DRAGON[int(y / s)][int(x / s)]
+			if k == ".":
+				continue
+			var px := x if side < 0 else img.get_width() - 1 - x
+			img.set_pixel(px + (1 if side < 0 else -1), y + 1, c({"r": "red", "g": "gold", "y": "yellow", "c": "dcrimson", "w": "white"}[k]))
 
 
 ## Kolor w układzie przedmiotu: d = px od górnego końca w dół, o = px na zewnątrz (skala dużego rysunku, wys. 36), n = długość.
@@ -235,7 +320,8 @@ static func _item(img: Image, kind: String, side: int) -> void:
 	var h := float(img.get_height())
 	var s := h / 36.0
 	var margin := {"sword": 2.0, "sabre": 3.0, "arrow": 3.0, "lance": 2.0, "quill": 6.0, "laurel": 6.0, "wheat": 4.0, "bone": 4.0,
-			"musket": 3.0, "torch": 6.0, "key": 6.0, "sceptre": 5.0, "trident": 6.0, "wing": 3.0, "scythe": 5.0}
+			"musket": 3.0, "torch": 6.0, "key": 6.0, "sceptre": 5.0, "trident": 6.0, "wing": 3.0, "scythe": 5.0,
+			"beard_axe": 8.0, "mjolnir": 9.0, "prow": 12.0, "rune_spear": 4.0, "oar": 6.0, "round_shield": 9.0}
 	var ends := PortraitOrnaments._ends(img, side, Vector2(float(margin.get(kind, 8.0)) * s, 3.5 * s), 1.5)
 	var dirs := PortraitOrnaments._axes_of(ends, side)
 	var n := ends[0].distance_to(ends[1]) / s
@@ -364,6 +450,43 @@ static func _paint(k: String, d: float, o: float, n: float, _side: int) -> Strin
 				var arc := 0.045 * o * o
 				if d > arc - 1.0 and d < arc + 3.6 - o * 0.22: return "white" if d > arc + 1.8 - o * 0.2 else "grey"
 			return _shaft(d, o, n)
+		"beard_axe":
+			if d > 0.5 and d < 14.0 and o > 0.6 and o < 8.0:
+				# ostrze szerokie na zewnątrz, z brodą opadającą w dół
+				var low := 6.0 + maxf(0.0, o - 2.0) * 1.35
+				if d > 2.6 - o * 0.25 and d < low: return "white" if o > 6.4 else ("grey" if d < 7.0 else "steel")
+			if d > 1.0 and d < 6.5 and o <= 0.6 and o > -2.2: return "dgrey"
+			if d > n - 9.0 and d < n - 2.0 and ao < 1.4: return "crimson" if int(d) % 2 == 0 else "dcrimson"
+			return _shaft(d, o, n)
+		"mjolnir":
+			if d > 0.0 and d < 9.0 and ao < 7.5 - maxf(0.0, d - 6.5):
+				if d < 1.2 or ao > 6.2: return "white" if o < 0.0 else "grey"
+				if absf(d - 4.5) + ao < 2.6: return "gold"
+				return "steel" if d < 5.0 else "dgrey"
+			if d >= n - 3.0 and d < n + 1.0 and ao < 2.2: return "gold"
+			return _shaft(d, o, n, "lwood" if int(d) % 3 != 0 else "gold", "wood", 1.3)
+		"prow":
+			# szyja; głowę dokleja ornament()
+			if d > 14.0 and d < n and ao < 2.6: return "gold" if posmod(int(d), 5) == 0 else ("red" if o > 0.0 else "dred")
+		"rune_spear":
+			if d > -2.0 and d < 11.0:
+				var leaf := 3.4 * sin(clampf((d + 2.0) / 13.0, 0.0, 1.0) * PI) + 0.2
+				if ao < leaf: return "ice" if ao < 0.6 and int(d) % 3 != 0 else ("white" if o < 0.0 else "grey")
+			if d >= 11.0 and d < 13.0 and ao < 3.4: return "gold"
+			if d > 16.0 and d < n - 4.0 and ao < 1.6 and posmod(int(d), 5) == 0: return "ice"
+			return _shaft(d, o, n)
+		"oar":
+			if d > -1.0 and d < 17.0 and ao < minf(4.2, 1.0 + (17.0 - d) * 0.6) and ao < 3.0 + d * 1.2: return "crimson" if posmod(int(d), 6) < 3 else "white"
+			if d > n - 2.0 and d < n + 1.0 and ao < 2.0: return "wood"
+			return _shaft(d, o, n, "lwood", "wood", 1.3)
+		"round_shield":
+			var v2 := Vector2(d - 9.0, o)
+			var r2 := v2.length()
+			if r2 < 2.4: return "white" if o < 0.0 and d < 9.0 else "steel"
+			if r2 < 3.2: return "coal"
+			if r2 < 8.6: return "crimson" if (d < 9.0) == (o < 0.0) else "white"
+			if r2 < 9.8: return "gold" if o < 0.0 else "dgold"
+			return _shaft(d, o, n)
 		"wing":
 			if d > 0.0 and d < n - 3.0:
 				var w2 := 9.0 * pow(clampf(1.0 - d / n, 0.0, 1.0), 0.6)
@@ -388,6 +511,7 @@ static func _cloth(cut_kind: String, x: int, y: int) -> bool:
 	match cut_kind:
 		"swallow": return x <= CW - 5 + m
 		"pennon": return x <= (CW - 1) * (1.0 - m / 5.2)
+		"raven": return y <= 8 - maxi(0, x - 5) * 0.75 - (1 if x % 3 == 2 else 0)
 		"flame": return x <= CW - 1 - [3, 0, 4, 1, 6, 2, 5, 1, 4][y]
 		"rags": return x <= CW - 1 - [0, 2, 1, 4, 0, 3, 5, 1, 2][y]
 	return true
@@ -422,6 +546,12 @@ static func flag(i: int) -> Image:
 				"skull": second = bit([".###.", "#.#.#", "#####", ".#.#."], x - 4, y - 2)
 				"crown": second = bit(["#.#.#", "#####", "#####"], x - 2, y - 3)
 				"eagle": second = bit(["#..#..#", "##.#.##", "#######", ".#####.", "..###..", ".#.#.#."], x - 3, y - 1)
+				"raven": second = bit([".##....", "####...", ".######", "..####.", "..#.#.."], x - 1, y - 1)
+				"mjolnir": second = bit(["#####", "#####", "..#..", "..#..", ".###."], x - 2, y - 2)
+				"sail": second = x / 2 % 2 == 1
+				"wolf": second = bit(["#...#", "##.##", "#.#.#", "#####", ".###.", "..#.."], x - 2, y - 1)
+				"rune": second = bit(["#.#.#", "#.#.#", ".###.", "..#..", "..#..", "..#.."], x - 2, y - 1)
+				"serpent": second = bit([".##......", "#.##...#.", "...##.##.", "....###.."], x - 1, y - 2)
 			var col := c(f[4]) if second else c(f[3])
 			img.set_pixel(x + 2, y + 1, col)
 	# obrys płachty
