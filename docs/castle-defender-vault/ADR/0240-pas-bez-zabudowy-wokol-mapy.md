@@ -38,6 +38,9 @@ stykają się ze sobą. Sama większa mapa nie pomaga: budować wolno do krawęd
   mały i duży, osobno ataki z artylerią. Posłuży też #723.
 - Limit bitwy i próg gospodarki zmieniają się na 188 s i 98 s, gdy odsetek wygranych atakującego spadnie średnio o ponad
   3 punkty procentowe albo w jednej epoce o ponad 6. Inaczej zostaje 180 s i 90 s.
+- Spadek liczy się tylko z zestawów (epoka, zamek, armia), w których atakujący wygrywa przed zmianą co najmniej 10%
+  bitew. Pozostałe raport wypisuje jako „nie do oceny”. Epoka bez takiego zestawu nie wchodzi do średniej i ocenia
+  się ją osobno, z prawdziwych bitew (dopisane 2026-12-24 po próbie narzędzia, uzasadnienie niżej).
 - Gdy ataki z artylerią zyskają ponad 5 punktów, działa muszą zejść z pasa, zanim zaczną strzelać. Zasięgów nie zmieniamy.
 
 **Wydanie**
@@ -46,6 +49,15 @@ stykają się ze sobą. Sama większa mapa nie pomaga: budować wolno do krawęd
 - Ataki trwające w chwili wydania serwer dolicza packiem ich wersji.
 - Obrony sprzed zmiany tracą powtórkę: szara karta „Powtórka z poprzedniej wersji gry”. Wynik i łup zostają.
 
+## Dopisek: zestawy nie do oceny (2026-12-24)
+
+Próba narzędzia `tools/win_rate.gd` na mapie 64×64 (40 bitew na epokę, #1368) dała wygrane atakującego: epoki I–IV
+55–73%, V 23%, VI 0%, choć w V i VI narzędzie zostawia w zamku tylko 50% i 25% załogi. W epoce V wygrywała wyłącznie
+piechota na małym zamku. Zestaw z zerem wygranych nie może pokazać spadku, tylko zaniża średnią, więc próg 3 punktów
+mógłby nie zadziałać. Zysk artylerii (próg 5 punktów) liczy się ze wszystkich jej bitew, bo wzrost widać także od zera.
+
+Skutek: o limicie bitwy decydują epoki I–IV i część V, a epoka VI czeka na dane z prawdziwych bitew.
+
 ## Rozważane opcje
 
 - **Pas 4 kratek** (wybrany): odsuwa obóz przy umiarkowanie dłuższym marszu.
@@ -53,6 +65,7 @@ stykają się ze sobą. Sama większa mapa nie pomaga: budować wolno do krawęd
 - **`TerrainMap.SIZE` = 72**: odrzucone, zmienia teren pod istniejącymi zamkami.
 - **Pas bez zabudowy na mapie 64×64**: odrzucony, nie pomaga zamkom, które już dochodzą do krawędzi.
 - **Od razu 188/98 s**: odrzucone na rzecz pomiaru z progiem ustalonym z góry.
+- **Średnia ze wszystkich zestawów**: odrzucona, zestawy bez wygranych zaniżają spadek.
 - **Rozkazy obrony na pasie**: odrzucone, obrońca zastawiałby pułapki pod samym obozem.
 - **Boty i fale PvE później niż PvP**: odrzucone, dwa rozmiary mapy naraz to różne zasady i podwójne testy.
 - **Odtwarzanie starych powtórek na mapie 64×64**: odrzucone, powtórki i tak wygasają po 30 dniach
