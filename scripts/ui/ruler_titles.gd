@@ -157,7 +157,8 @@ func target_at(p: Vector2, area: Rect2) -> int:
 ## Komponent w prostokącie `area`; `pressed` to cel pod palcem (Target); `set_id` i `ornament` to wygląd tarczy.
 func draw(ci: CanvasItem, area: Rect2, pressed: int, set_id: int, ornament: int) -> void:
 	var age := PixelUi.theme_age
-	RulerLook.draw_ruler_crest(ci, RulerLook.ruler_crest_rect(area), ruler, set_id, ornament, age)
+	RulerLook.draw_ruler_crest(ci, RulerLook.ruler_crest_rect(area), ruler, set_id, ornament,
+			state.variant(ruler) if state != null else 0, age)
 	if state == null:
 		var wait := TreasuryPanel.LOADING_TEXT if online else TreasuryPanel.NO_DATA_TEXT
 		PixelFont.draw_centered(ci, RulerLook.column_rect(area), Lang.t(wait), Palette.WOOD[3])

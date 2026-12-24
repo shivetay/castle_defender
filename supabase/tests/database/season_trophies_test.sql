@@ -19,7 +19,7 @@ $$;
 -- Zamek: Dwór 1 i donżon, plus wpisy trofeów `p_trophies` (tablica wpisów budynków).
 create function pg_temp.castle(p_trophies jsonb default '[]') returns jsonb language sql as $$
   select jsonb_build_object(
-    'profile', jsonb_build_object('castle_name', 'Gród', 'ruler', 'mieszko'),
+    'profile', jsonb_build_object('castle_name', 'Gród', 'ruler', 'kasztelan'),
     'grid', jsonb_build_object('buildings', '[[1, 5, 1, 30, 30, 4, 4], [2, 21, 1, 40, 40, 2, 2]]'::jsonb || p_trophies),
     'economy', jsonb_build_object('amounts', '[480, 300, 280, 50]'::jsonb),
     'research', jsonb_build_object('done', '[]'::jsonb),

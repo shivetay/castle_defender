@@ -59,8 +59,9 @@ static func perk_lines(ruler: String) -> PackedStringArray:
 static func _draw_crest(ci: CanvasItem, at: Vector2, ruler: String) -> void:
 	var crest := Rect2(at, RulerPanel.CREST_SIZE)
 	var age := PixelUi.theme_age
-	var set_id := PortraitSets.VIKING_FIRST + Rulers.VIKINGS.find(ruler)
-	PortraitOrnaments.draw_under(ci, crest, PortraitOrnaments.VIKING[Rulers.VIKINGS.find(ruler)], ShopPanel.TILE_ORNAMENT,
+	var i := Rulers.CASTLE_RULERS.find(ruler)
+	var set_id := PortraitSets.VIKING_FIRST + i
+	PortraitOrnaments.draw_under(ci, crest, PortraitOrnaments.RULER[i], ShopPanel.TILE_ORNAMENT,
 			ShopPanel.TILE_ORNAMENT_DROP, set_id, age)
 	PortraitSets.draw_shield(ci, crest, set_id, age)
 	ci.draw_texture_rect(PortraitSets.portrait_texture(ruler, set_id), RulerPanel.portrait_in(crest), false)

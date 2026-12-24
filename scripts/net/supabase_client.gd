@@ -1100,7 +1100,7 @@ func load_rulers() -> bool:
 	return _rulers_send(RulerCall.STATE, RulerNet.state_request())
 
 
-## Wybór władcy na trwający sezon (#871) albo wikinga do nowego zamku (#1212); odpowiedź w `ruler_chosen`. False: brak
+## Wybór władcy na trwający sezon (#871) albo władcy ze stylem do nowego zamku (#1212, #1351); odpowiedź w `ruler_chosen`. False: brak
 ## sieci albo inne żądanie trwa.
 func choose_ruler(ruler: String) -> bool:
 	return _rulers_send(RulerCall.CHOOSE, RulerNet.choose_request(ruler))
@@ -1139,8 +1139,8 @@ func handle_rulers(call: int, result: int, code: int, body: String) -> void:
 			if error.is_empty() and ruler.is_empty():
 				error = REJECTED_ERROR
 			if error.is_empty() and rulers != null:
-				rulers.castle = ruler if Rulers.is_viking(ruler) else ""
-				if not Rulers.is_viking(ruler) and rulers.season > 0:
+				rulers.castle = ruler if Rulers.is_castle_ruler(ruler) else ""
+				if not Rulers.is_castle_ruler(ruler) and rulers.season > 0:
 					rulers.chosen = ruler
 			ruler_chosen.emit(ruler, error)
 		RulerCall.PREFS:

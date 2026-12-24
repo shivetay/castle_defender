@@ -13,6 +13,7 @@
 //   bez ozdoby (ozdoba nie ma domyślnej);
 // - `{"slot": "player_title", "title": 4}`: tytuł gracza (#1292, ADR 0208); `{"slot": "player_title", "hidden": true}`:
 //   bez tytułu (tytuł nie ma domyślnego). Miejsce `title` to dalej ukrycie tytułu ligi (ADR 0108).
+// - `{"slot": "ruler_portrait", "portrait": 5}`: portret Mieszka I albo Jana III (#1352, ADR 0238).
 // Serwer odrzuca nagrodę spoza kolekcji (`reward_not_owned`). Przepuszcza tylko znane pola. Bez id gracza w logach.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -33,6 +34,7 @@ const KEYS: Record<string, Set<string>> = {
   portrait: new Set(["action", "slot", "set", "hidden"]),
   ornament: new Set(["action", "slot", "ornament", "hidden"]),
   player_title: new Set(["action", "slot", "title", "hidden"]),
+  ruler_portrait: new Set(["action", "slot", "portrait"]),
 };
 
 const BADGES = new Set(["league_badge", "pioneer", "pve_top10"]);
@@ -43,6 +45,7 @@ const AGE_MAX = 5;
 const PORTRAIT_SET_MAX = 255;
 const PORTRAIT_ORNAMENT_MAX = 255;
 const PLAYER_TITLE_MAX = 255;
+const RULER_PORTRAIT_MAX = 255;
 // najwięcej wierszy na listę (sezon co 4 tygodnie: kilkadziesiąt lat gry)
 const LIST_MAX = 200;
 
@@ -128,6 +131,11 @@ Deno.serve(async (req) => {
     return json({ error: "bad_pick" }, 400);
   }
 
+  const portrait = b.portrait === undefined ? null : b.portrait;
+  if (portrait !== null && int(portrait, 0, RULER_PORTRAIT_MAX) === null) {
+    return json({ error: "bad_pick" }, 400);
+  }
+
   const admin = createClient(supabaseUrl, serviceKey);
   if (await clientOutdated(req, admin)) {
     return json({ error: "update_required" }, 426);
@@ -147,6 +155,7 @@ Deno.serve(async (req) => {
     p_set: set,
     p_ornament: ornament,
     p_title: title,
+    p_portrait: portrait,
   });
   if (error) {
     return failure(slot, error);
@@ -252,6 +261,13 @@ function cleanState(raw: unknown): Obj {
       playerTitles.push(t);
     }
   }
+  const rulerPortraits: number[] = [];
+  for (const v of list(d.ruler_portraits)) {
+    const portrait = int(v, 0, RULER_PORTRAIT_MAX);
+    if (portrait !== null) {
+      rulerPortraits.push(portrait);
+    }
+  }
   const legacyPicks: Record<string, number> = {};
   for (const [unit, season] of Object.entries(obj(d.legacy_picks) ?? {}).slice(0, LIST_MAX)) {
     const s = int(season, 1, SEASON_MAX);
@@ -267,6 +283,7 @@ function cleanState(raw: unknown): Obj {
     portrait_sets: portraitSets,
     portrait_ornaments: portraitOrnaments,
     player_titles: playerTitles,
+    ruler_portraits: rulerPortraits,
     picks,
     legacy_picks: legacyPicks,
     showcase: cleanShowcase(d.showcase),

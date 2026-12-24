@@ -116,7 +116,7 @@ func test_ornament_images() -> bool:
 					var cloth := PortraitOrnaments.cloth(set_id, age)
 					var allowed := _rgba([Palette.SHADOW, Palette.GOLD[0], Palette.GOLD[1], Palette.WOOD[0], Palette.WOOD[1],
 							Palette.WOOD[2], Palette.WOOD[3], Palette.THATCH[0], Palette.THATCH[1], Palette.THATCH[2],
-							cloth[0], cloth[1]] + Palette.GREY_STONE)
+							cloth[0], cloth[1], Palette.INK, Palette.STONE[2]] + Palette.GREY_STONE)
 					var opaque := 0
 					for y in size.y:
 						for x in size.x:

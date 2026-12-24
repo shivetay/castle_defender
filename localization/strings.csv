@@ -2635,10 +2635,21 @@ Pokaż wszystkie,Show all
 "Pokaż wszystkie na karcie budynku albo Pokaż w panelu Buduj podświetla na mapie wszystkie twoje budynki tego rodzaju, z poziomami. Dotknięcie pustego miejsca wraca do zwykłego widoku.","Show all on a building's card, or Show in the Build panel, highlights all your buildings of that type on the map, with their levels. Tap an empty spot to return to the normal view."
 Jarl,Jarl
 Konung,Konung
+Mieszko I,Mieszko I
+Jan III,Jan III
 Okrągła tarcza Jarla,Jarl's round shield
 Okrągła tarcza Konunga,Konung's round shield
 Skrzyżowane topory,Crossed axes
 Skrzyżowane włócznie,Crossed spears
+Tarcza Mieszka,Mieszko's shield
+Kartusz Jana,Jan's cartouche
+Skrzyżowane miecze,Crossed swords
+Skrzydła husarskie,Hussar wings
+Mieszko I i Jan III,Mieszko I and Jan III
+"Mieszka I i Jana III wybierasz tylko do nowego zamku, po „Zacznij od nowa”.","You choose Mieszko I and Jan III only for a new castle, after “Start over”."
+Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon.,The one you choose rules until this castle ends and does not use up your ruler choice for the season.
+"Z Mieszkiem dostajesz migdałową tarczę i skrzyżowane miecze, a z Janem kartusz i skrzydła husarskie.","With Mieszko you get an almond shield and crossed swords, and with Jan a cartouche and hussar wings."
+"Każdy z nich ma dwa portrety. Gdy masz oba, wybierasz jeden na ekranie %s.","Each of them has two portraits. When you own both, you choose one in the %s screen."
 Wybór zostaje do końca tego zamku,The choice stays until this castle ends
 Władcę zmienisz przy nowym zamku,You can change the ruler with a new castle
 Wikingowie,Vikings
@@ -2648,6 +2659,9 @@ Z wikingiem dostajesz okrągłą tarczę z plecioną ramką i ozdobę pod portre
 "Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.","Nothing is put on by itself. You put decorations on in the %s screen, also with another ruler."
 "Lekka w ataku +1 szybkości, mury i brama -10%","Light attackers +1 speed, walls and gate -10%"
 "Ciężka -15% od strzał, strzelcy -10% obrażeń","Heavy -15% arrow damage, ranged deals -10%"
+"Piechota w obronie bije +10%, morale ataku -10","Defending infantry deals +10%, attack morale -10"
+"Konnica ataku -15% od strzał, ciężka bije -10%","Attack cavalry -15% arrows, heavy deals -10%"
+"Osłona Jana działa na konnicę w siodle. Dragon, który zsiadł z konia, już jej nie ma.","Jan's protection covers mounted cavalry. A Dragoon that has dismounted no longer has it."
 Wiking: mur od epoki III,Viking: walls from age III
 Postaw 4 odcinki wału przy wrotach,Build 4 rampart sections by the gate
 Wiking nie ma ostrokołu: zamek wraca,Vikings have no stockade: castle restored
@@ -2661,6 +2675,17 @@ Huskarl,Huskarl
 Wareg,Varangian
 Wyszkol 60 Berserków,Train 60 Berserkers
 Wyszkol 150 Berserków,Train 150 Berserkers
+Woj,Woj
+Konny woj,Mounted woj
+Pancerny,Mailed woj
+Witeź,Witez
+Wybraniec,Wybraniec
+Janczar,Janissary
+Drabant,Drabant
+Arkebuzer,Harquebusier
+Wyszkol 60 Wojów,Train 60 Wojs
+Wyszkol 150 Wojów,Train 150 Wojs
+"Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:","With him, four units have their own name and icon, with the usual stats and costs:"
 Wyszkol 90 Drengów,Train 90 Drengs
 Długi dom,Viking Hall
 Kamień runiczny,Rune Stone
@@ -2991,3 +3016,8 @@ szkolenie jednostek trwa 30% krócej,unit training takes 30% less time
 "Chirurgia polowa (epoka VI) zwraca połowę poległych, więcej niż Szpital. Liczy się najwyższy procent, bez sumowania, a namiot dalej dodaje swoje.","Field surgery (age VI) returns half of the fallen, more than the Hospital. Only the highest share counts, they do not add up, and the tent still adds its own."
 Badanie Intendentura (epoka VI) skraca szkolenie wszystkich jednostek. Zlecenia złożone wcześniej trwają tyle co dotąd.,The Commissariat research (age VI) shortens the training of every unit. Orders placed earlier keep their time.
 Badanie Ordre de bataille (epoka VI) pozwala dodać o jeden oddział więcej w każdej fali.,The Order of battle research (age VI) lets you add one more squad to every wave.
+Palatium,Palatium
+Pałac,Palace
+"Zamek Jana wygląda od epoki IV jak barokowa rezydencja, wcześniej tylko w dodatkach. Jeden budynek ma własną nazwę:","Jan's castle looks like a baroque residence from age IV, before that only in details. One building has its own name:"
+"Zamek Mieszka wygląda jak gród Piastów, od epoki IV tylko w dodatkach. Jeden budynek ma własną nazwę:","Mieszko's castle looks like a Piast stronghold, from age IV only in details. One building has its own name:"
+"Rozmiary, koszty i działanie budynków są takie jak zwykle.","Building sizes, costs and effects are the same as usual."

@@ -11,7 +11,9 @@ extends RefCounted
 ## w produkcji (Economy.rates) i w czasie budowy (BuildQueue). Te same liczby liczy serwer (migracja `*_ruler_innate_perks.sql`).
 ## Wikingowie (#270, ADR 0192): Jarl i Konung, władcy na jeden zamek. Gracz wybiera ich tylko przy nowym zamku, gdy ma
 ## ich na serwerze (RulerNet.State.vikings). Perki (#1213) działają w bitwie na klasy jednostek, więc we wszystkich epokach.
-## Mur stawiają dopiero od epoki III (`forbids`); serwer odrzuca zapis z ostrokołem (migracja `*_viking_perks.sql`).
+## Wikingowie mur stawiają dopiero od epoki III (`forbids`); serwer odrzuca zapis z ostrokołem (migracja `*_viking_perks.sql`).
+## Mieszko I i Jan III (#1351, ADR 0238): zakup, wybór i cofnięcie jak u wikingów (`CASTLE_RULERS`), ale z ostrokołem.
+## Perki (#1353) działają w bitwie na klasy jednostek, jak u wikingów, w ataku na graczy i zamki-boty.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -28,6 +30,11 @@ const KONUNG := "konung"
 ## Wikingowie w kolejności z katalogu (jak `private.viking_ruler_ids` na serwerze).
 const VIKINGS: Array[String] = [JARL, KONUNG]
 
+const MIESZKO := "mieszko"
+const JAN := "jan"
+## Władcy ze stylem na jeden zamek w kolejności z katalogu (jak `private.castle_ruler_ids` na serwerze).
+const CASTLE_RULERS: Array[String] = [JARL, KONUNG, MIESZKO, JAN]
+
 ## Nazwy władców w UI.
 const NAMES := {
 	DEFAULT: "Kasztelan",
@@ -37,6 +44,8 @@ const NAMES := {
 	WODZ: "Wódz",
 	JARL: "Jarl",
 	KONUNG: "Konung",
+	MIESZKO: "Mieszko I",
+	JAN: "Jan III",
 }
 
 ## Perk wrodzony władcy (#308): plus i minus jedną linią albo pusty napis. Domyślny władca nie ma żadnego.
@@ -48,6 +57,8 @@ const INNATE := {
 	WODZ: "Morale ataku +10 na start, łup z PvP -10%",
 	JARL: "Lekka w ataku +1 szybkości, mury i brama -10%",
 	KONUNG: "Ciężka -15% od strzał, strzelcy -10% obrażeń",
+	MIESZKO: "Piechota w obronie bije +10%, morale ataku -10",
+	JAN: "Konnica ataku -15% od strzał, ciężka bije -10%",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -70,6 +81,14 @@ const JARL_WALL_HP_PERCENT := 90
 ## w procentach, w ataku i w obronie.
 const KONUNG_ARROW_PERCENT := 85
 const KONUNG_RANGED_PERCENT := 90
+## Mieszko I, „Cedynia” (#1353, TYMCZASOWE): obrażenia własnej lekkiej i ciężkiej piechoty w obronie w procentach
+## i morale oddziałów ataku na start bitwy.
+const MIESZKO_INFANTRY_PERCENT := 110
+const MIESZKO_ATTACK_MORALE := -10
+## Jan III, „Odsiecz” (#1353, TYMCZASOWE): obrażenia od strzał w konnicę ataku i obrażenia własnej ciężkiej piechoty
+## w procentach, w ataku i w obronie.
+const JAN_ARROW_PERCENT := 85
+const JAN_HEAVY_PERCENT := 90
 ## Pierwsza epoka (0 = I), w której wiking stawia mur.
 const VIKING_WALL_AGE := 2
 
@@ -101,6 +120,17 @@ static func is_viking(id: String) -> bool:
 	return VIKINGS.has(id)
 
 
+## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I i Jan III).
+static func is_castle_ruler(id: String) -> bool:
+	return CASTLE_RULERS.has(id)
+
+
+## Numer portretu `variant` (PortraitArt.variants) władcy `id` w katalogu serwera (`ruler_portrait`); -1: bez numeru.
+static func portrait_item(id: String, variant: int) -> int:
+	var at := CASTLE_RULERS.find(id)
+	return at * 2 + variant if at >= 0 else -1
+
+
 static func is_known(id: String) -> bool:
 	return NAMES.has(id)
 
@@ -114,9 +144,9 @@ static func innate_perk(id: String) -> String:
 	return str(Lang.t(str(INNATE.get(id, ""))))
 
 
-## Czy władca ma perk wrodzony, który liczy gra: sezonowy albo wiking.
+## Czy władca ma perk wrodzony, który liczy gra: sezonowy albo na jeden zamek.
 static func has_innate(id: String) -> bool:
-	return is_seasonal(id) or is_viking(id)
+	return is_seasonal(id) or is_castle_ruler(id)
 
 
 ## Władca z danych (profil, odpowiedź serwera): znany identyfikator albo pusty napis. Kasztelan bez perka też jest pusty.
@@ -125,8 +155,10 @@ static func innate_id(v: Variant) -> String:
 	return id if has_innate(id) else ""
 
 
-## Morale oddziałów atakującego z władcą `id` na start bitwy (Wódz).
+## Morale oddziałów atakującego z władcą `id` na start bitwy (Wódz, a Mieszko ujemne).
 static func attack_morale(id: String) -> int:
+	if id == MIESZKO:
+		return MIESZKO_ATTACK_MORALE
 	return WODZ_ATTACK_MORALE if id == WODZ else 0
 
 
@@ -196,20 +228,31 @@ static func wall_hp(hp: int, kind: int, id: String) -> int:
 	return hp * JARL_WALL_HP_PERCENT / 100
 
 
-## Obrażenia `dmg` od strzału w jednostkę `unit` strony z władcą `id` (Konung: ciężka piechota -15%, w dół).
-static func arrow_damage(dmg: int, unit: int, id: String) -> int:
+## Obrażenia `dmg` od strzału w jednostkę `unit` strony z władcą `id`: Konung: ciężka piechota -15%, Jan: konnica
+## w ataku -15% (`riding_attack`: jednostka ataku na koniu, więc nie Dragon, który zsiadł), w dół.
+static func arrow_damage(dmg: int, unit: int, id: String, riding_attack: bool) -> int:
+	if id == JAN and riding_attack:
+		@warning_ignore("integer_division")
+		return dmg * JAN_ARROW_PERCENT / 100
 	if id != KONUNG or UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.HEAVY:
 		return dmg
 	@warning_ignore("integer_division")
 	return dmg * KONUNG_ARROW_PERCENT / 100
 
 
-## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id` (Konung: klasa strzelecka -10%, w dół).
-static func dealt_damage(dmg: int, unit: int, id: String) -> int:
-	if id != KONUNG or UnitTypes.unit_class(unit) != RecruitmentConfig.UnitClass.RANGED:
-		return dmg
+## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id`, w dół: Konung: klasa strzelecka -10%, Jan: ciężka
+## piechota -10%, Mieszko: lekka i ciężka piechota w obronie (`defends`) +10%.
+static func dealt_damage(dmg: int, unit: int, id: String, defends: bool) -> int:
+	var percent := 100
+	match UnitTypes.unit_class(unit):
+		RecruitmentConfig.UnitClass.RANGED when id == KONUNG:
+			percent = KONUNG_RANGED_PERCENT
+		RecruitmentConfig.UnitClass.HEAVY when id == JAN:
+			percent = JAN_HEAVY_PERCENT
+		RecruitmentConfig.UnitClass.LIGHT, RecruitmentConfig.UnitClass.HEAVY when id == MIESZKO and defends:
+			percent = MIESZKO_INFANTRY_PERCENT
 	@warning_ignore("integer_division")
-	return dmg * KONUNG_RANGED_PERCENT / 100
+	return dmg * percent / 100
 
 
 ## Czy władca `id` nie stawia budynku `kind` na poziomie `level`: wiking nie ma ostrokołu, mur dopiero od epoki III.

@@ -64,6 +64,8 @@ static func roof_colors() -> Array[Color]:
 	for ramp: Array[Color] in [Palette.ROOF_THATCH, Palette.ROOF_SHINGLE, Palette.ROOF_MANOR, Palette.ROOF_GONT,
 			Palette.ROOF_TILE_DARK, Palette.ROOF_SLATE, Palette.THATCH, VikingBuildingArt.GOLD, VikingBuildingArt.GOLD_STAVE]:
 		out.append_array(ramp)
+	# bez złotej kalenicy Jana, bo to też kolor ścian Pałacu
+	out.append_array(VikingBuildingArt.RED_TILE.slice(0, 3))
 	return out
 
 

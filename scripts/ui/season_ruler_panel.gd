@@ -18,7 +18,7 @@ enum Target { NONE = -1, BACK = 100, OK = 101, PICK = 1000, UP = 2000 }
 
 const CHOOSE_TITLE := "Władca na sezon"
 const CHOOSE_HINT := "Wybór zostaje do końca sezonu"
-const CHOOSE_HINT_VIKING := "Wybór zostaje do końca tego zamku"
+const CHOOSE_HINT_CASTLE := "Wybór zostaje do końca tego zamku"
 const BACK_LABEL := "Wróć"
 const CHOOSE_LABEL := "Wybierz"
 const SAVE_LABEL := "Zapisz"
@@ -238,16 +238,19 @@ func _input(event: InputEvent) -> void:
 
 # --- Rysowanie ---------------------------------------------------------------------------------
 
-## Jak długo zostaje wybór władcy `id`: wiking do końca zamku (#1212), inni do końca sezonu.
+## Jak długo zostaje wybór władcy `id`: władca ze stylem do końca zamku (#1212, #1351), inni do końca sezonu.
 static func choose_hint(id: String) -> String:
-	return Lang.t(CHOOSE_HINT_VIKING) if Rulers.is_viking(id) else Lang.t(CHOOSE_HINT)
+	return Lang.t(CHOOSE_HINT_CASTLE) if Rulers.is_castle_ruler(id) else Lang.t(CHOOSE_HINT)
 
 
-## Rząd portretów w ramkach epoki; zaznaczony ma wciśniętą ramkę.
-static func draw_pick(ci: CanvasItem, rects: Array[Rect2], ids: Array[String], chosen: String, pressed: int) -> void:
+## Rząd portretów w ramkach epoki; zaznaczony ma wciśniętą ramkę. `treasury` (może być null)
+## mówi, który portret władcy ma gracz (#1352).
+static func draw_pick(ci: CanvasItem, rects: Array[Rect2], ids: Array[String], chosen: String, pressed: int,
+		treasury: TreasuryNet.State = null) -> void:
 	for i in mini(rects.size(), ids.size()):
 		PixelUi.frame(ci, rects[i], PixelUi.theme_age, ids[i] == chosen or pressed == i)
-		ci.draw_texture(PortraitArt.ruler_texture(ids[i]), rects[i].position + Vector2(2, 2))
+		ci.draw_texture(PortraitArt.ruler_texture(ids[i], treasury.variant(ids[i]) if treasury != null else 0),
+				rects[i].position + Vector2(2, 2))
 
 
 ## Nazwa i perk władcy `id` wyśrodkowane od wysokości `y`.

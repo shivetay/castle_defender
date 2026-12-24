@@ -64,7 +64,7 @@ func test_round_shield() -> bool:
 	for size: Vector2i in [Vector2i(RulerPanel.CREST_SIZE), Vector2i(TargetPicker.CREST_SIZE), Vector2i(RankingPanel.CREST_SIZE),
 			Vector2i(RulerLook.SET_TILE) - Vector2i(6, 6)]:
 		var seen := {}
-		for set_id in range(PortraitSets.VIKING_FIRST, PortraitSets.TOTAL):
+		for set_id in range(PortraitSets.VIKING_FIRST, PortraitSets.MIESZKO_SET):
 			var img := PortraitSets.shield_image(set_id, size, 0)
 			assert_eq(img.get_data(), PortraitSets.shield_image(set_id, size, 3).get_data(), "ta sama w każdej epoce")
 			seen[img.get_data()] = true
@@ -250,13 +250,13 @@ func test_rulers_loading() -> bool:
 func test_looks_not_for_sale() -> bool:
 	for i in Rulers.VIKINGS.size():
 		for pair: Array in [[ShopNet.COSMETIC_SET, PortraitSets.VIKING_FIRST + i],
-				[ShopNet.COSMETIC_ORNAMENT, PortraitOrnaments.VIKING[i]]]:
+				[ShopNet.COSMETIC_ORNAMENT, PortraitOrnaments.RULER[i]]]:
 			assert_true(not ShopNet.cosmetic_into(ShopNet.Offer.new(), {"cosmetic_kind": pair[0], "cosmetic_item": pair[1]}),
 					"%s %d odpada" % pair)
 	return true
 
 
-## Rząd ozdób: pięć ozdób i „bez” ma strony ze strzałką, jak rząd zestawów.
+## Rząd ozdób: wszystkie ozdoby i „bez” mają strony ze strzałką, jak rząd zestawów.
 func test_ornament_pages() -> bool:
 	var s := TreasuryNet.State.new()
 	for id in PortraitOrnaments.COUNT:
@@ -264,7 +264,7 @@ func test_ornament_pages() -> bool:
 	var look := RulerLook.new()
 	look.open(s, true)
 	var area := Rect2(Vector2(10, 20), RulerLook.AREA)
-	assert_eq(look.ornament_pages(), 2, "dwie strony")
+	assert_eq(look.ornament_pages(), 3, "trzy strony")
 	var seen: Array[int] = []
 	for p in look.ornament_pages():
 		var page := look.page_ornaments()
