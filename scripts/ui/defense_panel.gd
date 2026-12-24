@@ -56,7 +56,6 @@ const TRAP_COLUMN: Array[int] = [Target.CREW, Target.BACK]
 const TRAP_LABELS: Array[String] = ["Załoga", "Gotowe"]
 ## Postawioną pułapkę usuwa jej dotknięcie (komunikat „Usunięto: …”).
 const TRAP_HINT := "Wybierz pułapkę i dotknij kratki"
-const MORE_LABEL := "Dalej"
 const HINT := "Wybierz oddział i dotknij kratki w strefie"
 const AT_KEEP := "przy donżonie"
 ## Podpowiedzi Obrony murów (#399): piechota tylko na wał i palisadę, strzelcy też na wieżę i Kopiec.
@@ -150,25 +149,18 @@ func selected_id() -> int:
 
 # --- Układ paska (statyczne, testowane bez ekranu) -------------------------------------------------
 
-## Ile kafelków mieści pasek oddziałów między `left` i `right`.
-static func tiles_fit(left: float, right: float) -> int:
-	return maxi(1, int((right - left + Hud.BUTTON_GAP) / (SQUAD_TILE.x + Hud.BUTTON_GAP)))
+## Ile z `count` kafelków mieści strona paska między `left` i `right`: gdy nie wszystkie, na końcu stoi strzałka
+## (AttackPanel.more_rect), która go przewija.
+static func tiles_shown(left: float, right: float, count: int) -> int:
+	return AttackPanel.page_size(left, right, count, AttackPanel.SQUAD_STEP, Hud.BUTTON_GAP)
 
 
-## Indeksy oddziałów widocznych na pasku od `start`. Gdy wszystkie się nie mieszczą, ostatni
-## kafelek to Dalej (przewija pasek), więc oddziałów jest o jeden mniej.
-static func visible_squads(count: int, fit: int, start: int) -> Array[int]:
-	var cap := fit if count <= fit else maxi(1, fit - 1)
+## Indeksy oddziałów widocznych na pasku od `start` przy stronach po `page`.
+static func visible_squads(count: int, page: int, start: int) -> Array[int]:
 	var out: Array[int] = []
-	for i in range(start, mini(count, start + cap)):
+	for i in range(start, mini(count, start + page)):
 		out.append(i)
 	return out
-
-
-## Pierwszy oddział po Dalej: następna strona, a po ostatniej znów pierwsza.
-static func next_first(count: int, fit: int, start: int) -> int:
-	var cap := maxi(1, fit - 1)
-	return 0 if start + cap >= count else start + cap
 
 
 static func tile_rect(view: Vector2, left: float, slot: int) -> Rect2:
@@ -180,7 +172,7 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return AttackPanel.panel_rect(view, left, right)
 
 
-## Cel pod punktem: przycisk kolumny, Dalej, oddział (SQUAD + indeks) albo NONE.
+## Cel pod punktem: przycisk kolumny, strzałka paska, oddział (SQUAD + indeks) albo NONE.
 static func column(traps_shown: bool) -> Array[int]:
 	return TRAP_COLUMN if traps_shown else COLUMN
 
@@ -208,12 +200,12 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 		return Target.REACH
 	if decoys and (decoys_rect(left) if traps_shown else trace_rect(left)).has_point(p):
 		return Target.DECOYS if traps_shown else Target.TRACE
-	var fit := tiles_fit(left, right)
-	var shown := visible_squads(count, fit, start)
+	var page := tiles_shown(left, right, count)
+	var shown := visible_squads(count, page, start)
 	for slot in shown.size():
 		if tile_rect(view, left, slot).has_point(p):
 			return Target.SQUAD + shown[slot]
-	if count > fit and tile_rect(view, left, shown.size()).has_point(p):
+	if count > page and AttackPanel.more_rect(view, right).has_point(p):
 		return Target.MORE
 	if panel_rect(view, left, right).has_point(p):
 		return Target.PANEL
@@ -736,11 +728,11 @@ static func tower_text(priority: int) -> String:
 ## Wybiera oddział `i` i przewija pasek tak, żeby było go widać.
 func select(i: int) -> void:
 	selected = clampi(i, 0, maxi(0, squads.size() - 1))
-	var fit := tiles_fit(content_left, content_right)
+	var page := tiles_shown(content_left, content_right, squads.size())
 	var guard := 0
 	first = 0
-	while not visible_squads(squads.size(), fit, first).has(selected) and guard < squads.size():
-		first = next_first(squads.size(), fit, first)
+	while not visible_squads(squads.size(), page, first).has(selected) and guard < squads.size():
+		first = AttackPanel.next_start(squads.size(), page, first)
 		guard += 1
 
 
@@ -860,7 +852,7 @@ func activate(t: int) -> void:
 		return
 	match t:
 		Target.MORE:
-			first = next_first(squads.size(), tiles_fit(content_left, content_right), first)
+			first = AttackPanel.next_start(squads.size(), tiles_shown(content_left, content_right, squads.size()), first)
 			changed.emit(Lang.t(HINT))
 		Target.BACK:
 			back_requested.emit()
@@ -946,12 +938,12 @@ func _draw_screen() -> void:
 	var text := describe(selected)
 	PixelFont.draw_text(self, info.position + Vector2(2, 1), text[0], Palette.INK)
 	PixelFont.draw_right(self, info.end.x - 2, info.position.y + 1, text[1], Palette.THATCH[2])
-	var fit := tiles_fit(content_left, content_right)
-	var shown := visible_squads(squads.size(), fit, first)
+	var page := tiles_shown(content_left, content_right, squads.size())
+	var shown := visible_squads(squads.size(), page, first)
 	for slot in shown.size():
 		_draw_tile(tile_rect(view, content_left, slot), shown[slot])
-	if squads.size() > fit:
-		Hud.paint_button(self, tile_rect(view, content_left, shown.size()), Lang.t(MORE_LABEL), _pressed == Target.MORE, false)
+	if squads.size() > page:
+		PixelUi.framed_arrow_button(self, AttackPanel.more_rect(view, content_right), Vector2i.RIGHT, PixelUi.theme_age, _pressed == Target.MORE)
 	if picking:
 		_draw_picker()
 

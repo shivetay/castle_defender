@@ -217,7 +217,7 @@ func test_wave_orders_migration() -> bool:
 	for f: String in ["launch_attack", "start_attack"]:
 		var fn := FileAccess.get_file_as_string("res://supabase/functions/%s/index.ts" % f)
 		assert_true(fn.contains("MAX_WAVES = %d;" % BattleConfig.ATTACK_WAVES)
-				and fn.contains("b.plan.length > MAX_WAVES * MAX_ORDERS"), "%s: plan do 4 × 8 rozkazów" % f)
+				and fn.contains("b.plan.length > MAX_WAVES * MAX_ORDERS"), "%s: plan do 4 × 9 rozkazów" % f)
 	return true
 
 
@@ -234,15 +234,16 @@ func test_server_constants_match_game() -> bool:
 	var squads_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270222110000_attack_squads_per_wave.sql")
 	assert_true(squads_sql.contains("MAX_SQUADS_BY_AGE = %s" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok")
 	assert_true(squads_sql.contains("(array%s)" % str(AttackPlan.MAX_SQUADS_BY_AGE)), "limity epok w begin_attack")
-	assert_true(sql.contains("between 1 and %d" % AttackPlan.MAX_SQUADS_BY_AGE[-1]), "zakres kolumn fal")
+	var army_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270617100000_age_six_army.sql")
+	assert_true(army_sql.contains("attacker_squad_limit between 1 and %d)" % AttackPlan.MAX_SQUADS), "zakres limitu z U12 (#794)")
 	# wersja symulacji z rezerwami: pierwsze wydanie po 0.10.0 (starszy pack liczyłby całą armię naraz)
 	assert_true(sql.contains("WAVES_SIM_VERSION = 1001") and sql.contains("sim_version < 1001"), "wersja symulacji")
 	assert_true(VerifyJob.project_sim_version() >= 1000, "gra nie starsza niż 0.10.0")
 	var fn := FileAccess.get_file_as_string("res://supabase/functions/start_attack/index.ts")
 	assert_true(fn.contains("\"front\"") and fn.contains("p_front: front"), "start_attack przyjmuje front")
-	assert_true(fn.contains("MAX_WAVES = %d;" % BattleConfig.ATTACK_WAVES) and fn.contains("MAX_ORDERS = 8;")
+	assert_true(fn.contains("MAX_WAVES = %d;" % BattleConfig.ATTACK_WAVES) and fn.contains("MAX_ORDERS = %d;" % AttackPlan.MAX_SQUADS)
 			and fn.contains("MAX_ENTRIES = %d;" % AttackPlan.MAX_WAVE_ENTRIES)
-			and fn.contains("army.length > MAX_WAVES * MAX_ENTRIES"), "Edge Function: armia do 4 × 12 wpisów, z pomocnikami (#1343)")
+			and fn.contains("army.length > MAX_WAVES * MAX_ENTRIES"), "Edge Function: armia do 4 × 13 wpisów, z pomocnikami (#1343)")
 	assert_true(fn.contains("p_waves: waves") and fn.contains("payload.waves = row.waves"), "start_attack: wielkości fal")
 	var finish := FileAccess.get_file_as_string("res://supabase/functions/finish_attack/index.ts")
 	assert_true(finish.contains("survivors.length > %d" % AttackReplay.MAX_SQUADS), "finish_attack: ocaleli całej armii")

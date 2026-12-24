@@ -702,6 +702,7 @@ static func class_entries() -> Array[Entry]:
 	wounded.body.append(Lang.t("Szpital szkoli Namiot medyka. W Składzie wyprawy zaznaczasz, czy jeden jedzie z atakiem. Po wygranej wraca z nim więcej rannych, a namiot wraca do zamku."))
 	wounded.body.append(Lang.t("Po przegranym ataku namiot przepada. Nie działa w obronie ani w falach Strażnicy."))
 	wounded.body.append(Lang.t("Szpital rozbudowany do epoki IV sam zwraca więcej rannych, po ataku i po obronie przed falą. Z namiotem po wygranej wraca ich jeszcze więcej."))
+	wounded.body.append(Lang.t("Chirurgia polowa (epoka VI) zwraca połowę poległych, więcej niż Szpital. Liczy się najwyższy procent, bez sumowania, a namiot dalej dodaje swoje."))
 	out.append(wounded)
 	var bayonet := Entry.new(Lang.t("Bagnet"), -1)
 	bayonet.body.append(Lang.t("Po badaniu strzelec kłuje wroga tuż obok siebie: mocniej i bez czekania na przeładowanie."))
@@ -835,6 +836,7 @@ static func squad_entry() -> Entry:
 	e.body.append(Lang.t("Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.") % [
 			RecruitmentConfig.SQUAD_SIZE, Lang.t(RecruitPanel.MERGE_LABEL), RecruitmentConfig.MERGE_FOOD])
 	e.body.append(Lang.t("Przyciskiem %s podzielisz oddział na pół za darmo: wybrany, jeśli ma co najmniej 2 jednostki, a inaczej największy. Nowy oddział zaczyna bez rozkazów obrony.") % Lang.t(RecruitPanel.SPLIT_LABEL))
+	e.body.append(Lang.t("Badanie Intendentura (epoka VI) skraca szkolenie wszystkich jednostek. Zlecenia złożone wcześniej trwają tyle co dotąd."))
 	e.body.append(Lang.t("Strzelcy i lekka piechota kosztują więcej, bo ich miejsce to więcej ludzi."))
 	return e
 
@@ -1008,6 +1010,7 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Udany zwiad pozwala wybrać obóz na stronach, które odsłonił: osobno dla fal 1 i 3 i osobno dla fal 2 i 4. Każda grupa wchodzi z innej strony."))
 	start.body.append(Lang.t("Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają."))
 	start.body.append(Lang.t("Każda fala ma swoją zakładkę w planie i własne rozkazy. Oddział dalszej fali bez rozkazu robi to, co podobny oddział fali 1, albo szturmuje Donżon."))
+	start.body.append(Lang.t("Badanie Ordre de bataille (epoka VI) pozwala dodać o jeden oddział więcej w każdej fali."))
 	start.body.append(Lang.t("Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali."))
 	start.body.append(Lang.t("Gdy nie wybierzesz strony dla fal 2 i 4, wchodzą z tego samego obozu co fale 1 i 3."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))

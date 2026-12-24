@@ -4,7 +4,7 @@ extends TestCase
 ## Od epoki IV Szpital jest też budynkiem badań gałęzi Użyteczne. Serwer liczy to samo w `private.wounded_percent`.
 
 const K := BuildingTypes.Kind
-const MIGRATION := "res://supabase/migrations/20270508100000_hospital_wounded.sql"
+const MIGRATION := "res://supabase/migrations/20270617100000_age_six_army.sql"
 
 
 func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
@@ -46,6 +46,7 @@ func test_hospital_level_sixteen() -> bool:
 	assert_eq(herbs.wounded_percent(_grid(-1)), 10, "bez Szpitala samo U2")
 	assert_eq(herbs.wounded_percent(null), 10, "bez siatki samo U2")
 	assert_eq(_research([]).wounded_percent(_grid(16)), 30, "Szpital nie potrzebuje U2")
+	assert_eq(_research(["U2", "U11"] as Array[String]).wounded_percent(_grid(16)), 50, "U11 i Szpital: 50%, bez sumowania")
 	assert_eq(_research([]).wounded_percent(_grid(15)), 0, "bez U2 i bez Szpitala 16 nikt nie wraca")
 	return true
 

@@ -212,29 +212,33 @@ func test_panel_taps_set_and_select_posts() -> bool:
 
 
 ## Pasek oddziałów na ekranie 320 px: przyciski i kafelki się nie nakładają, a więcej oddziałów,
-## niż mieści pasek, przewija przycisk Dalej.
+## niż mieści pasek, przewija mała strzałka na końcu (#794).
 func test_squad_bar_fits_and_pages() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
-	var fit := DefensePanel.tiles_fit(b.x, b.y)
+	var fit := DefensePanel.tiles_shown(b.x, b.y, 6)
 	assert_eq(fit, 6, "6 kafelków na 320 px")
+	var page := DefensePanel.tiles_shown(b.x, b.y, 8)
 	assert_true(DefensePanel.tile_rect(VIEW, b.x, fit - 1).end.x <= b.y, "ostatni kafelek w granicy treści")
 	assert_true(DefensePanel.tile_rect(VIEW, b.x, 0).position.y > Hud.column_rect(b.y, DefensePanel.COLUMN.size() - 1).end.y,
 			"pasek pod kolumną przycisków")
-	for label: String in DefensePanel.LABELS + [DefensePanel.MORE_LABEL]:
+	for label: String in DefensePanel.LABELS:
 		assert_true(PixelFont.text_width(label) <= Hud.BUTTON_SIZE.x - 2, "„%s” mieści się na przycisku" % label)
 	assert_true(PixelFont.text_width("8. Strzelec z łukiem refleksyjnym ×10  Obrona odcinka") <= b.y - b.x - 4,
 			"najdłuższy opis mieści się w pasku")
 	assert_eq(DefensePanel.visible_squads(4, fit, 0), [0, 1, 2, 3] as Array[int], "mało oddziałów: wszystkie")
-	assert_eq(DefensePanel.visible_squads(8, fit, 0), [0, 1, 2, 3, 4] as Array[int], "dużo: miejsce na Dalej")
-	assert_eq(DefensePanel.next_first(8, fit, 0), 5, "Dalej: następna strona")
-	assert_eq(DefensePanel.visible_squads(8, fit, 5), [5, 6, 7] as Array[int], "druga strona")
-	assert_eq(DefensePanel.next_first(8, fit, 5), 0, "po ostatniej znów pierwsza")
-	var more := DefensePanel.tile_rect(VIEW, b.x, 5).get_center()
-	assert_eq(DefensePanel.target_at(more, VIEW, b.x, b.y, 8, 0), DefensePanel.Target.MORE, "kafelek Dalej")
+	assert_eq(DefensePanel.visible_squads(8, page, 0), [0, 1, 2, 3, 4, 5] as Array[int], "dużo: strzałka obok 6 kafelków")
+	assert_eq(AttackPanel.next_start(8, page, 0), 6, "strzałka: następna strona")
+	assert_eq(DefensePanel.visible_squads(8, page, 6), [6, 7] as Array[int], "druga strona")
+	assert_eq(AttackPanel.next_start(8, page, 6), 0, "po ostatniej znów pierwsza")
+	var arrow := AttackPanel.more_rect(VIEW, b.y)
+	assert_true(arrow.position.x >= DefensePanel.tile_rect(VIEW, b.x, page - 1).end.x, "strzałka za ostatnim kafelkiem")
+	assert_true(arrow.size.x >= 12 and arrow.size.y >= 12, "cel dotyku co najmniej 12×12")
+	var more := arrow.get_center()
+	assert_eq(DefensePanel.target_at(more, VIEW, b.x, b.y, 8, 0), DefensePanel.Target.MORE, "strzałka paska")
 	# za ostatnim oddziałem nie ma kafelka, ale dotknięcie zostaje w dolnym panelu i nie idzie do mapy (#673)
-	assert_eq(DefensePanel.target_at(more, VIEW, b.x, b.y, 8, 5), DefensePanel.Target.PANEL, "za ostatnim oddziałem: panel")
-	assert_eq(DefensePanel.target_at(DefensePanel.tile_rect(VIEW, b.x, 1).get_center(), VIEW, b.x, b.y, 8, 5),
-			DefensePanel.Target.SQUAD + 6, "kafelek na drugiej stronie")
+	assert_eq(DefensePanel.target_at(DefensePanel.tile_rect(VIEW, b.x, 3).get_center(), VIEW, b.x, b.y, 8, 6), DefensePanel.Target.PANEL, "za ostatnim oddziałem: panel")
+	assert_eq(DefensePanel.target_at(DefensePanel.tile_rect(VIEW, b.x, 1).get_center(), VIEW, b.x, b.y, 8, 6),
+			DefensePanel.Target.SQUAD + 7, "kafelek na drugiej stronie")
 	assert_eq(DefensePanel.target_at(Hud.column_rect(b.y, DefensePanel.COLUMN.size() - 1).get_center(), VIEW, b.x, b.y, 8, 0),
 			DefensePanel.Target.BACK, "Gotowe na dole kolumny")
 	assert_true(Hud.column_rect(b.y, DefensePanel.COLUMN.size() - 1).end.y < DefensePanel.tile_rect(VIEW, b.x, 0).position.y,
@@ -250,7 +254,7 @@ func test_squad_bar_fits_and_pages() -> bool:
 		ids.append(i + 1)
 	panel.open(DefensePlan.new(), army, ids)
 	panel.select(6)
-	assert_eq(panel.first, 5, "wybór oddziału z drugiej strony przewija pasek")
+	assert_eq(panel.first, 6, "wybór oddziału z drugiej strony przewija pasek")
 	panel.free()
 	return true
 

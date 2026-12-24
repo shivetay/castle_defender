@@ -32,6 +32,10 @@ const TRAINING_SLOTS: Array[int] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 
 const TRAINING_SPEED_PERCENT: Array[int] = [100, 120, 140, 170, 200, 230, 260, 300, 340, 400,
 		460, 520, 590, 660, 740, 820, 910, 1000, 1100, 1200, 1310, 1420, 1540, 1660, 1790,
 		1920, 2060, 2200, 2350, 2500]
+## Intendentura (G17, #794, ADR 0237) skraca szkolenie każdej jednostki do tylu procent czasu; mnoży się z Wojewodą
+## (Rulers.train_ms). Serwer zna to samo w `private.train_plan`. TYMCZASOWE.
+const SUPPLY_TECH := "G17"
+const SUPPLY_TRAIN_PERCENT := 70
 
 ## Czas szkolenia jednostki na poziomie 1 budynku, w sekundach (indeks = UnitTypes.Unit). TYMCZASOWE.
 ## Cieśla 20, Drabiniarz 25 i Kot 75 (#105, ADR 0046) też TYMCZASOWE, a artyleria (Balista 60, Perriera 80, Mangonela
@@ -200,3 +204,11 @@ static func training_speed_percent(level: int) -> int:
 static func train_ms(unit: int, level: int) -> int:
 	@warning_ignore("integer_division")
 	return TRAIN_TIME_S[unit] * 1000 * 100 / training_speed_percent(level)
+
+
+## Czas szkolenia `duration_ms` ze zbadanymi technologiami (SUPPLY_TECH, w dół do pełnych ms), jak `private.train_plan`.
+static func supplied_ms(duration_ms: int, research: Research) -> int:
+	if research == null or not research.is_done(SUPPLY_TECH):
+		return duration_ms
+	@warning_ignore("integer_division")
+	return duration_ms * SUPPLY_TRAIN_PERCENT / 100

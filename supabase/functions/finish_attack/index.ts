@@ -104,7 +104,7 @@ Deno.serve(async (req) => {
   if (!Array.isArray(b.loot) || b.loot.length !== 4) {
     return json({ error: "bad_loot" }, 400);
   }
-  if (!Array.isArray(b.survivors) || b.survivors.length > 48) {
+  if (!Array.isArray(b.survivors) || b.survivors.length > 52) {
     return json({ error: "bad_survivors" }, 400);
   }
   // starszy klient nie wysyła listy; wtedy obrońca nie ma ruin

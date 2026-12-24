@@ -31,9 +31,9 @@ const cors = {
 };
 
 const ALLOWED_KEYS = new Set(["attack_id", "plan", "general", "sim_version", "side", "side2"]);
-// AttackPlan.MAX_SQUADS_BY_AGE[-1] na falę i BattleConfig.ATTACK_WAVES fal (ADR 0176); dokładny limit (liczba oddziałów
+// AttackPlan.MAX_SQUADS na falę (z U12, #794) i BattleConfig.ATTACK_WAVES fal (ADR 0176); dokładny limit (liczba oddziałów
 // armii) sprawdza check_plan
-const MAX_ORDERS = 8;
+const MAX_ORDERS = 9;
 const MAX_WAVES = 4;
 // kod wersji do 99.99.99; czy wersja ma pack, sprawdza private.checked_sim_version
 const MAX_SIM_VERSION = 999999;

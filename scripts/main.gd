@@ -2444,7 +2444,7 @@ func _attack_sizes() -> Array[int]:
 func _attack_waves(army: Array) -> Vector2i:
 	if _bot_front <= 0 or _bot_front >= army.size():
 		return Vector2i.ZERO
-	return Vector2i(_bot_front, AttackPlan.max_squads(grid.age()))
+	return Vector2i(_bot_front, AttackPlan.max_squads(grid.age(), research))
 
 
 ## Id oddziałów ataku w kolejności wejścia do bitwy (1. fala, potem rezerwy, #691): wybór gracza w limitach epoki,

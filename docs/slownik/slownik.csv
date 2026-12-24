@@ -336,6 +336,7 @@ tech.g9,badania,Cechy rzemieślnicze,,Craft guilds,,OK,EN draft,0,0,,#1249
 tech.g10,badania,Saletra,,Saltpetre,,OK,EN draft,33,42,,
 tech.g11,badania,Spichlerz chroniony,,Protected granary,,OK,EN draft,0,0,,#609
 tech.g16,badania,Magazyny kazamatowe,,Casemate storehouses,,OK,EN draft,0,0,,#1086
+tech.g17,badania,Intendentura,,Commissariat,,OK,EN draft,0,0,,#794
 tech.g12,badania,Kopalnie,,Mines,,OK,EN draft,38,24,,
 tech.g33,badania,Bankowość,,Banking,,OK,EN draft,50,40,,#1040
 tech.g14,badania,Manufaktury,,Manufactories,,OK,EN draft,0,0,,#1251
@@ -354,6 +355,8 @@ tech.u6,badania,Drugi plac budowy,,Second building site,,OK,EN draft,0,0,,#1250
 tech.u7,badania,Szpital,,Hospital,,OK,EN draft,0,0,,#642
 tech.u8,badania,Chorągwie,,Banners,,OK,EN draft,0,0,,#609
 tech.u9,badania,Musztra,,Drill,,OK,EN draft,0,0,,#1252
+tech.u11,badania,Chirurgia polowa,,Field surgery,,OK,EN draft,0,0,,#794
+tech.u12,badania,Ordre de bataille,,Order of battle,,OK,EN draft,0,0,,#794
 tech.u10,badania,Kwatermistrzostwo,,Quartermasters,,OK,EN draft,0,0,,#1253
 tech.u13,badania,Zielarnia,,Herb garden,,OK,EN draft,42,52,,
 tech.u14,badania,Ukochany władca,,Beloved ruler,,OK,EN draft,72,63,,
