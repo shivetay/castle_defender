@@ -339,7 +339,7 @@ func test_waves_from_server_fields() -> bool:
 	assert_eq(AttackPlan.waves_from(4, 4, 3), Vector2i(-1, -1), "1. fala większa niż armia")
 	assert_eq(AttackPlan.waves_from(3, null, 3), Vector2i(-1, -1), "brak limitu przy fali")
 	assert_eq(AttackPlan.waves_from(0, 3, 3), Vector2i(-1, -1), "pusta 1. fala")
-	assert_eq(AttackPlan.waves_from(3, 9, 3), Vector2i(-1, -1), "limit ponad epokę VI")
+	assert_eq(AttackPlan.waves_from(3, 10, 3), Vector2i(-1, -1), "limit ponad epokę VI")
 	assert_eq(AttackPlan.waves_from("3", 3, 3), Vector2i(-1, -1), "napis zamiast liczby")
 	return true
 

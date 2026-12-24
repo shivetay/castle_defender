@@ -29,7 +29,7 @@ func _army() -> Recruitment:
 
 
 func test_tech_table_and_effect() -> bool:
-	assert_eq(TechTree.WOUNDED_PERCENT, {"U2": 10}, "na razie tylko U2: 10%")
+	assert_eq(TechTree.WOUNDED_PERCENT, {"U2": 10, "U11": 50}, "U2: 10%, U11: 50% (#794)")
 	assert_true(not TechTree.effect("U2").contains("wkrótce"), "U2 ma już efekt")
 	assert_eq(_research([]).wounded_percent(null), 0, "bez U2 nikt nie wraca")
 	assert_eq(_research(["U1", "G1"] as Array[String]).wounded_percent(null), 0, "inne technologie nie leczą")
@@ -128,8 +128,9 @@ func test_result_panel_line() -> bool:
 ## Serwer liczy to samo: tabela technologii i zaokrąglenie w dół w migracji.
 func test_matches_migration() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
+	var percents := FileAccess.get_file_as_string("res://supabase/migrations/20270617100000_age_six_army.sql")
 	for code: String in TechTree.WOUNDED_PERCENT:
-		assert_true(sql.contains("('%s', %d)" % [code, int(TechTree.WOUNDED_PERCENT[code])]), "%s w migracji" % code)
+		assert_true(percents.contains("('%s', %d)" % [code, int(TechTree.WOUNDED_PERCENT[code])]), "%s w migracji" % code)
 	assert_true(sql.contains("v_fallen - (v_fallen * new.attacker_wounded_pct) / 100"), "w dół, osobno w oddziale")
 	return true
 

@@ -67,7 +67,7 @@ func test_training_spends_cost_and_finishes_in_time() -> bool:
 	assert_eq(goods.amounts[G.ARROW], 470, "30 strzał zeszło (#862)")
 	assert_eq(e.amounts[EconomyConfig.Res.FOOD], 985, "15 żywności zeszło (#862)")
 	assert_eq(rec.start(U.ARCHER, c["range_a"], Recruitment.NEW_SQUAD, c["grid"], e, goods, c["r"], 0, T0), Recruitment.Result.OK, "drugi w kolejce")
-	var t := RecruitmentConfig.train_ms(U.ARCHER, 1)
+	var t := RecruitmentConfig.supplied_ms(RecruitmentConfig.train_ms(U.ARCHER, 1), c["r"] as Research)
 	assert_eq(rec.update(T0 + t - 1), [] as Array[int], "jeszcze trwa")
 	assert_eq(rec.update(T0 + t), [U.ARCHER] as Array[int], "pierwszy wyszkolony")
 	assert_eq(rec.army_of(U.ARCHER), 1, "w armii")

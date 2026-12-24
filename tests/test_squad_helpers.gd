@@ -211,8 +211,8 @@ func test_server_rules_match_game() -> bool:
 	assert_true(sql.contains("v_helpers > %d or v_drums > %d" % [BattleConfig.MAX_WAVE_HELPERS, BattleConfig.MAX_WAVE_DRUMMERS]), "limity fali")
 	assert_eq(BattleConfig.HELPERS_SIM_VERSION, 3000, "wydanie 0.30.0")
 	assert_true(sql.contains("HELPERS_SIM_VERSION = %d" % BattleConfig.HELPERS_SIM_VERSION), "bramka wersji symulacji")
-	assert_true(sql.contains("attacker_front between 1 and %d)" % AttackPlan.MAX_WAVE_ENTRIES), "1. fala z pomocnikami")
-	assert_eq(AttackPlan.MAX_WAVE_ENTRIES, AttackPlan.MAX_SQUADS_BY_AGE[-1] + BattleConfig.MAX_WAVE_HELPERS, "wpisy fali")
+	assert_true(FileAccess.get_file_as_string("res://supabase/migrations/20270617100000_age_six_army.sql").contains("attacker_front between 1 and %d)" % AttackPlan.MAX_WAVE_ENTRIES), "1. fala z pomocnikami")
+	assert_eq(AttackPlan.MAX_WAVE_ENTRIES, AttackPlan.MAX_SQUADS + BattleConfig.MAX_WAVE_HELPERS, "wpisy fali")
 	assert_true(not sql.contains("to anon") and not sql.contains("to authenticated;") and not sql.contains(" to public;"),
 			"bez uprawnień dla klienta")
 	assert_true(FileAccess.get_file_as_string(PGTAP).contains("castle_army_pending"), "pgTAP: straty w oddziale zamku")

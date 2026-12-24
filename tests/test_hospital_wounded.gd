@@ -4,7 +4,7 @@ extends TestCase
 ## Od epoki IV Szpital jest też budynkiem badań gałęzi Użyteczne. Serwer liczy to samo w `private.wounded_percent`.
 
 const K := BuildingTypes.Kind
-const MIGRATION := "res://supabase/migrations/20270508100000_hospital_wounded.sql"
+const MIGRATION := "res://supabase/migrations/20270617100000_age_six_army.sql"
 
 
 func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:

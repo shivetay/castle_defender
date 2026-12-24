@@ -25,8 +25,9 @@ signal hint(message: String)
 
 ## PANEL: dotknięcie dolnego panelu poza kafelkami (#673) nie idzie do mapy.
 ## GENERAL: okrąg generała na karcie, CHANGE: Zmień w dymku premii (#597).
+## MORE_SQUADS: strzałka paska oddziałów, gdy wszystkie kafelki fali się nie mieszczą (ADR 0237).
 ## SIDE1: start fal 1 i 3 (ADR 0232), SIDE2: fal 2 i 4 (#834). WAVE + numer od 0: zakładka fali (ADR 0176).
-enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE1, SIDE2, PANEL = 40, WAVE = 60,
+enum Target { NONE = -1, MANOEUVRE, START, RETREAT, CLEAR, ATTACK, BACK, GENERAL, CHANGE, SIDE1, SIDE2, PANEL = 40, MORE_SQUADS = 50, WAVE = 60,
 		SQUAD = 100,
 		PICK = 200 }
 const COLUMN: Array[int] = [Target.MANOEUVRE, Target.START, Target.RETREAT, Target.CLEAR, Target.ATTACK, Target.BACK]
@@ -39,6 +40,8 @@ const SQUAD_TILE := Vector2(44, 16)
 ## Co ile px stoją kafelki oddziałów i najwęższy kafelek, w którym mieści się „8×10” ze znakiem klasy i znacznikiem.
 const SQUAD_STEP := int(SQUAD_TILE.x) + Hud.BUTTON_GAP
 const SQUAD_TILE_MIN := 32
+## Mała strzałka na końcu paska (Atak i Obrona, ADR 0237): przewija kafelki, które się nie zmieściły.
+const MORE_W := 12
 ## Zakładki fal nad dolnym panelem (ADR 0176): wysokość celu dotyku i margines napisu.
 const TAB_H := 14
 const TAB_PAD := 12
@@ -114,6 +117,8 @@ var content_right := 320.0 - Hud.CORNER_INSET
 ## Przycisk do podświetlenia przez samouczek (#57, TutorialHints): Target albo NONE.
 var hint_target: int = Target.NONE
 var _pressed := Target.NONE
+## Pierwszy widoczny kafelek wybranej fali (przewija MORE_SQUADS).
+var first_tile := 0
 ## Otwarta lista wyboru manewru i jej strona (od 0).
 var picking := false
 var pick_page := 0
@@ -138,6 +143,7 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
 		picking = false
 		bubble = false
+		first_tile = 0
 		_drag_end = false
 		_drag_hold = false
 		_drag_index = -1
@@ -160,10 +166,35 @@ static func squad_rect(view: Vector2, left: float, i: int, step: int = SQUAD_STE
 	return Rect2(left + i * step, Hud.row_y(view), w, SQUAD_TILE.y)
 
 
-## Odstęp kafelków (początek do początku), przy którym `count` oddziałów fali mieści się między `left` i `right`:
-## do 6 oddziałów zwykły kafelek, potem węższy, 8 (od epoki IV) to najwięcej.
+## Ile kafelków na stronę paska między `left` i `right`, gdy każdy zajmuje co najmniej `step` px, a między nimi zostaje `gap`:
+## wszystkie `count` albo tyle, ile zostawia miejsce na strzałkę (more_rect).
+static func page_size(left: float, right: float, count: int, step: int, gap: int) -> int:
+	if count <= int((right - left + gap) / step):
+		return count
+	return maxi(1, int((right - left - MORE_W - Hud.BUTTON_GAP + gap) / step))
+
+
+## Ile z `count` oddziałów fali widać naraz: 9 najwęższych kafelków co 1 px wypełnia ekran 320 px (U12, ADR 0237).
+static func squads_shown(left: float, right: float, count: int) -> int:
+	return page_size(left, right, count, SQUAD_TILE_MIN + 1, 1)
+
+
+## Odstęp kafelków (początek do początku), przy którym strona z `count` oddziałów mieści się między `left` i `right`:
+## do 6 oddziałów zwykły kafelek, potem węższy.
 static func squad_step(left: float, right: float, count: int) -> int:
-	return clampi(int((right - left + Hud.BUTTON_GAP) / maxi(1, count)), SQUAD_TILE_MIN + 2, SQUAD_STEP)
+	var shown := squads_shown(left, right, count)
+	var room := right - left - (float(MORE_W + Hud.BUTTON_GAP) if shown < count else 0.0)
+	return clampi(int((room + Hud.BUTTON_GAP) / maxi(1, shown)), SQUAD_TILE_MIN + 1, SQUAD_STEP)
+
+
+## Strzałka przewijania przy prawym końcu paska oddziałów.
+static func more_rect(view: Vector2, right: float) -> Rect2:
+	return Rect2(right - MORE_W, Hud.row_y(view), MORE_W, SQUAD_TILE.y)
+
+
+## Pierwszy kafelek po strzałce: następna strona, a po ostatniej znów pierwsza.
+static func next_start(count: int, page: int, start: int) -> int:
+	return 0 if start + page >= count else start + page
 
 
 ## Napis zakładki fali `i` (od 0).
@@ -443,15 +474,19 @@ func _all_picks() -> Array[int]:
 
 
 ## Cel pod punktem: przycisk kolumny, oddział wybranej fali (SQUAD + numer od 0, `squad_count` kafelków), zakładka
-## fali (WAVE + numer od 0, przy więcej niż jednej z `waves`) albo NONE.
-static func target_at(p: Vector2, view: Vector2, left: float, right: float, squad_count: int, waves: int = 1) -> int:
+## fali (WAVE + numer od 0, przy więcej niż jednej z `waves`) albo NONE. `first`: pierwszy widoczny kafelek.
+static func target_at(p: Vector2, view: Vector2, left: float, right: float, squad_count: int, waves: int = 1,
+		first: int = 0) -> int:
 	for i in COLUMN.size():
 		if column_button_rect(right, i).has_point(p):
 			return COLUMN[i]
 	var step := squad_step(left, right, squad_count)
-	for i in squad_count:
+	var shown := squads_shown(left, right, squad_count)
+	for i in mini(shown, squad_count - first):
 		if squad_rect(view, left, i, step).has_point(p):
-			return Target.SQUAD + i
+			return Target.SQUAD + first + i
+	if shown < squad_count and more_rect(view, right).has_point(p):
+		return Target.MORE_SQUADS
 	if waves > 1:
 		for i in waves:
 			if tab_rect(view, left, right, i).has_point(p):
@@ -470,7 +505,7 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, squa
 
 func _target_under(at: Vector2) -> int:
 	return target_at(at, get_viewport_rect().size, content_left, content_right, planner.tile_squads(planner.wave()).size(),
-			planner.wave_count())
+			planner.wave_count(), first_tile)
 
 
 ## Oddziały wybranej fali do siły i łupu na karcie, także pomocnicy, którzy kafelka nie mają (AttackPlanner.tile_squads).
@@ -648,10 +683,15 @@ func activate(t: int) -> void:
 	if t >= Target.WAVE:
 		picking = false
 		var wave := t - Target.WAVE + 1
+		first_tile = 0
 		planner.selected = planner.wave_span(wave).x
 		changed.emit(Lang.t("Fala %d wchodzi z obozu %d") % [wave, 2 if planner.from_second(planner.selected) else 1])
 		return
 	match t:
+		Target.MORE_SQUADS:
+			var count := planner.tile_squads(planner.wave()).size()
+			first_tile = next_start(count, squads_shown(content_left, content_right, count), first_tile)
+			return
 		Target.ATTACK:
 			attack_requested.emit()
 			return
@@ -880,17 +920,20 @@ func _draw() -> void:
 					info_right(o, int(info.size.x) - INFO_GAP - PixelFont.text_width(title), span.x, units), Palette.THATCH[2])
 	var tiles := planner.tile_squads(planner.wave())
 	var step := squad_step(content_left, content_right, tiles.size())
-	for i in tiles.size():
+	var shown := squads_shown(content_left, content_right, tiles.size())
+	for i in range(first_tile, mini(first_tile + shown, tiles.size())):
 		var squad := tiles[i]
 		var sq: Array = planner.squads[squad - 1]
 		var state := order_state(planner.plan.order_for(squad) if planner.plan != null else null, planner.squads.size(),
 				planner.age, planner.research, units, planner.waves)
-		var tile := squad_rect(view, content_left, i, step)
+		var tile := squad_rect(view, content_left, i - first_tile, step)
 		draw_squad_tile(self, tile, int(sq[0]), "%d×%d" % [i + 1, int(sq[1])],
 				_pressed == Target.SQUAD + i or planner.selected == squad, state != 0,
 				Palette.VALID if state > 0 else Palette.ACCENT)
 		if AttackPlan.helper_at(units, squad + 1):
 			PixelIcons.draw_unit_badge(self, Vector2(tile.end.x - PixelIcons.SIZE - 1, tile.position.y - 1), units[squad])  # pomocnik (#1343)
+	if shown < tiles.size():
+		PixelUi.framed_arrow_button(self, more_rect(view, content_right), Vector2i.RIGHT, PixelUi.theme_age, _pressed == Target.MORE_SQUADS)
 	if picking:
 		_draw_picker()
 	elif bubble:

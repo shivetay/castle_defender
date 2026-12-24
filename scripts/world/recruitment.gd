@@ -768,7 +768,7 @@ func start(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 	o.unit = unit
 	o.building_id = building_id
 	o.squad_id = squad_id
-	o.duration_ms = Rulers.train_ms(RecruitmentConfig.train_ms(unit, level), ruler)
+	o.duration_ms = Rulers.train_ms(RecruitmentConfig.supplied_ms(RecruitmentConfig.train_ms(unit, level), research), ruler)
 	o.start_ms = now_ms if queue_of(building_id).is_empty() else -1
 	orders.append(o)
 	last_building = building_id

@@ -58,7 +58,7 @@ static func filled_waves(w: Array) -> Array:
 
 ## Limity ataku zamku `grid`: [oddziały epoki, miejsca w armii, żywność na godzinę].
 static func caps(grid: BuildGrid, research: Research) -> Array[int]:
-	return [AttackPlan.max_squads(grid.age()), Recruitment.army_limit(grid),
+	return [AttackPlan.max_squads(grid.age(), research), Recruitment.army_limit(grid),
 			Recruitment.upkeep_limit(grid, research)] as Array[int]
 
 

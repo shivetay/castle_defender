@@ -64,6 +64,8 @@ extends RefCounted
 ## z #46. O15 działa od Kurtyny ziemnej (#958), G13 od Odlewni dział (#960), A56 od Hajduka (#961), a A57 od Gwardzisty (#962).
 ## A15 Muszkiet (#963, ADR 0135, epoka V, wymaga A13) daje Muszkietera, następcę Hakownika.
 ## A58 Gwintówka (#964, ADR 0136, epoka V, wymaga A15) daje Strzelca wyborowego z Puszkarza.
+## Wojsko epoki VI (#794, ADR 0237): U11 Chirurgia polowa (wymaga U7, WOUNDED_PERCENT), U12 Ordre de bataille (wymaga U9,
+## AttackPlan.max_squads) i G17 Intendentura (wymaga G14, RecruitmentConfig.supplied_ms).
 ## O16 Rawelin (wymaga O12 i O14, budynki Rawelin z #1256, ADR 0207, i Droga kryta z #1257, ADR 0210) i O19 System fortów zewnętrznych (★ V → VI, wymaga O16
 ## i O17) zamykają Obronę epoki V (#1084, ADR 0182). Technologie epoki VI dojdą w swoich ticketach.
 ## Piechota epoki VI (#1087, ADR 0179): A17 Bagnet (epoka V, wymaga A15) daje Fizyliera, A19 Kolumna szturmowa Grenadiera,
@@ -217,6 +219,7 @@ const TECHS: Array = [
 	["G14", "Manufaktury", Branch.ECONOMY, 4, false, ["G9"], "budowa -3% czasu, razem z Cechami -13%"],
 	["G15", "Bank i weksle", Branch.ECONOMY, 4, true, ["G33", "G13", "G7"], "Bank z Kantoru: +20% złota Kopalni i Poborcy, łup złota −10%, warunek przejścia V → VI"],
 	["G16", "Magazyny kazamatowe", Branch.ECONOMY, 5, false, ["G11"], "budynek Magazyn kazamatowy: chroni od 70% zapasów przed łupem PvP"],
+	["G17", "Intendentura", Branch.ECONOMY, 5, false, ["G14"], "szkolenie jednostek trwa 30% krócej"],
 	["G25", "Gospodarny", Branch.ECONOMY, 0, false, [], "umiejętność władcy: +10% produkcji, wyklucza inne umiejętności"],
 	["G26", "Budowniczy", Branch.ECONOMY, 1, false, ["G25"], "umiejętność władcy: Gospodarny i budowa -10% czasu"],
 	["G27", "Kupiec", Branch.ECONOMY, 2, false, ["G26"], "umiejętność władcy: Budowniczy i +10% złota z botów i fal PvE"],
@@ -233,6 +236,8 @@ const TECHS: Array = [
 	["U7", "Szpital", Branch.UTILITY, 2, false, ["U2", "U13"], "budynek Szpital (od poziomu 16 wraca 30% rannych), jednostka Namiot medyka: po wygranym ataku wraca więcej rannych"],
 	["U8", "Chorągwie", Branch.UTILITY, 3, false, ["U5"], "+10 morale oddziałów ataku"],
 	["U9", "Musztra", Branch.UTILITY, 4, false, ["U8"], "oddziały w ataku: marsz i praca przy manewrach 15% szybsze"],
+	["U11", "Chirurgia polowa", Branch.UTILITY, 5, false, ["U7"], "50% rannych wraca do służby po bitwie"],
+	["U12", "Ordre de bataille", Branch.UTILITY, 5, false, ["U9"], "+1 oddział w każdej fali ataku"],
 	["U14", "Ukochany władca", Branch.UTILITY, 0, false, [], "umiejętność władcy: +10 morale załogi, wyklucza inne umiejętności"],
 	["U15", "Ukochany władca II", Branch.UTILITY, 1, false, ["U14"], "umiejętność władcy: +15 morale załogi"],
 	["U16", "Ukochany władca III", Branch.UTILITY, 2, false, ["U15"], "umiejętność władcy: +20 morale załogi"],
@@ -276,7 +281,7 @@ const PRODUCTION_BONUS := {
 ## Ranni po bitwie (#108, ADR 0058): kod → procent poległych, którzy wracają do swojego oddziału (zaokrąglony
 ## w dół osobno w każdym oddziale, Recruitment.with_wounded). Gdy gracz ma kilka takich technologii, liczy się
 ## najwyższy procent (Research.wounded_percent), bez sumowania. Serwer ma tę samą tabelę (private.wounded_percent).
-const WOUNDED_PERCENT := {"U2": 10}
+const WOUNDED_PERCENT := {"U2": 10, "U11": 50}
 
 static var _rows: Dictionary = {}
 

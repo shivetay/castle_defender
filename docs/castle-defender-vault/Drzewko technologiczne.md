@@ -155,7 +155,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | G14 | Manufaktury | V | budowa −3% czasu, razem z Cechami −13% (#1251, [[ADR/0209-krotsza-budowa-z-technologii\|ADR 0209]]) | G9 |
 | G15 | ★ Bank i weksle | V | Kantor od poziomu 13 (V.1) staje się Bankiem: +20% złota Kopalni i Poborcy (z podatkiem się sumuje), łup złota z Twojego zamku −10%, warunek przejścia V → VI (tylko dla zamków jeszcze w epoce V, [[ADR/0160-epoka-vi-szkielet-przejscie-i-zakres|ADR 0160]]); 20 zł jako technologia przejścia ([[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa\|ADR 0182]]) (#1041, [[ADR/0148-zloto-z-budynkow-kopalnia-odlewnia-mennica-bankowosc-podatek\|ADR 0148]]) | G33, G13, G7 |
 | G16 | Magazyny kazamatowe | VI | budynek Magazyn kazamatowy (70–78% chronionych zapasów, #1086, [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy\|ADR 0233]]) | G11 |
-| G17 | Intendentura | VI | oddziały uzupełniają się 30% szybciej | G14 |
+| G17 | Intendentura | VI | szkolenie trwa 30% krócej ([[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura\|ADR 0237]]) | G14 |
 
 ## Użyteczne (U)
 
@@ -172,8 +172,8 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | U8 | Chorągwie | IV | +10 morale wszystkich oddziałów ataku na start bitwy (PvP i boty), załoga nic nie dostaje (#609) | U5 |
 | U9 | Musztra | V | oddziały ataku maszerują i pracują (Podkop, drabiny, Wieża oblężnicza) 15% szybciej przy każdym manewrze (#1252, [[ADR/0219-musztra-marsz-i-praca-w-manewrach\|ADR 0219]]) | U8 |
 | U10 | Kwatermistrzostwo | III | 2 badania jednocześnie; koszt i czas ×3 (#1253, [[ADR/0218-kwatermistrzostwo-w-epoce-iii\|ADR 0218]]) | U6 |
-| U11 | Chirurgia polowa | VI | 50% rannych wraca | U7 |
-| U12 | Ordre de bataille | VI | +1 oddział w planie ataku | U9 |
+| U11 | Chirurgia polowa | VI | 50% rannych wraca, bez sumowania ze Szpitalem ([[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura\|ADR 0237]]) | U7 |
+| U12 | Ordre de bataille | VI | +1 oddział w każdej fali ataku ([[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura\|ADR 0237]]) | U9 |
 
 ## Perki władcy (A60–A63, A65, A66, O23–O29, O31, O32, G25–G27, G34, G35, U14–U18, S14)
 

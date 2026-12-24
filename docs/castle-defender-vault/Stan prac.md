@@ -78,7 +78,7 @@ kamieniami milowymi.
   `feat/ranni-po-bitwie-zielarstwo`): po ataku (bot, PvP) i obronie przed falą 10% poległych wraca do swojego
   oddziału, w dół osobno w każdym oddziale; zwiad bez leczenia. Okno wyniku: „Ranni wrócili: N”. Przy stratach
   od serwera (#427) leczenie liczy serwer (procent z zamku przy starcie ataku). Migracja `wounded_return` + pgTAP;
-  wgranie w dniu wydania (za zgodą właścicielki). U7, U11 i G17 osobno.
+  wgranie w dniu wydania (za zgodą właścicielki). U7, U11 i G17 osobno (U11 i G17 z U12: #794, [[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura|ADR 0237]]).
 - **Ranni po fali i w wyniku wznowionym** (#108, runda 2, gałąź `fix/ranni-po-fali-i-wznowionym-wyniku`): po fali
   pasek komunikatu ma „polegli: N (+R)”; wynik ataku z pliku i okno poprawionego wyniku po weryfikacji pamiętają
   rannych (lokalne pole `healed`, bez serwera).

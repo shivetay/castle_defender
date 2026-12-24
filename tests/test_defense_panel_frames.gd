@@ -12,7 +12,7 @@ func test_bottom_panel_holds_description_and_tiles() -> bool:
 	var panel := DefensePanel.panel_rect(VIEW, b.x, b.y)
 	var inner := panel.grow(-PixelUi.PANEL_BORDER)
 	assert_true(inner.encloses(AttackPanel.info_rect(VIEW, b.x, b.y)), "opis w ramce panelu")
-	var fit := DefensePanel.tiles_fit(b.x, b.y)
+	var fit := DefensePanel.tiles_shown(b.x, b.y, 6)
 	for slot in fit:
 		assert_true(inner.encloses(DefensePanel.tile_rect(VIEW, b.x, slot)), "kafelek %d w ramce panelu" % slot)
 	for k in TrapConfig.count():

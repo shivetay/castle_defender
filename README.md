@@ -218,6 +218,9 @@ w sekcji „Następny etap”.
   Grenadiera trafia obszar 3×3 (sąsiedzi celu połowę), a A19 daje +15 morale oddziałom ataku z samej lekkiej i ciężkiej
   piechoty. Nowe towary od VI.1: karabin (Puszkarz) i granat (Prochownia, która wchodzi do skupienia produkcji). Migracja
   `age_six_infantry` uczy serwer 47 jednostek, 46 towarów i trzech technologii. Liczby są tymczasowe, epoka dalej zamknięta.
+- Wojsko epoki VI (#794, ADR 0237): U11 Chirurgia polowa (po U7) zwraca 50% rannych, bez sumowania ze Szpitalem, U12 Ordre
+  de bataille (po U9) daje +1 oddział w każdej fali, a G17 Intendentura (po G14) skraca szkolenie o 30%. Pasek oddziałów
+  na planie ataku i na Obronie przewija mała strzałka. Migracja `age_six_army` (wgrywa CI po merge'u). Liczby tymczasowe.
 - Jazda epoki VI (#1088, ADR 0229) ze Stajni po A28 Kirys i lanca (wymaga A26). Kirasjer to następca Husarza: szarża ×2,
   której Pikinier nie łamie (25 żywności, koń, siodło, kirys, miecz; utrzymanie 6/h, udźwig 15). Ułan to osobny kafelek:
   z wrogów w polu widzenia bierze najpierw strzelców, a jego szarżę ×2 Pikinier łamie (22 żywności, koń, siodło, kopia,
@@ -908,7 +911,7 @@ w sekcji „Następny etap”.
     nie ma celu ani wroga; bez trasy po zburzeniu celu stoi na postoju.
   - **Parametry:** cel (kratka budynku), trasa (0–3 punkty), start (od razu, po X s, po zadaniu innego
     oddziału) i odwrót (przy X% strat).
-  - **Limit:** plan mieści 5 oddziałów w epoce I, do 8 od epoki IV.
+  - **Limit:** fala mieści 5 oddziałów w epoce I, do 8 od epoki IV, a z Ordre de bataille (U12, #794) 9.
   - `Battle.set_plan()` przyjmuje plan; bez planu wszyscy idą jak dotąd, czyli Szturmem frontalnym
     na donżon. Plan to liczby całkowite z zapisem do słownika, więc przebieg jest powtarzalny.
   - Czas wspinaczki po drabinie, odsunięcie obejścia i promień osłony taranu są tymczasowe.
@@ -990,7 +993,7 @@ w sekcji „Następny etap”.
     (w epoce II jak przy Dworze 5) i +1 na poziom technologii O25 Wysunięte straże (#342, ADR 0007). W bitwie staje wokół niej i wraca tam, gdy nie ma wroga w zasięgu
     wzroku. Oddział bez posterunku stoi jak dotąd przy donżonie. Złamany oddział (#98) wycofuje się
     pod donżon, także z wysuniętego posterunku. Liczby promienia są tymczasowe.
-  - **Ekran:** strefa obrony na mapie, znaczniki posterunków z ikoną klasy, pasek oddziałów (Dalej
+  - **Ekran:** strefa obrony na mapie, znaczniki posterunków z ikoną klasy, pasek oddziałów (mała strzałka
     przewija, gdy oddziałów jest więcej niż 6) i opis wybranego oddziału. Dotknięcie trawy ustawia
     posterunek wybranego oddziału, dotknięcie cudzego posterunku wybiera jego oddział. Przyciski: Zdejmij
     (oddział wraca pod donżon) i Gotowe.

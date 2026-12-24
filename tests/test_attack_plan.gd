@@ -47,7 +47,7 @@ func _cell_of(grid: BuildGrid, id: int) -> Vector2i:
 
 func test_plan_rules_and_save() -> bool:
 	assert_eq(AttackPlan.max_squads(0), 5, "epoka I: 5 oddziałów")
-	assert_eq(AttackPlan.max_squads(5), 8, "epoka VI: 8 oddziałów")
+	assert_eq(AttackPlan.max_squads(5), 8, "epoka VI bez U12: 8 oddziałów")
 	var p := AttackPlan.new()
 	p.add(1, M.FRONTAL)
 	assert_eq(p.problem(3, 0), "", "poprawny plan")

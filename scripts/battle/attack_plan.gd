@@ -98,11 +98,14 @@ const UNIT_HINTS: Array[String] = ["nie Wóz", "tylko strzelcy", "tylko Żagwiar
 const WAGON_DELAY_S := 20
 const MAX_WAYPOINTS := 3
 ## Ile oddziałów mieści plan (i każda fala ataku) w epokach I–VI: 5 w epoce I, 8 od epoki IV (ADR 0168, decyzja
-## właścicielki; serwer: `begin_attack`). Ósemka to najwięcej kafelków na ekranie planu. Technologia U12
-## i generałowie dodadzą po +1 później.
+## właścicielki; serwer: `private.attack_squad_limit`). Ordre de bataille (U12, #794, ADR 0237) dodaje SQUADS_TECH_BONUS.
 const MAX_SQUADS_BY_AGE: Array[int] = [5, 6, 7, 8, 8, 8]
+const SQUADS_TECH := "U12"
+const SQUADS_TECH_BONUS := 1
+## Najwyższy limit oddziałów fali: ostatnia epoka z U12.
+const MAX_SQUADS := 8 + SQUADS_TECH_BONUS
 ## Najwięcej wpisów armii w jednej fali: oddziały z limitu epoki i pomocnicy przy nich (#1343, ADR 0234).
-const MAX_WAVE_ENTRIES := 8 + BattleConfig.MAX_WAVE_HELPERS
+const MAX_WAVE_ENTRIES := MAX_SQUADS + BattleConfig.MAX_WAVE_HELPERS
 const NO_TARGET := Vector2i(-1, -1)
 ## Zakresy planu z serwera (#29), te same co w `private.check_plan` (migracja *_attack_replay.sql):
 ## START_VALUE_MAX = 600, RETREAT_MAX = 100, CELL_MAX = 63.
@@ -160,8 +163,10 @@ var side := -1
 var side2 := -1
 
 
-static func max_squads(age: int) -> int:
-	return MAX_SQUADS_BY_AGE[clampi(age, 0, MAX_SQUADS_BY_AGE.size() - 1)]
+## Limit oddziałów fali w epoce `age` z badaniami atakującego `research` (bez nich sam limit epoki).
+static func max_squads(age: int, research: Research = null) -> int:
+	var bonus := SQUADS_TECH_BONUS if research != null and research.is_done(SQUADS_TECH) else 0
+	return MAX_SQUADS_BY_AGE[clampi(age, 0, MAX_SQUADS_BY_AGE.size() - 1)] + bonus
 
 
 ## Fale ataku z odpowiedzi serwera albo joba workera (#691, ADR 0070): Vector2i(front, limit), czyli liczba
@@ -175,7 +180,7 @@ static func waves_from(front_raw: Variant, limit_raw: Variant, squads: int, size
 	var bad := Vector2i(-1, -1)
 	if front_raw == null and limit_raw == null:
 		return Vector2i.ZERO if sizes_raw == null and helpers_ok(units, [squads] as Array[int]) else bad
-	var lim := _int_in(limit_raw, 1, MAX_SQUADS_BY_AGE[-1])
+	var lim := _int_in(limit_raw, 1, MAX_SQUADS)
 	if lim < 1:
 		return bad
 	var front := _int_in(front_raw, 1, MAX_WAVE_ENTRIES)
@@ -529,8 +534,8 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 	var sizes := waves if not waves.is_empty() else ([squad_count] as Array[int])
 	for i in sizes.size():
 		var all := wave_span(sizes, i + 1)
-		if slots_in(units, all.x, all.y) > max_squads(age):
-			return Lang.t("Za dużo oddziałów: najwyżej %d") % max_squads(age)
+		if slots_in(units, all.x, all.y) > max_squads(age, research):
+			return Lang.t("Za dużo oddziałów: najwyżej %d") % max_squads(age, research)
 	var legacy := 0
 	for unit in units:
 		legacy += 1 if UnitTypes.is_legacy(unit) else 0
@@ -798,7 +803,7 @@ static func _saved_waves(raw: Variant) -> Array[int]:
 	var out: Array[int] = []
 	if raw is Array:
 		for v: Variant in raw as Array:
-			var n := _int_in(v, 1, MAX_SQUADS_BY_AGE[-1] * BattleConfig.ATTACK_WAVES)
+			var n := _int_in(v, 1, MAX_SQUADS * BattleConfig.ATTACK_WAVES)
 			if n < 1:
 				return [] as Array[int]
 			out.append(n)

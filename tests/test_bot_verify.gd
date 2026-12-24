@@ -186,6 +186,6 @@ func test_matches_migration_and_edge() -> bool:
 	var keys := AttackStart.request_bot(BOT, ARMY, AttackPlan.new(), 0).keys()
 	for k: String in keys:
 		assert_true(fn.contains("\"%s\"" % k), "Edge Function przyjmuje klucz %s" % k)
-	assert_true(fn.contains("MAX_ORDERS = %d" % AttackPlan.MAX_SQUADS_BY_AGE[-1]), "limit rozkazów jak w grze")
+	assert_true(fn.contains("MAX_ORDERS = %d" % AttackPlan.MAX_SQUADS), "limit rozkazów jak w grze")
 	assert_true(fn.contains("\"begin_bot_attack\""), "start z planem przez begin_bot_attack")
 	return true
