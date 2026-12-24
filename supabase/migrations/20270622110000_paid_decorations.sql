@@ -452,7 +452,7 @@ as $$
           where c.kind = k.kind and c.on_sale), '[]'::jsonb),
         'owned', coalesce((select jsonb_agg(e.item order by e.item) from public.entitlements e
           join public.cosmetic_items c on c.kind = e.kind and c.item = e.item
-          where e.player_id = p_player and e.kind = k.kind and c.on_sale), '[]'::jsonb),
+          where e.player_id = p_player and e.kind = k.kind and 'cash' = any (c.obtained)), '[]'::jsonb),
         'pending', private.purchase_pending(p_player, private.decoration_product(k.kind)))
       order by k.sort)
       from (values (1, 'portrait_set'), (2, 'portrait_ornament'), (3, 'castle_flag')) as k (sort, kind))) end
