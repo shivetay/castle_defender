@@ -2659,6 +2659,17 @@ Huskarl,Huskarl
 Wareg,Varangian
 Wyszkol 60 Berserków,Train 60 Berserkers
 Wyszkol 150 Berserków,Train 150 Berserkers
+Woj,Woj
+Konny woj,Mounted woj
+Pancerny,Mailed woj
+Witeź,Witez
+Wybraniec,Wybraniec
+Janczar,Janissary
+Drabant,Drabant
+Arkebuzer,Harquebusier
+Wyszkol 60 Wojów,Train 60 Wojs
+Wyszkol 150 Wojów,Train 150 Wojs
+"Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:","With him, four units have their own name and icon, with the usual stats and costs:"
 Wyszkol 90 Drengów,Train 90 Drengs
 Długi dom,Viking Hall
 Kamień runiczny,Rune Stone
@@ -2987,3 +2998,8 @@ szkolenie jednostek trwa 30% krócej,unit training takes 30% less time
 "Chirurgia polowa (epoka VI) zwraca połowę poległych, więcej niż Szpital. Liczy się najwyższy procent, bez sumowania, a namiot dalej dodaje swoje.","Field surgery (age VI) returns half of the fallen, more than the Hospital. Only the highest share counts, they do not add up, and the tent still adds its own."
 Badanie Intendentura (epoka VI) skraca szkolenie wszystkich jednostek. Zlecenia złożone wcześniej trwają tyle co dotąd.,The Commissariat research (age VI) shortens the training of every unit. Orders placed earlier keep their time.
 Badanie Ordre de bataille (epoka VI) pozwala dodać o jeden oddział więcej w każdej fali.,The Order of battle research (age VI) lets you add one more squad to every wave.
+Palatium,Palatium
+Pałac,Palace
+"Zamek Jana wygląda od epoki IV jak barokowa rezydencja, wcześniej tylko w dodatkach. Jeden budynek ma własną nazwę:","Jan's castle looks like a baroque residence from age IV, before that only in details. One building has its own name:"
+"Zamek Mieszka wygląda jak gród Piastów, od epoki IV tylko w dodatkach. Jeden budynek ma własną nazwę:","Mieszko's castle looks like a Piast stronghold, from age IV only in details. One building has its own name:"
+"Rozmiary, koszty i działanie budynków są takie jak zwykle.","Building sizes, costs and effects are the same as usual."
