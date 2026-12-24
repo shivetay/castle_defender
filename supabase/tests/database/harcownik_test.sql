@@ -20,7 +20,7 @@ $$;
 -- Zamek: Dwór 1 i donżon (KEEP = 21), oddziały `p_squads` i zlecenia szkolenia `p_orders`.
 create function pg_temp.castle(p_squads jsonb, p_orders jsonb default '[]') returns jsonb language sql as $$
   select jsonb_build_object(
-    'profile', jsonb_build_object('castle_name', 'Gród', 'ruler', 'mieszko'),
+    'profile', jsonb_build_object('castle_name', 'Gród', 'ruler', 'kasztelan'),
     'grid', jsonb_build_object('buildings', '[[1, 5, 1, 30, 30, 4, 4], [2, 21, 1, 40, 40, 2, 2]]'::jsonb),
     'economy', jsonb_build_object('amounts', '[480, 300, 280, 50]'::jsonb),
     'research', jsonb_build_object('done', '[]'::jsonb),
