@@ -27,14 +27,6 @@ func test_ids_match_server() -> bool:
 	return true
 
 
-## Bez perków aż do #1353: bitwa nie zna władcy, a opis nie obiecuje premii.
-func test_no_perk_yet() -> bool:
-	for id in OURS:
-		assert_eq(Rulers.innate_id(id), "", "%s bez perka w bitwie" % id)
-		assert_eq(Rulers.perk_text(id), Lang.t(Rulers.NO_PERKS), "%s: opis" % id)
-	return true
-
-
 ## Zakaz ostrokołu, nazwy jednostek i budynków dotyczą tylko wikingów.
 func test_not_treated_as_vikings() -> bool:
 	for id in OURS:

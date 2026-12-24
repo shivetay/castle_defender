@@ -1130,6 +1130,8 @@ static func polish_entry(owned: Array[String]) -> Entry:
 	for id: String in [Rulers.MIESZKO, Rulers.JAN]:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	if owned.has(Rulers.JAN):
+		e.body.append(Lang.t("Osłona Jana działa na konnicę w siodle. Dragon, który zsiadł z konia, już jej nie ma."))
 	e.body.append(Lang.t("Z Mieszkiem dostajesz migdałową tarczę i skrzyżowane miecze, a z Janem kartusz i skrzydła husarskie."))
 	e.body.append(Lang.t("Każdy z nich ma dwa portrety. Gdy masz oba, wybierasz jeden na ekranie %s.")
 			% Lang.t(RulerLookPanel.TITLE))
