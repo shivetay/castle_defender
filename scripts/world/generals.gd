@@ -27,7 +27,7 @@ extends RefCounted
 ## Unikalni (#826, ADR 0115): BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER (UNIQUE).
 ## Epoka IV (#111, ADR 0201): zwykli MASTER_GUNNER i WAGON_HETMAN, sklepowi CONDOTTIERO i BARBICAN_WARDEN.
 ## Epoka V (#114, ADR 0221): zwykli FORT_ENGINEER i CAVALRY_COLONEL, sklepowi MERCENARY_CAPTAIN i BASTION_DEFENDER.
-## Epoka VI (#117, ADR 0238): zwykli MARSHAL i FORTRESS_COMMANDANT, sklepowi ARTILLERY_GENERAL i GUARD_COLONEL.
+## Epoka VI (#117, ADR 0239): zwykli MARSHAL i FORTRESS_COMMANDANT, sklepowi ARTILLERY_GENERAL i GUARD_COLONEL.
 enum Kind { CHIEF, HUNTSMAN, MOUND_BUILDER, SEER, CAVALRY_MASTER, RAM_MASTER, MOTTE_WARDEN, MERCENARY_KNIGHT,
 		SIEGE_MASTER, CASTELLAN, CROSSBOW_MASTER, COMMANDER, BOW_MASTER, FIRE_LORD, GATE_WARDEN, SHIELD_MASTER,
 		MASTER_GUNNER, WAGON_HETMAN, CONDOTTIERO, BARBICAN_WARDEN,
@@ -210,7 +210,7 @@ const GUNNER_RATE_PERCENT := 120
 const SAPPER_WORK_PERCENT := 125
 const TACTICIAN_PERCENT := 110
 const TACTICIAN_S := 15
-## Perk epoki VI (#117, ADR 0238, TYMCZASOWE). Sztab: jednostki strony, w ataku i w obronie, ×1,05 obrażeń. Strzał i dział
+## Perk epoki VI (#117, ADR 0239, TYMCZASOWE). Sztab: jednostki strony, w ataku i w obronie, ×1,05 obrażeń. Strzał i dział
 ## z budynków nie wzmacnia.
 const HEADQUARTERS_PERCENT := 105
 ## Unikalni generałowie (#826, ADR 0115, TYMCZASOWE): Łucznik, Łucznik refleksyjny i Oszczepnik ×1,15 obrażeń (jednostki
@@ -242,7 +242,7 @@ const MERCENARY_CAPTAIN_SPEED_PERCENT := 120
 const LIGHT_CAVALRY: Array[int] = [UnitTypes.Unit.RIDER, UnitTypes.Unit.HARCOWNIK, UnitTypes.Unit.MOUNTED_CROSSBOWMAN,
 		UnitTypes.Unit.REITER, UnitTypes.Unit.DRAGOON, UnitTypes.Unit.UHLAN]
 const BASTION_DEFENDER_HP_PERCENT := 115
-## Generałowie epoki VI (#117, ADR 0238, TYMCZASOWE): Marszałek: marsz i praca oddziałów ataku (jak Musztra) +10%
+## Generałowie epoki VI (#117, ADR 0239, TYMCZASOWE): Marszałek: marsz i praca oddziałów ataku (jak Musztra) +10%
 ## i +10 morale ataku; komendant obrony Komendant twierdzy: strzały i działa COMMANDANT_KINDS +15% obrażeń; Generał artylerii:
 ## FIELD_ARTILLERY ataku +15% obrażeń; Pułkownik gwardii: GUARD_UNITS ataku +10% obrażeń, a morale ich oddziałów nie spada
 ## poniżej GUARD_MORALE_MIN.

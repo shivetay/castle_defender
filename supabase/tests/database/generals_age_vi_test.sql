@@ -1,14 +1,14 @@
--- Testy generałów epoki VI i perka Sztab (#117, ADR 0238, migracja `*_generals_age_vi.sql`), uruchamiane przez
+-- Testy generałów epoki VI i perka Sztab (#117, ADR 0239, migracja `*_generals_age_vi.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP).
 -- Kryteria: katalog ma rodzaje 24..27 z epoki VI, Generał artylerii (26) i Pułkownik gwardii (27) są ze sklepu, a nie
--- unikalni; tematy perków z ADR 0238; perk Sztab (17) od epoki VI w każdym temacie; zamek epoki V nie zachowa ich w zapisie
+-- unikalni; tematy perków z ADR 0239; perk Sztab (17) od epoki VI w każdym temacie; zamek epoki V nie zachowa ich w zapisie
 -- ani nie wyśle do bitwy, zamek epoki VI tak; sklepowych bez zakupu zapis zdejmuje; ofert zamek epoki V nie kupi
 -- (age_locked), a zamek epoki VI tak; gracz bez roli admina nie dodaje oferty.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(22);
+select plan(23);
 
 delete from public.shop_offers;
 delete from public.shop_groups;
@@ -106,6 +106,8 @@ set local session_replication_role = origin;
 set local role service_role;
 select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-0000000117a1', (select id from ids where name = 'artillery'))$$,
   'P0001', 'age_locked', 'zamek epoki V nie kupi Generała artylerii');
+select throws_ok($$select * from public.claim_offer('00000000-0000-0000-0000-0000000117a1', (select id from ids where name = 'guard'))$$,
+  'P0001', 'age_locked', 'zamek epoki V nie kupi Pułkownika gwardii');
 select is((select row(kind, general, price_gold)::text from public.claim_offer('00000000-0000-0000-0000-0000000117b1',
     (select id from ids where name = 'artillery'))), '(5,26,150)', 'zamek epoki VI kupuje Generała artylerii');
 select is((select row(kind, general, price_gold)::text from public.claim_offer('00000000-0000-0000-0000-0000000117b1',

@@ -1,4 +1,4 @@
-# ADR 0238: Generałowie epoki VI: Stanimir, Bogusz, Arnulf i Gerard, oraz perk Sztab
+# ADR 0239: Generałowie epoki VI: Stanimir, Bogusz, Arnulf i Gerard, oraz perk Sztab
 
 - **Status:** przyjęty
 - **Data:** 2026-12-24

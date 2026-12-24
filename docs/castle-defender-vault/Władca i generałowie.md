@@ -104,7 +104,7 @@ Plan na 1.0 ([[ADR/0055-generalowie-plan-epok-i-general-ze-sklepu|ADR 0055]], #5
 | V | Pułkownik jazdy | Jarosz | atak | Husarz, Rajtar, Dragon, Ułan i Kirasjer (#1088) +15% obrażeń, nie tylko w szarży |
 | V 🛒 | Rotmistrz najemny | Lotar | atak | lekka jazda (Jeździec, Harcownik, Strzelec konny, Rajtar, Ułan i Dragon na koniu) +20% szybkości |
 | V 🛒 | Obrońca bastionu | Wacław | obrona | Bastion i Rawelin +15% wytrzymałości; tylko jako komendant obrony |
-| VI | Marszałek | Stanimir | atak | marsz i praca oddziałów 10% szybciej (mnoży się z Musztrą), +10 morale ([[ADR/0238-generalowie-epoki-vi-i-perk-sztab\|ADR 0238]]) |
+| VI | Marszałek | Stanimir | atak | marsz i praca oddziałów 10% szybciej (mnoży się z Musztrą), +10 morale ([[ADR/0239-generalowie-epoki-vi-i-perk-sztab\|ADR 0239]]) |
 | VI | Komendant twierdzy | Bogusz | obrona | strzały i działa Bastionu, Kazamaty, Reduty i Fortu zewnętrznego +15% obrażeń; tylko jako komendant obrony |
 | VI 🛒 | Generał artylerii | Arnulf | atak | Taraśnica, Działo 12-funtowe, Artyleria konna i Haubica +15% obrażeń |
 | VI 🛒 | Pułkownik gwardii | Gerard | atak | Muszkieter, Fizylier i Grenadier +10% obrażeń, ich morale nie spada poniżej 40 |
@@ -137,6 +137,6 @@ Wcześniej (#31) wszyscy mieli wspólną listę: z puli epok I–II działały S
 | Zimna krew | IV | pierwsze 30 s bitwy oddziały nie tracą morale |
 | Saper | V | Podkop ataku i Kontrminy obrony 25% szybciej, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
 | Taktyk | V | atak: oddział, który rusza po sekundach albo po innym oddziale, +10% obrażeń przez 15 s od pierwszego trafienia, [[ADR/0223-perki-epoki-v-saper-i-taktyk\|ADR 0223]] |
-| Sztab | VI | jednostki strony +5% obrażeń, w ataku i w obronie, bez strzał i dział z budynków, [[ADR/0238-generalowie-epoki-vi-i-perk-sztab\|ADR 0238]] |
+| Sztab | VI | jednostki strony +5% obrażeń, w ataku i w obronie, bez strzał i dział z budynków, [[ADR/0239-generalowie-epoki-vi-i-perk-sztab\|ADR 0239]] |
 
 Powiązane: [[Koncept gry]], [[Jednostki]], [[Manewry i zadania]], [[Drzewko technologiczne]], [[Ekonomia i złoto]]

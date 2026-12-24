@@ -912,7 +912,7 @@ const GENERAL_RECRUIT := "Werbunek w Dworze za złoto."
 const GENERAL_WAGON_HETMAN := "Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie."
 ## Reguła spoza danych (#114, ADR 0221): kogo Rotmistrz najemny liczy do lekkiej jazdy (Generals.LIGHT_CAVALRY).
 const GENERAL_MERCENARY_CAPTAIN := "Lekka jazda to Jeździec, Harcownik, Strzelec konny, Rajtar, Ułan i Dragon, dopóki nie zsiądzie z konia."
-## Reguły spoza danych (#117, ADR 0238): kogo i co wzmacniają generałowie epoki VI (Generals.COMMANDANT_KINDS,
+## Reguły spoza danych (#117, ADR 0239): kogo i co wzmacniają generałowie epoki VI (Generals.COMMANDANT_KINDS,
 ## FIELD_ARTILLERY, GUARD_UNITS).
 const GENERAL_MARSHAL := "Marszałek przyspiesza marsz, Podkop, wspinaczkę i wysiadanie z Wieży oblężniczej, tak jak Musztra, a obie premie się mnożą. Działa tylko w ataku."
 const GENERAL_FORTRESS_COMMANDANT := "Jako komendant obrony wzmacnia strzały i działa budynków: Bastion, Kazamata, Reduta i Fort zewnętrzny."

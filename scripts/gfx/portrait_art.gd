@@ -227,7 +227,7 @@ const GENERAL_LEGEND := {
 ## w szyszaku z nosalem, z husarskim skrzydłem po lewej, w kirysie i czerwonym płaszczu; Lotar (Rotmistrz najemny ze sklepu)
 ## w czarnym kapeluszu z czerwonym piórem, z długimi rudymi włosami, w skórzanym kaftanie z szarfą; Wacław (Obrońca bastionu ze
 ## sklepu) łysy, z siwym wąsem i brodą, w kołnierzu i kirysie ze złotą gwiazdą bastionu.
-## Epoka VI (#117, ADR 0238): Stanimir w bikornie z kokardą, z siwymi włosami, w niebieskim fraku z czerwonymi wyłogami; Bogusz
+## Epoka VI (#117, ADR 0239): Stanimir w bikornie z kokardą, z siwymi włosami, w niebieskim fraku z czerwonymi wyłogami; Bogusz
 ## w trójgraniastym kapeluszu, z siwą brodą, w zielonym płaszczu z basztą na piersi; Arnulf (Generał artylerii ze sklepu)
 ## w czaku z czerwoną kitą i blachą, w ciemnym mundurze; Gerard (Pułkownik gwardii ze sklepu) w bermycy z kitą i ze
 ## skrzyżowanymi pasami na mundurze.

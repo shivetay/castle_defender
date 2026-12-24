@@ -221,7 +221,7 @@ w sekcji „Następny etap”.
 - Wojsko epoki VI (#794, ADR 0237): U11 Chirurgia polowa (po U7) zwraca 50% rannych, bez sumowania ze Szpitalem, U12 Ordre
   de bataille (po U9) daje +1 oddział w każdej fali, a G17 Intendentura (po G14) skraca szkolenie o 30%. Pasek oddziałów
   na planie ataku i na Obronie przewija mała strzałka. Migracja `age_six_army` (wgrywa CI po merge'u). Liczby tymczasowe.
-- Generałowie epoki VI (#117, ADR 0238): do werbunku Stanimir, Marszałek (marsz i praca ataku +10%, +10 morale), i Bogusz,
+- Generałowie epoki VI (#117, ADR 0239): do werbunku Stanimir, Marszałek (marsz i praca ataku +10%, +10 morale), i Bogusz,
   Komendant twierdzy (ogień Bastionu, Kazamaty, Reduty i Fortu +15%), a w Targu za złoto Arnulf, Generał artylerii (działa
   polowe i Haubica +15%), i Gerard, Pułkownik gwardii (Muszkieter, Fizylier, Grenadier +10%, morale min. 40). Perk Sztab daje
   jednostkom strony +5% obrażeń. Oferty dodaje się w panelu admina. Migracja `generals_age_vi` (wgrywa CI po merge'u), przed

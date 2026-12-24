@@ -1,5 +1,5 @@
 extends TestCase
-## Generałowie epoki VI (#117, ADR 0238): zwykli Marszałek (tempo i morale ataku) i Komendant twierdzy (ogień Bastionu, Kazamaty,
+## Generałowie epoki VI (#117, ADR 0239): zwykli Marszałek (tempo i morale ataku) i Komendant twierdzy (ogień Bastionu, Kazamaty,
 ## Reduty i Fortu), sklepowi Generał artylerii (działa polowe i Haubica) i Pułkownik gwardii (Muszkieter, Fizylier, Grenadier),
 ## oraz perk Sztab. Dostępni od epoki VI, każda premia z generałem i bez, determinizm.
 
@@ -56,9 +56,9 @@ func test_only_from_age_vi() -> bool:
 	assert_eq(gs.recruit_problem(G.ARTILLERY_GENERAL, 5, e), Generals.Result.SHOP_ONLY, "Generał artylerii tylko z Targu")
 	assert_eq(gs.recruit_problem(G.GUARD_COLONEL, 5, e), Generals.Result.SHOP_ONLY, "Pułkownik gwardii tylko z Targu")
 	assert_eq(gs.recruit(G.MARSHAL, 5, e), Generals.Result.OK, "Marszałek w epoce VI")
-	assert_eq(Generals.GIVEN_NAMES.slice(24, 28), ["Stanimir", "Bogusz", "Arnulf", "Gerard"] as Array[String], "imiona (ADR 0238)")
+	assert_eq(Generals.GIVEN_NAMES.slice(24, 28), ["Stanimir", "Bogusz", "Arnulf", "Gerard"] as Array[String], "imiona (ADR 0239)")
 	assert_eq(Generals.KIND_THEME.slice(24, 28), [Generals.PerkTheme.INFANTRY, Generals.PerkTheme.DEFENSE,
-			Generals.PerkTheme.SIEGE, Generals.PerkTheme.INFANTRY] as Array[int], "tematy perków (ADR 0238)")
+			Generals.PerkTheme.SIEGE, Generals.PerkTheme.INFANTRY] as Array[int], "tematy perków (ADR 0239)")
 	return true
 
 

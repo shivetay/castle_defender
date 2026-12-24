@@ -1,4 +1,4 @@
--- Generałowie epoki VI (#117, ADR 0238): zwykli Marszałek (24) i Komendant twierdzy (25), sklepowi Generał artylerii (26)
+-- Generałowie epoki VI (#117, ADR 0239): zwykli Marszałek (24) i Komendant twierdzy (25), sklepowi Generał artylerii (26)
 -- i Pułkownik gwardii (27), oraz perk epoki VI Sztab (17) we wszystkich tematach. Zmieniają się tylko katalogi i lista perków
 -- rodzaju, jak w `*_generals_age_v.sql` i `*_general_perks_age_v.sql`: resztę (zakresy, epokę, sklep, perki) biorą z nich
 -- `checked_generals`, `castle_general`, `launch_attack`, `defense_problem` i `claim_offer`. Zamek z epoki niższej niż VI nie
