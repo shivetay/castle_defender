@@ -144,11 +144,13 @@ class Entry:
 
 ## Zakup władcy za pieniądze (#1217, ADR 0192) w haśle Wikingowie, tylko w czasie sprzedaży.
 const RULER_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz wikinga za pieniądze, raz na konto. Zwrot pieniędzy zabiera kupionego władcę, a zamek zostaje z Kasztelanem."
+## To samo przy Mieszku i Janie (#1357): ofertą jest portret.
+const PORTRAIT_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz portret za pieniądze. Pierwszy daje też władcę i jego dekoracje, a drugi tego samego władcy jest tańszy. Zwrot pieniędzy zabiera portret, a z ostatnim także władcę, a zamek zostaje z Kasztelanem."
 
 
 ## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
 ## (wśród posiadanych władców ze stylem `vikings`) albo może go kupić (`sold`, #1217), a hasło o Mieszku i Janie
-## (#1352) tylko dla posiadacza któregoś z nich.
+## (#1352, #1357) tak samo dla nich.
 static func entries(section: int, vikings: Array[String] = [], sold: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
@@ -157,10 +159,11 @@ static func entries(section: int, vikings: Array[String] = [], sold: Array[Strin
 			return building_entries()
 		Section.CLASSES:
 			var out := class_entries()
-			if vikings.any(Rulers.is_viking) or not sold.is_empty():
+			if vikings.any(Rulers.is_viking) or sold.any(Rulers.is_viking):
 				out.append(viking_entry(vikings, sold))
-			if vikings.has(Rulers.MIESZKO) or vikings.has(Rulers.JAN):
-				out.append(polish_entry(vikings))
+			var polish := func(id: String) -> bool: return id in [Rulers.MIESZKO, Rulers.JAN]
+			if vikings.any(polish) or sold.any(polish):
+				out.append(polish_entry(vikings, sold))
 			return out
 		Section.GOODS:
 			return good_entries()
@@ -1118,7 +1121,7 @@ static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> En
 	var e := Entry.new(Lang.t("Wikingowie"), -1)
 	e.body.append(Lang.t("Wikinga wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
 	e.body.append(Lang.t("Rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
-	if not sold.is_empty():
+	if sold.any(Rulers.is_viking):
 		e.body.append(Lang.t(RULER_SALE_TEXT))
 	for id in Rulers.VIKINGS:
 		if vikings.has(id) or sold.has(id):
@@ -1138,11 +1141,15 @@ static func viking_entry(vikings: Array[String], sold: Array[String] = []) -> En
 	return e
 
 
-## Mieszko I i Jan III (#1352, ADR 0238): zasady wyboru, perki, nazwy jednostek (#1354) i Dworu (#1355, #1356), dekoracje i dwa portrety władców posiadanych (`owned`).
-static func polish_entry(owned: Array[String]) -> Entry:
+## Mieszko I i Jan III (#1352, ADR 0238): zasady wyboru, perki, nazwy jednostek (#1354) i Dworu (#1355, #1356), dekoracje i dwa portrety władców
+## posiadanych (`owned`) i sprzedawanych (`sold`, #1357).
+static func polish_entry(owned: Array[String], sold: Array[String] = []) -> Entry:
 	var e := Entry.new(Lang.t("Mieszko I i Jan III"), -1)
 	e.body.append(Lang.t("Mieszka I i Jana III wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
 	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	if sold.has(Rulers.MIESZKO) or sold.has(Rulers.JAN):
+		e.body.append(Lang.t(PORTRAIT_SALE_TEXT))
+	owned = owned + sold
 	for id: String in [Rulers.MIESZKO, Rulers.JAN]:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])

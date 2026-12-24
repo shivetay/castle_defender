@@ -939,12 +939,17 @@ func grid_mode() -> bool:
 	return not merchant and tab == Tab.DECOR
 
 
-## Władcy na kafelkach zakładki Władcy (#1217).
+## Władcy na kafelkach zakładki Władcy (#1217, #1357), wszystkie strony po kolei.
 func ruler_offers() -> Array[ShopNet.Offer]:
 	var out: Array[ShopNet.Offer] = []
 	for g in shown_groups():
 		out.append_array(g.offers)
 	return out
+
+
+## Władcy na widocznej stronie (`first`).
+func ruler_page() -> Array[ShopNet.Offer]:
+	return ruler_offers().slice(first * RulerOfferCard.PER_PAGE, (first + 1) * RulerOfferCard.PER_PAGE)
 
 
 ## Kosmetyka siatki po kolei ze wszystkich grup zakładki.
@@ -986,10 +991,10 @@ static func tile_label(state: int, o: ShopNet.Offer) -> String:
 	return Lang.t(PRICE_LABEL) % o.price_gold
 
 
-## Najdalsza pierwsza grupa albo, w siatce, pierwszy rząd.
+## Najdalsza pierwsza grupa albo, w siatce, pierwszy rząd, a w zakładce Władcy strona.
 func _max_first() -> int:
 	if tab == Tab.RULERS and not merchant:
-		return 0
+		return maxi(0, ceili(ruler_offers().size() / float(RulerOfferCard.PER_PAGE)) - 1)
 	if grid_mode():
 		var rows := ceili(grid_offers().size() / float(GRID_COLS))
 		return maxi(0, rows - grid_rows(_view().y))
@@ -1134,7 +1139,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 
 ## Cel w zakładce Władcy: cały kafelek.
 func _ruler_target(p: Vector2, view: Vector2) -> int:
-	var list := ruler_offers()
+	var list := ruler_page()
 	for i in list.size():
 		if RulerOfferCard.tile_rect(view, i, list.size()).has_point(p):
 			return Target.PAY - pay_offers().find(list[i])
@@ -1281,9 +1286,9 @@ func _tap_pay(i: int) -> void:
 func _pay_or_explain(o: ShopNet.Offer) -> void:
 	match pay_state(o):
 		CardState.OWNED:
-			_tell(BillingNet.text("already_owned"))
+			_tell(BillingNet.text("already_owned", o.product))
 		CardState.PAYMENT:
-			_tell(BillingNet.text("purchase_pending"))
+			_tell(BillingNet.text("purchase_pending", o.product))
 		CardState.BLOCKED:
 			_tell(BillingNet.text("purchases_blocked"))
 		CardState.WEEK_LIMIT:
@@ -1527,11 +1532,20 @@ func _draw_tabs(view: Vector2) -> void:
 			PixelIcons.draw_pin(self, at + Vector2(0, 1 if pressed else 0), true)
 
 
+## Strzałki dalszych grup, rzędów albo stron; listę przesuwa palec.
+func _draw_arrows(view: Vector2) -> void:
+	if first > 0:
+		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
+	if first < _max_first():
+		PixelUi.arrow(self, arrow_down_rect(view), Vector2i.DOWN, Palette.INK)
+
+
 func _draw_rulers(view: Vector2) -> void:
-	var list := ruler_offers()
+	var list := ruler_page()
 	for i in list.size():
 		RulerOfferCard.draw_tile(self, RulerOfferCard.tile_rect(view, i, list.size()), list[i], pay_state(list[i]),
 				_pressed == Target.PAY - pay_offers().find(list[i]))
+	_draw_arrows(view)
 
 
 func _draw_groups(view: Vector2) -> void:
@@ -1671,10 +1685,7 @@ func _draw_grid(view: Vector2) -> void:
 		for j in lines.size():
 			PixelFont.draw_text(self, desc.position + Vector2(0, j * PixelFont.LINE), PixelFont._fit(lines[j], int(desc.size.x)),
 					Palette.INK if j == 0 else Palette.THATCH[2])
-	if first > 0:
-		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
-	if first < _max_first():
-		PixelUi.arrow(self, arrow_down_rect(view), Vector2i.DOWN, Palette.INK)
+	_draw_arrows(view)
 
 
 

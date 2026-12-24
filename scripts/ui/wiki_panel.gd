@@ -35,7 +35,7 @@ var open_index := -1
 var scroll := 0
 ## Wikingowie gracza (Rulers.VIKINGS) i sprzedawani teraz w Targu (#1217): tylko wtedy jest hasło o nich.
 var vikings: Array[String] = []
-var sold_vikings: Array[String] = []
+var sold_rulers: Array[String] = []
 ## Epoka gracza: hasła późniejszych epok są przygaszone.
 var player_age := 0
 var content_left := float(Hud.CORNER_INSET)
@@ -51,7 +51,7 @@ var _dragged := false
 func open(age: int, owned_vikings: Array[String] = [], on_sale: Array[String] = []) -> void:
 	player_age = age
 	vikings = owned_vikings
-	sold_vikings = on_sale
+	sold_rulers = on_sale
 	_pressed = Target.NONE
 	select_tab(WikiText.Section.UNITS)
 	visible = true
@@ -65,7 +65,7 @@ func close() -> void:
 
 func select_tab(section: int) -> void:
 	tab = section
-	entries = WikiText.entries(section, vikings, sold_vikings)
+	entries = WikiText.entries(section, vikings, sold_rulers)
 	open_index = -1
 	scroll = 0
 	_lines = PackedStringArray()

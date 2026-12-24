@@ -739,6 +739,18 @@ func test_viking_sale() -> bool:
 	return true
 
 
+## Sprzedaż portretów (#1357): hasło o Mieszku i Janie widzi też gracz bez nich, a hasła o wikingach nie dodaje.
+func test_portrait_sale() -> bool:
+	var none: Array[String] = []
+	var jan: Array[String] = [Rulers.JAN]
+	var sold := _find(WikiText.entries(S.CLASSES, none, jan), "Mieszko I i Jan III")
+	assert_true(sold != null and sold.body.has(WikiText.PORTRAIT_SALE_TEXT), "sprzedaż: hasło z zakupem")
+	assert_true(_text(sold).contains("Jan III: ") and not _text(sold).contains("Mieszko I: "), "perk sprzedawanego")
+	assert_true(_find(WikiText.entries(S.CLASSES, none, jan), "Wikingowie") == null, "bez hasła o wikingach")
+	assert_true(not _text(WikiText.polish_entry(jan)).contains(WikiText.PORTRAIT_SALE_TEXT), "bez sprzedaży nie ma zdania o zakupie")
+	return true
+
+
 ## Budynki wikinga (#1215): obie nazwy w haśle Wikingowie, a u gracza wikinga także w tytule hasła budynku.
 func test_viking_building_names() -> bool:
 	var own: Array[String] = [Rulers.JARL]

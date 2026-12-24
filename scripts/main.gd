@@ -5762,12 +5762,12 @@ func _on_pay_login(o: ShopNet.Offer) -> void:
 
 
 ## Wynik zakupu. Złota telefon nie dolicza: przychodzi z najbliższym zapisem zamku (`loot_applied`), więc zapis idzie od razu.
-## Kupiony władca (#1217) przychodzi ze stanem władców.
+## Kupiony władca (#1217) przychodzi ze stanem władców, a portret (#1357) i dekoracje ze Skarbca.
 func _on_purchase_settled(code: String, gold: int, own: bool, product: String) -> void:
 	var paid := code == "granted" or (code == "already" and own)
 	var ruler := BillingNet.ruler_of(product)
 	var bought := "+%d %s" % [gold, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.GOLD]] if ruler.is_empty() \
-			else Rulers.ruler_name(ruler)
+			else BillingNet.ruler_title(product)
 	var text := "%s %s" % [Lang.t(ShopPanel.BOUGHT_STATUS), bought] if paid else BillingNet.text(code, product)
 	if own:
 		shop_panel.pay_done(text)
@@ -5780,6 +5780,7 @@ func _on_purchase_settled(code: String, gold: int, own: bool, product: String) -
 	if not ruler.is_empty():
 		if paid or code == "already":
 			net.load_rulers()
+			net.load_treasury()
 		return
 	if paid or code == "already":
 		if code == "granted":

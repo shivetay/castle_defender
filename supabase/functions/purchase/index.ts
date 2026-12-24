@@ -2,7 +2,7 @@
 // - `{"action": "catalog"}` → `purchase_catalog`: płatne oferty, limity, blokada; bez flagi `purchases` pusta lista;
 // - `{"action": "start", "offer_id": n}` → `purchase_start`: zgoda przed zapłatą. Telefon podaje Google `account_id`
 //   jako obfuscatedAccountId i `intent_id` jako obfuscatedProfileId; bez nich zakup nie da złota;
-// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto albo władca (#1217) raz na
+// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto, władca (#1217) albo portret (#1357) raz na
 //   token, consume.
 // Wynik liczy serwer: telefon nie podaje ceny, ilości ani stanu zakupu. Tokenu zakupu nie logujemy.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
