@@ -41,7 +41,7 @@ const REASONS: Array[String] = ["brak", "zniszczenie", "donzon", "polegli", "cza
 const MAX_MEAN_DROP := 3.0
 const MAX_AGE_DROP := 6.0
 const MAX_ARTILLERY_GAIN := 5.0
-## Poniżej tylu procent wygranych „przed” spadku w epoce nie widać.
+## Zestaw (epoka, zamek, armia) z mniejszym odsetkiem wygranych „przed” nie wchodzi do oceny spadku: nie ma z czego spaść.
 const MIN_WINS := 10.0
 
 
@@ -291,13 +291,14 @@ static func change(before: Dictionary, after: Dictionary, keys: Array[String]) -
 	return Vector2(avg, sqrt(maxf(0.0, squares / n - avg * avg) / n)) * 100.0
 
 
-## Średnia zmiana po epokach `ages` (każda waży tyle samo) i jej błąd.
-static func mean_change(before: Dictionary, after: Dictionary, ages: Array[int], army: String = "") -> Vector2:
+## Średnia zmiana po epokach i jej błąd; każda epoka waży tyle samo, a epoki bez bitew nie wchodzą.
+## `keys_of`: epoka → klucze jej bitew (measurable_keys albo artillery_keys).
+static func mean_change(before: Dictionary, after: Dictionary, keys_of: Dictionary[int, Array]) -> Vector2:
 	var sum := 0.0
 	var variance := 0.0
 	var n := 0
-	for age in ages:
-		var keys := pick(before, age, "", army)
+	for age in keys_of:
+		var keys: Array[String] = keys_of[age]
 		if keys.is_empty():
 			continue
 		var c := change(before, after, keys)
@@ -307,49 +308,88 @@ static func mean_change(before: Dictionary, after: Dictionary, ages: Array[int],
 	return Vector2(sum, sqrt(variance)) / maxi(1, n)
 
 
+## Bitwy, w których widać spadek: z zestawów od MIN_WINS procent wygranych „przed” (ADR 0240).
+static func measurable_keys(before: Dictionary) -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for age in ages_in(before):
+		var keys: Array[String] = []
+		for castle in CASTLES:
+			for army: String in [INFANTRY, ARTILLERY]:
+				var battles := pick(before, age, castle, army)
+				if mean(before, battles, 5) >= MIN_WINS:
+					keys.append_array(battles)
+		out[age] = keys
+	return out
+
+
+## Wszystkie ataki z artylerią: zysk widać także od zera wygranych.
+static func artillery_keys(before: Dictionary) -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for age in ages_in(before):
+		out[age] = pick(before, age, "", ARTILLERY)
+	return out
+
+
+## Zestawy poniżej MIN_WINS procent wygranych „przed”, do wypisania w raporcie.
+static func blind_sets(before: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for age in ages_in(before):
+		for castle in CASTLES:
+			for army: String in [INFANTRY, ARTILLERY]:
+				var battles := pick(before, age, castle, army)
+				if not battles.is_empty() and mean(before, battles, 5) < MIN_WINS:
+					out.append("%d %s %s" % [age, castle, army])
+	return out
+
+
 ## Czy limit bitwy rośnie do 188 s, a próg gospodarki do 98 s (ADR 0240).
 static func needs_longer_battle(before: Dictionary, after: Dictionary) -> bool:
-	var ages := ages_in(before)
-	if mean_change(before, after, ages).x < -MAX_MEAN_DROP:
+	var measurable := measurable_keys(before)
+	if mean_change(before, after, measurable).x < -MAX_MEAN_DROP:
 		return true
-	for age in ages:
-		if change(before, after, pick(before, age)).x < -MAX_AGE_DROP:
+	for age in measurable:
+		var keys: Array[String] = measurable[age]
+		if change(before, after, keys).x < -MAX_AGE_DROP:
 			return true
 	return false
 
 
 ## Czy działa muszą zejść z pasa, zanim zaczną strzelać (ADR 0240).
 static func needs_gun_rule(before: Dictionary, after: Dictionary) -> bool:
-	return mean_change(before, after, ages_in(before), ARTILLERY).x > MAX_ARTILLERY_GAIN
+	return mean_change(before, after, artillery_keys(before)).x > MAX_ARTILLERY_GAIN
 
 
-## Epoki, w których atakujący wygrywa za rzadko, żeby zobaczyć spadek.
-static func blind_ages(before: Dictionary) -> Array[int]:
-	var out: Array[int] = []
-	for age in ages_in(before):
-		if mean(before, pick(before, age), 5) < MIN_WINS:
-			out.append(age)
-	return out
-
-
-## Tabela zmian i decyzje według progów z ADR 0240.
+## Tabela zmian i decyzje według progów z ADR 0240. „Przed”, „Po” i „Zmiana” są z zestawów, w których widać spadek.
 static func comparison(before: Dictionary, after: Dictionary) -> String:
-	var out: PackedStringArray = ["| Epoka | Bitwy | Przed | Po | Zmiana | Artyleria |", "|---|---|---|---|---|---|"]
-	var ages := ages_in(before)
-	for age in ages:
-		var keys := pick(before, age)
-		var guns := pick(before, age, "", ARTILLERY)
-		out.append("| %d | %d | %.0f%% | %.0f%% | %s | %s |" % [age, keys.size(), mean(before, keys, 5), mean(after, keys, 5),
-				_points(change(before, after, keys)), "brak" if guns.is_empty() else _points(change(before, after, guns))])
-	out.append("| Średnia | %d | | | %s | %s |" % [before.size(), _points(mean_change(before, after, ages)),
-			_points(mean_change(before, after, ages, ARTILLERY))])
+	var out: PackedStringArray = ["| Epoka | Bitwy w ocenie | Przed | Po | Zmiana | Artyleria (wszystkie bitwy) |",
+			"|---|---|---|---|---|---|"]
+	var measurable := measurable_keys(before)
+	var artillery := artillery_keys(before)
+	var used := 0
+	for age in measurable:
+		var keys: Array[String] = measurable[age]
+		var guns: Array[String] = artillery[age]
+		used += keys.size()
+		var drop := "brak | brak | nie do oceny"
+		if not keys.is_empty():
+			drop = "%.0f%% | %.0f%% | %s" % [mean(before, keys, 5), mean(after, keys, 5), _points(change(before, after, keys))]
+		out.append("| %d | %d z %d | %s | %s |" % [age, keys.size(), pick(before, age).size(), drop,
+				"brak" if guns.is_empty() else _points(change(before, after, guns))])
+	out.append("| Średnia | %d z %d | | | %s | %s |" % [used, before.size(),
+			"nie do oceny" if used == 0 else _points(mean_change(before, after, measurable)),
+			_points(mean_change(before, after, artillery))])
 	out.append("")
-	if ages.size() < Ages.COUNT:
+	if measurable.size() < Ages.COUNT:
 		out.append("Uwaga: pomiar nie obejmuje wszystkich epok, więc decyzje są wstępne.")
-	var blind := blind_ages(before)
+	var blind := blind_sets(before)
 	if not blind.is_empty():
-		out.append("Uwaga: za mało wygranych, żeby zobaczyć spadek, w epokach: %s." % ", ".join(blind.map(str)))
-	out.append("Limit bitwy: %s" % ("188 s i próg gospodarki 98 s" if needs_longer_battle(before, after) else "bez zmian, 180 s i 90 s"))
+		out.append("Nie do oceny, poniżej %.0f%% wygranych przed zmianą: %s." % [MIN_WINS, ", ".join(blind)])
+	var limit := "bez zmian, 180 s i 90 s"
+	if used == 0:
+		limit = "nie do oceny"
+	elif needs_longer_battle(before, after):
+		limit = "188 s i próg gospodarki 98 s"
+	out.append("Limit bitwy: %s" % limit)
 	out.append("Działa na pasie: %s" % ("najpierw schodzą z pasa" if needs_gun_rule(before, after) else "strzelają bez osobnej reguły"))
 	return "\n".join(out)
 

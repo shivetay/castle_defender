@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(65);
+select plan(66);
 
 -- A: kupuje, B: dostaje od admina, C: konto testowe, D: obcy, E: bez Google, F: admin
 insert into auth.users (id, is_anonymous) values
@@ -141,6 +141,8 @@ select throws_ok($$select pg_temp.start('00000000-0000-0000-0000-0000000241a1', 
 select lives_ok($$select public.cosmetics_sale(null, 'castle_flag', array[2], false)$$, 'sprzedaż wyłączona po zgodzie');
 select is(pg_temp.apply('00000000-0000-0000-0000-0000000241a1', 'deco_flag', 'd-2', (select id from ids where name = 'flag2'),
   'purchased'), 'granted 0 t', 'opłacona zgoda i tak działa');
+select is(pg_temp.deco('00000000-0000-0000-0000-0000000241a1', 'castle_flag') -> 'owned', '[1, 2]'::jsonb,
+  'katalog: posiadana zostaje na liście po wyłączeniu sprzedaży');
 select is((public.purchase_catalog('00000000-0000-0000-0000-0000000241a1') ->> 'season_used')::int, 0,
   'dekoracje nie zajmują limitu złota');
 
