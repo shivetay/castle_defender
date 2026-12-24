@@ -117,7 +117,7 @@ func test_names() -> bool:
 	assert_eq(BuildingLook.own_name(K.CHAPEL, null, 1), BuildingTypes.name_of(K.CHAPEL, null, 1), "Kapliczka bez zmian")
 	assert_eq(BuildingTypes.name_of(K.MANOR), "Dwór", "warunki budowy zostają przy Dworze")
 	UnitLook.own_ruler = Rulers.JAN
-	assert_eq(BuildingLook.own_name(K.MANOR), "Dwór", "nazwa Mieszka nie przechodzi na Jana")
+	assert_eq(BuildingLook.own_name(K.MANOR), "Pałac", "nazwa Mieszka nie przechodzi na Jana")
 	UnitLook.own_ruler = Rulers.MIESZKO
 	Lang.load_translations()
 	for locale: String in ["pl", "en"]:

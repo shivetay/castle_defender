@@ -137,7 +137,8 @@ func _check_tabs(kind: int, age: int, t: LevelInfo.Table, where: String) -> void
 	assert_true(first.position.y >= 0 and first.size.x >= 12 and first.size.y >= 12, where + ": zakładka")
 	assert_true(first.end.x <= InfoPopup.tab_rect(box, tabs, 1).position.x, where + ": zakładki obok siebie")
 	for title: String in [BuildingTypes.name_of(kind), BuildingLook.both_names(kind, Rulers.JARL) if BuildingLook.VIKING_NAMES.has(kind) else "",
-			BuildingLook.both_names(kind, Rulers.MIESZKO) if BuildingLook.MIESZKO_NAMES.has(kind) else ""]:
+			BuildingLook.both_names(kind, Rulers.MIESZKO) if BuildingLook.MIESZKO_NAMES.has(kind) else "",
+			BuildingLook.both_names(kind, Rulers.JAN) if BuildingLook.JAN_NAMES.has(kind) else ""]:
 		assert_true(PixelUi.ribbon_rect(box, title).end.x <= first.position.x, "%s: tytuł „%s” obok zakładek" % [where, title])
 
 
