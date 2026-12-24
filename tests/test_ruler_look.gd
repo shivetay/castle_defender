@@ -209,7 +209,7 @@ func test_items_and_tap() -> bool:
 	var look := RulerLook.new()
 	look.open(_state(), true)
 	assert_eq(look.set_items(), [-1, 0, 2] as Array[int], "bez zestawu i ligowe, bez nieznanego zestawu")
-	assert_eq(look.ornament_items(), [-1, 1] as Array[int], "bez ozdoby i znane ozdoby")
+	assert_eq(look.ornament_items(), [-1, 1, 9] as Array[int], "bez ozdoby i znane ozdoby")
 	assert_eq([look.focus_set, look.focus_ornament], [2, 1], "podgląd jak na serwerze")
 	assert_eq(look.detail_lines(), PackedStringArray([RulerLook.SET_NAME % "Żelaznej", "Skrzyżowane flagi"]), "opis")
 	assert_eq(look.tap(RulerLook.Target.SET + 2), {}, "ten sam zestaw: bez żądania")

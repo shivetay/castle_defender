@@ -1,6 +1,6 @@
 class_name CastleFlags
 extends RefCounted
-## Flagi zamku (#1069, ADR 0241): płat 13×9 na maszcie przy Dworze (CastleFlag). Id jak w katalogu `cosmetic_items`:
+## Flagi zamku (#1069, ADR 0241): płat 13×9 na maszcie przy Dworze (CastleFlagView). Id jak w katalogu `cosmetic_items`:
 ## 0..19 wzory, 20..214 państwa (CountryFlags), 215..220 wikingowie. Inne id się nie rysują.
 @warning_ignore_start("integer_division")
 
