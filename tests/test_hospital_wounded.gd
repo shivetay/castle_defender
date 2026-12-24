@@ -46,6 +46,7 @@ func test_hospital_level_sixteen() -> bool:
 	assert_eq(herbs.wounded_percent(_grid(-1)), 10, "bez Szpitala samo U2")
 	assert_eq(herbs.wounded_percent(null), 10, "bez siatki samo U2")
 	assert_eq(_research([]).wounded_percent(_grid(16)), 30, "Szpital nie potrzebuje U2")
+	assert_eq(_research(["U2", "U11"] as Array[String]).wounded_percent(_grid(16)), 50, "U11 i Szpital: 50%, bez sumowania")
 	assert_eq(_research([]).wounded_percent(_grid(15)), 0, "bez U2 i bez Szpitala 16 nikt nie wraca")
 	return true
 

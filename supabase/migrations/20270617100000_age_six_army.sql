@@ -426,6 +426,8 @@ begin
     case when p_front is not null then v_limit end, p_waves;
 end;
 $$;
+comment on function public.begin_attack(uuid, uuid, smallint, jsonb, bigint, smallint, uuid, smallint[], boolean) is
+  'Start ataku (#25, #249, #81, #274, #383, #386, #691, #608, #811, #41): zamek-bot tylko odblokowany (bot_idx <= players.bots_beaten) i nie z epoki wyższej niż atakujący (ADR 0082), cel-gracz z tej samej epoki i w zasięgu doboru (private.match_open: co najmniej 10% siły atakującego, Elo ±100, a gdy takich celów jest mniej niż 3, do trzeciego o najbliższej sile, jak match_targets, ADR 0181), limit 10 startów na 10 minut, zamek atakującego i obrońcy w limitach surowców (#274), obrona celu równa obronie z zamku (#421), armia z zamku atakującego bez garnizonu Dworu w limicie miejsc i utrzymania żywności, w limicie oddziałów z private.attack_squad_limit (epoka i Ordre de bataille U12, #794) albo w dwóch falach po ten limit (p_front, #691), a z p_waves w 3 albo 4 (#1147), pomocnicy poza limitem oddziałów, najwyżej 4 na falę (w tym 2 Doboszów) i każdy zaraz za swoim oddziałem (#1091, #1343), cel bez tarczy (Odwet p_revenge: mimo tarczy i Elo, kopia zamku z 0 złota, #41), bez innego ataku w toku i bez ataku w weryfikacji (#284); zwraca seedy, kopię zamku z czekającym łupem, obronę i fale. Z p_tent z atakiem jedzie wolny namiot medyka z zamku (#642). Tylko dla service_role (Edge Function start_attack).';
 revoke all on function public.begin_attack(uuid, uuid, smallint, jsonb, bigint, smallint, uuid, smallint[], boolean)
   from public, anon, authenticated;
 grant execute on function public.begin_attack(uuid, uuid, smallint, jsonb, bigint, smallint, uuid, smallint[], boolean)
