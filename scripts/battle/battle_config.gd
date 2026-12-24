@@ -7,11 +7,11 @@ extends RefCounted
 const TICK_HZ := 30
 ## Podjednostki na kratkę: pozycja jednostki to (kratka × SUB + przesunięcie).
 const SUB := 256
-## Limit czasu bitwy (notatka: 60–180 s); po nim wygrywa obrońca.
-const TIME_LIMIT_S := 180
+## Limit czasu bitwy; po nim wygrywa obrońca. 8 s ponad 180 z notatki to marsz przez pas dookoła zamku (#1364, ADR 0240).
+const TIME_LIMIT_S := 188
 ## Od tej sekundy bitwy atakujący nie burzy już Gospodarki ani Wytwórców z własnego wyboru i idzie na donżon
-## (ADR 0197): druga połowa limitu zostaje na dojście i zdobycie.
-const ECONOMY_LIMIT_S := 90
+## (ADR 0197): reszta limitu zostaje na dojście i zdobycie. Z 90 s przesunięte o marsz przez pas (ADR 0240).
+const ECONOMY_LIMIT_S := 98
 ## Szybkość z notatki Jednostki (1–6) to ćwierć kratki na sekundę za punkt: 6 = 1,5 kratki/s.
 const SPEED_SUB_PER_TICK := SUB / 4 / TICK_HZ
 ## Odstęp między uderzeniami jednostki (1 na sekundę).

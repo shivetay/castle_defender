@@ -299,12 +299,12 @@ func test_result_line_with_reason() -> bool:
 	var e := Battle.EndReason
 	var cases := [
 		[false, e.ATTACKERS_ROUTED, false, "Porażka · wojsko w odwrocie (morale)"],
-		[false, e.TIME_LIMIT, false, "Porażka · koniec czasu (3:00)"],
+		[false, e.TIME_LIMIT, false, "Porażka · koniec czasu (3:08)"],
 		[false, e.ATTACKERS_DEAD, false, "Porażka · wszyscy polegli"],
 		[true, e.DESTROYED, false, "Zwycięstwo · donżon zburzony"],
 		[true, e.CAPTURED, false, "Zwycięstwo · donżon zdobyty"],
 		[false, e.ATTACKERS_ROUTED, true, "Zwycięstwo · wróg w odwrocie"],
-		[false, e.TIME_LIMIT, true, "Zwycięstwo · wróg nie zdążył (3:00)"],
+		[false, e.TIME_LIMIT, true, "Zwycięstwo · wróg nie zdążył (3:08)"],
 		[false, e.ATTACKERS_DEAD, true, "Zwycięstwo · wróg wybity"],
 		[true, e.DESTROYED, true, "Porażka · donżon zburzony"],
 		[true, e.CAPTURED, true, "Porażka · donżon zdobyty"],
@@ -325,7 +325,7 @@ func test_result_line_with_reason() -> bool:
 		var en := ResultPanel.result_text(r, int(c[1]), bool(c[2]))
 		assert_true(PixelFont.text_width(en) <= room, "EN mieści się obok generała: %s" % en)
 	r.won = false
-	assert_eq(ResultPanel.result_text(r, Battle.EndReason.TIME_LIMIT, false), "Defeat · time ran out (3:00)", "EN z czasem")
+	assert_eq(ResultPanel.result_text(r, Battle.EndReason.TIME_LIMIT, false), "Defeat · time ran out (3:08)", "EN z czasem")
 	Lang.locale = "pl"
 	return true
 
