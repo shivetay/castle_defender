@@ -18,7 +18,7 @@ var festive := false:
 			festive = on
 			_clear()
 
-## Budynki wikinga (#1215): styl całego cache, ustawia go tylko styled().
+## Budynki wikinga i Mieszka I (#1215, #1355): styl całego cache, ustawia go tylko styled().
 var style := VikingBuildingArt.Style.NONE
 ## Osobne cache stylów wikingów: własny zamek i cel ataku mogą mieć naraz różne.
 var _styled: Dictionary[int, BuildingTextures] = {}
