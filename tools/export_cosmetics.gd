@@ -39,15 +39,20 @@ static func data() -> Dictionary:
 
 
 ## Obrazki po kluczu: zestaw jak na karcie celu (tarcza z portretem Kasztelana), ozdoba w rozmiarze okienka władcy
-## i portret wikinga.
+## oraz władca zamku i jego portrety do przyznania (Mieszko I i Jan III mają po dwa).
 static func pictures() -> Dictionary:
 	var out := {}
 	for id in PortraitSets.TOTAL:
 		out["portrait_set:%d" % id] = _set_image(id)
 	for id in PortraitOrnaments.COUNT:
 		out["portrait_ornament:%d" % id] = PortraitOrnaments.image(id, PortraitOrnaments.LARGE, PortraitSets.NONE, AGE)
-	for i in Rulers.VIKINGS.size():
-		out["ruler:%d" % i] = PortraitArt.ruler_image(Rulers.VIKINGS[i])
+	for i in Rulers.CASTLE_RULERS.size():
+		var id := Rulers.CASTLE_RULERS[i]
+		out["ruler:%d" % i] = PortraitArt.ruler_image(id)
+		if Rulers.is_viking(id):
+			continue
+		for variant in PortraitArt.variants(id):
+			out["ruler_portrait:%d" % Rulers.portrait_item(id, variant)] = PortraitArt.ruler_image(id, variant)
 	return out
 
 
