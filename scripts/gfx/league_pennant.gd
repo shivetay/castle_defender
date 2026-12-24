@@ -34,14 +34,20 @@ func show_at(at: Vector2i, shown_league: int) -> void:
 ## Miejsce proporca nad Dworem z `grid`: NO_SPOT, gdy Dworu nie ma, jest w budowie, w gruzach (`states`)
 ## albo zakryty mgłą (`hidden`, żeby nie zdradzić jego położenia).
 static func spot_of(grid: BuildGrid, states: Dictionary = {}, hidden: Dictionary = {}) -> Vector2i:
+	var id := manor_of(grid, states, hidden)
+	return anchor(CastleView.draw_origin(grid, id)) if id >= 0 else NO_SPOT
+
+
+## Id stojącego i widocznego Dworu, na którym może wisieć proporzec albo flaga (CastleFlagView); -1: nie ma takiego.
+static func manor_of(grid: BuildGrid, states: Dictionary, hidden: Dictionary) -> int:
 	for id in grid.draw_order():
 		if grid.kinds[id] != BuildingTypes.Kind.MANOR:
 			continue
 		if grid.levels[id] < 1 or hidden.has(id) \
 				or int(states.get(id, BuildingTypes.State.INTACT)) == BuildingTypes.State.RUBBLE:
-			return NO_SPOT
-		return anchor(CastleView.draw_origin(grid, id))
-	return NO_SPOT
+			return -1
+		return id
+	return -1
 
 
 ## Róg proporca dla rysunku Dworu w `origin`, nie wyżej niż górna krawędź mapy.

@@ -24,6 +24,8 @@ const SLOT_ORNAMENT := "ornament"
 const SLOT_PLAYER_TITLE := "player_title"
 ## Portret Mieszka I i Jana III (#1352, ADR 0238).
 const SLOT_RULER_PORTRAIT := "ruler_portrait"
+## Flaga zamku (#1069, ADR 0241).
+const SLOT_CASTLE_FLAG := "castle_flag"
 
 ## Rodzaje odznak (indeks = Badge.kind): odznaka ligi, „Pionier”, top 10 PvE epoki.
 enum BadgeKind { LEAGUE, PIONEER, PVE_TOP10 }
@@ -32,7 +34,7 @@ const BADGE_KINDS: Array[String] = ["league_badge", "pioneer", "pve_top10"]
 ## Granice jak w funkcji `showcase`.
 const SEASON_MAX := 100000
 const AGE_MAX := Ages.COUNT - 1
-const LIST_MAX := 200
+const LIST_MAX := 256
 const UNIT_MAX := 255
 
 
@@ -82,6 +84,10 @@ class State:
 	var player_title_pick := -1
 	## Posiadane portrety władców (#1352, Rulers.portrait_item); który z nich widać, mówi `showcase`.
 	var ruler_portraits: Array[int] = []
+	## Flagi zamku w kolekcji (#1069, ADR 0241): id rosnąco, bez powtórzeń.
+	var castle_flags: Array[int] = []
+	## Wybrana flaga (-1: bez flagi; flaga nie ma domyślnej).
+	var castle_flag_pick := -1
 	## Pokaz, który widzą inni (klucze jak w `_shared/showcase.ts`).
 	var showcase: Dictionary = {}
 	## `showcase` jak u rywali: który portret władcy widać (#1352).
@@ -142,6 +148,10 @@ class State:
 	## Tytuł gracza na pokazie, jak w `private.player_showcase`: wybrany, gdy jest w kolekcji; -1: bez.
 	func shown_player_title() -> int:
 		return player_title_pick if player_title_pick >= 0 and player_titles.has(player_title_pick) else -1
+
+	## Flaga zamku na pokazie, jak w `private.player_showcase`: wybrana, gdy jest w kolekcji; -1: bez.
+	func shown_castle_flag() -> int:
+		return castle_flag_pick if castle_flag_pick >= 0 and castle_flags.has(castle_flag_pick) else -1
 
 	## Czy gracz ma coś do wyboru na ekranie „Wygląd władcy” (ADR 0158): zestaw albo ozdobę, którą klient umie
 	## narysować.
@@ -222,6 +232,13 @@ static func ruler_portrait_request(ruler: String, variant: int) -> Dictionary:
 	return {"action": "pick", "slot": SLOT_RULER_PORTRAIT, "portrait": Rulers.portrait_item(ruler, variant)}
 
 
+## Flaga zamku `id` (#1069); -1 i id, którego klient nie zna: bez flagi.
+static func castle_flag_request(id: int) -> Dictionary:
+	if not CastleFlags.valid(id):
+		return {"action": "pick", "slot": SLOT_CASTLE_FLAG, "hidden": true}
+	return {"action": "pick", "slot": SLOT_CASTLE_FLAG, "flag": id}
+
+
 static func _int(v: Variant, lo: int, hi: int) -> int:
 	if not (v is int or v is float):
 		return lo - 1
@@ -296,6 +313,7 @@ static func parse_state(data: Variant) -> State:
 		if not s.portrait_hidden:
 			s.portrait_pick = _int(p.get("portrait_set"), 0, Showcase.PORTRAIT_SET_MAX)
 		s.ornament_pick = _int(p.get("portrait_ornament"), 0, Showcase.PORTRAIT_ORNAMENT_MAX)
+		s.castle_flag_pick = _int(p.get("castle_flag"), 0, Showcase.CASTLE_FLAG_MAX)
 		s.player_title_pick = _int(p.get("player_title"), 0, Showcase.PLAYER_TITLE_MAX)
 	for v: Variant in _list(d.get("portrait_sets")):
 		var set_id := _int(v, 0, Showcase.PORTRAIT_SET_MAX)
@@ -307,6 +325,11 @@ static func parse_state(data: Variant) -> State:
 		if ornament >= 0 and not s.portrait_ornaments.has(ornament):
 			s.portrait_ornaments.append(ornament)
 	s.portrait_ornaments.sort()
+	for v: Variant in _list(d.get("castle_flags")):
+		var flag := _int(v, 0, Showcase.CASTLE_FLAG_MAX)
+		if flag >= 0 and not s.castle_flags.has(flag):
+			s.castle_flags.append(flag)
+	s.castle_flags.sort()
 	for v: Variant in _list(d.get("ruler_portraits")):
 		var portrait := _int(v, 0, Showcase.RULER_PORTRAIT_MAX)
 		if portrait >= 0 and not s.ruler_portraits.has(portrait):
@@ -352,6 +375,8 @@ static func to_data(s: State) -> Dictionary:
 		picks["portrait_ornament"] = s.ornament_pick
 	if s.player_title_pick >= 0:
 		picks["player_title"] = s.player_title_pick
+	if s.castle_flag_pick >= 0:
+		picks["castle_flag"] = s.castle_flag_pick
 	if s.crest_pick > 0:
 		picks["crest_season"] = s.crest_pick
 	if s.badge_pick_kind >= 0:
@@ -363,7 +388,8 @@ static func to_data(s: State) -> Dictionary:
 	return {"crests": crests, "badges": badges,
 		"title": {"season": s.title.x, "league": s.title.y} if s.title.x > 0 else null, "legacy": legacy,
 		"portrait_sets": s.portrait_sets.duplicate(), "portrait_ornaments": s.portrait_ornaments.duplicate(),
-		"player_titles": s.player_titles.duplicate(), "ruler_portraits": s.ruler_portraits.duplicate(), "picks": picks,
+		"player_titles": s.player_titles.duplicate(), "ruler_portraits": s.ruler_portraits.duplicate(),
+		"castle_flags": s.castle_flags.duplicate(), "picks": picks,
 		"legacy_picks": legacy_picks, "showcase": s.showcase.duplicate(true)}
 
 

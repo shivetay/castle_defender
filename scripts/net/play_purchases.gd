@@ -1,9 +1,9 @@
 class_name PlayPurchases
 extends Node
-## Zakup złota albo władcy (#1217) w Google Play od dotknięcia do odpowiedzi serwera (#894, ADR 0167), nad wtyczką GodotGooglePlayBilling
+## Zakup złota, władcy (#1217) albo dekoracji (#1069) w Google Play od dotknięcia do odpowiedzi serwera (#894, ADR 0167), nad wtyczką GodotGooglePlayBilling
 ## (BillingClient) i SupabaseClient. Kolejność: zgoda serwera (`start`) → okno Google z id konta i zgody → token do serwera
-## (`confirm`) ponawiany przez SETTLE_MS. Telefon niczego nie dolicza: złoto przychodzi z serwera z zapisem zamku, a władca
-## ze stanem władców.
+## (`confirm`) ponawiany przez SETTLE_MS. Telefon niczego nie dolicza: złoto przychodzi z serwera z zapisem zamku, władca
+## ze stanem władców, a dekoracja ze stanem Skarbca.
 ## Niedokończone zakupy (gra zamknięta po zapłacie, płatność w toku) wtyczka oddaje po połączeniu i po powrocie do gry.
 ## Po `connect_error` gra nie pyta Google od razu ponownie (pętla połączeń, #1127), tylko przy następnym otwarciu Targu
 ## albo powrocie. Bez wtyczki `available()` daje false i płatnych paczek nie widać.
@@ -11,7 +11,8 @@ extends Node
 ## Katalog albo ceny się zmieniły; `catalog` null: paczek nie ma.
 signal catalog_changed(catalog: BillingNet.Catalog)
 ## Wynik dla gracza: status z serwera albo kod z BillingNet.TEXT. `own`: zakup z tego dotknięcia (Targ się odblokowuje),
-## a nie dokończony z poprzedniego razu. `product`: kupowany produkt Play.
+## a nie dokończony z poprzedniego razu. `product`: klucz zakupu (Offer.pay_key), a przy
+## dokończonym sam produkt Play.
 signal settled(code: String, gold: int, own: bool, product: String)
 
 ## RECOVERING: Google nie sprzeda paczki, póki nie skończy się jej poprzedni zakup; gra pyta o niego Google.
@@ -85,9 +86,9 @@ func available() -> bool:
 	return billing != null
 
 
-## Produkt kupowany teraz z Targu (karta czeka) albo pusty tekst.
+## Klucz (Offer.pay_key) tego, co gracz kupuje teraz w Targu (karta czeka), albo pusty tekst.
 func busy_product() -> String:
-	return offer.product if step != Step.IDLE else ""
+	return offer.pay_key() if step != Step.IDLE else ""
 
 
 ## Czy okno płatności Google zasłania grę (wtedy gra nie zmienia ikony, ADR 0155).
@@ -126,7 +127,7 @@ func buy(o: ShopNet.Offer, now_ms: int) -> bool:
 ## Jedno żądanie naraz: najpierw zgoda, potem rozliczenie zapłaconych, na końcu katalog.
 func tick(now_ms: int) -> void:
 	if step == Step.STARTING and not _start_sent:
-		if client.start_purchase(offer.id):
+		if client.start_purchase(offer):
 			_start_sent = true
 		elif now_ms >= _start_until:
 			_end(SupabaseClient.NETWORK_ERROR)
@@ -169,7 +170,7 @@ func _settle(now_ms: int) -> void:
 
 func _on_catalog(loaded: BillingNet.Catalog, ok: bool) -> void:
 	if ok:  # bez odpowiedzi serwera zostaje ostatni katalog
-		catalog = loaded if not loaded.groups.is_empty() else null
+		catalog = loaded if not loaded.is_empty() else null
 	if catalog != null:
 		catalog.set_prices(_prices)
 	catalog_changed.emit(catalog)
@@ -230,7 +231,7 @@ func _drop(item: Item, code: String, gold: int = 0, silent: bool = false) -> voi
 
 
 func _end(code: String, gold: int = 0) -> void:
-	var product := offer.product
+	var product := offer.pay_key()
 	step = Step.IDLE
 	offer = null
 	_catalog_due = true  # limity po zakupie albo odmowie z serwera
