@@ -1,0 +1,134 @@
+extends RefCounted
+## Płachty flag państw 13×9 z przepisów (countries.txt).
+
+const W := 13
+const H := 9
+const COLORS := {"w": Color("f4f1e6"), "k": Color("1c1b20"), "r": Color("c8283a"), "m": Color("7c1f34"),
+	"o": Color("e8822c"), "y": Color("f4c83a"), "g": Color("2f8f4a"), "d": Color("1c5c3c"), "l": Color("6cb4e4"),
+	"b": Color("2c5cb4"), "n": Color("1e2c64"), "t": Color("8a5a34"), "s": Color("9aa0a8")}
+const BITS := {
+	"star": ["..#..", "#####", ".###.", ".#.#."], "moon": [".##", "##.", "#..", "##.", ".##"],
+	"moons": [".#", "#.", "#.", ".#"], "moonl": [".##", "#..", "#..", "#..", ".##"], "moonu": ["#...#", "##.##", ".###."],
+	"eagle": ["#.#.#", "#####", ".###.", "#.#.#", "..#.."], "eagle3": ["#.#", "###", ".#."],
+	"tree": ["..#..", ".###.", "#####", ".###.", "..#.."], "leaf": ["..#..", "#.#.#", "#####", ".###.", "..#.."],
+	"sun": ["#.#.#", ".###.", "#####", ".###.", "#.#.#"], "halfsun": ["#.#.#", ".###."],
+	"crest": ["###", "###", ".#."], "shield": ["#####", "#####", "#####", "#####", ".###."],
+	"cross": [".#.", "###", ".#."], "temple": ["..#..", "#.#.#", "#####", "#####"], "trident": ["#.#", "###", ".#."],
+	"dragon": ["...##", ".##.#", "#.##.", "##..#"], "bird": ["#...", ".#.#", "..##", ".##."], "wreath": ["#.#", "#.#", ".#."],
+	"island": ["...##", "#####", ".###."], "tri3": [".#.", "###"], "hexa": ["###", "#.#", "###"], "hat": [".#.", "###"],
+	"crown": ["#.#", "###"], "pent": ["..#..", "##.##", ".#.#.", "#...#"], "peak": ["..#..", ".###.", ".#.#.", "##.##"],
+	"peaks": [".....", ".....", "..#..", ".###."], "lion": ["#..#.", "####.", ".###.", ".#.#."],
+}
+
+
+static func _n(p: PackedStringArray, i: int) -> int:
+	return int(p[i])
+
+
+static func _px(g: Array, x: int, y: int, c: String) -> void:
+	if x >= 0 and y >= 0 and x < W and y < H:
+		g[y][x] = c
+
+
+static func grid(spec: String) -> Array:
+	var g: Array = []
+	for y in H:
+		var row: Array = []
+		row.resize(W)
+		row.fill("w")
+		g.append(row)
+	for op in spec.split(" "):
+		var kind := op.get_slice(":", 0)
+		var arg := op.get_slice(":", 1)
+		var p := arg.split(",")
+		for y in H:
+			for x in W:
+				var up := y * 12.0 / 8.0
+				var on := false
+				var col := p[0]
+				match kind:
+					"f": on = true
+					"h":
+						on = true
+						col = arg[y * arg.length() / H]
+					"v":
+						on = true
+						col = arg[0 if x < 4 else (1 if x < 9 else 2)] if arg.length() == 3 else arg[x * arg.length() / W]
+					"x":
+						var cx := _n(p, 0)
+						var half := (_n(p, 1) - 1) / 2
+						col = p[2]
+						on = (x >= cx - half and x <= cx - half + _n(p, 1) - 1) or (y >= 4 - half and y <= 4 - half + _n(p, 1) - 1)
+					"t": on = x < _n(p, 1) * (1.0 - absf(y - 4) / 4.6)
+					"c":
+						col = p[0]
+						on = x < _n(p, 1) and y < _n(p, 2)
+					"r":
+						col = p[4]
+						on = x >= _n(p, 0) and y >= _n(p, 1) and x < _n(p, 0) + _n(p, 2) and y < _n(p, 1) + _n(p, 3)
+					"o":
+						col = p[3]
+						var d := (x - _n(p, 0)) ** 2 + (y - _n(p, 1)) ** 2
+						on = d <= [0, 1, 5, 10][_n(p, 2)]
+					"p":
+						col = p[2]
+						on = x == _n(p, 0) and y == _n(p, 1)
+					"d": on = absf(x - (12.0 - up)) <= _n(p, 1) * 0.75
+					"D": on = absf(x - up) <= _n(p, 1) * 0.75 if _n(p, 1) > 0 else x < up and x < 12.0 - up or x > up and x > 12.0 - up
+					"X": on = absf(x - (12.0 - up)) <= 0.8 or absf(x - up) <= 0.8
+					"L": on = x > 12.0 - up
+					"Q": on = x > up
+					"F": on = (x < up and x < 12.0 - up) or (x > up and x > 12.0 - up)
+					"H": on = (x < up and x < 12.0 - up) or (x > up and x > 12.0 - up)
+					"T": on = x < 13.0 * (1.0 - absf(y - 4) / 4.5)
+					"K": on = x < 3 - absi(y - 4) + 1 and x < 3
+					"q": on = absf(x - 6) / 6.0 + absf(y - 4) / 4.0 <= 1.0
+					"b": on = x == 0 or y == 0 or x == W - 1 or y == H - 1
+					"w":
+						# klin od góry do środka dołu: pasy z góry na dół
+						on = absf(x - 6) <= 6.0 * (1.0 - y / 8.6)
+						col = p[0] if y < 3 else (p[1] if y < 6 else p[2])
+					"z":
+						on = true
+						col = p[0] if x < _n(p, 2) + (1 if y % 2 == 0 else 0) else p[1]
+					"R":
+						on = true
+						col = arg[clampi(int(atan2(8.5 - y, x + 0.5) / (PI / 2.0) * 5.0), 0, 4)]
+						col = arg[4 - arg.find(col)]
+					"N":
+						var edge: int = [2, 4, 6, 8, 3, 5, 7, 9, 9][y]
+						on = x < edge
+						col = p[1] if x > 0 and x < edge - 1 and y > 0 and y < 8 else p[0]
+					"U":
+						on = true
+						col = "n"
+						if absf(x - (12.0 - up)) <= 1.0 or absf(x - up) <= 1.0:
+							col = "w"
+						if absf(x - (12.0 - up)) <= 0.4 or absf(x - up) <= 0.4:
+							col = "r"
+						if absi(x - 6) <= 1 or absi(y - 4) <= 1:
+							col = "w"
+						if x == 6 or y == 4:
+							col = "r"
+					"u":
+						on = x < 6 and y < 5
+						col = "r" if x == 2 or y == 2 else ("w" if (x + y) % 2 == 0 else "n")
+				if on:
+					g[y][x] = col
+		if kind == "i":
+			var rows: Array = BITS[p[0]]
+			for y in rows.size():
+				for x in (rows[y] as String).length():
+					if rows[y][x] == "#":
+						_px(g, _n(p, 1) + x, _n(p, 2) + y, p[3])
+	return g
+
+
+static func image(spec: String) -> Image:
+	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	var g := grid(spec)
+	for y in H:
+		for x in W:
+			if g[y][x] != ".":
+				img.set_pixel(x, y, COLORS[g[y][x]])
+	return img
