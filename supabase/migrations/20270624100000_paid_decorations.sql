@@ -266,7 +266,7 @@ insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, n
   ('castle_flag', 157, 'Flagi zamku', 'Państwa', 'Portugalia', 'Portugal', '{cash,admin}', true),
   ('castle_flag', 158, 'Flagi zamku', 'Państwa', 'Republika Południowej Afryki', 'South Africa', '{cash,admin}', true),
   ('castle_flag', 159, 'Flagi zamku', 'Państwa', 'Republika Środkowoafrykańska', 'Central African Republic', '{cash,admin}', true),
-  ('castle_flag', 160, 'Flagi zamku', 'Państwa', 'Republika Zielonego Przylądka', 'Cape Verde', '{cash,admin}', true),
+  ('castle_flag', 160, 'Flagi zamku', 'Państwa', 'Rep. Zielonego Przylądka', 'Cape Verde', '{cash,admin}', true),
   ('castle_flag', 161, 'Flagi zamku', 'Państwa', 'Rosja', 'Russia', '{cash,admin}', true),
   ('castle_flag', 162, 'Flagi zamku', 'Państwa', 'Rumunia', 'Romania', '{cash,admin}', true),
   ('castle_flag', 163, 'Flagi zamku', 'Państwa', 'Rwanda', 'Rwanda', '{cash,admin}', true),
