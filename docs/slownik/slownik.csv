@@ -675,6 +675,26 @@ bot.96,boty,Fort Pięciu Bastionów,,Five Bastion Fort,,OK,EN draft,96,77,,epoka
 bot.97,boty,Cytadela Graniczna,,Border Citadel,,OK,EN draft,84,65,,epoka V
 bot.98,boty,Twierdza Marszałkowska,,Marshal's Fortress,,OK,EN draft,108,84,,epoka V
 bot.99,boty,Cytadela Koronna,,Crown Citadel,,OK,EN draft,75,61,,epoka V
+bot.100,boty,Zielony Stok,,Green Glacis,,OK,EN draft,54,60,,epoka VI
+bot.101,boty,Luneta Północna,,Northern Lunette,,OK,EN draft,71,78,,epoka VI
+bot.102,boty,Bateria nad Groblą,,Causeway Battery,,OK,EN draft,83,78,,epoka VI
+bot.103,boty,Fort Woltyżerów,,Voltigeurs' Fort,,OK,EN draft,71,76,,epoka VI
+bot.104,boty,Kamienna Kazamata,,Stone Casemate,,OK,EN draft,82,70,,epoka VI
+bot.105,boty,Luneta Leśna,,Forest Lunette,,OK,EN draft,56,68,,epoka VI
+bot.106,boty,Fort Fizylierów,,Fusiliers' Fort,,OK,EN draft,69,70,,epoka VI
+bot.107,boty,Bateria Haubic,,Howitzer Battery,,OK,EN draft,64,77,,epoka VI
+bot.108,boty,Cztery Reduty,,Four Redoubts,,OK,EN draft,58,65,,epoka VI
+bot.109,boty,Fort Grenadierów,,Grenadiers' Fort,,OK,EN draft,76,76,,epoka VI
+bot.110,boty,Wapienna Twierdza,,Limestone Fortress,,OK,EN draft,81,89,,epoka VI
+bot.111,boty,Luneta Ułańska,,Uhlan Lunette,,OK,EN draft,66,64,,epoka VI
+bot.112,boty,Bateria Wschodnia,,Eastern Battery,,OK,EN draft,80,72,,epoka VI
+bot.113,boty,Fort Kirasjerów,,Cuirassiers' Fort,,OK,EN draft,71,80,,epoka VI
+bot.114,boty,Twierdza Dwunastu Dział,,Twelve Gun Fortress,,OK,EN draft,108,94,,epoka VI
+bot.115,boty,Granatowy Sztandar,,Navy Banner,,OK,EN draft,85,56,,epoka VI
+bot.116,boty,Pierścień Fortów,,Ring of Forts,,OK,EN draft,75,62,,epoka VI
+bot.117,boty,Cytadela Sztabowa,,Staff Citadel,,OK,EN draft,80,63,,epoka VI
+bot.118,boty,Twierdza Cesarska,,Imperial Fortress,,OK,EN draft,81,84,,epoka VI
+bot.119,boty,Wielka Cytadela,,Great Citadel,,OK,EN draft,70,59,,epoka VI
 side.0,atak,Północ,,North,,OK,EN draft,29,23,,strona obozu (AttackSide)
 side.1,atak,Wschód,,East,,OK,EN draft,30,18,,strona obozu (AttackSide)
 side.2,atak,Południe,,South,,OK,EN draft,38,23,,strona obozu (AttackSide)

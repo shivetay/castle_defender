@@ -169,7 +169,7 @@ select is_empty($$select 1 from public.castles$$, 'C nie widzi cudzych zamków')
 -- ---- niezalogowany (anon) ----
 reset role;
 set local role anon;
-select is((select count(*)::int from public.bot_castles), 100, 'lista 100 zamków-botów (20 na epokę I–V) jest publiczna');
+select is((select count(*)::int from public.bot_castles), 120, 'lista 120 zamków-botów (20 na epokę I–VI) jest publiczna');
 select throws_ok($$select 1 from public.castles$$, '42501', null, 'anon nie czyta zamków');
 select throws_ok($$select 1 from public.players$$, '42501', null, 'anon nie czyta graczy');
 select throws_ok($$select 1 from public.defense_layouts$$, '42501', null, 'anon nie czyta obron');

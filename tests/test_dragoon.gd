@@ -197,11 +197,10 @@ func test_on_foot_is_not_cavalry() -> bool:
 	return true
 
 
-## Fale PvE epok V i VI: obok Rajtara jeden Dragon; serwer zna nowe liczby (`pve_endless_wave` w `*_dragoon.sql`).
+## Fale PvE epoki V: obok Rajtara jeden Dragon; serwer zna nowe liczby (`pve_endless_wave` w `*_dragoon.sql`).
 func test_in_pve_waves() -> bool:
 	var five := [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1], [U.DRAGOON, 1]]
 	assert_eq(PveWaves.AGE_BASES[4], five, "skład epoki V")
-	assert_eq(PveWaves.AGE_BASES[5], five, "epoka VI jak V do czasu #1092")
 	assert_true(PveWaves.scaled(16, PveWaves._last_step(4)) <= PveWaves.MAX_ENEMIES, "fala mieści się w pułapie")
 	return true
 

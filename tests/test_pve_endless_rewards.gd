@@ -4,11 +4,10 @@ extends TestCase
 
 const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards.sql"
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
-## Najnowsze `private.pve_endless_wave` i `private.pve_wave_goods`: składy, epoki otwarte i towary po epokach
-## (#966: proch w epoce V, fale tylko do Ages.OPEN_COUNT).
+## Epoki otwarte dla fal: `private.open_ages` (Ages.OPEN_COUNT).
 const AGES_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
-## Najnowsze składy fal w `private.pve_endless_wave` (#1255: Dragon w epokach V i VI).
-const WAVES_MIGRATION := "res://supabase/migrations/20270516100000_dragoon.sql"
+## Najnowsze składy fal i towary w `private.pve_endless_wave` i `private.pve_wave_goods` (#1092: artyleria i saletra w VI).
+const WAVES_MIGRATION := "res://supabase/migrations/20270616100000_age_six_bots_and_waves.sql"
 
 
 static func _list(a: Array) -> String:
@@ -46,7 +45,7 @@ func test_matches_migration() -> bool:
 	assert_true(sql.contains("array[%d * w[2] * (w[1] + 1), %d * w[2] * (w[1] + 1), %d * w[2] * (w[1] + 1), %d]"
 			% [res[0], res[1], res[2], res[3]]), "nagroda za wroga w funkcji")
 	var goods := _list(PveWaves.ENDLESS_GOODS)
-	assert_true(ages_sql.contains("ENDLESS_GOODS = " + goods) and ages_sql.contains("'%s'::jsonb -> w[1]" % goods),
+	assert_true(waves_sql.contains("ENDLESS_GOODS = " + goods) and waves_sql.contains("'%s'::jsonb -> w[1]" % goods),
 			"towary epok")
 	assert_true(ages_sql.contains("as $$\n  select %d\n$$;" % Ages.OPEN_COUNT)
 			and waves_sql.contains("v_ages integer := least(jsonb_array_length(v_bases), private.open_ages());"),

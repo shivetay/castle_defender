@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Boty epoki VI i fale z artylerią (24.12.2026, #1092): zamki 101–120 na poziomach 26–30 mają od pierwszego 6 Bastionów, Fosę wodną, Drogę krytą, Rawelin i Stok, a z poziomem 2–4 Kazamaty oraz po 1–3 Forty i Reduty; załoga ma O11, ale bez Prochowni strzelają tylko Reduty; fala epoki VI ma Działo 12-funtowe i Haubicę, a w nagrodzie saletrę (liczby tymczasowe). [[ADR/0236-boty-epoki-vi-i-fale-z-artyleria|ADR 0236]].
 - Inżynieria epoki VI (23.12.2026, #1090): Minier zakłada w 5 s minę 2000 obrażeń pod Kazamatą, Bastionem albo murem i ginie; Kontrminy niszczą ją jak podkop. Pontonier to pomocnik także machin, 20 s na kratkę mostu na Fosie zalewowej; machina czeka, ludzie nie (liczby tymczasowe). [[ADR/0235-minier-i-pontonier-mina-i-most|ADR 0235]].
 - Pomocnicy oddziałów (23.12.2026, #1343): Drabiniarz, Cyrulik, Cieśla, Kopacz i Kot idą w ataku jak Dobosz, po jednym przy oddziale, najwyżej 4 na falę (2 Doboszów), poza limitem oddziałów; Żagwiarz i inni, którzy sami zadają obrażenia, zostają oddziałami; obrona bez zmian (liczby tymczasowe). [[ADR/0234-pomocnicy-oddzialow|ADR 0234]].
 - Ochrona zapasów (23.12.2026, #1086, #609): G11 chroni 65%, Magazyn kazamatowy (G16, jeden na zamek) 70–78%, reklama 60%; liczy się najwyższa, bez sumowania, z kopii zamku ze startu ataku; reklama znika, gdy zamek chroni co najmniej tyle (liczby tymczasowe). [[ADR/0233-ochrona-zapasow-spichlerz-i-magazyn-kazamatowy|ADR 0233]].

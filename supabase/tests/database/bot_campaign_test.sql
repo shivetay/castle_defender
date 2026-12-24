@@ -1,14 +1,14 @@
 -- Testy kampanii zamków-botów na serwerze (#386, ADR 0015), uruchamiane przez `supabase test db` (pgTAP).
 -- Kryteria: nowy gracz atakuje tylko bota 0, `begin_attack` odrzuca zamek powyżej `players.bots_beaten`
 -- kodem `bot_locked`, wygrana z kolejnym botem podbija licznik o 1, a przegrana, wygrana ze zdobytym już
--- botem i ponowiony koniec ataku nic nie zmieniają; licznik kończy się na 100 (#433, #608, #966); zamek-bot z epoki
+-- botem i ponowiony koniec ataku nic nie zmieniają; licznik kończy się na 120 (#433, #608, #966, #1092); zamek-bot z epoki
 -- wyższej niż gracza jest odrzucony kodem `bot_locked` także przez API (ADR 0083); klient nie zmieni swojego
 -- ani cudzego postępu.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(39);
+select plan(44);
 
 -- Gracze testu są w epoce 9 (bez prawdziwych graczy), bo testy biegną też na projekcie w chmurze,
 -- w transakcji, która się cofa. A = 386a1 gra kampanię, B = 386b1 to obcy gracz.
@@ -154,7 +154,7 @@ select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 79::smallint, tr
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
   80::smallint, 'epoki I–IV zdobyte: 80 zamków');
 
--- ---- epoka V (#966): zamek 81 po 80 zdobytych, koniec kampanii na 100 ----
+-- ---- epoka V (#966): zamek 81 po 80 zdobytych, epoka kończy się na 100 ----
 select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 80::smallint, true), 'finished',
   'A atakuje i zdobywa pierwszy zamek epoki V');
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
@@ -167,9 +167,24 @@ set local role service_role;
 select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 99::smallint, true), 'finished',
   'A wygrywa z ostatnim botem epoki V');
 select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
-  100::smallint, 'wszystkie 100 zamków zdobyte');
-select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 100::smallint), 'target_not_found',
-  'zamku 101 nie ma');
+  100::smallint, 'epoki I–V zdobyte: 100 zamków');
+
+-- ---- epoka VI (#1092): zamek 101 po 100 zdobytych, koniec kampanii na 120 ----
+select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 100::smallint, true), 'finished',
+  'A atakuje i zdobywa pierwszy zamek epoki VI');
+select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
+  101::smallint, 'zamek 101 zdobyty');
+reset role;
+update public.players set bots_beaten = 119 where id = '00000000-0000-0000-0000-0000000386a1';
+update public.attacks set started_at = now() - interval '1 hour'
+where attacker_id = '00000000-0000-0000-0000-0000000386a1';
+set local role service_role;
+select is(pg_temp.fight('00000000-0000-0000-0000-0000000386a1', 119::smallint, true), 'finished',
+  'A wygrywa z ostatnim botem epoki VI');
+select is((select bots_beaten from public.players where id = '00000000-0000-0000-0000-0000000386a1'),
+  120::smallint, 'wszystkie 120 zamków zdobyte');
+select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 120::smallint), 'target_not_found',
+  'zamku 121 nie ma');
 
 -- ---- bramka epoki (ADR 0083): bot nie z epoki wyższej niż gracza, mimo odblokowania ----
 reset role;
@@ -193,6 +208,8 @@ update public.players set age = 4 where id = '00000000-0000-0000-0000-0000000386
 set local role service_role;
 select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 80::smallint), '',
   'gracz epoki V atakuje bota epoki V');
+select is(pg_temp.start_err('00000000-0000-0000-0000-0000000386a1', 100::smallint), 'bot_locked',
+  'gracz epoki V nie atakuje bota epoki VI');
 reset role;
 
 select * from finish();

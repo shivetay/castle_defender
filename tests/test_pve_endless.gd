@@ -97,6 +97,31 @@ func test_age_five_waves_wait_for_open_age() -> bool:
 	return true
 
 
+## Epoka VI w falach (#1092, ADR 0236): własne jednostki, Działo 12-funtowe i Haubica, a w towarach saletra. Fala mieści się
+## w pułapie, a ta sama bitwa artylerii fali z działami Redut obrońcy (zamek 101, O11) liczy się dwa razy tak samo.
+func test_age_six_wave_with_artillery() -> bool:
+	var six: Array = PveWaves.AGE_BASES[5]
+	assert_eq(six, [[U.VOLTIGEUR, 8], [U.FUSILIER, 3], [U.GRENADIER, 3], [U.CUIRASSIER, 1], [U.UHLAN, 1],
+			[U.TWELVE_POUNDER, 1], [U.HOWITZER, 1]], "skład epoki VI")
+	assert_true((PveWaves.ENDLESS_GOODS[5] as Array).has(GoodsConfig.Good.SALTPETRE), "towary epoki VI z saletrą")
+	var top: Array = PveWaves._grown(5, PveWaves._last_step(5))
+	var n := 0
+	for sq: Array in top:
+		n += int(sq[1])
+	assert_true(n <= PveWaves.MAX_ENEMIES and n > PveWaves.MAX_ENEMIES - 10, "pułap: blisko 80")
+	var bot := BotRoster.generate(BotRoster.first_of_age(5))
+	var sums: Array[int] = []
+	for attempt in 2:
+		var b := Battle.create_squads(bot.grid, bot.objective, six, [[U.GRENADIER, 6], [U.FUSILIER, 4]], bot.spawn, 1092)
+		b.apply_research(Battle.Side.DEFENDER, AttackLaunch.research_of(bot.techs))
+		assert_true(b.has_tech(Battle.Side.DEFENDER, "O11"), "załoga ma O11")
+		b.run()
+		assert_true(b.winner != Battle.Winner.NONE, "bitwa się kończy")
+		sums.append(b.checksum())
+	assert_eq(sums[0], sums[1], "ten sam seed, ten sam przebieg")
+	return true
+
+
 func test_deterministic() -> bool:
 	for w: int in [PveWaves.COUNT, 40, 77, 500]:
 		assert_eq(PveWaves.squads(w), PveWaves.squads(w), "ten sam skład fali %d" % (w + 1))

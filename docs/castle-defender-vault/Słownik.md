@@ -32,6 +32,6 @@ niż najszerszy napis PL w tej samej sekcji. Takie napisy trzeba sprawdzić w 32
 klimatu nazw PL: *Stockade* (Ostrokół), *Keep* (Donżon), *Castellany* (Kasztelania), *Hoarding* (Hurdycja),
 *Round bastion* (Basteja), *Abatis* (Zasieki), *Yeoman* (Kmieć), *Firebrand* (Żagwiarz), *Camp* (Obóz).
 
-Boty PvE (`BotRoster.NAMES`, 80 nazw) mają w EN własne nazwy (klucze `bot.0`–`bot.79`, decyzja właścicielki, #400):
+Boty PvE (`BotRoster.NAMES`, 120 nazw) mają w EN własne nazwy (klucze `bot.0`–`bot.119`, decyzja właścicielki, #400):
 znaczenie zamiast transkrypcji, np. Lisi Jar → *Fox Hollow*, Orle Gniazdo → *Eagle's Nest*, Gród Pięciu Wież → *Fort of Five Towers*.
 Nazwy rzek i miast zostają (Gród nad Wisłą → *Fort on the Vistula*, Bielsko Stare → *Old Bielsko*).

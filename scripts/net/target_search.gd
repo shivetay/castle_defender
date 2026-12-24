@@ -153,7 +153,7 @@ static func parse_footprint(raw: Variant) -> Array[Rect2i]:
 	return out
 
 
-## Cel-bot `i` (0–99): zamek z listy BotRoster, jego zarys, siła i szacowany łup ze skarbca (z cache).
+## Cel-bot `i` (0–119): zamek z listy BotRoster, jego zarys, siła i szacowany łup ze skarbca (z cache).
 static func bot_target(i: int) -> Target:
 	if _bots.has(i):
 		return _bots[i]
