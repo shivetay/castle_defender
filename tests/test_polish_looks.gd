@@ -4,19 +4,20 @@ extends TestCase
 
 const VIEW := Vector2(320, 180)
 const MIGRATION := "res://supabase/migrations/20270619100000_polish_rulers.sql"
-const VARIANTS_SQL := "res://supabase/migrations/20270620100000_portrait_variants.sql"
+const PORTRAITS_SQL := "res://supabase/migrations/20270620100000_ruler_portraits.sql"
 const EDGE := "res://supabase/functions/showcase/index.ts"
 const OURS: Array[String] = [Rulers.MIESZKO, Rulers.JAN]
 const SETS: Array[int] = [PortraitSets.MIESZKO_SET, PortraitSets.JAN_SET]
 const ORNAMENTS: Array[int] = [PortraitOrnaments.Kind.SWORDS, PortraitOrnaments.Kind.WINGS]
 
 
-## Stan Skarbca posiadacza Mieszka z wyglądem `variant`.
-func _state(variant: Variant = null) -> TreasuryNet.State:
-	var picks := {"portrait_set": 18}
-	if variant != null:
-		picks["portrait_variant"] = variant
-	return TreasuryNet.parse_state({"portrait_sets": [18], "portrait_ornaments": [5], "picks": picks})
+## Stan Skarbca posiadacza portretów `owned` (domyślnie wszystkie), który pokazuje drugie portrety z `shown`.
+func _state(shown: Variant = null, owned: Array = [4, 5, 6, 7]) -> TreasuryNet.State:
+	var showcase := {"portrait_set": 18}
+	if shown != null:
+		showcase["ruler_portraits"] = shown
+	return TreasuryNet.parse_state({"portrait_sets": [18], "portrait_ornaments": [5], "ruler_portraits": owned,
+			"picks": {"portrait_set": 18}, "showcase": showcase})
 
 
 func _look(ruler: String, s: TreasuryNet.State, online: bool = true) -> RulerLook:
@@ -60,8 +61,14 @@ func test_ids_match_server() -> bool:
 		assert_true(sql.contains("('portrait_ornament', %d, 'Ozdoby pod portretem', 'Słowianie', '%s'" % [ORNAMENTS[i],
 				PortraitOrnaments.NAMES[ORNAMENTS[i]]]), "%s: ozdoba jak w katalogu" % OURS[i])
 	assert_eq(PortraitOrnaments.RULER.size(), Rulers.CASTLE_RULERS.size(), "każdy władca na jeden zamek ma ozdobę")
-	assert_true(FileAccess.get_file_as_string(VARIANTS_SQL).contains("check (portrait_variant in (0, 1))"), "serwer: dwa wyglądy")
-	assert_true(FileAccess.get_file_as_string(EDGE).contains("variant: new Set([\"action\", \"slot\", \"variant\"])"), "Edge Function")
+	var portraits := FileAccess.get_file_as_string(PORTRAITS_SQL)
+	for id in OURS:
+		for v in PortraitArt.variants(id):
+			assert_true(portraits.contains("('ruler_portrait', %d, 'Portrety władców', 'Słowianie', '%s " % [
+					Rulers.portrait_item(id, v), Rulers.NAMES[id]]), "%s %d: numer portretu jak w katalogu" % [id, v])
+	assert_eq(Rulers.portrait_item(Rulers.DEFAULT, 1), -1, "Kasztelan bez numeru")
+	assert_true(FileAccess.get_file_as_string(EDGE).contains(
+			"ruler_portrait: new Set([\"action\", \"slot\", \"portrait\"])"), "Edge Function")
 	return true
 
 
@@ -142,49 +149,56 @@ func test_looks_not_for_sale() -> bool:
 	return true
 
 
-## Wygląd w pokazie rywala i w stanie Skarbca: brak klucza albo śmieć to pierwszy, plik na telefonie go zachowuje.
+## Portret w pokazie rywala i w stanie Skarbca: brak klucza albo śmieć to pierwszy, plik na telefonie go zachowuje.
 func test_parse() -> bool:
-	assert_eq(Showcase.parse({"portrait_variant": 1}).portrait_variant, 1, "pokaz")
-	assert_eq(_state(1).portrait_variant, 1, "stan")
-	assert_eq(TreasuryNet.parse_state(TreasuryNet.to_data(_state(1))).portrait_variant, 1, "po pliku")
-	assert_true(not (TreasuryNet.to_data(_state())["picks"] as Dictionary).has("portrait_variant"), "pierwszy bez klucza")
-	assert_eq([Showcase.parse({}).portrait_variant, _state().portrait_variant], [0, 0], "brak klucza")
-	for bad: Variant in [-1, 256, 1.5, "1", null, true]:
-		assert_eq(Showcase.parse({"portrait_variant": bad}).portrait_variant, 0, "zła wartość %s w pokazie" % str(bad))
-		assert_eq(_state(bad).portrait_variant, 0, "zła wartość %s w stanie" % str(bad))
-	assert_eq(TreasuryNet.variant_request(1), {"action": "pick", "slot": "variant", "variant": 1}, "żądanie")
-	assert_eq(TreasuryNet.variant_request(0), {"action": "pick", "slot": "variant", "variant": 0}, "powrót do pierwszego")
+	assert_eq([Showcase.parse({"ruler_portraits": [5]}).variant(Rulers.MIESZKO),
+			Showcase.parse({"ruler_portraits": [5]}).variant(Rulers.JAN)], [1, 0], "pokaz: osobno na władcę")
+	var both := _state([5, 7])
+	assert_eq([both.variant(Rulers.MIESZKO), both.variant(Rulers.JAN), both.variant(Rulers.JARL)], [1, 1, 0], "stan")
+	var back := TreasuryNet.parse_state(TreasuryNet.to_data(_state([5], [5])))
+	assert_eq([back.variant(Rulers.MIESZKO), back.ruler_portraits], [1, [5]], "po pliku")
+	for bad: Variant in [null, 5, "5", {}, [], [-1], [256], [5.5], ["5"], [null], [4]]:
+		assert_eq(Showcase.parse({"ruler_portraits": bad}).variant(Rulers.MIESZKO), 0, "zła wartość %s" % str(bad))
+	assert_eq(TreasuryNet.ruler_portrait_request(Rulers.MIESZKO, 1),
+			{"action": "pick", "slot": "ruler_portrait", "portrait": 5}, "żądanie")
+	assert_eq(TreasuryNet.ruler_portrait_request(Rulers.JAN, 0),
+			{"action": "pick", "slot": "ruler_portrait", "portrait": 6}, "Jan w koronie")
 	return true
 
 
-## Kafelki portretów: tylko u władcy z drugim wyglądem, dotyk wysyła jedno żądanie, błąd cofa podgląd, offline sam podgląd.
+## Kafelki portretów: tylko gdy gracz ma oba, dotyk wysyła jedno żądanie, błąd cofa podgląd, offline sam podgląd.
 func test_pick() -> bool:
 	var area := RulerLookPanel.area_rect(VIEW, Hud.CORNER_INSET, VIEW.x - Hud.CORNER_INSET)
 	var second := RulerLook.variant_tile_rect(area, 1, 2).get_center()
 	for id: String in [Rulers.DEFAULT, Rulers.JARL]:
-		var other := _look(id, _state(1))
+		var other := _look(id, _state([5, 7]))
 		assert_eq([other.variant_tiles(), other.shown_variant()], [0, 0], "%s bez wyboru portretu" % id)
 		assert_eq(other.target_at(second, area), RulerLook.Target.NONE, "%s: puste miejsce" % id)
 		assert_eq(other.tap(RulerLook.Target.VARIANT + 1), {}, "%s: bez żądania" % id)
 	for id in OURS:
-		var look := _look(id, _state())
-		assert_eq([look.variant_tiles(), look.focus_variant], [2, 0], "%s: dwa kafelki, pierwszy zaznaczony" % id)
+		var first := Rulers.portrait_item(id, 0)
+		var look := _look(id, _state([first + 1], [first + 1]))
+		assert_eq([look.variant_tiles(), look.shown_variant()], [0, 1], "%s: tylko drugi portret, bez wyboru" % id)
+		assert_eq(look.tap(RulerLook.Target.VARIANT), {}, "%s: nieposiadanego nie wybierze" % id)
+		look = _look(id, _state(null, [first]))
+		assert_eq([look.variant_tiles(), look.shown_variant()], [0, 0], "%s: tylko pierwszy" % id)
+		look = _look(id, _state())
+		assert_eq([look.variant_tiles(), look.focus_variant], [2, 0], "%s: oba, pierwszy zaznaczony" % id)
 		assert_eq(look.target_at(second, area), RulerLook.Target.VARIANT + 1, "dotyk drugiego")
 		assert_eq(look.tap(RulerLook.Target.VARIANT), {}, "ten sam: bez żądania")
-		assert_eq(look.tap(RulerLook.Target.VARIANT + 1), TreasuryNet.variant_request(1), "drugi: jedno żądanie")
+		assert_eq(look.tap(RulerLook.Target.VARIANT + 1), TreasuryNet.ruler_portrait_request(id, 1), "drugi: jedno żądanie")
 		assert_true(look.busy and look.focus_variant == 1, "czeka na serwer")
 		assert_eq(look.tap(RulerLook.Target.VARIANT), {}, "w trakcie bez drugiego żądania")
 		look.set_state(null, "reward_not_owned")
 		assert_eq([look.busy, look.focus_variant], [false, 0], "błąd cofa podgląd")
-		look.set_state(_state(1), "")
+		look.set_state(_state([first + 1]), "")
 		assert_eq([look.shown_variant(), look.focus_variant], [1, 1], "wybór z serwera")
-		assert_eq(look.tap(RulerLook.Target.VARIANT), TreasuryNet.variant_request(0), "powrót do pierwszego")
+		assert_eq(look.tap(RulerLook.Target.VARIANT), TreasuryNet.ruler_portrait_request(id, 0), "powrót do pierwszego")
 		assert_eq(look.tap(RulerLook.Target.VARIANT + 2), {}, "poza kafelkami nic")
 		look = _look(id, _state(), false)
 		assert_eq(look.tap(RulerLook.Target.VARIANT + 1), {}, "offline bez żądania")
 		assert_eq(look.focus_variant, 1, "offline sam podgląd")
-		look = _look(id, null)
-		assert_eq(look.variant_tiles(), 0, "bez stanu bez kafelków")
+		assert_eq(_look(id, null).variant_tiles(), 0, "bez stanu bez kafelków")
 	return true
 
 

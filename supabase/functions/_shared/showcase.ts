@@ -3,7 +3,8 @@
 // i znane rodzaje odznak, więc nic więcej o graczu nie wychodzi. Liga 0 Drewniana..5 Cesarska, sezon od 1,
 // epoka 0..AGE_MAX, jednostka dziedzictwa: rodzaj jednostki z UnitTypes, zestaw portretu (#60): id 0..255 (0..5 ligowe),
 // ozdoba pod portretem (#60, ADR 0158): id 0..255, bez klucza: bez ozdoby; tytuł gracza (#1292, ADR 0208): id 0..255,
-// bez klucza: bez tytułu (stary tytuł ligi to `title_league`); wygląd władcy (#1352): 1..255, bez klucza: pierwszy.
+// bez klucza: bez tytułu (stary tytuł ligi to `title_league`); drugie portrety władców
+// (#1352, `ruler_portraits`): lista 0..255, bez klucza: pierwsze.
 
 const LEAGUE_KEYS = ["crest_league", "badge_league", "pennant_league", "title_league"] as const;
 const BADGE_KINDS = new Set(["pioneer", "pve_top10"]);
@@ -14,7 +15,8 @@ const LEGACY_MAX = 16;
 const PORTRAIT_SET_MAX = 255;
 const PORTRAIT_ORNAMENT_MAX = 255;
 const PLAYER_TITLE_MAX = 255;
-const PORTRAIT_VARIANT_MAX = 255;
+const RULER_PORTRAIT_MAX = 255;
+const RULER_PORTRAITS_MAX = 8;
 
 export type Showcase = Partial<
   Record<
@@ -23,8 +25,7 @@ export type Showcase = Partial<
     | "badge_age"
     | "portrait_set"
     | "portrait_ornament"
-    | "player_title"
-    | "portrait_variant",
+    | "player_title",
     number
   >
 > & {
@@ -89,9 +90,13 @@ export function cleanShowcase(raw: unknown): Showcase {
   if (Number.isInteger(playerTitle) && (playerTitle as number) >= 0 && (playerTitle as number) <= PLAYER_TITLE_MAX) {
     out.player_title = playerTitle as number;
   }
-  const variant = r.portrait_variant;
-  if (Number.isInteger(variant) && (variant as number) >= 1 && (variant as number) <= PORTRAIT_VARIANT_MAX) {
-    out.portrait_variant = variant as number;
+  if (Array.isArray(r.ruler_portraits)) {
+    const portraits = r.ruler_portraits.slice(0, RULER_PORTRAITS_MAX).filter((v: unknown) =>
+      Number.isInteger(v) && (v as number) >= 0 && (v as number) <= RULER_PORTRAIT_MAX
+    ) as number[];
+    if (portraits.length > 0) {
+      out.ruler_portraits = portraits;
+    }
   }
   return out;
 }

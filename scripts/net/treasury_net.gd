@@ -22,8 +22,8 @@ const SLOT_PORTRAIT := "portrait"
 const SLOT_ORNAMENT := "ornament"
 ## Tytuł gracza (#1292, ADR 0208); `title` to dalej ukrycie tytułu ligi.
 const SLOT_PLAYER_TITLE := "player_title"
-## Wygląd Mieszka I i Jana III (#1352, ADR 0238).
-const SLOT_VARIANT := "variant"
+## Portret Mieszka I i Jana III (#1352, ADR 0238).
+const SLOT_RULER_PORTRAIT := "ruler_portrait"
 
 ## Rodzaje odznak (indeks = Badge.kind): odznaka ligi, „Pionier”, top 10 PvE epoki.
 enum BadgeKind { LEAGUE, PIONEER, PVE_TOP10 }
@@ -80,10 +80,12 @@ class State:
 	var player_titles: Array[int] = []
 	## Wybrany tytuł gracza (-1: bez tytułu; tytuł nie ma domyślnego).
 	var player_title_pick := -1
-	## Wybrany wygląd władcy (0: pierwszy); liczy się tylko u władcy z drugim wyglądem (PortraitArt.variants).
-	var portrait_variant := 0
+	## Posiadane portrety władców (#1352, Rulers.portrait_item); który z nich widać, mówi `showcase`.
+	var ruler_portraits: Array[int] = []
 	## Pokaz, który widzą inni (klucze jak w `_shared/showcase.ts`).
 	var showcase: Dictionary = {}
+	## `showcase` jak u rywali: który portret władcy widać (#1352).
+	var shown := Showcase.new()
 
 	## Herb na pokazie: indeks w `crests` (wybrany, inaczej najnowszy); -1 bez herbów.
 	func shown_crest() -> int:
@@ -127,6 +129,11 @@ class State:
 			if s < PortraitSets.COUNT:
 				best = maxi(best, s)
 		return best
+
+	## Portret władcy `ruler`, który widzą rywale (#1352); 0: pierwszy.
+	func variant(ruler: String) -> int:
+		return shown.variant(ruler)
+
 
 	## Ozdoba pod portretem na pokazie, jak w `private.player_showcase`: wybrana, gdy jest w kolekcji; -1: bez.
 	func shown_ornament() -> int:
@@ -210,9 +217,9 @@ static func player_title_request(id: int) -> Dictionary:
 	return {"action": "pick", "slot": SLOT_PLAYER_TITLE, "title": id}
 
 
-## Wygląd władcy `variant` (0: pierwszy).
-static func variant_request(variant: int) -> Dictionary:
-	return {"action": "pick", "slot": SLOT_VARIANT, "variant": maxi(0, variant)}
+## Portret `variant` władcy `ruler` (PortraitArt.variants).
+static func ruler_portrait_request(ruler: String, variant: int) -> Dictionary:
+	return {"action": "pick", "slot": SLOT_RULER_PORTRAIT, "portrait": Rulers.portrait_item(ruler, variant)}
 
 
 static func _int(v: Variant, lo: int, hi: int) -> int:
@@ -290,7 +297,6 @@ static func parse_state(data: Variant) -> State:
 			s.portrait_pick = _int(p.get("portrait_set"), 0, Showcase.PORTRAIT_SET_MAX)
 		s.ornament_pick = _int(p.get("portrait_ornament"), 0, Showcase.PORTRAIT_ORNAMENT_MAX)
 		s.player_title_pick = _int(p.get("player_title"), 0, Showcase.PLAYER_TITLE_MAX)
-		s.portrait_variant = maxi(0, _int(p.get("portrait_variant"), 1, Showcase.PORTRAIT_VARIANT_MAX))
 	for v: Variant in _list(d.get("portrait_sets")):
 		var set_id := _int(v, 0, Showcase.PORTRAIT_SET_MAX)
 		if set_id >= 0 and not s.portrait_sets.has(set_id):
@@ -301,6 +307,10 @@ static func parse_state(data: Variant) -> State:
 		if ornament >= 0 and not s.portrait_ornaments.has(ornament):
 			s.portrait_ornaments.append(ornament)
 	s.portrait_ornaments.sort()
+	for v: Variant in _list(d.get("ruler_portraits")):
+		var portrait := _int(v, 0, Showcase.RULER_PORTRAIT_MAX)
+		if portrait >= 0 and not s.ruler_portraits.has(portrait):
+			s.ruler_portraits.append(portrait)
 	for v: Variant in _list(d.get("player_titles")):
 		var title_id := _int(v, 0, Showcase.PLAYER_TITLE_MAX)
 		if title_id >= 0 and not s.player_titles.has(title_id):
@@ -315,6 +325,7 @@ static func parse_state(data: Variant) -> State:
 				s.legacy_picks[unit] = season
 	if d.get("showcase") is Dictionary:
 		s.showcase = (d.get("showcase") as Dictionary).duplicate(true)
+		s.shown = Showcase.parse(s.showcase)
 	return s
 
 
@@ -341,8 +352,6 @@ static func to_data(s: State) -> Dictionary:
 		picks["portrait_ornament"] = s.ornament_pick
 	if s.player_title_pick >= 0:
 		picks["player_title"] = s.player_title_pick
-	if s.portrait_variant > 0:
-		picks["portrait_variant"] = s.portrait_variant
 	if s.crest_pick > 0:
 		picks["crest_season"] = s.crest_pick
 	if s.badge_pick_kind >= 0:
@@ -354,7 +363,7 @@ static func to_data(s: State) -> Dictionary:
 	return {"crests": crests, "badges": badges,
 		"title": {"season": s.title.x, "league": s.title.y} if s.title.x > 0 else null, "legacy": legacy,
 		"portrait_sets": s.portrait_sets.duplicate(), "portrait_ornaments": s.portrait_ornaments.duplicate(),
-		"player_titles": s.player_titles.duplicate(), "picks": picks,
+		"player_titles": s.player_titles.duplicate(), "ruler_portraits": s.ruler_portraits.duplicate(), "picks": picks,
 		"legacy_picks": legacy_picks, "showcase": s.showcase.duplicate(true)}
 
 

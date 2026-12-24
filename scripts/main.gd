@@ -5396,7 +5396,7 @@ func _portrait_ornament() -> int:
 ## Własny wygląd władcy (#1352, ADR 0238) ze stanu Skarbca, także z pliku offline; 0: pierwszy.
 func _portrait_variant() -> int:
 	var state := _treasury_state()
-	return state.portrait_variant if state != null else 0
+	return state.variant(identity.ruler) if state != null and identity != null else 0
 
 
 ## Własny tytuł gracza (#1292, ADR 0208) ze stanu Skarbca, także z pliku offline; -1 bez tytułu.

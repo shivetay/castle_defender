@@ -8,9 +8,10 @@ extends RefCounted
 ## Zestawów (ligowe i ze sklepu, #1069) może być więcej niż mieści rząd: wtedy rząd ma strony po SET_ROW - 1 kafelków,
 ## a ostatni kafelek ze strzałką przełącza na następną stronę (po ostatniej wraca do pierwszej). Rząd ozdób działa
 ## tak samo (ORNAMENT_ROW, od ozdób wikingów #1212).
-## Pod podglądem stoją dwa portrety władcy, który ma drugi wygląd (Mieszko I i Jan III, #1352, ADR 0238).
+## Pod podglądem stoją dwa portrety władcy, gdy gracz ma oba (Mieszko I i Jan III, #1352, ADR 0238).
 ## Jasny kafelek to podgląd, zielony znak to wybór na serwerze. Dotknięcie kafelka online wysyła wybór od razu
-## (jedno żądanie na zmianę, TreasuryNet.portrait_request, ornament_request albo variant_request) i do odpowiedzi blokuje kafelki;
+## (jedno żądanie na zmianę, TreasuryNet.portrait_request, ornament_request albo
+## ruler_portrait_request) i do odpowiedzi blokuje kafelki;
 ## offline zmienia tylko podgląd, a linia pod opisem mówi, że zmiana wymaga gońca. Bez zestawu i ozdoby w kolekcji
 ## zamiast kafelków krótkie wyjaśnienie, skąd się biorą.
 
@@ -118,13 +119,18 @@ func shown_ornament() -> int:
 
 ## Wygląd władcy na pokazie (0: pierwszy), tylko taki, który klient umie narysować.
 func shown_variant() -> int:
-	return PortraitArt.known_variant(ruler, state.portrait_variant) if state != null else 0
+	return state.variant(ruler) if state != null else 0
 
 
-## Ile portretów do wyboru stoi pod podglądem: 0 u władcy z jednym wyglądem i bez kolekcji.
+## Ile portretów do wyboru stoi pod podglądem: 0, gdy władca ma jeden wygląd albo gracz nie ma wszystkich.
 func variant_tiles() -> int:
 	var n := PortraitArt.variants(ruler)
-	return n if n > 1 and has_items() else 0
+	if n < 2 or state == null:
+		return 0
+	for i in n:
+		if not state.ruler_portraits.has(Rulers.portrait_item(ruler, i)):
+			return 0
+	return n
 
 
 ## Czy jest coś do wyboru (zestaw albo ozdoba w kolekcji).
@@ -243,7 +249,7 @@ func tap(t: int) -> Dictionary:
 			return {}
 		focus_variant = t - Target.VARIANT
 		if focus_variant != shown_variant():
-			body = TreasuryNet.variant_request(focus_variant)
+			body = TreasuryNet.ruler_portrait_request(ruler, focus_variant)
 	elif t >= Target.ORNAMENT:
 		var items := page_ornaments()
 		if t - Target.ORNAMENT >= items.size():

@@ -55,11 +55,11 @@ insert into auth.users (id) values
 
 -- ---- katalog ----
 select results_eq($$select kind, item::int, name_pl, obtained from public.cosmetic_items
-    where subcategory = 'Słowianie' order by kind, item$$,
+    where subcategory = 'Słowianie' and kind <> 'ruler_portrait' order by kind, item$$,
   $$values ('portrait_ornament', 5, 'Skrzyżowane miecze', '{ruler}'::text[]),
     ('portrait_ornament', 6, 'Skrzydła husarskie', '{ruler}'), ('portrait_set', 18, 'Tarcza Mieszka', '{ruler}'),
-    ('portrait_set', 19, 'Kartusz Jana', '{ruler}'), ('ruler', 2, 'Mieszko I', '{admin}'),
-    ('ruler', 3, 'Jan III', '{admin}')$$, 'katalog: władcy od admina, dekoracje tylko z władcą');
+    ('portrait_set', 19, 'Kartusz Jana', '{ruler}'), ('ruler', 2, 'Mieszko I', '{ruler}'),
+    ('ruler', 3, 'Jan III', '{ruler}')$$, 'katalog: władcy przychodzą z portretem, dekoracje z władcą');
 select is(private.castle_ruler_ids(), private.viking_ruler_ids() || array['mieszko', 'jan'],
   'kolejność: wikingowie zachowują swoje id');
 select is(cardinality(private.castle_ruler_ids()), (select count(*)::int from public.cosmetic_items where kind = 'ruler'),
@@ -79,18 +79,18 @@ select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-000000135
 select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-0000001351a1', 'chrobry')$$, 'P0001',
   'bad_ruler', 'nieznany władca odrzucony');
 select lives_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001351f1',
-    '00000000-0000-0000-0000-0000001351a1', 'ruler', 2, 'test')$$, 'admin nadaje Mieszka');
+    '00000000-0000-0000-0000-0000001351a1', 'ruler_portrait', 4, 'test')$$, 'admin nadaje Mieszka');
 select is(pg_temp.owned('00000000-0000-0000-0000-0000001351a1'),
-  array['portrait_ornament:5:ruler', 'portrait_set:18:ruler', 'ruler:2:admin'], 'z Mieszkiem tarcza i miecze');
+  array['portrait_ornament:5:ruler', 'portrait_set:18:ruler', 'ruler:2:ruler', 'ruler_portrait:4:admin'], 'z Mieszkiem tarcza i miecze');
 select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-0000001351a1', 'jan')$$, 'P0001',
   'ruler_locked', 'Mieszko nie daje Jana');
 select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-0000001351a1', 'jarl')$$, 'P0001',
   'ruler_locked', 'ani wikinga');
 select lives_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001351f1',
-    '00000000-0000-0000-0000-0000001351a1', 'ruler', 3, 'test')$$, 'admin nadaje Jana');
+    '00000000-0000-0000-0000-0000001351a1', 'ruler_portrait', 6, 'test')$$, 'admin nadaje Jana');
 select is(pg_temp.owned('00000000-0000-0000-0000-0000001351a1'),
   array['portrait_ornament:5:ruler', 'portrait_ornament:6:ruler', 'portrait_set:18:ruler', 'portrait_set:19:ruler',
-    'ruler:2:admin', 'ruler:3:admin'], 'z Janem kartusz i skrzydła');
+    'ruler:2:ruler', 'ruler:3:ruler', 'ruler_portrait:4:admin', 'ruler_portrait:6:admin'], 'z Janem kartusz i skrzydła');
 select is(public.ruler_state('00000000-0000-0000-0000-0000001351a1') -> 'vikings', '["mieszko", "jan"]'::jsonb,
   'stan: posiadani władcy ze stylem');
 select is(public.ruler_state('00000000-0000-0000-0000-0000001351b1') -> 'vikings', '[]'::jsonb, 'obcy nic nie ma');
@@ -156,11 +156,11 @@ set local role service_role;
 select throws_ok($$select public.ruler_choose('00000000-0000-0000-0000-0000001351a1', 'jan')$$, 'P0001',
   'castle_running', 'w trakcie zamku władcy się nie zmienia');
 reset role;
-select public.cosmetics_revoke('00000000-0000-0000-0000-0000001351f1', '00000000-0000-0000-0000-0000001351a1', 'ruler',
-  3, 'test');
+select public.cosmetics_revoke('00000000-0000-0000-0000-0000001351f1', '00000000-0000-0000-0000-0000001351a1',
+  'ruler_portrait', 6, 'test');
 select is(pg_temp.chosen('00000000-0000-0000-0000-0000001351a1'), 'mieszko', 'cofnięcie Jana nie rusza Mieszka');
-select public.cosmetics_revoke('00000000-0000-0000-0000-0000001351f1', '00000000-0000-0000-0000-0000001351a1', 'ruler',
-  2, 'test');
+select public.cosmetics_revoke('00000000-0000-0000-0000-0000001351f1', '00000000-0000-0000-0000-0000001351a1',
+  'ruler_portrait', 4, 'test');
 select is(pg_temp.chosen('00000000-0000-0000-0000-0000001351a1'), 'kasztelan', 'cofnięty w trakcie zamku: Kasztelan');
 select is(pg_temp.owned('00000000-0000-0000-0000-0000001351a1'), '{}'::text[], 'dekoracje znikają z władcą');
 set local role authenticated;

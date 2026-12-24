@@ -1,23 +1,96 @@
--- Drugi wygląd Mieszka I i Jana III (#1352, ADR 0238): gracz wybiera jeden z dwóch portretów swojego władcy.
+-- Portrety Mieszka I i Jana III jako osobne elementy (#1352, ADR 0238): każdy władca ma dwa portrety, a gracz dostaje
+-- (od admina, a po #1357 kupuje) konkretny portret.
 --
--- - Wybór: `public.player_showcase_picks.portrait_variant` (0: pierwszy wygląd, domyślny; 1: drugi). Jeden wybór na
---   konto, bo gracz ma naraz jednego władcę. Kasuje się z kontem jak reszta wiersza.
--- - `showcase_pick` dostaje miejsce `variant` i parametr `p_variant`. Wybiera tylko gracz, który ma Mieszka albo Jana
---   (`reward_not_owned`); inne wartości niż 0 i 1 to `bad_pick`.
--- - Stan i pokaz (`private.player_showcase`, `public.my_showcase`) dostają klucz `portrait_variant` tylko dla drugiego
---   wyglądu, a przez pokaz widzą go rywale. Gra bez tej wersji pomija klucz, a przy władcy bez drugiego wyglądu klucz nic nie zmienia.
+-- - Katalog: nowy rodzaj `ruler_portrait`, `item` = id władcy * 2 + wygląd (4 Mieszko A, 5 Mieszko B, 6 Jan A, 7 Jan B).
+--   Władca 2 i 3 nie jest już przyznawany sam: przychodzi z pierwszym portretem i znika z ostatnim (źródło `ruler`),
+--   a dekoracje dalej idą za władcą (`entitlements_ruler_looks_*`).
+-- - Wybór: `player_showcase_picks.ruler_portraits`, najwyżej jeden portret na władcę. `showcase_pick` dostaje miejsce
+--   `ruler_portrait` i parametr `p_portrait`; portret spoza kolekcji to `reward_not_owned`, inny numer `bad_pick`.
+-- - Pokaz (`private.player_showcase`, `public.my_showcase`) dostaje klucz `ruler_portraits` z drugimi portretami (5, 7),
+--   które gracz pokazuje: wybranymi albo jedynymi, jakie ma. Bez klucza: pierwszy portret. Gra bez tej wersji pomija klucz.
 --
--- Funkcje jak w `20270518100000_player_titles.sql`. Bez nowych tabel i uprawnień klienta: kolumnę pisze tylko serwer,
--- a gracz czyta swój wiersz jak dotąd. Bez wpływu na symulację bitwy.
--- pgTAP: `supabase/tests/database/portrait_variants_test.sql`.
-
-alter table public.player_showcase_picks
-  add column portrait_variant smallint not null default 0 check (portrait_variant in (0, 1));
-comment on column public.player_showcase_picks.portrait_variant is
-  'Wygląd portretu Mieszka I i Jana III (#1352, ADR 0238): 0 pierwszy, 1 drugi. U innych władców bez znaczenia.';
+-- KONTRAKT z panelem admina (`castle_defender_admin`): nowy rodzaj `ruler_portrait` w katalogu, przy przyznawaniu
+-- i cofaniu. Władcy 2 i 3 mają `obtained` `ruler`, więc panel ich nie proponuje.
+--
+-- Funkcje pokazu jak w `20270518100000_player_titles.sql`. Bez nowych tabel i uprawnień klienta: kolumnę i odblokowania
+-- pisze tylko serwer, a gracz czyta swoje wiersze jak dotąd. Bez wpływu na symulację bitwy.
+-- pgTAP: `supabase/tests/database/ruler_portraits_test.sql`.
 
 -- ---------------------------------------------------------------------------------------------
--- Stan Skarbca z wyborem wyglądu
+-- Katalog
+-- ---------------------------------------------------------------------------------------------
+
+alter table public.cosmetic_items
+  drop constraint cosmetic_items_kind_check,
+  add constraint cosmetic_items_kind_check
+    check (kind in ('portrait_set', 'portrait_ornament', 'ruler', 'player_title', 'ruler_portrait'));
+alter table public.entitlements
+  drop constraint entitlements_kind_check,
+  add constraint entitlements_kind_check
+    check (kind in ('portrait_set', 'portrait_ornament', 'ruler', 'player_title', 'ruler_portrait'));
+
+insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained) values
+  ('ruler_portrait', 4, 'Portrety władców', 'Słowianie', 'Mieszko I w hełmie', 'Mieszko I in a helmet', '{admin}'),
+  ('ruler_portrait', 5, 'Portrety władców', 'Słowianie', 'Mieszko I z laską', 'Mieszko I with a staff', '{admin}'),
+  ('ruler_portrait', 6, 'Portrety władców', 'Słowianie', 'Jan III w koronie', 'Jan III in a crown', '{admin}'),
+  ('ruler_portrait', 7, 'Portrety władców', 'Słowianie', 'Jan III w wieńcu', 'Jan III in a laurel wreath', '{admin}');
+update public.cosmetic_items set obtained = '{ruler}' where kind = 'ruler' and item in (2, 3);
+
+-- ---------------------------------------------------------------------------------------------
+-- Władca idzie za portretem
+-- ---------------------------------------------------------------------------------------------
+
+create function private.entitlement_ruler_portrait()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_player uuid := case when tg_op = 'INSERT' then new.player_id else old.player_id end;
+  v_ruler smallint := case when tg_op = 'INSERT' then new.item else old.item end / 2;
+begin
+  if tg_op = 'INSERT' then
+    insert into public.entitlements (player_id, kind, item, source)
+    values (v_player, 'ruler', v_ruler, 'ruler')
+    on conflict do nothing;
+  end if;
+  -- blokada wiersza władcy: równoległe przyznanie i cofnięcie portretów tego samego władcy idą po kolei
+  perform 1 from public.entitlements e
+  where e.player_id = v_player and e.kind = 'ruler' and e.item = v_ruler
+  for update;
+  if tg_op = 'DELETE' then
+    delete from public.entitlements e
+    where e.player_id = v_player and e.kind = 'ruler' and e.item = v_ruler
+      and not exists (select 1 from public.entitlements p
+        where p.player_id = v_player and p.kind = 'ruler_portrait' and p.item / 2 = v_ruler);
+  end if;
+  return null;
+end;
+$$;
+comment on function private.entitlement_ruler_portrait() is
+  'Portret władcy (#1352, ADR 0238): pierwszy portret daje władcę (item / 2), a cofnięcie ostatniego go zabiera. Tylko wyzwalacze na entitlements.';
+revoke all on function private.entitlement_ruler_portrait() from public, anon, authenticated;
+
+create trigger entitlements_ruler_portrait_granted
+  after insert on public.entitlements
+  for each row when (new.kind = 'ruler_portrait') execute function private.entitlement_ruler_portrait();
+create trigger entitlements_ruler_portrait_revoked
+  after delete on public.entitlements
+  for each row when (old.kind = 'ruler_portrait') execute function private.entitlement_ruler_portrait();
+
+-- ---------------------------------------------------------------------------------------------
+-- Wybór portretu
+-- ---------------------------------------------------------------------------------------------
+
+alter table public.player_showcase_picks
+  add column ruler_portraits smallint[] not null default '{}'
+    check (ruler_portraits <@ array[4, 5, 6, 7]::smallint[] and cardinality(ruler_portraits) <= 2);
+comment on column public.player_showcase_picks.ruler_portraits is
+  'Wybrane portrety władców (#1352, ADR 0238, item z entitlements, kind ruler_portrait), najwyżej jeden na władcę. Portret, którego gracz już nie ma, się nie liczy.';
+
+-- ---------------------------------------------------------------------------------------------
+-- Stan Skarbca z portretami władców
 -- ---------------------------------------------------------------------------------------------
 
 create or replace function public.showcase_state(p_player uuid)
@@ -46,11 +119,13 @@ as $$
       from public.entitlements e where e.player_id = p_player and e.kind = 'portrait_ornament'), '[]'::jsonb),
     'player_titles', coalesce((select jsonb_agg(e.item order by e.item)
       from public.entitlements e where e.player_id = p_player and e.kind = 'player_title'), '[]'::jsonb),
+    'ruler_portraits', coalesce((select jsonb_agg(e.item order by e.item)
+      from public.entitlements e where e.player_id = p_player and e.kind = 'ruler_portrait'), '[]'::jsonb),
     'picks', coalesce((select jsonb_strip_nulls(jsonb_build_object('crest_season', k.crest_season,
         'badge_kind', k.badge_kind, 'badge_season', k.badge_season, 'title_hidden', k.title_hidden,
         'portrait_set', (select e.item from public.entitlements e where e.player_id = p_player
           and e.kind = 'portrait_set' and e.item = k.portrait_set),
-        'portrait_hidden', k.portrait_hidden, 'portrait_variant', nullif(k.portrait_variant, 0),
+        'portrait_hidden', k.portrait_hidden,
         'portrait_ornament', (select e.item from public.entitlements e where e.player_id = p_player
           and e.kind = 'portrait_ornament' and e.item = k.portrait_ornament),
         'player_title', (select e.item from public.entitlements e where e.player_id = p_player
@@ -61,12 +136,12 @@ as $$
     'showcase', private.player_showcase(p_player))
 $$;
 comment on function public.showcase_state(uuid) is
-  'Skarbiec (#832, #60, #1292, #1352): kolekcja (herby, odznaki, tytuł, który obowiązuje, jednostki dziedzictwa, zestawy portretu, ozdoby pod portretem, tytuły gracza), wybory i pokaz gracza. Tylko dla service_role (Edge Function showcase).';
+  'Skarbiec (#832, #60, #1292, #1352): kolekcja (herby, odznaki, tytuł, który obowiązuje, jednostki dziedzictwa, zestawy portretu, ozdoby pod portretem, tytuły gracza, portrety władców), wybory i pokaz gracza. Tylko dla service_role (Edge Function showcase).';
 revoke all on function public.showcase_state(uuid) from public, anon, authenticated;
 grant execute on function public.showcase_state(uuid) to service_role;
 
 -- ---------------------------------------------------------------------------------------------
--- Zapis wyboru (nowy parametr `p_variant`: drop + create)
+-- Zapis wyboru (nowy parametr `p_portrait`: drop + create)
 -- ---------------------------------------------------------------------------------------------
 
 drop function public.showcase_pick(uuid, text, text, integer, boolean, integer, integer, integer);
@@ -74,7 +149,7 @@ drop function public.showcase_pick(uuid, text, text, integer, boolean, integer, 
 create function public.showcase_pick(p_player uuid, p_slot text, p_kind text default null,
   p_season integer default null, p_hidden boolean default null, p_set integer default null,
   p_ornament integer default null, p_title integer default null,
-  p_variant integer default null)
+  p_portrait integer default null)
 returns jsonb
 language plpgsql
 security invoker
@@ -95,7 +170,7 @@ begin
   if p_title is not null and p_slot is distinct from 'player_title' then
     raise exception 'bad_pick' using errcode = 'P0001';
   end if;
-  if p_variant is not null and p_slot is distinct from 'variant' then
+  if p_portrait is not null and p_slot is distinct from 'ruler_portrait' then
     raise exception 'bad_pick' using errcode = 'P0001';
   end if;
   if p_slot = 'crest' then
@@ -171,18 +246,21 @@ begin
     end if;
     insert into public.player_showcase_picks (player_id, player_title) values (p_player, p_title)
     on conflict (player_id) do update set player_title = excluded.player_title, updated_at = now();
-  elsif p_slot = 'variant' then
-    if p_kind is not null or p_season is not null or p_hidden is not null or p_variant is null
-        or p_variant not in (0, 1) then
+  elsif p_slot = 'ruler_portrait' then
+    if p_kind is not null or p_season is not null or p_hidden is not null or p_portrait is null
+        or p_portrait not between 4 and 7 then
       raise exception 'bad_pick' using errcode = 'P0001';
     end if;
-    -- drugi wygląd mają tylko Mieszko I (2) i Jan III (3)
     if not exists (select 1 from public.entitlements e
-        where e.player_id = p_player and e.kind = 'ruler' and e.item in (2, 3)) then
+        where e.player_id = p_player and e.kind = 'ruler_portrait' and e.item = p_portrait) then
       raise exception 'reward_not_owned' using errcode = 'P0001';
     end if;
-    insert into public.player_showcase_picks (player_id, portrait_variant) values (p_player, p_variant)
-    on conflict (player_id) do update set portrait_variant = excluded.portrait_variant, updated_at = now();
+    -- `p_portrait # 1` to drugi portret tego samego władcy: nowy wybór go zastępuje
+    insert into public.player_showcase_picks as k (player_id, ruler_portraits)
+    values (p_player, array[p_portrait]::smallint[])
+    on conflict (player_id) do update set updated_at = now(),
+      ruler_portraits = array_remove(array_remove(k.ruler_portraits, p_portrait::smallint), (p_portrait # 1)::smallint)
+        || excluded.ruler_portraits;
   else
     raise exception 'bad_pick' using errcode = 'P0001';
   end if;
@@ -190,7 +268,7 @@ begin
 end;
 $$;
 comment on function public.showcase_pick(uuid, text, text, integer, boolean, integer, integer, integer, integer) is
-  'Skarbiec (#832, #60, #1292, #1352): wybór herbu, odznaki, tytułu, proporca, zestawu portretu (p_set; p_hidden: bez zestawu), ozdoby pod portretem (p_ornament; p_hidden: bez ozdoby), tytułu gracza (p_title; p_hidden: bez tytułu) albo wyglądu władcy (p_variant 0 | 1, Mieszko I i Jan III) z kolekcji gracza; nagroda spoza kolekcji to reward_not_owned. Zwraca showcase_state. Tylko dla service_role (Edge Function showcase).';
+  'Skarbiec (#832, #60, #1292, #1352): wybór herbu, odznaki, tytułu, proporca, zestawu portretu (p_set; p_hidden: bez zestawu), ozdoby pod portretem (p_ornament; p_hidden: bez ozdoby), tytułu gracza (p_title; p_hidden: bez tytułu) albo portretu władcy (p_portrait, item z ruler_portrait) z kolekcji gracza; nagroda spoza kolekcji to reward_not_owned. Zwraca showcase_state. Tylko dla service_role (Edge Function showcase).';
 revoke all on function public.showcase_pick(uuid, text, text, integer, boolean, integer, integer, integer, integer)
   from public, anon, authenticated;
 grant execute on function public.showcase_pick(uuid, text, text, integer, boolean, integer, integer, integer, integer) to service_role;
@@ -217,7 +295,10 @@ as $$
     'portrait_set', case when not coalesce(k.portrait_hidden, false) then ps.item end,
     'portrait_ornament', po.item,
     'player_title', pt.item,
-    'portrait_variant', nullif(k.portrait_variant, 0)))
+    'ruler_portraits', (select jsonb_agg(s.item order by s.item) from (
+      select coalesce(max(e.item) filter (where e.item = any (k.ruler_portraits)), min(e.item)) as item
+      from public.entitlements e where e.player_id = p_player and e.kind = 'ruler_portrait'
+      group by e.item / 2) s where s.item % 2 = 1)))
   from (select 1) as one
   left join public.player_showcase_picks k on k.player_id = p_player
   left join lateral (
@@ -271,11 +352,11 @@ as $$
   ) pt on true
 $$;
 comment on function private.player_showcase(uuid) is
-  'Nagrody na pokaz (#641, #832, #60, #1292, #1352): {crest_season, crest_league, badge_league | badge_kind (+ badge_age), pennant_league, title_league, legacy {jednostka: liga}, portrait_set, portrait_ornament, player_title, portrait_variant} z wyborów gracza w Skarbcu, klucze bez wartości pominięte.';
+  'Nagrody na pokaz (#641, #832, #60, #1292, #1352): {crest_season, crest_league, badge_league | badge_kind (+ badge_age), pennant_league, title_league, legacy {jednostka: liga}, portrait_set, portrait_ornament, player_title, ruler_portraits} z wyborów gracza w Skarbcu, klucze bez wartości pominięte.';
 revoke all on function private.player_showcase(uuid) from public, anon, authenticated;
 grant execute on function private.player_showcase(uuid) to service_role;
 
--- Te same reguły z RLS gracza z tokenu (SECURITY INVOKER). Test w `portrait_variants_test.sql` porównuje ją
+-- Te same reguły z RLS gracza z tokenu (SECURITY INVOKER). Test w `ruler_portraits_test.sql` porównuje ją
 -- z `private.player_showcase`.
 create or replace function public.my_showcase()
 returns jsonb
@@ -296,7 +377,10 @@ as $$
     'portrait_set', case when not coalesce(k.portrait_hidden, false) then ps.item end,
     'portrait_ornament', po.item,
     'player_title', pt.item,
-    'portrait_variant', nullif(k.portrait_variant, 0)))
+    'ruler_portraits', (select jsonb_agg(s.item order by s.item) from (
+      select coalesce(max(e.item) filter (where e.item = any (k.ruler_portraits)), min(e.item)) as item
+      from public.entitlements e where e.player_id = (select auth.uid()) and e.kind = 'ruler_portrait'
+      group by e.item / 2) s where s.item % 2 = 1)))
   from (select 1) as one
   left join public.player_showcase_picks k on k.player_id = (select auth.uid())
   left join lateral (

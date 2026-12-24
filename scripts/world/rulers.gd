@@ -115,6 +115,12 @@ static func is_castle_ruler(id: String) -> bool:
 	return CASTLE_RULERS.has(id)
 
 
+## Numer portretu `variant` (PortraitArt.variants) władcy `id` w katalogu serwera (`ruler_portrait`); -1: bez numeru.
+static func portrait_item(id: String, variant: int) -> int:
+	var at := CASTLE_RULERS.find(id)
+	return at * 2 + variant if at >= 0 else -1
+
+
 static func is_known(id: String) -> bool:
 	return NAMES.has(id)
 

@@ -309,7 +309,7 @@ func _draw_choose(view: Vector2) -> void:
 	PixelFont.draw_centered(self, Rect2(0, first_line_y(), view.x, PixelFont.LINE), SeasonRulerPanel.choose_hint(selected),
 			Palette.WOOD[3])
 	SeasonRulerPanel.draw_pick(self, pick_rects(view, choices().size()), choices(), selected, _pressed_pick,
-			look.state.portrait_variant if look.state != null else 0)
+			look.state)
 	SeasonRulerPanel.draw_ruler_info(self, view, info_y(view), selected, text_width())
 	if not status.is_empty():
 		PixelFont.draw_centered(self, Rect2(0, info_y(view) + 2 * LINE_H + 2, view.x, PixelFont.LINE),
