@@ -2,8 +2,10 @@
 // - `{"action": "catalog"}` → `purchase_catalog`: płatne oferty, limity, blokada; bez flagi `purchases` pusta lista;
 // - `{"action": "start", "offer_id": n}` → `purchase_start`: zgoda przed zapłatą. Telefon podaje Google `account_id`
 //   jako obfuscatedAccountId i `intent_id` jako obfuscatedProfileId; bez nich zakup nie da złota;
-// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto albo władca (#1217) raz na
-//   token, consume.
+// - `{"action": "start", "kind": "castle_flag", "item": 7}` → `purchase_start_decoration`: to samo dla dekoracji z listy
+//   `decorations` w katalogu (ADR 0241); wspólny produkt na rodzaj, a element pamięta zgoda;
+// - `{"action": "confirm", "product_id", "purchase_token"}` → odczyt zakupu w Google, złoto, władca (#1217) albo dekoracja
+//   raz na token, consume.
 // Wynik liczy serwer: telefon nie podaje ceny, ilości ani stanu zakupu. Tokenu zakupu nie logujemy.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -17,9 +19,13 @@ const cors = {
 
 const KEYS: Record<string, Set<string>> = {
   catalog: new Set(["action"]),
-  start: new Set(["action", "offer_id"]),
+  start: new Set(["action", "offer_id", "kind", "item"]),
   confirm: new Set(["action", "product_id", "purchase_token"]),
 };
+
+// Rodzaje dekoracji za pieniądze i najwyższe id (CHECK w `cosmetic_items`); resztę rozstrzyga baza.
+const DECORATIONS = new Set(["portrait_set", "portrait_ornament", "castle_flag"]);
+const ITEM_MAX = 255;
 
 // błędy z RPC (raise exception ... P0001) → kod HTTP
 const ERRORS: Record<string, number> = {
@@ -94,12 +100,16 @@ Deno.serve(async (req) => {
   }
 
   if (action === "start") {
-    if (typeof b.offer_id !== "number" || !Number.isSafeInteger(b.offer_id) || b.offer_id < 1) {
+    const decoration = b.kind !== undefined || b.item !== undefined;
+    if (decoration ? !isDecoration(b) : !isOffer(b.offer_id)) {
       return json({ error: "bad_offer" }, 400);
     }
-    const { data, error } = await admin.rpc("purchase_start", { p_player: playerId, p_offer: b.offer_id });
+    const rpc = decoration ? "purchase_start_decoration" : "purchase_start";
+    const { data, error } = await admin.rpc(rpc, decoration
+      ? { p_player: playerId, p_kind: b.kind, p_item: b.item }
+      : { p_player: playerId, p_offer: b.offer_id });
     if (error) {
-      return failed("purchase_start", error);
+      return failed(rpc, error);
     }
     const row = Array.isArray(data) ? data[0] : null;
     if (!row) {
@@ -127,6 +137,16 @@ Deno.serve(async (req) => {
       return json({ status: r.status, gold: r.gold });
   }
 });
+
+function isOffer(v: unknown): boolean {
+  return typeof v === "number" && Number.isSafeInteger(v) && v >= 1;
+}
+
+// Dekoracja: rodzaj i id, bez id oferty.
+function isDecoration(b: Record<string, unknown>): boolean {
+  return b.offer_id === undefined && typeof b.kind === "string" && DECORATIONS.has(b.kind) &&
+    Number.isInteger(b.item) && (b.item as number) >= 0 && (b.item as number) <= ITEM_MAX;
+}
 
 function failed(rpc: string, error: { code?: string; message?: string; details?: string }): Response {
   const code = known(error);

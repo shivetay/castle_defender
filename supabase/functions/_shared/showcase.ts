@@ -4,7 +4,7 @@
 // epoka 0..AGE_MAX, jednostka dziedzictwa: rodzaj jednostki z UnitTypes, zestaw portretu (#60): id 0..255 (0..5 ligowe),
 // ozdoba pod portretem (#60, ADR 0158): id 0..255, bez klucza: bez ozdoby; tytuł gracza (#1292, ADR 0208): id 0..255,
 // bez klucza: bez tytułu (stary tytuł ligi to `title_league`); drugie portrety władców
-// (#1352, `ruler_portraits`): lista 0..255, bez klucza: pierwsze.
+// (#1352, `ruler_portraits`): lista 0..255, bez klucza: pierwsze; flaga zamku (ADR 0241): id 0..255, bez klucza: bez flagi.
 
 const LEAGUE_KEYS = ["crest_league", "badge_league", "pennant_league", "title_league"] as const;
 const BADGE_KINDS = new Set(["pioneer", "pve_top10"]);
@@ -16,6 +16,7 @@ const PORTRAIT_SET_MAX = 255;
 const PORTRAIT_ORNAMENT_MAX = 255;
 const PLAYER_TITLE_MAX = 255;
 const RULER_PORTRAIT_MAX = 255;
+const CASTLE_FLAG_MAX = 255;
 const RULER_PORTRAITS_MAX = 8;
 
 export type Showcase = Partial<
@@ -25,7 +26,8 @@ export type Showcase = Partial<
     | "badge_age"
     | "portrait_set"
     | "portrait_ornament"
-    | "player_title",
+    | "player_title"
+    | "castle_flag",
     number
   >
 > & {
@@ -90,6 +92,10 @@ export function cleanShowcase(raw: unknown): Showcase {
   const playerTitle = r.player_title;
   if (Number.isInteger(playerTitle) && (playerTitle as number) >= 0 && (playerTitle as number) <= PLAYER_TITLE_MAX) {
     out.player_title = playerTitle as number;
+  }
+  const flag = r.castle_flag;
+  if (Number.isInteger(flag) && (flag as number) >= 0 && (flag as number) <= CASTLE_FLAG_MAX) {
+    out.castle_flag = flag as number;
   }
   if (Array.isArray(r.ruler_portraits)) {
     const portraits = r.ruler_portraits.slice(0, RULER_PORTRAITS_MAX).filter((v: unknown) =>
