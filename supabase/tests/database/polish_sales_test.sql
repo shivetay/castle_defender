@@ -47,9 +47,9 @@ create function pg_temp.owned(p_id uuid) returns text[] language sql security de
   select coalesce(array_agg(e.kind || ':' || e.item || ':' || e.source order by e.kind, e.item), '{}')
   from public.entitlements e where e.player_id = p_id
 $$;
--- oferta portretu w katalogu gracza: produkt, ruler_owned, owned, pending
+-- oferta portretu w katalogu gracza: produkt, owned, pending
 create function pg_temp.row_of(p_player uuid, p_ruler text, p_portrait integer) returns text language sql as $$
-  select concat_ws(' ', o ->> 'product_id', o ->> 'ruler_owned', o ->> 'owned', o ->> 'pending')
+  select concat_ws(' ', o ->> 'product_id', o ->> 'owned', o ->> 'pending')
   from jsonb_array_elements(public.purchase_catalog(p_player) -> 'offers') o
   where o ->> 'ruler' = p_ruler and (o ->> 'portrait')::integer = p_portrait
 $$;
@@ -104,7 +104,7 @@ select is((select o - array['offer_id', 'group_id', 'group_name', 'group_name_en
     from jsonb_array_elements(public.purchase_catalog('00000000-0000-0000-0000-0000001357a1') -> 'offers') o
     where o ->> 'product_id' = 'ruler_mieszko_b'),
   '{"product_id": "ruler_mieszko_b", "gold": null, "weekly_limit": null, "weekly_used": 0, "ruler": "mieszko", "portrait": 1,
-    "ruler_owned": false, "owned": false, "pending": false}'::jsonb, 'kontrakt oferty portretu');
+    "owned": false, "pending": false}'::jsonb, 'kontrakt oferty portretu');
 select is(pg_temp.consent('a-ma', '00000000-0000-0000-0000-0000001357a1', 'ruler_mieszko_a'), 'ruler_mieszko_a 0', 'bez władcy pełny produkt');
 select is(pg_temp.pay('a-ma', '00000000-0000-0000-0000-0000001357d1', 'ruler_mieszko_a', 'p-1'), 'no_consent 0 f', 'cudza zgoda nic nie daje');
 select is(pg_temp.pay('a-ma', '00000000-0000-0000-0000-0000001357a1', 'portrait_mieszko_a', 'p-1'), 'no_consent 0 f',
@@ -128,8 +128,8 @@ select is((select coalesce(sum(amounts[4]), 0)::int from public.castle_loot_pend
 
 -- ---- drugi portret: tańszy ----
 set local role service_role;
-select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357a1', 'mieszko', 1), 'portrait_mieszko_b true false false', 'drugi portret z tańszym produktem');
-select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357a1', 'jan', 0), 'ruler_jan_a false false false', 'Jan dalej w pełnej cenie');
+select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357a1', 'mieszko', 1), 'portrait_mieszko_b false false', 'drugi portret z tańszym produktem');
+select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357a1', 'jan', 0), 'ruler_jan_a false false', 'Jan dalej w pełnej cenie');
 select is(pg_temp.consent('a-mb', '00000000-0000-0000-0000-0000001357a1', 'ruler_mieszko_b'), 'portrait_mieszko_b 0', 'zgoda na tańszy produkt');
 select is(pg_temp.pay('a-mb', '00000000-0000-0000-0000-0000001357a1', 'portrait_mieszko_b', 'p-2'), 'granted 0 t', 'dokupiony drugi portret');
 select is(pg_temp.owned('00000000-0000-0000-0000-0000001357a1'),
@@ -176,9 +176,9 @@ select throws_ok($$select * from public.purchase_start('00000000-0000-0000-0000-
 select is(pg_temp.consent('c-ma', '00000000-0000-0000-0000-0000001357c1', 'ruler_mieszko_a'), 'ruler_mieszko_a 0', 'zgoda C');
 select is(pg_temp.pay('c-ma', '00000000-0000-0000-0000-0000001357c1', 'ruler_mieszko_a', 'p-5', 'pending'), 'pending 0 f', 'płatność w toku');
 select is(pg_temp.owned('00000000-0000-0000-0000-0000001357c1'), '{}'::text[], 'w toku: bez władcy');
-select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357c1', 'mieszko', 1), 'ruler_mieszko_b false false true',
+select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357c1', 'mieszko', 1), 'ruler_mieszko_b false true',
   'drugi portret tego władcy czeka na płatność');
-select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357c1', 'jan', 0), 'ruler_jan_a false false false', 'Jan nie czeka');
+select is(pg_temp.row_of('00000000-0000-0000-0000-0000001357c1', 'jan', 0), 'ruler_jan_a false false', 'Jan nie czeka');
 select throws_ok($$select * from public.purchase_start('00000000-0000-0000-0000-0000001357c1', pg_temp.offer('ruler_mieszko_b'))$$,
   'P0001', 'purchase_pending', 'nie zapłaci dwa razy pełnej ceny');
 select is(pg_temp.pay('c-ma', '00000000-0000-0000-0000-0000001357c1', 'ruler_mieszko_a', 'p-5'), 'granted 0 t', 'po zapłacie jest portret');

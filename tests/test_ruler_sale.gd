@@ -20,7 +20,7 @@ func _row(ruler: String, extra: Dictionary = {}) -> Dictionary:
 func _portrait_row(ruler: String, letter: String, second: bool = false, extra: Dictionary = {}) -> Dictionary:
 	var item := Rulers.portrait_item(ruler, BillingNet.PORTRAIT_LETTERS.find(letter))
 	var r := _row(ruler, {"offer_id": 30 + item, "group_id": 13 + Rulers.CASTLE_RULERS.find(ruler),
-			"product_id": "%s_%s_%s" % ["portrait" if second else "ruler", ruler, letter], "portrait": item % 2, "ruler_owned": second})
+			"product_id": "%s_%s_%s" % ["portrait" if second else "ruler", ruler, letter], "portrait": item % 2})
 	r.merge(extra, true)
 	return r
 

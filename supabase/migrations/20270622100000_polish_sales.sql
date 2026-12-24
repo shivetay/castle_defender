@@ -13,7 +13,7 @@
 --   droższy, zostaje z władcą za niższą cenę. Zwrot liczy się do blokady po 3 zwrotach.
 --
 -- KONTRAKT z klientem (Edge Function `purchase`): oferta portretu w katalogu ma `gold` i `weekly_limit` null oraz pola
--- `ruler` (`mieszko` | `jan`), `portrait` (0 | 1), `ruler_owned`, `owned` i `pending`; `product_id` to produkt tego gracza.
+-- `ruler` (`mieszko` | `jan`), `portrait` (0 | 1), `owned` i `pending`; `product_id` to produkt tego gracza.
 -- Starsza gra pomija ofertę z nieznanym produktem (`BillingNet.offer_from`).
 -- KONTRAKT z panelem admina (`castle_defender_admin`): `kind` 8, `cosmetic_kind` `ruler_portrait`, `cosmetic_item` 4..7,
 -- `play_product_id` `ruler_mieszko_a` | `ruler_mieszko_b` | `ruler_jan_a` | `ruler_jan_b`, reszta jak przy wikingach.
@@ -183,7 +183,6 @@ as $$
         when o.cosmetic_kind = 'ruler_portrait' then jsonb_build_object(
           'ruler', (private.castle_ruler_ids())[o.cosmetic_item / 2 + 1],
           'portrait', o.cosmetic_item % 2,
-          'ruler_owned', private.owns_item(p_player, 'ruler', o.cosmetic_item / 2),
           'owned', private.owns_item(p_player, 'ruler_portrait', o.cosmetic_item),
           'pending', private.portrait_pending(p_player, o.cosmetic_item / 2)) else '{}'::jsonb end
       order by g.sort_order, g.id, o.slot)
