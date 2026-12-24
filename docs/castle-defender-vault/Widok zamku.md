@@ -4,6 +4,7 @@ Zamek z góry pod kątem 3/4 (top-down z widoczną przednią ścianą murów). T
 
 ## Siatka i skala
 - Mapa 64×64 kratki, kratka 8×8 px; ekran 320×180 px, skalowany całkowicie (4× → 1280×720).
+- Planowane po epoce VI (#1364, jeszcze nie w kodzie): mapa 72×72, czyli dzisiejsze 64×64 i pas 4 kratek bez zabudowy, na którego krawędzi stoją obozy. [[ADR/0240-pas-bez-zabudowy-wokol-mapy|ADR 0240]].
 - Poziomy zoomu (szczypanie): 0,5× cały zamek z okolicą, 1× cała twierdza, 2× dzielnica (4× usunięty, #806).
 - Wysokość = liczba pikseli „ściany” pod dachem: palisada 4 px, mur kamienny 10 px, donjon 24 px, bastion 6 px (niższy, szerszy).
 

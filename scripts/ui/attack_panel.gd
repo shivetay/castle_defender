@@ -218,6 +218,12 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, view.y - Hud.BAR_H - top)
 
 
+## Ile px od dołu ekranu zasłania dolny panel z paskiem komunikatu, a przy kilku falach (`waves`) też zakładki fal:
+## o tyle kamera wyjeżdża za dół mapy (PanZoomCamera.bottom_inset) na ekranach Atak i Obrona.
+static func covered_height(view: Vector2, waves: int = 1) -> float:
+	return view.y - panel_rect(view, 0.0, view.x).position.y + (TAB_H if waves > 1 else 0)
+
+
 ## Kafelek oddziału w ramce epoki (#673, Atak i Obrona): znak klasy, napis `label` wyśrodkowany obok
 ## i znacznik `mark_col` po prawej, gdy `marked` (Obrona: zadanie z miejscem; Atak: rozkaz gotowy albo
 ## z problemem).

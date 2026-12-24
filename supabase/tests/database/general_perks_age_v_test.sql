@@ -19,7 +19,7 @@ create temp table c1265 on commit drop as select
   pg_temp.castle(21, '["O1", "G1", "A7", "G6", "A12", "O14"]') as age5;
 
 select is(array(select private.general_perk_age(p) from generate_series(15, 16) p), '{4, 4}'::integer[], 'oba perki z epoki V');
-select is(private.general_perk_max(), 16, 'najwyższy numer perka');
+select cmp_ok(private.general_perk_max(), '>=', 16, 'zakres perka co najmniej do 16');
 select ok(not exists (select 1 from private.general_kind_perks() k where (15 = any (k.perks)) = (16 = any (k.perks))),
   'każdy rodzaj ma dokładnie jeden z nich');
 select ok(not exists (select 1 from private.general_kind_perks() k where (15 = any (k.perks)) <> (14 = any (k.perks))),

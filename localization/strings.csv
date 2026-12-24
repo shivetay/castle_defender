@@ -212,6 +212,10 @@ Inżynier fortyfikacji,Fortification engineer
 Pułkownik jazdy,Cavalry colonel
 Rotmistrz najemny,Mercenary captain
 Obrońca bastionu,Bastion defender
+Marszałek,Marshal
+Komendant twierdzy,Fortress commandant
+Generał artylerii,Artillery general
+Pułkownik gwardii,Guard colonel
 Mistrz łuku,Bow master
 Mokre skóry,Wet hides
 Mszany Gród,Mossy Fort
@@ -599,6 +603,10 @@ skrót:Inżynier,Engineer
 skrót:Pułkown.,Colonel
 skrót:Rotmistrz,Captain
 skrót:Obr. bast.,Bast. def.
+skrót:Marszał.,Marshal
+skrót:Komend.,Command.
+skrót:Gen. art.,Art. gen.
+skrót:Płk gw.,Guard c.
 skrót:M. łuku,M. bow
 skrót:Machiny,Siege
 skrót:Magazyn,Store
@@ -1312,6 +1320,14 @@ Barbakan i Brama +20% wytrz.,Barbican and Gate +20% dur.
 Jazda epok V i VI +15% obrażeń,Age V and VI cavalry +15% damage
 Lekka jazda +20% szybkości,Light cavalry +20% speed
 Bastion i Rawelin +15% wytrz.,Bastion and Ravelin +15% dur.
+"Marsz i praca +10%, +10 morale","March and work +10%, +10 morale"
+Bastiony i forty +15% obrażeń,Bastions and forts +15% damage
+Działa polowe i haubice +15%,Field guns and howitzers +15%
+"Gwardia +10%, morale min. 40","Guard +10%, morale min. 40"
+"Marszałek przyspiesza marsz, Podkop, wspinaczkę i wysiadanie z Wieży oblężniczej, tak jak Musztra, a obie premie się mnożą. Działa tylko w ataku.","The Marshal speeds up marching, Sapping, climbing and leaving a Siege tower, just like Drill, and the two bonuses multiply. Works only in attack."
+"Jako komendant obrony wzmacnia strzały i działa budynków: Bastion, Kazamata, Reduta i Fort zewnętrzny.","As the defence commander, strengthens the arrows and guns of these buildings: Bastion, Casemate, Redoubt and Outer fort."
+"Premię w ataku dostają: Taraśnica, Działo 12-funtowe, Artyleria konna i Haubica.","The attack bonus goes to: Field gun, Twelve-pounder, Horse artillery and Howitzer."
+"Gwardia to Muszkieter, Fizylier i Grenadier w ataku.","The Guard is the Musketeer, Fusilier and Grenadier in attack."
 "Lekka jazda to Jeździec, Harcownik, Strzelec konny, Rajtar, Ułan i Dragon, dopóki nie zsiądzie z konia.","Light cavalry is the Rider, Skirmisher, Mounted crossbowman, Reiter, Uhlan and the Dragoon until it dismounts."
 Premię Hetmana taboru dostają tylko strzelcy osłaniani przez Wóz wojenny: najwyżej 4 najbliżsi przy każdym wozie.,The Wagon hetman's bonus goes only to shooters sheltered by a War wagon: at most the 4 nearest to each wagon.
 Wszyscy +1 szybkości,All +1 speed
@@ -2885,6 +2901,8 @@ poz. %d od epoki %s,lvl %d from age %s
 Taktyk,Tactician
 Podkop i Kontrminy 25% szybciej,Sapping and Countermines 25% faster
 Start z warunkiem: 15 s +10% obrażeń,Conditional start: +10% damage for 15 s
+Oddziały +5% obrażeń,Squads +5% damage
+"Perk Sztab działa w ataku i w obronie, ale nie wzmacnia strzał ani dział z budynków.","The Headquarters perk works in attack and defence, but does not strengthen arrows or guns from buildings."
 "Taktyk wzmacnia oddział, który w planie ataku rusza po sekundach albo po innym oddziale. Premia zaczyna się od pierwszego trafienia tego oddziału.","The Tactician boosts a squad that starts after some seconds or after another squad in the attack plan. The bonus begins with that squad's first hit."
 Strateg,Strategist
 Mistrz fortyfikacji,Master of fortifications

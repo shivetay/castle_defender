@@ -41,6 +41,36 @@ func test_small_world_is_centered() -> bool:
 	return true
 
 
+## Dolny panel (Atak, Obrona) nie zasłania na stałe dołu mapy: kamera zjeżdża niżej, aż ostatni rząd kratek stoi nad
+## panelem, a po zamknięciu ekranu wraca do krawędzi mapy.
+func test_bottom_inset_uncovers_map_edge() -> bool:
+	for waves: int in [1, 2]:
+		var covered := AttackPanel.covered_height(VIEW, waves)
+		var top := AttackPanel.panel_rect(VIEW, 12, 308).position.y
+		if waves > 1:
+			top = AttackPanel.tab_rect(VIEW, 12, 308, 0).position.y
+		assert_eq(VIEW.y - covered, top, "zasłonięte od góry panelu (fale: %d)" % waves)
+		for level in PanZoomCamera.ZOOMS:
+			var cam := PanZoomCamera.new()
+			cam.view_size_override = VIEW
+			cam.world_size = WORLD
+			cam.zoom_level = level
+			cam.bottom_inset = covered
+			cam.look_at_world(Vector2(256, 9999))
+			var edge := (WORLD.y - cam.position.y) * PanZoomCamera.scale_of(level) + VIEW.y * 0.5
+			assert_true(edge <= top and edge > top - 2.0, "dół mapy tuż nad panelem, zoom %d (%s, panel %s)" % [level, edge, top])
+			assert_eq(cam.position, cam.position.round(), "całe piksele, zoom %d" % level)
+			if level == 50:
+				assert_eq(int(cam.position.y) % 2, 0, "parzyste piksele przy 0,5×")
+			cam.look_at_world(Vector2(256, -9999))
+			assert_eq(cam.position.y, VIEW.y * 0.5 / PanZoomCamera.scale_of(level), "góra mapy bez zmian, zoom %d" % level)
+			cam.look_at_world(Vector2(256, 9999))
+			cam.bottom_inset = 0.0
+			assert_eq(cam.position.y, WORLD.y - VIEW.y * 0.5 / PanZoomCamera.scale_of(level), "bez panelu znów krawędź mapy, zoom %d" % level)
+			cam.free()
+	return true
+
+
 ## Review #159: przy 0,5× wolne przesuwanie (drobne ruchy palca albo myszy) też rusza kamerę.
 func test_slow_pan_moves_camera_at_half_zoom() -> bool:
 	var cam := PanZoomCamera.new()

@@ -21,12 +21,12 @@ create temp table castles_596 on commit drop as select
     "generals": {"roster": [{"kind": 1, "level": 3, "perk": 1}]}}'::jsonb as age2;
 
 -- ---- katalog ----
-select is(private.general_max(), 23, 'rodzaje 0..23 (Wieszcz #599, epoka II #600, epoka III #789, unikalni #826, epoka IV #111, epoka V #114)');
-select is(private.general_perk_max(), 16, 'perki 0..16 (#1265)');
+select is(private.general_max(), 27, 'rodzaje 0..27 (Wieszcz #599, epoka II #600, epoka III #789, unikalni #826, epoka IV #111, epoka V #114, epoka VI #117)');
+select is(private.general_perk_max(), 17, 'perki 0..17 (#117)');
 select is(private.general_age(0), 0, 'Wódz z epoki I');
 select is(private.general_perk_age(1), 1, 'Ostrożny z epoki II');
 select is(private.general_age(99), 2147483647, 'rodzaj spoza katalogu niedostępny');
-select is((select count(*)::integer from private.generals_catalog() where shop), 7, 'generałowie ze sklepu: Wieszcz, Rycerz najemny, Komtur, Kondotier, Starosta barbakanu, Rotmistrz najemny i Obrońca bastionu (#599, #600, #789, #111, #114)');
+select is((select count(*)::integer from private.generals_catalog() where shop), 9, 'generałowie ze sklepu: Wieszcz, Rycerz najemny, Komtur, Kondotier, Starosta barbakanu, Rotmistrz najemny, Obrońca bastionu, Generał artylerii i Pułkownik gwardii (#599, #600, #789, #111, #114, #117)');
 
 -- ---- generał ataku ----
 select is(private.castle_age((select age1 from castles_596)), 0::smallint, 'zamek epoki I');
