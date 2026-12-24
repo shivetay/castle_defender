@@ -243,6 +243,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0235-minier-i-pontonier-mina-i-most\|0235]] | Minier wysadza Kazamatę, Bastion albo mur (2000) i ginie, a Pontonier stawia na Fosie zalewowej most, także dla machin | przyjęty | #1090 |
 | [[ADR/0236-boty-epoki-vi-i-fale-z-artyleria\|0236]] | Boty epoki VI z Fortami, Redutami, Kazamatami i Stokiem, O11 dla ich załogi, fale z artylerią | przyjęty | #1092 |
 | [[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura\|0237]] | Chirurgia polowa 50% rannych, Ordre de bataille +1 oddział w fali, Intendentura szkolenie −30% | przyjęty | #794 |
+| [[ADR/0238-wladcy-mieszko-i-jan-iii\|0238]] | Władcy Mieszko I i Jan III: polski styl, perki „Cedynia” i „Odsiecz”, imiona | przyjęty | #270 |
 | [[ADR/0239-generalowie-epoki-vi-i-perk-sztab\|0239]] | Generałowie epoki VI: Stanimir, Bogusz, Arnulf i Gerard, oraz perk Sztab | przyjęty | #117 |
 | [[ADR/0240-pas-bez-zabudowy-wokol-mapy\|0240]] | Mapa 72×72: pas 4 kratek bez zabudowy między zamkiem a obozem | przyjęty | #1364 |
 

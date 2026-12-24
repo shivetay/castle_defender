@@ -1,6 +1,7 @@
 # ADR 0192: Władcy wikingowie Jarl i Konung: płatny styl z perkiem, wyglądem i wałem zamiast ostrokołu
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]] (druga para: Mieszko I i Jan III, z imionami i z ostrokołem)
 - **Uściślenie (18.12.2026, #1212):** pkt 10 na razie bez startu sezonu; wikinga wybiera się tylko po „Zacznij od nowa”
 - **Uściślenie (19.12.2026, #1214):** pkt 5 w zwiadzie i raporcie dotyczy tylko budynków; zwiad zna klasę oddziału, a raport liczby. Listę w Wiki do sprzedaży (#1217) widzi posiadacz wikinga
 - **Uściślenie (19.12.2026, #1213):** „strzały” Konunga to strzały i kule jednostek oraz strzały wież, bez dział na wieżach;
