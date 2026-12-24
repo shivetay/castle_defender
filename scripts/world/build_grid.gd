@@ -305,13 +305,13 @@ static func stored_level(kind: int, level: int) -> int:
 	return lv
 
 
-## Stawia odcinek wału, palisady, Fosy wodnej albo Drogi krytej (#1306) bez sprawdzania rodzaju terenu, np. na drodze. Tylko dla
+## Stawia odcinek wału, palisady, Fosy wodnej, Drogi krytej (#1306) albo Stoku (#1092) bez sprawdzania rodzaju terenu, np. na drodze. Tylko dla
 ## generatora zamków-botów (BotCastle), który tak zamyka pierścień tam, gdzie przecina go droga, i kładzie fosę
 ## przed bramą epoki III (#433). Inne rodzaje budynków dają 0 (review #200). Kratki muszą być na mapie, wolne i bez wody. Zwraca id albo 0.
 ## Takiego odcinka nie odtworzy load_data (wymaga can_place), ale zamków-botów się nie zapisuje.
 func place_on_any_ground(rect: Rect2i, kind: int, level: int = 1) -> int:
 	if not rect.has_area() or not (BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.WATER_MOAT \
-			or kind == BuildingTypes.Kind.COVERED_WAY):
+			or kind == BuildingTypes.Kind.COVERED_WAY or kind == BuildingTypes.Kind.GLACIS):
 		return 0
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):

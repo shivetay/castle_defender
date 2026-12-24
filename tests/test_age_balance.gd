@@ -78,17 +78,28 @@ func test_full_age_i_army_loses_to_age_ii_castle() -> bool:
 	return true
 
 
-## Pełna armia epoki V (Dwór i po jednym budynku każdej klasy) zdobywa pierwszy zamek z Drogą krytą i ostatni, z Rawelinem (#1306).
+## Czy pełna armia z rodzajów `units` (Dwór i po jednym budynku każdej klasy) bez badań zdobywa zamek `i`.
+func _full_army_takes(i: int, units: Array[int]) -> bool:
+	var level := BotRoster.building_level(i)
+	var limit := _limit_at(level)
+	for kind: int in RecruitmentConfig.ARMY_PER_LEVEL:
+		limit += int(RecruitmentConfig.ARMY_PER_LEVEL[kind]) * Ages.bonus_level(level)
+	var b := BotBattle.create(BotRoster.generate(i), _army(units, limit), SEED, AttackPlan.new(), Research.new(), null, -1)
+	b.run()
+	return BattleResult.of(b).won
+
+
+## Pełna armia epoki V zdobywa pierwszy zamek z Drogą krytą i ostatni, z Rawelinem (#1306).
 func test_full_age_v_army_takes_bots_with_covered_way() -> bool:
-	for i: int in [BotRoster.first_of_age(4) + BotRoster.COVERED_WAY_FROM_RANK, BotRoster.COUNT - 1]:
-		var level := BotRoster.building_level(i)
-		var limit := _limit_at(level)
-		for kind: int in RecruitmentConfig.ARMY_PER_LEVEL:
-			limit += int(RecruitmentConfig.ARMY_PER_LEVEL[kind]) * Ages.bonus_level(level)
-		var army := _army([U.HAJDUK, U.MUSKETEER, U.GUARDSMAN, U.SHARPSHOOTER, U.HUSSAR], limit)
-		var b := BotBattle.create(BotRoster.generate(i), army, SEED, AttackPlan.new(), Research.new(), null, -1)
-		b.run()
-		assert_true(BattleResult.of(b).won, "armia %d zdobywa zamek %d" % [limit, i + 1])
+	for i: int in [BotRoster.first_of_age(4) + BotRoster.COVERED_WAY_FROM_RANK, BotRoster.first_of_age(5) - 1]:
+		assert_true(_full_army_takes(i, [U.HAJDUK, U.MUSKETEER, U.GUARDSMAN, U.SHARPSHOOTER, U.HUSSAR]), "zamek %d" % (i + 1))
+	return true
+
+
+## Pełna armia epoki VI zdobywa ostatni zamek epoki VI: Kazamaty, Forty, Stok i strzelające Reduty (#1092).
+func test_full_age_vi_army_takes_last_bot() -> bool:
+	assert_true(_full_army_takes(BotRoster.COUNT - 1, [U.VOLTIGEUR, U.FUSILIER, U.GRENADIER, U.CUIRASSIER, U.UHLAN]),
+			"zamek 120")
 	return true
 
 

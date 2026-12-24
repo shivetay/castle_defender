@@ -320,5 +320,6 @@ func test_bots_and_waves() -> bool:
 	assert_eq(PveWaves.AGE_BASES.size(), Ages.COUNT, "skład fal na każdą epokę")
 	assert_eq(PveWaves.ENDLESS_GOODS.size(), Ages.COUNT, "towary fal na każdą epokę")
 	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), Ages.OPEN_COUNT - 1, "pułap fal w ostatniej otwartej epoce")
+	assert_eq(BotRoster.AGES, Ages.COUNT, "boty na każdą epokę")
 	assert_eq(BotRoster.last_visible(BotRoster.COUNT, 5), BotRoster.COUNT - 1, "gracz VI widzi wszystkie boty")
 	return true

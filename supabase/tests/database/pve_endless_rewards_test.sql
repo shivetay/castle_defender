@@ -7,7 +7,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(31);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000843a1'), ('00000000-0000-0000-0000-0000000843b1');
 
@@ -159,6 +159,15 @@ reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-0000000843a1';
 select is((select count(*)::integer from private.pve_endless_progress where player_id = '00000000-0000-0000-0000-0000000843a1'), 0,
   'licznik znika z kontem');
+
+-- ---- epoka VI po otwarciu (#1092): skład z artylerią ma 18 wrogów, a towary saletrę; transakcja cofa podmianę ----
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
+select is((select min(w) from generate_series(5, 200) w where private.pve_endless_wave(w) = '{5, 18}'::integer[]),
+  (select max(w) + 1 from generate_series(5, 200) w where (private.pve_endless_wave(w))[1] = 4),
+  'pierwsza fala epoki VI ma 18 wrogów');
+select is(private.pve_endless_wave(9999), '{5, 80}'::integer[], 'pułap epoki VI: 80 wrogów');
+select is(private.pve_wave_goods(9999), '{"0": 16, "5": 16, "22": 16, "23": 16, "35": 16, "46": 16}'::jsonb,
+  'towary epoki VI: jak w V i saletra');
 
 select * from finish();
 rollback;

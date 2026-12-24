@@ -359,12 +359,13 @@ func test_other_buildings_look_like_iv_5() -> bool:
 
 ## Gracz w epoce V ma boty swojej epoki (#966) i fale epoki V; gracz epoki IV nie widzi botów epoki V (ADR 0052).
 func test_bots_and_waves_for_age_five_player() -> bool:
-	assert_eq(BotRoster.AGES, 5, "boty na epoki I–V")
-	assert_eq(BotRoster.last_visible(BotRoster.COUNT, 4), BotRoster.COUNT - 1, "gracz V widzi wszystkie boty")
+	assert_true(BotRoster.AGES >= 5, "boty także na epokę V")
+	assert_eq(BotRoster.last_visible(BotRoster.COUNT, 4), BotRoster.first_of_age(5) - 1, "gracz V widzi boty do epoki V")
 	assert_eq(BotRoster.age_of(BotRoster.last_visible(BotRoster.COUNT, 4)), 4, "ostatni bot z epoki V")
 	assert_eq(BotRoster.age_of(BotRoster.last_visible(BotRoster.COUNT, 3)), 3, "gracz IV: ostatni bot z epoki IV")
 	assert_true(BotRoster.waits_for_age(BotRoster.first_of_age(4), 3), "gracz IV czeka na epokę V")
-	assert_true(not BotRoster.waits_for_age(BotRoster.COUNT, 4), "kampania nie czeka na epokę")
+	assert_true(BotRoster.waits_for_age(BotRoster.first_of_age(5), 4), "gracz V czeka na epokę VI")
+	assert_true(not BotRoster.waits_for_age(BotRoster.COUNT, 5), "kampania nie czeka na epokę")
 	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), Ages.OPEN_COUNT - 1, "pułap fal w ostatniej otwartej epoce")
 	return true
 

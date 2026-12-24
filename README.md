@@ -210,7 +210,8 @@ w sekcji „Następny etap”.
   liczby razem. Przejście V → VI to Dwór 25, O19 ★ System fortów zewnętrznych (po nowej O16 Rawelin i O17) i G15 ★, po 20 zł,
   368000/303000/303000 i 140 h. Krzywa 59300–123000% kosztu i ×9000–×15000 czasu, premie w tempie 21–25, armia 3 za poziom
   Dworu (do 180), badania od 102400/76800/51200 i 6 h. Paleta `AGE_VI`: ciepły wapień, darń, łupek i granatowy proporzec.
-  Inne budynki na 26–30 wyglądają jak na V.5, a fale epoki VI są jak w V do czasu #1092. Liczby są tymczasowe.
+  Inne budynki na 26–30 wyglądają jak na V.5, a fala epoki VI (#1092) ma własne jednostki,
+  Działo 12-funtowe i Haubicę, a w nagrodzie saletrę. Liczby są tymczasowe.
 - Piechota epoki VI (#1087, ADR 0179): Fizylier (A17, Plac łuczniczy), Woltyżer (A29, Kwatery) i Grenadier (A19, Dwór drużyny),
   następcy Muszkietera, Hajduka i Gwardzisty, którzy zostają do szkolenia. A17 Bagnet jest w epoce V: Muszkieter i Fizylier
   biją wroga o 1 kratkę +20% bez wolnego przeładowania. Woltyżer dostaje 30% mniej od artylerii i dział w basztach, granat
@@ -908,10 +909,10 @@ w sekcji „Następny etap”.
 - Ekran planowania ataku (#17, `scripts/ui/attack_planner.gd` i `attack_panel.gd`): Wyprawa na karcie
   Strażnicy otwiera wybór zamku-bota (najpierw zwarta lista, Planuj rozwija, kolejne Planuj
   otwiera mapę zamku-celu).
-  - **20 zamków-botów na epokę (#26, #230, #433, #608, #966, `scripts/battle/bot_roster.gd`):** lista wspólna dla wszystkich
-    graczy (seed z numeru zamku, w bazie `bot_castles`), z nazwami. Epoki I–V mają po 20 zamków (numery 0–19,
-    20–39, 40–59, 60–79 i 80–99), odblokowywanych po kolei, więc epoka II zaczyna się po 20 zamkach epoki I, epoka III
-    po 40, epoka IV po 60, a epoka V po 80.
+  - **20 zamków-botów na epokę (#26, #230, #433, #608, #966, #1092, `scripts/battle/bot_roster.gd`):** lista wspólna dla wszystkich
+    graczy (seed z numeru zamku, w bazie `bot_castles`), z nazwami. Epoki I–VI mają po 20 zamków (numery 0–19,
+    20–39, 40–59, 60–79, 80–99 i 100–119), odblokowywanych po kolei, więc epoka II zaczyna się po 20 zamkach epoki I, epoka III
+    po 40, epoka IV po 60, epoka V po 80, a epoka VI po 100.
     Zamki epoki III (#433, migracja `bot_castles_age_three`) mają pełną konstrukcję z kamienia na poziomach 11–15
     (11 + ranga/4), od rangi 10 Fosę wodną przed bramą, a ich załoga to tło z epoki II plus Puklerznicy,
     Kusznicy, Halabardnicy i Pawężnicy (88–137 obrońców, liczby TYMCZASOWE). Zamki epoki IV (#608, migracja
@@ -922,6 +923,10 @@ w sekcji „Następny etap”.
     z Kurtyną ziemną i Fosą wodną, mają tyle Bastionów, ile limit gracza (2–6: najpierw narożniki, potem boki bez
     bramy), a ich załoga to tło z epoki IV rangi 10 plus Hajducy, Muszkieterowie, Gwardziści i od rangi 10 Strzelcy
     wyborowi (TYMCZASOWE).
+    Zamki epoki VI (#1092, ADR 0236, migracja `age_six_bots_and_waves`, numery 100–119) stoją na poziomach 26–30 i od
+    pierwszego mają 6 Bastionów, Fosę wodną, Drogę krytą, Rawelin i Stok, a do tego 2–4 Kazamaty oraz po 1–3 Forty
+    zewnętrzne i Reduty. Załoga ma O11, ale bez Prochowni strzelają tylko Reduty. Garnizon to tło z epoki V rangi 10 plus
+    Woltyżerowie, Fizylierzy, Grenadierzy i Kirasjerzy (TYMCZASOWE).
     Kolejności pilnuje
     serwer (#386, ADR 0015, migracja `bot_campaign`): licznik `players.bots_beaten` podbija tylko wygrana
     z kolejnym zamkiem, `start_attack` odrzuca zamek powyżej niego (`bot_locked`), a gra przyjmuje wtedy

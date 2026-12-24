@@ -1,7 +1,8 @@
 class_name BotRoster
 extends RefCounted
-## Zamki-boty (#26, #230, #433, #608, #966): cele Wypraw ze Strażnicy, zanim będzie wielu graczy. 20 zamków na każdą
-## epokę (I–V, razem 100). Zamki 0–19 to epoka I, 20–39 epoka II, 40–59 epoka III, 60–79 epoka IV, 80–99 epoka V. Lista jest
+## Zamki-boty (#26, #230, #433, #608, #966, #1092): cele Wypraw ze Strażnicy, zanim będzie wielu graczy. 20 zamków na każdą
+## epokę (I–VI, razem 120). Zamki 0–19 to epoka I, 20–39 epoka II, 40–59 epoka III, 60–79 epoka IV, 80–99 epoka V, 100–119
+## epoka VI. Lista jest
 ## wspólna dla wszystkich graczy (seed z numeru zamku, nie ze świata gracza) i leży w bazie (`bot_castles`).
 ## Trudność rośnie z rangą w epoce: poziom budynków, wieże, wał zamiast palisady w co drugim
 ## z pierwszych 10 zamków, zewnętrzny wał, budynki rekrutacji i załoga z coraz większej liczby klas.
@@ -13,14 +14,16 @@ extends RefCounted
 ## obrony), a jej załoga to tło z garnizonu epoki III i dokładane z rangą jednostki epoki IV. Epoka V (#966) jak IV
 ## na poziomach 21–25 (mur to Kurtyna ziemna), z Bastionami na pierścieniu (`bastions_of`) i załogą z tła epoki IV
 ## i jednostek epoki V. Od V.2 ma Drogę krytą przed fosą z Muszkieterami, a od V.3 Rawelin (#1306).
+## Epoka VI (#1092, ADR 0236) ma to wszystko od pierwszego zamku, na poziomach 26–30, a do tego Stok, Kazamaty, Forty
+## zewnętrzne i Reduty, które strzelają z dział, bo załoga ma O11 (`defender_techs`).
 ## Po ataku zamek wraca do pełnego stanu (jest generowany od nowa), więc nowy gracz zawsze ma kogo
 ## zaatakować. Wszystkie liczby TYMCZASOWE, do balansu.
 @warning_ignore_start("integer_division")
 
 ## Zamki na epokę.
 const COUNT_PER_AGE := 20
-## Epoki z zamkami-botami (I–V).
-const AGES := 5
+## Epoki z zamkami-botami (I–VI).
+const AGES := 6
 const COUNT := COUNT_PER_AGE * AGES
 ## Od tej siły konstrukcji zamek ma zewnętrzny pierścień wału przed palisadą.
 const OUTER_WALL_FROM := 10
@@ -36,11 +39,16 @@ const AGE_III_BASE_RANK := 10
 const AGE_IV_BASE_RANK := 10
 ## Tło załogi epoki V: garnizon zamku epoki IV o tej randze (#966).
 const AGE_V_BASE_RANK := 10
+## Tło załogi epoki VI: garnizon zamku epoki V o tej randze (#1092).
+const AGE_VI_BASE_RANK := 10
 ## Od tej rangi zamek epoki III ma Fosę wodną w przejściu zewnętrznego wału przed bramą (#433).
 const WATER_MOAT_FROM_RANK := 10
 ## Od tej rangi zamek epoki V ma Drogę krytą przed fosą (V.2) i Rawelin przed kurtyną (V.3) (#1306, ADR 0211).
 const COVERED_WAY_FROM_RANK := 4
 const RAVELIN_FROM_RANK := 8
+## Badania załogi zamków epoki VI (#1092): O11 daje działo Reducie. Boty nie mają Prochowni, więc działa Bastionów, Kazamat,
+## Rawelinu i Fortów milczą.
+const AGE_VI_TECHS: Array[String] = ["O11"]
 const ROMAN: Array[String] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 const NAMES: Array[String] = [
 	# epoka I
@@ -68,6 +76,11 @@ const NAMES: Array[String] = [
 	"Twierdza Bastionowa", "Fort Muszkieterów", "Reduta Wschodnia", "Cytadela nad Rzeką", "Fort Saperów",
 	"Twierdza Gwardii", "Kurtynowa Warownia", "Fort Strzelców", "Cytadela Hetmańska", "Reduta Królewska",
 	"Twierdza Prochowa", "Fort Pięciu Bastionów", "Cytadela Graniczna", "Twierdza Marszałkowska", "Cytadela Koronna",
+	# epoka VI
+	"Zielony Stok", "Luneta Północna", "Bateria nad Groblą", "Fort Woltyżerów", "Kamienna Kazamata",
+	"Luneta Leśna", "Fort Fizylierów", "Bateria Haubic", "Cztery Reduty", "Fort Grenadierów",
+	"Wapienna Twierdza", "Luneta Ułańska", "Bateria Wschodnia", "Fort Kirasjerów", "Twierdza Dwunastu Dział",
+	"Granatowy Sztandar", "Pierścień Fortów", "Cytadela Sztabowa", "Twierdza Cesarska", "Wielka Cytadela",
 ]
 
 const K := BuildingTypes.Kind
@@ -104,7 +117,7 @@ static func age_name(age: int) -> String:
 
 
 ## Siła konstrukcji zamku `i` (0–19): poziom budynków, wieże, wały i budynki rekrutacji. W epoce I
-## to ranga, w epoce II od połowy krzywej: 11 + ranga/2, najwyżej 19. W epokach III–V zawsze 19 (#433, #608, #966).
+## to ranga, w epoce II od połowy krzywej: 11 + ranga/2, najwyżej 19. W epokach III–VI zawsze 19 (#433, #608, #966, #1092).
 static func structure_of(i: int) -> int:
 	match age_of(i):
 		0:
@@ -116,32 +129,45 @@ static func structure_of(i: int) -> int:
 
 ## Poziom budynków zamku `i` (narastająco): w epokach I–II z siły konstrukcji (`level_of`, 1–5),
 ## w epoce III 11 + ranga/4, czyli 11–15 (kamień, ADR 0026), w epoce IV 16 + ranga/4, czyli 16–20 (#608), w epoce V
-## 21 + ranga/4, czyli 21–25 (#966).
+## 21 + ranga/4, czyli 21–25 (#966), w epoce VI 26 + ranga/4, czyli 26–30 (#1092).
 static func building_level(i: int) -> int:
 	if age_of(i) < 2:
 		return level_of(structure_of(i))
 	return Ages.total_level(age_of(i), 1 + rank_of(i) / 4)
 
 
-## Czy zamek `i` ma Fosę wodną przed bramą (epoka III od rangi WATER_MOAT_FROM_RANK, epoki IV–V każdy zamek).
+## Czy zamek `i` ma Fosę wodną przed bramą (epoka III od rangi WATER_MOAT_FROM_RANK, epoki IV–VI każdy zamek).
 static func has_water_moat(i: int) -> bool:
 	return age_of(i) >= 3 or (age_of(i) == 2 and rank_of(i) >= WATER_MOAT_FROM_RANK)
 
 
 ## Bastiony na wewnętrznym pierścieniu zamku `i` (#966): tyle, ile limit gracza przy poziomie zamku
-## (BuildConfig.count_limit: 2 na V.1, 6 na V.5), przed epoką V żadnego. Układ: BotCastle.generate.
+## (BuildConfig.count_limit: 2 na V.1, 6 od V.5), przed epoką V żadnego. Układ: BotCastle.generate.
 static func bastions_of(i: int) -> int:
 	return maxi(0, BuildConfig.count_limit(K.BASTION, building_level(i)))
 
 
-## Czy zamek `i` ma Drogę krytą przed fosą (#1306): epoka V od rangi COVERED_WAY_FROM_RANK.
+## Czy zamek `i` ma Drogę krytą przed fosą (#1306): epoka V od rangi COVERED_WAY_FROM_RANK, epoka VI każdy zamek.
 static func has_covered_way(i: int) -> bool:
-	return age_of(i) == 4 and rank_of(i) >= COVERED_WAY_FROM_RANK
+	return has_age_six_works(i) or (age_of(i) == 4 and rank_of(i) >= COVERED_WAY_FROM_RANK)
 
 
-## Czy zamek `i` ma Rawelin (#1306): epoka V od rangi RAVELIN_FROM_RANK.
+## Czy zamek `i` ma Rawelin (#1306): epoka V od rangi RAVELIN_FROM_RANK, epoka VI każdy zamek.
 static func has_ravelin(i: int) -> bool:
-	return age_of(i) == 4 and rank_of(i) >= RAVELIN_FROM_RANK
+	return has_age_six_works(i) or (age_of(i) == 4 and rank_of(i) >= RAVELIN_FROM_RANK)
+
+
+## Czy zamek `i` ma dzieła epoki VI (#1092): Stok, Kazamaty, Forty zewnętrzne i Reduty.
+static func has_age_six_works(i: int) -> bool:
+	return age_of(i) >= 5
+
+
+## Badania załogi zamku `i`, które działają w bitwie (BotBattle.create); przed epoką VI żadne.
+static func defender_techs(i: int) -> Array[String]:
+	var out: Array[String] = []
+	if has_age_six_works(i):
+		out.assign(AGE_VI_TECHS)
+	return out
 
 
 ## Umocnienie wewnętrznego pierścienia przy sile `s`: 1, 3, 5, 7 i 9 to grody na wale ziemnym, reszta
@@ -179,7 +205,8 @@ static func recruit_buildings(s: int) -> Array[int]:
 ## z piechoty epoki I (garnizon rangi AGE_II_BASE_RANK) i z rangą dokłada jednostki epoki II. Epoka III
 ## ma tło z garnizonu epoki II rangi AGE_III_BASE_RANK i dokłada jednostki epoki III (#433). Epoka IV ma tło
 ## z garnizonu epoki III rangi AGE_IV_BASE_RANK i dokłada Draba, Hakownika i Pikiniera (#608). Epoka V ma tło
-## z garnizonu epoki IV rangi AGE_V_BASE_RANK i dokłada Hajduka, Muszkietera, Gwardzistę i Strzelca wyborowego (#966).
+## z garnizonu epoki IV rangi AGE_V_BASE_RANK i dokłada Hajduka, Muszkietera, Gwardzistę i Strzelca wyborowego (#966). Epoka VI ma tło
+## z garnizonu epoki V rangi AGE_VI_BASE_RANK i dokłada Woltyżera, Fizyliera, Grenadiera i Kirasjera (#1092).
 static func defenders(i: int) -> Array:
 	match age_of(i):
 		0:
@@ -190,8 +217,19 @@ static func defenders(i: int) -> Array:
 			return _age_three_defenders(rank_of(i))
 		3:
 			return _age_four_defenders(rank_of(i))
-	var out := _age_four_defenders(AGE_V_BASE_RANK)
+		4:
+			return _age_five_defenders(rank_of(i))
+	var out := _age_five_defenders(AGE_VI_BASE_RANK)
 	_add_rows(out, rank_of(i), [
+		[U.VOLTIGEUR, 0, 4, 14], [U.FUSILIER, 3, 1, 14], [U.GRENADIER, 6, -3, 14], [U.CUIRASSIER, 10, -8, 11],
+	])
+	return out
+
+
+## Załoga epoki V przy randze `r`: tło z epoki IV i jednostki epoki V.
+static func _age_five_defenders(r: int) -> Array:
+	var out := _age_four_defenders(AGE_V_BASE_RANK)
+	_add_rows(out, r, [
 		[U.HAJDUK, 0, 4, 14], [U.MUSKETEER, 3, 1, 14], [U.GUARDSMAN, 6, -3, 14], [U.SHARPSHOOTER, 10, -8, 11],
 	])
 	return out
@@ -255,8 +293,9 @@ static func defender_count(i: int) -> int:
 
 static func generate(i: int) -> BotCastle:
 	var bot := BotCastle.generate(seed_of(i), structure_of(i), building_level(i), has_water_moat(i), bastions_of(i),
-			has_covered_way(i), has_ravelin(i))
+			has_covered_way(i), has_ravelin(i), has_age_six_works(i))
 	bot.index = i
+	bot.techs = defender_techs(i)
 	bot.defenders = defenders(i)
 	bot.man_covered_way(U.MUSKETEER)
 	return bot

@@ -35,7 +35,7 @@ kamieniami milowymi.
   połowę przyrostu ponad L5. Migracja `age_two_balance`; przy wydaniu klienta `min_code` od razu.
 - **Wersja symulacji** (#382 / [[ADR/0008-wersja-symulacji-ataku-z-klienta|ADR 0008]]): atak z
   `sim_version` z telefonu; pack na VPS przed APK.
-- **Wyprawa:** 20 zamków-botów na każdą epokę I–V (#385, #433, #608, #966; test #394); boty epoki V mają Bastiony ([[ADR/0141-boty-epoki-v-z-bastionami-i-fale-z-prochem|ADR 0141]]), od zamku 85 Drogę krytą z Muszkieterami, a od 89 Rawelin (#1306, [[ADR/0211-boty-epoki-v-droga-kryta-i-rawelin|ADR 0211]]).
+- **Wyprawa:** 20 zamków-botów na każdą epokę I–VI (#385, #433, #608, #966, #1092; test #394); boty epoki V mają Bastiony ([[ADR/0141-boty-epoki-v-z-bastionami-i-fale-z-prochem|ADR 0141]]), od zamku 85 Drogę krytą z Muszkieterami, a od 89 Rawelin (#1306, [[ADR/0211-boty-epoki-v-droga-kryta-i-rawelin|ADR 0211]]); boty epoki VI mają też Stok, Kazamaty, Forty i strzelające Reduty ([[ADR/0236-boty-epoki-vi-i-fale-z-artyleria|ADR 0236]]), a gracz zobaczy je po otwarciu epoki VI.
 - **Dobór PvP tylko w tej samej epoce** (#395 / #383 /
   [[ADR/0010-dobor-pvp-tylko-w-tej-samej-epoce|ADR 0010]]).
 - **Młyn** (#396 / #388 / [[ADR/0011-budynki-epoki-ii-od-poziomu-6|ADR 0011]]): G5, start od

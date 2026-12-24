@@ -4,16 +4,16 @@ extends RefCounted
 ## w pierścieniu palisady albo wału (BotRoster.inner_wall_of) z bramą od strony drogi, wieże, budynki gospodarcze i rekrutacji poza
 ## pierścieniem, od siły 10 zewnętrzny wał, oraz załoga. `strength` (siła konstrukcji 0–19,
 ## BotRoster.structure_of) wybiera wszystko z BotRoster; BotRoster.generate podmienia załogę na
-## załogę zamku z listy (epoki II–V), a w epokach III–V podaje też poziom budynków (11–25) i Fosę wodną
-## przed bramą (#433, #608), a w epoce V Bastiony na pierścieniu (#966), Drogę krytą przed fosą i Rawelin (#1306). Ten sam seed i siła dają zawsze ten sam
-## zamek. Liczby TYMCZASOWE.
+## załogę zamku z listy (epoki II–VI), a w epokach III–VI podaje też poziom budynków (11–30) i Fosę wodną
+## przed bramą (#433, #608), od epoki V Bastiony na pierścieniu (#966), Drogę krytą przed fosą i Rawelin (#1306), a w epoce VI
+## Stok, Kazamaty, Forty zewnętrzne i Reduty (#1092). Ten sam seed i siła dają zawsze ten sam zamek. Liczby TYMCZASOWE.
 
 const K := BuildingTypes.Kind
 const U := UnitTypes.Unit
 
 var seed_value := 0
 var strength := 0
-## Numer zamku na liście BotRoster (0–99).
+## Numer zamku na liście BotRoster (0–119).
 var index := 0
 var grid: BuildGrid
 ## Id donżonu: cel ataku.
@@ -30,6 +30,8 @@ var defenders: Array = []
 var orders: Array[DefensePlan.Order] = []
 ## Kratki Drogi krytej przed fosą, od lewej (#1306); puste w zamkach bez niej.
 var covered_way: Array[Vector2i] = []
+## Badania załogi, które działają w bitwie (#1092, BotRoster.defender_techs); puste przed epoką VI.
+var techs: Array[String] = []
 
 
 ## Seed zamku numer `index` dla gracza z `world_seed` (inny niż seed jego zamku i fal PvE).
@@ -42,9 +44,12 @@ static func seed_for(world_seed: int, index: int) -> int:
 ## `level` < 1: poziom z siły (BotRoster.level_of). `water_moat`: Fosa wodna w przejściu zewnętrznego wału
 ## na wprost bramy (Taran jej nie przejedzie, ADR 0037). `bastions`: Bastiony na wewnętrznym pierścieniu (#966,
 ## `_place_bastions`). `with_covered_way`: Droga kryta tuż przed fosą (#1306), `with_ravelin`: Rawelin przed kurtyną z boku bez
-## bramy (`_place_ravelin`). Oba stają przed wieżami i gospodarstwami, które szukają potem wolnego miejsca.
+## bramy (`_place_ravelin`). `age_six_works`: dzieła epoki VI (#1092): Kazamaty (`_place_casemates`), Stok przed Drogą krytą,
+## Forty zewnętrzne i Reduty (`_place_outworks`). Wszystkie stają przed wieżami i gospodarstwami, które szukają potem wolnego
+## miejsca.
 static func generate(seed_value: int, strength: int = 0, level: int = 0, water_moat: bool = false,
-		bastions: int = 0, with_covered_way: bool = false, with_ravelin: bool = false) -> BotCastle:
+		bastions: int = 0, with_covered_way: bool = false, with_ravelin: bool = false,
+		age_six_works: bool = false) -> BotCastle:
 	var bot := BotCastle.new()
 	bot.seed_value = seed_value
 	bot.strength = maxi(0, strength)
@@ -67,14 +72,24 @@ static func generate(seed_value: int, strength: int = 0, level: int = 0, water_m
 		# zewnętrzny wał 2 kratki dalej, z przejściem na wprost bramy
 		var outer := ring.grow(2)
 		_place_ring(grid, outer, level, bot.spawn, K.RAMPART, false, gx)
+		var gate_up := bot.spawn.y < outer.get_center().y
+		if age_six_works:
+			_place_casemates(grid, outer, level, gate_up)
 		if water_moat:
-			var gate_y := outer.position.y if bot.spawn.y < outer.get_center().y else outer.end.y - 1
+			var gate_y := outer.position.y if gate_up else outer.end.y - 1
+			var out := -1 if gate_up else 1
 			for x in range(gx, gx + 3):
 				grid.place_on_any_ground(Rect2i(x, gate_y, 1, 1), K.WATER_MOAT, level)
 			if with_covered_way:
-				bot._place_covered_way(gx, gate_y + (-1 if gate_y == outer.position.y else 1), level)
+				bot._place_covered_way(gx, gate_y + out, level)
+			if age_six_works:
+				# Stok na wprost bramy, tuż przed Drogą krytą, także na drodze
+				for x in range(gx, gx + 3):
+					grid.place_on_any_ground(Rect2i(x, gate_y + 2 * out, 1, 1), K.GLACIS, level)
 		if with_ravelin:
 			_place_ravelin(grid, outer, level, bot.spawn)
+		if age_six_works:
+			_place_outworks(grid, outer, level, gate_up)
 	for i in BotRoster.towers_of(bot.strength):
 		grid.place(grid.spot_around(ring, K.TOWER, 3), K.TOWER, level)
 	var kinds: Array[int] = [K.LUMBER_HUT, K.HUNTER, K.LUMBER_HUT]
@@ -159,6 +174,49 @@ static func _place_ravelin(grid: BuildGrid, outer: Rect2i, level: int, spawn: Ve
 	for side: Array in sides:
 		for shift: int in [0, 1, -1, 2, -2, 3, -3]:
 			if grid.place(Rect2i((side[0] as Vector2i) + (side[1] as Vector2i) * shift, Vector2i(2, 2)), K.RAVELIN, level) != 0:
+				return
+
+
+## Kazamaty 2×2 (#1092) na narożnikach zewnętrznego wału `outer`: tyle, ile limit gracza na tym poziomie, najwyżej cztery,
+## najpierw od strony bramy. Wystają na zewnątrz jak Bastion i zastępują odcinek w rogu. Narożnik na drodze, wodzie albo za
+## krawędzią mapy zostaje wałem, a Kazamata idzie na następny.
+static func _place_casemates(grid: BuildGrid, outer: Rect2i, level: int, gate_up: bool) -> void:
+	var top := outer.position.y - 1
+	var bottom := outer.end.y - 1
+	var left := BuildConfig.count_limit(K.CASEMATE, level)
+	for y: int in [top, bottom] if gate_up else [bottom, top]:
+		for x: int in [outer.position.x - 1, outer.end.x - 1]:
+			if left > 0 and grid.place(Rect2i(x, y, 2, 2), K.CASEMATE, level) != 0:
+				left -= 1
+
+
+## Forty zewnętrzne i Reduty 2×2 (#1092) w polu przed zewnętrznym wałem `outer`, po tyle, ile limit gracza na tym poziomie.
+## Forty stoją po obu stronach wejścia, a trzeci na tyłach; Reduty na bokach, a trzecia na tyłach. Gdy dzieło nie mieści się
+## na swoim miejscu, szuka go wzdłuż boku i trochę bliżej albo dalej od wału; bez miejsca nie powstaje.
+static func _place_outworks(grid: BuildGrid, outer: Rect2i, level: int, gate_up: bool) -> void:
+	var front := Vector2i(0, -1) if gate_up else Vector2i(0, 1)
+	var x0 := outer.position.x + 1
+	var x1 := outer.end.x - 3
+	@warning_ignore("integer_division")
+	var mid := outer.position + outer.size / 2 - Vector2i.ONE
+	var fort_spots: Array = [[front, x0], [front, x1], [-front, x0]]
+	var redoubt_spots: Array = [[Vector2i.LEFT, mid.y + 4 * front.y], [Vector2i.RIGHT, mid.y + 4 * front.y], [-front, x1]]
+	for i in BuildConfig.count_limit(K.LUNETTE, level):
+		_place_outwork(grid, outer, K.LUNETTE, level, fort_spots[i][0] as Vector2i, int(fort_spots[i][1]))
+	for i in BuildConfig.count_limit(K.REDOUBT, level):
+		_place_outwork(grid, outer, K.REDOUBT, level, redoubt_spots[i][0] as Vector2i, int(redoubt_spots[i][1]))
+
+
+## Jedno dzieło `kind` po stronie `side` prostokąta `outer`, od współrzędnej `along` wzdłuż boku (_place_outworks).
+static func _place_outwork(grid: BuildGrid, outer: Rect2i, kind: int, level: int, side: Vector2i, along: int) -> void:
+	for gap: int in [3, 4, 2, 5]:
+		for shift: int in [0, 1, -1, 2, -2, 3, -3, 4, -4]:
+			var at := Vector2i(along + shift, along + shift)
+			if side.x != 0:
+				at.x = outer.position.x - gap - 2 if side.x < 0 else outer.end.x + gap
+			else:
+				at.y = outer.position.y - gap - 2 if side.y < 0 else outer.end.y + gap
+			if grid.place(Rect2i(at, Vector2i(2, 2)), kind, level) != 0:
 				return
 
 

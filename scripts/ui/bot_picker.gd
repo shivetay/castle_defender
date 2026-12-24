@@ -17,6 +17,8 @@ const TITLE := "Kampania"
 const COLS := 5
 const TAB_W := 18
 const TAB_H := 12
+## Odstęp zakładek epok: sześć mieści się obok wstęgi z tytułem w 320 px (#1092).
+const TAB_GAP := 2
 const TILE_H := 14
 const GAP := 3
 ## Górna krawędź panelu: zakładki stoją na niej, wstęga z tytułem wystaje nad nią.
@@ -115,7 +117,7 @@ static func tab_rects(right: float, player_age: int = BotRoster.AGES - 1) -> Arr
 	var out: Array[Rect2] = []
 	var n := clampi(player_age, 0, BotRoster.AGES - 1) + 1
 	for age in n:
-		var x := right - PixelUi.PANEL_BORDER - (n - age) * (TAB_W + GAP) + GAP
+		var x := right - PixelUi.PANEL_BORDER - (n - age) * (TAB_W + TAB_GAP) + TAB_GAP
 		out.append(Rect2(x, PANEL_TOP - TAB_H, TAB_W, TAB_H))
 	return out
 
