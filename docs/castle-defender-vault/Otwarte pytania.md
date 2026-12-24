@@ -5,6 +5,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 ## Ustalone
 
 - Większa mapa (24.12.2026, #1364): 72×72 z pasem 4 kratek bez zabudowy między zamkiem a obozem, w pierwszym wydaniu po 0.30.0, naraz dla PvP, botów i fal PvE; limit bitwy 188 s zamiast 180 s tylko wtedy, gdy pomiar pokaże spadek wygranych atakującego. [[ADR/0240-pas-bez-zabudowy-wokol-mapy|ADR 0240]].
+- Władcy Mieszko I i Jan III (24.12.2026, #270): druga para płatnych władców ze stylem, z imionami; Mieszko wzmacnia piechotę w obronie i osłabia morale ataku, Jan chroni konnicę w ataku przed strzałami i osłabia ciężką piechotę; po 4 nazwy jednostek, Dwór jako „Palatium” i „Pałac”, ostrokół zostaje (liczby tymczasowe). [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]].
 - Generałowie epoki VI (24.12.2026, #117): zwykli Marszałek (tempo ataku +10%, +10 morale, bez dodatkowego oddziału) i Komendant twierdzy, ze sklepu za złoto z gry Generał artylerii i Pułkownik gwardii; perk Sztab to +5% obrażeń jednostek strony zamiast aury (liczby tymczasowe). [[ADR/0239-generalowie-epoki-vi-i-perk-sztab|ADR 0239]].
 - Wojsko epoki VI (24.12.2026, #794): Intendentura skraca każde szkolenie o 30%, Ordre de bataille daje +1 oddział w każdej fali, a Chirurgia polowa zwraca 50% rannych bez sumowania ze Szpitalem (liczby tymczasowe). [[ADR/0237-chirurgia-ordre-de-bataille-i-intendentura|ADR 0237]].
 - Boty epoki VI i fale z artylerią (24.12.2026, #1092): zamki 101–120 na poziomach 26–30 mają od pierwszego 6 Bastionów, Fosę wodną, Drogę krytą, Rawelin i Stok, a z poziomem 2–4 Kazamaty oraz po 1–3 Forty i Reduty; załoga ma O11, ale bez Prochowni strzelają tylko Reduty; fala epoki VI ma Działo 12-funtowe i Haubicę, a w nagrodzie saletrę (liczby tymczasowe). [[ADR/0236-boty-epoki-vi-i-fale-z-artyleria|ADR 0236]].
@@ -172,6 +173,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
+- Ceny czterech ofert Mieszka I i Jana III w Google Play, w tym niższa cena drugiego portretu (#270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): do ustalenia przed sprzedażą.
 - Cena Jarla i Konunga w Google Play (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]): do ustalenia przed sprzedażą.
 - [ ] Łup złota z PvP i jego limity: [[Ekonomia i złoto]].
 
