@@ -1143,7 +1143,7 @@ func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
 		want = state.castle
 	elif not state.chosen.is_empty():
 		want = state.chosen
-	elif (state.season > 0 and Rulers.is_seasonal(identity.ruler)) or Rulers.is_viking(identity.ruler):
+	elif (state.season > 0 and Rulers.is_seasonal(identity.ruler)) or Rulers.is_castle_ruler(identity.ruler):
 		want = Rulers.DEFAULT
 	if want != identity.ruler:
 		_set_ruler(want, true)
@@ -1184,7 +1184,7 @@ func _on_ruler_prefs(order: Array[String]) -> void:
 
 
 ## Wybór na ekranie „Nowy sezon” albo po „Zacznij od nowa”. Bez sieci sezon zaczyna się bez wyboru, a władcę gracz
-## wybierze potem w panelu władcy; wikinga potem wybrać się nie da, więc ekran zostaje z komunikatem (#1212).
+## wybierze potem w panelu władcy; władcy ze stylem potem wybrać się nie da, więc ekran zostaje z komunikatem (#1212).
 func _on_new_season_ruler(ruler: String) -> void:
 	if net.choose_ruler(ruler):
 		return
@@ -4695,7 +4695,7 @@ func _on_new_game() -> void:
 
 
 ## Odpowiedź serwera na reset zamku (#560): zgoda zaczyna grę od nowa, odmowa zostawia zapis z komunikatem.
-## Przed nowym zamkiem gra sprawdza, czy gracz ma wikinga do wyboru (#1212).
+## Przed nowym zamkiem gra sprawdza, czy gracz ma władcę ze stylem do wyboru (#1212, #1351).
 func _on_castle_reset_done(error: String) -> void:
 	if not error.is_empty():
 		settings_panel.show_reset_error(SettingsPanel.reset_message(error))
@@ -4705,7 +4705,7 @@ func _on_castle_reset_done(error: String) -> void:
 		_choose_new_castle()
 
 
-## Nowy zamek po „Zacznij od nowa”: gracz z wikingiem najpierw wybiera władcę, inni zaczynają od razu. Nieudane
+## Nowy zamek po „Zacznij od nowa”: gracz z władcą ze stylem najpierw wybiera, inni zaczynają od razu. Nieudane
 ## pobranie zostawia ostatni znany stan władców.
 func _choose_new_castle() -> void:
 	_new_castle_wait = false
@@ -5292,7 +5292,7 @@ func _open_treasury() -> void:
 	hud.message = Lang.t(TreasuryPanel.TITLE)
 
 
-## Władcy w Skarbcu: Kasztelan, odblokowani w drafcie (w kolejności Rulers.SEASONAL) i posiadani wikingowie.
+## Władcy w Skarbcu: Kasztelan, odblokowani w drafcie (w kolejności Rulers.SEASONAL) i posiadani władcy ze stylem.
 func _treasury_rulers() -> Array[String]:
 	var out: Array[String] = [Rulers.DEFAULT]
 	var state: RulerNet.State = net.rulers if net != null else null

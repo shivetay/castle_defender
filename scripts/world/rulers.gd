@@ -11,7 +11,9 @@ extends RefCounted
 ## w produkcji (Economy.rates) i w czasie budowy (BuildQueue). Te same liczby liczy serwer (migracja `*_ruler_innate_perks.sql`).
 ## Wikingowie (#270, ADR 0192): Jarl i Konung, władcy na jeden zamek. Gracz wybiera ich tylko przy nowym zamku, gdy ma
 ## ich na serwerze (RulerNet.State.vikings). Perki (#1213) działają w bitwie na klasy jednostek, więc we wszystkich epokach.
-## Mur stawiają dopiero od epoki III (`forbids`); serwer odrzuca zapis z ostrokołem (migracja `*_viking_perks.sql`).
+## Wikingowie mur stawiają dopiero od epoki III (`forbids`); serwer odrzuca zapis z ostrokołem (migracja `*_viking_perks.sql`).
+## Mieszko I i Jan III (#1351, ADR 0238): zakup, wybór i cofnięcie jak u wikingów (`CASTLE_RULERS`), ale z ostrokołem.
+## Perki dochodzą w #1353, do tego czasu grają jak Kasztelan.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -28,6 +30,11 @@ const KONUNG := "konung"
 ## Wikingowie w kolejności z katalogu (jak `private.viking_ruler_ids` na serwerze).
 const VIKINGS: Array[String] = [JARL, KONUNG]
 
+const MIESZKO := "mieszko"
+const JAN := "jan"
+## Władcy ze stylem na jeden zamek w kolejności z katalogu (jak `private.castle_ruler_ids` na serwerze).
+const CASTLE_RULERS: Array[String] = [JARL, KONUNG, MIESZKO, JAN]
+
 ## Nazwy władców w UI.
 const NAMES := {
 	DEFAULT: "Kasztelan",
@@ -37,6 +44,8 @@ const NAMES := {
 	WODZ: "Wódz",
 	JARL: "Jarl",
 	KONUNG: "Konung",
+	MIESZKO: "Mieszko I",
+	JAN: "Jan III",
 }
 
 ## Perk wrodzony władcy (#308): plus i minus jedną linią albo pusty napis. Domyślny władca nie ma żadnego.
@@ -99,6 +108,11 @@ static func is_seasonal(id: String) -> bool:
 
 static func is_viking(id: String) -> bool:
 	return VIKINGS.has(id)
+
+
+## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I i Jan III).
+static func is_castle_ruler(id: String) -> bool:
+	return CASTLE_RULERS.has(id)
 
 
 static func is_known(id: String) -> bool:

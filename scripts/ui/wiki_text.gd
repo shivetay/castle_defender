@@ -147,7 +147,7 @@ const RULER_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz wikinga za pieni�
 
 
 ## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
-## (`vikings`) albo może go kupić (`sold`, #1217).
+## (wśród posiadanych władców ze stylem `vikings`) albo może go kupić (`sold`, #1217).
 static func entries(section: int, vikings: Array[String] = [], sold: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
@@ -156,7 +156,7 @@ static func entries(section: int, vikings: Array[String] = [], sold: Array[Strin
 			return building_entries()
 		Section.CLASSES:
 			var out := class_entries()
-			if not vikings.is_empty() or not sold.is_empty():
+			if vikings.any(Rulers.is_viking) or not sold.is_empty():
 				out.append(viking_entry(vikings, sold))
 			return out
 		Section.GOODS:

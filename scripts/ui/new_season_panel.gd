@@ -94,9 +94,9 @@ func wants_choice() -> bool:
 	return rulers != null and rulers.can_choose()
 
 
-## Czy zaznaczony władca wymaga zgody serwera: bez sieci nie da się zacząć z wikingiem ani porzucić już wybranego.
+## Czy zaznaczony władca wymaga zgody serwera: bez sieci nie da się zacząć z władcą ze stylem ani porzucić już wybranego.
 func needs_server() -> bool:
-	return Rulers.is_viking(selected) or (rulers != null and not rulers.castle.is_empty())
+	return Rulers.is_castle_ruler(selected) or (rulers != null and not rulers.castle.is_empty())
 
 
 ## Czy na końcu jest strona „Wygląd władcy”: gracz ma zestaw portretu albo ozdobę.
