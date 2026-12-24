@@ -1,6 +1,11 @@
 # ADR 0238: Władcy Mieszko I i Jan III: polski styl, perki „Cedynia” i „Odsiecz”, imiona postaci historycznych
 
 - **Status:** przyjęty
+- **Uściślenie (24.12.2026, #1357):** pkt 10. Każdy portret ma w Google Play dwa produkty: pełny (`ruler_mieszko_a`, `_b`,
+  `ruler_jan_a`, `_b`) i tańszy (`portrait_mieszko_a`, `_b`, `portrait_jan_a`, `_b`). W Targu są nadal cztery oferty, a
+  produkt wybiera serwer: tańszy dostaje każdy, kto ma już władcę. Znane i przyjęte: po zakupie obu portretów zwrot
+  droższego zostawia władcę za niższą cenę; chroni blokada po 3 zwrotach. Płatność w toku za jeden portret wstrzymuje
+  zakup drugiego u tego samego władcy. Po angielsku zostaje „Jan III”. Ceny nadal otwarte
 - **Data:** 2026-12-24
 - **Issue:** #270
 

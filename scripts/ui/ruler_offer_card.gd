@@ -1,10 +1,12 @@
 class_name RulerOfferCard
 extends RefCounted
-## Sprzedaż władcy za pieniądze w zakładce Władcy Targu (#1217, ADR 0192): kafelek (nazwa, portret z dekoracjami władcy,
+## Sprzedaż władcy za pieniądze w zakładce Władcy Targu (#1217, ADR 0192), a przy Mieszku i Janie jego portretu (#1357): kafelek (nazwa, portret z dekoracjami władcy,
 ## cena albo stan) i okno po dotknięciu (osada w jego stylu, plus i minus perka, trzy informacje przed zapłatą, przycisk
 ## z ceną). Układ i rysunek; stan i dotyk trzyma ShopPanel.
 
-const TILE := Vector2(96, 108)
+## Kafelki na stronie; dalsze strony przesuwa palec, jak listę ofert.
+const PER_PAGE := 4
+const TILE := Vector2(69, 108)
 const TILE_GAP := 4
 const TILE_TOP := 5
 const CREST_Y := 19
@@ -22,9 +24,13 @@ const INFO_Y := 103
 const INFO_STEP := 11
 const BUTTON := Vector2(74, 14)
 const BUTTON_Y := 140
-## Informacje przed zapłatą (ADR 0192, pkt 11).
+## Informacje przed zapłatą (ADR 0192, pkt 11): wiking, Mieszko albo Jan z pierwszym portretem i sam drugi portret.
 const INFO: Array[String] = ["Wybierasz go przy nowym zamku", "Epoki I-II: wał zamiast ostrokołu",
 		"Liczby premii mogą się zmienić"]
+const INFO_PORTRAIT: Array[String] = ["Wybierasz go przy nowym zamku", "Dostajesz władcę, ten portret i dekoracje",
+		"Liczby premii mogą się zmienić"]
+const INFO_SECOND: Array[String] = ["Masz już tego władcę, kupujesz sam portret", "Portret zmienia tylko wygląd",
+		"Założysz go na ekranie Wygląd władcy"]
 
 
 ## Kafelek `i`-ty z `count`, razem na środku pod zakładkami.
@@ -34,8 +40,8 @@ static func tile_rect(view: Vector2, i: int, count: int) -> Rect2:
 
 
 static func tile_button_rect(tile: Rect2) -> Rect2:
-	var size := Vector2(tile.size.x - 16, ShopPanel.BUTTON_H)
-	return Rect2(tile.position + Vector2(8, tile.size.y - size.y - 6), size)
+	var size := Vector2(tile.size.x - 6, ShopPanel.BUTTON_H)
+	return Rect2(tile.position + Vector2(3, tile.size.y - size.y - 6), size)
 
 
 static func window_rect(view: Vector2) -> Rect2:
@@ -58,22 +64,28 @@ static func perk_lines(ruler: String) -> PackedStringArray:
 	return PackedStringArray(["+ " + perk.get_slice(", ", 0), "- " + perk.get_slice(", ", 1)])
 
 
-## Tarcza władcy z zestawem i ozdobą, które dostaje się razem z nim.
-static func _draw_crest(ci: CanvasItem, at: Vector2, ruler: String) -> void:
+static func info_lines(o: ShopNet.Offer) -> Array[String]:
+	if Rulers.is_viking(o.ruler):
+		return INFO
+	return INFO_SECOND if o.ruler_owned else INFO_PORTRAIT
+
+
+## Tarcza władcy ze sprzedawanym portretem oraz zestawem i ozdobą, które dostaje się razem z władcą.
+static func _draw_crest(ci: CanvasItem, at: Vector2, o: ShopNet.Offer) -> void:
 	var crest := Rect2(at, RulerPanel.CREST_SIZE)
 	var age := PixelUi.theme_age
-	var i := Rulers.CASTLE_RULERS.find(ruler)
+	var i := Rulers.CASTLE_RULERS.find(o.ruler)
 	var set_id := PortraitSets.VIKING_FIRST + i
 	PortraitOrnaments.draw_under(ci, crest, PortraitOrnaments.RULER[i], ORNAMENT,
 			ORNAMENT_DROP, set_id, age)
 	PortraitSets.draw_shield(ci, crest, set_id, age)
-	ci.draw_texture_rect(PortraitSets.portrait_texture(ruler, set_id), RulerPanel.portrait_in(crest), false)
+	ci.draw_texture_rect(PortraitSets.portrait_texture(o.ruler, set_id, o.portrait), RulerPanel.portrait_in(crest), false)
 
 
 static func draw_tile(ci: CanvasItem, tile: Rect2, o: ShopNet.Offer, state: int, pressed: bool) -> void:
 	PixelUi.panel(ci, tile, PixelUi.theme_age, pressed)
 	PixelFont.draw_centered(ci, Rect2(tile.position + Vector2(0, 6), Vector2(tile.size.x, PixelFont.LINE)), o.name, Palette.INK)
-	_draw_crest(ci, tile.position + Vector2(floorf((tile.size.x - RulerPanel.CREST_SIZE.x) / 2.0), CREST_Y), o.ruler)
+	_draw_crest(ci, tile.position + Vector2(floorf((tile.size.x - RulerPanel.CREST_SIZE.x) / 2.0), CREST_Y), o)
 	_draw_price(ci, tile_button_rect(tile), o, state, pressed)
 
 
@@ -84,13 +96,14 @@ static func draw_window(ci: CanvasItem, view: Vector2, o: ShopNet.Offer, state: 
 	ci.draw_rect(picture.grow(1), Palette.SHADOW)
 	scene.draw(ci, picture.position, o.ruler)
 	var side := Rect2(box.position + Vector2(SIDE_X, PERK_Y), Vector2(box.size.x - SIDE_X - PixelUi.PANEL_BORDER, PixelFont.LINE))
-	_draw_crest(ci, Vector2(side.position.x + floorf((side.size.x - RulerPanel.CREST_SIZE.x) / 2.0), box.position.y + CREST_AT_Y), o.ruler)
+	_draw_crest(ci, Vector2(side.position.x + floorf((side.size.x - RulerPanel.CREST_SIZE.x) / 2.0), box.position.y + CREST_AT_Y), o)
 	var perk := perk_lines(o.ruler)
 	PixelFont.draw_centered(ci, side, perk[0], Palette.VALID)
 	side.position.y += PERK_STEP
 	PixelFont.draw_centered(ci, side, perk[1], Palette.ACCENT)
-	for i in INFO.size():
-		PixelFont.draw_text(ci, box.position + Vector2(SCENE_AT.x, INFO_Y + i * INFO_STEP), Lang.t(INFO[i]),
+	var info := info_lines(o)
+	for i in info.size():
+		PixelFont.draw_text(ci, box.position + Vector2(SCENE_AT.x, INFO_Y + i * INFO_STEP), Lang.t(info[i]),
 				Palette.INK if i == 0 else Palette.THATCH[2])
 	_draw_price(ci, buy_rect(view), o, state, pressed == ShopPanel.Target.CONFIRM_BUY)
 	Hud.paint_button(ci, cancel_rect(view), Lang.t(ShopPanel.CONFIRM_CANCEL_LABEL if state == ShopPanel.CardState.READY

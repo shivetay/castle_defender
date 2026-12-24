@@ -5763,7 +5763,7 @@ func _on_pay_login(o: ShopNet.Offer) -> void:
 
 
 ## Wynik zakupu. Złota telefon nie dolicza: przychodzi z najbliższym zapisem zamku (`loot_applied`), więc zapis idzie od razu.
-## Kupiony władca (#1217) przychodzi ze stanem władców, a dekoracja (#1069) ze stanem Skarbca.
+## Kupiony władca (#1217) przychodzi ze stanem władców, a portret (#1357) i dekoracje (#1069) ze Skarbca.
 func _on_purchase_settled(code: String, gold: int, own: bool, product: String) -> void:
 	var paid := code == "granted" or (code == "already" and own)
 	var ruler := BillingNet.ruler_of(product)
@@ -5781,6 +5781,7 @@ func _on_purchase_settled(code: String, gold: int, own: bool, product: String) -
 	if not ruler.is_empty():
 		if paid or code == "already":
 			net.load_rulers()
+			net.load_treasury()
 		return
 	if BillingNet.is_decoration(product):
 		if paid or code == "already":

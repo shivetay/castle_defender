@@ -1,13 +1,15 @@
 class_name BillingNet
 extends RefCounted
-## Zakupy złota, władców (#1217) i dekoracji (#1069, ADR 0241) w Google Play (#894, ADR 0116, ADR 0167): kontrakt Edge Function `purchase` (katalog, zgoda przed zapłatą,
+## Zakupy złota, władców (#1217, #1357) i dekoracji (#1069, ADR 0241) w Google Play (#894, ADR 0116, ADR 0167): kontrakt Edge Function `purchase` (katalog, zgoda przed zapłatą,
 ## potwierdzenie) i odpowiedzi wtyczki GodotGooglePlayBilling (ceny, zakupy). Złoto, władcę i dekorację przyznaje wyłącznie serwer po
 ## odczycie zakupu w Google: telefon podaje tylko ofertę i token. Treść z serwera i z wtyczki jest niezaufana.
 ## Tokenu zakupu nie logujemy.
 
 const PATH := "/functions/v1/purchase"
 const PRODUCT_MAX := 64
-## Produkt władcy: przedrostek i id z Rulers.VIKINGS (pilnuje tego serwer, `ruler_product`).
+## Produkt władcy: przedrostek i id z Rulers.VIKINGS, a przy Mieszku i Janie (#1357) jeszcze litera portretu
+## (`ruler_mieszko_a`). Tańszy produkt samego portretu dla posiadacza władcy ma przedrostek PORTRAIT_PRODUCT. Produkt
+## wybiera serwer (`private.offer_product`).
 const RULER_PRODUCT := "ruler_"
 ## Produkt Play na rodzaj dekoracji (jak `private.decoration_product`): element wybiera zgoda serwera.
 const DECORATION_PRODUCTS: Dictionary[String, String] = {
@@ -15,6 +17,8 @@ const DECORATION_PRODUCTS: Dictionary[String, String] = {
 	ShopNet.COSMETIC_ORNAMENT: "deco_ornament",
 	ShopNet.COSMETIC_FLAG: "deco_flag",
 }
+const PORTRAIT_PRODUCT := "portrait_"
+const PORTRAIT_LETTERS: Array[String] = ["a", "b"]
 const TOKEN_MAX := 1000
 const ACCOUNT_LENGTH := 64
 const MICROS := 1_000_000
@@ -64,6 +68,13 @@ const DECORATION_TEXT := {
 	"later": "Zakup przyjęty, dekoracja dotrze wkrótce",
 	"already_owned": "Masz już tę dekorację",
 	"purchase_pending": "Płatność za inną dekorację jest w toku",
+}
+## Komunikaty inne niż w TEXT, gdy kupowany jest sam portret (gracz ma już władcę).
+const PORTRAIT_TEXT := {
+	"pending": "Płatność w toku, portret dotrze po niej",
+	"later": "Zakup przyjęty, portret dotrze wkrótce",
+	"already_owned": "Posiadasz już ten portret",
+	"purchase_pending": "Płatność za portret jest w toku",
 }
 
 
@@ -115,13 +126,13 @@ class Catalog:
 				out.append(part)
 		return out
 
-	## Władcy na sprzedaż (z ceną z Google) w kolejności Rulers.VIKINGS.
+	## Władcy na sprzedaż (z ceną z Google) w kolejności Rulers.CASTLE_RULERS.
 	func rulers() -> Array[String]:
 		var sold: Array[String] = []
 		for g in priced_groups():
 			for o in g.offers:
 				sold.append(o.ruler)
-		return Rulers.VIKINGS.filter(func(id: String) -> bool: return sold.has(id))
+		return Rulers.CASTLE_RULERS.filter(func(id: String) -> bool: return sold.has(id))
 
 	## Paczka, władca albo dekoracja o kluczu `key` (Offer.pay_key).
 	func find(key: String) -> ShopNet.Offer:
@@ -211,10 +222,14 @@ static func offer_from(r: Dictionary) -> ShopNet.Offer:
 	return o
 
 
-## Oferta władcy (#1217): bez złota i limitu; produkt musi należeć do tego władcy.
+## Oferta władcy (#1217) albo jego portretu (#1357): bez złota i limitu; produkt musi należeć do tego władcy i portretu.
 static func _ruler_offer(o: ShopNet.Offer, r: Dictionary) -> ShopNet.Offer:
 	o.ruler = ruler_of(o.product)
 	if o.id <= 0 or o.ruler.is_empty() or o.ruler != r["ruler"]:
+		return null
+	o.portrait = portrait_of(o.product)
+	o.ruler_owned = o.product.begins_with(PORTRAIT_PRODUCT)
+	if not Rulers.is_viking(o.ruler) and ShopNet._int(r.get("portrait"), -1) != o.portrait:
 		return null
 	o.kind = ShopNet.Kind.COSMETIC
 	o.name = Rulers.ruler_name(o.ruler)
@@ -277,9 +292,8 @@ static func is_decoration(key: String) -> bool:
 
 ## Nazwa kupionej rzeczy z klucza `key`; sam produkt dekoracji (dokończony zakup) nie mówi, który to element.
 static func bought_name(key: String) -> String:
-	var ruler := ruler_of(key)
-	if not ruler.is_empty():
-		return Rulers.ruler_name(ruler)
+	if not ruler_of(key).is_empty():
+		return ruler_title(key)
 	if not is_decoration(key):
 		return ""
 	if key.contains(":"):
@@ -289,10 +303,26 @@ static func bought_name(key: String) -> String:
 	return Lang.t("dekoracja")
 
 
-## Władca sprzedawany jako `product` albo pusty tekst (złoto, nieznany produkt).
+## Władca sprzedawany jako `product` (sam, z portretem albo tylko jego portret) albo pusty tekst (złoto, nieznany produkt).
 static func ruler_of(product: String) -> String:
-	var id := product.trim_prefix(RULER_PRODUCT)
-	return id if product.begins_with(RULER_PRODUCT) and Rulers.is_viking(id) else ""
+	return product.get_slice("_", 1) if portrait_of(product) >= 0 else ""
+
+
+## Portret (wariant) z produktu Mieszka albo Jana: 0 przy produkcie wikinga, -1 przy innym.
+static func portrait_of(product: String) -> int:
+	var parts := product.split("_")
+	if parts.size() == 2 and parts[0] + "_" == RULER_PRODUCT and Rulers.is_viking(parts[1]):
+		return 0
+	if parts.size() != 3 or not parts[0] + "_" in [RULER_PRODUCT, PORTRAIT_PRODUCT] or not Rulers.is_castle_ruler(parts[1]) \
+			or Rulers.is_viking(parts[1]):
+		return -1
+	return PORTRAIT_LETTERS.find(parts[2])
+
+
+## Co gracz kupił jako `product`: nazwa władcy, a przy samym portrecie z dopiskiem.
+static func ruler_title(product: String) -> String:
+	var title := Rulers.ruler_name(ruler_of(product))
+	return Lang.t("%s, portret") % title if product.begins_with(PORTRAIT_PRODUCT) else title
 
 
 ## Zgoda serwera: {intent_id, product_id, account_id, gold} (`gold` 0 przy władcy i dekoracji) albo pusty słownik, gdy odpowiedź jest zła.
@@ -405,7 +435,7 @@ static func text(code: String, product: String = "") -> String:
 	var key := code.get_slice(":", 0)
 	var known := str(TEXT.get(key, "Zakup nieudany"))
 	if not ruler_of(product).is_empty():
-		known = str(RULER_TEXT.get(key, known))
+		known = str((PORTRAIT_TEXT if product.begins_with(PORTRAIT_PRODUCT) else RULER_TEXT).get(key, known))
 	elif is_decoration(product):
 		known = str(DECORATION_TEXT.get(key, known))
 	var out := Lang.t(known)

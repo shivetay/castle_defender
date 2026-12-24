@@ -70,7 +70,7 @@ select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, c
   'P0001', 'cosmetic_not_for_sale', 'za złoto go nie ma');
 select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, cosmetic_kind, cosmetic_item,
     play_product_id) select id, 1, 'Mieszko', 8, 'ruler', 2, 'ruler_mieszko' from public.shop_groups
-    where name = 'Test 1351'$$, 'P0001', 'cosmetic_not_for_sale', 'za pieniądze jeszcze też nie');
+    where name = 'Test 1351'$$, 'P0001', 'cosmetic_not_for_sale', 'samego władcy bez portretu za pieniądze też nie');
 
 -- ---- posiadanie i wybór ----
 set local role service_role;

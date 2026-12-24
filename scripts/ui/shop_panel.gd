@@ -893,12 +893,17 @@ func grid_mode() -> bool:
 	return not merchant and tab == Tab.DECOR
 
 
-## Władcy na kafelkach zakładki Władcy (#1217).
+## Władcy na kafelkach zakładki Władcy (#1217, #1357), wszystkie strony po kolei.
 func ruler_offers() -> Array[ShopNet.Offer]:
 	var out: Array[ShopNet.Offer] = []
 	for g in shown_groups():
 		out.append_array(g.offers)
 	return out
+
+
+## Władcy na widocznej stronie (`first`).
+func ruler_page() -> Array[ShopNet.Offer]:
+	return ruler_offers().slice(first * RulerOfferCard.PER_PAGE, (first + 1) * RulerOfferCard.PER_PAGE)
 
 
 ## Elementy podzakładki `s` (jak DecorShop.KINDS): za pieniądze z ceną z Google, a po nich za złoto ze wszystkich grup.
@@ -958,10 +963,10 @@ static func decor_label(state: int, o: ShopNet.Offer) -> String:
 	return button_label(state, o, 0)
 
 
-## Najdalsza pierwsza grupa albo, w siatce, pierwszy rząd.
+## Najdalsza pierwsza grupa albo, w siatce, pierwszy rząd, a w zakładce Władcy strona.
 func _max_first() -> int:
 	if tab == Tab.RULERS and not merchant:
-		return 0
+		return maxi(0, ceili(ruler_offers().size() / float(RulerOfferCard.PER_PAGE)) - 1)
 	if grid_mode():
 		return DecorShop.max_first(_view(), active_sub(), decor_offers(active_sub()).size())
 	return max_first(shown_groups().size(), _view().y)
@@ -1105,7 +1110,7 @@ func target_at(p: Vector2, view: Vector2) -> int:
 
 ## Cel w zakładce Władcy: cały kafelek.
 func _ruler_target(p: Vector2, view: Vector2) -> int:
-	var list := ruler_offers()
+	var list := ruler_page()
 	for i in list.size():
 		if RulerOfferCard.tile_rect(view, i, list.size()).has_point(p):
 			return Target.PAY - pay_offers().find(list[i])
@@ -1515,11 +1520,20 @@ func _draw_tabs(view: Vector2) -> void:
 			PixelIcons.draw_pin(self, at + Vector2(0, 1 if pressed else 0), true)
 
 
+## Strzałki dalszych grup, rzędów albo stron; listę przesuwa palec.
+func _draw_arrows(view: Vector2) -> void:
+	if first > 0:
+		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
+	if first < _max_first():
+		PixelUi.arrow(self, arrow_down_rect(view), Vector2i.DOWN, Palette.INK)
+
+
 func _draw_rulers(view: Vector2) -> void:
-	var list := ruler_offers()
+	var list := ruler_page()
 	for i in list.size():
 		RulerOfferCard.draw_tile(self, RulerOfferCard.tile_rect(view, i, list.size()), list[i], pay_state(list[i]),
 				_pressed == Target.PAY - pay_offers().find(list[i]))
+	_draw_arrows(view)
 
 
 func _draw_groups(view: Vector2) -> void:
@@ -1644,10 +1658,7 @@ func _draw_decor(view: Vector2) -> void:
 	else:
 		Hud.paint_button(self, button, decor_label(st, o), _pressed == _decor_button(o), true)
 	_tiles_waiting = DecorShop.draw_tiles(self, view, s, decor_offers(s), first, o, _pressed - Target.TILE)
-	if first > 0:
-		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
-	if first < _max_first():
-		PixelUi.arrow(self, arrow_down_rect(view), Vector2i.DOWN, Palette.INK)
+	_draw_arrows(view)
 
 
 ## Wiersz pod nazwą dla skrócenia i ×2: „-30 min”, „-25% min 15 min”, „×2 Dr 1 h”.
