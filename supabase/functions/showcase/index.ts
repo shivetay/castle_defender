@@ -13,6 +13,7 @@
 //   bez ozdoby (ozdoba nie ma domyślnej);
 // - `{"slot": "player_title", "title": 4}`: tytuł gracza (#1292, ADR 0208); `{"slot": "player_title", "hidden": true}`:
 //   bez tytułu (tytuł nie ma domyślnego). Miejsce `title` to dalej ukrycie tytułu ligi (ADR 0108).
+// - `{"slot": "variant", "variant": 1}`: drugi wygląd Mieszka I albo Jana III (#1352, ADR 0238); 0: pierwszy.
 // Serwer odrzuca nagrodę spoza kolekcji (`reward_not_owned`). Przepuszcza tylko znane pola. Bez id gracza w logach.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -33,6 +34,7 @@ const KEYS: Record<string, Set<string>> = {
   portrait: new Set(["action", "slot", "set", "hidden"]),
   ornament: new Set(["action", "slot", "ornament", "hidden"]),
   player_title: new Set(["action", "slot", "title", "hidden"]),
+  variant: new Set(["action", "slot", "variant"]),
 };
 
 const BADGES = new Set(["league_badge", "pioneer", "pve_top10"]);
@@ -43,6 +45,7 @@ const AGE_MAX = 5;
 const PORTRAIT_SET_MAX = 255;
 const PORTRAIT_ORNAMENT_MAX = 255;
 const PLAYER_TITLE_MAX = 255;
+const PORTRAIT_VARIANT_MAX = 255;
 // najwięcej wierszy na listę (sezon co 4 tygodnie: kilkadziesiąt lat gry)
 const LIST_MAX = 200;
 
@@ -128,6 +131,11 @@ Deno.serve(async (req) => {
     return json({ error: "bad_pick" }, 400);
   }
 
+  const variant = b.variant === undefined ? null : b.variant;
+  if (variant !== null && int(variant, 0, PORTRAIT_VARIANT_MAX) === null) {
+    return json({ error: "bad_pick" }, 400);
+  }
+
   const admin = createClient(supabaseUrl, serviceKey);
   if (await clientOutdated(req, admin)) {
     return json({ error: "update_required" }, 426);
@@ -147,6 +155,7 @@ Deno.serve(async (req) => {
     p_set: set,
     p_ornament: ornament,
     p_title: title,
+    p_variant: variant,
   });
   if (error) {
     return failure(slot, error);
@@ -230,6 +239,10 @@ function cleanState(raw: unknown): Obj {
   const titlePick = int(p.player_title, 0, PLAYER_TITLE_MAX);
   if (titlePick !== null) {
     picks.player_title = titlePick;
+  }
+  const variantPick = int(p.portrait_variant, 1, PORTRAIT_VARIANT_MAX);
+  if (variantPick !== null) {
+    picks.portrait_variant = variantPick;
   }
   const portraitSets: number[] = [];
   for (const v of list(d.portrait_sets)) {
