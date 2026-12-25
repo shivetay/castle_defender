@@ -2,7 +2,7 @@ extends TestCase
 ## Dekoracje za pieniądze (#1069, ADR 0241): katalog jak w migracji, rysunki, kontrakt z serwerem, flaga na Dworze
 ## i zakładka „Flaga”.
 
-const MIGRATION := "res://supabase/migrations/20270624100000_paid_decorations.sql"
+const MIGRATION := "res://supabase/migrations/20270626100000_paid_decorations.sql"
 const AREA := Rect2(Vector2(37, 40), RulerLook.AREA)
 
 

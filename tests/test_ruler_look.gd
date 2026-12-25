@@ -88,6 +88,9 @@ func test_has_look() -> bool:
 	assert_true(_state({"portrait_sets": [6], "portrait_ornaments": []}).has_look(), "sam zestaw ze sklepu")
 	assert_true(_state({"portrait_sets": [], "portrait_ornaments": [2]}).has_look(), "sama ozdoba")
 	assert_true(_state({"portrait_sets": [5], "portrait_ornaments": []}).has_look(), "sam zestaw")
+	var flag_only := _state({"portrait_sets": [], "portrait_ornaments": [], "castle_flags": [3]})
+	assert_eq(flag_only.castle_flags, [3] as Array[int], "flaga w kolekcji")
+	assert_true(not flag_only.has_look(), "sama flaga: krok wyglądu byłby pusty")
 	assert_true(not TreasuryNet.State.new().has_look(), "pusta kolekcja")
 	return true
 

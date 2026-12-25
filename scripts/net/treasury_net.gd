@@ -154,7 +154,8 @@ class State:
 		return castle_flag_pick if castle_flag_pick >= 0 and castle_flags.has(castle_flag_pick) else -1
 
 	## Czy gracz ma coś do wyboru na ekranie „Wygląd władcy” (ADR 0158): zestaw albo ozdobę, którą klient umie
-	## narysować.
+	## narysować. Flaga zamku się nie liczy: krok „Wygląd” w onboardingu i na ekranie „Nowy sezon” pokazuje tylko
+	## zestawy i ozdoby (RulerLook), więc z samą flagą byłby pusty. Flagę wybiera się w zakładce „Flaga”.
 	func has_look() -> bool:
 		for s in portrait_sets:
 			if PortraitSets.valid(s):
