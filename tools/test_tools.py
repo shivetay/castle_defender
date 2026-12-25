@@ -96,15 +96,34 @@ class BumpTest(unittest.TestCase):
             "# Changelog\n\n## [Nieopublikowane]\n\n## [0.0.1] - 2026-11-13\n\n### Dodane\n\n- Start\n",
             encoding="utf-8")
         self._set_version("0.0.1", 1)
+        self._set_strip(1)
         patches = [
             mock.patch.object(version, "PROJECT", self.dir / "project.godot"),
             mock.patch.object(version, "PRESETS", self.dir / "export_presets.cfg"),
             mock.patch.object(version, "CHANGELOG", self.dir / "CHANGELOG.md"),
+            mock.patch.object(version, "BATTLE_CONFIG", self.dir / "battle_config.gd"),
         ]
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
         self.addCleanup(shutil.rmtree, self.dir)
+
+    def _set_strip(self, code: int) -> None:
+        (self.dir / "battle_config.gd").write_text(f"const STRIP_SIM_VERSION := {code}\n", encoding="utf-8")
+
+    def test_release_below_strip_version_is_blocked(self) -> None:
+        self._set_strip(3100)
+        self._set_version("0.30.0", 3000)
+        with self.assertRaises(SystemExit):
+            version.cmd_bump("patch", offline=True)
+        self.assertEqual(version.current(), "0.30.0", "blokada niczego nie zmienia")
+        self.assertIsNotNone(version.release_error("0.30.1"))
+        self.assertIsNone(version.release_error("0.31.0"))
+
+    def test_strip_version_is_read_from_the_game(self) -> None:
+        with mock.patch.object(version, "BATTLE_CONFIG", version.ROOT / "scripts" / "battle" / "battle_config.gd"):
+            self.assertIsNotNone(version.release_error("0.30.99"))
+            self.assertIsNone(version.release_error("0.31.0"))
 
     def _set_version(self, ver: str, code: int) -> None:
         proj = self.dir / "project.godot"
