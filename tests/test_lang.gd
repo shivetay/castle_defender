@@ -38,6 +38,18 @@ func test_english_names_and_shorts() -> bool:
 	return true
 
 
+## Dekoracje za pieniądze (ADR 0241): chorągwie, ozdoby i flagi zamku.
+func _paid_names() -> Array[String]:
+	var out: Array[String] = []
+	for i in PaidBanners.COUNT:
+		out.append(PaidBanners.name_of(i))
+	for i in PaidOrnaments.COUNT:
+		out.append(PaidOrnaments.name_of(i))
+	for id in CastleFlags.TOTAL:
+		out.append(CastleFlags.name_of(id))
+	return out
+
+
 func _names() -> Array[String]:
 	var out: Array[String] = []
 	for list: Array in [BuildingTypes.NAMES, BuildingTypes.CATEGORY_NAMES, BuildingTypes.AGE_III_NAMES.values(),
@@ -46,7 +58,7 @@ func _names() -> Array[String]:
 			DefensePlan.TOWER_PRIORITY_NAMES, TrapConfig.NAMES, TechTree.BRANCH_NAMES, Generals.NAMES, Generals.PERK_NAMES, Generals.PERK_DESC, Generals.THEME_NAMES,
 			Generals.SPEC_NAMES, RulerPerks.NAMES, Rulers.NAMES.values(), CastleDoctrine.NAMES, BattleResult.STAR_NAMES,
 			AttackSide.NAMES, SeasonLadder.NAMES, SeasonLadder.NAMES_GEN, BotRoster.NAMES, PortraitSets.SHOP_NAMES,
-			PortraitSets.VIKING_NAMES, PortraitOrnaments.NAMES, UnitLook.VIKING_NAMES.values(), UnitLook.MIESZKO_NAMES.values(), UnitLook.JAN_NAMES.values(), BuildingLook.VIKING_NAMES.values(), BuildingLook.MIESZKO_NAMES.values(), BuildingLook.JAN_NAMES.values(),
+			PortraitSets.VIKING_NAMES, PortraitSets.POLISH_NAMES, PortraitOrnaments.NAMES, _paid_names(), UnitLook.VIKING_NAMES.values(), UnitLook.MIESZKO_NAMES.values(), UnitLook.JAN_NAMES.values(), BuildingLook.VIKING_NAMES.values(), BuildingLook.MIESZKO_NAMES.values(), BuildingLook.JAN_NAMES.values(),
 			BuildingLook.VIKING_SHORT_NAMES.values(),
 			TutorialGoals.VIKING_UNIT_TEXTS.values(), TutorialGoals.MIESZKO_UNIT_TEXTS.values()]:
 		for s: Variant in list:

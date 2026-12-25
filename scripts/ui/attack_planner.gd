@@ -72,6 +72,9 @@ var banner := -1
 ## Liga proporca na Dworze celu (#60, ADR 0157, z pokazu obrońcy); -1 bez proporca.
 var pennant := -1
 var _pennant := LeaguePennant.new()
+## Flaga na Dworze celu (#1069, ADR 0241, z pokazu obrońcy); -1 bez flagi.
+var castle_flag := CastleFlags.NONE
+var _castle_flag := CastleFlagView.new()
 ## Teren, mgła i budynki celu pod planem: przeciąganie strzałek ich nie przerysowuje.
 var _castle := CastleLayer.new()
 ## Chmury mgły (#828) liczone raz przy otwarciu planu i ich położenie na mapie w pikselach; null = bez mgły.
@@ -86,16 +89,19 @@ var _lights_key := 0
 func _ready() -> void:
 	add_child(_castle)
 	add_child(_pennant)
+	add_child(_castle_flag)
 	add_child(_lights)
 
 
 ## Otwiera plan dla zamku `target` i oddziałów `army` w falach `army_waves` (AttackPlan.wave_list), na 1. fali. Rozkazy
 ## dopasowuje fit_plan.
 func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: Array[int], current_age: int,
-		scout: ScoutIntel = null, banner_league: int = -1, pennant_league: int = -1) -> void:
+		scout: ScoutIntel = null, banner_league: int = -1, pennant_league: int = -1,
+		flag: int = CastleFlags.NONE) -> void:
 	intel = scout if scout != null else ScoutIntel.new()
 	banner = banner_league
 	pennant = pennant_league
+	castle_flag = flag
 	if bot != target or _terrain_age != terrain_age(target):
 		_terrain_age = terrain_age(target)
 		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age,
@@ -678,11 +684,13 @@ func _draw() -> void:
 		_castle.show_castle(bot.grid, textures, under, states, hidden, banner)
 		_refresh_lights(hidden)
 		_pennant.show_at(LeaguePennant.spot_of(bot.grid, states, hidden), pennant)
+		_castle_flag.show_at(CastleFlagView.spot_of(bot.grid, states, hidden), castle_flag)
 		_draw_intel()
 	else:
 		_castle.show_castle(bot.grid, textures, under, states, {}, banner)
 		_refresh_lights({})
 		_pennant.show_at(LeaguePennant.spot_of(bot.grid, states), pennant)
+		_castle_flag.show_at(CastleFlagView.spot_of(bot.grid, states), castle_flag)
 	PlanMarks.zone(self, zone_rect(bot.spawn, bot.grid.terrain.size), Palette.VALID, 0.15)
 	if bot.spawn2 != AttackSide.NONE:
 		PlanMarks.zone(self, zone_rect(bot.spawn2, bot.grid.terrain.size), Palette.VALID, 0.15)

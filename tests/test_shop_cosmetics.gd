@@ -1,11 +1,12 @@
 extends TestCase
 ## Kosmetyka w Targu (#1069, ADR 0159): oferta kind 8 z katalogu (element, cena, `owned`), pomijanie złych
-## i nieznanych elementów, odpowiedź odbioru, siatka kafelków w Dekoracjach (tarcza z podglądem, cena, „Załóż”,
-## opis wybranego), błędy zakupu i komunikat ceny zdjętej przez serwer.
+## i nieznanych elementów, odpowiedź odbioru, podgląd z ceną i kafelki w Dekoracjach (DecorShop, ADR 0241), „Załóż”,
+## dekoracje za pieniądze (BillingNet), błędy zakupu i komunikat ceny zdjętej przez serwer.
 
 const MAIN := preload("res://scripts/main.gd")
 const NOW := 1_000_000_000
 const VIEWS: Array[Vector2] = [Vector2(320, 180), Vector2(400, 180)]
+const VIEW := Vector2(320, 180)
 
 
 func _row(offer: int, kind: Variant, item: Variant, price: Variant = 250, owned: Variant = false) -> Dictionary:
@@ -28,6 +29,17 @@ func _panel(offers: Array[ShopNet.Offer]) -> ShopPanel:
 	p.set_groups([g] as Array[ShopNet.Group], true)
 	p.select_tab(ShopPanel.Tab.DECOR)
 	return p
+
+
+## Katalog zakupów z dekoracjami za pieniądze i cenami z Google.
+func _paid(owned_flags: Array = [], prices: Dictionary[String, String] = {"deco_banner": "9,99 zł", "deco_ornament": "4,99 zł", "deco_flag": "7,99 zł"},
+		pending: bool = false) -> BillingNet.Catalog:
+	var c := BillingNet.parse_catalog({"open": true, "google": true, "blocked": false, "offers": [], "decorations": [
+		{"kind": "portrait_set", "product_id": "deco_banner", "items": [20, 40], "owned": [], "pending": false},
+		{"kind": "portrait_ornament", "product_id": "deco_ornament", "items": [7], "owned": [], "pending": false},
+		{"kind": "castle_flag", "product_id": "deco_flag", "items": range(0, 60), "owned": owned_flags, "pending": pending}]})
+	c.set_prices(prices)
+	return c
 
 
 func test_offer_from_catalog() -> bool:
@@ -88,15 +100,12 @@ func test_card_state_and_labels() -> bool:
 	var s := _shop_set()
 	assert_eq(ShopPanel.category(s), ShopPanel.Tab.DECOR, "zakładka Dekoracje")
 	assert_eq(ShopPanel.card_state(s, NOW, none, none, 0), ShopPanel.CardState.READY, "do kupienia")
-	assert_eq(ShopPanel.tile_label(ShopPanel.CardState.READY, s), "250 Zł", "cena pod tarczą")
-	assert_eq(ShopPanel.tile_lines(s), PackedStringArray([s.name, ShopPanel.COSMETIC_SET_LABEL]), "opis: nazwa i rodzaj")
+	assert_eq(ShopPanel.decor_label(ShopPanel.CardState.READY, s), "250 Zł", "cena pod podglądem")
 	assert_eq(ShopPanel.card_state(s, NOW, none, none, 7), ShopPanel.CardState.BUSY, "czeka na serwer")
-	assert_eq(ShopPanel.tile_label(ShopPanel.CardState.BUSY, s), "...", "w trakcie")
+	assert_eq(ShopPanel.decor_label(ShopPanel.CardState.BUSY, s), "...", "w trakcie")
 	s.owned = true
 	assert_eq(ShopPanel.card_state(s, NOW, none, none, 0), ShopPanel.CardState.OWNED, "kupione")
-	assert_eq(ShopPanel.tile_label(ShopPanel.CardState.OWNED, s), ShopPanel.WEAR_LABEL, "Załóż zamiast ceny")
-	assert_eq(ShopPanel.tile_lines(s)[1], ShopPanel.COSMETIC_SET_LABEL + " · " + ShopPanel.BOUGHT_LABEL,
-			"kupione też słowem, nie tylko kolorem")
+	assert_eq(ShopPanel.decor_label(ShopPanel.CardState.OWNED, s), ShopPanel.WEAR_LABEL, "Załóż zamiast ceny")
 	var g := ShopNet.Group.new()
 	g.offers = [s] as Array[ShopNet.Offer]
 	assert_true(ShopPanel.tab_groups([g] as Array[ShopNet.Group], ShopPanel.Tab.PINNED,
@@ -104,52 +113,63 @@ func test_card_state_and_labels() -> bool:
 	return true
 
 
-## Siatka: 4 kafelki w rzędzie w szerokości kart i nad Zamknij, tarcza okienka władcy z ozdobą i przycisk w ramce
-## kafelka, bez nakładania, cele ≥ 12×12, opis pod siatką; napisy PL i EN mieszczą się.
-func test_grid_layout() -> bool:
-	assert_eq(ShopPanel.GRID_COLS, 4, "4 w rzędzie")
-	assert_eq(ShopPanel.TILE_CREST, RulerPanel.CREST_SIZE, "tarcza jak w okienku władcy")
+## Układ każdej podzakładki: podgląd z nazwą i przyciskiem po lewej, kafelki po prawej, wszystko w całych pikselach,
+## bez nakładania, nad Zamknij; cele ≥ 12×12; nazwy i napisy PL i EN mieszczą się.
+func test_decor_layout() -> bool:
 	for view in VIEWS:
-		var tiles: Array[Rect2] = []
-		for i in ShopPanel.GRID_COLS * ShopPanel.grid_rows(view.y):
-			tiles.append(ShopPanel.tile_rect(view, i))
 		var row := ShopPanel.row_rect(view, 0)
-		var desc := ShopPanel.desc_rect(view)
-		assert_true(desc.size.y >= 2 * PixelFont.LINE and desc.end.y <= ShopPanel.list_bottom(view), "opis nad Zamknij")
-		for a in tiles.size():
-			var t := tiles[a]
-			assert_eq(t.position, t.position.floor(), "kafelek %d w całych pikselach" % a)
-			assert_true(t.position.x >= row.position.x and t.end.x <= row.end.x, "kafelek %d w szerokości kart" % a)
-			assert_true(t.position.y >= ShopPanel.LIST_TOP and t.end.y < desc.position.y, "kafelek %d nad opisem" % a)
-			var inner := t.grow(-PixelUi.PANEL_BORDER)
-			var crest := ShopPanel.tile_crest_rect(t)
-			var orn := PortraitOrnaments.rect_under(crest, ShopPanel.TILE_ORNAMENT, ShopPanel.TILE_ORNAMENT_DROP)
-			var button := ShopPanel.tile_button_rect(t)
-			for r: Rect2 in [crest, orn, button]:
-				assert_true(inner.encloses(r), "kafelek %d: %s w ramce" % [a, str(r)])
-			assert_true(button.size.x >= 12 and button.size.y >= 12, "przycisk ≥ 12×12")
-			assert_true(button.position.y >= orn.end.y and button.position.y >= crest.end.y, "przycisk pod tarczą i ozdobą")
-			for b in range(a + 1, tiles.size()):
-				assert_true(not t.intersects(tiles[b]), "kafelki %d i %d osobno" % [a, b])
-		for locale: String in ["pl", "en"]:
-			if locale == "en":
-				Lang.load_translations()
-			Lang.locale = locale
-			var w := int(ShopPanel.tile_button_rect(tiles[0]).size.x) - 4
-			assert_true(PixelFont.text_width(Lang.t(ShopPanel.WEAR_LABEL)) <= w, "%s: Załóż" % locale)
-			assert_true(PixelFont.text_width(Lang.t(ShopPanel.PRICE_LABEL) % 99999) <= w, "%s: cena" % locale)
-			var o := _shop_set(14, true)
-			for line in ShopPanel.tile_lines(o):
-				assert_true(PixelFont.text_width(line) <= desc.size.x, "%s: „%s”" % [locale, line])
-			Lang.locale = "pl"
-	var img := PortraitOrnaments.image(PortraitOrnaments.Kind.TRUMPETS, ShopPanel.TILE_ORNAMENT, 6, 1)
-	assert_true(not img.is_invisible(), "ozdoba w rozmiarze kafelka")
+		var bottom := ShopPanel.list_bottom(view)
+		var preview := DecorShop.preview_rect(view)
+		var button := DecorShop.button_rect(view)
+		var names := DecorShop.name_rect(view, DecorShop.NAME_LINES)
+		var crest := DecorShop.crest_rect(view)
+		assert_true(preview.grow(-PixelUi.PANEL_BORDER).encloses(button), "przycisk w ramce podglądu")
+		assert_true(preview.encloses(crest) and names.position.y >= crest.end.y and names.end.y <= button.position.y,
+				"tarcza, nazwa i przycisk jedno pod drugim")
+		var orn := PortraitOrnaments.rect_under(crest, DecorShop.ORNAMENT, DecorShop.ORNAMENT_DROP)
+		assert_true(preview.encloses(orn) and orn.end.y <= DecorShop.name_rect(view, 1).position.y, "ozdoba nad nazwą")
+		assert_true(button.size.x >= 12 and button.size.y >= 12, "przycisk ≥ 12×12")
+		assert_true(preview.end.y <= bottom, "podgląd nad Zamknij")
+		for s in DecorShop.KINDS.size():
+			var tab := DecorShop.sub_rect(view, s, DecorShop.KINDS.size())
+			assert_true(tab.size.y >= 12 and tab.end.y < preview.position.y, "podzakładka %d nad treścią" % s)
+			assert_true(tab.position.x >= row.position.x and tab.end.x <= row.end.x, "podzakładka %d w szerokości kart" % s)
+			var tiles: Array[Rect2] = []
+			for i in DecorShop.rows(view, s) * DecorShop.cols(view, s):
+				tiles.append(DecorShop.tile_rect(view, s, i))
+			assert_true(tiles.size() >= 20, "strona mieści co najmniej 20 elementów rodzaju %d" % s)
+			for a in tiles.size():
+				var t := tiles[a]
+				assert_eq(t.position, t.position.floor(), "kafelek %d w całych pikselach" % a)
+				assert_true(t.position.x > preview.end.x and t.end.x <= row.end.x, "kafelek %d na prawo od podglądu" % a)
+				assert_true(t.end.y <= bottom, "kafelek %d nad Zamknij" % a)
+				assert_true(t.size.x >= 12 and t.size.y >= 12, "cel dotyku")
+				for b in range(a + 1, tiles.size()):
+					assert_true(not t.intersects(tiles[b]), "kafelki %d i %d osobno" % [a, b])
+	Lang.load_translations()
+	for locale: String in ["pl", "en"]:
+		Lang.locale = locale
+		var w := int(DecorShop.button_rect(VIEW).size.x) - 4
+		assert_true(PixelFont.text_width(Lang.t(ShopPanel.WEAR_LABEL)) <= w, "%s: Załóż" % locale)
+		assert_true(PixelFont.text_width(Lang.t(ShopPanel.PRICE_LABEL) % 99999) <= w, "%s: cena" % locale)
+		for label in DecorShop.LABELS:
+			assert_true(PixelFont.text_width(Lang.t(label)) <= int(DecorShop.sub_rect(VIEW, 0, 3).size.x) - 4,
+					"%s: podzakładka %s" % [locale, label])
+		for kind in DecorShop.KINDS:
+			for item in 256:
+				var o := BillingNet.decoration_offer(kind, item)
+				if o == null:
+					continue
+				var all := PixelFont.wrap(o.name, DecorShop.PREVIEW_W - 2 * PixelUi.PANEL_BORDER)
+				assert_true(all.size() <= DecorShop.NAME_LINES, "%s: nazwa „%s” w dwóch liniach" % [locale, o.name])
+				for line in all:
+					assert_true(PixelFont.text_width(line) <= DecorShop.PREVIEW_W - 2 * PixelUi.PANEL_BORDER, "%s: „%s”" % [locale, line])
+	Lang.locale = "pl"
 	return true
 
 
-## Siatka łączy grupy (grupa ma najwyżej 3 oferty): 5 ofert z dwóch grup w jednym ciągu, rzędy po 4, przewijanie
-## po rzędzie; dotknięcie tarczy wybiera kafelek do opisu.
-func test_grid_merges_groups_and_scrolls() -> bool:
+## Lista podzakładki: najpierw za pieniądze, po nich za złoto; przewijanie po rzędzie, wybór kafelka do podglądu.
+func test_paid_first_then_gold() -> bool:
 	var p := ShopPanel.new()
 	var rows: Array = []
 	for i in 5:
@@ -160,42 +180,83 @@ func test_grid_merges_groups_and_scrolls() -> bool:
 	p.open(Economy.new(0))
 	p.set_groups(ShopNet.parse_catalog(rows, NOW), true)
 	p.select_tab(ShopPanel.Tab.DECOR)
-	var view := Vector2(320, 180)
-	assert_true(p.grid_mode(), "Dekoracje to siatka")
-	var ids: Array[int] = []
-	for o in p.grid_offers():
-		ids.append(o.id)
-	assert_eq(ids, [10, 11, 12, 13, 14] as Array[int], "grupy po kolei w jednej siatce")
-	assert_eq(p.selected_tile().id, 10, "opis: pierwszy widoczny")
-	var t := p.target_at(ShopPanel.tile_crest_rect(ShopPanel.tile_rect(view, 2)).get_center(), view)
-	assert_eq(t, ShopPanel.Target.TILE + 2, "dotknięcie tarczy")
+	assert_true(p.grid_mode(), "Dekoracje mają kafelki")
+	assert_eq(p.shown_subs(), [0] as Array[int], "bez katalogu Google tylko rodzaj z elementami za złoto")
+	p.set_paid(_paid([], {"deco_banner": "9,99 zł"}))
+	assert_eq(p.shown_subs(), [0] as Array[int], "rodzaj bez ceny z Google się nie pokazuje")
+	p.set_paid(_paid([3]))
+	assert_eq(p.shown_subs(), [0, 1, 2] as Array[int], "wszystkie rodzaje")
+	var items: Array[int] = []
+	for o in p.decor_offers(0):
+		items.append(o.cosmetic_item)
+	assert_eq(items, [20, 40, 6, 7, 8, 9, 10] as Array[int], "za pieniądze, potem złoto z obu grup")
+	assert_eq(p.selected_item().cosmetic_item, 20, "podgląd: pierwszy")
+	var t := p.target_at(DecorShop.tile_rect(VIEW, 0, 3).get_center(), VIEW)
+	assert_eq(t, ShopPanel.Target.TILE + 3, "dotknięcie kafelka")
 	p.activate(t)
-	assert_eq(p.selected_tile().id, 12, "wybrany kafelek w opisie")
-	var rows_shown := ShopPanel.grid_rows(view.y)
-	assert_eq(p._max_first(), maxi(0, 2 - rows_shown), "przewijanie po rzędzie")
-	p.scroll(5)
-	assert_eq(p.first, p._max_first(), "nie dalej niż ostatni rząd")
-	if p.first > 0:
-		assert_eq(p.selected_tile().id, 14, "na drugim rzędzie opis jego kafelka")
-		assert_eq(p.target_at(ShopPanel.tile_button_rect(ShopPanel.tile_rect(view, 0)).get_center(), view),
-				ShopPanel.Target.CARD + 14, "przycisk kafelka z drugiego rzędu")
+	assert_eq(p.selected_item().cosmetic_item, 7, "wybrany w podglądzie")
+	assert_eq(p.target_at(DecorShop.button_rect(VIEW).get_center(), VIEW), ShopPanel.Target.CARD + 11, "cena w złocie")
+	var flags := p.target_at(DecorShop.sub_rect(VIEW, 2, 3).get_center(), VIEW)
+	assert_eq(flags, ShopPanel.Target.SUB + 2, "podzakładka flag")
+	p.activate(flags)
+	assert_eq(p.active_sub(), 2, "flagi zamku")
+	p.scroll(99)
+	assert_true(p.first > 0 and p.first == p._max_first(), "nie dalej niż ostatni rząd")
+	var last := DecorShop.cols(VIEW, 2) * p.first
+	assert_eq(p.target_at(DecorShop.tile_rect(VIEW, 2, 0).get_center(), VIEW), ShopPanel.Target.TILE + last, "kafelek po przewinięciu")
+	p.activate(ShopPanel.Target.SUB + 0)
+	assert_eq([p.first, p.selected_item().cosmetic_item], [0, 7], "podzakładka od góry, wybór zostaje")
 	p.select_tab(ShopPanel.Tab.RESOURCES)
-	assert_true(not p.grid_mode(), "inne zakładki bez siatki")
+	assert_true(not p.grid_mode(), "inne zakładki bez kafelków dekoracji")
 	p.free()
 	return true
 
 
-## Kupno: cena pod tarczą wysyła zakup, odpowiedź daje „Załóż” w tym miejscu, który prosi o ekran „Wygląd władcy”;
-## kupiony kafelek nie wysyła drugiego zakupu.
+## Dekoracja za pieniądze: jeden produkt na rodzaj, więc kupno trafia w wybrany element; posiadana ma „Załóż”,
+## a płatność w toku wstrzymuje cały rodzaj.
+func test_buy_with_money() -> bool:
+	var p := _panel([] as Array[ShopNet.Offer])
+	p.google_linked = true
+	p.set_paid(_paid([3]))
+	var asked: Array[String] = []
+	var looks: Array[String] = []
+	p.pay_requested.connect(func(o: ShopNet.Offer) -> void: asked.append(o.pay_key()))
+	p.look_requested.connect(func(kind: String) -> void: looks.append(kind))
+	p.activate(ShopPanel.Target.SUB + 2)
+	p.activate(ShopPanel.Target.TILE + 5)
+	var button := DecorShop.button_rect(VIEW).get_center()
+	p.activate(p.target_at(button, VIEW))
+	assert_eq(p.confirm_pay.pay_key(), "deco_flag:5", "okienko tej flagi")
+	var lines := p.pay_lines(p.confirm_pay)
+	assert_eq([lines[0], lines[1]], [CastleFlags.name_of(5), "Kupić za 7,99 zł?"], "nazwa i cena")
+	p.activate(p.target_at(ShopPanel.confirm_buy_rect(VIEW).get_center(), VIEW))
+	assert_eq(asked, ["deco_flag:5"] as Array[String], "zakup wybranej flagi")
+	assert_eq(p.decor_state(p.selected_item()), ShopPanel.CardState.BUSY, "czeka tylko ona")
+	p.activate(ShopPanel.Target.TILE + 6)
+	assert_eq(p.decor_state(p.selected_item()), ShopPanel.CardState.READY, "inna flaga tego produktu nie czeka")
+	p.pay_done("")
+	p.activate(ShopPanel.Target.TILE + 3)
+	assert_eq(p.target_at(button, VIEW), ShopPanel.Target.WEAR, "posiadana: Załóż")
+	p.activate(ShopPanel.Target.WEAR)
+	assert_eq(looks, [ShopNet.COSMETIC_FLAG] as Array[String], "otwiera wybór flagi")
+	p.set_paid(_paid([3], {"deco_flag": "7,99 zł"}, true))
+	p.activate(ShopPanel.Target.TILE + 5)
+	assert_eq(p.decor_state(p.selected_item()), ShopPanel.CardState.PAYMENT, "płatność za inną flagę w toku")
+	p.free()
+	return true
+
+
+## Kupno za złoto: cena pod podglądem wysyła zakup, odpowiedź daje „Załóż” w tym miejscu, który prosi o ekran „Wygląd władcy”;
+## kupiony element nie wysyła drugiego zakupu.
 func test_buy_and_wear() -> bool:
 	var s := _shop_set()
 	var p := _panel([s] as Array[ShopNet.Offer])
 	var claims: Array[int] = []
-	var looks := [0]
+	var looks: Array[String] = []
 	p.claim_requested.connect(func(id: int) -> void: claims.append(id))
-	p.look_requested.connect(func() -> void: looks[0] += 1)
-	var view := Vector2(320, 180)
-	var button := ShopPanel.tile_button_rect(ShopPanel.tile_rect(view, 0)).get_center()
+	p.look_requested.connect(func(kind: String) -> void: looks.append(kind))
+	var view := VIEW
+	var button := DecorShop.button_rect(view).get_center()
 	var buy := p.target_at(button, view)
 	assert_eq(buy, ShopPanel.Target.CARD + 7, "przycisk ceny")
 	p.activate(buy)
@@ -212,7 +273,7 @@ func test_buy_and_wear() -> bool:
 	var wear := p.target_at(button, view)
 	assert_eq(wear, ShopPanel.Target.WEAR, "Załóż w miejscu ceny")
 	p.activate(wear)
-	assert_eq(looks[0], 1, "otwiera „Wygląd władcy”")
+	assert_eq(looks, [ShopNet.COSMETIC_SET] as Array[String], "otwiera „Wygląd władcy”")
 	p.free()
 	return true
 
@@ -224,7 +285,7 @@ func test_confirm_cancel() -> bool:
 	p.claim_requested.connect(func(id: int) -> void: claims.append(id))
 	var view := Vector2(320, 180)
 	var close := ShopPanel.close_rect(view).get_center()
-	var button := ShopPanel.tile_button_rect(ShopPanel.tile_rect(view, 0)).get_center()
+	var button := DecorShop.button_rect(view).get_center()
 	p.activate(p.target_at(button, view))
 	assert_eq(p.target_at(ShopPanel.confirm_cancel_rect(view).get_center(), view), ShopPanel.Target.CONFIRM_CANCEL, "Anuluj")
 	for at: Vector2 in [button, close, Vector2(2, 2)]:

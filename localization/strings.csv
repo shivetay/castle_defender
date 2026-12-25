@@ -2323,8 +2323,6 @@ Bank i weksle,Bank and bills of exchange
 Prawo targowe,Market law
 +2% złota Kopalni i Poborcy,+2% gold from the Mine and Tax collector
 "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej.","The Market law research (age III) adds %d%% to the gold of the Tax collector and the Gold mine, and it adds up with the tax and the Bank. The Tax collector's running day and the Mine's running cycle keep counting."
-Zestaw portretu,Portrait set
-Ozdoba pod portretem,Portrait ornament
 Załóż,Wear
 Kupiono:,Bought:
 Kupiono wygląd władcy,Ruler's look bought
@@ -3024,6 +3022,276 @@ Pałac,Palace
 "Rozmiary, koszty i działanie budynków są takie jak zwykle.","Building sizes, costs and effects are the same as usual."
 Powtórka z poprzedniej wersji gry,Replay from an older game version
 "Zamek otacza pas dzikiego terenu na obóz wroga. Nie wolno tam budować ani ustawiać oddziałów i pułapek, ale trasa ataku i postój Ostrzału mogą na nim leżeć.","A strip of wild land for the enemy camp surrounds the castle. You cannot build or place squads and traps there, but an attack route and a Volley fire halt may lie on it."
+Tarcza: drakkar,Shield: longship
+Tarcza: młot Thora,Shield: Thor's hammer
+Tarcza: runy,Shield: runes
+Tarcza: wilk Fenrir,Shield: Fenrir the wolf
+Tarcza: wąż morski,Shield: sea serpent
+Tarcza: kruk Odyna,Shield: Odin's raven
+Brodate topory,Bearded axes
+Młoty Thora,Thor's hammers
+Smocze dzioby,Dragon prows
+Włócznie runiczne,Runic spears
+Wiosła drakkaru,Longship oars
+Okrągłe tarcze,Round shields
+Kruczy sztandar,Raven banner
+Młot Thora,Thor's hammer
+Żagiel drakkaru,Longship sail
+Wilk Fenrir,Fenrir the wolf
+Runa,Rune
+Wąż morski,Sea serpent
+Królewska lilia,Royal lily
+Płomień,Flame
+Nocne niebo,Night sky
+Wschód słońca,Sunrise
+Piracka czaszka,Pirate skull
+Smocza łuska,Dragon scale
+Orle pióra,Eagle feathers
+Róża ogrodów,Garden rose
+Morska fala,Sea wave
+Szachownica,Chequered
+Kamienna baszta,Stone tower
+Dębowy liść,Oak leaf
+Gronostaj,Ermine
+Burza,Storm
+Lodowe sople,Icicles
+Rycerski krzyż,Knight's cross
+Plaster miodu,Honeycomb
+Pasy turniejowe,Tournament stripes
+Koronny szkarłat,Crown scarlet
+Kruk,Raven
+Miecze,Swords
+Szable,Sabres
+Berdysze,Bardiches
+Halabardy,Halberds
+Buzdygany,Maces
+Kiścienie,Flails
+Młoty wojenne,War hammers
+Trójzęby,Tridents
+Kopie turniejowe,Tournament lances
+Pochodnie,Torches
+Klucze do bram,Gate keys
+Berła,Sceptres
+Gęsie pióra,Goose quills
+Gałązki laurowe,Laurel branches
+Kłosy zboża,Ears of wheat
+Kości,Bones
+Muszkiety,Muskets
+Kosy,Scythes
+Orle skrzydła,Eagle wings
+Husarska,Hussar
+Czarna z czaszką,Black with skull
+Złoty krzyż,Golden cross
+Biały krzyż,White cross
+Trójpas zielony,Green stripes
+Płomienny jęzor,Tongue of flame
+Słońce,Sun
+Skos błękitny,Blue bend
+Proporzec czerwony,Red pennon
+Proporzec morski,Sea pennon
+Złote romby,Golden lozenges
+Krzyż ukośny,Saltire
+Lodowa,Ice
+Purpura z koroną,Purple with crown
+Leśna,Forest
+Cztery pola,Quartered
+Postrzępiona,Tattered
+Cesarski orzeł,Imperial eagle
+Afganistan,Afghanistan
+Albania,Albania
+Algieria,Algeria
+Andora,Andorra
+Angola,Angola
+Antigua i Barbuda,Antigua and Barbuda
+Arabia Saudyjska,Saudi Arabia
+Argentyna,Argentina
+Armenia,Armenia
+Australia,Australia
+Austria,Austria
+Azerbejdżan,Azerbaijan
+Bahamy,Bahamas
+Bahrajn,Bahrain
+Bangladesz,Bangladesh
+Barbados,Barbados
+Belgia,Belgium
+Belize,Belize
+Benin,Benin
+Bhutan,Bhutan
+Białoruś,Belarus
+Boliwia,Bolivia
+Bośnia i Hercegowina,Bosnia and Herzegovina
+Botswana,Botswana
+Brazylia,Brazil
+Brunei,Brunei
+Bułgaria,Bulgaria
+Burkina Faso,Burkina Faso
+Burundi,Burundi
+Chile,Chile
+Chiny,China
+Chorwacja,Croatia
+Cypr,Cyprus
+Czad,Chad
+Czarnogóra,Montenegro
+Czechy,Czechia
+Dania,Denmark
+Demokratyczna Republika Konga,DR Congo
+Dominika,Dominica
+Dominikana,Dominican Republic
+Dżibuti,Djibouti
+Egipt,Egypt
+Ekwador,Ecuador
+Erytrea,Eritrea
+Estonia,Estonia
+Eswatini,Eswatini
+Etiopia,Ethiopia
+Fidżi,Fiji
+Filipiny,Philippines
+Finlandia,Finland
+Francja,France
+Gabon,Gabon
+Gambia,Gambia
+Ghana,Ghana
+Grecja,Greece
+Grenada,Grenada
+Gruzja,Georgia
+Gujana,Guyana
+Gwatemala,Guatemala
+Gwinea,Guinea
+Gwinea Bissau,Guinea-Bissau
+Gwinea Równikowa,Equatorial Guinea
+Haiti,Haiti
+Hiszpania,Spain
+Holandia,Netherlands
+Honduras,Honduras
+Indie,India
+Indonezja,Indonesia
+Irak,Iraq
+Iran,Iran
+Irlandia,Ireland
+Islandia,Iceland
+Izrael,Israel
+Jamajka,Jamaica
+Japonia,Japan
+Jemen,Yemen
+Jordania,Jordan
+Kambodża,Cambodia
+Kamerun,Cameroon
+Kanada,Canada
+Katar,Qatar
+Kazachstan,Kazakhstan
+Kenia,Kenya
+Kirgistan,Kyrgyzstan
+Kiribati,Kiribati
+Kolumbia,Colombia
+Komory,Comoros
+Kongo,Congo
+Korea Południowa,South Korea
+Korea Północna,North Korea
+Kostaryka,Costa Rica
+Kuba,Cuba
+Kuwejt,Kuwait
+Laos,Laos
+Lesotho,Lesotho
+Liban,Lebanon
+Liberia,Liberia
+Libia,Libya
+Liechtenstein,Liechtenstein
+Litwa,Lithuania
+Luksemburg,Luxembourg
+Łotwa,Latvia
+Macedonia Północna,North Macedonia
+Madagaskar,Madagascar
+Malawi,Malawi
+Malediwy,Maldives
+Malezja,Malaysia
+Mali,Mali
+Malta,Malta
+Maroko,Morocco
+Mauretania,Mauritania
+Mauritius,Mauritius
+Meksyk,Mexico
+Mikronezja,Micronesia
+Mjanma,Myanmar
+Mołdawia,Moldova
+Monako,Monaco
+Mongolia,Mongolia
+Mozambik,Mozambique
+Namibia,Namibia
+Nauru,Nauru
+Nepal,Nepal
+Niemcy,Germany
+Niger,Niger
+Nigeria,Nigeria
+Nikaragua,Nicaragua
+Norwegia,Norway
+Nowa Zelandia,New Zealand
+Oman,Oman
+Pakistan,Pakistan
+Palau,Palau
+Palestyna,Palestine
+Panama,Panama
+Papua-Nowa Gwinea,Papua New Guinea
+Paragwaj,Paraguay
+Peru,Peru
+Polska,Poland
+Portugalia,Portugal
+Republika Południowej Afryki,South Africa
+Republika Środkowoafrykańska,Central African Republic
+Rep. Zielonego Przylądka,Cape Verde
+Rosja,Russia
+Rumunia,Romania
+Rwanda,Rwanda
+Saint Kitts i Nevis,Saint Kitts and Nevis
+Saint Lucia,Saint Lucia
+Saint Vincent i Grenadyny,Saint Vincent and the Grenadines
+Salwador,El Salvador
+Samoa,Samoa
+San Marino,San Marino
+Senegal,Senegal
+Serbia,Serbia
+Seszele,Seychelles
+Sierra Leone,Sierra Leone
+Singapur,Singapore
+Słowacja,Slovakia
+Słowenia,Slovenia
+Somalia,Somalia
+Sri Lanka,Sri Lanka
+Stany Zjednoczone,United States
+Sudan,Sudan
+Sudan Południowy,South Sudan
+Surinam,Suriname
+Syria,Syria
+Szwajcaria,Switzerland
+Szwecja,Sweden
+Tadżykistan,Tajikistan
+Tajlandia,Thailand
+Tanzania,Tanzania
+Timor Wschodni,East Timor
+Togo,Togo
+Tonga,Tonga
+Trynidad i Tobago,Trinidad and Tobago
+Tunezja,Tunisia
+Turcja,Turkey
+Turkmenistan,Turkmenistan
+Tuvalu,Tuvalu
+Uganda,Uganda
+Ukraina,Ukraine
+Urugwaj,Uruguay
+Uzbekistan,Uzbekistan
+Vanuatu,Vanuatu
+Watykan,Vatican City
+Wenezuela,Venezuela
+Węgry,Hungary
+Wielka Brytania,United Kingdom
+Wietnam,Vietnam
+Włochy,Italy
+Wybrzeże Kości Słoniowej,Ivory Coast
+Wyspy Marshalla,Marshall Islands
+Wyspy Salomona,Solomon Islands
+Wyspy Świętego Tomasza i Książęca,Sao Tome and Principe
+Zambia,Zambia
+Zimbabwe,Zimbabwe
+Zjednoczone Emiraty Arabskie,United Arab Emirates
 "%s, portret","%s, portrait"
 "Płatność w toku, portret dotrze po niej","Payment pending, portrait comes after it"
 "Zakup przyjęty, portret dotrze wkrótce","Purchase accepted, portrait comes soon"
@@ -3034,3 +3302,18 @@ Płatność za portret jest w toku,Portrait payment is pending
 Portret zmienia tylko wygląd,The portrait only changes the look
 Założysz go na ekranie Wygląd władcy,Wear it on the Ruler's look screen
 "W Targu, w zakładce Władcy, kupisz portret za pieniądze. Pierwszy daje też władcę i jego dekoracje, a drugi tego samego władcy jest tańszy. Zwrot pieniędzy zabiera portret, a z ostatnim także władcę, a zamek zostaje z Kasztelanem.","In the Market, in the Rulers tab, you can buy a portrait for money. The first one also gives the ruler and his decorations, and the second one of the same ruler is cheaper. A refund takes the portrait away, and with the last one also the ruler, and the castle stays with the Castellan."
+"W tej samej zakładce są chorągwie, ozdoby i flagi zamku za pieniądze. Też zostają na zawsze, także po nowym zamku, i zmieniają tylko wygląd. Zwrot pieniędzy zabiera kupiony element.","The same tab has banners, ornaments and castle flags for money. They also stay forever, even after a new castle, and only change the look. A refund takes the bought item away."
+"Flaga zamku powiewa na Dworze obok proporca ligi. Wybierasz ją na ekranie %s, w zakładce %s, a atakujący widzi ją jak proporzec.","The castle flag flies on the Manor next to the league pennant. You pick it on the %s screen, in the %s tab, and an attacker sees it like the pennant."
+"Płatność w toku, dekoracja dotrze po niej","Payment pending, decoration comes after it"
+"Zakup przyjęty, dekoracja dotrze wkrótce","Purchase accepted, decoration comes soon"
+Masz już tę dekorację,You already own this decoration
+Płatność za inną dekorację jest w toku,Another decoration payment is pending
+dekoracja,decoration
+Ozdoby,Ornaments
+Flagi zamku,Castle flags
+Flaga,Flag
+Kupić za %s?,Buy for %s?
+"Zostaje na zawsze, w każdym zamku","Stays forever, in every castle"
+Bez flagi,No flag
+Nie masz jeszcze flagi zamku.,You have no castle flag yet.
+"Flagi kupisz w Targu, w zakładce Dekoracje. Flaga stoi na Dworze i widzą ją inni gracze.","Buy flags in the Market, in the Decorations tab. The flag stands on the Manor and other players see it."

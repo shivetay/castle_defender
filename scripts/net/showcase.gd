@@ -17,6 +17,8 @@ const PLAYER_TITLE_MAX := 255
 ## Najwyższy numer portretu władcy i limit listy, jak w `_shared/showcase.ts` (#1352, ADR 0238).
 const RULER_PORTRAIT_MAX := 255
 const RULER_PORTRAITS_MAX := 8
+## Najwyższe id flagi zamku, jak w `_shared/showcase.ts` (#1069, ADR 0241).
+const CASTLE_FLAG_MAX := 255
 
 ## Herb: sezon (od 1) i liga (0 Drewniana..5 Cesarska); liga -1: bez herbu.
 var crest_season := 0
@@ -42,6 +44,9 @@ var portrait_ornament := -1
 var player_title := -1
 ## Drugie portrety władców na pokazie (#1352, ADR 0238, Rulers.portrait_item); pusto: pierwsze.
 var ruler_portraits: Array[int] = []
+## Flaga na Dworze (#1069, ADR 0241); -1: bez flagi (brak klucza). Id, którego klient nie zna (CastleFlags.valid),
+## się nie rysuje.
+var castle_flag := -1
 
 
 ## Portret władcy `ruler` na pokazie (PortraitArt.variants); 0: pierwszy.
@@ -90,6 +95,7 @@ static func parse(raw: Variant) -> Showcase:
 	s.portrait_set = _whole(d.get("portrait_set"), 0, PORTRAIT_SET_MAX)
 	s.portrait_ornament = _whole(d.get("portrait_ornament"), 0, PORTRAIT_ORNAMENT_MAX)
 	s.player_title = _whole(d.get("player_title"), 0, PLAYER_TITLE_MAX)
+	s.castle_flag = _whole(d.get("castle_flag"), 0, CASTLE_FLAG_MAX)
 	if d.get("ruler_portraits") is Array:
 		for v: Variant in (d.get("ruler_portraits") as Array).slice(0, RULER_PORTRAITS_MAX):
 			var portrait := _whole(v, 0, RULER_PORTRAIT_MAX)

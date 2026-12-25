@@ -50,6 +50,8 @@ const NO_BUILD_TEXT := "Nic się nie buduje"
 ## Kosmetyka (#1069): rodzaje elementu z `cosmetic_items.kind` i najwyższe id (smallint w katalogu, jak Showcase).
 const COSMETIC_SET := "portrait_set"
 const COSMETIC_ORNAMENT := "portrait_ornament"
+## Flaga zamku (#1069, ADR 0241): tylko za pieniądze (BillingNet), nie w ofertach za złoto.
+const COSMETIC_FLAG := "castle_flag"
 const COSMETIC_ITEM_MAX := 255
 const COSMETIC_BOUGHT := "Kupiono wygląd władcy"
 ## `already_owned` przy kosmetyce (ERROR_TEXT mówi o generale).
@@ -105,7 +107,7 @@ class Offer:
 	var general := -1
 	## Cena w złocie z gry: generał ze sklepu i kosmetyka zawsze, oferta wozu kupca (#268) opcjonalnie; 0: bez ceny.
 	var price_gold := 0
-	## Kosmetyka (tylko Kind.COSMETIC): rodzaj elementu (COSMETIC_SET albo COSMETIC_ORNAMENT), jego id i czy gracz
+	## Kosmetyka (tylko Kind.COSMETIC): rodzaj elementu (COSMETIC_*), jego id i czy gracz
 	## już go ma (z katalogu, a po zakupie z odpowiedzi serwera).
 	var cosmetic_kind := ""
 	var cosmetic_item := -1
@@ -138,6 +140,14 @@ class Offer:
 	var ready_at_ms := 0
 	## Ikona z panelu admina (indeks PixelIcons.SHOP_ICONS, #673); -1: ikona domyślna typu.
 	var icon := -1
+
+	## Czy to dekoracja za pieniądze (#1069, ADR 0241): jeden produkt Play na rodzaj, więc rozróżnia je element.
+	func is_decoration() -> bool:
+		return not product.is_empty() and not cosmetic_kind.is_empty()
+
+	## Klucz zakupu za pieniądze: produkt Play, a przy dekoracji z elementem („deco_flag:7”, BillingNet.decoration_of).
+	func pay_key() -> String:
+		return "%s:%d" % [product, cosmetic_item] if is_decoration() else product
 
 
 class Group:
@@ -331,6 +341,8 @@ static func cosmetic_into(o: Offer, r: Dictionary) -> bool:
 
 ## Nazwa elementu kosmetyki jak na ekranie „Wygląd władcy”.
 static func cosmetic_name(o: Offer) -> String:
+	if o.cosmetic_kind == COSMETIC_FLAG:
+		return Lang.t(CastleFlags.name_of(o.cosmetic_item))
 	if o.cosmetic_kind == COSMETIC_ORNAMENT:
 		return RulerLook.ornament_title(o.cosmetic_item)
 	return RulerLook.set_title(o.cosmetic_item)

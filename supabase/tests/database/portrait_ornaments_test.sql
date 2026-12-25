@@ -48,7 +48,7 @@ select ok((select bool_and(category = 'Ozdoby pod portretem' and obtained = '{sh
     from public.cosmetic_items where kind = 'portrait_ornament' and item <= 2),
   'ozdoby: kategoria Ozdoby pod portretem, tylko sklep i admin');
 select throws_ok($$insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained)
-    values ('portrait_ornament', 9, 'Ozdoby pod portretem', 'Rogi', 'X', 'X', '{season}')$$, '23514', null,
+    values ('portrait_ornament', 200, 'Ozdoby pod portretem', 'Rogi', 'X', 'X', '{season}')$$, '23514', null,
   'sposób zdobycia tylko league, shop, admin');
 
 -- ---- Sezon 1 rozliczony: ozdoby za ligę nie ma ----
@@ -70,7 +70,7 @@ select is((select count(*)::int from public.entitlements where player_id = '0000
 
 -- ---- klucz obcy do katalogu ----
 select throws_ok($$insert into public.entitlements (player_id, kind, item, source)
-    values ('00000000-0000-0000-0000-0000000061a1', 'portrait_ornament', 9, 'admin')$$, '23503', null,
+    values ('00000000-0000-0000-0000-0000000061a1', 'portrait_ornament', 200, 'admin')$$, '23503', null,
   'ozdoby spoza katalogu nie zapiszesz');
 select throws_ok($$insert into public.entitlements (player_id, kind, item, source)
     values ('00000000-0000-0000-0000-0000000061a1', 'portrait_set', 99, 'gold')$$, '23503', null,
@@ -111,7 +111,7 @@ select ok((public.showcase_pick('00000000-0000-0000-0000-0000000061a1', 'ornamen
 select throws_ok($$select public.showcase_pick('00000000-0000-0000-0000-0000000061a1', 'ornament', null, null, null,
     null, 1)$$, 'P0001', 'reward_not_owned', 'flag spoza kolekcji nie wybierzesz');
 select throws_ok($$select public.showcase_pick('00000000-0000-0000-0000-0000000061a1', 'ornament', null, null, null,
-    null, 9)$$, 'P0001', 'reward_not_owned', 'nieznanej ozdoby nie wybierzesz');
+    null, 200)$$, 'P0001', 'reward_not_owned', 'nieznanej ozdoby nie wybierzesz');
 select throws_ok($$select public.showcase_pick('00000000-0000-0000-0000-0000000061a1', 'ornament', null, null, true,
     null, 0)$$, 'P0001', 'bad_pick', 'ozdoba i bez ozdoby naraz');
 select throws_ok($$select public.showcase_pick('00000000-0000-0000-0000-0000000061a1', 'ornament')$$,
@@ -169,7 +169,7 @@ select throws_ok($$insert into public.cosmetic_items (kind, item, category, subc
     values ('portrait_ornament', 3, 'Ozdoby pod portretem', 'Rogi', 'X', 'X', '{shop}')$$, '42501', null,
   'gracz nie dopisze elementu katalogu');
 select pg_temp.as_admin();
-select is((select count(*)::int from public.cosmetic_items), 44, 'admin czyta cały katalog');
+select is((select count(*)::int from public.cosmetic_items), 317, 'admin czyta cały katalog');
 select throws_ok($$update public.cosmetic_items set name_pl = 'X'$$, '42501', null, 'admin nie zmieni katalogu');
 select throws_ok($$delete from public.cosmetic_items$$, '42501', null, 'admin nie skasuje katalogu');
 reset role;

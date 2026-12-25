@@ -1631,8 +1631,8 @@ func load_purchases() -> bool:
 
 
 ## Zgoda serwera na zakup oferty `offer_id` przed zapłatą; odpowiedź w `purchase_started`.
-func start_purchase(offer_id: int) -> bool:
-	return _purchase_send(PurchaseCall.START, BillingNet.start_request(offer_id))
+func start_purchase(o: ShopNet.Offer) -> bool:
+	return _purchase_send(PurchaseCall.START, BillingNet.start_request(o))
 
 
 ## Token opłaconego zakupu do sprawdzenia w Google; odpowiedź w `purchase_confirmed`.

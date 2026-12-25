@@ -7,7 +7,7 @@ const K := BuildingTypes.Kind
 const TILE := TerrainMap.Tile
 const M := TerrainMap.MARGIN
 const CORE := TerrainMap.CORE_SIZE
-const MIGRATION := "res://supabase/migrations/20270625100000_map_strip.sql"
+const MIGRATION := "res://supabase/migrations/20270627100000_map_strip.sql"
 const FUNCTION := "res://supabase/functions/defense_history/index.ts"
 ## Suma kontrolna kratek i wysokości mapy 64×64 z generatora sprzed pasa (0.30.0), po seedzie.
 const OLD_TERRAIN: Dictionary = {
