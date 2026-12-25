@@ -23,12 +23,10 @@ extends Node2D
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
 ## w tej wizycie przygaszone „Kupione”. Oferta wozu za reklamę (ADR 0174) ma „Obejrzyj” bez licznika doby, a bez reklam
 ## (`ads_on`) przygaszone „Niedostępne”. Po odjeździe lista znika.
-## Kosmetyka (#1069, ADR 0159) w zakładce Dekoracje to siatka kafelków, GRID_COLS w rzędzie, ze wszystkich grup po
-## kolei (grupa ma najwyżej 3 oferty, więc grupy tylko porządkują kolejność). Kafelek ma dużą tarczę jak w okienku
-## władcy: podgląd na portrecie gracza (zestaw z jego ozdobą albo ozdoba pod jego zestawem), a pod nią przycisk
-## z ceną „250 Zł”. Kupiony ma zamiast ceny „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada się samo).
-## Dotknięcie tarczy wybiera kafelek: pod siatką nazwa elementu i rodzaj, przy kupionym z dopiskiem „Kupione”.
-## Siatkę przewija się po rzędzie; kosmetyki nie przypina się pinezką. Cena nie kupuje od razu: okienko potwierdzenia
+## Kosmetyka (#1069, ADR 0159, ADR 0241) w zakładce Dekoracje ma podzakładki z rodzajami, duży podgląd z ceną po lewej
+## i kafelki wszystkich elementów po prawej (DecorShop): najpierw za pieniądze, niżej za złoto. Kupiony ma zamiast ceny
+## „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada się samo). Rodzaj bez elementów nie ma podzakładki.
+## Kafelki przewija się po rzędzie; kosmetyki nie przypina się pinezką. Cena nie kupuje od razu: okienko potwierdzenia
 ## z nazwą i „Kupić za 250 Zł?” ma Kup i Anuluj, a dotknięcie poza okienkiem też anuluje (pod spód nic nie przechodzi).
 ## Jedna albo dwie oferty w rzędzie to stragany: na półce leży stos towaru, większy przy większej ofercie.
 ## Paczki złota za pieniądze (#894, ADR 0167) są w zakładce Złoto pod darmowymi i za reklamę, bez pinezki, z ceną z Google
@@ -43,8 +41,8 @@ signal claim_requested(offer_id: int)
 signal ad_requested(offer_id: int, resource: int)
 ## Gracz przypiął albo odpiął ofertę (#860): cała lista do zapisu w profilu.
 signal pins_changed(pins: Array[int])
-## „Załóż” na kafelku kupionej kosmetyki (#1069): ekran „Wygląd władcy”.
-signal look_requested
+## „Załóż” na kupionej kosmetyce rodzaju `kind` (#1069): ekran „Wygląd władcy”.
+signal look_requested(kind: String)
 ## Gracz zgodził się w okienku na zakup paczki za pieniądze (#894).
 signal pay_requested(offer: ShopNet.Offer)
 ## Paczka wymaga konta Google; po logowaniu main woła `ask_pay`.
@@ -53,11 +51,11 @@ signal login_requested(offer: ShopNet.Offer)
 signal long_text(text: String)
 
 ## CHOICE + surowiec (0..2): wybór surowca ×2 na karcie reklamy; TAB + Tab: zakładka; pin_target(pin_key): pinezka
-## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na kafelku kupionej kosmetyki; TILE + indeks
-## w grid_offers: wybór kafelka kosmetyki.
-## CONFIRM_*: okienko potwierdzenia zakupu (Kup, Anuluj, dotknięcie poza nim); PAY - indeks w pay_offers: paczka albo
-## kafelek władcy za pieniądze (id z innej tabeli niż reklamy, więc nie idzie przez CARD).
-enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CONFIRM_CANCEL = 41, CONFIRM_OUTSIDE = 42,
+## karty, zawsze poniżej PIN (także ujemny klucz reklamy); WEAR: „Załóż” na kupionej kosmetyce; SUB + rodzaj:
+## podzakładka Dekoracji; TILE + indeks w decor_offers: kafelek kosmetyki.
+## CONFIRM_*: okienko potwierdzenia zakupu (Kup, Anuluj, dotknięcie poza nim); PAY - indeks w pay_offers: paczka, kafelek
+## władcy albo dekoracja za pieniądze (id z innej tabeli niż reklamy, więc nie idzie przez CARD).
+enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CONFIRM_CANCEL = 41, CONFIRM_OUTSIDE = 42, SUB = 50,
 		CLOSE = 100, TILE = 200, CARD = 1000, PAY = -100, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT, NO_ADS, WEEK_LIMIT, SEASON_LIMIT, BLOCKED, PAYMENT }
 ## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069), a Władcy (#1217) są tylko w czasie sprzedaży.
@@ -72,7 +70,7 @@ const NO_ADS_LABEL := "Niedostępne"
 const BUY_LABEL := "Kup %d Zł"
 const OWNED_LABEL := "Służy"
 const MERCHANT_TITLE := "Wóz kupca"
-## Kosmetyka (#1069): cena na kafelku, rodzaj elementu w opisie, „Załóż” zamiast ceny i linia po zakupie.
+## Kosmetyka (#1069): cena w podglądzie, „Załóż” zamiast ceny i linia po zakupie.
 const PRICE_LABEL := "%d Zł"
 const CONFIRM_QUESTION := "Kupić za %d Zł?"
 const CONFIRM_BUY_LABEL := "Kup"
@@ -89,13 +87,14 @@ const PAY_QUESTION := "+%d Zł za %s"
 const PAY_SEASON := "Złoto przepadnie z końcem sezonu"
 const PAY_SEASON_LEFT := "Złoto przepadnie z końcem sezonu: za %s"
 const PAY_USED := "Kupione w tym sezonie: %d z %d"
+## Okienko zakupu dekoracji za pieniądze (#1069, ADR 0241).
+const PAY_DECOR := "Kupić za %s?"
+const PAY_FOREVER := "Zostaje na zawsze, w każdym zamku"
 const WEEK_LIMIT_LABEL := "Limit tygodnia"
 const SEASON_LIMIT_LABEL := "Limit sezonu"
 const BLOCKED_LABEL := "Zablokowane"
 const PAYMENT_LABEL := "W toku"
 const RULER_OWNED_LABEL := "Posiadasz"
-const COSMETIC_SET_LABEL := "Zestaw portretu"
-const COSMETIC_ORNAMENT_LABEL := "Ozdoba pod portretem"
 const WEAR_LABEL := "Załóż"
 const BOUGHT_STATUS := "Kupiono:"
 const BOUGHT_LABEL := "Kupione"
@@ -162,30 +161,15 @@ const BUTTON_H := 12
 const CLOSE_SIZE := Vector2(76, 14)
 ## Przeciągnięcie o tyle pikseli przewija o jedną grupę.
 const DRAG_STEP := 22
-## Siatka kosmetyki (#1069): GRID_COLS kafelków TILE_W×TILE_H z odstępem TILE_GAP w szerokości rzędu kart. Tarcza jak
-## w okienku władcy (TILE_CREST, portret 2×), pod nią ozdoba TILE_ORNAMENT (węższa niż LARGE, w ramce kafelka)
-## i przycisk ceny. Pod siatką DESC_H px na opis wybranego kafelka.
-const GRID_COLS := 4
-const TILE_GAP := 4
-const TILE_W := int((ShopNet.MAX_OFFERS * CARD_W + (ShopNet.MAX_OFFERS - 1) * CARD_GAP - (GRID_COLS - 1) * TILE_GAP)
-		/ float(GRID_COLS))
-const TILE_CREST := RulerPanel.CREST_SIZE
-const TILE_ORNAMENT := Vector2i(62, 26)
-const TILE_ORNAMENT_DROP := 4
-const TILE_TOP := PixelUi.PANEL_BORDER + 1
-const TILE_BUTTON_Y := TILE_TOP + int(TILE_CREST.y) + TILE_ORNAMENT_DROP + 2
-const TILE_H := TILE_BUTTON_Y + BUTTON_H + 1 + PixelUi.PANEL_BORDER
-const DESC_H := 2 * PixelFont.LINE + 2
 
 var economy: Economy
 ## Generałowie zamku i jego epoka (#599): generał ze sklepu, który już służy, i oferty z wyższej epoki.
 var generals: Generals
 var castle_age := 0
-## Wygląd gracza do podglądu kosmetyki (#1069): władca, zestaw i ozdoba na pokazie (-1: bez).
+## Wygląd gracza do podglądu kosmetyki (#1069): władca i zestaw na pokazie (-1: bez).
 var ruler := Rulers.DEFAULT
 var look_set := PortraitSets.NONE
 var look_variant := 0
-var look_ornament := PortraitOrnaments.NONE
 ## Kolejka budowy zamku: skrócenie budowy działa tylko przy zleceniu w toku.
 var queue: BuildQueue
 var groups: Array[ShopNet.Group] = []
@@ -197,7 +181,7 @@ var pins: Array[int] = []
 var _tab_chosen := false
 ## Oferty za reklamę (#33) pod zwykłymi; null: reklamy niewidoczne (flaga `ads`, brak wtyczki albo sieci).
 var ads: AdNet.Catalog
-## Paczki za pieniądze (#894); null: niewidoczne. `google_linked`: konto Google, `paying`: produkt kupowany teraz
+## Paczki za pieniądze (#894); null: niewidoczne. `google_linked`: konto Google, `paying`: klucz (Offer.pay_key) kupowany teraz
 ## albo czekający na logowanie Google (karta czeka, drugie dotknięcie nic nie robi).
 var paid: BillingNet.Catalog
 var google_linked := false
@@ -226,10 +210,11 @@ var pending_offer := 0
 ## Pierwsza widoczna grupa.
 var first := 0
 var _pressed: int = Target.NONE
-## Gdzie palec dotknął ekranu: „Załóż” podświetla się tylko na tej karcie.
-var _press_at := Vector2(-1, -1)
-## Wybrany kafelek kosmetyki (id oferty; 0: pierwszy widoczny).
-var selected_offer := 0
+## Podzakładka Dekoracji (jak DecorShop.KINDS) i wybrany element na podzakładkę (DecorShop.item_key).
+var sub := 0
+var _chosen: Dictionary[int, String] = {}
+## Część obrazków kafelków powstanie w następnej klatce (DecorShop.draw_tiles).
+var _tiles_waiting := false
 ## Kosmetyka czekająca na potwierdzenie zakupu (id oferty; 0: okienko zamknięte).
 var confirm_offer := 0
 var _drag := 0.0
@@ -324,7 +309,7 @@ func set_ads(catalog: AdNet.Catalog, ok: bool) -> void:
 func set_paid(catalog: BillingNet.Catalog) -> void:
 	paid = catalog
 	if confirm_pay != null:
-		var o := paid.find(confirm_pay.product) if paid != null else null
+		var o := paid.find(confirm_pay.pay_key()) if paid != null else null
 		confirm_pay = o if o != null and o.price_text == confirm_pay.price_text and o.amount == confirm_pay.amount else null
 	_leave_empty_rulers()
 	first = clampi(first, 0, _max_first())
@@ -342,9 +327,9 @@ func _leave_empty_rulers() -> void:
 		tab = Tab.RESOURCES
 
 
-## Okienko zakupu paczki albo władcy `product` (dotknięcie ceny albo powrót z logowania); bez niej albo przy limicie nic.
-func ask_pay(product: String) -> void:
-	var o := paid.find(product) if paid != null else null
+## Okienko zakupu o kluczu `key` (Offer.pay_key; dotknięcie ceny albo powrót z logowania); bez niej albo przy limicie nic.
+func ask_pay(key: String) -> void:
+	var o := paid.find(key) if paid != null else null
 	if o == null or o.price_text.is_empty() or pay_state(o) != CardState.READY:
 		return
 	confirm_pay = o
@@ -384,12 +369,13 @@ func all_groups() -> Array[ShopNet.Group]:
 	return out
 
 
-## Paczki za pieniądze po kolei (cel dotyku PAY - indeks).
+## Wszystko za pieniądze po kolei: paczki, władcy i dekoracje (cel dotyku PAY - indeks).
 func pay_offers() -> Array[ShopNet.Offer]:
 	var out: Array[ShopNet.Offer] = []
 	if paid != null:
 		for g in paid.groups:
 			out.append_array(g.offers)
+		out.append_array(paid.decorations)
 	return out
 
 
@@ -437,7 +423,7 @@ func departed(now_ms: int) -> bool:
 func empty_text() -> String:
 	if merchant:
 		return Lang.t(LEFT)
-	if all_groups().is_empty():
+	if all_groups().is_empty() and shown_subs().is_empty():
 		return Lang.t(EMPTY)
 	return Lang.t(EMPTY_PINNED) if tab == Tab.PINNED else Lang.t(EMPTY_TAB)
 
@@ -655,15 +641,15 @@ func offer_state(o: ShopNet.Offer, now_ms: int) -> int:
 	return CardState.LIMIT if ads != null and ads.total_used_up() else st
 
 
-## Stan paczki (#894) albo władcy (#1217) za pieniądze według katalogu; rozstrzyga serwer, zanim gracz zapłaci.
+## Stan paczki (#894), władcy (#1217) albo dekoracji (#1069) za pieniądze według katalogu; rozstrzyga serwer, zanim gracz zapłaci.
 func pay_state(o: ShopNet.Offer) -> int:
-	if o.product == paying:
+	if o.pay_key() == paying:
 		return CardState.BUSY
 	if o.owned:
 		return CardState.OWNED
 	if paid.blocked:
 		return CardState.BLOCKED
-	if not o.ruler.is_empty():
+	if o.kind == ShopNet.Kind.COSMETIC:
 		return CardState.PAYMENT if o.payment_pending else CardState.READY
 	if o.weekly_used >= o.weekly_limit:
 		return CardState.WEEK_LIMIT
@@ -900,39 +886,7 @@ static func general_text_w(card_w: int = GENERAL_W) -> int:
 	return card_w - 2 * CARD_PAD - PortraitArt.SIZE - 2
 
 
-# --- Siatka kosmetyki (#1069) ------------------------------------------------------------------
-
-## Ile rzędów kafelków mieści się nad opisem (co najmniej 1).
-static func grid_rows(view_h: float) -> int:
-	var v := Vector2(320, view_h)
-	return maxi(1, int((list_bottom(v) - LIST_TOP - DESC_H + TILE_GAP) / (TILE_H + TILE_GAP)))
-
-
-## Kafelek `i`-ty od pierwszego widocznego rzędu.
-static func tile_rect(view: Vector2, i: int) -> Rect2:
-	var grid_w := GRID_COLS * TILE_W + (GRID_COLS - 1) * TILE_GAP
-	var left := cards_left(view) + floorf((row_width() - grid_w) / 2.0)
-	@warning_ignore("integer_division")
-	var row := i / GRID_COLS
-	return Rect2(left + (i % GRID_COLS) * (TILE_W + TILE_GAP), LIST_TOP + row * (TILE_H + TILE_GAP), TILE_W, TILE_H)
-
-
-## Tarcza kafelka: na środku, od ramki.
-static func tile_crest_rect(tile: Rect2) -> Rect2:
-	return Rect2(tile.position + Vector2(floorf((TILE_W - TILE_CREST.x) / 2.0), TILE_TOP), TILE_CREST)
-
-
-## Przycisk ceny albo „Załóż” pod tarczą i ozdobą.
-static func tile_button_rect(tile: Rect2) -> Rect2:
-	var pad := PixelUi.PANEL_BORDER + 1
-	return Rect2(tile.position + Vector2(pad, TILE_BUTTON_Y), Vector2(TILE_W - 2 * pad, BUTTON_H))
-
-
-## Opis wybranego kafelka: pod widocznymi rzędami, w szerokości rzędu kart.
-static func desc_rect(view: Vector2) -> Rect2:
-	var top := LIST_TOP + grid_rows(view.y) * (TILE_H + TILE_GAP) - TILE_GAP + 2
-	return Rect2(cards_left(view), top, row_width(), DESC_H)
-
+# --- Dekoracje (#1069) -------------------------------------------------------------------------
 
 ## Czy lista to siatka kosmetyki (zakładka Dekoracje w Targu).
 func grid_mode() -> bool:
@@ -952,43 +906,61 @@ func ruler_page() -> Array[ShopNet.Offer]:
 	return ruler_offers().slice(first * RulerOfferCard.PER_PAGE, (first + 1) * RulerOfferCard.PER_PAGE)
 
 
-## Kosmetyka siatki po kolei ze wszystkich grup zakładki.
-func grid_offers() -> Array[ShopNet.Offer]:
+## Elementy podzakładki `s` (jak DecorShop.KINDS): za pieniądze z ceną z Google, a po nich za złoto ze wszystkich grup.
+func decor_offers(s: int) -> Array[ShopNet.Offer]:
 	var out: Array[ShopNet.Offer] = []
-	for g in shown_groups():
+	if paid != null:
+		out.append_array(paid.priced_decorations(DecorShop.KINDS[s]))
+	for g in groups:
 		for o in g.offers:
-			if o.kind == ShopNet.Kind.COSMETIC:
+			if o.cosmetic_kind == DecorShop.KINDS[s]:
 				out.append(o)
 	return out
 
 
-## Kafelek w opisie: wybrany, a gdy nie jest widoczny, pierwszy widoczny; null bez kafelków.
-func selected_tile() -> ShopNet.Offer:
-	var list := grid_offers()
-	var start := first * GRID_COLS
-	var end := mini(list.size(), start + grid_rows(_view().y) * GRID_COLS)
-	for i in range(start, end):
-		if list[i].id == selected_offer:
-			return list[i]
-	return list[start] if start < end else null
+## Podzakładki z elementami, po kolei.
+func shown_subs() -> Array[int]:
+	var out: Array[int] = []
+	for s in DecorShop.KINDS.size():
+		if not decor_offers(s).is_empty():
+			out.append(s)
+	return out
 
 
-## Linie opisu kafelka: nazwa i rodzaj elementu, przy kupionym z „Kupione”.
-static func tile_lines(o: ShopNet.Offer) -> PackedStringArray:
-	var kind := Lang.t(COSMETIC_SET_LABEL if o.cosmetic_kind == ShopNet.COSMETIC_SET else COSMETIC_ORNAMENT_LABEL)
-	if o.owned:
-		kind += " · " + Lang.t(BOUGHT_LABEL)
-	return PackedStringArray([o.name, kind])
+## Aktywna podzakładka; gdy jej elementy zniknęły z katalogu, pierwsza z elementami.
+func active_sub() -> int:
+	var subs := shown_subs()
+	return sub if subs.is_empty() or subs.has(sub) else subs[0]
 
 
-## Napis przycisku kafelka: cena, „...” w trakcie zakupu, „Załóż” po zakupie.
-static func tile_label(state: int, o: ShopNet.Offer) -> String:
-	match state:
-		CardState.BUSY:
-			return "..."
-		CardState.OWNED:
-			return Lang.t(WEAR_LABEL)
-	return Lang.t(PRICE_LABEL) % o.price_gold
+func select_sub(s: int) -> void:
+	if s != active_sub():
+		first = 0
+	sub = s
+	queue_redraw()
+
+
+## Element w podglądzie: wybrany w tej podzakładce, inaczej pierwszy; null bez elementów.
+func selected_item() -> ShopNet.Offer:
+	var list := decor_offers(active_sub())
+	for o in list:
+		if DecorShop.item_key(o) == _chosen.get(active_sub(), ""):
+			return o
+	return list[0] if not list.is_empty() else null
+
+
+## Stan elementu w podglądzie: za pieniądze z katalogu Google, za złoto jak karta.
+func decor_state(o: ShopNet.Offer) -> int:
+	return pay_state(o) if o.is_decoration() else card_state(o, _now_ms(), [], [], pending_offer)
+
+
+## Napis przycisku podglądu: cena, „...” w trakcie zakupu, „Załóż” po zakupie.
+static func decor_label(state: int, o: ShopNet.Offer) -> String:
+	if state == CardState.OWNED:
+		return Lang.t(WEAR_LABEL)
+	if state == CardState.READY and not o.is_decoration():
+		return Lang.t(PRICE_LABEL) % o.price_gold
+	return button_label(state, o, 0)
 
 
 ## Najdalsza pierwsza grupa albo, w siatce, pierwszy rząd, a w zakładce Władcy strona.
@@ -996,8 +968,7 @@ func _max_first() -> int:
 	if tab == Tab.RULERS and not merchant:
 		return maxi(0, ceili(ruler_offers().size() / float(RulerOfferCard.PER_PAGE)) - 1)
 	if grid_mode():
-		var rows := ceili(grid_offers().size() / float(GRID_COLS))
-		return maxi(0, rows - grid_rows(_view().y))
+		return DecorShop.max_first(_view(), active_sub(), decor_offers(active_sub()).size())
 	return max_first(shown_groups().size(), _view().y)
 
 
@@ -1146,17 +1117,30 @@ func _ruler_target(p: Vector2, view: Vector2) -> int:
 	return Target.NONE
 
 
-## Cel w siatce kosmetyki: przycisk kafelka (CARD + id albo WEAR po zakupie) albo reszta kafelka (TILE + indeks).
+## Cel w Dekoracjach: podzakładka, przycisk podglądu (CARD + id, PAY - indeks albo WEAR po zakupie) albo kafelek.
 func _grid_target(p: Vector2, view: Vector2) -> int:
-	var list := grid_offers()
-	var start := first * GRID_COLS
-	for i in range(start, mini(list.size(), start + grid_rows(view.y) * GRID_COLS)):
-		var tile := tile_rect(view, i - start)
-		if tile_button_rect(tile).has_point(p):
-			return Target.WEAR if list[i].owned else Target.CARD + list[i].id
-		if tile.has_point(p):
+	var subs := shown_subs()
+	for i in subs.size():
+		if DecorShop.sub_rect(view, i, subs.size()).has_point(p):
+			return Target.SUB + subs[i]
+	var o := selected_item()
+	if o == null:
+		return Target.NONE
+	if DecorShop.button_rect(view).has_point(p):
+		return _decor_button(o)
+	var s := active_sub()
+	var start := first * DecorShop.cols(view, s)
+	for i in range(start, mini(decor_offers(s).size(), start + DecorShop.rows(view, s) * DecorShop.cols(view, s))):
+		if DecorShop.tile_rect(view, s, i - start).has_point(p):
 			return Target.TILE + i
 	return Target.NONE
+
+
+## Cel przycisku podglądu elementu `o`.
+func _decor_button(o: ShopNet.Offer) -> int:
+	if o.owned:
+		return Target.WEAR
+	return Target.PAY - pay_offers().find(o) if o.is_decoration() else Target.CARD + o.id
 
 
 func activate(t: int) -> void:
@@ -1184,12 +1168,15 @@ func activate(t: int) -> void:
 		select_tab(t - Target.TAB)
 		return
 	if t == Target.WEAR:
-		look_requested.emit()
+		look_requested.emit(DecorShop.KINDS[active_sub()])
+		return
+	if t >= Target.SUB and t < Target.SUB + DecorShop.KINDS.size():
+		select_sub(t - Target.SUB)
 		return
 	if t >= Target.TILE and t < Target.CARD:
-		var list := grid_offers()
+		var list := decor_offers(active_sub())
 		if t - Target.TILE < list.size():
-			selected_offer = list[t - Target.TILE].id
+			_chosen[active_sub()] = DecorShop.item_key(list[t - Target.TILE])
 			queue_redraw()
 		return
 	if t < Target.PIN:
@@ -1215,8 +1202,6 @@ func activate(t: int) -> void:
 	if o == null:
 		return
 	var st := offer_state(o, _now_ms())
-	if o.kind == ShopNet.Kind.COSMETIC:
-		selected_offer = o.id
 	if st == CardState.OWNED and o.kind == ShopNet.Kind.COSMETIC:
 		status = Lang.t(ShopNet.COSMETIC_OWNED)
 		queue_redraw()
@@ -1286,9 +1271,9 @@ func _tap_pay(i: int) -> void:
 func _pay_or_explain(o: ShopNet.Offer) -> void:
 	match pay_state(o):
 		CardState.OWNED:
-			_tell(BillingNet.text("already_owned", o.product))
+			_tell(BillingNet.text("already_owned", o.pay_key()))
 		CardState.PAYMENT:
-			_tell(BillingNet.text("purchase_pending", o.product))
+			_tell(BillingNet.text("purchase_pending", o.pay_key()))
 		CardState.BLOCKED:
 			_tell(BillingNet.text("purchases_blocked"))
 		CardState.WEEK_LIMIT:
@@ -1296,7 +1281,7 @@ func _pay_or_explain(o: ShopNet.Offer) -> void:
 		CardState.SEASON_LIMIT:
 			_tell(BillingNet.text("season_limit"))
 		CardState.READY:
-			paying = o.product
+			paying = o.pay_key()
 			if google_linked:
 				pay_requested.emit(o)
 			else:
@@ -1362,7 +1347,6 @@ func _input(event: InputEvent) -> void:
 	var t := target_at(touch.position, _view())
 	if touch.pressed:
 		_pressed = t
-		_press_at = touch.position
 		_drag = 0.0
 		_dragged = false
 		queue_redraw()
@@ -1380,7 +1364,8 @@ func _process(delta: float) -> void:
 		return
 	# odliczanie zmienia się co minutę; odświeżenie co sekundę wystarcza
 	_tick_left -= delta
-	if _tick_left <= 0.0:
+	if _tick_left <= 0.0 or _tiles_waiting:
+		_tiles_waiting = false
 		_tick_left = 1.0
 		queue_redraw()
 
@@ -1401,10 +1386,10 @@ func _draw() -> void:
 			_draw_leaves(view)
 		else:
 			_draw_tabs(view)
-		if shown_groups().is_empty():
+		if selected_item() == null if grid_mode() else shown_groups().is_empty():
 			PixelFont.draw_centered(self, list, empty_text(), Palette.INK)
 		elif grid_mode():
-			_draw_grid(view)
+			_draw_decor(view)
 		elif tab == Tab.RULERS and not merchant:
 			_draw_rulers(view)
 		else:
@@ -1467,8 +1452,11 @@ static func waste_lines(left_ms: int) -> PackedStringArray:
 	return PackedStringArray([Lang.t(WASTE_LEFT) % ShopNet.countdown(maxi(1000, left_ms)), Lang.t(WASTE_LOST)])
 
 
-## Linie okienka zakupu za pieniądze: ilość i cena, los złota z końcem sezonu, ile już kupiono.
+## Linie okienka zakupu za pieniądze: ilość i cena, los złota z końcem sezonu, ile już kupiono; przy dekoracji nazwa,
+## cena i że zostaje na zawsze.
 func pay_lines(o: ShopNet.Offer) -> PackedStringArray:
+	if o.is_decoration():
+		return PackedStringArray([o.name, Lang.t(PAY_DECOR) % o.price_text, Lang.t(PAY_FOREVER)])
 	var season_line := Lang.t(PAY_SEASON)
 	if season != null:
 		var at := season.server_now(Time.get_ticks_msec())
@@ -1653,40 +1641,24 @@ func _draw_offer_text(o: ShopNet.Offer, name_at: Vector2, row: Vector2, name_w: 
 	PixelFont.draw_text(self, row, PixelFont._fit(lines[-1], row_w), Palette.THATCH[2])
 
 
-## Siatka kosmetyki (#1069): kafelki widocznych rzędów, opis wybranego pod nimi i strzałki przewijania.
-func _draw_grid(view: Vector2) -> void:
-	var now := _now_ms()
-	var none: Array[int] = []
-	var list := grid_offers()
-	var start := first * GRID_COLS
-	var chosen := selected_tile()
+## Dekoracje (#1069): podzakładki, podgląd z przyciskiem, kafelki i strzałki przewijania.
+func _draw_decor(view: Vector2) -> void:
 	var age := PixelUi.theme_age
-	for i in range(start, mini(list.size(), start + grid_rows(view.y) * GRID_COLS)):
-		var o := list[i]
-		var tile := tile_rect(view, i - start)
-		PixelUi.panel(self, tile, age, o == chosen or _pressed == Target.TILE + i)
-		var crest := tile_crest_rect(tile)
-		var is_set := o.cosmetic_kind == ShopNet.COSMETIC_SET
-		var set_id := o.cosmetic_item if is_set else look_set
-		PortraitOrnaments.draw_under(self, crest, look_ornament if is_set else o.cosmetic_item, TILE_ORNAMENT,
-				TILE_ORNAMENT_DROP, set_id, age)
-		PortraitSets.draw_shield(self, crest, set_id, age)
-		draw_texture_rect(PortraitSets.portrait_texture(ruler, set_id, look_variant), RulerPanel.portrait_in(crest), false)
-		var st := card_state(o, now, none, none, pending_offer)
-		var button := tile_button_rect(tile)
-		var pressed := _pressed == (Target.WEAR if o.owned else Target.CARD + o.id) and button.has_point(_press_at)
-		if st == CardState.BUSY:
-			Hud.paint_button(self, button, tile_label(st, o), pressed, true)
-		else:
-			PixelUi.accent_button(self, button, tile_label(st, o), age, pressed)
-	if chosen != null:
-		var desc := desc_rect(view)
-		var lines := tile_lines(chosen)
-		for j in lines.size():
-			PixelFont.draw_text(self, desc.position + Vector2(0, j * PixelFont.LINE), PixelFont._fit(lines[j], int(desc.size.x)),
-					Palette.INK if j == 0 else Palette.THATCH[2])
+	var s := active_sub()
+	var subs := shown_subs()
+	for i in subs.size():
+		PixelUi.framed_button(self, DecorShop.sub_rect(view, i, subs.size()), Lang.t(DecorShop.LABELS[subs[i]]), age,
+				subs[i] == s, _pressed == Target.SUB + subs[i])
+	var o := selected_item()
+	DecorShop.draw_preview(self, view, o, ruler, look_set, look_variant)
+	var st := decor_state(o)
+	var button := DecorShop.button_rect(view)
+	if st in [CardState.READY, CardState.OWNED]:
+		PixelUi.accent_button(self, button, decor_label(st, o), age, _pressed == _decor_button(o))
+	else:
+		Hud.paint_button(self, button, decor_label(st, o), _pressed == _decor_button(o), true)
+	_tiles_waiting = DecorShop.draw_tiles(self, view, s, decor_offers(s), first, o, _pressed - Target.TILE)
 	_draw_arrows(view)
-
 
 
 ## Wiersz pod nazwą dla skrócenia i ×2: „-30 min”, „-25% min 15 min”, „×2 Dr 1 h”.

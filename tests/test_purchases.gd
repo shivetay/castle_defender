@@ -159,6 +159,12 @@ func test_prices() -> bool:
 
 
 ## Każda odmowa funkcji `purchase` ma swój tekst, a akcje zgadzają się z serwerem.
+func _offer(id: int) -> ShopNet.Offer:
+	var o := ShopNet.Offer.new()
+	o.id = id
+	return o
+
+
 func test_edge_contract() -> bool:
 	var edge := FileAccess.get_file_as_string(EDGE)
 	var block := edge.get_slice("const ERRORS", 1).get_slice("};", 0)
@@ -166,7 +172,7 @@ func test_edge_contract() -> bool:
 	assert_true(codes.size() >= 8, "kody z funkcji (%d)" % codes.size())
 	for m in codes:
 		assert_true(BillingNet.TEXT.has(m.get_string(1)), "tekst dla %s" % m.get_string(1))
-	for req: Dictionary in [BillingNet.catalog_request(), BillingNet.start_request(4), BillingNet.confirm_request("gold_50", "t")]:
+	for req: Dictionary in [BillingNet.catalog_request(), BillingNet.start_request(_offer(4)), BillingNet.start_request(BillingNet.decoration_offer(ShopNet.COSMETIC_FLAG, 7)), BillingNet.confirm_request("gold_50", "t")]:
 		var keys := edge.get_slice("  %s: new Set([" % req["action"], 1).get_slice("]", 0)
 		for key: String in req:
 			assert_true(keys.contains('"%s"' % key), "%s zna pole %s" % [req["action"], key])

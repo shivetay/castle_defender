@@ -10,6 +10,9 @@ const TILE := Vector2(69, 108)
 const TILE_GAP := 4
 const TILE_TOP := 5
 const CREST_Y := 19
+## Ozdoba pod tarczą na kafelku i w oknie, węższa niż w okienku władcy.
+const ORNAMENT := Vector2i(62, 26)
+const ORNAMENT_DROP := 4
 const WINDOW := Vector2(300, 162)
 ## Zawartość okna względem jego rogu: obrazek po lewej, portret i perk w prawej kolumnie, informacje pod obrazkiem.
 const SCENE_AT := Vector2(8, 12)
@@ -73,8 +76,8 @@ static func _draw_crest(ci: CanvasItem, at: Vector2, o: ShopNet.Offer) -> void:
 	var age := PixelUi.theme_age
 	var i := Rulers.CASTLE_RULERS.find(o.ruler)
 	var set_id := PortraitSets.VIKING_FIRST + i
-	PortraitOrnaments.draw_under(ci, crest, PortraitOrnaments.RULER[i], ShopPanel.TILE_ORNAMENT,
-			ShopPanel.TILE_ORNAMENT_DROP, set_id, age)
+	PortraitOrnaments.draw_under(ci, crest, PortraitOrnaments.RULER[i], ORNAMENT,
+			ORNAMENT_DROP, set_id, age)
 	PortraitSets.draw_shield(ci, crest, set_id, age)
 	ci.draw_texture_rect(PortraitSets.portrait_texture(o.ruler, set_id, o.portrait), RulerPanel.portrait_in(crest), false)
 

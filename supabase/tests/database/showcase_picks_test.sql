@@ -114,12 +114,12 @@ select is(public.showcase_state('00000000-0000-0000-0000-0000000832a1') - 'crest
   '{"title": {"season": 2, "league": 4}, "legacy": [{"season": 2, "unit": 38, "league": 4},
     {"season": 1, "unit": 38, "league": 3}], "portrait_sets": [], "portrait_ornaments": [], "player_titles": [], "ruler_portraits": [],
     "picks": {"badge_kind": "league_badge",
-    "badge_season": 1, "title_hidden": false, "portrait_hidden": false}, "legacy_picks": {"38": 1}}'::jsonb,
+    "badge_season": 1, "title_hidden": false, "portrait_hidden": false}, "legacy_picks": {"38": 1}, "castle_flags": []}'::jsonb,
   'stan: tytuł, który obowiązuje, jednostki dziedzictwa i wybory');
 select is(public.showcase_state('00000000-0000-0000-0000-0000000832b1') - 'crests' - 'badges' - 'showcase',
   '{"title": null, "legacy": [], "portrait_sets": [], "portrait_ornaments": [], "player_titles": [], "ruler_portraits": [], "picks": {"crest_season": 2,
     "title_hidden": false,
-    "portrait_hidden": false}, "legacy_picks": {}}'::jsonb,
+    "portrait_hidden": false}, "legacy_picks": {}, "castle_flags": []}'::jsonb,
   'stan B: bez tytułu i jednostek');
 
 -- ---- uprawnienia ----

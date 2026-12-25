@@ -67,11 +67,11 @@ select pg_temp.as_server();
 set local role service_role;
 select is(jsonb_array_length(public.cosmetics_catalog()), (select count(*)::integer from public.cosmetic_items),
   'katalog: wszystkie elementy (bez stałej liczby: sklep #1069 dopisuje zestawy)');
-select is(public.cosmetics_catalog() -> 0 ->> 'name_pl', 'Skrzyżowane flagi',
-  'katalog po kategorii i podkategorii: najpierw Ozdoby pod portretem, Flagi');
+select is(public.cosmetics_catalog() -> 0 ->> 'name_pl', 'Afganistan',
+  'katalog po kategorii i podkategorii: najpierw Flagi zamku, Państwa');
 select ok(public.cosmetics_catalog() @> '[{"kind": "portrait_ornament", "item": 0, "category": "Ozdoby pod portretem",
     "subcategory": "Rogi", "name_pl": "Skrzyżowane rogi", "name_en": "Crossed horns", "obtained": ["shop", "admin"],
-    "owners": 0}]'::jsonb, 'element katalogu: kategoria, podkategoria, nazwy, sposób zdobycia, liczba graczy');
+    "on_sale": false, "owners": 0}]'::jsonb, 'element katalogu: kategoria, podkategoria, nazwy, sposób zdobycia, liczba graczy');
 select ok((select bool_and((e ->> 'owners')::integer = 0) from jsonb_array_elements(public.cosmetics_catalog()) e),
   'nikt jeszcze nic nie ma');
 
@@ -99,10 +99,10 @@ select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-000000
 -- element tylko ze sklepu (tymczasowy wiersz katalogu)
 reset role;
 insert into public.cosmetic_items (kind, item, category, subcategory, name_pl, name_en, obtained)
-values ('portrait_ornament', 9, 'Ozdoby pod portretem', 'Rogi', 'Test', 'Test', '{shop}');
+values ('portrait_ornament', 200, 'Ozdoby pod portretem', 'Rogi', 'Test', 'Test', '{shop}');
 set local role service_role;
 select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001068f1',
-    '00000000-0000-0000-0000-0000001068a1', 'portrait_ornament', 9, 'Sklep')$$, 'P0001', 'not_grantable',
+    '00000000-0000-0000-0000-0000001068a1', 'portrait_ornament', 200, 'Sklep')$$, 'P0001', 'not_grantable',
   'element bez admin w sposobie zdobycia');
 select throws_ok($$select public.cosmetics_grant('00000000-0000-0000-0000-0000001068f1',
     '00000000-0000-0000-0000-0000001068a1', 'portrait_set', 200, 'Brak')$$, 'P0001', 'not_grantable',

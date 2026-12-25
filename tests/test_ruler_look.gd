@@ -84,10 +84,13 @@ func test_shown_ornament() -> bool:
 
 func test_has_look() -> bool:
 	assert_true(_state().has_look(), "zestaw i ozdoba")
-	assert_true(not _state({"portrait_sets": [200], "portrait_ornaments": [9]}).has_look(), "tylko nieznane id: nic")
+	assert_true(not _state({"portrait_sets": [200], "portrait_ornaments": [200]}).has_look(), "tylko nieznane id: nic")
 	assert_true(_state({"portrait_sets": [6], "portrait_ornaments": []}).has_look(), "sam zestaw ze sklepu")
 	assert_true(_state({"portrait_sets": [], "portrait_ornaments": [2]}).has_look(), "sama ozdoba")
 	assert_true(_state({"portrait_sets": [5], "portrait_ornaments": []}).has_look(), "sam zestaw")
+	var flag_only := _state({"portrait_sets": [], "portrait_ornaments": [], "castle_flags": [3]})
+	assert_eq(flag_only.castle_flags, [3] as Array[int], "flaga w kolekcji")
+	assert_true(not flag_only.has_look(), "sama flaga: krok wyglądu byłby pusty")
 	assert_true(not TreasuryNet.State.new().has_look(), "pusta kolekcja")
 	return true
 
@@ -116,7 +119,8 @@ func test_ornament_images() -> bool:
 					var cloth := PortraitOrnaments.cloth(set_id, age)
 					var allowed := _rgba([Palette.SHADOW, Palette.GOLD[0], Palette.GOLD[1], Palette.WOOD[0], Palette.WOOD[1],
 							Palette.WOOD[2], Palette.WOOD[3], Palette.THATCH[0], Palette.THATCH[1], Palette.THATCH[2],
-							cloth[0], cloth[1], Palette.INK, Palette.STONE[2]] + Palette.GREY_STONE)
+							cloth[0], cloth[1], Palette.INK, Palette.STONE[2]] + Palette.GREY_STONE
+							+ (Palette.DECO.values() if PortraitOrnaments.is_paid(id) else []))
 					var opaque := 0
 					for y in size.y:
 						for x in size.x:
@@ -196,7 +200,7 @@ func test_ruler_panel_ornament() -> bool:
 	assert_eq(panel.target_at(crest.get_center(), VIEW), RulerPanel.Target.LOOK, "dotknięcie dużego portretu")
 	panel.activate(RulerPanel.Target.LOOK)
 	assert_true(looks[0] == 1 and not panel.visible, "otwiera ekran „Wygląd władcy”")
-	panel.portrait_ornament = 7
+	panel.portrait_ornament = PortraitOrnaments.COUNT
 	assert_true(not panel.has_ornament(), "nieznana ozdoba: bez miejsca")
 	panel.free()
 	return true
@@ -208,7 +212,7 @@ func test_items_and_tap() -> bool:
 	var look := RulerLook.new()
 	look.open(_state(), true)
 	assert_eq(look.set_items(), [-1, 0, 2] as Array[int], "bez zestawu i ligowe, bez nieznanego zestawu")
-	assert_eq(look.ornament_items(), [-1, 1] as Array[int], "bez ozdoby i znane ozdoby")
+	assert_eq(look.ornament_items(), [-1, 1, 9] as Array[int], "bez ozdoby i znane ozdoby")
 	assert_eq([look.focus_set, look.focus_ornament], [2, 1], "podgląd jak na serwerze")
 	assert_eq(look.detail_lines(), PackedStringArray([RulerLook.SET_NAME % "Żelaznej", "Skrzyżowane flagi"]), "opis")
 	assert_eq(look.tap(RulerLook.Target.SET + 2), {}, "ten sam zestaw: bez żądania")

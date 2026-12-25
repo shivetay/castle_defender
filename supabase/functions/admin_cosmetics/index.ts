@@ -8,6 +8,8 @@
 //   w sposobie zdobycia, źródło `admin`, wpis w logu z id admina z tokenu);
 // - `{"action": "revoke", "player", "kind", "item", "reason"}` → `public.cosmetics_revoke` (tylko odblokowanie
 //   od admina, wpis w logu);
+// - `{"action": "sale", "kind", "items": [7, 8], "on_sale": true}` → `public.cosmetics_sale` (sprzedaż dekoracji za
+//   pieniądze, ADR 0241; zwraca katalog);
 // - `{"action": "audit"}` → `public.cosmetics_audit` (50 najnowszych wpisów logu).
 // Grant i revoke zwracają kartę gracza. Bez id graczy, nicków i powodów w logach.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -24,12 +26,13 @@ const KEYS: Record<string, Set<string>> = {
   player: new Set(["action", "player"]),
   grant: new Set(["action", "player", "kind", "item", "reason"]),
   revoke: new Set(["action", "player", "kind", "item", "reason"]),
+  sale: new Set(["action", "kind", "items", "on_sale"]),
   audit: new Set(["action"]),
 };
 
 // Granice z migracji `*_cosmetics_admin.sql`, `*_viking_rulers.sql` i `*_player_titles.sql` (CHECK-i i funkcje i tak rozstrzygają):
 // rodzaje odblokowań, id 0..255, powód 1..120 znaków bez znaków sterujących.
-const KINDS = new Set(["portrait_set", "portrait_ornament", "ruler", "player_title", "ruler_portrait"]);
+const KINDS = new Set(["portrait_set", "portrait_ornament", "ruler", "player_title", "ruler_portrait", "castle_flag"]);
 const ITEM_MAX = 255;
 const REASON_MAX = 120;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -42,6 +45,7 @@ const ERRORS: Record<string, number> = {
   bad_reason: 400,
   player_not_found: 404,
   not_owned: 404,
+  not_for_sale: 409,
   not_grantable: 409,
   already_owned: 409,
   not_revocable: 409,
@@ -117,6 +121,27 @@ Deno.serve(async (req) => {
     }
     const { data, error } = await service.rpc("mail_find_players", { p_query: b.query });
     return error ? failure("find", error) : json({ players: data ?? [] });
+  }
+
+  if (action === "sale") {
+    if (typeof b.kind !== "string" || !KINDS.has(b.kind)) {
+      return json({ error: "bad_kind" }, 400);
+    }
+    const items = b.items;
+    if (!Array.isArray(items) || items.length < 1 || items.length > ITEM_MAX + 1 ||
+        items.some((v) => !Number.isInteger(v) || v < 0 || v > ITEM_MAX)) {
+      return json({ error: "bad_item" }, 400);
+    }
+    if (typeof b.on_sale !== "boolean") {
+      return json({ error: "bad_sale" }, 400);
+    }
+    const { data, error } = await service.rpc("cosmetics_sale", {
+      p_actor: adminId,
+      p_kind: b.kind,
+      p_items: items,
+      p_on_sale: b.on_sale,
+    });
+    return error ? failure("sale", error) : json({ items: data ?? [] });
   }
 
   if (typeof b.player !== "string" || !UUID.test(b.player)) {

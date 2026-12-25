@@ -264,7 +264,7 @@ func test_ornament_pages() -> bool:
 	var look := RulerLook.new()
 	look.open(s, true)
 	var area := Rect2(Vector2(10, 20), RulerLook.AREA)
-	assert_eq(look.ornament_pages(), 3, "trzy strony")
+	assert_eq(look.ornament_pages(), ceili((PortraitOrnaments.COUNT + 1) / float(RulerLook.ORNAMENT_ROW - 1)), "strony na wszystkie ozdoby")
 	var seen: Array[int] = []
 	for p in look.ornament_pages():
 		var page := look.page_ornaments()

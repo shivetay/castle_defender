@@ -14,6 +14,7 @@
 // - `{"slot": "player_title", "title": 4}`: tytuł gracza (#1292, ADR 0208); `{"slot": "player_title", "hidden": true}`:
 //   bez tytułu (tytuł nie ma domyślnego). Miejsce `title` to dalej ukrycie tytułu ligi (ADR 0108).
 // - `{"slot": "ruler_portrait", "portrait": 5}`: portret Mieszka I albo Jana III (#1352, ADR 0238).
+// - `{"slot": "castle_flag", "flag": 7}`: flaga zamku (ADR 0241); `{"slot": "castle_flag", "hidden": true}`: bez flagi.
 // Serwer odrzuca nagrodę spoza kolekcji (`reward_not_owned`). Przepuszcza tylko znane pola. Bez id gracza w logach.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -35,6 +36,7 @@ const KEYS: Record<string, Set<string>> = {
   ornament: new Set(["action", "slot", "ornament", "hidden"]),
   player_title: new Set(["action", "slot", "title", "hidden"]),
   ruler_portrait: new Set(["action", "slot", "portrait"]),
+  castle_flag: new Set(["action", "slot", "flag", "hidden"]),
 };
 
 const BADGES = new Set(["league_badge", "pioneer", "pve_top10"]);
@@ -46,8 +48,9 @@ const PORTRAIT_SET_MAX = 255;
 const PORTRAIT_ORNAMENT_MAX = 255;
 const PLAYER_TITLE_MAX = 255;
 const RULER_PORTRAIT_MAX = 255;
-// najwięcej wierszy na listę (sezon co 4 tygodnie: kilkadziesiąt lat gry)
-const LIST_MAX = 200;
+const CASTLE_FLAG_MAX = 255;
+// najwięcej wierszy na listę: cały zakres id dekoracji (samych flag jest ponad 200)
+const LIST_MAX = 256;
 
 // błędy z RPC (raise exception ... P0001) → kod HTTP
 const ERRORS: Record<string, number> = {
@@ -136,6 +139,11 @@ Deno.serve(async (req) => {
     return json({ error: "bad_pick" }, 400);
   }
 
+  const flag = b.flag === undefined ? null : b.flag;
+  if (flag !== null && int(flag, 0, CASTLE_FLAG_MAX) === null) {
+    return json({ error: "bad_pick" }, 400);
+  }
+
   const admin = createClient(supabaseUrl, serviceKey);
   if (await clientOutdated(req, admin)) {
     return json({ error: "update_required" }, 426);
@@ -156,6 +164,7 @@ Deno.serve(async (req) => {
     p_ornament: ornament,
     p_title: title,
     p_portrait: portrait,
+    p_flag: flag,
   });
   if (error) {
     return failure(slot, error);
@@ -240,6 +249,10 @@ function cleanState(raw: unknown): Obj {
   if (titlePick !== null) {
     picks.player_title = titlePick;
   }
+  const flagPick = int(p.castle_flag, 0, CASTLE_FLAG_MAX);
+  if (flagPick !== null) {
+    picks.castle_flag = flagPick;
+  }
   const portraitSets: number[] = [];
   for (const v of list(d.portrait_sets)) {
     const set = int(v, 0, PORTRAIT_SET_MAX);
@@ -268,6 +281,7 @@ function cleanState(raw: unknown): Obj {
       rulerPortraits.push(portrait);
     }
   }
+  const castleFlags = list(d.castle_flags).filter((v) => int(v, 0, CASTLE_FLAG_MAX) !== null);
   const legacyPicks: Record<string, number> = {};
   for (const [unit, season] of Object.entries(obj(d.legacy_picks) ?? {}).slice(0, LIST_MAX)) {
     const s = int(season, 1, SEASON_MAX);
@@ -284,6 +298,7 @@ function cleanState(raw: unknown): Obj {
     portrait_ornaments: portraitOrnaments,
     player_titles: playerTitles,
     ruler_portraits: rulerPortraits,
+    castle_flags: castleFlags,
     picks,
     legacy_picks: legacyPicks,
     showcase: cleanShowcase(d.showcase),

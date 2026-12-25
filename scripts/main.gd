@@ -2995,7 +2995,8 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 	# przy graczu fale z serwera, a bez nich (starszy serwer) cała armia walczy od razu
 	var waves := player.wave_list() if player != null else AttackPlan.wave_list(army.size(), _bot_front, _bot_sizes)
 	var shown := _target_showcase(player)
-	planner.open(bot, attack_plan, army, waves, grid.age(), intel, shown.banner_league(), shown.pennant_league)
+	planner.open(bot, attack_plan, army, waves, grid.age(), intel, shown.banner_league(), shown.pennant_league,
+			shown.castle_flag)
 	# #576: plan i okno wyniku mówią wprost, czy na ten cel był zwiad
 	var rep := scouting.report_for(_target_key(bot, player))
 	if rep != null and rep.unseen:
@@ -4233,7 +4234,7 @@ func _on_replay_loaded(data: Dictionary, error: String) -> void:
 	_replaying = true
 	replay_panel.visible = false
 	planner.open(r.target(), AttackPlan.new(), r.castle.army, [], grid.age(), ScoutIntel.new(), _banner_league(),
-			_pennant_league())
+			_pennant_league(), _castle_flag())
 	planner.show_plan = false
 	camera.look_at_world(Vector2(r.target().grid.buildings[r.target().objective].get_center() * TerrainMap.CELL))
 	_quick = false
@@ -4869,14 +4870,14 @@ func _on_google_done(result: int) -> void:
 func _show_google_result(result: int, detail: String = "") -> void:
 	var linked := net.is_google_linked()
 	settings_panel.show_google_result(result, linked, detail)
-	var product := _pay_after_login
+	var key := _pay_after_login
 	_pay_after_login = ""
-	if product.is_empty() or not shop_panel.visible or shop_panel.merchant:
+	if key.is_empty() or not shop_panel.visible or shop_panel.merchant:
 		return
 	shop_panel.google_linked = linked
 	shop_panel.pay_done("" if linked else GoogleAuth.message_with_detail(result, detail))
 	if linked:
-		shop_panel.ask_pay(product)
+		shop_panel.ask_pay(key)
 
 
 func _on_google_conflict() -> void:
@@ -5395,6 +5396,12 @@ func _pennant_league() -> int:
 	return _pennant_cached
 
 
+## Flaga na własnym Dworze (#1069, ADR 0241) ze stanu Skarbca, także z pliku offline; -1 bez flagi.
+func _castle_flag() -> int:
+	var state := _treasury_state()
+	return state.shown_castle_flag() if state != null else CastleFlags.NONE
+
+
 ## Własny zestaw portretu (#60, ADR 0157) ze stanu Skarbca, także z pliku offline; -1 bez zestawu.
 func _portrait_set() -> int:
 	var state := _treasury_state()
@@ -5420,11 +5427,11 @@ func _player_title() -> int:
 
 
 ## Duży portret w okienku władcy: ekran „Wygląd władcy” z ostatnim stanem Skarbca, odświeżanym z serwera.
-func _open_ruler_look() -> void:
+func _open_ruler_look(tab: int = RulerLookPanel.Tab.LOOK) -> void:
 	_tick()
 	hud.overlay = true
 	var online := net != null and net.is_online()
-	ruler_look_panel.open(_treasury_state(), online, identity.ruler if identity != null else Rulers.DEFAULT)
+	ruler_look_panel.open(_treasury_state(), online, identity.ruler if identity != null else Rulers.DEFAULT, tab)
 	if online and (net.load_treasury() or net.is_treasury_busy()):
 		ruler_look_panel.set_busy()
 	hud.message = Lang.t(RulerLookPanel.TITLE)
@@ -5628,19 +5635,18 @@ func _on_merchant_pressed() -> void:
 	hud.message = Lang.t("Wóz kupca: oferty specjalne")
 
 
-## Wygląd gracza do podglądu kosmetyki w Targu (#1069): władca, zestaw i ozdoba z ostatniego stanu Skarbca.
+## Wygląd gracza do podglądu kosmetyki w Targu (#1069): władca i zestaw z ostatniego stanu Skarbca.
 func _shop_look() -> void:
 	shop_panel.ruler = identity.ruler if identity != null else Rulers.DEFAULT
 	shop_panel.look_set = _portrait_set()
-	shop_panel.look_ornament = _portrait_ornament()
 	shop_panel.look_variant = _portrait_variant()
 
 
 ## „Załóż” na kupionej kosmetyce (#1069): Targ chowa się bez komunikatu zamknięcia, a ekran „Wygląd władcy” przejmuje
 ## nakładkę (jego Wróć wraca na mapę).
-func _on_shop_look() -> void:
+func _on_shop_look(kind: String) -> void:
 	shop_panel.visible = false
-	_open_ruler_look()
+	_open_ruler_look(RulerLookPanel.Tab.FLAG if kind == ShopNet.COSMETIC_FLAG else RulerLookPanel.Tab.LOOK)
 
 
 ## Pinezka w Targu (#860): przypięte oferty tylko w profilu telefonu.
@@ -5752,17 +5758,17 @@ func _on_pay_requested(o: ShopNet.Offer) -> void:
 
 ## „Kup” bez konta Google: wybór konta, a potem okienko zakupu (_show_google_result).
 func _on_pay_login(o: ShopNet.Offer) -> void:
-	_pay_after_login = o.product
+	_pay_after_login = o.pay_key()
 	_on_google_requested()
 
 
 ## Wynik zakupu. Złota telefon nie dolicza: przychodzi z najbliższym zapisem zamku (`loot_applied`), więc zapis idzie od razu.
-## Kupiony władca (#1217) przychodzi ze stanem władców, a portret (#1357) i dekoracje ze Skarbca.
+## Kupiony władca (#1217) przychodzi ze stanem władców, a portret (#1357) i dekoracje (#1069) ze Skarbca.
 func _on_purchase_settled(code: String, gold: int, own: bool, product: String) -> void:
 	var paid := code == "granted" or (code == "already" and own)
 	var ruler := BillingNet.ruler_of(product)
-	var bought := "+%d %s" % [gold, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.GOLD]] if ruler.is_empty() \
-			else BillingNet.ruler_title(product)
+	var item := BillingNet.bought_name(product)
+	var bought := "+%d %s" % [gold, EconomyConfig.SHORT_NAMES[EconomyConfig.Res.GOLD]] if item.is_empty() else item
 	var text := "%s %s" % [Lang.t(ShopPanel.BOUGHT_STATUS), bought] if paid else BillingNet.text(code, product)
 	if own:
 		shop_panel.pay_done(text)
@@ -5775,6 +5781,10 @@ func _on_purchase_settled(code: String, gold: int, own: bool, product: String) -
 	if not ruler.is_empty():
 		if paid or code == "already":
 			net.load_rulers()
+			net.load_treasury()
+		return
+	if BillingNet.is_decoration(product):
+		if paid or code == "already":
 			net.load_treasury()
 		return
 	if paid or code == "already":
@@ -6629,6 +6639,7 @@ func _draw() -> void:
 	castle_layer.show_castle(grid, textures, under, battle_states if battle_view != null and not _on_target_map() else _ruin_states,
 			{}, _banner_league())
 	ambient.pennant_league = _pennant_league()
+	ambient.castle_flag = _castle_flag()
 	hud.portrait_set = _portrait_set()
 	hud.portrait_variant = _portrait_variant()
 	_draw_mine_risk()
