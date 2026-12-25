@@ -209,13 +209,15 @@ static func set_title(set_id: int) -> String:
 		return Lang.t(PortraitSets.VIKING_NAMES[set_id - PortraitSets.VIKING_FIRST])
 	if PortraitSets.is_polish(set_id):
 		return Lang.t(PortraitSets.POLISH_NAMES[set_id - PortraitSets.MIESZKO_SET])
+	if PortraitSets.is_paid(set_id):
+		return Lang.t(PaidBanners.name_of(set_id - PortraitSets.PAID_FIRST))
 	return Lang.t(SET_NAME) % Lang.t(SeasonLadder.NAMES_GEN[set_id])
 
 
 static func ornament_title(ornament: int) -> String:
 	if not PortraitOrnaments.valid(ornament):
 		return Lang.t(NO_ORNAMENT_NAME)
-	return Lang.t(PortraitOrnaments.NAMES[ornament])
+	return Lang.t(PortraitOrnaments.name_of(ornament))
 
 
 ## Opis podglądu: zestaw i ozdoba (nazwa zestawu ze sklepu może zająć dwie linie, DETAIL_LINES).

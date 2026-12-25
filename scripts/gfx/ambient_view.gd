@@ -72,6 +72,13 @@ var pennant_league := -1:
 			pennant_league = value
 			_place_pennant()
 var _pennant := LeaguePennant.new()
+## Flaga na własnym Dworze (#1069, ADR 0241); -1 bez flagi.
+var castle_flag := CastleFlags.NONE:
+	set(value):
+		if value != castle_flag:
+			castle_flag = value
+			_place_pennant()
+var _castle_flag := CastleFlagView.new()
 var _tint_wait := 0.0
 ## Pochodnie (#850) na osobnej warstwie nad CanvasModulate, żeby nocny tint ich nie przygasił.
 var _torch_layer: CanvasLayer
@@ -120,6 +127,7 @@ func _ready() -> void:
 	_lights = FairyLights.new()
 	_lights_layer.add_child(_lights)
 	add_child(_pennant)
+	add_child(_castle_flag)
 	# śnieg na warstwie 1 jak HUD: Godot rysuje równe warstwy w kolejności drzewa, a main.gd dodaje AmbientView
 	# przed warstwą HUD-u, więc HUD (i wyższe: ładowanie, ekran startowy, aktualizacja) przykrywa płatki
 	_snow_layer = CanvasLayer.new()
@@ -285,6 +293,7 @@ func _refresh_layout() -> void:
 func _place_pennant() -> void:
 	if grid != null:
 		_pennant.show_at(LeaguePennant.spot_of(grid, states), pennant_league)
+		_castle_flag.show_at(CastleFlagView.spot_of(grid, states), castle_flag)
 
 
 ## Trasy mieszkańców: Vector4i(pierwsza kratka x, ostatnia kratka x, wiersz y, hash). Dwa na trzy gotowe

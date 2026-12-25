@@ -335,3 +335,24 @@ const FOG_CLOUD: Array[Color] = [Color("5e6577"), Color("858c9c"), Color("aab0bc
 const BRAND: Array[Color] = [Color("4285f4"), Color("ea4335"), Color("fbbc05"), Color("34a853"), Color("5865f2")]
 const GOOGLE_COLORS: Array[Color] = [BRAND[0], BRAND[1], BRAND[2], BRAND[3]]
 const DISCORD_BLURPLE: Color = BRAND[4]
+
+## Barwy płatnych dekoracji (#1069, ADR 0241; PaidBanners, PaidOrnaments, CastleFlags) pod krótkimi nazwami: same kolory
+## z palet powyżej. DECO_SHADES podaje ciemniejszy ton na cień obręczy i szpary desek okrągłych tarcz.
+const DECO: Dictionary[String, Color] = {
+	"red": ROOF_TILE_RED[2], "dred": ROOF_TILE_RED[0], "crimson": FESTIVE_RED[1], "dcrimson": FESTIVE_RED[0],
+	"blue": WATER[2], "dblue": WATER[0], "navy": WINTER_SKY[1], "dnavy": WINTER_SKY[0],
+	"green": FIR[2], "dgreen": FIR[0], "lime": GRASS[2], "black": SLATE[0], "coal": SHADOW,
+	"gold": GOLD[1], "dgold": GOLD[0], "white": INK, "grey": GREY_STONE[2], "dgrey": GREY_STONE[0],
+	"steel": GREY_STONE[3], "ice": SNOW[3], "dice": SNOW[1], "orange": FIRE[2], "flame": FIRE[1],
+	"yellow": FIRE[4], "sand": SANDSTONE[1], "dsand": SANDSTONE[0], "wood": WOOD[2], "dwood": WOOD[0],
+	"lwood": WOOD[3], "straw": THATCH[2], "purple": IMPERIAL[0], "violet": IMPERIAL[1], "brick": BRICK_RED[1],
+}
+const DECO_SHADES: Dictionary[String, String] = {
+	"crimson": "dcrimson", "dcrimson": "coal", "white": "steel", "blue": "dblue", "navy": "dnavy", "grey": "dgrey",
+	"dgrey": "black", "black": "coal", "steel": "dgrey", "gold": "dgold", "green": "dgreen", "dgreen": "coal",
+}
+## Barwy flag państw (#1069, CountryFlags): biel, czerń, czerwień, bordo, pomarańcz, żółć, zieleń, ciemna zieleń, błękit,
+## niebieski, granat, brąz, szarość. Tylko do tych flag.
+const COUNTRY_FLAGS: Dictionary[String, Color] = {"w": Color("f4f1e6"), "k": Color("1c1b20"), "r": Color("c8283a"), "m": Color("7c1f34"),
+	"o": Color("e8822c"), "y": Color("f4c83a"), "g": Color("2f8f4a"), "d": Color("1c5c3c"), "l": Color("6cb4e4"),
+	"b": Color("2c5cb4"), "n": Color("1e2c64"), "t": Color("8a5a34"), "s": Color("9aa0a8")}

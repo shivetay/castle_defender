@@ -1,7 +1,7 @@
 class_name BillingNet
 extends RefCounted
-## Zakupy złota i władców (#1217, #1357) w Google Play (#894, ADR 0116, ADR 0167): kontrakt Edge Function `purchase` (katalog, zgoda przed zapłatą,
-## potwierdzenie) i odpowiedzi wtyczki GodotGooglePlayBilling (ceny, zakupy). Złoto i władcę przyznaje wyłącznie serwer po
+## Zakupy złota, władców (#1217, #1357) i dekoracji (#1069, ADR 0241) w Google Play (#894, ADR 0116, ADR 0167): kontrakt Edge Function `purchase` (katalog, zgoda przed zapłatą,
+## potwierdzenie) i odpowiedzi wtyczki GodotGooglePlayBilling (ceny, zakupy). Złoto, władcę i dekorację przyznaje wyłącznie serwer po
 ## odczycie zakupu w Google: telefon podaje tylko ofertę i token. Treść z serwera i z wtyczki jest niezaufana.
 ## Tokenu zakupu nie logujemy.
 
@@ -11,6 +11,12 @@ const PRODUCT_MAX := 64
 ## (`ruler_mieszko_a`). Tańszy produkt samego portretu dla posiadacza władcy ma przedrostek PORTRAIT_PRODUCT. Produkt
 ## wybiera serwer (`private.offer_product`).
 const RULER_PRODUCT := "ruler_"
+## Produkt Play na rodzaj dekoracji (jak `private.decoration_product`): element wybiera zgoda serwera.
+const DECORATION_PRODUCTS: Dictionary[String, String] = {
+	ShopNet.COSMETIC_SET: "deco_banner",
+	ShopNet.COSMETIC_ORNAMENT: "deco_ornament",
+	ShopNet.COSMETIC_FLAG: "deco_flag",
+}
 const PORTRAIT_PRODUCT := "portrait_"
 const PORTRAIT_LETTERS: Array[String] = ["a", "b"]
 const TOKEN_MAX := 1000
@@ -56,6 +62,13 @@ const RULER_TEXT := {
 	"pending": "Płatność w toku, władca dotrze po niej",
 	"later": "Zakup przyjęty, władca dotrze wkrótce",
 }
+## Komunikaty inne niż w TEXT, gdy kupowana jest dekoracja.
+const DECORATION_TEXT := {
+	"pending": "Płatność w toku, dekoracja dotrze po niej",
+	"later": "Zakup przyjęty, dekoracja dotrze wkrótce",
+	"already_owned": "Masz już tę dekorację",
+	"purchase_pending": "Płatność za inną dekorację jest w toku",
+}
 ## Komunikaty inne niż w TEXT, gdy kupowany jest sam portret (gracz ma już władcę).
 const PORTRAIT_TEXT := {
 	"pending": "Płatność w toku, portret dotrze po niej",
@@ -68,6 +81,8 @@ const PORTRAIT_TEXT := {
 class Catalog:
 	extends RefCounted
 	var groups: Array[ShopNet.Group] = []
+	## Dekoracje na sprzedaż (#1069): rodzajami jak w DECORATION_PRODUCTS, w kolejności serwera.
+	var decorations: Array[ShopNet.Offer] = []
 	var blocked := false
 	var season_used := 0
 	var season_limit := 0
@@ -77,13 +92,26 @@ class Catalog:
 		for g in groups:
 			for o in g.offers:
 				out.append(o.product)
+		for o in decorations:
+			if not out.has(o.product):
+				out.append(o.product)
 		return out
+
+	func is_empty() -> bool:
+		return groups.is_empty() and decorations.is_empty()
 
 	## Ceny z Google; paczki bez ceny gra nie pokazuje.
 	func set_prices(prices: Dictionary[String, String]) -> void:
 		for g in groups:
 			for o in g.offers:
 				o.price_text = str(prices.get(o.product, ""))
+		for o in decorations:
+			o.price_text = str(prices.get(o.product, ""))
+
+	## Dekoracje rodzaju `kind` z ceną z Google.
+	func priced_decorations(kind: String) -> Array[ShopNet.Offer]:
+		return decorations.filter(func(o: ShopNet.Offer) -> bool:
+			return o.cosmetic_kind == kind and not o.price_text.is_empty())
 
 	## Grupy z samymi paczkami, które mają cenę z Google.
 	func priced_groups() -> Array[ShopNet.Group]:
@@ -106,11 +134,15 @@ class Catalog:
 				sold.append(o.ruler)
 		return Rulers.CASTLE_RULERS.filter(func(id: String) -> bool: return sold.has(id))
 
-	func find(product: String) -> ShopNet.Offer:
+	## Paczka, władca albo dekoracja o kluczu `key` (Offer.pay_key).
+	func find(key: String) -> ShopNet.Offer:
 		for g in groups:
 			for o in g.offers:
-				if o.product == product:
+				if o.pay_key() == key:
 					return o
+		for o in decorations:
+			if o.pay_key() == key:
+				return o
 		return null
 
 
@@ -118,8 +150,11 @@ static func catalog_request() -> Dictionary:
 	return {"action": "catalog"}
 
 
-static func start_request(offer_id: int) -> Dictionary:
-	return {"action": "start", "offer_id": offer_id}
+## Zgoda na zakup `o`: dekoracja idzie rodzajem i elementem, reszta id oferty.
+static func start_request(o: ShopNet.Offer) -> Dictionary:
+	if o.is_decoration():
+		return {"action": "start", "kind": o.cosmetic_kind, "item": o.cosmetic_item}
+	return {"action": "start", "offer_id": o.id}
 
 
 static func confirm_request(product: String, token: String) -> Dictionary:
@@ -137,6 +172,7 @@ static func parse_catalog(data: Variant) -> Catalog:
 	out.blocked = not (d.get("blocked") is bool and not (d["blocked"] as bool))
 	out.season_used = maxi(0, ShopNet._int(d.get("season_used"), 0))
 	out.season_limit = maxi(0, ShopNet._int(d.get("season_limit"), 0))
+	out.decorations = _decorations(d.get("decorations"))
 	if not d.get("offers") is Array:
 		return out
 	var by_id: Dictionary[int, ShopNet.Group] = {}
@@ -202,6 +238,71 @@ static func _ruler_offer(o: ShopNet.Offer, r: Dictionary) -> ShopNet.Offer:
 	return o
 
 
+## Dekoracje z listy {kind, product_id, items, owned, pending}: tylko znane rodzaje z ich produktem i elementy, które
+## klient umie narysować; zły wpis jest pomijany.
+static func _decorations(raw: Variant) -> Array[ShopNet.Offer]:
+	var out: Array[ShopNet.Offer] = []
+	if not raw is Array:
+		return out
+	var seen: PackedStringArray = []
+	for part: Variant in raw as Array:
+		if not part is Dictionary:
+			continue
+		var r := part as Dictionary
+		var kind := str(r.get("kind", ""))
+		if not DECORATION_PRODUCTS.has(kind) or r.get("product_id") != DECORATION_PRODUCTS[kind] or not r.get("items") is Array:
+			continue
+		var owned: Array = r["owned"] if r.get("owned") is Array else []
+		for v: Variant in r["items"] as Array:
+			var o := decoration_offer(kind, ShopNet._int(v, -1))
+			if o == null or seen.has(o.pay_key()):
+				continue
+			o.owned = owned.any(func(w: Variant) -> bool: return ShopNet._int(w, -1) == o.cosmetic_item)
+			o.payment_pending = r.get("pending") == true
+			seen.append(o.pay_key())
+			out.append(o)
+	return out
+
+
+## Oferta dekoracji `item` rodzaju `kind`; null, gdy klient jej nie zna albo nie jest na sprzedaż.
+static func decoration_offer(kind: String, item: int) -> ShopNet.Offer:
+	var known := false
+	match kind:
+		ShopNet.COSMETIC_SET:
+			known = PortraitSets.is_paid(item)
+		ShopNet.COSMETIC_ORNAMENT:
+			known = PortraitOrnaments.is_paid(item)
+		ShopNet.COSMETIC_FLAG:
+			known = CastleFlags.valid(item)
+	if not known:
+		return null
+	var o := ShopNet.Offer.new()
+	o.kind = ShopNet.Kind.COSMETIC
+	o.product = DECORATION_PRODUCTS[kind]
+	o.cosmetic_kind = kind
+	o.cosmetic_item = item
+	o.name = ShopNet.cosmetic_name(o)
+	return o
+
+
+## Czy `key` (Offer.pay_key albo sam produkt) to dekoracja.
+static func is_decoration(key: String) -> bool:
+	return DECORATION_PRODUCTS.values().has(key.get_slice(":", 0))
+
+
+## Nazwa kupionej rzeczy z klucza `key`; sam produkt dekoracji (dokończony zakup) nie mówi, który to element.
+static func bought_name(key: String) -> String:
+	if not ruler_of(key).is_empty():
+		return ruler_title(key)
+	if not is_decoration(key):
+		return ""
+	if key.contains(":"):
+		var o := decoration_offer(DECORATION_PRODUCTS.find_key(key.get_slice(":", 0)) as String, key.get_slice(":", 1).to_int())
+		if o != null:
+			return o.name
+	return Lang.t("dekoracja")
+
+
 ## Władca sprzedawany jako `product` (sam, z portretem albo tylko jego portret) albo pusty tekst (złoto, nieznany produkt).
 static func ruler_of(product: String) -> String:
 	return product.get_slice("_", 1) if portrait_of(product) >= 0 else ""
@@ -224,7 +325,7 @@ static func ruler_title(product: String) -> String:
 	return Lang.t("%s, portret") % title if product.begins_with(PORTRAIT_PRODUCT) else title
 
 
-## Zgoda serwera: {intent_id, product_id, account_id, gold} (`gold` 0 przy władcy) albo pusty słownik, gdy odpowiedź jest zła.
+## Zgoda serwera: {intent_id, product_id, account_id, gold} (`gold` 0 przy władcy i dekoracji) albo pusty słownik, gdy odpowiedź jest zła.
 static func parse_start(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -329,11 +430,13 @@ static func product_from(v: Variant) -> String:
 	return text
 
 
-## Tekst wyniku zakupu `product`; numer błędu Google w nawiasie („google:3”), żeby gracz mógł go podać w zgłoszeniu (LEKCJE, L10).
+## Tekst wyniku zakupu `product` (Offer.pay_key); numer błędu Google w nawiasie („google:3”), żeby gracz mógł go podać w zgłoszeniu (LEKCJE, L10).
 static func text(code: String, product: String = "") -> String:
 	var key := code.get_slice(":", 0)
 	var known := str(TEXT.get(key, "Zakup nieudany"))
 	if not ruler_of(product).is_empty():
 		known = str((PORTRAIT_TEXT if product.begins_with(PORTRAIT_PRODUCT) else RULER_TEXT).get(key, known))
+	elif is_decoration(product):
+		known = str(DECORATION_TEXT.get(key, known))
 	var out := Lang.t(known)
 	return "%s (%s)" % [out, code.get_slice(":", 1)] if code.contains(":") else out

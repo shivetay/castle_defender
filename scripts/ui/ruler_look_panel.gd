@@ -4,24 +4,26 @@ extends Node2D
 ## pod portretem z kolekcji gracza z podglądem w rozmiarze okienka władcy i karty celu (RulerLook). Ekran na całą
 ## mapę jak Skarbiec: panel ze wstęgą przy lewym rogu i Wróć w prawym dolnym rogu. Wybór zapisuje serwer (Edge
 ## Function `showcase`, jedno żądanie na zmianę); offline kolekcja jest widoczna z pliku, a zmiana zablokowana.
-## Zakładki nad panelem przy prawym rogu (#1292, ADR 0208): „Portret” (zestaw i ozdoba, RulerLook) i „Tytuły”
-## (tytuł gracza, RulerTitles). Ekran otwiera się na „Portret”.
+## Zakładki nad panelem przy prawym rogu (#1292, ADR 0208): „Portret” (zestaw i ozdoba, RulerLook), „Flaga” (flaga
+## zamku, #1069, RulerFlags) i „Tytuły” (tytuł gracza, RulerTitles). Ekran otwiera się na „Portret”, a „Załóż” na
+## fladze w Targu na „Flaga”.
 
 signal closed
-## Wybór do wysłania (treść z TreasuryNet.portrait_request albo ornament_request).
+## Wybór do wysłania (treść z TreasuryNet, np. portrait_request).
 signal pick_requested(body: Dictionary)
 
 enum Target { NONE = -1, CLOSE = 1000, TAB = 1001 }
-enum Tab { LOOK, TITLES }
+enum Tab { LOOK, FLAG, TITLES }
 
 const TITLE := "Wygląd władcy"
 const CLOSE_LABEL := "Wróć"
-const TAB_LABELS: Array[String] = ["Portret", "Tytuły"]
+const TAB_LABELS: Array[String] = ["Portret", "Flaga", "Tytuły"]
 ## Układ jak Skarbiec (#673): panel od PANEL_TOP do rzędu przycisków.
 const PANEL_TOP := TreasuryPanel.PANEL_TOP
 const INSET := TreasuryPanel.INSET
 
 var look := RulerLook.new()
+var flags := RulerFlags.new()
 var titles := RulerTitles.new()
 var tab: int = Tab.LOOK
 var content_left := float(Hud.CORNER_INSET)
@@ -29,12 +31,13 @@ var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed: int = Target.NONE
 
 
-func open(s: TreasuryNet.State, is_online: bool, ruler: String) -> void:
+func open(s: TreasuryNet.State, is_online: bool, ruler: String, first_tab: int = Tab.LOOK) -> void:
 	look.ruler = ruler
 	look.open(s, is_online)
+	flags.open(s, is_online)
 	titles.ruler = ruler
 	titles.open(s, is_online)
-	tab = Tab.LOOK
+	tab = first_tab
 	visible = true
 	_pressed = Target.NONE
 	queue_redraw()
@@ -48,13 +51,15 @@ func close() -> void:
 ## Nowy stan z serwera albo błąd wyboru (`error`; stan null zostawia poprzedni).
 func set_state(s: TreasuryNet.State, error: String) -> void:
 	look.set_state(s, error)
+	flags.set_state(s, error)
 	titles.set_state(s, error)
 	queue_redraw()
 
 
-## Stan w drodze z serwera (po otwarciu): obie zakładki czekają z wyborem.
+## Stan w drodze z serwera (po otwarciu): zakładki czekają z wyborem.
 func set_busy() -> void:
 	look.busy = true
+	flags.busy = true
 	titles.busy = true
 
 
@@ -92,7 +97,12 @@ func target_at(p: Vector2, view: Vector2) -> int:
 		if tab_rect(k, content_right).has_point(p):
 			return Target.TAB + k
 	var area := area_rect(view, content_left, content_right)
-	return look.target_at(p, area) if tab == Tab.LOOK else titles.target_at(p, area)
+	match tab:
+		Tab.LOOK:
+			return look.target_at(p, area)
+		Tab.FLAG:
+			return flags.target_at(p, area)
+	return titles.target_at(p, area)
 
 
 func activate(t: int) -> void:
@@ -105,7 +115,14 @@ func activate(t: int) -> void:
 		tab = t - Target.TAB
 		queue_redraw()
 		return
-	var body := look.tap(t) if tab == Tab.LOOK else titles.tap(t)
+	var body: Dictionary
+	match tab:
+		Tab.LOOK:
+			body = look.tap(t)
+		Tab.FLAG:
+			body = flags.tap(t)
+		_:
+			body = titles.tap(t)
 	if not body.is_empty():
 		pick_requested.emit(body)
 	queue_redraw()
@@ -160,6 +177,8 @@ func _draw() -> void:
 	var area := area_rect(view, content_left, content_right)
 	if tab == Tab.LOOK:
 		look.draw(self, area, _pressed)
+	elif tab == Tab.FLAG:
+		flags.draw(self, area, _pressed)
 	else:
 		titles.draw(self, area, _pressed, look.shown_set(), look.shown_ornament())
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,

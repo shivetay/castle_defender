@@ -4,7 +4,7 @@ extends RefCounted
 ## portretu. Id 0..5 to zestawy ligowe (0 Drewniana..5 Cesarska), id 6..15 zestawy ze sklepu (#1069, ADR 0159).
 ## Id 16 i 17 to zestawy wikingów (#1212, ADR 0192): okrągła tarcza z umbem przy dolnym brzegu i ramka z plecionki.
 ## Id 18 i 19 to zestawy Mieszka i Jana (#1352, ADR 0238): migdałowa tarcza w bieli i czerwieni ze złotym umbem i kartusz
-## barokowy w karmazynie i złocie z małą tarczką.
+## barokowy w karmazynie i złocie z małą tarczką. Id 20..45 to płatne chorągwie i okrągłe tarcze (#1069, PaidBanners).
 ## Inne id (przyszłe) i -1 rysują się jak bez zestawu: tarcza PixelUi.crest w kolorach epoki i zwykły portret.
 ## Tarcza ma obrys SHADOW i listwę materiału epoki (PixelUi.frame_ramp), pole w kolorach ligi (Palette.LEAGUES
 ## i LEAGUE_SHADES). Ramka zastępuje złoty pierścień portretu tonami ligi, z sękami, blokami, nitami, rombami
@@ -32,8 +32,10 @@ const VIKING_NAMES: Array[String] = ["Okrągła tarcza Jarla", "Okrągła tarcza
 const MIESZKO_SET := VIKING_FIRST + 2
 const JAN_SET := MIESZKO_SET + 1
 const POLISH_NAMES: Array[String] = ["Tarcza Mieszka", "Kartusz Jana"]
+## Płatne chorągwie i tarcze wikingów (#1069, ADR 0241): id PAID_FIRST + pozycja w PaidBanners.ITEMS.
+const PAID_FIRST := JAN_SET + 1
 ## Ile zestawów umie narysować klient.
-const TOTAL := JAN_SET + 1
+const TOTAL := PAID_FIRST + PaidBanners.COUNT
 ## Ramka z plecionki: liczba odcinków pierścienia (trzy tony na zmianę).
 const BRAID := 24
 ## Klinów na okrągłej tarczy i nitów na jej obręczy.
@@ -70,6 +72,11 @@ static func is_polish(set_id: int) -> bool:
 	return set_id == MIESZKO_SET or set_id == JAN_SET
 
 
+## Czy `set_id` to płatna chorągiew albo tarcza (PaidBanners).
+static func is_paid(set_id: int) -> bool:
+	return set_id >= PAID_FIRST and set_id < TOTAL
+
+
 ## Czy `set_id` przychodzi tylko z władcą na jeden zamek, więc nie jest towarem.
 static func comes_with_ruler(set_id: int) -> bool:
 	return is_viking(set_id) or is_polish(set_id)
@@ -87,6 +94,8 @@ static func split_field(set_id: int) -> bool:
 
 ## Kolory zestawu `set_id` (valid) [jasny, ciemny]: tony ligi, barwa zestawu ze sklepu albo barwy władcy.
 static func colors(set_id: int) -> Array[Color]:
+	if is_paid(set_id):
+		return PaidBanners.colors(set_id - PAID_FIRST)
 	if set_id == VIKING_FIRST:
 		return [Palette.ACCENT, Palette.SHADOW]
 	if is_viking(set_id):
@@ -181,6 +190,8 @@ static func _depth(set_id: int, x: int, y: int, w: int, h: int) -> int:
 ## Tarcza zestawu `set_id` (valid) w rozmiarze `size` z listwą epoki `age`: obrys SHADOW, listwa frame_ramp
 ## i pole (field_color).
 static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
+	if is_paid(set_id):
+		return PaidBanners.image(set_id - PAID_FIRST, size.x, size.y)
 	if is_viking(set_id):
 		return _round_shield(set_id, size)
 	if is_polish(set_id):
@@ -345,6 +356,9 @@ static func draw_shield(ci: CanvasItem, r: Rect2, set_id: int, age: int) -> void
 ## Ramka zestawu `set_id` na portrecie PortraitArt.SIZE: obrys SHADOW, pierścień w tonach zestawu i ozdoby ligi.
 ## Zestaw ze sklepu nie ma ozdób: A ma pierścień ze światłem z lewej góry, B z 8 odcinków bieli i barwy.
 static func frame(img: Image, set_id: int) -> void:
+	if is_paid(set_id):
+		PaidBanners.frame(img, set_id - PAID_FIRST)
+		return
 	if comes_with_ruler(set_id):
 		_braid_frame(img, set_id)
 		return

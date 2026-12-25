@@ -3,8 +3,8 @@ extends RefCounted
 ## Ozdoby pod portretem władcy (#60, ADR 0158): dwa przedmioty skrzyżowane pod ostrzem tarczy (wariant B
 ## z makiety). Rysują się za tarczą, więc górne końce wystają po bokach jej dolnej części, a dolne spod ostrza.
 ## Id: 0 rogi, 1 flagi, 2 trąby, 3 topory Jarla, 4 włócznie Konunga (#1212), 5 miecze Mieszka i 6 skrzydła
-## husarskie Jana (#1352); ozdoby 3..6 gracz dostaje razem z władcą. Inne id
-## (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
+## husarskie Jana (#1352); ozdoby 3..6 gracz dostaje razem z władcą. Id 7..32 to płatne
+## ozdoby (#1069, PaidOrnaments). Inne id (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
 ## kolor pokazanego zestawu portretu (PortraitSets.colors: ligi albo barwa zestawu ze sklepu), a bez zestawu kolor
 ## proporca epoki.
 
@@ -14,7 +14,10 @@ extends RefCounted
 
 enum Kind { HORNS, FLAGS, TRUMPETS, AXES, SPEARS, SWORDS, WINGS }
 
-const COUNT := 7
+## Płatne ozdoby (#1069, ADR 0241): id PAID_FIRST + pozycja w PaidOrnaments.ITEMS.
+const PAID_FIRST := 7
+## Ile ozdób umie narysować klient.
+const COUNT := PAID_FIRST + PaidOrnaments.COUNT
 ## Ozdoby z płatem w kolorze zestawu albo epoki; reszta ma jedną teksturę na rozmiar.
 const WITH_CLOTH: Array[int] = [Kind.FLAGS, Kind.TRUMPETS]
 ## Ozdoby władców na jeden zamek w kolejności Rulers.CASTLE_RULERS.
@@ -28,7 +31,7 @@ const CARD := Vector2i(30, 10)
 ## O ile px dolne końce ozdoby wychodzą pod dolną krawędź tarczy (okienko władcy i karta celu).
 const LARGE_DROP := 8
 const CARD_DROP := 2
-## Nazwy jak w katalogu `cosmetic_items` (indeks = id).
+## Nazwy ozdób 0..PAID_FIRST-1 jak w katalogu `cosmetic_items` (indeks = id).
 const NAMES: Array[String] = ["Skrzyżowane rogi", "Skrzyżowane flagi", "Skrzyżowane trąby",
 		"Skrzyżowane topory", "Skrzyżowane włócznie", "Skrzyżowane miecze", "Skrzydła husarskie"]
 ## Wiersz skrzyżowania jako część wysokości obrazka.
@@ -42,6 +45,16 @@ static var _textures: Dictionary[String, ImageTexture] = {}
 ## Czy `id` to ozdoba, którą klient umie narysować.
 static func valid(id: int) -> bool:
 	return id >= 0 and id < COUNT
+
+
+## Czy `id` to płatna ozdoba (PaidOrnaments).
+static func is_paid(id: int) -> bool:
+	return id >= PAID_FIRST and id < COUNT
+
+
+## Polska nazwa ozdoby `id` (valid).
+static func name_of(id: int) -> String:
+	return NAMES[id] if id < PAID_FIRST else PaidOrnaments.name_of(id - PAID_FIRST)
 
 
 ## Prostokąt ozdoby `size` pod tarczą `crest`: wyśrodkowany, dolne końce `drop` px pod tarczą.
@@ -60,6 +73,8 @@ static func cloth(set_id: int, age: int) -> Array[Color]:
 
 ## Ozdoba `id` w rozmiarze `size` (przezroczyste tło, obrys SHADOW); nieznane id: pusty obraz.
 static func image(id: int, size: Vector2i, set_id: int, age: int) -> Image:
+	if is_paid(id):
+		return PaidOrnaments.image(id - PAID_FIRST, size)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	if not valid(id):
 		return img
