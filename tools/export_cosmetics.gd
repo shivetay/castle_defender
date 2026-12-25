@@ -39,8 +39,8 @@ static func data() -> Dictionary:
 	return {"colors": colors, "items": items}
 
 
-## Obrazki po kluczu: zestaw jak na karcie celu (tarcza z portretem Kasztelana), a za pieniądze jak na kafelku
-## Targu (sama tarcza, bo portret zasłania wzór), ozdoba w rozmiarze okienka władcy
+## Obrazki po kluczu: zestaw jak na karcie celu (tarcza z portretem Kasztelana), a za pieniądze duża tarcza
+## z godłem, bez portretu, który zasłania wzór, ozdoba w rozmiarze okienka władcy
 ## (jak w Targu), flaga zamku z masztem oraz władca zamku i jego portrety do przyznania (Mieszko I i Jan III mają po dwa).
 static func pictures() -> Dictionary:
 	var out := {}
@@ -62,7 +62,7 @@ static func pictures() -> Dictionary:
 
 static func _set_image(id: int) -> Image:
 	if PortraitSets.is_paid(id):
-		return PortraitSets.shield_image(id, DecorShop.SET_IMAGE, AGE)
+		return PortraitSets.shield_image(id, Vector2i(RulerPanel.CREST_SIZE), AGE)
 	var size := Vector2i(TargetPicker.CREST_SIZE)
 	var img := PortraitSets.shield_image(id, size, AGE)
 	var portrait := PortraitSets.portrait_image(Rulers.DEFAULT, id)
