@@ -21,8 +21,11 @@ więc nowe technologie w tej puli byłyby bardzo drogie. Limit pułapek rośnie 
    i Manufakturami (najwyżej −19%), a w badaniach mnoży się z Uczonym. Szkolenia nie skraca, bo robi to Intendentura.
    Trwające zlecenia i badania zostają przy swoim czasie.
 5. **Serwer liczy to samo** z zapisu zamku: najwyższy poziom, koszt, czas, limit pułapek i skrócenie.
-6. W osobnej zmianie dojdą A67 Ostrzenie broni (+2% obrażeń w jednostki na poziom) i A68 Wzmocnione pancerze (+2% HP
-   jednostek na poziom), w ataku i w obronie, po pomiarze wygranych.
+6. **A67 Ostrzenie broni** (Atak): żołnierze +2% obrażeń w jednostki na poziom. Budynki dostają tyle samo co dotąd. Reszta
+   z zaokrąglenia przechodzi na następne trafienie, bo inaczej słabe jednostki nie miałyby z premii nic.
+7. **A68 Wzmocnione pancerze** (Atak): żołnierze +2% HP na poziom. Zbroja z wyposażenia (#311) zostaje na później.
+8. A67 i A68 działają w ataku i w obronie. Nie wzmacniają machin, inżynierii ani pomocników oddziałów. Poziomy atakującego
+   serwer bierze z jego zamku.
 
 Liczby są TYMCZASOWE.
 

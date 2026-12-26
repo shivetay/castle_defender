@@ -1357,8 +1357,9 @@ w sekcji „Następny etap”.
 - **Prawo targowe** (#449, ADR 0148): technologia G7 (epoka III, po G5) daje +2% złota Poborcy i Kopalni, dodawane do
   podatku i Banku, a G15 jej wymaga. Migracja `market_law` idzie przed wydaniem gry, a gra przed otwarciem epoki V.
 - **Technologie z poziomem na epokę** (ADR 0244): O33 Sztuka pułapek (limit pułapek +4 na poziom) i G36 Organizacja pracy
-  (budowa i badania −1% czasu na poziom). Poziom N od epoki N, z własnym kosztem poza pulą doktryn. Migracja
-  `*_age_leveled_techs.sql` przed wydaniem gry.
+  (budowa i badania −1% czasu na poziom), A67 Ostrzenie broni (+2% obrażeń żołnierzy w jednostki) i A68 Wzmocnione
+  pancerze (+2% HP żołnierzy), po obu stronach. Poziom N od epoki N, z własnym kosztem poza pulą doktryn. Migracja
+  `*_age_leveled_techs.sql` i `*_soldier_techs.sql` przed wydaniem gry.
 - **Cechy rzemieślnicze i Manufaktury** (#1249, #1251, ADR 0209): G9 (epoka III, po G7) skraca budowę o 10%, a G14 (epoka V,
   po G9) dokłada 3% (razem 13%); wynik mnoży się z perkiem Budowniczy. Zlecenia z kolejki się nie skracają. Migracja
   `guilds_manufactories` idzie przed wydaniem gry, bo bez niej serwer odrzuca szybsze budowy.
