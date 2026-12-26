@@ -25,15 +25,13 @@ select is(private.research_step_cost('O33', 2), '{270, 450, 180, 0}'::bigint[], 
 -- ---- launch_attack: poziomy z zamku na serwerze ----
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000002443a1'), ('00000000-0000-0000-0000-0000002443b1');
 update public.players set attack_rating = 62440, defense_rating = 62440, age = 0 where id in ('00000000-0000-0000-0000-0000002443a1', '00000000-0000-0000-0000-0000002443b1');
--- bez wyzwalaczy: poziom 2 potrzebuje epoki II, a test sprawdza tylko, co serwer przekazuje do bitwy
 set local session_replication_role = replica;
 insert into public.castles (player_id, map_seed, save_version, data)
 select t.id, 2443, 8, jsonb_build_object(
   'profile', jsonb_build_object('castle_name', 'Gród'),
   'grid', jsonb_build_object('buildings', '[[1, 5, 3, 30, 30, 2, 2], [2, 18, 3, 36, 30, 2, 2], [9, 18, 2, 50, 50, 2, 2], [3, 16, 1, 40, 30, 2, 2]]'::jsonb),
   'economy', jsonb_build_object('amounts', jsonb_build_array(1000, 1000, 1000, 100)),
-  'research', case when t.id = '00000000-0000-0000-0000-0000002443a1'
-    then '{"done": ["A1", "A67", "A68", "O33"], "levels": {"A67": 2}}'::jsonb else '{"done": []}'::jsonb end,
+  'research', '{"done": ["A1", "A67", "A68", "O33"]}'::jsonb,
   'recruitment', jsonb_build_object('squads', '[[1, 0, 10], [2, 0, 10]]'::jsonb),
   'scout', jsonb_build_object('reports', '[]'::jsonb))
 from (values ('00000000-0000-0000-0000-0000002443a1'::uuid), ('00000000-0000-0000-0000-0000002443b1'::uuid)) t(id);
@@ -42,6 +40,14 @@ set local session_replication_role = origin;
 set local role service_role;
 create temp table started on commit drop as
   select * from public.begin_attack('00000000-0000-0000-0000-0000002443a1', '00000000-0000-0000-0000-0000002443b1', null, '[[0, 10], [0, 10]]', 31);
+reset role;
+-- poziom 2 potrzebuje epoki II, a begin_attack sprawdza zamek, więc dopisujemy go po starcie i bez wyzwalaczy: test sprawdza
+-- tylko, co launch_attack przekazuje do bitwy
+set local session_replication_role = replica;
+update public.castles set data = jsonb_set(data, '{research,levels}', '{"A67": 2}')
+  where player_id = '00000000-0000-0000-0000-0000002443a1';
+set local session_replication_role = origin;
+set local role service_role;
 create temp table launched on commit drop as
   select * from public.launch_attack('00000000-0000-0000-0000-0000002443a1', (select attack_id from started),
     '[{"squad": 1, "manoeuvre": 0, "target": [-1, -1], "waypoints": [], "start": 0, "start_value": 0, "retreat": 0, "flank_left": true}]',
