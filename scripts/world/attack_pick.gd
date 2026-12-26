@@ -69,10 +69,11 @@ static func limit_of(recruitment: Recruitment, ids: Array[int], limits: Array[in
 
 ## Pierwszy limit z `limits` (caps), który przekraczają fale `w` (listy id): fala ponad oddziały epoki, potem wszystkie
 ## fale razem ponad oddziały dziedzictwa (#817, UnitTypes.MAX_LEGACY_SQUADS), ponad opłacone machiny (#535,
-## Recruitment.siege_attack_cap), miejsca albo utrzymanie; inaczej Limit.OK.
-static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int]) -> int:
-	var units := 0
-	var upkeep := 0
+## Recruitment.siege_attack_cap), miejsca albo utrzymanie; inaczej Limit.OK. `wagons` wozów wyprawy (#1377) zajmuje miejsca
+## i je jak oddziały.
+static func waves_limit(recruitment: Recruitment, w: Array, limits: Array[int], wagons: int = 0) -> int:
+	var units := wagons
+	var upkeep := wagons * UnitTypes.upkeep(UnitTypes.Unit.WAGON)
 	var legacy := 0
 	var machines: Dictionary = {}
 	for wave: Array in w:

@@ -11,7 +11,8 @@ extends RefCounted
 ## Plan to same liczby całkowite, więc ten sam plan daje ten sam przebieg (powtórka, weryfikacja PvP
 ## na serwerze). Oddział bez rozkazu walczy jak dotąd, czyli jak Szturm frontalny na donżon.
 ##
-## Tabor (#235): jedyny manewr Wozu. Wóz nie walczy, jedzie trasą z planu i staje na jej ostatnim
+## Tabor (#235): jedyny manewr Wozu. Od #1377 (ADR 0243) wozy jadą z całą wyprawą poza bitwą, więc nowy plan go nie
+## daje, a kod Taboru służy powtórkom i weryfikacji ataków starszej gry. Wóz nie walczy, jedzie trasą z planu i staje na jej ostatnim
 ## punkcie. Trasę trzeba zaplanować (bez punktu trasy plan jest niepoprawny), a start ma zawsze
 ## co najmniej WAGON_DELAY_S sekund opóźnienia, żeby wozy nie wjeżdżały przed wojskiem.
 ##
@@ -548,9 +549,6 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 		var why := _order_problem(o, wave_span(sizes, wave), age, research, units)
 		if not why.is_empty():
 			return why if wave == 1 else Lang.t("Fala %d: %s") % [wave, why]
-	for i in mini(units.size(), sizes[0]):
-		if units[i] == UnitTypes.Unit.WAGON and order_for(i + 1) == null:
-			return Lang.t("Oddział %d: wyznacz trasę Wozu") % (i + 1)
 	return ""
 
 
@@ -580,8 +578,6 @@ func _order_problem(o: Order, span: Vector2i, age: int, research: Research, unit
 		return Lang.t("Oddział %d: wskaż odcinek muru") % n  # Podkop (#460): rodzaj sprawdza bitwa, jak wyżej
 	if o.manoeuvre == Manoeuvre.BOMBARDMENT and o.target == NO_TARGET:
 		return Lang.t("Oddział %d: wskaż budynek za murami") % n  # rodzaj sprawdza bitwa, jak wyżej
-	if o.manoeuvre == Manoeuvre.CONVOY and o.waypoints.is_empty():
-		return Lang.t("Oddział %d: wyznacz trasę Wozu") % n
 	if o.waypoints.size() > MAX_WAYPOINTS:
 		return Lang.t("Najwyżej %d punkty trasy") % MAX_WAYPOINTS
 	if o.retreat_percent < 0 or o.retreat_percent > 100:

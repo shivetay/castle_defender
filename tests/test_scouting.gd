@@ -358,7 +358,7 @@ func test_fog_cells_do_not_betray_buildings() -> bool:
 				built += 1
 			else:
 				empty += 1
-			for m: int in [AttackPlan.Manoeuvre.FRONTAL, AttackPlan.Manoeuvre.CONVOY, AttackPlan.Manoeuvre.BOMBARDMENT]:
+			for m: int in [AttackPlan.Manoeuvre.FRONTAL, AttackPlan.Manoeuvre.BOMBARDMENT]:
 				var o := AttackPlan.Order.new()
 				o.manoeuvre = m
 				if AttackPlanner.tap(o, bot.grid, cell, fog) != "Trasa: punkt 1 z 3" or o.waypoints != ([cell] as Array[Vector2i]) \
@@ -369,11 +369,6 @@ func test_fog_cells_do_not_betray_buildings() -> bool:
 				return fail_at(cell, "koniec strzałki")
 			if AttackPlanner.target_frame(bot.grid, fog, cell) != Rect2i(cell, Vector2i.ONE):
 				return fail_at(cell, "ramka celu")
-			var w := AttackPlan.Order.new()
-			w.manoeuvre = AttackPlan.Manoeuvre.CONVOY
-			w.waypoints.append(bot.spawn)
-			if AttackPlanner.set_end(w, bot.grid, cell, fog) != "Postój Wozu przeniesiony" or w.waypoints[-1] != cell:
-				return fail_at(cell, "postój Wozu")
 	assert_true(built > 0 and empty > 0, "pod mgłą są kratki z budynkiem i bez")
 	return true
 

@@ -24,6 +24,8 @@ var fallen := 0
 var healed := 0
 ## Czy z armią pojechał namiot medyka (#642), do okna wyniku; plik sprzed #642 bez pola: nie.
 var tent := false
+## Ile wozów pojechało z armią (#1377), do okna wyniku; plik sprzed #1377 bez pola: 0.
+var wagons := 0
 ## Wynik wyprawy na zamek-bota (#425): wraca na serwer drogą rankingu PvE, bez okna wyniku i bez ruin.
 var bot := false
 ## Numer zamku-bota tej wyprawy (#417, ADR 0023): odblokowanie wstrzymane do odpowiedzi serwera przetrwa
@@ -43,8 +45,8 @@ func blocks_start(online: bool) -> bool:
 
 
 func to_dict() -> Dictionary:
-	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "healed": healed, "tent": tent, "bot": bot,
-			"bot_idx": bot_idx}
+	return {"version": VERSION, "body": body.duplicate(true), "fallen": fallen, "healed": healed, "tent": tent, "wagons": wagons,
+			"bot": bot, "bot_idx": bot_idx}
 
 
 ## Zaległy wynik ze słownika pliku albo pusty, gdy plik jest zły (zły wpis nie idzie na serwer).
@@ -71,7 +73,13 @@ static func from_dict(d: Dictionary) -> PendingFinish:
 	var h: Variant = d.get("healed", 0)
 	p.healed = maxi(0, int(h)) if h is int or h is float else 0
 	p.tent = d.get("tent", false) is bool and bool(d.get("tent", false))
+	p.wagons = wagons_from(d.get("wagons", 0))
 	return p
+
+
+## Liczba wozów z pliku: 0 przy złym typie, najwyżej RecruitmentConfig.MAX_WAGONS.
+static func wagons_from(v: Variant) -> int:
+	return clampi(int(v), 0, RecruitmentConfig.MAX_WAGONS) if v is int or v is float else 0
 
 
 ## Czy treść ma kształt `AttackFinish.request`: id ataku, wynik, łup w liczbach >= 0, ocaleli

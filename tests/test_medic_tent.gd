@@ -218,7 +218,7 @@ func test_picker_row() -> bool:
 	var caps: Array[int] = [2, 30, 60]
 	var got: Array = []
 	var p := ArmyPicker.new()
-	p.confirmed.connect(func(_w: Array, tent: bool) -> void: got.append(tent))
+	p.confirmed.connect(func(_w: Array, tent: bool, _wagons: int) -> void: got.append(tent))
 	p.open(rec, rec.attack_ids(), [[a]], caps, 2, 25)
 	assert_true(not p.tent, "na początku niezaznaczony")
 	p._activate(ArmyPicker.Target.TENT)

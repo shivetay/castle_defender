@@ -553,6 +553,24 @@ func lose_tent(server: bool, attack_id: String, now_ms: int) -> void:
 		apply_losses(ids, left)
 
 
+## Przegrany atak zabiera wszystkie wozy, które z nim pojechały (#1377): po kolei z oddziałów wozów w kolejności zamku,
+## tak samo jak serwer (`private.castle_army_losses`). Z `server` strata czeka w `held`, jak w lose_tent.
+func lose_wagons(n: int, server: bool, attack_id: String, now_ms: int) -> void:
+	var ids: Array[int] = []
+	var left: Array[int] = []
+	var rest := n
+	for s in squads_of(UnitTypes.Unit.WAGON):
+		var gone := clampi(rest, 0, s.count)
+		if gone > 0:
+			ids.append(s.id)
+			left.append(s.count - gone)
+			rest -= gone
+	if server and not attack_id.is_empty():
+		apply_losses_held(attack_id, ids, left, now_ms)
+	else:
+		apply_losses(ids, left)
+
+
 ## Namioty medyka w zamku (#642): wyszkolone, szkolone i stracone, których serwer jeszcze nie odjął (`held`).
 func tents_total() -> int:
 	var n := army_of(UnitTypes.Unit.MEDIC_TENT) + in_training(UnitTypes.Unit.MEDIC_TENT)

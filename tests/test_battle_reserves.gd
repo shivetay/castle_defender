@@ -379,15 +379,14 @@ func test_plan_from_server_keeps_partners_in_wave() -> bool:
 
 
 func test_plan_problem_by_wave() -> bool:
-	var units: Array[int] = [U.AXE_WARRIOR, U.ARCHER, U.WAGON, U.AXE_WARRIOR]
+	var units: Array[int] = [U.AXE_WARRIOR, U.ARCHER, U.TREBUCHET, U.AXE_WARRIOR]
 	var waves: Array[int] = [2, 2]
 	var p := AttackPlan.new()
 	p.add(1, M.FRONTAL)
-	assert_eq(p.problem(4, 0, null, units, waves), "", "rezerwa bez rozkazu jest poprawna, także Wóz")
-	assert_true(not p.problem(4, 0, null, units).is_empty(), "Wóz w 1. fali potrzebuje trasy")
-	p.add(3, M.CONVOY)
-	assert_eq(p.problem(4, 0, null, units, waves), "Fala 2: Oddział 1: wyznacz trasę Wozu", "numer w fali")
-	p.order_for(3).waypoints.append(Vector2i(5, 5))
+	assert_eq(p.problem(4, 0, null, units, waves), "", "rezerwa bez rozkazu jest poprawna")
+	p.add(3, M.BREACH)
+	assert_eq(p.problem(4, 5, null, units, waves), "Fala 2: Oddział 1: wskaż odcinek muru lub bramę", "numer w fali")
+	p.order_for(3).manoeuvre = M.FRONTAL
 	var o := p.add(4, M.FRONTAL)
 	o.start = AttackPlan.Start.AFTER_SQUAD
 	o.start_value = 3

@@ -364,7 +364,7 @@ const ROLES: Array[String] = [
 	"Pomocnik w ataku: w 10 s zasypuje kratkę suchej fosy, także dla Tarana.",
 	"Pospolite ruszenie: tanie, bez towarów i badań, tylko w epoce I.",
 	"Konny zwiad z większym zasięgiem niż Tropiciel. W walce słaby.",
-	"Wóz na łup: unosi 50 surowców (piechota 5). Nie walczy, jedzie trasą z planu.",
+	"Wóz na łup: unosi 50 surowców (piechota 5). Dołączasz go do wyprawy. Po przegranej przepada.",
 	"Stawia pawęż: −40% obrażeń od strzał dla siebie i sąsiadów. Następca Tarczownika.",
 	"Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.",
 	"Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.",
@@ -521,6 +521,9 @@ const SCOUT_ONLY: Array[int] = [Unit.TRACKER, Unit.SCOUT]
 ## Jednostki spoza armii (#642, ADR 0194): nie zajmują miejsc w limicie, nie stoją w oddziałach ataku ani obrony,
 ## a głód ich nie zabiera. Namiot medyka jedzie z atakiem jako osobny wybór w Składzie wyprawy.
 const SUPPORT: Array[int] = [Unit.MEDIC_TENT]
+## Jednostki, które jadą z całą wyprawą, a nie jako oddział (#1377, ADR 0243): Wóz taborowy. Zajmują miejsca w armii
+## i jedzą, ale nie walczą i nie ma ich w bitwie. Ich liczbę gracz ustawia na Składzie wyprawy.
+const ATTACHED: Array[int] = [Unit.WAGON]
 ## Jednostki, które nie bronią zamku (#648): zwiad, Wóz, Kopacz, Podpalacz i Ogniomistrz (#625, ADR 0077) mają
 ## zadania tylko w ataku, a Taran, Kot, artyleria (także działa, #626, #1089 i #1260), Wieża oblężnicza i Wóz bojowy (#627, ADR 0080)
 ## w obronie nie walczą (ADR 0046). Petardier (#1262) też nie, bo umie tylko wysadzić bramę, a Dobosz (#1091) idzie tylko przy oddziale ataku. Minier i Pontonier (#1090) mają
@@ -534,7 +537,8 @@ const NOT_IN_DEFENSE: Array[int] = [Unit.TRACKER, Unit.SCOUT, Unit.WAGON, Unit.D
 
 ## Czy oddział jednostki `unit` idzie do ataku i dostaje rozkaz w planie (#648). Zły rodzaj: nie.
 static func in_attack(unit: int) -> bool:
-	return unit >= 0 and unit < UNITS.size() and not SCOUT_ONLY.has(unit) and not SUPPORT.has(unit)
+	return unit >= 0 and unit < UNITS.size() and not SCOUT_ONLY.has(unit) and not SUPPORT.has(unit) \
+			and not ATTACHED.has(unit)
 
 
 ## Czy oddział jednostki `unit` broni zamku i jest na ekranie Obrona (#648). Zły rodzaj: nie.
