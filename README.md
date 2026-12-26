@@ -1406,6 +1406,9 @@ w sekcji „Następny etap”.
   w dobie, potem dar stoi przy portrecie (kropka, gdy czeka). Edge Function `login_reward` (`status`, `claim`,
   `build`), funkcje tylko dla `service_role`. Kolejność wdrożenia: migracja `login_reward`, funkcja `login_reward`,
   potem klient; bez nich ikona daru się nie pokazuje. Konfigurację zmieni panel admina (#911).
+- **Zaopatrzenie armii** (#1376, ADR 0243, `scripts/world/army_supply.gd`): od epoki II wojsko raz na dobę zużywa
+  nadwyżki broni, pancerzy i amunicji ponad 300 sztuk. Odejmuje je serwer przy zapisie zamku. Zaopatrzona armia
+  szkoli się o 10% szybciej przez dobę, a brak nadwyżek nie karze. Przełącznik: Statystyki Dworu, Zbrojownia.
 - **Skala armii** (#862, ADR 0121): jedno miejsce w oddziale to kilku ludzi według klasy (strzelecka 20, lekka 15,
   ciężka 10, szybka 5, specjalna i inżynierowie 2, machiny 1 sztuka; `RecruitmentConfig.men_per_unit`). To tylko
   prezentacja: kwadrat `7/10`, symulacja, limity, zapis i serwer liczą miejsca. Sumy wojska (Wojsko, kolejka,
