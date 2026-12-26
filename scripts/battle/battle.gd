@@ -26,6 +26,8 @@ const FX_TOWER := -1
 const FX_GUN := -2
 ## Strzelec w zdarzeniu SHOT: machikuły (#445), kamień z korony muru.
 const FX_STONES := -3
+## Strzelec w zdarzeniu SHOT: łucznik na stanowisku ze strzałą zapalającą (O34, ADR 0246).
+const FX_FIRE_ARROW := -4
 ## Brak zagrożenia dla Rezerwy (#106).
 const NO_THREAT := Vector2i(-1, -1)
 
@@ -67,6 +69,8 @@ class Fighter:
 	var squad := 0
 	## Kopijnik już zaszarżował (szarża działa tylko w pierwszym uderzeniu).
 	var charged := false
+	## A67 Ostrzenie broni (ADR 0244): setne części obrażeń, które czekają na następne trafienie.
+	var edge := 0
 	## Dragon zsiadł przy pierwszym strzale i walczy pieszo (#1255, BattleConfig.DISMOUNT_UNITS).
 	var dismounted := false
 	## Oddział jednostki się złamał i ona wraca na start (#98).
@@ -564,7 +568,13 @@ func apply_research(side: int, research: Research) -> void:
 		for code: String in battle_tech_codes():
 			if research.is_done(code):
 				known[code] = research.level(code)
+	var armor := tech_level(side, BattleConfig.ARMOR_TECH)
 	techs[side] = known
+	if tech_level(side, BattleConfig.ARMOR_TECH) != armor:
+		# A68 (ADR 0244): żołnierze stoją już na polu, więc dostają nową pełną wytrzymałość
+		for f in fighters:
+			if f.side == side and f.alive() and BattleConfig.is_soldier(f.unit):
+				f.hp = max_hp_of(f)
 	if side == Side.DEFENDER:
 		_fortify()
 		return
@@ -893,7 +903,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8", "U9"] as Array[String]
+	return ["A1", "A2", "A7", "A67", "A68", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "O34", "A20", "U4", "U5", "U8", "U9"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -1061,6 +1071,8 @@ func step() -> void:
 		_fire_volleys()
 	if not traps.is_empty():
 		_traps_act()
+	else:
+		_burn_units()  # O34 podpala machiny także w zamku bez pułapek
 	if not moat.is_empty() and tick % BattleConfig.TICK_HZ == 0 and has_tech(Side.DEFENDER, "O3"):
 		_moat_spikes()
 	if not stakes.is_empty() and tick % BattleConfig.TICK_HZ == 0:
@@ -1408,6 +1420,8 @@ func checksum() -> int:
 		h = _mix(h, f.stun * 1024 + f.fire)
 		if f.deploy != 0:
 			h = _mix(h, f.deploy)  # tylko działa epoki VI (#1089): stare sumy bez zmian
+		if f.edge != 0:
+			h = _mix(h, f.edge + 244)  # tylko z A67 (ADR 0244): stare sumy bez zmian
 		if f.wet != 0:
 			h = _mix(h, f.wet + 1273)  # tylko przy Śluzie (#1273): stare sumy bez zmian
 		if f.charge != 0:
@@ -1559,7 +1573,12 @@ func max_hp_of(f: Fighter) -> int:
 		@warning_ignore("integer_division")
 		hp = hp * Generals.COMMANDER_HP_PERCENT / 100  # Komtur (#789)
 	@warning_ignore("integer_division")
-	return hp * _perk_hp_percent(f) / 100
+	hp = hp * _perk_hp_percent(f) / 100
+	if BattleConfig.is_soldier(f.unit):
+		# do najbliższej liczby: przy obcinaniu poziom 1 nie dawałby nic żołnierzom poniżej 50 HP
+		@warning_ignore("integer_division")
+		hp = (hp * (100 + BattleConfig.ARMOR_PERCENT_PER_LEVEL * tech_level(f.side, BattleConfig.ARMOR_TECH)) + 50) / 100
+	return hp
 
 
 func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector2i] = []) -> void:
@@ -2512,21 +2531,28 @@ func _land_strike(f: Fighter, enemy: Fighter, percent: int = 100) -> void:
 		return
 	@warning_ignore("integer_division")
 	var dmg := unit_damage(f, enemy) * percent / 100
+	var lit := shoots_fire_arrows(f)
+	var hit_percent := perk_unit_percent(f, enemy)
 	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet \
 			and _fire_arrows_near(f.cell()):
 		@warning_ignore("integer_division")
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
+	elif lit:
+		@warning_ignore("integer_division")
+		hit_percent = hit_percent * BattleConfig.FIRE_ARROW_PERCENT / 100  # razem z rozrzutem, jak małe perki
+	if lit and BattleConfig.FIRE_ARROW_BURNS.has(enemy.unit):
+		_ignite(enemy)
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
 	var caracole := BattleConfig.CARACOLE_UNITS.has(f.unit)
 	shot = shot or (caracole and f.wet == 0)  # pistolet Rajtara (#965) strzela z 2 kratek
-	_hurt(enemy, _strike(f, dmg, perk_unit_percent(f, enemy)))
+	_hurt(enemy, _sharpened(f, _strike(f, dmg, hit_percent)))
 	if caracole and shot:  # karakol tylko po strzale; z mokrym prochem bije kolbą i zostaje
 		_caracole_turn(f, enemy)
 	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
 	if shot:
 		_dismount(f)
-		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
+		_record(Fx.SHOT, FX_FIRE_ARROW if lit else f.unit, f.x, f.y, enemy.x, enemy.y)
 
 
 ## Czy `f` bije `enemy` bagnetem (A17, #1087): wróg stoi o 1 kratkę i żaden z nich nie jest na stanowisku.
@@ -2789,8 +2815,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
 		var hy := clampi(f.y, s.rect.position.y * BattleConfig.SUB, s.rect.end.y * BattleConfig.SUB - 1)
 		_record(Fx.SHOT if ranged else Fx.HIT, f.unit, f.x, f.y, hx, hy)
-	if f.unit == UnitTypes.Unit.FIRE_RAISER and BuildingTypes.is_wooden_at(s.kind, s.level):
-		s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+	if f.unit == UnitTypes.Unit.FIRE_RAISER:
+		_set_alight(s)
 	if s.hp <= 0:
 		_destroy(s)
 
@@ -2941,6 +2967,13 @@ func ball_percent(side: int, s: Structure) -> int:
 	return BattleConfig.ball_percent(BattleConfig.material_of(s.kind, s.level, lowered, curtain), has_tech(side, "A14"))
 
 
+## Podpala drewniany budynek, który jeszcze nie płonie. Płonącego nie podpala od nowa: częste trafienia odsuwałyby
+## obrażenia i przejście ognia na sąsiadów bez końca (LEKCJE, L33).
+func _set_alight(s: Structure) -> void:
+	if s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
+		s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+
+
 ## Płonący budynek traci FIRE_DAMAGE_PER_S punktów co sekundę, aż ogień zgaśnie albo budynek padnie.
 ## Po FIRE_SPREAD_S sekundach ogień przechodzi na sąsiednie drewno.
 func _burn(s: Structure) -> void:
@@ -2959,8 +2992,8 @@ func _spread_fire(s: Structure) -> void:
 	var near := s.rect.grow(1)
 	for id: int in structures:
 		var o := structures[id]
-		if o != s and o.hp > 0 and o.burning == 0 and BuildingTypes.is_wooden_at(o.kind, o.level) and near.intersects(o.rect):
-			o.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+		if o != s and o.hp > 0 and near.intersects(o.rect):
+			_set_alight(o)
 
 
 ## Taran (#15): nie walczy z jednostkami, jedzie do najbliższej żywej bramy i tylko ją bije.
@@ -3100,6 +3133,19 @@ func _strike(f: Fighter, base: int, percent: int) -> int:
 		@warning_ignore("integer_division")
 		percent = percent * Generals.HEADQUARTERS_PERCENT / 100
 	return _roll(base, percent)
+
+
+## A67 Ostrzenie broni (ADR 0244): obrażenia `dmg` żołnierza `f` w jednostkę z premią za poziom. Reszta z dzielenia czeka
+## w `edge` na następne trafienie, bo przy słabych atakach (łucznik 7) kilka procent znikałoby w zaokrągleniu.
+func _sharpened(f: Fighter, dmg: int) -> int:
+	var level := tech_level(f.side, BattleConfig.WEAPONS_TECH)
+	if level == 0 or not BattleConfig.is_soldier(f.unit):
+		return dmg
+	f.edge += dmg * BattleConfig.WEAPONS_PERCENT_PER_LEVEL * level
+	@warning_ignore("integer_division")
+	var extra := f.edge / 100
+	f.edge %= 100
+	return dmg + extra
 
 
 func _destroy(s: Structure) -> void:
@@ -5472,21 +5518,22 @@ func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 		s.hp -= _strike(f, area_structure_hit(f, s), perk_structure_percent(f, s))
 		if s.hp <= 0:
 			_destroy(s)
-		elif BattleConfig.IGNITING_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
-			s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+		elif BattleConfig.IGNITING_UNITS.has(f.unit):
+			_set_alight(s)
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue
 		if canister or BattleConfig.GRENADE_UNITS.has(f.unit):
 			var hit := unit_damage(f, o)  # osłony murów i tarcz jak przy strzale
 			@warning_ignore("integer_division")
-			_hurt(o, _strike(f, hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100, perk_unit_percent(f, o)))
+			_hurt(o, _sharpened(f, _strike(f, hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100,
+					perk_unit_percent(f, o))))
 			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
 		if BattleConfig.ARTILLERY.has(f.unit):
 			dmg = artillery_damage(o, dmg)
-		_hurt(o, _strike(f, morale_damage(f, _conqueror(f, _age_six_general(f, dmg))), perk_unit_percent(f, o)))
+		_hurt(o, _sharpened(f, _strike(f, morale_damage(f, _conqueror(f, _age_six_general(f, dmg))), perk_unit_percent(f, o))))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
 
@@ -5903,6 +5950,11 @@ func _traps_act() -> void:
 							_ignite(f)
 							f.pitch_fire = true
 					_trap_fx(t.cell)
+	_burn_units()
+
+
+## Płonące jednostki tracą HP co sekundę (pułapki i strzały zapalające O34).
+func _burn_units() -> void:
 	for f in fighters:
 		if f.fire > 0 and f.alive():
 			f.fire -= 1
@@ -5964,9 +6016,21 @@ func _fire_arrows_near(c: Vector2i) -> bool:
 	return false
 
 
-## Podpala Taran albo Podpalacza (Płonące strzały) i każdego w Wrzącej smole: traci HP co sekundę.
+## O34 Strzały zapalające (ADR 0246): łucznik obrońcy na murze (także na Pomoście strzeleckim), wieży albo donżonie strzela
+## ogniem. Kopiec i Droga kryta tego nie dają.
+func shoots_fire_arrows(f: Fighter) -> bool:
+	if f.side != Side.DEFENDER or not BattleConfig.BOW_UNITS.has(f.unit) or not has_tech(Side.DEFENDER, BattleConfig.FIRE_ARROW_TECH):
+		return false
+	var s: Structure = structures.get(f.wall, null)
+	return s != null and (BuildingTypes.is_wall_line(s.kind) or BuildingTypes.is_tower(s.kind) or s.kind == BuildingTypes.Kind.KEEP)
+
+
+## Podpala Taran albo Podpalacza (Płonące strzały), cel strzały zapalającej (O34) i każdego w Wrzącej smole: traci HP co sekundę.
+## Kolejne trafienie odnawia ogień, ale zostawia rytm sekundy (LEKCJE, L33): inaczej strzały częstsze niż co sekundę
+## odsuwałyby obrażenia bez końca.
 func _ignite(f: Fighter) -> void:
-	f.fire = maxi(f.fire, TrapConfig.UNIT_FIRE_S * BattleConfig.TICK_HZ)
+	var phase := f.fire % BattleConfig.TICK_HZ
+	f.fire = TrapConfig.UNIT_FIRE_S * BattleConfig.TICK_HZ - (BattleConfig.TICK_HZ - phase if phase > 0 else 0)
 
 
 ## Płonąca strzała podpala tylko Taran (drewno) i Podpalacza (smoła, którą niesie).

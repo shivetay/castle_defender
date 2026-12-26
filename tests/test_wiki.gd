@@ -782,3 +782,12 @@ func test_polish_rulers_only_for_owner() -> bool:
 	for e in WikiText.entries(section, [Rulers.JARL] as Array[String]):
 		assert_true(not (e.title + "\n".join(e.body)).contains("Mieszko"), "%s: bez wzmianki dla innych" % e.title)
 	return true
+
+
+## Technologie z poziomem na epokę (ADR 0244): limit pułapek przy Dworze i Warsztacie machin, krótszy czas przy Dworze.
+func test_age_leveled_techs_described() -> bool:
+	var traps := Lang.t(WikiText.TRAP_TECH_TEXT) % TrapConfig.TRAPS_PER_TECH_LEVEL
+	for kind: int in [K.MANOR, K.SIEGE_WORKSHOP]:
+		assert_true(WikiText.building_body(kind).has(traps), "limit pułapek: %s" % BuildingTypes.NAMES[kind])
+	assert_true(WikiText.building_body(K.MANOR).has(Lang.t(WikiText.WORK_TECH_TEXT) % ResearchConfig.WORK_CUT_PER_LEVEL), "czas")
+	return true

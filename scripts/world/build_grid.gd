@@ -26,6 +26,9 @@ var ruler_perk: int = RulerPerks.Perk.NONE
 ## Skrócenie czasu budowy z technologii w procentach (BuildConfig.time_cut, #1249, #1251). Ustawiają je SaveGame.from_dict
 ## i BuildQueue.update po ukończeniu badania; nie trafia do zapisu.
 var build_time_cut: int = 0
+## Premia limitu pułapek z O33 Sztuka pułapek (TrapConfig.tech_bonus, ADR 0244). Ustawiają ją SaveGame.from_dict
+## i BuildQueue.update po ukończeniu badania; nie trafia do zapisu.
+var trap_bonus: int = 0
 ## Władca zamku z perkiem wrodzonym (#872, #1213, Rulers.has_innate; pusty: Kasztelan albo brak). Czytają go produkcja
 ## (Economy.rates), czas budowy (BuildQueue) i bitwa w obronie (Battle.create_squads). Własny zamek dostaje go z profilu
 ## gracza (main), cudzy z odpowiedzi serwera przy ataku (PlayerCastle); nie trafia do zapisu.

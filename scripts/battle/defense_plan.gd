@@ -752,7 +752,7 @@ func traps_lost_with(grid: BuildGrid, kind: int) -> int:
 		return clampi(decoy_traps.size() - decoy_limit(grid) + DECOY_TRAPS_PER_TOWER, 0, decoy_traps.size())
 	if kind != BuildingTypes.Kind.SIEGE_WORKSHOP:
 		return 0
-	return maxi(0, traps.size() - TrapConfig.limit(grid.manor_level()))
+	return maxi(0, traps.size() - TrapConfig.limit(grid.manor_level()) - grid.trap_bonus)
 
 
 ## Przepisuje kratki pułapek, także fałszywych (#448), do `grid.trap_cells` (#341): budynek nie stanie na pułapce.

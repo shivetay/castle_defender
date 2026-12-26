@@ -432,7 +432,9 @@ func update(now_ms: int, grid: BuildGrid, economy: Economy, research: Research =
 			grid.ruler_perk = RulerPerks.from_research(research, grid.age())
 			# Szafarz (#47) powiększa magazyny, a perk zamiany zabiera jego premię
 			economy.refresh_capacity(grid)
-			# Cechy i Manufaktury (#1249, #1251) skracają zlecenia złożone po ukończeniu badania
+			# O33 Sztuka pułapek (ADR 0244) podnosi limit pułapek od chwili ukończenia
+			grid.trap_bonus = TrapConfig.tech_bonus(research)
+			# Cechy i Manufaktury (#1249, #1251) oraz G36 (ADR 0244) skracają zlecenia złożone po ukończeniu badania
 			grid.build_time_cut = BuildConfig.time_cut(research)
 			# Drugi plac budowy (U6, #1250) otwiera się w chwili ukończenia badania
 			set_builders(BuildConfig.builders(research), at)

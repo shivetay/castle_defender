@@ -1,7 +1,7 @@
 extends SceneTree
 ## Pomiar odsetka wygranych atakującego (#1364, #723, ADR 0240): te same zamki, armie i seedy w dwóch wersjach gry,
 ## a potem porównanie bitwa po bitwie z progami z ADR 0240. Ręcznie, poza CI. Epoki puszcza się osobnymi procesami:
-##   godot --headless --path . --script res://tools/win_rate.gd -- pomiar <epoka 1-6> <katalog> [bitew na zestaw]
+##   godot --headless --path . --script res://tools/win_rate.gd -- pomiar <epoka 1-6> <katalog> [bitew na zestaw] [brak|obie|atak|obrona]
 ##   godot --headless --path . --script res://tools/win_rate.gd -- raport <katalog>
 ##   godot --headless --path . --script res://tools/win_rate.gd -- porownaj <katalog przed> <katalog po>
 ## Pomiar zapisuje `epoka_<n>.csv`, wiersz na bitwę. „Przed” i „po” liczy się w dwóch checkoutach tym samym plikiem.
@@ -12,6 +12,7 @@ extends SceneTree
 ## prawdziwy gracz; liczy się różnica między wersjami.
 ## Błąd zmiany zakłada niezależne bitwy, a w zestawie są tylko trzy zamki, więc prawdziwy jest trochę większy.
 ## Obie strony walczą bez generałów i perków, atakujący bez badań, z rozkazami domyślnymi i falami jak w grze.
+## Ostatni argument pomiaru daje wybranym stronom A67 i A68 na najwyższym poziomie epoki (ADR 0244).
 @warning_ignore_start("integer_division")
 
 const C := RecruitmentConfig.UnitClass
@@ -44,14 +45,23 @@ const MAX_ARTILLERY_GAIN := 5.0
 ## Zestaw (epoka, zamek, armia) z mniejszym odsetkiem wygranych „przed” nie wchodzi do oceny spadku: nie ma z czego spaść.
 const MIN_WINS := 10.0
 
+## Strony z A67 i A68 według ostatniego argumentu pomiaru.
+const TECH_SIDES := {"brak": [], "obie": [Battle.Side.ATTACKER, Battle.Side.DEFENDER], "atak": [Battle.Side.ATTACKER],
+		"obrona": [Battle.Side.DEFENDER]}
+
+static var _tech_sides: Array[int] = []
+
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	var error := "Użycie: -- pomiar <epoka 1-6> <katalog> [bitew na zestaw] | raport <katalog> | porownaj <przed> <po>"
-	if args.size() in [3, 4] and args[0] == "pomiar" and args[1].is_valid_int() \
+	var error := "Użycie: -- pomiar <epoka 1-6> <katalog> [bitew na zestaw] [brak|obie|atak|obrona] | raport <katalog> | porownaj <przed> <po>"
+	if args.size() in [3, 4, 5] and args[0] == "pomiar" and args[1].is_valid_int() \
 			and int(args[1]) >= 1 and int(args[1]) <= Ages.COUNT \
-			and (args.size() == 3 or (args[3].is_valid_int() and int(args[3]) > 0)):
-		error = _measure(int(args[1]) - 1, args[2], int(args[3]) if args.size() == 4 else DEFAULT_BATTLES)
+			and (args.size() == 3 or (args[3].is_valid_int() and int(args[3]) > 0)) \
+			and (args.size() < 5 or TECH_SIDES.has(args[4])):
+		if args.size() == 5:
+			_tech_sides.assign(TECH_SIDES[args[4]] as Array)
+		error = _measure(int(args[1]) - 1, args[2], int(args[3]) if args.size() > 3 else DEFAULT_BATTLES)
 	elif args.size() == 2 and args[0] == "raport":
 		var rows := read_dir(args[1])
 		error = "Brak pomiarów w %s" % args[1] if rows.is_empty() else ""
@@ -121,8 +131,15 @@ static func battle_of(age: int, castle: String, army: String, strength: int, nr:
 	for i in squads.size():
 		plan.add(i + 1, AttackPlan.default_manoeuvre(int(squads[i][0])))
 	var seed_value := PixelCanvas.hash2(age * 1000 + strength, nr, (castle + army).hash()) & 0x7fffffff
-	return BotBattle.create(bot, squads, seed_value, plan, Research.new(), null, RulerPerks.Perk.NONE,
+	var b := BotBattle.create(bot, squads, seed_value, plan, Research.new(), null, RulerPerks.Perk.NONE,
 			CastleDoctrine.Doctrine.NONE, Vector2i(sizes[0], limit), "", late)
+	for side in _tech_sides:
+		var techs := AttackLaunch.research_of(bot.techs) if side == Battle.Side.DEFENDER else Research.new()
+		for code: String in [BattleConfig.WEAPONS_TECH, BattleConfig.ARMOR_TECH]:
+			techs.done[code] = true
+			techs.levels[code] = age + 1
+		b.apply_research(side, techs)
+	return b
 
 
 ## Zamek-bot `index`; `big` obudowuje go gospodarką i wytwórcami jego epoki.

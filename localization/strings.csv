@@ -1170,7 +1170,7 @@ przed murami,before the walls
 "Oddział %d: obrona odcinka, %s","Squad %d: hold the line, %s"
 Oddział %d: obrona odcinka,Squad %d: hold the line
 Usunięto: %s,Removed: %s
-Limit pułapek: %d (wyższy Dwór da więcej),Trap limit: %d (a higher Manor gives more)
+"Limit pułapek: %d (więcej: wyższy Dwór, Sztuka pułapek)","Trap limit: %d (more: higher Manor, Trapcraft)"
 Rozebrać %s? Pułapek mniej: %d,Demolish %s? Traps lost: %d
 Limit pułapek: %d (więcej: Warsztat machin),Trap limit: %d (more: Siege Workshop)
 Brak surowców: %s,Not enough resources: %s
@@ -3314,3 +3314,23 @@ Kupić za %s?,Buy for %s?
 Bez flagi,No flag
 Nie masz jeszcze flagi zamku.,You have no castle flag yet.
 "Flagi kupisz w Targu, w zakładce Dekoracje. Flaga stoi na Dworze i widzą ją inni gracze.","Buy flags in the Market, in the Decorations tab. The flag stands on the Manor and other players see it."
+Sztuka pułapek,Trapcraft
+Organizacja pracy,Work organization
+"limit pułapek +4 na poziom, nowy poziom w każdej epoce","trap limit +4 per level, a new level in every age"
+"budowa i badania -1% czasu na poziom, nowy poziom w każdej epoce","building and research time -1% per level, a new level in every age"
+Limit pułapek +%d,Trap limit +%d
+Budowa i badania -%d%% czasu,Building and research time -%d%%
+"%s, następny poziom -%d%%","%s, next level -%d%%"
+Badanie Sztuka pułapek podnosi limit pułapek o %d na każdy poziom. W każdej epoce zbadasz jeden kolejny poziom.,The Trapcraft research raises the trap limit by %d per level. You can research one more level in every age.
+Badanie Organizacja pracy skraca budowę i następne badania o %d%% na każdy poziom. W każdej epoce zbadasz jeden kolejny poziom.,The Work organization research cuts building time and later research time by %d%% per level. You can research one more level in every age.
+Ostrzenie broni,Weapon sharpening
+Wzmocnione pancerze,Reinforced armor
+"żołnierze +2% obrażeń w jednostki na poziom, nowy poziom w każdej epoce","soldiers deal +2% damage to units per level, a new level in every age"
+"żołnierze +2% HP na poziom, nowy poziom w każdej epoce","soldiers get +2% HP per level, a new level in every age"
+Obrażenia żołnierzy +%d%%,Soldier damage +%d%%
+HP żołnierzy +%d%%,Soldier HP +%d%%
+"%s, następny poziom +%d%%","%s, next level +%d%%"
+"Badania Ostrzenie broni i Wzmocnione pancerze wzmacniają żołnierzy w ataku i w obronie: pierwsze zwiększa obrażenia w jednostki, drugie wytrzymałość. Nie działają na machiny i pomocników, a na budynki broń bije jak dotąd. W każdej epoce zbadasz jeden kolejny poziom.","The Weapon sharpening and Reinforced armor researches strengthen soldiers in attack and defense: the first raises damage to units, the second hit points. They do not affect machines and helpers, and weapons hit buildings as before. You can research one more level in every age."
+Strzały zapalające,Incendiary arrows
+"łucznicy na murze i wieży +15% obrażeń, podpalają machiny","archers on walls and towers +15% damage, set machines on fire"
+"Badanie Strzały zapalające działa na łuczników obrońcy, którzy stoją na murze, wieży albo donżonie: ich strzały mocniej ranią i podpalają drewniane machiny oraz Żagwiarza. Kusznicy i strzelcy z bronią palną z niego nie korzystają. Z pułapką Płonące strzały się nie sumuje, działa mocniejsza premia.","The Incendiary arrows research affects the defender's archers standing on a wall, tower or keep: their arrows hurt more and set wooden machines and the Firebrand on fire. Crossbowmen and firearm shooters do not use it. It does not add up with the Fire arrows trap, the stronger bonus applies."
