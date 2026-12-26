@@ -124,7 +124,7 @@ func test_workshop_raises_limit() -> bool:
 	g.remove(id)
 	assert_eq(p.trim_traps(g), 3, "po rozbiórce 3 ponad limit")
 	assert_eq(p.to_dict()["traps"], kept.slice(0, base), "zostają postawione najwcześniej")
-	for text: String in ["Limit pułapek: 45 (więcej: Warsztat machin)", "Rozebrano, pułapek mniej: 5 (limit)",
+	for text: String in ["Limit pułapek: 45 (więcej: Warsztat machin)", "Limit pułapek: 89 (więcej: wyższy Dwór, Sztuka pułapek)", "Rozebrano, pułapek mniej: 5 (limit)",
 			Hud.demolish_confirm_text(K.SIEGE_WORKSHOP, 20, 1, 5)]:
 		assert_true(PixelFont.text_width(text) <= Hud.MESSAGE_MAX_WIDTH, "mieści się: " + text)
 	return true
