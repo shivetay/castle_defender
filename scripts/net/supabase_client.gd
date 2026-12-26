@@ -70,6 +70,8 @@ signal doctrine_synced(paid: int, at_s: int)
 ## Utrzymanie machin (#535, ADR 0146): nieopłacone machiny z wiersza zamku ({rodzaj: sztuki}) i złoto odjęte w tym
 ## zapisie. Odjęte złoto jest już poza `loot_applied`, więc telefon odejmuje je tylko stąd.
 signal siege_synced(unpaid: Dictionary, charged: int)
+## Zaopatrzenie armii (#1376) po każdym udanym zapisie zamku: towary zużyte w tym zapisie i ile ms premii zostało.
+signal supply_synced(taken: Dictionary, left_ms: int)
 ## Koniec prośby o opłatę machin (#1327, `pay_siege`): `sent` true po odpowiedzi serwera na zapis z prośbą (wynik
 ## przyszedł chwilę wcześniej w `siege_synced`), false, gdy zapis nie doszedł.
 signal siege_pay_done(sent: bool)
@@ -2680,6 +2682,7 @@ func handle_castle_rest(call: int, result: int, code: int, body: String) -> void
 			var goods_delta := CastleSync.goods_from_rows(rows)
 			if not goods_delta.is_empty():
 				goods_applied.emit(goods_delta)
+			supply_synced.emit(CastleSync.supply_from_rows(rows), CastleSync.supply_left_from_rows(rows))
 			army_applied.emit(CastleSync.army_from_rows(rows))
 			var doctrine := CastleSync.doctrine_from_rows(rows)
 			if not doctrine.is_empty():

@@ -760,6 +760,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(start_entry())
 	out.append(fog_plan_entry())
 	out.append(siege_upkeep_entry())
+	out.append(army_supply_entry())
 	out.append(season_entry())
 	out.append(hall_entry())
 	out.append(ruler_entry())
@@ -1021,6 +1022,17 @@ static func siege_upkeep_entry() -> Entry:
 	e.body.append(Lang.t("Bez złota najpierw opłacają się małe machiny. Nieopłacona machina nie idzie do ataku, ale broni zamku."))
 	e.body.append(Lang.t("Gdy zdobędziesz złoto, dotknij Opłać na Składzie wyprawy: zapłacisz za jedną dobę nieopłaconych machin i od razu mogą iść. Bez tego czekają na opłatę następnej doby."))
 	e.body.append(Lang.t("Koszt sztuki na dobę widać w panelu Wojsko, a sumę w okienku złota na górnym pasku."))
+	return e
+
+
+## Zaopatrzenie armii (#1376, ADR 0243): liczby z ArmySupply, reguły spoza danych gry. Stoi za Utrzymaniem machin.
+static func army_supply_entry() -> Entry:
+	var e := Entry.new(Lang.t("Zaopatrzenie armii"), -1)
+	e.body.append(Lang.t("Od epoki II armia raz na dobę zużywa nadwyżki towarów ze zbrojowni: broń, pancerze i amunicję, także garnizon. Na dobę potrzebuje %d%% tego, co kosztowało jej szkolenie.") % ArmySupply.DEMAND_PERCENT)
+	e.body.append(Lang.t("Zawsze zostaje %d sztuk każdego towaru, więc na szkolenie i pułapki nie zabraknie. Kto nie ma nadwyżek, nic nie traci.") % ArmySupply.RESERVE)
+	e.body.append(Lang.t("Gdy armia dostanie co najmniej połowę potrzebnych towarów, przez następną dobę szkolenie trwa o %d%% krócej. Liczy się średnia ze wszystkich rodzajów towarów.") % (100 - ArmySupply.TRAIN_PERCENT))
+	e.body.append(Lang.t("Koni armia nie zużywa, a machiny i działa płacą utrzymanie w złocie. Towary schodzą przy zapisie zamku, najwyżej za jedną dobę naraz."))
+	e.body.append(Lang.t("Zaopatrzenie wyłączysz i włączysz w Statystykach Dworu, w zakładce Zbrojownia."))
 	return e
 
 

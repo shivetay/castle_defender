@@ -3314,3 +3314,17 @@ Kupić za %s?,Buy for %s?
 Bez flagi,No flag
 Nie masz jeszcze flagi zamku.,You have no castle flag yet.
 "Flagi kupisz w Targu, w zakładce Dekoracje. Flaga stoi na Dworze i widzą ją inni gracze.","Buy flags in the Market, in the Decorations tab. The flag stands on the Manor and other players see it."
+"Zaopatrzenie armii","Army supply"
+"Od epoki II armia raz na dobę zużywa nadwyżki towarów ze zbrojowni: broń, pancerze i amunicję, także garnizon. Na dobę potrzebuje %d%% tego, co kosztowało jej szkolenie.","From Age II the army uses up spare goods from the armoury once a day: weapons, armour and ammunition, garrison included. Each day it needs %d%% of what its training cost."
+"Zawsze zostaje %d sztuk każdego towaru, więc na szkolenie i pułapki nie zabraknie. Kto nie ma nadwyżek, nic nie traci.","%d pieces of each good always stay, so there is enough for training and traps. Without spare goods you lose nothing."
+"Gdy armia dostanie co najmniej połowę potrzebnych towarów, przez następną dobę szkolenie trwa o %d%% krócej. Liczy się średnia ze wszystkich rodzajów towarów.","When the army gets at least half of the goods it needs, training takes %d%% less time for the next day. The average over all kinds of goods counts."
+"Koni armia nie zużywa, a machiny i działa płacą utrzymanie w złocie. Towary schodzą przy zapisie zamku, najwyżej za jedną dobę naraz.","The army does not use up horses, and siege engines and guns pay their upkeep in gold. Goods are taken when the castle is saved, for one day at most."
+"Zaopatrzenie wyłączysz i włączysz w Statystykach Dworu, w zakładce Zbrojownia.","Turn supply on or off in the Manor Statistics, in the Armoury tab."
+"Zaopatrzenie armii: -%d towarów","Army supply: -%d goods"
+"Zaopatrzenie armii: -%d towarów, szkolenie szybsze","Army supply: -%d goods, faster training"
+"Zaopatrzenie armii: wł.","Army supply: on"
+"Zaopatrzenie armii: wył.","Army supply: off"
+"Zaopatrzenie armii: od epoki II","Army supply: from Age II"
+"szkolenie -%d%%","training -%d%%"
+"bierze ponad %d","takes above %d"
+"armia -%d/24 h","army -%d/24 h"
