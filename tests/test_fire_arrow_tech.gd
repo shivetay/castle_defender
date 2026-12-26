@@ -94,6 +94,47 @@ func test_burns_machines_not_soldiers() -> bool:
 	return true
 
 
+## Trafienia częstsze niż co sekundę (kilku łuczników) nie mogą odsuwać obrażeń: ogień zabiera tyle samo co sekundę przy
+## każdym odstępie strzałów (LEKCJE, L33).
+func test_many_archers_do_not_stop_the_fire() -> bool:
+	for gap: int in [1, 7, 10, 15, 29, 30, 45]:
+		var b := _battle(U.RAM, U.ARCHER)
+		var ram := _unit(b, SIDE.ATTACKER)
+		ram.hp = 1000
+		for i in 10 * BattleConfig.TICK_HZ:
+			if i % gap == 0:
+				b._ignite(ram)
+			b._burn_units()
+		assert_eq(1000 - ram.hp, 10 * TrapConfig.UNIT_FIRE_DAMAGE_PER_S, "trafienie co %d kroków" % gap)
+	return true
+
+
+## To samo w strzałach: dwóch łuczników na zmianę co pół sekundy podpala Taran tak samo jak jeden.
+func test_two_archers_alternating() -> bool:
+	var bot := BotCastle.generate(BotCastle.seed_for(1337, 0), 0)
+	var b := Battle.create_squads(bot.grid, bot.objective, [[U.RAM, 1]], [[U.ARCHER, 2]], bot.spawn, 7)
+	var r := Research.new()
+	r.done["O34"] = true
+	b.apply_research(SIDE.DEFENDER, r)
+	var ram := _unit(b, SIDE.ATTACKER)
+	var archers: Array[Battle.Fighter] = []
+	for f in b.fighters:
+		if f.side == SIDE.DEFENDER:
+			f.wall = b.objective
+			archers.append(f)
+	var burned := 0
+	for i in 10 * BattleConfig.TICK_HZ:
+		if i % 15 == 0:
+			var f := archers[(i / 15) % 2]
+			f.cooldown = 0
+			b._strike_unit(f, ram)
+		ram.hp = 1000
+		b._burn_units()
+		burned += 1000 - ram.hp
+	assert_eq(burned, 10 * TrapConfig.UNIT_FIRE_DAMAGE_PER_S, "ogień 4 HP na sekundę")
+	return true
+
+
 ## Zamek bez pułapek: machina i tak traci HP od ognia, przez TrapConfig.UNIT_FIRE_S sekund.
 func test_fire_works_without_traps() -> bool:
 	var b := _battle(U.RAM, U.ARCHER)

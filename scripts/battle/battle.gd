@@ -6019,8 +6019,11 @@ func shoots_fire_arrows(f: Fighter) -> bool:
 
 
 ## Podpala Taran albo Podpalacza (Płonące strzały), cel strzały zapalającej (O34) i każdego w Wrzącej smole: traci HP co sekundę.
+## Kolejne trafienie odnawia ogień, ale zostawia rytm sekundy (LEKCJE, L33): inaczej strzały częstsze niż co sekundę
+## odsuwałyby obrażenia bez końca.
 func _ignite(f: Fighter) -> void:
-	f.fire = maxi(f.fire, TrapConfig.UNIT_FIRE_S * BattleConfig.TICK_HZ)
+	var phase := f.fire % BattleConfig.TICK_HZ
+	f.fire = TrapConfig.UNIT_FIRE_S * BattleConfig.TICK_HZ - (BattleConfig.TICK_HZ - phase if phase > 0 else 0)
 
 
 ## Płonąca strzała podpala tylko Taran (drewno) i Podpalacza (smoła, którą niesie).

@@ -27,5 +27,7 @@ Liczby są TYMCZASOWE.
 ## Skutki
 
 - Ogień na jednostkach liczy się teraz także w zamku bez pułapek (`Battle._burn_units`).
+- Kolejne trafienie odnawia ogień bez gubienia rytmu sekundy (`Battle._ignite`). Poprawia to też kosz Płonących strzał: do
+  tej pory przy kilku strzelcach jego ogień prawie nie zabierał HP, więc pułapka działa teraz mocniej niż dotąd.
 - Machiny pod murem pełnym łuczników płoną niemal bez przerwy, więc obrona w epokach II–IV jest mocniejsza. Wygrane trzeba
   zmierzyć przed wydaniem.
