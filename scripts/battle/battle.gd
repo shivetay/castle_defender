@@ -26,6 +26,8 @@ const FX_TOWER := -1
 const FX_GUN := -2
 ## Strzelec w zdarzeniu SHOT: machikuły (#445), kamień z korony muru.
 const FX_STONES := -3
+## Strzelec w zdarzeniu SHOT: łucznik na stanowisku ze strzałą zapalającą (O34, ADR 0246).
+const FX_FIRE_ARROW := -4
 ## Brak zagrożenia dla Rezerwy (#106).
 const NO_THREAT := Vector2i(-1, -1)
 
@@ -901,7 +903,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A67", "A68", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8", "U9"] as Array[String]
+	return ["A1", "A2", "A7", "A67", "A68", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "O34", "A20", "U4", "U5", "U8", "U9"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -1069,6 +1071,8 @@ func step() -> void:
 		_fire_volleys()
 	if not traps.is_empty():
 		_traps_act()
+	else:
+		_burn_units()  # O34 podpala machiny także w zamku bez pułapek
 	if not moat.is_empty() and tick % BattleConfig.TICK_HZ == 0 and has_tech(Side.DEFENDER, "O3"):
 		_moat_spikes()
 	if not stakes.is_empty() and tick % BattleConfig.TICK_HZ == 0:
@@ -2524,21 +2528,28 @@ func _land_strike(f: Fighter, enemy: Fighter, percent: int = 100) -> void:
 		return
 	@warning_ignore("integer_division")
 	var dmg := unit_damage(f, enemy) * percent / 100
+	var lit := shoots_fire_arrows(f)
+	var hit_percent := perk_unit_percent(f, enemy)
 	if f.side == Side.DEFENDER and range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet \
 			and _fire_arrows_near(f.cell()):
 		@warning_ignore("integer_division")
 		dmg = dmg * TrapConfig.FIRE_ARROWS_PERCENT / 100
 		_ignite_arrow_target(enemy)
+	elif lit:
+		@warning_ignore("integer_division")
+		hit_percent = hit_percent * BattleConfig.FIRE_ARROW_PERCENT / 100  # razem z rozrzutem, jak małe perki
+	if lit and BattleConfig.FIRE_ARROW_BURNS.has(enemy.unit):
+		_ignite(enemy)
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
 	var caracole := BattleConfig.CARACOLE_UNITS.has(f.unit)
 	shot = shot or (caracole and f.wet == 0)  # pistolet Rajtara (#965) strzela z 2 kratek
-	_hurt(enemy, _sharpened(f, _strike(f, dmg, perk_unit_percent(f, enemy))))
+	_hurt(enemy, _sharpened(f, _strike(f, dmg, hit_percent)))
 	if caracole and shot:  # karakol tylko po strzale; z mokrym prochem bije kolbą i zostaje
 		_caracole_turn(f, enemy)
 	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
 	if shot:
 		_dismount(f)
-		_record(Fx.SHOT, f.unit, f.x, f.y, enemy.x, enemy.y)
+		_record(Fx.SHOT, FX_FIRE_ARROW if lit else f.unit, f.x, f.y, enemy.x, enemy.y)
 
 
 ## Czy `f` bije `enemy` bagnetem (A17, #1087): wróg stoi o 1 kratkę i żaden z nich nie jest na stanowisku.
@@ -5929,6 +5940,11 @@ func _traps_act() -> void:
 							_ignite(f)
 							f.pitch_fire = true
 					_trap_fx(t.cell)
+	_burn_units()
+
+
+## Płonące jednostki tracą HP co sekundę (pułapki i strzały zapalające O34).
+func _burn_units() -> void:
 	for f in fighters:
 		if f.fire > 0 and f.alive():
 			f.fire -= 1
@@ -5990,7 +6006,16 @@ func _fire_arrows_near(c: Vector2i) -> bool:
 	return false
 
 
-## Podpala Taran albo Podpalacza (Płonące strzały) i każdego w Wrzącej smole: traci HP co sekundę.
+## O34 Strzały zapalające (ADR 0246): łucznik obrońcy na murze (także na Pomoście strzeleckim), wieży albo donżonie strzela
+## ogniem. Kopiec i Droga kryta tego nie dają.
+func shoots_fire_arrows(f: Fighter) -> bool:
+	if f.side != Side.DEFENDER or not BattleConfig.BOW_UNITS.has(f.unit) or not has_tech(Side.DEFENDER, BattleConfig.FIRE_ARROW_TECH):
+		return false
+	var s: Structure = structures.get(f.wall, null)
+	return s != null and (BuildingTypes.is_wall_line(s.kind) or BuildingTypes.is_tower(s.kind) or s.kind == BuildingTypes.Kind.KEEP)
+
+
+## Podpala Taran albo Podpalacza (Płonące strzały), cel strzały zapalającej (O34) i każdego w Wrzącej smole: traci HP co sekundę.
 func _ignite(f: Fighter) -> void:
 	f.fire = maxi(f.fire, TrapConfig.UNIT_FIRE_S * BattleConfig.TICK_HZ)
 

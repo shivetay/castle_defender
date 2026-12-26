@@ -102,6 +102,7 @@ Zmienione zależności: A21 Ściana tarcz wymaga A38, A7 Strzemię wymaga A43, A
 | O4 | Zasieki | II | budynek Zasieki: rani i spowalnia konnicę atakującego (#390, [[ADR/0092-czestokol-rani-konnice\|ADR 0092]]) | O3 |
 | O5 | Hurdycje | II | drewniane ganki: obrońca na stanowisku (mur, wieża, Kopiec, donżon) −10% obrażeń od strzał (60% → 54%, #442) | O1 |
 | O30 | Wycieczki na machiny | II | zadanie konnicy Na machiny (#692, [[ADR/0087-konnica-na-machiny\|ADR 0087]]) | O1 |
+| O34 | Strzały zapalające | II | łucznicy na murze, wieży i donżonie +15% obrażeń, podpalają drewniane machiny i Żagwiarza ([[ADR/0246-strzaly-zapalajace-lucznikow\|ADR 0246]]) | A42 |
 | O6 | Blanki i krenelaż | III | obrońca na stanowisku −25% obrażeń od strzał; mnoży się po O5 (60% → 45%, z O5 40%, #442; Mur kurtynowy jest od poziomu 11 bez technologii, [[ADR/0026-budynki-epoki-iii-kamien-od-poziomu-11\|ADR 0026]]) | G6 |
 | O7 | Brona i most zwodzony | III | Brama z broną: po wyłamaniu opada brona (+50% HP), raz ([[ADR/0057-brona-opada-po-wylamaniu-bramy\|ADR 0057]]) | O6 |
 | O8 | Basteja | III | budynek Basteja (#444): odporniejsza, najpierw bije wroga pod murem | O6 |
