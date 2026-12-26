@@ -730,3 +730,4 @@ building.age.gate,budynki,,Brama,,Gate,OK,EN draft,25,18,,skrót zależny od epo
 building.age.rondel,budynki,,Rondel,,Rondel,OK,EN draft,29,29,,skrót zależny od epoki
 building.age.chapel,budynki,,Kaplica,,Chapel,OK,EN draft,33,29,,skrót zależny od epoki
 building.age.mint,budynki,,Mennica,,Mint,OK,EN draft,34,18,,skrót zależny od poziomu (#1039)
+building.tavern,budynki,Karczma,Karczma,Tavern,Tavern,OK,EN draft,0,0,,#525

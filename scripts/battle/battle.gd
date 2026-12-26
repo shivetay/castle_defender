@@ -288,6 +288,10 @@ var plan: AttackPlan
 var _sq_started: Dictionary[int, bool] = {}
 var _sq_done: Dictionary[int, bool] = {}
 var _sq_retreat: Dictionary[int, bool] = {}
+## Karczma (#525, ADR 0242): ile ticków załoga walczy po załamaniu morale (0 bez Karczmy) i tick, w którym kończy się
+## odwaga oddziału. Wpis zostaje do końca bitwy, więc oddział dostaje odwagę raz.
+var courage_ticks := 0
+var _courage: Dictionary[int, int] = {}
 ## Tick pierwszego trafienia oddziału z premią Taktyka (#1265); pusty bez tego perka.
 var _sq_first_hit: Dictionary[int, int] = {}
 var _sq_dead: Dictionary[int, int] = {}
@@ -410,6 +414,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	b._terrain = grid.terrain
 	b._cells = grid.cells.duplicate()
 	b.objective = objective_id
+	b.courage_ticks = BattleConfig.tavern_courage_ticks(grid)
 	if RulerPerks.is_known(grid.ruler_perk):
 		b.ruler_perks[Side.DEFENDER] = grid.ruler_perk
 	if Rulers.has_innate(grid.ruler):
@@ -1212,6 +1217,20 @@ func add_squad_morale(side: int, squad: int, amount: int) -> void:
 	var key := _squad_key(side, squad)
 	if morale.has(key):
 		morale[key] = clampi(int(morale[key]) + amount, morale_floor(side, squad), BattleConfig.MORALE_MAX)
+		_embolden(side, squad)
+
+
+## Zaczyna odwagę z Karczmy (#525), gdy morale oddziału załogi pierwszy raz spadło poniżej progu wycofania.
+func _embolden(side: int, squad: int) -> void:
+	var key := _squad_key(side, squad)
+	if side == Side.DEFENDER and courage_ticks > 0 and not _courage.has(key) \
+			and squad_morale(side, squad) < rout_morale(side):
+		_courage[key] = tick + courage_ticks
+
+
+## Czy oddział walczy teraz tylko dzięki odwadze z Karczmy (#525): morale poniżej progu, a czas jeszcze trwa.
+func emboldened(side: int, squad: int) -> bool:
+	return tick < int(_courage.get(_squad_key(side, squad), 0)) and squad_morale(side, squad) < rout_morale(side)
 
 
 ## Zmienia morale wszystkich oddziałów strony, np. premia załogi z badań przed startem bitwy
@@ -1240,10 +1259,11 @@ func rout_morale(side: int) -> int:
 	return RulerPerks.rout_morale(ruler_perk(side))
 
 
-## Oddział poniżej rout_morale wycofuje się sam i już nie walczy; tak samo oddział, który według
+## Oddział poniżej rout_morale wycofuje się sam i już nie walczy, chyba że trwa odwaga z Karczmy (#525); tak samo oddział, który według
 ## planu ataku stracił swój próg strat (#18).
 func routed(f: Fighter) -> bool:
-	return squad_morale(f.side, f.squad) < rout_morale(f.side) or _sq_retreat.has(_squad_key(f.side, f.squad))
+	return (squad_morale(f.side, f.squad) < rout_morale(f.side) and not emboldened(f.side, f.squad)) \
+			or _sq_retreat.has(_squad_key(f.side, f.squad))
 
 
 ## Wycofana jednostka, która już stoi na swojej kratce wycofania i nie ma dokąd uciekać.
@@ -1261,6 +1281,7 @@ func _hurt(f: Fighter, dmg: int) -> void:
 		if tick >= Generals.COLD_BLOOD_S * BattleConfig.TICK_HZ or not general_perk(f.side, Generals.Perk.COLD_BLOOD):
 			add_squad_morale(f.side, f.squad, -loss_morale(f.side, f.squad))
 		_count_loss(f)
+		_embolden(f.side, f.squad)  # Kodeks rycerski (U5) mógł właśnie puścić
 		if f.side == Side.ATTACKER and BattleConfig.TOWER_GUN_PRIORITY.has(f.unit) \
 				and general_perk(Side.DEFENDER, Generals.Perk.INSPIRED):
 			add_side_morale(Side.DEFENDER, Generals.INSPIRED_MORALE)  # Natchniony (#790): zniszczona machina wroga
@@ -1286,7 +1307,7 @@ func alive_count(side: int) -> int:
 
 
 ## Oddziały jednej strony do rysowania (#15): dla każdego oddziału z żywymi jednostkami
-## {squad, unit, alive, hp, max_hp, x, y, morale, rout, dismounted}, gdzie x, y to średnia pozycja żywych w podjednostkach,
+## {squad, unit, alive, hp, max_hp, x, y, morale, rout, dismounted, courage}, gdzie x, y to średnia pozycja żywych w podjednostkach,
 ## a dismounted mówi, że któraś żywa jednostka zsiadła (Dragon, #1255): odznaka pokazuje wtedy pieszą ikonę.
 func squads_view(side: int) -> Array[Dictionary]:
 	var by_squad := {}
@@ -1296,7 +1317,8 @@ func squads_view(side: int) -> Array[Dictionary]:
 			continue
 		if not by_squad.has(f.squad):
 			by_squad[f.squad] = {"squad": f.squad, "unit": f.unit, "alive": 0, "hp": 0, "max_hp": 0, "x": 0, "y": 0,
-					"morale": squad_morale(side, f.squad), "rout": rout_morale(side), "dismounted": false}
+					"morale": squad_morale(side, f.squad), "rout": rout_morale(side), "dismounted": false,
+					"courage": emboldened(side, f.squad)}
 			order.append(f.squad)
 		var v: Dictionary = by_squad[f.squad]
 		v["max_hp"] = int(v["max_hp"]) + max_hp_of(f)
@@ -1475,6 +1497,9 @@ func checksum() -> int:
 	for key: int in _sq_first_hit:  # tylko z Taktykiem, więc stare sumy bez zmian
 		h = _mix(h, key + 126500)
 		h = _mix(h, _sq_first_hit[key])
+	for key: int in _courage:  # tylko z Karczmą (#525): stare sumy bez zmian
+		h = _mix(h, key + 52500)
+		h = _mix(h, _courage[key])
 	for key: int in _drummed:  # tylko z Doboszem (#1091): stare sumy bez zmian
 		h = _mix(h, key + 109100)
 	for key: int in _drum_lost:

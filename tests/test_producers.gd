@@ -124,9 +124,10 @@ func test_bar_slots_map_to_kinds() -> bool:
 	assert_eq(BuildingTypes.bar_kind(31), K.GOLD_FOUNDRY, "za Kopalnią złota Odlewnia złota (#1038)")
 	assert_eq(BuildingTypes.bar_kind(32), K.EXCHANGE, "za Odlewnią złota Kantor (#1040)")
 	assert_eq(BuildingTypes.bar_kind(33), K.HUNTER, "potem pierwszy wytwórca")
-	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 4), K.SIGNAL_TOWER, "za Wojskiem Wieża ogniowa (#35)")
-	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 3), K.CHAPEL, "za Wieżą ogniową Kapliczka (#391)")
-	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 2), K.HOSPITAL, "za nią Szpital (#642)")
+	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 5), K.SIGNAL_TOWER, "za Wojskiem Wieża ogniowa (#35)")
+	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 4), K.CHAPEL, "za Wieżą ogniową Kapliczka (#391)")
+	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 3), K.TAVERN, "za Kapliczką Karczma (#525)")
+	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 2), K.HOSPITAL, "za Karczmą Szpital (#642)")
 	assert_eq(BuildingTypes.bar_kind(BuildingTypes.buildable_count() - 1), K.HEADQUARTERS, "ostatni: Sztab (#1086)")
 	var seen := {}
 	for kind in BuildingTypes.BUILD_BAR:
