@@ -1416,6 +1416,8 @@ func checksum() -> int:
 		h = _mix(h, f.stun * 1024 + f.fire)
 		if f.deploy != 0:
 			h = _mix(h, f.deploy)  # tylko działa epoki VI (#1089): stare sumy bez zmian
+		if f.edge != 0:
+			h = _mix(h, f.edge + 244)  # tylko z A67 (ADR 0244): stare sumy bez zmian
 		if f.wet != 0:
 			h = _mix(h, f.wet + 1273)  # tylko przy Śluzie (#1273): stare sumy bez zmian
 		if f.charge != 0:
@@ -1569,8 +1571,9 @@ func max_hp_of(f: Fighter) -> int:
 	@warning_ignore("integer_division")
 	hp = hp * _perk_hp_percent(f) / 100
 	if BattleConfig.is_soldier(f.unit):
+		# do najbliższej liczby: przy obcinaniu poziom 1 nie dawałby nic żołnierzom poniżej 50 HP
 		@warning_ignore("integer_division")
-		hp = hp * (100 + BattleConfig.ARMOR_PERCENT_PER_LEVEL * tech_level(f.side, BattleConfig.ARMOR_TECH)) / 100
+		hp = (hp * (100 + BattleConfig.ARMOR_PERCENT_PER_LEVEL * tech_level(f.side, BattleConfig.ARMOR_TECH)) + 50) / 100
 	return hp
 
 

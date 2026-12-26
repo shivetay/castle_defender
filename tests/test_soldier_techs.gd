@@ -89,13 +89,46 @@ func test_armor_raises_hp() -> bool:
 	for unit: int in [U.ARCHER, U.RIDER]:
 		var f := _first(b, SIDE.ATTACKER, unit)
 		@warning_ignore("integer_division")
-		assert_eq(f.hp, UnitTypes.hp(unit) * 112 / 100, "+12%% HP: %s" % UnitTypes.unit_name(unit))
+		assert_eq(f.hp, (UnitTypes.hp(unit) * 112 + 50) / 100, "+12%% HP: %s" % UnitTypes.unit_name(unit))
 		assert_eq(b.max_hp_of(f), f.hp, "pełna wytrzymałość")
 	assert_eq(_first(b, SIDE.ATTACKER, U.RAM).hp, UnitTypes.hp(U.RAM), "machina bez premii")
 	assert_eq(_first(b, SIDE.DEFENDER, U.SHIELDBEARER).hp, UnitTypes.hp(U.SHIELDBEARER), "obrońca bez badania")
 	b.apply_research(SIDE.DEFENDER, _research({"A68": 1}))
 	@warning_ignore("integer_division")
-	assert_eq(_first(b, SIDE.DEFENDER, U.SHIELDBEARER).hp, UnitTypes.hp(U.SHIELDBEARER) * 102 / 100, "obrońca poziom 1")
+	assert_eq(_first(b, SIDE.DEFENDER, U.SHIELDBEARER).hp, (UnitTypes.hp(U.SHIELDBEARER) * 102 + 50) / 100, "obrońca poziom 1")
+	return true
+
+
+## Poziom 1 to jedyny, jaki da się zbadać w epoce I, więc musi coś dać każdemu żołnierzowi, a następne poziomy nie mogą nic zabierać.
+func test_every_armor_level_counts() -> bool:
+	var levels: Array[Battle] = []
+	for level in 7:
+		var b := _battle([[U.ARCHER, 1]], [[U.ARCHER, 1]])
+		if level > 0:
+			b.apply_research(SIDE.ATTACKER, _research({"A68": level}))
+		levels.append(b)
+	for unit: int in U.values():
+		if not BattleConfig.is_soldier(unit):
+			continue
+		var last := 0
+		for level in 7:
+			var f := _first(levels[level], SIDE.ATTACKER, U.ARCHER)
+			f.unit = unit
+			var hp := levels[level].max_hp_of(f)
+			f.unit = U.ARCHER
+			assert_true(hp > last if level < 2 else hp >= last, "%s, poziom %d: %d po %d" % [UnitTypes.unit_name(unit), level, hp, last])
+			last = hp
+	return true
+
+
+## Reszta A67 zmienia następne trafienia, więc musi być w sumie kontrolnej; bez niej suma zostaje stara.
+func test_fraction_in_checksum() -> bool:
+	var b := _battle([[U.ARCHER, 1]], [[U.ARCHER, 1]])
+	var before := b.checksum()
+	b.fighters[0].edge = 14
+	assert_true(b.checksum() != before, "reszta zmienia sumę")
+	b.fighters[0].edge = 0
+	assert_eq(b.checksum(), before, "bez reszty suma bez zmian")
 	return true
 
 
