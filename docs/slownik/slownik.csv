@@ -295,6 +295,7 @@ tech.o28,badania,Gospodarz grodu III,,Lord of the fort III,,OK,EN draft,87,86,,
 tech.o29,badania,Pan na zamku,,Lord of the castle,,OK,EN draft,56,81,,
 tech.o31,badania,Niezłomny,,Steadfast,,OK,EN draft,0,0,,#644
 tech.o33,badania,Sztuka pułapek,,Trapcraft,,OK,EN draft,0,0,,
+tech.o34,badania,Strzały zapalające,,Incendiary arrows,,OK,EN draft,0,0,,
 tech.o32,badania,Mistrz fortyfikacji,,Master of fortifications,,OK,EN draft,0,0,,#47
 tech.o4,badania,Zasieki,,Abatis,,poprawione (PL),EN draft,32,27,,
 tech.o5,badania,Hurdycje,,Hoardings,,OK,EN draft,38,43,,

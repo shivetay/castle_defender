@@ -268,6 +268,15 @@ const HEALER_FOLLOW_CELLS := 1
 const HELPERS: Array[int] = [UnitTypes.Unit.DRUMMER, UnitTypes.Unit.LADDERMAN, UnitTypes.Unit.BARBER_SURGEON,
 		UnitTypes.Unit.CARPENTER, UnitTypes.Unit.DIGGER, UnitTypes.Unit.MANTLET, UnitTypes.Unit.PONTONEER]
 const HELPER_FOLLOW_CELLS := 1
+## O34 Strzały zapalające (ADR 0246): łucznicy obrońcy (nie kusze ani broń palna) na murze, wieży albo donżonie
+## biją jednostki o tyle procent mocniej i podpalają FIRE_ARROW_BURNS: drewniane machiny i Żagwiarza ze smołą.
+## Z koszem Płonących strzał (TrapConfig.FIRE_ARROWS_PERCENT) się nie sumuje, liczy się mocniejszy kosz. TYMCZASOWE.
+const FIRE_ARROW_TECH := "O34"
+const FIRE_ARROW_PERCENT := 115
+const BOW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
+const FIRE_ARROW_BURNS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.BALLISTA,
+		UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.SIEGE_TOWER,
+		UnitTypes.Unit.FIRE_RAISER]
 ## Technologie z poziomem na epokę w bitwie (ADR 0244), po obu stronach: A67 Ostrzenie broni i A68 Wzmocnione pancerze.
 ## Tyle procent na poziom, tylko dla żołnierzy (is_soldier). TYMCZASOWE.
 const WEAPONS_TECH := "A67"

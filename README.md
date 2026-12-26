@@ -1360,6 +1360,8 @@ w sekcji „Następny etap”.
   (budowa i badania −1% czasu na poziom), A67 Ostrzenie broni (+2% obrażeń żołnierzy w jednostki) i A68 Wzmocnione
   pancerze (+2% HP żołnierzy), po obu stronach. Poziom N od epoki N, z własnym kosztem poza pulą doktryn. Migracja
   `*_age_leveled_techs.sql` i `*_soldier_techs.sql` przed wydaniem gry.
+- **Strzały zapalające** (ADR 0246): po O34 łucznicy obrońcy na murze, wieży i donżonie biją o 15% mocniej i podpalają
+  drewniane machiny oraz Żagwiarza.
 - **Cechy rzemieślnicze i Manufaktury** (#1249, #1251, ADR 0209): G9 (epoka III, po G7) skraca budowę o 10%, a G14 (epoka V,
   po G9) dokłada 3% (razem 13%); wynik mnoży się z perkiem Budowniczy. Zlecenia z kolejki się nie skracają. Migracja
   `guilds_manufactories` idzie przed wydaniem gry, bo bez niej serwer odrzuca szybsze budowy.

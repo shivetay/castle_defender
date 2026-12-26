@@ -11,7 +11,8 @@ extends RefCounted
 
 ## Rodzaj pocisku: strzała i bełt to kreski 1 px, oszczep i garnek lecą łukiem z cieniem na ziemi.
 ## Kula z działa (#612) leci łukiem z cieniem, przy wystrzale bucha dym, a przy trafieniu wzbija się pył.
-enum Missile { ARROW, JAVELIN, POT, BOLT, STONE, BALL }
+## Strzała zapalająca (O34, ADR 0246) to strzała z płomykiem na grocie.
+enum Missile { ARROW, JAVELIN, POT, BOLT, STONE, BALL, FIRE_ARROW }
 ## Rodzaj efektu na liście. Dym to kłąb prochu przy lufie działa (#612), a leczenie to krzyżyk nad rannym (#470).
 enum Kind { MISSILE, DUST, COLLAPSE, SMOKE, HEAL }
 
@@ -49,13 +50,15 @@ const FLAMES_PER_CELL := 3
 var items: Array[PackedInt32Array] = []
 
 
-## Rodzaj pocisku strzelca (jednostka, Battle.FX_TOWER, Battle.FX_GUN: kula działa w baszcie, #629, albo
-## Battle.FX_STONES: kamień z machikuł, #445).
+## Rodzaj pocisku strzelca (jednostka, Battle.FX_TOWER, Battle.FX_GUN: kula działa w baszcie, #629,
+## Battle.FX_STONES: kamień z machikuł, #445, albo Battle.FX_FIRE_ARROW: strzała zapalająca).
 static func missile_for(unit: int) -> int:
 	if unit == Battle.FX_GUN:
 		return Missile.BALL
 	if unit == Battle.FX_STONES:
 		return Missile.STONE
+	if unit == Battle.FX_FIRE_ARROW:
+		return Missile.FIRE_ARROW
 	match unit:
 		UnitTypes.Unit.JAVELINEER, UnitTypes.Unit.HARCOWNIK:
 			return Missile.JAVELIN
@@ -288,6 +291,12 @@ static func _draw_missile(ci: CanvasItem, it: PackedInt32Array, tick: int) -> vo
 		Missile.ARROW:
 			for p in streak(g, from, to, ARROW_LEN):
 				ci.draw_rect(Rect2(p.x, p.y, 1, 1), Palette.INK)
+		Missile.FIRE_ARROW:
+			# płomyk 2×2 na grocie: żar i jasny środek, który miga co 2 ticki
+			for p in streak(g, from, to, ARROW_LEN):
+				ci.draw_rect(Rect2(p.x, p.y, 1, 1), Palette.INK)
+			ci.draw_rect(Rect2(g.x, g.y - 1, 2, 2), Palette.FIRE[2])
+			ci.draw_rect(Rect2(g.x + (tick >> 1) % 2, g.y - 1, 1, 1), Palette.FIRE[4])
 		Missile.BOLT:
 			for p in streak(g, from, to, BOLT_LEN):
 				ci.draw_rect(Rect2(p.x, p.y, 1, 1), Palette.INK)

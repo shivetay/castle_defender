@@ -176,6 +176,7 @@ const TECHS: Array = [
 	["O4", "Zasieki", Branch.DEFENSE, 1, false, ["O3"], "budynek Zasieki: rani i spowalnia konnicę"],
 	["O5", "Hurdycje", Branch.DEFENSE, 1, false, ["O1"], "drewniane ganki: obrońcy na stanowisku -10% obrażeń od strzał"],
 	["O30", "Wycieczki na machiny", Branch.DEFENSE, 1, false, ["O1"], "zadanie konnicy Na machiny"],
+	["O34", "Strzały zapalające", Branch.DEFENSE, 1, false, ["A42"], "łucznicy na murze i wieży +15% obrażeń, podpalają machiny"],
 	["O6", "Blanki i krenelaż", Branch.DEFENSE, 2, false, ["G6"], "obrońcy na stanowisku -25% obrażeń od strzał"],
 	["O7", "Brona i most zwodzony", Branch.DEFENSE, 2, false, ["O6"], "Brama z broną: po wyłamaniu opada brona (+50% HP), raz"],
 	["O8", "Basteja", Branch.DEFENSE, 2, false, ["O6"], "budynek Basteja: odporniejsza, najpierw bije wroga pod murem"],
