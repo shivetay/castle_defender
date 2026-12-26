@@ -171,6 +171,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Zgłoszenia błędów od graczy (02.12.2026, #452): formularz w Ustawieniach (ekran Konto), opis 10–500 znaków z kategorią i kontekstem bez danych osobowych, RPC z graczem z tokenu, 3 na godzinę i 10 na dobę, statusy w panelu admina, zamknięte usuwane po 90 dniach, bez flagi. [[ADR/0056-zgloszenia-bledow-od-graczy|ADR 0056]].
 - Lista podejrzanych kont (08.12.2026, #432): widok liczony z `attacks` (bez nowej tabeli), próg ≥ 3 `mismatch` albo ≥ 20 % przy ≥ 5 zweryfikowanych atakach w 7 dniach, tylko atakujący, wyniki według `sim_version` nad listą, zakładka „Podejrzane konta” w panelu admina przez RPC z `is_admin()`, bez kar. [[ADR/0122-lista-podejrzanych-kont-z-niezgodnosci-weryfikacji|ADR 0122]].
 - Samouczek pierwszych 10 minut (11.12.2026, #57): #185 i #251 zostają, przed falą 1 Kwatery, 90 żołnierzy, A39, Drzewcarz, 60 Toporników i zadanie obrony, po fali 1 pierwsza Wyprawa z ramką do Atakuj, bez podpowiedzi epok. [[ADR/0142-samouczek-pierwszych-10-minut-i-pierwsza-wyprawa|ADR 0143]].
+- Wozy taborowe (26.12.2026, #1377): dołączane do wyprawy licznikiem, poza oddziałami i bitwą; limit 5 w epoce I do 10 w VI, po wygranej wracają, po przegranej przepadają wszystkie. [[ADR/0243-wozy-dolaczane-do-wyprawy|ADR 0243]].
 
 ## Pytania otwarte
 
