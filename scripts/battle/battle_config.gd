@@ -144,6 +144,10 @@ const DRILL_PERCENT := 115
 ## +1…+5, Kaplica II.1–II.5 +6…+10), najwyżej CHAPEL_MORALE_MAX. TYMCZASOWE.
 const CHAPEL_MORALE_PER_LEVEL := 1
 const CHAPEL_MORALE_MAX := 10
+## Karczma (#525, ADR 0242): tyle sekund oddział załogi walczy jeszcze po spadku morale poniżej progu wycofania:
+## TAVERN_COURAGE_S + poziom, najwyżej TAVERN_COURAGE_MAX_S. Raz na oddział w bitwie. TYMCZASOWE.
+const TAVERN_COURAGE_S := 5
+const TAVERN_COURAGE_MAX_S := 15
 ## Podatek Poborcy (#1037, ADR 0148): tyle morale załogi mniej na start bitwy obrony za każdy punkt procentowy
 ## podatku zamku (BuildGrid.tax_percent, +10% → −10). TYMCZASOWE.
 const TAX_MORALE_PER_PERCENT := 1
@@ -177,6 +181,16 @@ static func chapel_morale(grid: BuildGrid) -> int:
 ## Morale załogi z Kapliczki albo Kaplicy na poziomie `level` (narastająco).
 static func chapel_level_morale(level: int) -> int:
 	return mini(level * CHAPEL_MORALE_PER_LEVEL, CHAPEL_MORALE_MAX)
+
+
+## Ticki odwagi załogi z Karczmy zamku `grid` (#525); bez Karczmy i na placu budowy 0. Zburzenie w bitwie jej nie zabiera.
+static func tavern_courage_ticks(grid: BuildGrid) -> int:
+	return tavern_courage_s(grid.top_level(BuildingTypes.Kind.TAVERN)) * TICK_HZ
+
+
+## Sekundy odwagi z Karczmy na poziomie `level` (narastająco), 0 bez niej.
+static func tavern_courage_s(level: int) -> int:
+	return mini(TAVERN_COURAGE_S + level, TAVERN_COURAGE_MAX_S) if level > 0 else 0
 
 
 ## Kara morale załogi za podatek Poborcy (#1037): −TAX_MORALE_PER_PERCENT za każdy punkt `grid.tax_percent`

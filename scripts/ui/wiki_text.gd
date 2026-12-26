@@ -75,6 +75,8 @@ const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii za
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
+## Odwaga z Karczmy (#525, ADR 0242), w haśle Karczmy i w haśle Morale.
+const COURAGE_TEXT := "Karczma w twoim zamku daje załodze odwagę. Oddział, którego morale spadnie poniżej progu, walczy jeszcze chwilę, zanim się wycofa. Im wyższy poziom, tym dłużej. Działa raz na oddział w bitwie i tylko w obronie, także po zburzeniu Karczmy. Kufel nad odznaką znaczy, że odwaga trwa."
 ## Ochrona zapasów (#609, #1086, ADR 0233, BattleResult.protected_percent), w hasłach obu magazynów.
 const PROTECTION_TEXT := "Magazyn chroni %d%% zapasów przed łupem PvP, a po badaniu Spichlerz chroniony %d%%. Magazyn kazamatowy chroni %d%% i o %d%% więcej na każdym poziomie. Liczy się najwyższa ochrona, bez sumowania, także z pieczęcią reklamy. Gdy zamek sam chroni tyle co reklama albo więcej, pieczęć znika."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
@@ -452,6 +454,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.WAREHOUSE or kind == BuildingTypes.Kind.CASEMATE_STORE:
 		out.append(Lang.t(PROTECTION_TEXT) % [BattleResult.PROTECTED_PERCENT, BattleResult.GRANARY_PROTECTED_PERCENT,
 				BattleResult.CASEMATE_PROTECTED_PERCENT, BattleResult.CASEMATE_PROTECTED_STEP])
+	if kind == BuildingTypes.Kind.TAVERN:
+		out.append(Lang.t(COURAGE_TEXT))
 	if RecruitmentConfig.ARMY_PER_LEVEL.has(kind):
 		out.append(Lang.t(ARMY_PLACES_TEXT) % int(RecruitmentConfig.ARMY_PER_LEVEL[kind]))
 	if kind == BuildingTypes.Kind.SIEGE_WORKSHOP:
@@ -779,7 +783,7 @@ static func battle_end_entry() -> Entry:
 
 
 ## Morale oddziału: kiedy się wycofuje, kiedy bije mocniej, co daje Kodeks rycerski (U5, #606, ADR 0189)
-## i Chorągwie (U8, #609).
+## i Chorągwie (U8, #609) oraz odwaga z Karczmy (#525).
 static func morale_entry() -> Entry:
 	var e := Entry.new(Lang.t("Morale"), -1)
 	e.body.append(Lang.t("Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.")
@@ -792,6 +796,7 @@ static func morale_entry() -> Entry:
 			% [RulerPerks.CHARISMA_MORALE, RulerPerks.CHARISMA_ATTACK_MORALE])
 	e.body.append(Lang.t("Umiejętność władcy Żelazna dyscyplina (epoka V) sprawia, że twoje oddziały wycofują się dopiero poniżej %d morale, w ataku i w obronie.")
 			% RulerPerks.DISCIPLINE_ROUT)
+	e.body.append(Lang.t(COURAGE_TEXT))
 	return e
 
 

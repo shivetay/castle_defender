@@ -488,6 +488,9 @@ w sekcji „Następny etap”.
   najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
   Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
   (koszt, czas, U1, U3 dla poziomu 6+).
+- **Karczma** (#525, ADR 0242, liczby tymczasowe): 2×2 w zakładce Wojsko, jedna na zamek, bez technologii (80 Dr, 20 Ka, 40 Ży,
+  45 s). Oddział załogi, którego morale spadło poniżej progu, walczy jeszcze 5 s i 1 s za poziom (najwyżej 15 s), raz w bitwie
+  i tylko w obronie (`Battle.emboldened`, kufel nad odznaką). Migracja `tavern` uczy serwer rodzaju 70.
 - **Częstokół** (#390, ADR 0092, liczby tymczasowe): kratka 1×1 w zakładce Umocnienia po O4 Częstokół (Obrona,
   epoka II, wymaga O3), stawiana od razu na II.1 (170 Dr, 85 Ży, 10 s × 110 jak umocnienia) i ulepszana tylko
   do II.5 (`BuildConfig.LAST_LEVEL`). W bitwie przechodnia jak Fosa sucha i nie do zburzenia: konnica atakującego

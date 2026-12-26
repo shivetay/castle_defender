@@ -57,6 +57,7 @@ Kolejność surowców: Dr / Ka / Ży / Zł. Poziomy 2–5: mnożniki kosztu **10
 | Kamieniołom | 100 / 0 / 30 / 0 | 50 s | G4 | #35; epoka I od #315 |
 | Magazyn | 100 / 40 / 0 / 0 | 45 s | — | pojemność +500…+6000 (L1–10) |
 | Koszary | 100 / 20 / 40 / 0 | 60 s | — | — |
+| Karczma | 80 / 20 / 40 / 0 | 45 s | — | #525, [[ADR/0242-karczma-odwaga-zalogi\|ADR 0242]] |
 | Dom drużyny | 140 / 30 / 40 / 0 | 75 s | A45 | — |
 | Strzelnica | 120 / 10 / 40 / 0 | 70 s | A44 | — |
 | Stajnia | 100 / 20 / 40 / 0 | 60 s | — | — |

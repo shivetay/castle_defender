@@ -334,9 +334,18 @@ static func side_color(side: int) -> Color:
 	return Palette.SIDE_ATTACKER if side == Battle.Side.ATTACKER else Palette.SIDE_DEFENDER
 
 
+## Kufel 4×4 nad odznaką oddziału, który walczy tylko dzięki odwadze z Karczmy (#525).
+static func _draw_mug(ci: CanvasItem, at: Vector2i) -> void:
+	ci.draw_rect(Rect2(at.x, at.y, 3, 1), Palette.INK)
+	ci.draw_rect(Rect2(at.x, at.y + 1, 3, 3), Palette.THATCH[2])
+	ci.draw_rect(Rect2(at.x + 3, at.y + 1, 1, 2), Palette.THATCH[2])
+
+
 static func draw_squad(ci: CanvasItem, sq: Dictionary, side: int, top: Vector2i, ruler: String) -> void:
 	ci.draw_rect(Rect2(top.x, top.y, BADGE, BAR_H), Palette.SHADOW)
 	ci.draw_rect(Rect2(top.x, top.y, morale_fill(sq), BAR_H), morale_color(sq))
+	if bool(sq.get("courage", false)):
+		_draw_mug(ci, top + Vector2i(BADGE / 2 - 2, -5))
 	var at := top + Vector2i(0, BAR_H)
 	var col := side_color(side)
 	ci.draw_rect(Rect2(at.x, at.y, BADGE, BADGE), col)

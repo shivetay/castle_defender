@@ -3314,3 +3314,8 @@ Kupić za %s?,Buy for %s?
 Bez flagi,No flag
 Nie masz jeszcze flagi zamku.,You have no castle flag yet.
 "Flagi kupisz w Targu, w zakładce Dekoracje. Flaga stoi na Dworze i widzą ją inni gracze.","Buy flags in the Market, in the Decorations tab. The flag stands on the Manor and other players see it."
+Karczma,Tavern
+skrót:Karczma,Tavern
+Odwaga,Courage
+Jedna na zamek; odwaga: załoga o złamanym morale walczy jeszcze chwilę,One per castle; courage: a garrison with broken morale fights on for a while
+"Karczma w twoim zamku daje załodze odwagę. Oddział, którego morale spadnie poniżej progu, walczy jeszcze chwilę, zanim się wycofa. Im wyższy poziom, tym dłużej. Działa raz na oddział w bitwie i tylko w obronie, także po zburzeniu Karczmy. Kufel nad odznaką znaczy, że odwaga trwa.","The Tavern in your castle gives the garrison courage. A squad whose morale drops below the threshold keeps fighting for a while before it retreats. The higher the level, the longer it lasts. It works once per squad per battle and only in defence, even after the Tavern is destroyed. A mug above the badge means courage is active."
