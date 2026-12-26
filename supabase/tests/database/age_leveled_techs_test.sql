@@ -16,6 +16,11 @@ select is(private.trap_limit('{"grid": {"buildings": [[1, 5, 5, 30, 30, 4, 4]]},
   'service_role: limit pułapek z O33');
 reset role;
 
+-- Ulga przejścia z #954 działa 3 dni od wgrania migracji, więc w świeżej bazie CI jest otwarta i skraca trwające badanie.
+-- Test sprawdza zwykłe zasady, dlatego zamyka ją w swojej transakcji.
+create or replace function private.research_legacy_until() returns timestamptz language sql immutable set search_path = ''
+as $$ select '2026-01-01'::timestamptz $$;
+
 insert into auth.users (id) values ('00000000-0000-0000-0000-000000024301'), ('00000000-0000-0000-0000-000000024302');
 
 create function pg_temp.r(p_research jsonb) returns jsonb language sql as $$
