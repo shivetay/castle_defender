@@ -7,7 +7,12 @@ extends RefCounted
 
 enum Tile { GRASS, PATH, WATER, BRIDGE }
 
-const SIZE := 64
+## Teren zamku (#1364, ADR 0240): tylko tu się buduje i tylko te kratki (0..63) zna zapis zamku i serwer.
+const CORE_SIZE := 64
+## Pas dzikiego terenu z każdej strony: miejsce na obóz wroga, bez zabudowy, stanowisk, pułapek i patroli.
+const MARGIN := 4
+## Cała mapa w grze i w bitwie. Kratka mapy to kratka zapisu przesunięta o MARGIN.
+const SIZE := CORE_SIZE + 2 * MARGIN
 const CELL := 8
 ## Progi wysokości dla 4 odcieni trawy (wysokość 0..~1100).
 const LEVELS: Array[int] = [300, 550, 800]
@@ -15,17 +20,38 @@ const HILL_RADIUS := 24
 const HILL_BONUS := 600
 
 var size: int
+## Szerokość pasa bez zabudowy z każdej strony (MARGIN; 0 dla samego terenu zamku i dla terenów budowanych ręcznie).
+var margin := 0
 var world_seed: int
 var tiles: PackedByteArray
 var heights: PackedByteArray
 
 
-static func generate(map_seed: int, map_size: int = SIZE) -> TerrainMap:
+## Mapa zamku: teren z generate_core pośrodku i pas MARGIN kratek dookoła, przez który biegnie dalej rzeka i drogi.
+static func generate(map_seed: int) -> TerrainMap:
+	var core := generate_core(map_seed)
 	var map := TerrainMap.new()
-	map.size = map_size
+	map.size = SIZE
+	map.margin = MARGIN
 	map.world_seed = map_seed
-	map.tiles.resize(map_size * map_size)
-	map.heights.resize(map_size * map_size)
+	map.tiles.resize(SIZE * SIZE)
+	map.heights.resize(SIZE * SIZE)
+	map._make_hill()
+	for y in CORE_SIZE:
+		for x in CORE_SIZE:
+			map.tiles[(y + MARGIN) * SIZE + x + MARGIN] = core.tiles[y * CORE_SIZE + x]
+	map._extend_edges()
+	return map
+
+
+## Sam teren zamku, bez pasa: 64×64 kratki, od zawsze te same dla danego seeda. Na nim stoi ocena seeda (WorldSeed),
+## żeby pas nie zmienił terenu istniejących zamków.
+static func generate_core(map_seed: int) -> TerrainMap:
+	var map := TerrainMap.new()
+	map.size = CORE_SIZE
+	map.world_seed = map_seed
+	map.tiles.resize(CORE_SIZE * CORE_SIZE)
+	map.heights.resize(CORE_SIZE * CORE_SIZE)
 	map._make_hill()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = PixelCanvas.hash2(map_seed, 17, 0x5eed)
@@ -34,6 +60,31 @@ static func generate(map_seed: int, map_size: int = SIZE) -> TerrainMap:
 	map._make_paths(rng, river_west)
 	map.ensure_crossing()
 	return map
+
+
+## Kratki terenu zamku na mapie, bez pasa: tylko tu wolno budować i stawiać obronę.
+func core_rect() -> Rect2i:
+	return Rect2i(0, 0, size, size).grow(-margin)
+
+
+## Czy kratka leży na terenie zamku, a nie w pasie albo poza mapą.
+func in_core(c: Vector2i) -> bool:
+	return c.x >= margin and c.y >= margin and c.x < size - margin and c.y < size - margin
+
+
+## Kratka mapy z kratki zapisu (0..63: zapis zamku, układ obrony, dane z serwera). Kratka ujemna to „brak” i zostaje bez zmian.
+static func from_save(c: Vector2i) -> Vector2i:
+	return c if c.x < 0 or c.y < 0 else c + Vector2i.ONE * MARGIN
+
+
+## Kratka zapisu z kratki mapy (odwrotność from_save).
+static func to_save(c: Vector2i) -> Vector2i:
+	return c if c.x < 0 or c.y < 0 else c - Vector2i.ONE * MARGIN
+
+
+## Prostokąt mapy z prostokąta w kratkach zapisu.
+static func rect_from_save(r: Rect2i) -> Rect2i:
+	return Rect2i(r.position + Vector2i.ONE * MARGIN, r.size)
 
 
 func in_bounds(c: Vector2i) -> bool:
@@ -48,9 +99,9 @@ func get_height(c: Vector2i) -> int:
 	return heights[c.y * size + c.x]
 
 
-## Czy na kratce wolno budować (tylko trawa; ścieżki, woda i mosty są wolne od zabudowy).
+## Czy na kratce wolno budować (tylko trawa na terenie zamku; pas, ścieżki, woda i mosty są wolne od zabudowy).
 func is_buildable(c: Vector2i) -> bool:
-	return in_bounds(c) and get_tile(c) == Tile.GRASS
+	return in_core(c) and get_tile(c) == Tile.GRASS
 
 
 ## Czy jednostka może stanąć na kratce (#248): na mapie i nie w wodzie. Most jest lądem.
@@ -124,7 +175,8 @@ func _make_hill() -> void:
 	var r2 := HILL_RADIUS * HILL_RADIUS
 	for y in size:
 		for x in size:
-			var n := (_value_noise(x, y, 16) * 2 + _value_noise(x, y, 8)) / 3
+			# szum liczy się od rogu terenu zamku, więc pas ma kratki ujemne i nie zmienia wysokości pośrodku
+			var n := (_value_noise(x - margin, y - margin, 16) * 2 + _value_noise(x - margin, y - margin, 8)) / 3
 			var d := Vector2i(x, y) - mid
 			var bonus := maxi(0, r2 - (d.x * d.x + d.y * d.y)) * HILL_BONUS / r2
 			var h := n / 2 + bonus
@@ -136,12 +188,12 @@ func _make_hill() -> void:
 			tiles[y * size + x] = Tile.GRASS
 
 
-## Szum wartości 0..1023 z interpolacją dwuliniową na liczbach całkowitych.
+## Szum wartości 0..1023 z interpolacją dwuliniową na liczbach całkowitych. Kratki mogą być ujemne (pas).
 func _value_noise(x: int, y: int, step: int) -> int:
-	var lx := x / step
-	var ly := y / step
-	var fx := x % step
-	var fy := y % step
+	var fx := posmod(x, step)
+	var fy := posmod(y, step)
+	var lx := (x - fx) / step
+	var ly := (y - fy) / step
 	var a := PixelCanvas.hash2(lx, ly, world_seed) % 1024
 	var b := PixelCanvas.hash2(lx + 1, ly, world_seed) % 1024
 	var c := PixelCanvas.hash2(lx, ly + 1, world_seed) % 1024
@@ -149,6 +201,24 @@ func _value_noise(x: int, y: int, step: int) -> int:
 	var top := a * (step - fx) + b * fx
 	var bottom := c * (step - fx) + d * fx
 	return (top * (step - fy) + bottom * fy) / (step * step)
+
+
+## Przedłuża rzekę i drogi z krawędzi terenu zamku prosto przez pas do krawędzi mapy. Droga, która na krawędzi ma dwie
+## kratki obok siebie (zakręt), idzie dalej tylko pierwszą z nich: tą, od której startuje atak (BotCastle.edge_road).
+func _extend_edges() -> void:
+	var last := size - 1 - margin
+	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var along := Vector2i(absi(side.y), absi(side.x))
+		var from := (Vector2i(margin, margin) if side.x + side.y < 0 else Vector2i(last, last)) * side.abs()
+		var road := false
+		for i in range(margin, last + 1):
+			var c := from + along * i
+			var tile := get_tile(c)
+			if tile == Tile.GRASS or tile == Tile.BRIDGE or (tile == Tile.PATH and road):
+				continue
+			road = road or tile == Tile.PATH
+			for k in range(1, margin + 1):
+				tiles[(c.y + side.y * k) * size + c.x + side.x * k] = tile
 
 
 ## Rzeka szerokości 2 kratek płynie z północy na południe z boku wzgórza.

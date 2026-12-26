@@ -236,11 +236,12 @@ func test_player_castle_sides() -> bool:
 	for r: Rect2i in _start(map_seed, [])["footprint"]:
 		box = r if not box.has_area() else box.merge(r)
 	assert_eq(pc.castle_box, box, "zabudowa z zarysu")
+	var from := TerrainMap.to_save(box.position)  # serwer podaje kratki zapisu, bez pasa (#1364)
 	assert_eq(pc.scouted_sides(), [] as Array[int], "bez zwiadu żadna strona odsłonięta")
-	pc = PlayerCastle.from_start(_start(map_seed, [box.position.x, box.position.y, box.size.x, box.size.y]),
+	pc = PlayerCastle.from_start(_start(map_seed, [from.x, from.y, box.size.x, box.size.y]),
 			[[0, 3]], 0)
 	assert_eq(pc.scouted_sides(), [0, 1, 2, 3] as Array[int], "pełny zwiad: wszystkie strony")
-	var west := [box.position.x, box.position.y + (box.size.y >> 1), 1, 1]
+	var west := [from.x, from.y + (box.size.y >> 1), 1, 1]
 	pc = PlayerCastle.from_start(_start(map_seed, west), [[0, 3]], 0)
 	assert_eq(pc.scouted_sides(), [S.WEST] as Array[int], "odsłonięty zachód")
 	return true

@@ -147,7 +147,7 @@ static func title(r: BattleResult, as_defender: bool) -> String:
 
 
 ## Linia pod wstęgą: Zwycięstwo albo Porażka z perspektywy gracza, a za nią przyczyna końca bitwy `end_reason`
-## (#1155), np. „Porażka · koniec czasu (3:00)”. Bez przyczyny (NONE) sam wynik.
+## (#1155), np. „Porażka · koniec czasu (3:08)”. Bez przyczyny (NONE) sam wynik.
 static func result_text(r: BattleResult, end_reason: int, as_defender: bool) -> String:
 	var text := Lang.t(GOOD_TEXT) if good_for(r, as_defender) else Lang.t(BAD_TEXT)
 	var reasons := DEFENSE_REASONS if as_defender else ATTACK_REASONS

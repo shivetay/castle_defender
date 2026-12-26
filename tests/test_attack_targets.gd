@@ -12,7 +12,7 @@ const SPAWN := Vector2i(32, 60)
 
 ## Dwór (cel) i jedna wieża na prawo od niego: [siatka, id celu, id wieży].
 func _castle() -> Array:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 3)
 	var c := grid.buildings[objective].position
 	var tower := 0
@@ -163,7 +163,7 @@ func test_same_seed_same_result_with_tower() -> bool:
 ## Dwór (cel) i Chata rębacza na południe od niego, od strony wejścia: [siatka, id celu, id chaty]. `gap`: od ilu
 ## kratek pod Dworem szukać miejsca; domyślnie tak daleko, że spod chaty celu nie widać.
 func _economy_castle(kind: int = K.LUMBER_HUT, gap: int = 12) -> Array:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 3)
 	var r: Rect2i = grid.buildings[objective]
 	var hut := 0
@@ -347,7 +347,7 @@ func test_economy_ends_at_time_limit() -> bool:
 
 ## Gęsta zabudowa przed donżonem nie wyczerpuje limitu czasu bitwy bez obrońców (ADR 0197).
 func test_dense_economy_does_not_run_out_the_clock() -> bool:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 10)
 	var r: Rect2i = grid.buildings[objective]
 	var huts := 0

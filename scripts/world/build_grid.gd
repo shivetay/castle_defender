@@ -10,6 +10,9 @@ extends RefCounted
 ## umocnień (`is_fort_gap`). Gra jej sama nie domyka (#985): gracz stawia kratki i płaci za nie.
 const SEAL_MAX := 2
 
+## Dlaczego nie da się budować ani ustawić obrony na pasie dookoła terenu zamku (#1364, ADR 0240).
+const STRIP_HINT := "Tu nie wolno budować: miejsce na obóz wroga"
+
 var terrain: TerrainMap
 var cells: PackedInt32Array
 var buildings: Dictionary[int, Rect2i] = {}
@@ -72,7 +75,7 @@ func _init(map: TerrainMap) -> void:
 	cells.resize(map.size * map.size)
 
 
-## Czy cały prostokąt mieści się na mapie, leży na trawie i jest wolny. Rybak (`kind` = FISHER)
+## Czy cały prostokąt mieści się na terenie zamku (bez pasa dookoła, #1364), leży na trawie i jest wolny. Rybak (`kind` = FISHER)
 ## musi też stykać się bokiem z wodą (rzeka z generatora terenu, #122).
 ## Brama (`kind` = GATE) może też stać na drodze, ale tylko w poprzek: pozioma brama na drodze
 ## biegnącej z północy na południe, pionowa na drodze ze wschodu na zachód. Brama może też stanąć
@@ -90,7 +93,7 @@ func can_place(rect: Rect2i, kind: int = -1) -> bool:
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
 			var c := Vector2i(x, y)
-			if not terrain.in_bounds(c):
+			if not terrain.in_core(c):
 				return false
 			var occupant := cells[y * terrain.size + x]
 			if occupant != 0:
@@ -307,7 +310,7 @@ static func stored_level(kind: int, level: int) -> int:
 
 ## Stawia odcinek wału, palisady, Fosy wodnej, Drogi krytej (#1306) albo Stoku (#1092) bez sprawdzania rodzaju terenu, np. na drodze. Tylko dla
 ## generatora zamków-botów (BotCastle), który tak zamyka pierścień tam, gdzie przecina go droga, i kładzie fosę
-## przed bramą epoki III (#433). Inne rodzaje budynków dają 0 (review #200). Kratki muszą być na mapie, wolne i bez wody. Zwraca id albo 0.
+## przed bramą epoki III (#433). Inne rodzaje budynków dają 0 (review #200). Kratki muszą być na terenie zamku, wolne i bez wody. Zwraca id albo 0.
 ## Takiego odcinka nie odtworzy load_data (wymaga can_place), ale zamków-botów się nie zapisuje.
 func place_on_any_ground(rect: Rect2i, kind: int, level: int = 1) -> int:
 	if not rect.has_area() or not (BuildingTypes.is_wall(kind) or kind == BuildingTypes.Kind.WATER_MOAT \
@@ -316,7 +319,7 @@ func place_on_any_ground(rect: Rect2i, kind: int, level: int = 1) -> int:
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
 			var c := Vector2i(x, y)
-			if not terrain.in_bounds(c) or cells[y * terrain.size + x] != 0 \
+			if not terrain.in_core(c) or cells[y * terrain.size + x] != 0 \
 					or terrain.get_tile(c) == TerrainMap.Tile.WATER:
 				return 0
 	var id := _next_id
@@ -330,7 +333,7 @@ func place_on_any_ground(rect: Rect2i, kind: int, level: int = 1) -> int:
 
 
 ## Stawia zarys budynku z serwera (#28, plan ataku na gracza przed zatwierdzeniem): dowolny rodzaj
-## i prostokąt bez reguł budowy, byle na mapie i na wolnych kratkach. Siatka planu ma tylko zarys
+## i prostokąt bez reguł budowy, byle na terenie zamku i na wolnych kratkach. Siatka planu ma tylko zarys
 ## i odsłonięte przez zwiad budynki; bitwa idzie z pełną kopią zamku (PlayerCastle.apply_launch).
 ## Zwraca id albo 0. `facing`: grot zwiadowanego Bastionu (#959, ScoutIntel), spoza 0..7 grot od Dworu (facing_of).
 func place_outline(rect: Rect2i, kind: int, level: int = 1, facing: int = -1) -> int:
@@ -338,7 +341,7 @@ func place_outline(rect: Rect2i, kind: int, level: int = 1, facing: int = -1) ->
 		return 0
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
-			if not terrain.in_bounds(Vector2i(x, y)) or cells[y * terrain.size + x] != 0:
+			if not terrain.in_core(Vector2i(x, y)) or cells[y * terrain.size + x] != 0:
 				return 0
 	var id := _next_id
 	_next_id += 1
@@ -1293,7 +1296,8 @@ func draw_order() -> Array[int]:
 
 ## Stan do zapisu: budynki w kolejności id, każdy jako [id, rodzaj, poziom, x, y, szer., wys.], a trofeum (#822)
 ## dodatkowo [..., sezon, liga], trofeum zwycięzcy (#877) jeszcze [..., miejsce], a Bastion (#959) [..., grot].
-## Teren nie jest zapisywany, bo odtwarza się z seeda.
+## Teren nie jest zapisywany, bo odtwarza się z seeda. Kratki w zapisie liczą się od rogu terenu zamku, bez pasa
+## (TerrainMap.MARGIN), więc zapisy i dane na serwerze sprzed pasa (#1364) dalej pasują.
 func save_data() -> Dictionary:
 	var list: Array = []
 	var ids: Array[int] = []
@@ -1301,7 +1305,8 @@ func save_data() -> Dictionary:
 	ids.sort()
 	for id in ids:
 		var r := buildings[id]
-		var entry: Array = [id, kinds[id], levels[id], r.position.x, r.position.y, r.size.x, r.size.y]
+		var entry: Array = [id, kinds[id], levels[id], r.position.x - terrain.margin, r.position.y - terrain.margin,
+				r.size.x, r.size.y]
 		if trophies.has(id):
 			entry.append_array([trophies[id].x, trophies[id].y])
 			if trophies[id].z > 0:
@@ -1332,7 +1337,7 @@ func load_data(d: Dictionary) -> int:
 			continue
 		var id := int(e[0])
 		var kind := int(e[1])
-		var rect := Rect2i(int(e[3]), int(e[4]), int(e[5]), int(e[6]))
+		var rect := Rect2i(int(e[3]) + terrain.margin, int(e[4]) + terrain.margin, int(e[5]), int(e[6]))
 		if id <= 0 or buildings.has(id) or kind < 0 or kind >= BuildingTypes.count() or not can_place(rect, kind):
 			skipped += 1
 			continue

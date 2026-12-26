@@ -45,7 +45,7 @@ func test_cannot_build_on_water_path_or_outside() -> bool:
 	assert_eq(grid.place(Rect2i(water, Vector2i.ONE)), 0, "woda")
 	assert_eq(grid.place(Rect2i(path, Vector2i.ONE)), 0, "ścieżka")
 	assert_eq(grid.place(Rect2i(-1, 5, 2, 2)), 0, "poza mapą z lewej")
-	assert_eq(grid.place(Rect2i(63, 63, 2, 2)), 0, "poza mapą w rogu")
+	assert_eq(grid.place(Rect2i(71, 71, 2, 2)), 0, "poza mapą w rogu")
 	assert_eq(grid.place(Rect2i(10, 10, 0, 2)), 0, "pusty prostokąt")
 	assert_eq(grid.building_at(Vector2i(-3, 0)), 0, "building_at poza mapą")
 	assert_true(grid.buildings.is_empty(), "nic nie postawiono")

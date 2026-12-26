@@ -19,7 +19,7 @@ func _research(codes: Array[String]) -> Research:
 
 ## Bitwa z umocnieniem `kind` na poziomie `level` 8 kratek pod Dworem.
 func _battle(kind: int, level: int, o9: bool, attackers: Dictionary, seed_value: int = 5) -> Battle:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 3)
 	var spot := grid.spot_near(grid.buildings[objective].position + Vector2i(0, 8), kind, 12)
 	assert_true(grid.place(spot, kind, level) != 0, "umocnienie stoi")
@@ -85,7 +85,7 @@ func test_only_next_to_a_standing_fort() -> bool:
 
 ## Baszta 2×2 i trzy kratki muru wokół atakującego dalej dają jedno trafienie.
 func test_one_hit_next_to_many_walls() -> bool:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 3)
 	var c := grid.spot_near(grid.buildings[objective].position + Vector2i(0, 8), K.TOWER, 12).position
 	var placed := 0

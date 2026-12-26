@@ -167,7 +167,7 @@ func test_server_plan_is_checked() -> bool:
 		{"squad": 4}, {"squad": 0}, {"squad": 1.5}, {"squad": "1"}, {"manoeuvre": AttackPlan.MANOEUVRE_NAMES.size()},
 		{"start": 3},
 		{"start_value": 601}, {"retreat": 101}, {"retreat": -1}, {"flank_left": 1}, {"target": [-1, 4]},
-		{"target": [64, 1]}, {"target": [1]}, {"waypoints": [[1, 1], [2, 2], [3, 3], [4, 4]]},
+		{"target": [72, 1]}, {"target": [1]}, {"waypoints": [[1, 1], [2, 2], [3, 3], [4, 4]]},
 		{"waypoints": [[-1, -1]]}, {"waypoints": "x"}, {"loot": 1},
 	]
 	for change: Dictionary in bad:
@@ -190,7 +190,7 @@ func test_server_constants_match_game() -> bool:
 	assert_true(not sql.is_empty(), "migracja jest")
 	assert_true(sql.contains("START_VALUE_MAX = %d" % AttackPlan.START_VALUE_MAX), "start")
 	assert_true(sql.contains("RETREAT_MAX = %d" % AttackPlan.RETREAT_MAX), "odwrót")
-	assert_true(sql.contains("CELL_MAX = %d" % AttackPlan.CELL_MAX), "mapa")
+	assert_true(sql.contains("CELL_MAX = %d" % (TerrainMap.CORE_SIZE - 1)), "mapa sprzed pasa (#1364; nowy limit: test_map_strip)")
 	assert_eq(AttackPlan.CELL_MAX, TerrainMap.SIZE - 1, "kratki mapy")
 	assert_true(sql.contains("'start_value', 0, %d" % AttackPlan.START_VALUE_MAX), "start w check_plan")
 	assert_true(sql.contains("'retreat', 0, %d" % AttackPlan.RETREAT_MAX), "odwrót w check_plan")
@@ -200,7 +200,6 @@ func test_server_constants_match_game() -> bool:
 	assert_true(plan_sql.contains("'retreat', 0, %d" % AttackPlan.RETREAT_MAX), "odwrót w najnowszym check_plan")
 	assert_true(sql.contains("'start', 0, %d" % (AttackPlan.Start.size() - 1)), "rodzaje startu")
 	assert_true(sql.contains("jsonb_array_length(e -> 'waypoints') <= %d" % AttackPlan.MAX_WAYPOINTS), "trasa")
-	assert_true(sql.contains("lo, %d)" % AttackPlan.CELL_MAX), "kratki w plan_cell")
 	for key in AttackPlan.ORDER_KEYS:
 		if key == "hold":
 			continue  # ręczny postój Ostrzału jest w `*_fire_hold.sql` (#730, test_fire_hold)

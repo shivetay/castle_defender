@@ -26,12 +26,12 @@ func _intel() -> Dictionary:
 
 func test_intel_from_server_keeps_only_region_and_valid_entries() -> bool:
 	var i := ScoutIntel.from_server(_intel())
-	assert_eq(i.region, Rect2i(10, 10, 6, 6), "obszar")
+	assert_eq(i.region, Rect2i(14, 14, 6, 6), "obszar w kratkach mapy z pasem (#1364)")
 	assert_eq(i.buildings.size(), 2, "budynek spoza obszaru odpada")
-	assert_eq(i.buildings[1], [Rect2i(14, 14, 2, 2), K.TOWER, 3, -1], "rodzaj, poziom i brak grotu (#959)")
-	assert_eq(i.squads, [[2, Vector2i(11, 12)]], "oddział spoza obszaru odpada")
+	assert_eq(i.buildings[1], [Rect2i(18, 18, 2, 2), K.TOWER, 3, -1], "rodzaj, poziom i brak grotu (#959)")
+	assert_eq(i.squads, [[2, Vector2i(15, 16)]], "oddział spoza obszaru odpada")
 	assert_eq(i.patrols.size(), 1, "patrol z punktem w obszarze")
-	assert_eq(i.traps, [[0, Vector2i(13, 13)]], "zły rodzaj i pułapka spoza obszaru odpadają")
+	assert_eq(i.traps, [[0, Vector2i(17, 17)]], "zły rodzaj i pułapka spoza obszaru odpadają")
 	assert_true(ScoutIntel.from_server({"region": [60, 60, 10, 10]}).is_empty(), "obszar poza mapą")
 	assert_true(ScoutIntel.from_server({"region": [1, 1, 1.5, 2]}).is_empty(), "ułamek")
 	assert_true(ScoutIntel.from_server("x").is_empty(), "zły typ")
@@ -146,21 +146,21 @@ func test_remote_mission_waits_for_server_report() -> bool:
 func test_fog_target_shows_outline_and_scouted_buildings() -> bool:
 	var seed_value := WorldSeed.first_playable(4242)
 	var intel := ScoutIntel.from_server(_intel())
-	var footprint: Array[Rect2i] = [Rect2i(10, 10, 2, 2), Rect2i(14, 14, 2, 2), Rect2i(40, 40, 2, 2)]
-	var t := PlayerCastle.fog_target(seed_value, footprint, Rect2i(10, 10, 2, 2), intel)
+	var footprint: Array[Rect2i] = [Rect2i(14, 14, 2, 2), Rect2i(18, 18, 2, 2), Rect2i(44, 44, 2, 2)]
+	var t := PlayerCastle.fog_target(seed_value, footprint, Rect2i(14, 14, 2, 2), intel)
 	assert_true(t != null and t.grid.kinds[t.objective] == K.KEEP, "donżon jako cel")
 	assert_eq(t.grid.buildings.size(), 3, "cały zarys w siatce")
-	var tower := t.grid.building_at(Vector2i(14, 14))
+	var tower := t.grid.building_at(Vector2i(18, 18))
 	assert_eq([t.grid.kinds[tower], t.grid.levels[tower]], [K.TOWER, 3], "odsłonięty budynek z rodzajem")
 	var hidden := AttackPlanner.hidden_ids(t.grid, intel)
-	assert_true(hidden.has(t.grid.building_at(Vector2i(40, 40))) and not hidden.has(tower), "reszta to zarys")
+	assert_true(hidden.has(t.grid.building_at(Vector2i(44, 44))) and not hidden.has(tower), "reszta to zarys")
 	# ukryty budynek pod mgłą działa jak trawa (#1323), odsłonięty jest celem
 	var o := AttackPlan.Order.new()
-	assert_eq(AttackPlanner.tap(o, t.grid, Vector2i(40, 40), intel), "Trasa: punkt 1 z 3", "ukryty: punkt trasy")
-	assert_eq([o.waypoints, o.target], [[Vector2i(40, 40)] as Array[Vector2i], AttackPlan.NO_TARGET], "bez celu")
-	AttackPlanner.tap(o, t.grid, Vector2i(14, 14), intel)
-	assert_eq(o.target, Vector2i(14, 14), "odsłonięty: cel")
-	assert_true(PlayerCastle.fog_target(seed_value, footprint, Rect2i(70, 70, 2, 2), intel) == null, "zły donżon")
+	assert_eq(AttackPlanner.tap(o, t.grid, Vector2i(44, 44), intel), "Trasa: punkt 1 z 3", "ukryty: punkt trasy")
+	assert_eq([o.waypoints, o.target], [[Vector2i(44, 44)] as Array[Vector2i], AttackPlan.NO_TARGET], "bez celu")
+	AttackPlanner.tap(o, t.grid, Vector2i(18, 18), intel)
+	assert_eq(o.target, Vector2i(18, 18), "odsłonięty: cel")
+	assert_true(PlayerCastle.fog_target(seed_value, footprint, Rect2i(71, 71, 2, 2), intel) == null, "zły donżon")
 	return true
 
 
