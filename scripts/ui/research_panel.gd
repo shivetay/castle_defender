@@ -301,6 +301,8 @@ static func title_of(r: Research, code: String, next: bool = false) -> String:
 static func level_text(r: Research, code: String, current_age: int) -> String:
 	if code == DefensePlan.REACH_TECH:
 		return reach_text(r, current_age)
+	if TechTree.AGE_LEVELED.has(code):
+		return age_leveled_text(r, code, current_age)
 	var base := doctrine_base(code)
 	if not TechTree.is_leveled(code) or base <= 0:
 		return ""
@@ -322,6 +324,20 @@ static func reach_text(r: Research, current_age: int) -> String:
 	if lv >= TechTree.max_level(code, current_age):
 		return now_text
 	return Lang.t("%s, następny poziom +%d") % [now_text, (lv + 1) * DefensePlan.RADIUS_PER_TECH_LEVEL]
+
+
+## Premia technologii z poziomem na epokę (TechTree.AGE_LEVELED, ADR 0244), np. „Limit pułapek +4, następny poziom +8”;
+## pusty przed zbadaniem.
+static func age_leveled_text(r: Research, code: String, current_age: int) -> String:
+	var lv := r.level(code)
+	if lv == 0:
+		return ""
+	var top := lv >= TechTree.max_level(code, current_age)
+	if code == TrapConfig.LIMIT_TECH:
+		var traps := Lang.t("Limit pułapek +%d") % (TrapConfig.TRAPS_PER_TECH_LEVEL * lv)
+		return traps if top else Lang.t("%s, następny poziom +%d") % [traps, TrapConfig.TRAPS_PER_TECH_LEVEL * (lv + 1)]
+	var cut := Lang.t("Budowa i badania -%d%% czasu") % (ResearchConfig.WORK_CUT_PER_LEVEL * lv)
+	return cut if top else Lang.t("%s, następny poziom -%d%%") % [cut, ResearchConfig.WORK_CUT_PER_LEVEL * (lv + 1)]
 
 
 ## „kratka”, „kratki” albo „kratek” po liczbie `n`.

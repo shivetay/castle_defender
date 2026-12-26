@@ -186,7 +186,7 @@ func test_age_three_research_cost_and_time() -> bool:
 func test_defense_branch_fits_panel() -> bool:
 	var b := Hud.content_bounds(VIEW, Rect2())
 	var codes := TechTree.in_branch(TechTree.Branch.DEFENSE)
-	assert_eq(codes.size(), 32, "32 technologii Obrony (z O26 i O27, #106, O28 i O29, #39, O11–O13, #611, O30, #692, O4, #390, O14, #956, O15 i O17, #957, O16 i O19, #1084, O20–O22, #1085, O31, #644, O18, #1263, oraz O32, #47)")
+	assert_eq(codes.size(), 33, "33 technologie Obrony (z O26 i O27, #106, O28 i O29, #39, O11–O13, #611, O30, #692, O4, #390, O14, #956, O15 i O17, #957, O16 i O19, #1084, O20–O22, #1085, O31, #644, O18, #1263, oraz O32, #47)")
 	assert_true(codes.size() <= 3 * ResearchPanel.TILE_COLS, "mieści się w 3 rzędach")
 	var tiles := ResearchPanel.tile_rects(b.x, b.y, codes.size())
 	for i in tiles.size():

@@ -116,6 +116,7 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.economy.refresh_capacity(s.grid)
 	s.economy.load_data(d.get("economy", {}) as Dictionary)
 	s.grid.build_time_cut = BuildConfig.time_cut(s.research)
+	s.grid.trap_bonus = TrapConfig.tech_bonus(s.research)
 	# kolejka po perku i technologiach: wczytanie wydłuża stare zlecenie Dworu do obecnego czasu z nimi (#1028)
 	s.queue = BuildQueue.new()
 	s.queue.set_builders(BuildConfig.builders(s.research), now_ms)

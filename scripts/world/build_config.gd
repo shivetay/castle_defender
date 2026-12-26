@@ -439,10 +439,11 @@ static func segment_cost(kind: int, level: int, length: int) -> Array[int]:
 	return out
 
 
-## Skrócenie czasu budowy ze zbadanych technologii w procentach (TECH_TIME_CUT): 0, 10 albo 13. Serwer liczy tak samo
+## Skrócenie czasu budowy ze zbadanych technologii w procentach (TECH_TIME_CUT) i z G36
+## Organizacja pracy (ResearchConfig.work_cut, ADR 0244), najwyżej 19. Serwer liczy tak samo
 ## (`private.build_time_cut`).
 static func time_cut(research: Research) -> int:
-	var cut := 0
+	var cut := ResearchConfig.work_cut(research)
 	for code: String in TECH_TIME_CUT:
 		if research != null and research.is_done(code):
 			cut += TECH_TIME_CUT[code]
