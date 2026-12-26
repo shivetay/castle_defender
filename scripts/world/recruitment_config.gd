@@ -95,7 +95,7 @@ const PIECE_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.WAGON, UnitT
 		UnitTypes.Unit.MORTAR, UnitTypes.Unit.CANNON_ROYAL]
 ## Najwięcej namiotów medyka w zamku, razem ze szkolonymi i straconymi, których serwer jeszcze nie odjął (#642, ADR 0194).
 const MAX_TENTS := 3
-## Ile wozów taborowych może dołączyć do jednej wyprawy (#1377, ADR 0243): 5 w epoce I i o 1 więcej w każdej następnej,
+## Ile wozów taborowych może dołączyć do jednej wyprawy (#1377, ADR 0245): 5 w epoce I i o 1 więcej w każdej następnej,
 ## najwyżej 10. Serwer sprawdza to samo (`public.begin_attack`). TYMCZASOWE.
 const WAGONS_BASE := 5
 const MAX_WAGONS := 10

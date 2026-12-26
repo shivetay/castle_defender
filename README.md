@@ -796,7 +796,7 @@ w sekcji „Następny etap”.
   atakiem dojdzie w #28.
   Do tego Wóz (#235): wóz na łup z epoki I, szkoli się w Stajni bez badań za 40 drewna, konia i uprząż
   od Rymarza. Ma 120 HP, nie walczy, szybkość 2, utrzymanie 2 Ży/h i unosi 50 surowców łupu (piechota 5,
-  konnica 10). Od #1377 (ADR 0243) nie jest oddziałem: gracz dołącza wozy do wyprawy licznikiem na Składzie
+  konnica 10). Od #1377 (ADR 0245) nie jest oddziałem: gracz dołącza wozy do wyprawy licznikiem na Składzie
   wyprawy, najwyżej 5 w epoce I i o 1 więcej w każdej następnej (do 10). Po wygranej wracają, po przegranej
   przepadają wszystkie, a limit, udźwig i stratę liczy serwer. Skład wyprawy i ekran planu pokazują szacowany
   łup z udziałem wozów, a serwer zna Wóz z migracji `wagon_carry` (`private.unit_carry`).

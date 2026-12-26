@@ -1,4 +1,4 @@
--- Testy wozów taborowych dołączanych do wyprawy (#1377, ADR 0243, migracja `*_expedition_wagons.sql`), uruchamiane przez
+-- Testy wozów taborowych dołączanych do wyprawy (#1377, ADR 0245, migracja `*_expedition_wagons.sql`), uruchamiane przez
 -- `supabase test db` (pgTAP). Kryteria: najwyżej 5 wozów w epoce I i 10 w VI (`bad_wagons`), tylko wozy, które serwer widzi
 -- wolne w zamku; dołączone wozy podnoszą limit łupu, po wygranej wracają wszystkie, a po przegranej wszystkie przepadają,
 -- także gdy telefon zgłosił wygraną, a worker policzył przegraną. Wozów nie da się wysłać naraz jako oddział i dołączonych.
@@ -56,6 +56,9 @@ update public.players set age = 2 where id = '00000000-0000-0000-0000-0000000137
 delete from private.attack_verifications;
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
 update private.settings set value = '501' where key = 'army_losses_min_sim';
+-- fale wymagają wersji co najmniej 1001, a wóz jako oddział odpada od 3000
+insert into private.sim_versions (version, supported) values (1001, true), (3000, true)
+  on conflict (version) do update set supported = true;
 create temp table runs (n int primary key, attack_id uuid) on commit drop;
 grant select, insert on runs to service_role;
 create function pg_temp.bot(n int, p_wagons integer, p_front smallint default null, p_army jsonb default '[[0, 10], [0, 10]]', p_sim integer default 501) returns text language plpgsql as $$
@@ -135,16 +138,16 @@ select is(pg_temp.save('[[1, 0, 10], [2, 0, 10], [7, 15, 4], [8, 15, 5]]'), '[[1
 
 select pg_temp.army('[[1, 0, 10], [2, 0, 10], [7, 15, 4], [8, 15, 5]]');
 set local role service_role;
-select is(pg_temp.bot(2, 2, 1::smallint), 'ok', '2 wozy przy ataku z rezerwą');
-select throws_ok($$select pg_temp.finish(2, true, '[2, 0]', '[100, 11, 0, 0]')$$, 'P0001', 'loot_too_high',
+select is(pg_temp.bot(2, 2, 1::smallint, p_sim => 1001), 'ok', '2 wozy przy ataku z rezerwą');
+select throws_ok($$select pg_temp.finish(2, true, '[2, 0]', '[50, 50, 11, 0]')$$, 'P0001', 'loot_too_high',
   'ponad 2 × 5 + 2 × 50 odrzucone');
 reset role;
 select is(private.attack_field_capacity((select a from public.attacks a where a.id = pg_temp.id(2)), '[2, 0]'), 110::bigint,
   'udźwig na polu z wozami');
 set local role service_role;
-select is(pg_temp.finish(2, true, '[2, 0]', '[100, 10, 0, 0]'), 'finished', 'łup do 110 przechodzi');
+select is(pg_temp.finish(2, true, '[2, 0]', '[50, 50, 10, 0]'), 'finished', 'łup do 110 przechodzi');
 reset role;
-select is((select loot from public.attacks where id = pg_temp.id(2)), array[100, 10, 0, 0], 'i serwer go nie przycina');
+select is((select loot from public.attacks where id = pg_temp.id(2)), array[50, 50, 10, 0], 'i serwer go nie przycina');
 
 -- ---- przegrana: przepadają wszystkie ----
 delete from private.castle_army_pending where player_id = '00000000-0000-0000-0000-0000000137a1';

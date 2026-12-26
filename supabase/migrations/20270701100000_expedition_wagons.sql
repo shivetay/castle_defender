@@ -1,4 +1,4 @@
--- Wozy taborowe dołączane do wyprawy (#1377, ADR 0243). Wóz (WAGON = 15) przestaje być oddziałem w bitwie: gracz podaje
+-- Wozy taborowe dołączane do wyprawy (#1377, ADR 0245). Wóz (WAGON = 15) przestaje być oddziałem w bitwie: gracz podaje
 -- tylko, ile wozów jedzie, a serwer sprawdza limit epoki i wolne wozy w swojej kopii zamku, dolicza ich udźwig do łupu,
 -- a po przegranej sam odejmuje wszystkie. Wzór to namiot medyka (#642, ADR 0194). Starsza gra dalej wysyła wozy w armii.
 
@@ -9,7 +9,7 @@ alter table public.attacks
   add constraint attacks_wagon_squads_check
     check ((attacker_wagons = 0) = (attacker_wagon_squads is null));
 comment on column public.attacks.attacker_wagons is
-  'Ile wozów taborowych jedzie z atakiem (#1377, ADR 0243): sprawdzone w kopii zamku na serwerze przy starcie.';
+  'Ile wozów taborowych jedzie z atakiem (#1377, ADR 0245): sprawdzone w kopii zamku na serwerze przy starcie.';
 comment on column public.attacks.attacker_wagon_squads is
   'Oddziały zamku, z których są wozy: [[id oddziału, liczba], ...] (#1377); po przegranej serwer odejmuje z nich tyle samo.';
 
@@ -81,7 +81,7 @@ begin
 end;
 $$;
 comment on function private.attacks_attacker_wagons() is
-  'Wozy ataku z kopii zamku na serwerze (#1377, ADR 0243): klient mówi tylko, ile jedzie.';
+  'Wozy ataku z kopii zamku na serwerze (#1377, ADR 0245): klient mówi tylko, ile jedzie.';
 revoke all on function private.attacks_attacker_wagons() from public, anon, authenticated, service_role;
 create trigger attacks_attacker_wagons
   before insert on public.attacks
@@ -157,7 +157,7 @@ begin
     values (new.id, new.attacker_id, new.attacker_tent_squad, case when v_won then 0 else 1 end)
     on conflict (attack_id, squad_id) do nothing;
   end if;
-  -- #1377 (ADR 0243): tak samo wozy: po przegranej wszystkie, po wygranej 0. Ranni ich nie dotyczą
+  -- #1377 (ADR 0245): tak samo wozy: po przegranej wszystkie, po wygranej 0. Ranni ich nie dotyczą
   if new.attacker_wagons > 0 then
     insert into private.castle_army_pending (attack_id, player_id, squad_id, fallen)
     select new.id, new.attacker_id, (w.value ->> 0)::integer, case when v_won then 0 else (w.value ->> 1)::integer end
@@ -302,7 +302,7 @@ stable
 set search_path = ''
 as $$
   -- #1377: dołączone wozy stoją poza polem i limitem oddziałów
-  select coalesce(sum(q.c), 0)::bigint + a.attacker_wagons * private.unit_carry(15) from (
+  select coalesce(sum(q.c), 0)::bigint + coalesce(a.attacker_wagons, 0) * private.unit_carry(15) from (
     select s.c, s.helper, row_number() over (partition by s.helper order by s.c desc) as n from (
       select least(greatest(coalesce(private.json_int(p_survivors -> (x.i - 1)::integer, 0, 2147483647), 0), 0),
           coalesce(private.json_int(x.squad -> 1, 0, 10), 0))
@@ -663,7 +663,7 @@ begin
       v_capacity := v_capacity + v_alive * private.unit_carry(private.json_int(v_squad -> 0, 0, 1000)::integer);
     end loop;
     -- #1377: dołączone wozy (w gałęzi wyżej liczy je attack_field_capacity)
-    v_capacity := v_capacity + a.attacker_wagons * private.unit_carry(15);
+    v_capacity := v_capacity + coalesce(a.attacker_wagons, 0) * private.unit_carry(15);
   end if;
   if v_total > v_capacity then
     for i in 1 .. 4 loop
@@ -745,7 +745,7 @@ begin
   if not found then
     raise exception 'attacker_not_found' using errcode = 'P0001';
   end if;
-  -- #1377 (ADR 0243): najwyżej 5 wozów w epoce I i o 1 więcej w każdej następnej (RecruitmentConfig.wagon_limit)
+  -- #1377 (ADR 0245): najwyżej 5 wozów w epoce I i o 1 więcej w każdej następnej (RecruitmentConfig.wagon_limit)
   if coalesce(p_wagons, 0) not between 0 and least(5 + greatest(v_age, 0), 10) then
     raise exception 'bad_wagons' using errcode = 'P0001';
   end if;

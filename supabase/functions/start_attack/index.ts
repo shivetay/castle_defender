@@ -20,7 +20,7 @@
 // domyślny i baza odrzuca każde `side` jako `bad_side`; odpowiedź oddaje zapisaną stronę (`side`, bez klucza: domyślna).
 // #642 (ADR 0194): pole `tent` mówi tylko, czy z atakiem jedzie namiot medyka. Wolny namiot w zamku sprawdza baza
 // (`tent_not_owned`), a rannych i stratę namiotu liczy serwer z przyjętego wyniku.
-// #1377 (ADR 0243): pole `wagons` mówi tylko, ile wozów taborowych jedzie z atakiem. Limit epoki (`bad_wagons`) i wolne wozy
+// #1377 (ADR 0245): pole `wagons` mówi tylko, ile wozów taborowych jedzie z atakiem. Limit epoki (`bad_wagons`) i wolne wozy
 // w zamku (`wagons_not_owned`) sprawdza baza, a łup i stratę wozów liczy serwer z przyjętego wyniku.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";

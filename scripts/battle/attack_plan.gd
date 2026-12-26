@@ -11,7 +11,7 @@ extends RefCounted
 ## Plan to same liczby całkowite, więc ten sam plan daje ten sam przebieg (powtórka, weryfikacja PvP
 ## na serwerze). Oddział bez rozkazu walczy jak dotąd, czyli jak Szturm frontalny na donżon.
 ##
-## Tabor (#235): jedyny manewr Wozu. Od #1377 (ADR 0243) wozy jadą z całą wyprawą poza bitwą, więc nowy plan go nie
+## Tabor (#235): jedyny manewr Wozu. Od #1377 (ADR 0245) wozy jadą z całą wyprawą poza bitwą, więc nowy plan go nie
 ## daje, a kod Taboru służy powtórkom i weryfikacji ataków starszej gry. Wóz nie walczy, jedzie trasą z planu i staje na jej ostatnim
 ## punkcie. Trasę trzeba zaplanować (bez punktu trasy plan jest niepoprawny), a start ma zawsze
 ## co najmniej WAGON_DELAY_S sekund opóźnienia, żeby wozy nie wjeżdżały przed wojskiem.

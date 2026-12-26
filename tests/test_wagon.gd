@@ -1,5 +1,5 @@
 extends TestCase
-## Wóz taborowy (#235): logistyczna jednostka epoki I z Masztalni. Od #1377 (ADR 0243) dołącza się go do wyprawy licznikiem
+## Wóz taborowy (#235): logistyczna jednostka epoki I z Masztalni. Od #1377 (ADR 0245) dołącza się go do wyprawy licznikiem
 ## na Składzie wyprawy: podnosi capacity łupu, po wygranej wraca, a po przegranej przepada. Serwer liczy to sam
 ## (test pgTAP expedition_wagons_test.sql). Bitwy z Taborem niżej pilnują powtórek ataków starszej gry.
 

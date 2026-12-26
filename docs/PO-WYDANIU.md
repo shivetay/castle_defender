@@ -409,6 +409,10 @@ Proch z saletry (ADR 0183): migracja `powder_from_saltpetre` musi być na produk
 `min_code` jest niższe niż 2700, i 2 dni po jego podniesieniu, serwer przyjmuje też dawny przepis prochu. Gdyby zmiana wyszła
 dopiero po wersji 0.27.0, najpierw podnieś próg 2700 nową migracją.
 
+Wozy w wyprawie (ADR 0245): migracja `expedition_wagons` i funkcja `start_attack` muszą być na produkcji przed wydaniem 0.30.0.
+Dopóki `min_code` jest niższe niż 3000, zmieniony klient może podać starszą wersję i wysłać wozy jako oddział, z pominięciem
+limitu i straty wszystkich wozów. Podnieś `min_code` do 3000, gdy 0.30.0 dojdzie do 100%.
+
 Gra pyta o progi przy starcie i po powrocie z tła (najwyżej co godzinę), a Edge Functions trzymają
 minimum w pamięci do minuty.
 

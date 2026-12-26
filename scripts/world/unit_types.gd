@@ -521,7 +521,7 @@ const SCOUT_ONLY: Array[int] = [Unit.TRACKER, Unit.SCOUT]
 ## Jednostki spoza armii (#642, ADR 0194): nie zajmują miejsc w limicie, nie stoją w oddziałach ataku ani obrony,
 ## a głód ich nie zabiera. Namiot medyka jedzie z atakiem jako osobny wybór w Składzie wyprawy.
 const SUPPORT: Array[int] = [Unit.MEDIC_TENT]
-## Jednostki, które jadą z całą wyprawą, a nie jako oddział (#1377, ADR 0243): Wóz taborowy. Zajmują miejsca w armii
+## Jednostki, które jadą z całą wyprawą, a nie jako oddział (#1377, ADR 0245): Wóz taborowy. Zajmują miejsca w armii
 ## i jedzą, ale nie walczą i nie ma ich w bitwie. Ich liczbę gracz ustawia na Składzie wyprawy.
 const ATTACHED: Array[int] = [Unit.WAGON]
 ## Jednostki, które nie bronią zamku (#648): zwiad, Wóz, Kopacz, Podpalacz i Ogniomistrz (#625, ADR 0077) mają

@@ -1,4 +1,4 @@
-# ADR 0243: Wozy taborowe dołączane do wyprawy
+# ADR 0245: Wozy taborowe dołączane do wyprawy
 
 - **Status:** przyjęty
 - **Data:** 2026-12-26
