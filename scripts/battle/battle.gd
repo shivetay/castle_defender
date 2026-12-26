@@ -2815,8 +2815,8 @@ func _strike_structure(f: Fighter, s: Structure) -> void:
 		var hx := clampi(f.x, s.rect.position.x * BattleConfig.SUB, s.rect.end.x * BattleConfig.SUB - 1)
 		var hy := clampi(f.y, s.rect.position.y * BattleConfig.SUB, s.rect.end.y * BattleConfig.SUB - 1)
 		_record(Fx.SHOT if ranged else Fx.HIT, f.unit, f.x, f.y, hx, hy)
-	if f.unit == UnitTypes.Unit.FIRE_RAISER and BuildingTypes.is_wooden_at(s.kind, s.level):
-		s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+	if f.unit == UnitTypes.Unit.FIRE_RAISER:
+		_set_alight(s)
 	if s.hp <= 0:
 		_destroy(s)
 
@@ -2967,6 +2967,13 @@ func ball_percent(side: int, s: Structure) -> int:
 	return BattleConfig.ball_percent(BattleConfig.material_of(s.kind, s.level, lowered, curtain), has_tech(side, "A14"))
 
 
+## Podpala drewniany budynek, który jeszcze nie płonie. Płonącego nie podpala od nowa: częste trafienia odsuwałyby
+## obrażenia i przejście ognia na sąsiadów bez końca (LEKCJE, L33).
+func _set_alight(s: Structure) -> void:
+	if s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
+		s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+
+
 ## Płonący budynek traci FIRE_DAMAGE_PER_S punktów co sekundę, aż ogień zgaśnie albo budynek padnie.
 ## Po FIRE_SPREAD_S sekundach ogień przechodzi na sąsiednie drewno.
 func _burn(s: Structure) -> void:
@@ -2985,8 +2992,8 @@ func _spread_fire(s: Structure) -> void:
 	var near := s.rect.grow(1)
 	for id: int in structures:
 		var o := structures[id]
-		if o != s and o.hp > 0 and o.burning == 0 and BuildingTypes.is_wooden_at(o.kind, o.level) and near.intersects(o.rect):
-			o.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+		if o != s and o.hp > 0 and near.intersects(o.rect):
+			_set_alight(o)
 
 
 ## Taran (#15): nie walczy z jednostkami, jedzie do najbliższej żywej bramy i tylko ją bije.
@@ -5511,8 +5518,8 @@ func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 		s.hp -= _strike(f, area_structure_hit(f, s), perk_structure_percent(f, s))
 		if s.hp <= 0:
 			_destroy(s)
-		elif BattleConfig.IGNITING_UNITS.has(f.unit) and s.burning == 0 and BuildingTypes.is_wooden_at(s.kind, s.level):
-			s.burning = BattleConfig.FIRE_S * BattleConfig.TICK_HZ
+		elif BattleConfig.IGNITING_UNITS.has(f.unit):
+			_set_alight(s)
 	for o in fighters:
 		if o.side == f.side or not o.alive() or o.aboard != 0 or not area.has_point(o.cell()):
 			continue

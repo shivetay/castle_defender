@@ -21,7 +21,7 @@ Skala oddziału (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): odd
 | Tarczownik | piechota | 90 | 5 | 1 | 2 | ściana tarcz, −40% obrażeń od strzał dla siebie i sąsiadów | A21 | Dwór drużyny |
 | Procarz | strzelcy | 30 | 5 | 5 | 3 | tani ostrzał | — | Plac łuczniczy |
 | Łucznik | strzelcy | 35 | 7 | 6 | 3 | ostrzał z dystansu; od A47 obok niego Strzelec z łukiem refleksyjnym ([[ADR/0041-kusznik-i-ewolucja-lucznika|ADR 0041]], [[ADR/0062-starsze-jednostki-nadal-do-szkolenia|ADR 0062]]) | — | Plac łuczniczy |
-| Żagwiarz | specjalne | 35 | 4 + ogień | 3 | 3 | podpala drewniane budowle | A3 | Smolarnia |
+| Żagwiarz | specjalne | 35 | 4 + ogień | 3 | 3 | podpala drewniane budowle na 10 s, ogień przechodzi na sąsiednie drewno; płonącej nie podpala od nowa | A3 | Smolarnia |
 | Tropiciel | specjalne | 25 | — | — | 5 | zwiad przed atakiem | S1 | osobny budynek zwiadu (do ustalenia; nie Wieża ogniowa) |
 | Jeździec | konnica | 90 | 12 | 1 | 6 | szybki, omija wolne cele | A7 | Masztalnia |
 
