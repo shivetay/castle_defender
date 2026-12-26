@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(28);
+select plan(30);
 
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000001376a1'),
@@ -99,6 +99,11 @@ reset role;
 select is(pg_temp.state(), row('305'::jsonb, '1000'::jsonb, '100'::jsonb, '900'::jsonb, '{}'::jsonb, 0)::text,
   'wyłączone nic nie zużywa');
 
+set local role authenticated;
+select throws_ok($$select pg_temp.push(jsonb_set(pg_temp.castle(full_stock, true, pg_temp.army()), '{goods,supply}',
+    '{"x": 1}')) from t_stock$$, 'PT422', 'bad_goods', 'przełącznik to tylko true albo false');
+reset role;
+
 -- ---- przed upływem doby ----
 select pg_temp.set_state(pg_temp.castle(full_stock, true, pg_temp.army()), 23) from t_stock;
 set local role authenticated;
@@ -144,6 +149,12 @@ select pg_temp.set_state(pg_temp.castle('{"13": 45}', true, '[]'), 1, now() + in
 set local role authenticated;
 select lives_ok($$select pg_temp.push(pg_temp.castle('{}', true,
     '[[1, 0, 10], [2, 0, 10], [3, 0, 10], [4, 0, 10], [5, 0, 5]]', 315))$$, 'z premią przechodzi');
+reset role;
+select pg_temp.set_state(pg_temp.castle('{"13": 45}', true, '[]'), 1, now() - interval '30 minutes', 540);
+set local role authenticated;
+select lives_ok($$select pg_temp.push(pg_temp.castle('{}', true,
+    '[[1, 0, 10], [2, 0, 10], [3, 0, 10], [4, 0, 10], [5, 0, 5]]', 315))$$,
+  'kolejka zlecona pod koniec premii przechodzi w godzinie zapasu');
 reset role;
 select pg_temp.set_state(pg_temp.castle('{"13": 45}', true, '[]'), 1, now() - interval '3 hours', 540);
 set local role authenticated;

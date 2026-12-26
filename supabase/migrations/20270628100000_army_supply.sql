@@ -199,6 +199,10 @@ begin
       or exists (select 1 from jsonb_array_elements(v_focus) e where private.json_int(e, 0, 4) is null)) then
     raise exception 'bad_goods' using errcode = 'PT422';
   end if;
+  -- przełącznik zaopatrzenia (#1376): brak pola (starsza gra) albo true/false
+  if jsonb_typeof(new.data -> 'goods' -> 'supply') <> 'boolean' then
+    raise exception 'bad_goods' using errcode = 'PT422';
+  end if;
   -- serwer (service_role, migracje) pisze stan zaufany; limity przyrostu dotyczą gracza
   if v_role not in ('authenticated', 'anon') then
     return new;
