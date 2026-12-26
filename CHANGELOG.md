@@ -11,6 +11,38 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.30.0] - 2026-12-26
+
+### Dodane
+
+- Ułan i Kirasjer: jazda epoki VI z badania Kirys i lanca (#1088) (#1338)
+- Dobosz i bęben: premia do szybkości ataku i morale w epoce VI (#1091) (#1339)
+- Sztab: budynek epoki VI, który szkoli Dobosza (#1086) (#1341)
+- Plan ataku: po zwiadzie wybierasz stronę osobno dla fal 1 i 3 oraz 2 i 4 (#1342)
+- Ochrona zapasów przed łupem: Spichlerz chroniony i Magazyn kazamatowy (#609, #1086) (#1344)
+- Drabiniarz, Cyrulik, Cieśla, Kopacz i Kot idą przy oddziale jak Dobosz (#1343) (#1346)
+- Minier i Pontonier: mina pod Bastionem i most na Fosie zalewowej (#1090) (#1347)
+- Boty epoki VI i fale PvE z artylerią (#1092) (#1348)
+- Epoka VI: Chirurgia polowa, Ordre de bataille i Intendentura (#794) (#1349)
+- Generałowie epoki VI: Stanimir, Bogusz, Arnulf i Gerard (#117) (#1359)
+- Nowi władcy Mieszko I i Jan III: perki, portrety, jednostki i budynki (#1351) (#1358)
+- Panel admina: obrazki kosmetyki z rysunków gry (#1068) (#1370)
+- Targ: Mieszko I i Jan III w sprzedaży, po dwa portrety (#1357) (#1373)
+- Dekoracje za pieniądze: chorągwie, ozdoby i flagi zamku na serwerze (#1069) (#1372)
+
+### Zmienione
+
+- Opis Google Play i dziennik wdrożenia 0.29.0 (#1335)
+- Weryfikator bitew: sprawdzian packa z artylerią epoki VI (#1089) (#1345)
+- Większa mapa: ustalenia o pasie bez zabudowy wokół zamku (#1364) (#1366)
+- Mieszko I i Jan III: ustalenia o nowych władcach (#270) (#1350)
+- Jan III i Mieszko I: pierwsza korekta perków (#1353) (#1369)
+
+### Naprawione
+
+- Nowy gracz nie zostaje bez zamku przez nadmiar surowców (#1336) (#1337)
+- Atak i Obrona: dolny panel nie zasłania już dołu mapy (#1363)
+
 ## [0.29.0] - 2026-12-23
 
 ### Dodane
