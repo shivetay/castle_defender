@@ -67,6 +67,8 @@ class Fighter:
 	var squad := 0
 	## Kopijnik już zaszarżował (szarża działa tylko w pierwszym uderzeniu).
 	var charged := false
+	## A67 Ostrzenie broni (ADR 0244): setne części obrażeń, które czekają na następne trafienie.
+	var edge := 0
 	## Dragon zsiadł przy pierwszym strzale i walczy pieszo (#1255, BattleConfig.DISMOUNT_UNITS).
 	var dismounted := false
 	## Oddział jednostki się złamał i ona wraca na start (#98).
@@ -564,7 +566,13 @@ func apply_research(side: int, research: Research) -> void:
 		for code: String in battle_tech_codes():
 			if research.is_done(code):
 				known[code] = research.level(code)
+	var armor := tech_level(side, BattleConfig.ARMOR_TECH)
 	techs[side] = known
+	if tech_level(side, BattleConfig.ARMOR_TECH) != armor:
+		# A68 (ADR 0244): żołnierze stoją już na polu, więc dostają nową pełną wytrzymałość
+		for f in fighters:
+			if f.side == side and f.alive() and BattleConfig.is_soldier(f.unit):
+				f.hp = max_hp_of(f)
 	if side == Side.DEFENDER:
 		_fortify()
 		return
@@ -893,7 +901,7 @@ static func _infantry(unit: int) -> bool:
 
 ## Kody technologii, które coś zmieniają w bitwie.
 static func battle_tech_codes() -> Array[String]:
-	return ["A1", "A2", "A7", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8", "U9"] as Array[String]
+	return ["A1", "A2", "A7", "A67", "A68", "A14", "A17", "A19", "O2", "O3", "O5", "O6", "O7", "O9", "O11", "O13", "O15", "O17", "A20", "U4", "U5", "U8", "U9"] as Array[String]
 
 
 func has_tech(side: int, code: String) -> bool:
@@ -1559,7 +1567,11 @@ func max_hp_of(f: Fighter) -> int:
 		@warning_ignore("integer_division")
 		hp = hp * Generals.COMMANDER_HP_PERCENT / 100  # Komtur (#789)
 	@warning_ignore("integer_division")
-	return hp * _perk_hp_percent(f) / 100
+	hp = hp * _perk_hp_percent(f) / 100
+	if BattleConfig.is_soldier(f.unit):
+		@warning_ignore("integer_division")
+		hp = hp * (100 + BattleConfig.ARMOR_PERCENT_PER_LEVEL * tech_level(f.side, BattleConfig.ARMOR_TECH)) / 100
+	return hp
 
 
 func _spawn_squads(squads: Array, side: int, at: Vector2i, anchors: Array[Vector2i] = []) -> void:
@@ -2520,7 +2532,7 @@ func _land_strike(f: Fighter, enemy: Fighter, percent: int = 100) -> void:
 	var shot := range_of(f) >= BattleConfig.RANGED_MIN_RANGE and not bayonet  # przed `charged`: salwa Hajduka (#961) to strzał
 	var caracole := BattleConfig.CARACOLE_UNITS.has(f.unit)
 	shot = shot or (caracole and f.wet == 0)  # pistolet Rajtara (#965) strzela z 2 kratek
-	_hurt(enemy, _strike(f, dmg, perk_unit_percent(f, enemy)))
+	_hurt(enemy, _sharpened(f, _strike(f, dmg, perk_unit_percent(f, enemy))))
 	if caracole and shot:  # karakol tylko po strzale; z mokrym prochem bije kolbą i zostaje
 		_caracole_turn(f, enemy)
 	f.charged = f.charged or f.wet == 0  # z mokrym prochem (#1273) Hajduk zachowuje salwę
@@ -3100,6 +3112,19 @@ func _strike(f: Fighter, base: int, percent: int) -> int:
 		@warning_ignore("integer_division")
 		percent = percent * Generals.HEADQUARTERS_PERCENT / 100
 	return _roll(base, percent)
+
+
+## A67 Ostrzenie broni (ADR 0244): obrażenia `dmg` żołnierza `f` w jednostkę z premią za poziom. Reszta z dzielenia czeka
+## w `edge` na następne trafienie, bo przy słabych atakach (łucznik 7) kilka procent znikałoby w zaokrągleniu.
+func _sharpened(f: Fighter, dmg: int) -> int:
+	var level := tech_level(f.side, BattleConfig.WEAPONS_TECH)
+	if level == 0 or not BattleConfig.is_soldier(f.unit):
+		return dmg
+	f.edge += dmg * BattleConfig.WEAPONS_PERCENT_PER_LEVEL * level
+	@warning_ignore("integer_division")
+	var extra := f.edge / 100
+	f.edge %= 100
+	return dmg + extra
 
 
 func _destroy(s: Structure) -> void:
@@ -5480,13 +5505,14 @@ func _area_hit(f: Fighter, c: Vector2i, target: Fighter = null) -> void:
 		if canister or BattleConfig.GRENADE_UNITS.has(f.unit):
 			var hit := unit_damage(f, o)  # osłony murów i tarcz jak przy strzale
 			@warning_ignore("integer_division")
-			_hurt(o, _strike(f, hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100, perk_unit_percent(f, o)))
+			_hurt(o, _sharpened(f, _strike(f, hit if o == target else hit * BattleConfig.AREA_UNIT_PERCENT / 100,
+					perk_unit_percent(f, o))))
 			continue
 		@warning_ignore("integer_division")
 		var dmg := UnitTypes.damage(f.unit, o.unit) * BattleConfig.AREA_UNIT_PERCENT / 100
 		if BattleConfig.ARTILLERY.has(f.unit):
 			dmg = artillery_damage(o, dmg)
-		_hurt(o, _strike(f, morale_damage(f, _conqueror(f, _age_six_general(f, dmg))), perk_unit_percent(f, o)))
+		_hurt(o, _sharpened(f, _strike(f, morale_damage(f, _conqueror(f, _age_six_general(f, dmg))), perk_unit_percent(f, o))))
 	f.charged = true
 	_record(Fx.SHOT, f.unit, f.x, f.y, c.x * BattleConfig.SUB + BattleConfig.SUB / 2, c.y * BattleConfig.SUB + BattleConfig.SUB / 2)
 

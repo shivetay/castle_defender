@@ -336,6 +336,10 @@ static func age_leveled_text(r: Research, code: String, current_age: int) -> Str
 	if code == TrapConfig.LIMIT_TECH:
 		var traps := Lang.t("Limit pułapek +%d") % (TrapConfig.TRAPS_PER_TECH_LEVEL * lv)
 		return traps if top else Lang.t("%s, następny poziom +%d") % [traps, TrapConfig.TRAPS_PER_TECH_LEVEL * (lv + 1)]
+	if code == BattleConfig.WEAPONS_TECH or code == BattleConfig.ARMOR_TECH:
+		var per := BattleConfig.WEAPONS_PERCENT_PER_LEVEL if code == BattleConfig.WEAPONS_TECH else BattleConfig.ARMOR_PERCENT_PER_LEVEL
+		var bonus := (Lang.t("Obrażenia żołnierzy +%d%%") if code == BattleConfig.WEAPONS_TECH else Lang.t("HP żołnierzy +%d%%")) % (per * lv)
+		return bonus if top else Lang.t("%s, następny poziom +%d%%") % [bonus, per * (lv + 1)]
 	var cut := Lang.t("Budowa i badania -%d%% czasu") % (ResearchConfig.WORK_CUT_PER_LEVEL * lv)
 	return cut if top else Lang.t("%s, następny poziom -%d%%") % [cut, ResearchConfig.WORK_CUT_PER_LEVEL * (lv + 1)]
 

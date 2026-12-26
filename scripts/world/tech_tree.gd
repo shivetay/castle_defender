@@ -15,7 +15,7 @@ extends RefCounted
 ## (★, warunek przejścia do następnej epoki, #34: O1, G1, A7 i G30 (#1036) dla I → II, G6 i G31 (#1038) dla II → III, A12 i G32 (#1039) dla III → IV, O14 i G33 (#1040) dla IV → V,
 ## O19 i G15 (#1084) dla V → VI),
 ## efektem i zależnościami.
-## O33 Sztuka pułapek i G36 Organizacja pracy (epoka I) mają jeden poziom na epokę (AGE_LEVELED, ADR 0244).
+## A67 Ostrzenie broni, A68 Wzmocnione pancerze, O33 Sztuka pułapek i G36 Organizacja pracy (epoka I) mają jeden poziom na epokę (AGE_LEVELED, ADR 0244).
 ## Zależności są według notatki, łącznie z jej sekcją „Zmienione zależności”
 ## (A21 ← A38, A3 ← G24, a A7 Strzemię wymaga A2 i A43).
 ## Działają już efekty, które mają w grze na co wpłynąć (PRODUCTION_BONUS, bitwa, jednostki, budynki).
@@ -97,6 +97,8 @@ const AGE_NUMERALS: Array[String] = ["I", "II", "III", "IV", "V", "VI"]
 const TECHS: Array = [
 	["A1", "Hartowane topory", Branch.ATTACK, 0, false, [], "wojownicy z toporem i drabi +15% obrażeń przeciw drewnu"],
 	["A2", "Łuk kompozytowy", Branch.ATTACK, 0, false, [], "łucznicy +20% zasięgu"],
+	["A67", "Ostrzenie broni", Branch.ATTACK, 0, false, [], "żołnierze +2% obrażeń w jednostki na poziom, nowy poziom w każdej epoce"],
+	["A68", "Wzmocnione pancerze", Branch.ATTACK, 0, false, [], "żołnierze +2% HP na poziom, nowy poziom w każdej epoce"],
 	["A3", "Pochodnie smolne", Branch.ATTACK, 0, false, ["G24"], "jednostka Żagwiarz, manewr Podpalenie"],
 	["A4", "Taktyka oskrzydlenia", Branch.ATTACK, 0, false, ["A1"], "manewr Oskrzydlenie"],
 	["A7", "Strzemię", Branch.ATTACK, 0, true, ["A2", "A43"], "jednostka Jeździec, konnica +25% szybkości, warunek przejścia I → II"],
@@ -271,7 +273,7 @@ const DOCTRINE_MAX_LEVEL: Array[int] = [3, 5, 5, 5, 5, 5]
 ## Technologie z jednym poziomem na epokę (ADR 0244): poziom N od epoki N, z własnym kosztem i czasem
 ## (ResearchConfig.step_cost, step_time_ms), poza wspólną pulą doktryn. O33 Sztuka pułapek (TrapConfig.tech_bonus)
 ## i G36 Organizacja pracy (ResearchConfig.work_cut). Serwer: `private.research_age_leveled`.
-const AGE_LEVELED: Array[String] = ["O33", "G36"]
+const AGE_LEVELED: Array[String] = ["A67", "A68", "O33", "G36"]
 
 ## Technologie droższe, niż wynika z ich miejsca w drzewku (#39, ADR 0054, ADR 0125): kod → mnożnik kosztu i czasu.
 ## S14 Kancelaria władcy, U6 Drugi plac budowy (#1250, ADR 0216) i U10 Kwatermistrzostwo (#1253, ADR 0218) kosztują i trwają 3 razy więcej.

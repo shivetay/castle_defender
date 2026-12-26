@@ -108,6 +108,8 @@ const EXCHANGE_TEXT := "Gotowy Kantor powiększa skrzynię złota Poborcy podatk
 const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebudowa wymaga badania Bank i weksle. Bank dokłada %d%% złota Poborcy podatkowego i Kopalni złota, a z podatkiem się sumuje (%s podatku i Bank to %s). Napastnik, który złupi twój zamek, bierze tylko %d%% złota, które wziąłby bez Banku. Przebudowa na Bank zamyka dobę Poborcy i cykl Kopalni w toku. Bank rośnie dalej z Dworem."
 ## Prawo targowe (#449, G7): premia złota (TaxCollector.MARKET_PERCENT), w hasłach Poborcy i Kopalni.
 const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
+## A67 i A68 (ADR 0244) w haśle budynku, który bada Atak.
+const SOLDIER_TECHS_TEXT := "Badania Ostrzenie broni i Wzmocnione pancerze wzmacniają żołnierzy w ataku i w obronie: pierwsze zwiększa obrażenia w jednostki, drugie wytrzymałość. Nie działają na machiny i pomocników, a na budynki broń bije jak dotąd. W każdej epoce zbadasz jeden kolejny poziom."
 ## Technologie z poziomem na epokę (ADR 0244): O33 w haśle Dworu i Warsztatu machin, G36 w haśle Dworu.
 const TRAP_TECH_TEXT := "Badanie Sztuka pułapek podnosi limit pułapek o %d na każdy poziom. W każdej epoce zbadasz jeden kolejny poziom."
 const WORK_TECH_TEXT := "Badanie Organizacja pracy skraca budowę i następne badania o %d%% na każdy poziom. W każdej epoce zbadasz jeden kolejny poziom."
@@ -444,6 +446,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(TRAP_TECH_TEXT) % TrapConfig.TRAPS_PER_TECH_LEVEL)
 		for text: String in SECOND_SITE_TEXTS + SECOND_RESEARCH_TEXTS:
 			out.append(Lang.t(text))
+	if kind == BuildingTypes.Kind.BARRACKS:
+		out.append(Lang.t(SOLDIER_TECHS_TEXT))
 	if kind == BuildingTypes.Kind.MARKET:
 		out.append(Lang.t(MERCHANT_TEXT))
 		out.append(Lang.t(PURCHASE_TEXT))

@@ -283,6 +283,8 @@ tech.a62,badania,Oblegający,,Besieger,,OK,EN draft,48,38,,
 tech.a63,badania,Wódz-uzdrowiciel,,Warlord healer,,OK,EN draft,78,68,,
 tech.a65,badania,Pogromca murów,,Wall breaker,,OK,EN draft,0,0,,#644
 tech.a66,badania,Strateg,,Strategist,,OK,EN draft,0,0,,#47
+tech.a67,badania,Ostrzenie broni,,Weapon sharpening,,OK,EN draft,0,0,,
+tech.a68,badania,Wzmocnione pancerze,,Reinforced armor,,OK,EN draft,0,0,,
 tech.o1,badania,Sypanie kopców,,Mound raising,,OK,EN draft,66,61,,
 tech.o2,badania,Zaostrzone pale,,Sharpened stakes,,OK,EN draft,71,76,,
 tech.o3,badania,Fosa z kolcami,,Spiked ditch,,OK,EN draft,65,54,,
