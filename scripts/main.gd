@@ -352,6 +352,11 @@ const LOOT_PREFIX := "Łup z ataku: "
 const LOSS_PREFIX := "Straty z najazdu: "
 ## Komunikat po opłacie utrzymania machin przy zapisie zamku (#535).
 const SIEGE_UPKEEP_TEXT := "Utrzymanie machin: -%d złota"
+## Zaopatrzenie armii (#1376): ile sztuk nadwyżek zeszło i czy armia ma premię do szkolenia.
+const SUPPLY_TEXT := "Zaopatrzenie armii: -%d towarów"
+const SUPPLY_BONUS_TEXT := "Zaopatrzenie armii: -%d towarów, szkolenie szybsze"
+## Różnica końca premii (ms), której nie zapisujemy: odpowiedzi różnią się o czas drogi do serwera.
+const SUPPLY_JITTER_MS := 60 * 1000
 ## Opłata machin na żądanie (#1327): po opłacie, bez sieci, po nieudanym zapisie i gdy serwer nie miał z czego pobrać.
 const SIEGE_PAID_TEXT := "Machiny opłacone, mogą iść do ataku"
 const SIEGE_PAY_OFFLINE := "Bez połączenia nie opłacisz machin"
@@ -731,6 +736,7 @@ func _ready() -> void:
 	recruit_panel.merge_requested.connect(_on_merge_requested)
 	recruit_panel.split_requested.connect(_on_split_requested)
 	recruit_panel.garrison_ids = func() -> Array[int]: return defense.garrison_ids()
+	recruit_panel.supplied = func() -> bool: return ArmySupply.active(goods, recruitment, _now_ms())
 	recruit_panel.closed.connect(_on_overlay_closed)
 	generals_panel = GeneralsPanel.new()
 	generals_panel.visible = false
@@ -749,6 +755,7 @@ func _ready() -> void:
 	stats_panel.refresh_requested.connect(_refresh_stats)
 	stats_panel.focus_changed.connect(_on_focus_changed)
 	stats_panel.focus_reset.connect(_on_focus_reset)
+	stats_panel.supply_toggled.connect(_on_supply_toggled)
 	hud.stats_pressed.connect(_on_stats_opened)
 	scout_panel = ScoutPanel.new()
 	scout_panel.visible = false
@@ -924,6 +931,7 @@ func _ready() -> void:
 	net.army_applied.connect(_on_army_applied)
 	net.doctrine_synced.connect(doctrine.apply_server)
 	net.siege_synced.connect(_on_siege_synced)
+	net.supply_synced.connect(_on_supply_synced)
 	net.siege_pay_done.connect(_on_siege_pay_done)
 	net.wave_started.connect(_on_wave_started)
 	net.wave_finished.connect(_on_wave_finished)
@@ -3821,6 +3829,23 @@ func _on_siege_synced(unpaid: Dictionary, charged: int) -> void:
 	_save()
 
 
+## Zaopatrzenie armii (#1376, ADR 0243): serwer odjął nadwyżki `taken` w tym zapisie i podał, ile premii zostało.
+## Zapis tylko po zmianie, bo każdy zapis wraca z tą odpowiedzią.
+func _on_supply_synced(taken: Dictionary, left_ms: int) -> void:
+	var until := _now_ms() + left_ms if left_ms > 0 else 0
+	if taken.is_empty() and absi(until - recruitment.supplied_until_ms) < SUPPLY_JITTER_MS:
+		return
+	if not taken.is_empty():
+		_tick()
+		goods.consume(taken)
+		var sum := 0
+		for n: int in taken.values():
+			sum += n
+		hud.message = Lang.t(SUPPLY_BONUS_TEXT if left_ms > 0 else SUPPLY_TEXT) % sum
+	recruitment.supplied_until_ms = until
+	_save()
+
+
 ## Opłać na Składzie wyprawy (#1327, ADR 0227): prośba idzie z zapisem zamku, a kwotę liczy i odejmuje serwer.
 func _on_siege_pay() -> void:
 	if net == null or not net.pay_siege():
@@ -4520,6 +4545,9 @@ func _on_scout_attack(rep: Scouting.Report) -> void:
 
 
 func _refresh_stats() -> void:
+	stats_panel.supply_open = grid.age() >= ArmySupply.FIRST_AGE
+	stats_panel.supply_on = goods.supply
+	stats_panel.supply_note = StatsPanel.supply_text(goods, recruitment, _now_ms())
 	stats_panel.set_rows(StatsPanel.build(grid, research, economy, goods, recruitment, defense, generals, queue,
 			_now_ms()))
 
@@ -4529,6 +4557,14 @@ func _refresh_stats() -> void:
 func _on_focus_changed(recipe: int, value: int) -> void:
 	_tick()
 	goods.set_focus(recipe, value)
+	_save()
+	_refresh_stats()
+
+
+## Zaopatrzenie armii (#1376): serwer czyta przełącznik z zapisu zamku.
+func _on_supply_toggled() -> void:
+	_tick()
+	goods.supply = not goods.supply
 	_save()
 	_refresh_stats()
 

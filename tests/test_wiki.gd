@@ -120,6 +120,17 @@ func test_fog_plan_entry() -> bool:
 	return true
 
 
+## Zaopatrzenie armii (#1376, ADR 0243): liczby z ArmySupply w haśle reguł.
+func test_army_supply_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Zaopatrzenie armii")
+	assert_true(e != null, "hasło Zaopatrzenie armii")
+	var text := _text(e)
+	assert_true(text.contains("potrzebuje 50%"), "zapotrzebowanie")
+	assert_true(text.contains("zostaje 300 sztuk"), "zapas")
+	assert_true(text.contains("o 10% krócej"), "premia")
+	return true
+
+
 ## Utrzymanie machin (#535, ADR 0146): stawki z SiegeUpkeep w haśle reguł, a w hasłach machin zdanie bez liczb.
 func test_siege_upkeep_entry() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES), "Utrzymanie machin")
