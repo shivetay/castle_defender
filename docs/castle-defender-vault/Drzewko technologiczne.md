@@ -215,6 +215,15 @@ Technologia spoza notatki ([[ADR/0007-strefa-obrony-z-dworu-i-technologii|ADR 00
 | --- | --- | --- | --- | --- | --- |
 | O25 | Wysunięte straże | Obrona | I | strefa obrony +1 kratka na poziom | — |
 
+## Technologie z poziomem na epokę (O33, G36)
+
+Technologie spoza notatki ([[ADR/0244-technologie-z-poziomem-na-epoke|ADR 0244]]). Poziom N da się zbadać od epoki N, więc w epoce VI jest ich 6. Każdy poziom kosztuje i trwa tyle, co technologia bez wymagań swojej epoki, i nie podnosi kosztu doktryn.
+
+| Kod | Technologia | Gałąź | Epoka | Efekt | Wymaga |
+| --- | --- | --- | --- | --- | --- |
+| O33 | Sztuka pułapek | Obrona | I–VI | limit pułapek +4 na poziom | — |
+| G36 | Organizacja pracy | Gospodarka | I–VI | budowa i badania −1% czasu na poziom | — |
+
 ## Specjalne (S)
 
 | Kod | Technologia | Epoka | Efekt | Wymaga |

@@ -142,7 +142,7 @@ Tymczasowe liczby z ustaleń 27.11.2026 ([[ADR/0009-model-balansu-epok-ciagla-kr
 | Magazyn (pojemność) | 2500 | 3000 | 3500 | 4500 | 6000 |
 | Limit armii z Dworu | 58 | 66 | 74 | 82 | 90 |
 | Garnizon Dworu | 24 | 28 | 32 | 36 | 40 |
-| Limit pułapek z Dworu (Warsztat oblężniczy dokłada do 5, [[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego\|ADR 0165]]) | 12 | 14 | 16 | 18 | 20 |
+| Limit pułapek z Dworu (Warsztat oblężniczy dokłada do 5, [[ADR/0165-limit-pulapek-z-warsztatu-oblezniczego\|ADR 0165]], a O33 po 4 na poziom, [[ADR/0244-technologie-z-poziomem-na-epoke\|ADR 0244]]) | 12 | 14 | 16 | 18 | 20 |
 | Miejsca w kolejce szkolenia ([[ADR/0013-premie-szkolenia-fosy-i-kopca-w-epoce-ii\|ADR 0013]]) | 7 | 8 | 9 | 10 | 11 |
 | Tempo szkolenia (% poz. 1, ADR 0013) | 230 | 260 | 300 | 340 | 400 |
 | Kolce w Fosie suchej (HP/s, ADR 0013) | 7 | 8 | 9 | 10 | 11 |
