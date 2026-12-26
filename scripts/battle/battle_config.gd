@@ -268,6 +268,21 @@ const HEALER_FOLLOW_CELLS := 1
 const HELPERS: Array[int] = [UnitTypes.Unit.DRUMMER, UnitTypes.Unit.LADDERMAN, UnitTypes.Unit.BARBER_SURGEON,
 		UnitTypes.Unit.CARPENTER, UnitTypes.Unit.DIGGER, UnitTypes.Unit.MANTLET, UnitTypes.Unit.PONTONEER]
 const HELPER_FOLLOW_CELLS := 1
+## O34 Strzały zapalające (ADR 0246): łucznicy obrońcy (nie kusze ani broń palna) na murze, wieży albo donżonie
+## biją jednostki o tyle procent mocniej i podpalają FIRE_ARROW_BURNS: drewniane machiny i Żagwiarza ze smołą.
+## Z koszem Płonących strzał (TrapConfig.FIRE_ARROWS_PERCENT) się nie sumuje, liczy się mocniejszy kosz. TYMCZASOWE.
+const FIRE_ARROW_TECH := "O34"
+const FIRE_ARROW_PERCENT := 115
+const BOW_UNITS: Array[int] = [UnitTypes.Unit.ARCHER, UnitTypes.Unit.REFLEX_ARCHER]
+const FIRE_ARROW_BURNS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.MANTLET, UnitTypes.Unit.BALLISTA,
+		UnitTypes.Unit.PERRIER, UnitTypes.Unit.MANGONEL, UnitTypes.Unit.TREBUCHET, UnitTypes.Unit.SIEGE_TOWER,
+		UnitTypes.Unit.FIRE_RAISER]
+## Technologie z poziomem na epokę w bitwie (ADR 0244), po obu stronach: A67 Ostrzenie broni i A68 Wzmocnione pancerze.
+## Tyle procent na poziom, tylko dla żołnierzy (is_soldier). TYMCZASOWE.
+const WEAPONS_TECH := "A67"
+const ARMOR_TECH := "A68"
+const WEAPONS_PERCENT_PER_LEVEL := 2
+const ARMOR_PERCENT_PER_LEVEL := 2
 ## Najwięcej pomocników w jednej fali ataku; oddział ma najwyżej jednego (AttackPlan.helpers_ok, serwer: `begin_attack`).
 const MAX_WAVE_HELPERS := 4
 ## Pierwsza wersja symulacji z pomocnikami (#1343): wydanie 0.30.0. Starszy atak serwer sprawdza po staremu.
@@ -778,3 +793,8 @@ static func time_limit_ticks() -> int:
 ## Wynik jest ten sam co po obejrzeniu, bo symulacja jest deterministyczna. TYMCZASOWE: do korekty przy balansie.
 ## Ta sama liczba jest na serwerze (`private.ruler_gold_left`, migracja *_quick_battle.sql).
 const QUICK_BATTLE_GOLD := 5
+
+
+## Czy A67 i A68 wzmacniają jednostkę `unit`: walczy sama i nie jest machiną, inżynierem ani pomocnikiem oddziału.
+static func is_soldier(unit: int) -> bool:
+	return UnitTypes.unit_class(unit) != UnitTypes.ENGINEERING and UnitTypes.attack(unit) > 0 and not HELPERS.has(unit)

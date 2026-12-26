@@ -1,9 +1,12 @@
 extends TestCase
-## Technologie z poziomem na epokę (TechTree.AGE_LEVELED, ADR 0244): O33 Sztuka pułapek i G36 Organizacja pracy.
+## Technologie z poziomem na epokę (TechTree.AGE_LEVELED, ADR 0244): O33 Sztuka pułapek i G36 Organizacja pracy,
+## a wspólne reguły poziomów też dla A67 i A68 (`test_soldier_techs.gd`).
 ## Poziom N da się zbadać od epoki N, kosztuje i trwa tyle, co technologia bez wymagań tej epoki, i nie wchodzi do
 ## wspólnej puli doktryn. Serwer liczy to samo (`*_age_leveled_techs.sql`, pgTAP `age_leveled_techs_test.sql`).
 
 const MIGRATION := "res://supabase/migrations/20270630100000_age_leveled_techs.sql"
+## Najnowsze `research_age_leveled` i `research_step_cost`, z A67 i A68.
+const CODES_MIGRATION := "res://supabase/migrations/20270630110000_soldier_techs.sql"
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 const P := RulerPerks.Perk
@@ -167,7 +170,8 @@ func test_server_counts_the_same() -> bool:
 	var codes: Array[String] = []
 	for code in TechTree.AGE_LEVELED:
 		codes.append("'%s'" % code)
-	assert_true(sql.contains("select array[%s]::text[]" % ", ".join(codes)), "AGE_LEVELED w funkcji")
+	var codes_sql := FileAccess.get_file_as_string(CODES_MIGRATION)
+	assert_true(codes_sql.contains("select array[%s]::text[]" % ", ".join(codes)), "AGE_LEVELED w funkcji")
 	assert_true(sql.contains("+ %d * private.tech_level(p_castle, '%s')" % [TrapConfig.TRAPS_PER_TECH_LEVEL, TrapConfig.LIMIT_TECH]),
 			"premia limitu pułapek")
 	assert_true(sql.contains("select %d * private.tech_level(p_castle, '%s')" % [ResearchConfig.WORK_CUT_PER_LEVEL,
@@ -176,10 +180,10 @@ func test_server_counts_the_same() -> bool:
 	var sums: Array[int] = []
 	for row: Array in ResearchConfig.BASE_COST:
 		sums.append(int(row[0]) + int(row[1]) + int(row[2]) + int(row[3]))
-	assert_true(sql.contains("array%s" % str(sums)), "sumy epok")
+	assert_true(codes_sql.contains("array%s" % str(sums)), "sumy epok")
 	assert_true(sql.contains("array%s" % str(ResearchConfig.BASE_TIME_S)), "czasy epok")
 	for code in TechTree.AGE_LEVELED:
-		assert_true(sql.contains("when '%s' then array%s" % [code, str(ResearchConfig.BRANCH_SHARE[TechTree.branch(code)])]),
+		assert_true(codes_sql.contains("when '%s' then array%s" % [code, str(ResearchConfig.BRANCH_SHARE[TechTree.branch(code)])]),
 				"%s: skład gałęzi" % code)
 	return true
 

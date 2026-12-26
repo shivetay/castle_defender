@@ -21,8 +21,12 @@ więc nowe technologie w tej puli byłyby bardzo drogie. Limit pułapek rośnie 
    i Manufakturami (najwyżej −19%), a w badaniach mnoży się z Uczonym. Szkolenia nie skraca, bo robi to Intendentura.
    Trwające zlecenia i badania zostają przy swoim czasie.
 5. **Serwer liczy to samo** z zapisu zamku: najwyższy poziom, koszt, czas, limit pułapek i skrócenie.
-6. W osobnej zmianie dojdą A67 Ostrzenie broni (+2% obrażeń w jednostki na poziom) i A68 Wzmocnione pancerze (+2% HP
-   jednostek na poziom), w ataku i w obronie, po pomiarze wygranych.
+6. **A67 Ostrzenie broni** (Atak): żołnierze +2% obrażeń w jednostki na poziom. Budynki dostają tyle samo co dotąd. Reszta
+   z zaokrąglenia przechodzi na następne trafienie, bo inaczej słabe jednostki nie miałyby z premii nic.
+7. **A68 Wzmocnione pancerze** (Atak): żołnierze +2% HP na poziom, zaokrąglone do najbliższej liczby, więc już poziom 1 daje coś
+   każdemu. Zbroja z wyposażenia (#311) zostaje na później.
+8. A67 i A68 działają w ataku i w obronie. Nie wzmacniają machin, inżynierii ani pomocników oddziałów. Poziomy atakującego
+   serwer bierze z jego zamku.
 
 Liczby są TYMCZASOWE.
 
@@ -35,6 +39,10 @@ Liczby są TYMCZASOWE.
 ## Konsekwencje
 
 - Migracja `*_age_leveled_techs.sql` musi być na produkcji przed wydaniem gry: bez niej serwer odrzuci zapis z O33 albo G36.
+- To samo dotyczy `*_soldier_techs.sql` oraz A67 i A68.
+- Wpływ A67 i A68 na wygrane zmierzono tylko częściowo, przed zaokrąglaniem HP: 277 par bitew w epokach I–V, obie strony
+  z technologiami, średnio −0,3 ± 1,9 pkt. Przed wydaniem trzeba zmierzyć epokę VI, więcej bitew epoki V i przewagę jednej
+  strony.
 - Pułapki odnawiają się za darmo, więc wyższy limit wzmacnia obronę w późnych epokach. Do sprawdzenia w balansie.
 
 ## Dotknięte notatki
