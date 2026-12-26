@@ -95,6 +95,10 @@ const PIECE_UNITS: Array[int] = [UnitTypes.Unit.RAM, UnitTypes.Unit.WAGON, UnitT
 		UnitTypes.Unit.MORTAR, UnitTypes.Unit.CANNON_ROYAL]
 ## Najwięcej namiotów medyka w zamku, razem ze szkolonymi i straconymi, których serwer jeszcze nie odjął (#642, ADR 0194).
 const MAX_TENTS := 3
+## Ile wozów taborowych może dołączyć do jednej wyprawy (#1377, ADR 0245): 5 w epoce I i o 1 więcej w każdej następnej,
+## najwyżej 10. Serwer sprawdza to samo (`public.begin_attack`). TYMCZASOWE.
+const WAGONS_BASE := 5
+const MAX_WAGONS := 10
 ## Ile punktów procentowych dodaje namiot medyka do rannych z technologii po wygranym ataku (Research.wounded_percent).
 ## Serwer liczy to samo (`private.attacks_army_losses`). TYMCZASOWE.
 const TENT_WOUNDED_PERCENT := 15
@@ -106,6 +110,11 @@ const HOSPITAL_WOUNDED_PERCENT := 30
 ## Jak długo gra pamięta poległych czekających na rozliczenie z serwera (#427): doba, licząc do pierwszego udanego
 ## zapisu zamku po niej (Recruitment.expire_held, ADR 0161).
 const HELD_TTL_MS := 86400000
+
+
+## Limit wozów na wyprawę w epoce `age` (0 = I).
+static func wagon_limit(age: int) -> int:
+	return clampi(WAGONS_BASE + age, WAGONS_BASE, MAX_WAGONS)
 
 
 ## Ilu ludzi to jedno miejsce jednostki `unit` w oddziale (#862): machina 1, inżynier 2, reszta według klasy.

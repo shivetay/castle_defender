@@ -72,6 +72,8 @@ const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w za
 ## Kasztelania (#711, ADR 0226): lista ruin i odcinki bez Kontrmin.
 const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie."
 const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny."
+## Wóz taborowy (#1377, ADR 0245): dołączany do wyprawy zamiast oddziału.
+const ATTACHED_TEXT := "Nie broni zamku i nie idzie jako oddział. Dołączasz go na Składzie wyprawy przyciskami - i +, bez zajmowania miejsca oddziału. Im późniejsza epoka, tym więcej wozów weźmie jedna wyprawa. Po wygranej wszystkie wracają z łupem, a po przegranej wszystkie przepadają."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
@@ -233,6 +235,8 @@ static func unit_body(unit: int) -> PackedStringArray:
 		out.append_array(counter_lines(unit))
 	if UnitTypes.is_support(unit):
 		out.append(Lang.t("Jednostka spoza armii: nie zajmuje miejsc w limicie, nie broni zamku. Głód jej nie zabiera."))
+	elif UnitTypes.ATTACHED.has(unit):
+		out.append(Lang.t(ATTACHED_TEXT))
 	elif UnitTypes.SCOUT_ONLY.has(unit):
 		out.append(Lang.t("Tylko zwiad: nie idzie do ataku i nie broni zamku."))
 	elif not UnitTypes.in_defense(unit):

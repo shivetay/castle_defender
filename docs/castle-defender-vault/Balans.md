@@ -27,7 +27,7 @@ Skala armii (#862, [[ADR/0121-skala-armii-ludzie-na-miejsce|ADR 0121]]): jedno m
 | Tropiciel | I | 15 Ży | 2 surowe skóry | 2 | 30 s | zgodne (S1, Chata tropicieli) |
 | Jeździec | I | 15 Ży | 1 koń + 1 siodło | 4 | 45 s | zgodne |
 | Kopacz | I | 10 Ży | — | 2 | 15 s | zgodne |
-| Wóz | I | 40 Dr | 1 koń + 1 uprząż | 4 | 45 s | vault [[Jednostki]] ma carry/utrzymanie — **zgodne** |
+| Wóz | I | 40 Dr | 1 koń + 1 uprząż | 4 | 45 s | vault [[Jednostki]] ma carry/utrzymanie — **zgodne**; na wyprawę 5 (I) do 10 (VI), po przegranej przepadają wszystkie (#1377, tymczasowe) |
 | Włócznik | II | 13 Ży | 1 włócznia | 2 | 25 s | zgodne |
 | Drużynnik w przeszywanicy | II | 15 Ży | przeszywanica + zbroja sk. + tarcza | 2 | 50 s | zgodne |
 | Strzelec z łukiem refleksyjnym | II | 15 Ży | łuk refl. + 30 strzał | 2 | 35 s | zgodne |

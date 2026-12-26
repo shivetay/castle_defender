@@ -109,10 +109,10 @@ func test_attack_button_set_apart() -> bool:
 
 
 ## Stan na kafelku: gotowy z celem, bez celu nic, problem oddziału na czerwono, a reguła całego planu
-## (Wóz bez trasy) nie barwi innych oddziałów.
+## (tu Wyłom bez celu) nie barwi innych oddziałów.
 func test_order_state() -> bool:
 	var plan := AttackPlan.new()
-	var units: Array[int] = [U.AXE_WARRIOR, U.PEASANT, U.WAGON]
+	var units: Array[int] = [U.AXE_WARRIOR, U.PEASANT, U.AXE_WARRIOR]
 	AttackPlanner.fit_plan(plan, 3, units)
 	var o1 := plan.order_for(1)
 	o1.target = Vector2i(10, 10)
@@ -121,9 +121,9 @@ func test_order_state() -> bool:
 	var o2 := plan.order_for(2)
 	o2.target = AttackPlan.NO_TARGET
 	assert_eq(AttackPanel.order_state(o2, 3, age, null, units), 0, "bez celu: bez znacznika")
-	assert_eq(AttackPanel.order_state(plan.order_for(3), 3, age, null, units), -1, "Wóz bez trasy: problem")
 	o2.manoeuvre = M.BREACH
 	assert_eq(AttackPanel.order_state(o2, 3, age, null, units), -1, "Wyłom bez celu: problem")
+	assert_eq(AttackPanel.order_state(o1, 3, age, null, units), 1, "cudzy problem nie barwi oddziału")
 	assert_eq(AttackPanel.order_state(null, 3, age, null, units), 0, "bez rozkazu")
 	assert_eq(AttackPanel.order_state(o1, 3, age, null, units), AttackPanel.order_state(o1, 3, age, null, units),
 			"ten sam plan, ten sam stan")

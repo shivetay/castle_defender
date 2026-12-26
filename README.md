@@ -796,10 +796,10 @@ w sekcji „Następny etap”.
   atakiem dojdzie w #28.
   Do tego Wóz (#235): wóz na łup z epoki I, szkoli się w Stajni bez badań za 40 drewna, konia i uprząż
   od Rymarza. Ma 120 HP, nie walczy, szybkość 2, utrzymanie 2 Ży/h i unosi 50 surowców łupu (piechota 5,
-  konnica 10). W planie ataku ma tylko manewr Tabor: gracz wyznacza trasę (ostatni punkt to postój, bez
-  trasy plan jest niepoprawny), a Wóz rusza najwcześniej po 20 s bitwy (`AttackPlan.WAGON_DELAY_S`).
-  Jedzie drogą, która omija budynki. Same wozy nie przedłużają bitwy. Ekran planu pokazuje capacity
-  łupu armii z udziałem wozów, a serwer zna Wóz z migracji `wagon_carry` (`private.unit_carry`).
+  konnica 10). Od #1377 (ADR 0245) nie jest oddziałem: gracz dołącza wozy do wyprawy licznikiem na Składzie
+  wyprawy, najwyżej 5 w epoce I i o 1 więcej w każdej następnej (do 10). Po wygranej wracają, po przegranej
+  przepadają wszystkie, a limit, udźwig i stratę liczy serwer. Skład wyprawy i ekran planu pokazują szacowany
+  łup z udziałem wozów, a serwer zna Wóz z migracji `wagon_carry` (`private.unit_carry`).
   Widok globalny Wojska ma przy 16 jednostkach 4 kolumny kafelków. Liczby tymczasowe. To nie Wóz bojowy
   z epoki IV.
   Każda jednostka ma krótki opis roli (`ROLES`) i linię przewag liczoną z tabeli klas

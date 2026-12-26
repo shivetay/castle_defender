@@ -46,7 +46,7 @@ const PREVIEW_GHOST_ALPHA := 0.6
 const FACING_NEEDS_SPOT := "Najpierw dotknij miejsca na Bastion"
 const KEEP_NO_ROOM := "Brak miejsca na donżon: rozbierz coś obok Dworu"
 ## #648: zwiad nie idzie do ataku, a zwiad, Wóz, Kopacz, Podpalacz i machiny nie bronią zamku.
-const NO_ATTACKERS := "Zwiad nie atakuje: wyszkol wojsko"
+const NO_ATTACKERS := "Zwiad i wozy nie atakują: wyszkol wojsko"
 const NO_DEFENDERS := "Zwiad i machiny nie bronią: wyszkol wojsko"
 ## Stary zapis bez wolnego 4×4 na Targ (#408): Targ stanie sam, gdy miejsce się zwolni (_ensure_market).
 const MARKET_NO_ROOM := "Zrób miejsce 4×4 na Targ"
@@ -159,6 +159,8 @@ var _battle_ids: Array[int] = []
 var _healed := 0
 ## Z tą wyprawą jedzie namiot medyka (#642): wybór ze Składu wyprawy, ważny do końca bitwy.
 var _tent := false
+## Ile wozów taborowych jedzie z wyprawą (#1377): wybór ze Składu wyprawy, jak `_tent`.
+var _wagons := 0
 ## Skład oddziałów `_battle_ids` ([rodzaj, liczba]) z chwili startu bitwy: do strat i capacity łupu (#25). Kto wyszkoli
 ## się później, w bitwie nie walczy.
 var _battle_army: Array = []
@@ -382,6 +384,8 @@ var _bot_start_serial := 0
 var _bot_late := false
 ## Namiot medyka (#642) wyprawy z tą spóźnioną odpowiedzią.
 var _late_tent := false
+## Wozy (#1377) tej samej wyprawy.
+var _late_wagons := 0
 ## Zwiad na gracza czeka na odpowiedź `scout` (#28): cel i długość z ekranu celów.
 var _scout_target: TargetSearch.Target
 ## Gracz, do którego poszedł start ataku (karta celu): odpowiedź serwera nie podaje władcy, a plan rysuje jego styl;
@@ -410,6 +414,7 @@ var _finish_fallen := 0
 ## Ranni (ludzie, #862), którzy wrócili po ataku na gracza (#108); po wznowieniu wyniku z pliku 0 (bez linii w oknie).
 var _finish_healed := 0
 var _finish_tent := false
+var _finish_wagons := 0
 ## Generał ataku z bitwy (#597) do portretu w oknie wyniku po odpowiedzi serwera; -1 po wznowieniu z pliku.
 var _finish_general := -1
 var _finish_tries := 0
@@ -2433,7 +2438,7 @@ func _no_army_message() -> String:
 	if not recruitment.attack_squads().is_empty():
 		return Lang.t("Całe wojsko w garnizonie Dworu: zmień w Obronie")
 	if not recruitment.battle_squads().is_empty():
-		return Lang.t(NO_ATTACKERS)  # sam zwiad (#648)
+		return Lang.t(NO_ATTACKERS)  # sam zwiad (#648) albo wozy (#1377)
 	return Lang.t("Najpierw wyszkol wojsko: Kwatery i Wojsko")
 
 
@@ -2488,13 +2493,15 @@ func _pick_army(index: int, player: TargetSearch.Target, from_list: bool) -> voi
 	var with_tents := grid.age() >= UnitTypes.age(UnitTypes.Unit.MEDIC_TENT)
 	army_picker.economy = economy
 	army_picker.open(recruitment, available, attack_pick.resolve_waves(recruitment, defense.garrison_ids(), caps), caps,
-			recruitment.army_of(UnitTypes.Unit.MEDIC_TENT) if with_tents else -1, research.attack_wounded_percent(true, true, grid))
+			recruitment.army_of(UnitTypes.Unit.MEDIC_TENT) if with_tents else -1, research.attack_wounded_percent(true, true, grid),
+			recruitment.army_of(UnitTypes.Unit.WAGON), RecruitmentConfig.wagon_limit(grid.age()))
 
 
 ## Dalej na Składzie wyprawy: fale (#691) idą do zapisu, a potem plan albo start ataku na gracza. `tent`: z wyprawą
-## jedzie namiot medyka (#642).
-func _on_army_picked(w: Array, tent: bool) -> void:
+## jedzie namiot medyka (#642). `wagons`: ile jedzie wozów (#1377).
+func _on_army_picked(w: Array, tent: bool, wagons: int) -> void:
 	_tent = tent
+	_wagons = wagons
 	attack_pick.choose(w, army_picker.ids)
 	_save()
 	if _pick_player != null:
@@ -2824,6 +2831,7 @@ func _resume_finish() -> void:
 	_finish_fallen = _pending.fallen
 	_finish_healed = _pending.healed
 	_finish_tent = _pending.tent
+	_finish_wagons = _pending.wagons
 	_finish_general = -1
 	_finish_tries = 0
 	_finish_resumed = true
@@ -2919,7 +2927,7 @@ func _on_player_target(target: TargetSearch.Target, accepted: bool = false) -> v
 func _send_player_start(target: TargetSearch.Target, front: int, sizes: Array[int]) -> void:
 	if not target_picker.visible:
 		_starting = false
-	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of, sizes, _tent):
+	elif not net.start_attack(target.player_id, _player_army, front, target.revenge_of, sizes, _tent, _wagons):
 		_starting = false
 		hud.message = Lang.t("Goniec w drodze, poczekaj chwilę")
 	else:
@@ -2930,7 +2938,7 @@ func _on_player_attack_started(start: Dictionary, error: String) -> void:
 	if _bot_late:
 		_bot_late = false  # spóźniona odpowiedź startu wyprawy: bitwa poszła już bez serwera (#413)
 		# serwer i tak rozstrzygnie atak z zatwierdzonym planem (ADR 0018), więc czekamy na jego wynik (#457)
-		if _verify.add_late_bot(start, error, _now_unix(), _late_tent):
+		if _verify.add_late_bot(start, error, _now_unix(), _late_tent, _late_wagons):
 			_keep_verify()
 		return
 	if _pve.state == PveReport.State.STARTING:
@@ -3006,6 +3014,7 @@ func _open_target(bot: BotCastle, player: PlayerCastle) -> void:
 		rep = null  # dane starsze niż doba: plan jest we mgle, więc napis mówi „Bez zwiadu”
 	attack_panel.scout_note = Scouting.plan_short(intel, rep)
 	_attack_scout_note = Scouting.result_note(intel, rep)
+	attack_panel.wagons = _wagons
 	attack_panel.generals = generals
 	attack_panel.commander = defense.commander
 	generals.set_attack(generals.attack_kind, defense.commander)
@@ -3211,6 +3220,10 @@ func _on_bot_refused(error: String) -> void:
 		_open_attack(attack_target)
 	if error == AttackStart.TENT_NOT_OWNED:
 		_tent = false  # namiot zajęty przez poprzedni atak: następne Atakuj idzie bez niego
+	elif error == AttackStart.WAGONS_NOT_OWNED:
+		_wagons = 0  # tak samo wozy (#1377)
+		attack_panel.wagons = 0
+		attack_panel.queue_redraw()
 	hud.message = AttackStart.error_message(error)
 
 
@@ -3221,6 +3234,7 @@ func _on_bot_start_timeout(serial: int) -> void:
 		return
 	_bot_late = true
 	_late_tent = _tent
+	_late_wagons = _wagons
 	_pve.give_up()
 	_on_bot_started({})
 
@@ -3311,8 +3325,9 @@ func _finish_attack(b: Battle) -> void:
 	var fallen := _apply_losses(_pve.state == PveReport.State.STARTED and _pve.server_losses, _pve.attack_id, alive, won)
 	var result := BattleResult.of(b)
 	result.compute_loot(attack_target, BotRoster.is_beaten(attack_target, bots_beaten), grid.doctrine, grid.ruler_perk)
-	# łup unoszą ocaleli (#25), bez rezerw, które nie weszły (#691)
-	result.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))
+	# łup unoszą ocaleli (#25), bez rezerw, które nie weszły (#691), i wozy wyprawy (#1377)
+	result.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER))
+			+ BattleResult.wagon_capacity(_wagons))
 	# łup dolicza dopiero serwer (#282): okno pokazuje łup, który czeka na przyjęcie wyniku
 	var online := _battle_online()  # nie `_pve` w toku: to może być ponawiany wynik poprzedniej wyprawy (L17)
 	var got := PveReport.shown_loot(result.loot, online)
@@ -3349,8 +3364,9 @@ func _finish_attack(b: Battle) -> void:
 	hud.overlay = true
 	SoundFx.notify()
 	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note, _healed,
-			Hud.general_kind_of(b, Battle.Side.ATTACKER), _tent)
+			Hud.general_kind_of(b, Battle.Side.ATTACKER), _tent, _wagons)
 	_tent = false
+	_wagons = 0
 	_save()
 
 
@@ -3391,6 +3407,7 @@ func _release_pve_unlock(apply: bool, line: String = "") -> void:
 ## Ranni wracają do oddziałów przed stratami (#108, ADR 0058), więc w `held` czekają polegli po leczeniu, tak jak
 ## policzy serwer; ilu ludzi wróciło, zostaje w `_healed`. `alive` (ocalali z bitwy) idzie do serwera bez zmian.
 ## Namiot medyka (#642) po wygranej (`won`) leczy więcej rannych i wraca, a po przegranej przepada.
+## Wozy (#1377) po przegranej przepadają wszystkie.
 ## Zwraca, ilu ludzi poległo (#862), do komunikatów i okna wyniku.
 func _apply_losses(server: bool, attack_id: String, alive: Array[int], won: bool) -> int:
 	var ids := Recruitment.distinct(_battle_ids)
@@ -3404,6 +3421,8 @@ func _apply_losses(server: bool, attack_id: String, alive: Array[int], won: bool
 		recruitment.apply_losses(ids, back)
 	if _tent and not won:
 		recruitment.lose_tent(server, attack_id, _now_ms())
+	if _wagons > 0 and not won:
+		recruitment.lose_wagons(_wagons, server, attack_id, _now_ms())
 	return fallen
 
 
@@ -3420,11 +3439,12 @@ func _on_army_applied(applied: Array) -> void:
 ## `finish_attack` (serwer sprawdza limity). Do tego czasu okno wyniku czeka na serwer.
 func _finish_player_attack(b: Battle) -> void:
 	var alive := b.survivors(Battle.Side.ATTACKER)
-	_finish_result = _player.result_of(b)
+	_finish_result = _player.result_of(b, _wagons)
 	_finish_body = _player.finish_request(b, _finish_result, _quick)
 	_finish_fallen = _apply_losses(_player.server_losses, _player.attack_id, alive, _finish_result.won)
 	_finish_healed = _healed
 	_finish_tent = _tent
+	_finish_wagons = _wagons
 	_finish_general = Hud.general_kind_of(b, Battle.Side.ATTACKER)
 	_finish_tries = 0
 	_finish_resumed = false
@@ -3433,10 +3453,12 @@ func _finish_player_attack(b: Battle) -> void:
 	_pending.fallen = _finish_fallen
 	_pending.healed = _finish_healed
 	_pending.tent = _finish_tent
+	_pending.wagons = _finish_wagons
 	var err := _pending.write()
 	if err != OK:
 		push_warning("Nie udało się zapisać wyniku ataku: %s" % error_string(err))
 	_tent = false
+	_wagons = 0
 	if _verify.settle(_player.attack_id):
 		_keep_verify()  # #431: po zapisie wyniku, więc zgaszona tu gra go nie zgubi (_ready)
 	_general_xp(b, true)
@@ -3495,7 +3517,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	if error.is_empty() and status == AttackFinish.VERIFYING:
 		# #417 (ADR 0023): wynik czeka na weryfikację; okno pokazuje łup z telefonu jako oczekujący, a złoto
 		# generałów i potwierdzenie przyjdą z wyniku serwera (_on_verify_finished)
-		_verify.add(body, false, -1, _finish_fallen, _now_unix(), _finish_healed, _finish_tent)
+		_verify.add(body, false, -1, _finish_fallen, _now_unix(), _finish_healed, _finish_tent, _finish_wagons)
 		_keep_verify()
 		got = PveReport.shown_loot(r.loot, true)
 		note = Lang.t(VerifyWait.PENDING_NOTE)
@@ -3519,7 +3541,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	hud.overlay = true
 	SoundFx.notify()
 	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed, _finish_general,
-			_finish_tent)
+			_finish_tent, _finish_wagons)
 	_save()
 	if error.is_empty() and status == AttackFinish.FINISHED:
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)
@@ -3530,7 +3552,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 ## Atak z planem zatwierdzonym na serwerze tuż przed bitwą (#431, ADR 0018): gdy gra zgaśnie w trakcie bitwy,
 ## odpytanie o sam status powie, jak atak rozstrzygnął serwer.
 func _keep_interrupted(attack_id: String, bot: bool, bot_idx: int) -> void:
-	_verify.add_interrupted(attack_id, bot, bot_idx, _now_unix(), _tent)
+	_verify.add_interrupted(attack_id, bot, bot_idx, _now_unix(), _tent, _wagons)
 	_keep_verify()
 
 
@@ -3637,7 +3659,7 @@ func _verify_resolved(e: VerifyWait.Entry, finish: Dictionary) -> void:
 		hud.message = ""
 		hud.overlay = true
 		SoundFx.notify()
-		result_panel.show_result(server, loot.duplicate(), 0, Lang.t(VerifyWait.RESOLVED_NOTE), "", 0, -1, e.tent)
+		result_panel.show_result(server, loot.duplicate(), 0, Lang.t(VerifyWait.RESOLVED_NOTE), "", 0, -1, e.tent, e.wagons)
 	else:
 		hud.message = message
 	_save()
@@ -3663,7 +3685,7 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 		hud.overlay = true
 		SoundFx.notify()
 		result_panel.show_result(server, loot.duplicate(), e.fallen, Lang.t(VerifyWait.CORRECTED_NOTE), "", e.healed, -1,
-				e.tent)
+				e.tent, e.wagons)
 	else:
 		hud.message = Lang.t(VerifyWait.CORRECTED_NOTE) if corrected else message
 	_save()
@@ -3686,7 +3708,7 @@ func _pve_ready() -> bool:
 ## True: start poszedł i bitwa czeka na odpowiedź (#413).
 func _pve_begin(army: Array) -> bool:
 	if _pve_ready() and net.start_bot_attack(attack_target, army, attack_plan, generals.attack_kind, _bot_front,
-			_bot_sizes, _tent):
+			_bot_sizes, _tent, _wagons):
 		_pve.begin(attack_target, army)
 		return true
 	return false
@@ -3729,12 +3751,15 @@ func _pve_send(body: Dictionary) -> void:
 func _keep_pve_result(body: Dictionary) -> void:
 	# numer zamku z bieżącej wyprawy albo z pliku (ponowienie zaległego wyniku), #417
 	var idx := _pve.bot_idx if _pve.bot_idx >= 0 else (_pending.bot_idx if _pending.bot else -1)
-	# ponowienie tego samego wyniku trzyma swój namiot medyka (#642); `_tent` może już dotyczyć następnej wyprawy
+	# ponowienie tego samego wyniku trzyma swój namiot medyka (#642) i wozy (#1377); `_tent` i `_wagons` mogą już
+	# dotyczyć następnej wyprawy
 	var again: bool = _pending.bot and _pending.body.get("attack_id") == body.get("attack_id")
 	var with_tent := _pending.tent if again else _tent
+	var with_wagons := _pending.wagons if again else _wagons
 	_pending = PendingFinish.new()
 	_pending.body = body.duplicate(true)
 	_pending.tent = with_tent
+	_pending.wagons = with_wagons
 	_pending.bot = true
 	_pending.bot_idx = idx
 	var err := _pending.write()
@@ -3762,6 +3787,7 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 		return
 	var body := _pending.body if _pending.bot else {}
 	var with_tent := _pending.bot and _pending.tent
+	var with_wagons := _pending.wagons if _pending.bot else 0
 	if _pending.bot:
 		_pending = PendingFinish.new()
 		PendingFinish.clear()
@@ -3769,7 +3795,7 @@ func _on_pve_finished(error: String, finish: Dictionary = {}) -> void:
 	if error.is_empty() and status == AttackFinish.VERIFYING:
 		# #417 (ADR 0023): bot odblokuje się dopiero po potwierdzeniu serwera (_on_verify_finished)
 		if not body.is_empty():
-			_verify.add(body, true, bot if bot >= 0 else _pve_unlock, 0, _now_unix(), 0, with_tent)
+			_verify.add(body, true, bot if bot >= 0 else _pve_unlock, 0, _now_unix(), 0, with_tent, with_wagons)
 			_keep_verify()
 		_pve_unlock = -1
 		return

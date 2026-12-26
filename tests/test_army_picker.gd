@@ -65,7 +65,7 @@ func test_gap_blocks_confirm() -> bool:
 	var hints: Array[String] = []
 	for w: Array in [[[a], [], [b], []], [[a], [b], [], [c]], [[], [a], [], []], [[a], [b], [c], []]]:
 		var p := _picker(rec, w, [2, 30, 60] as Array[int])
-		p.confirmed.connect(func(out: Array, _tent: bool) -> void: got.append(out))
+		p.confirmed.connect(func(out: Array, _tent: bool, _wagons: int) -> void: got.append(out))
 		p.hint.connect(func(text: String) -> void: hints.append(text))
 		p._activate(ArmyPicker.Target.NEXT)
 		p.free()
@@ -112,7 +112,7 @@ func test_tabs_switch_and_confirm() -> bool:
 	var d := rec.add_squad(U.ARCHER, 3)
 	var p := _picker(rec, [[a], [b, d], [c]], [3, 30, 60] as Array[int])
 	var got: Array = []
-	p.confirmed.connect(func(w: Array, _tent: bool) -> void: got.append_array(w))
+	p.confirmed.connect(func(w: Array, _tent: bool, _wagons: int) -> void: got.append_array(w))
 	p._activate(ArmyPicker.Target.TAB + 1)
 	assert_eq(p.active, 1, "2. fala aktywna")
 	p._activate(ArmyPicker.Target.TAB)

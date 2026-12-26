@@ -782,3 +782,12 @@ func test_polish_rulers_only_for_owner() -> bool:
 	for e in WikiText.entries(section, [Rulers.JARL] as Array[String]):
 		assert_true(not (e.title + "\n".join(e.body)).contains("Mieszko"), "%s: bez wzmianki dla innych" % e.title)
 	return true
+
+
+## Wóz taborowy (#1377): zamiast „Tylko w ataku” ma regułę dołączania do wyprawy, bez liczb.
+func test_wagon_rule() -> bool:
+	var lines := WikiText.unit_body(UnitTypes.Unit.WAGON)
+	assert_true(lines.has(WikiText.ATTACHED_TEXT), "reguła wozu")
+	assert_true(not lines.has("Tylko w ataku: nie broni zamku."), "bez ogólnej linii")
+	assert_true(WikiText.unit_body(UnitTypes.Unit.RAM).has("Tylko w ataku: nie broni zamku."), "Taran bez zmian")
+	return true
