@@ -1,0 +1,309 @@
+-- Karczma (#525, ADR 0242). Liczby TYMCZASOWE.
+--
+-- Karczma (TAVERN = 70): 2×2, jedna na zamek (z placem budowy i ruiną), od poziomu 1, bez technologii. Koszt bazowy 80/20/40/0
+-- (drewno, kamień, żywność, złoto), czas bazowy 45 s. Daje załodze odwagę w obronie: liczy ją powtórka bitwy na workerze
+-- z kopii zamku obrońcy tym samym kodem GDScript, więc serwer zna tu tylko koszt, czas i zabudowę.
+--
+-- Zgodność ze starszą grą: starsza gra nie zna Karczmy i jej nie zapisuje. Migrację wgrywa CI po merge'u, PRZED wydaniem
+-- klienta z #525: bez niej Karczma kosztuje na serwerze 0 i buduje się w 0 ms. Wydanie dostaje nowy `sim_version` (ADR 0008).
+--
+-- Antycheat: druga Karczma, inny kształt albo Karczma na innym budynku to `bad_building`, poziom ponad Dwór to
+-- `building_over_manor`, a koszt i czas wchodzą do bilansu zapisu (docs/LEKCJE.md, L5 i L22). Bez nowych danych gracza,
+-- tabel i uprawnień.
+--
+-- Każda funkcja to najnowsza wersja z `*_casemate_store.sql`. `private.build_paid`, `private.new_building_ms`,
+-- `private.build_need_ms` i `private.queue_order_ms` się nie zmieniają: Karczma stoi od poziomu 1, jak rodzaje bez wpisu.
+-- Liczb pilnują `tests/test_tavern.gd`, testy zgodności tabel i `supabase/tests/database/tavern_test.sql`.
+--
+--   BUILD_COST = {"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0], "42": [60, 40, 10, 0], "43": [120, 80, 30, 0], "44": [120, 80, 30, 0], "46": [100, 20, 40, 0], "47": [100, 20, 40, 0], "48": [20, 0, 10, 0], "49": [80, 0, 20, 0], "51": [120, 80, 30, 0], "52": [150, 120, 80, 10], "53": [80, 60, 20, 0], "54": [90, 60, 40, 0], "55": [100, 80, 40, 0], "56": [60, 20, 20, 0], "57": [80, 40, 20, 0], "58": [10, 20, 5, 0], "59": [150, 150, 100, 12], "60": [130, 90, 60, 6], "61": [140, 110, 70, 8], "62": [100, 60, 30, 0], "63": [100, 60, 40, 0], "64": [100, 120, 40, 0], "65": [80, 150, 40, 0], "66": [120, 100, 60, 6], "67": [15, 20, 10, 0], "68": [150, 140, 100, 12], "69": [120, 150, 40, 6], "70": [80, 20, 40, 0]}
+--   BASE_TIME_S = [5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60, 40, 65, 65, 0, 60, 60, 10, 40, 0, 65, 60, 50, 55, 60, 30, 50, 10, 70, 50, 60, 45, 60, 60, 60, 50, 10, 70, 60, 45]
+--   FORT_KINDS = [0, 1, 26, 2, 39, 40, 48, 58, 67]
+--   MANOR_COST = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [9000, 7600, 7600, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [27600, 22900, 22900, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [75500, 62200, 62200, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [148000, 122000, 122000, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [368000, 303000, 303000, 0]]
+--   MANOR_TIME_S = [0, 0, 0, 0, 0, 0, 0, 0, 0, 36000, 0, 0, 0, 0, 93600, 0, 0, 0, 0, 180000, 0, 0, 0, 0, 309600, 0, 0, 0, 0, 504000]
+
+-- Koszt poziomu budynku.
+create or replace function private.build_cost(p_kind bigint, p_level bigint)
+returns bigint[]
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_lv integer := least(greatest(p_level, 1), 30)::integer;
+  v_base jsonb;
+  v_percent bigint;
+  -- złoto za poziom budynku złota (#1036, ADR 0148): GOLD_LEVEL_GOLD, poziomy 1..18 (3 na epokę)
+  v_gold bigint := case when p_kind = 53 then coalesce((array[10, 20, 30, 25, 50, 75, 62, 125, 187, 155, 312, 467, 387, 780, 1167, 967, 1950, 2917])[v_lv], 0)
+    when p_kind = 54 then coalesce((array[20, 40, 60, 50, 100, 150, 125, 250, 375, 312, 625, 937, 780, 1562, 2342, 1950, 3905, 5855])[v_lv], 0)
+    when p_kind = 55 then coalesce((array[30, 60, 90, 75, 150, 225, 187, 375, 562, 467, 937, 1405, 1167, 2342, 3512, 2917, 5855, 8780])[v_lv], 0) else 0 end;
+begin
+  if p_kind = 5 then
+    return array(select (e #>> '{}')::bigint from jsonb_array_elements(
+      ('[[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [9000, 7600, 7600, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [27600, 22900, 22900, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [75500, 62200, 62200, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [148000, 122000, 122000, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [368000, 303000, 303000, 0]]'::jsonb
+        -> (v_lv - 1))) e);
+  end if;
+  v_base := '{"0": [10, 0, 10, 0], "1": [20, 0, 5, 0], "2": [60, 20, 20, 0], "3": [120, 40, 40, 0], "4": [80, 0, 30, 0], "6": [60, 0, 20, 0], "7": [80, 20, 20, 0], "8": [100, 20, 30, 0], "9": [80, 20, 20, 0], "10": [60, 0, 20, 0], "11": [100, 0, 30, 0], "12": [80, 10, 20, 0], "13": [90, 0, 30, 0], "14": [60, 40, 10, 0], "15": [30, 0, 20, 0], "16": [70, 0, 10, 0], "17": [100, 20, 40, 0], "18": [100, 20, 40, 0], "19": [140, 30, 40, 0], "20": [120, 10, 40, 0], "21": [150, 60, 40, 0], "22": [120, 20, 40, 10], "24": [100, 40, 30, 0], "25": [100, 40, 0, 0], "26": [5, 0, 15, 0], "27": [60, 40, 40, 0], "28": [60, 0, 20, 0], "29": [40, 30, 10, 0], "30": [100, 0, 30, 0], "31": [100, 20, 30, 0], "32": [120, 60, 20, 0], "34": [80, 20, 20, 0], "35": [100, 40, 30, 0], "36": [100, 60, 30, 0], "37": [110, 70, 30, 0], "38": [100, 60, 30, 0], "39": [10, 20, 15, 0], "40": [30, 0, 10, 0], "41": [130, 60, 40, 0], "42": [60, 40, 10, 0], "43": [120, 80, 30, 0], "44": [120, 80, 30, 0], "46": [100, 20, 40, 0], "47": [100, 20, 40, 0], "48": [20, 0, 10, 0], "49": [80, 0, 20, 0], "51": [120, 80, 30, 0], "52": [150, 120, 80, 10], "53": [80, 60, 20, 0], "54": [90, 60, 40, 0], "55": [100, 80, 40, 0], "56": [60, 20, 20, 0], "57": [80, 40, 20, 0], "58": [10, 20, 5, 0], "59": [150, 150, 100, 12], "60": [130, 90, 60, 6], "61": [140, 110, 70, 8], "62": [100, 60, 30, 0], "63": [100, 60, 40, 0], "64": [100, 120, 40, 0], "65": [80, 150, 40, 0], "66": [120, 100, 60, 6], "67": [15, 20, 10, 0], "68": [150, 140, 100, 12], "69": [120, 150, 40, 6], "70": [80, 20, 40, 0]}'::jsonb
+    -> p_kind::text;
+  if v_base is null then
+    return array[0, 0, 0, 0]::bigint[];
+  end if;
+  v_percent := (array[100, 150, 250, 400, 600, 850, 1150, 1500, 1950, 2500, 3200, 4000, 5000, 6200, 7600, 9300, 11300, 13700, 16500, 19800, 23800, 28600, 34300, 41200, 49400, 59300, 71200, 85400, 102500, 123000])[v_lv];
+  return array(select (v_base ->> i)::bigint * v_percent / 100 + case when i = 3 then v_gold else 0 end
+    from generate_series(0, 3) i order by i);
+end;
+$$;
+revoke all on function private.build_cost(bigint, bigint) from public, anon, authenticated;
+
+-- Czas poziomu budynku.
+create or replace function private.build_time_ms(p_kind bigint, p_level bigint)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_level < 1 or p_level > 30 then 0::bigint
+    when p_kind = 5 then (array[0, 0, 0, 0, 0, 0, 0, 0, 0, 36000, 0, 0, 0, 0, 93600, 0, 0, 0, 0, 180000, 0, 0, 0, 0, 309600, 0, 0, 0, 0, 504000])[p_level]::bigint * 1000
+    else coalesce((array[5, 10, 30, 60, 45, 0, 40, 50, 60, 50, 40, 60, 50, 60, 45, 30, 40, 60, 60, 75, 70, 90, 70, 0, 60, 45, 5, 60, 40, 30, 50, 50, 50, 0, 45, 50, 55, 60, 55, 10, 20, 60, 40, 65, 65, 0, 60, 60, 10, 40, 0, 65, 60, 50, 55, 60, 30, 50, 10, 70, 50, 60, 45, 60, 60, 60, 50, 10, 70, 60, 45])[p_kind + 1], 0)::bigint
+      * case when p_kind in (0, 1, 26, 2, 39, 40, 48, 58, 67) and p_level > 25
+          then 4395 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 8700) * 50 / 100
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58, 67) and p_level > 20
+          then 1795 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 3500) * 50 / 100
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58, 67) and p_level > 15
+          then 720 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 1350) * 50 / 100
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58, 67) and p_level > 10
+          then 255 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 420) * 50 / 100
+        when p_kind in (0, 1, 26, 2, 39, 40, 48, 58, 67) and p_level > 5
+          then 90 + ((array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] - 90) * 50 / 100
+          else (array[1, 3, 10, 30, 90, 130, 180, 240, 320, 420, 550, 700, 880, 1100, 1350, 1650, 2000, 2400, 2900, 3500, 4200, 5050, 6050, 7250, 8700, 9000, 10300, 11700, 13300, 15000])[p_level] end * 1000
+  end
+$$;
+revoke all on function private.build_time_ms(bigint, bigint) from public, anon, authenticated;
+
+-- Zabudowa zamku: null, gdy jest w porządku.
+create or replace function private.castle_buildings_problem(p_castle jsonb)
+returns text
+language plpgsql
+immutable
+set search_path = ''
+as $$
+declare
+  v_manor_id bigint;
+  v_manor bigint;
+  -- najwyższy poziom donżonu: pierwszy poziom epoki zamku liczonej przez serwer (1 / 6 / 11 / 16 / 21 / 26)
+  v_keep bigint := (array[1, 6, 11, 16, 21, 26])[private.castle_age(p_castle) + 1];
+begin
+  if exists (select 1 from private.castle_levels(p_castle) b where b.level < 0 or b.level > 30) then
+    return 'bad_building';
+  end if;
+  -- Młyn (MILL = 32), Częstokół (STAKES = 48, #390) i Powroźnik (ROPEMAKER = 49, #819) stoją od poziomu 6
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (32, 48, 49) and b.level between 1 and 5) then
+    return 'bad_building';
+  end if;
+  -- Częstokół (STAKES = 48, #390, ADR 0092) ulepsza się tylko do poziomu 10 (BuildConfig.LAST_LEVEL)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 48 and b.level > 10) then
+    return 'bad_building';
+  end if;
+  -- Węglarz, Kopalnia rudy, Kuźnia, Płatnerz, Warsztat kuszniczy i Fosa wodna (CHARCOAL_BURNER = 34, ORE_MINE = 35,
+  -- FORGE = 36, ARMORER = 37, CROSSBOW_WORKSHOP = 38, WATER_MOAT = 39) i Baszta okrągła (ROUND_TOWER = 41)
+  -- oraz Szpital (HOSPITAL = 63, #642) stoją od poziomu 11
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (34, 35, 36, 37, 38, 39, 41, 57, 63) and b.level between 1 and 10) then
+    return 'bad_building';
+  end if;
+  -- Fałszywe stanowisko (DECOY_TOWER = 56, #448): plac budowy albo poziom 11 (III.1), bez ulepszeń (BuildConfig.max_level)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 56 and b.level not in (0, 11)) then
+    return 'bad_building';
+  end if;
+  -- Rusznikarnia (GUNSMITH = 43, #620), Prochownia (POWDER_HOUSE = 44, #616), Saletrzarnia (SALTPETRE_WORKS = 62, #643), Śluza (SLUICE = 64, #1273)
+  -- i Barbakan (BARBICAN = 65, #615)
+  -- stoją od poziomu 16 (IV.1)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (43, 44, 62, 64, 65) and b.level between 1 and 15) then
+    return 'bad_building';
+  end if;
+  -- Odlewnia złota (GOLD_FOUNDRY = 54, #1038) stoi od poziomu 4 (pierwszy poziom budynku złota epoki II); od poziomu 7
+  -- to Mennica (#1039), która rośnie dalej jak każdy budynek złota (granica z epoki Dworu niżej)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 54 and b.level between 1 and 3) then
+    return 'bad_building';
+  end if;
+  -- Kantor (EXCHANGE = 55, #1040) stoi od poziomu 10 (pierwszy poziom budynku złota epoki IV); od poziomu 13 to Bank
+  -- (#1041), który rośnie dalej jak każdy budynek złota (granica z epoki Dworu niżej)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 55 and b.level between 1 and 9) then
+    return 'bad_building';
+  end if;
+  -- Odlewnia dział (FOUNDRY = 51, #960), Bastion (BASTION = 52, #959), Rawelin (RAVELIN = 66, #1256) i Droga kryta (COVERED_WAY = 67, #1257) stoją od poziomu 21 (V.1), a obrona epoki VI
+  -- (#1085: GLACIS = 58, CASEMATE = 59, REDOUBT = 60, LUNETTE = 61) oraz Sztab i Magazyn kazamatowy (HEADQUARTERS = 68, CASEMATE_STORE = 69, #1086) od 26 (VI.1)
+  if exists (select 1 from private.castle_levels(p_castle) b
+      where (b.kind in (51, 52, 66, 67) and b.level between 1 and 20) or (b.kind in (58, 59, 60, 61, 68, 69) and b.level between 1 and 25)) then
+    return 'bad_building';
+  end if;
+  -- Bastion (#959, ADR 0139): dokładnie 8 pól [id, rodzaj, poziom, x, y, 2, 2, grot], grot 0..7 (BuildingTypes.Facing);
+  -- Stok (#1085, ADR 0180) i Droga kryta (#1257, ADR 0210): 7 pól i 1×1, a Kazamata, Reduta, Fort zewnętrzny, Rawelin (#1256), Sztab i Magazyn kazamatowy (#1086) 7 pól i 2×2 (grot Fortu
+  -- i Rawelinu liczy klient)
+  if exists (select 1 from jsonb_array_elements(
+        case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
+          then p_castle -> 'grid' -> 'buildings' else '[]'::jsonb end) as x(e)
+      -- case, bo `and` w where nie gwarantuje kolejności, a jsonb_array_length na skalarze rzuca błąd
+      where case when jsonb_typeof(x.e) = 'array' then jsonb_array_length(x.e) >= 7 else false end
+        and case private.json_int(x.e -> 1, 0, 2147483647)
+          when 52 then not (jsonb_array_length(x.e) = 8 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null and private.json_int(x.e -> 7, 0, 7) is not null)
+          when 58 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 1, 1) is not null
+            and private.json_int(x.e -> 6, 1, 1) is not null)
+          when 67 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 1, 1) is not null
+            and private.json_int(x.e -> 6, 1, 1) is not null)
+          when 59 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          when 60 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          when 61 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          when 66 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          when 68 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          when 69 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          when 70 then not (jsonb_array_length(x.e) = 7 and private.json_int(x.e -> 5, 2, 2) is not null
+            and private.json_int(x.e -> 6, 2, 2) is not null)
+          else false end) then
+    return 'bad_building';
+  end if;
+  -- Bastion (#959), Kazamata, Reduta, Fort zewnętrzny (#1085), Rawelin (#1256), Sztab i Magazyn kazamatowy (#1086): ich 2×2 nie zachodzi na żaden inny wpis zabudowy (BuildGrid.place stawia tylko na wolnych kratkach,
+  -- a mury pod spodem zastępuje, więc ich wpisów już nie ma)
+  if exists (
+      with r as (
+        select x.ord,
+          private.json_int(x.e -> 1, 0, 2147483647) as kind,
+          private.json_int(x.e -> 3, 0, 63) as x0, private.json_int(x.e -> 4, 0, 63) as y0,
+          private.json_int(x.e -> 5, 1, 64) as w, private.json_int(x.e -> 6, 1, 64) as h
+        from jsonb_array_elements(case when jsonb_typeof(p_castle -> 'grid' -> 'buildings') = 'array'
+            then p_castle -> 'grid' -> 'buildings' else '[]'::jsonb end) with ordinality as x(e, ord)
+        -- case, bo `and` w where nie gwarantuje kolejności, a jsonb_array_length na skalarze rzuca błąd
+        where case when jsonb_typeof(x.e) = 'array' then jsonb_array_length(x.e) >= 7 else false end)
+      select 1 from r b join r o on o.ord <> b.ord
+      where b.kind in (52, 59, 60, 61, 66, 68, 69, 70) and b.x0 is not null and b.y0 is not null
+        and o.x0 is not null and o.y0 is not null and o.w is not null and o.h is not null
+        and o.x0 < b.x0 + 2 and o.x0 + o.w > b.x0 and o.y0 < b.y0 + 2 and o.y0 + o.h > b.y0) then
+    return 'bad_building';
+  end if;
+  -- donżon (KEEP = 21) stoi tylko na pierwszym poziomie epoki: 1, 6, 11, 16, 21 albo 26 (ADR 0027)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 21 and b.level not in (1, 6, 11, 16, 21, 26)) then
+    return 'bad_building';
+  end if;
+  -- Targ: jeden, poziom 1 (bez placu budowy, bez poziomów)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 33 and b.level <> 1)
+      or (select count(*) from private.castle_levels(p_castle) b where b.kind = 33) > 1 then
+    return 'bad_building';
+  end if;
+  -- Warsztat oblężniczy (SIEGE_WORKSHOP = 46, #662, ADR 0088): najwyżej jeden, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 46) > 1 then
+    return 'bad_building';
+  end if;
+  -- Poborca podatkowy (TAX_COLLECTOR = 47, #372, ADR 0090): najwyżej jeden, z placem budowy i ruiną; bez poziomów
+  -- (poziom 0 albo 1, wyżej `building_over_manor` niżej)
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 47) > 1 then
+    return 'bad_building';
+  end if;
+  -- Odlewnia dział (FOUNDRY = 51, #960, ADR 0130): najwyżej jedna, z placem budowy i ruiną (druga nie podwaja żelaza)
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 51) > 1 then
+    return 'bad_building';
+  end if;
+  -- Kopalnia złota (GOLD_MINE = 53, #1036, ADR 0148): najwyżej jedna, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 53) > 1 then
+    return 'bad_building';
+  end if;
+  -- Odlewnia złota (GOLD_FOUNDRY = 54, #1038): najwyżej jedna, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 54) > 1 then
+    return 'bad_building';
+  end if;
+  -- Szpital (HOSPITAL = 63, #642, ADR 0194): najwyżej jeden, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 63) > 1 then
+    return 'bad_building';
+  end if;
+  -- Śluza (SLUICE = 64, #1273, ADR 0196): najwyżej jedna, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 64) > 1 then
+    return 'bad_building';
+  end if;
+  -- Barbakan (BARBICAN = 65, #615, ADR 0200): najwyżej jeden, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 65) > 1 then
+    return 'bad_building';
+  end if;
+  -- Karczma (TAVERN = 70, #525, ADR 0242): najwyżej jedna, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 70) > 1 then
+    return 'bad_building';
+  end if;
+  -- Kantor (EXCHANGE = 55, #1040): najwyżej jeden, z placem budowy i ruiną
+  if (select count(*) from private.castle_levels(p_castle) b where b.kind = 55) > 1 then
+    return 'bad_building';
+  end if;
+  -- Tablica (NOTICE_BOARD = 45, #707): jedna, poziom 1 (bez placu budowy, bez poziomów)
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind = 45 and b.level <> 1)
+      or (select count(*) from private.castle_levels(p_castle) b where b.kind = 45) > 1 then
+    return 'bad_building';
+  end if;
+  select b.id, greatest(b.level, 1) into v_manor_id, v_manor
+  from private.castle_levels(p_castle) b where b.kind = 5 order by b.id limit 1;
+  v_manor := coalesce(v_manor, 1);
+  -- Limity obrony z poziomu Dworu (BuildConfig.DEFENSE_LIMITS), z placami budowy i ruinami: Bastion (#959) 2 na V.1 i o jeden
+  -- więcej na każdy poziom do V.5 (w epoce VI dalej 6, ADR 0182), Kazamata (#1085) tak samo od VI.1, a Reduta i Fort
+  -- zewnętrzny 1 na VI.1, 2 od VI.3 i 3 na VI.5, a Rawelin (#1256) tak samo w epoce V (1 na V.1, 2 od V.3, 3 od V.5,
+  -- w epoce VI dalej 3). Droga kryta (#1257) ma limit w kratkach, a każda kratka to osobny wpis: 6 na V.1 i o 2 więcej na
+  -- każdy poziom do V.5 (w epoce VI dalej 14). Sztab i Magazyn kazamatowy (#1086): po jednym, z placem budowy i ruiną; przed epoką rodzaju żadnego
+  if exists (select 1 from private.castle_levels(p_castle) b where b.kind in (52, 59, 60, 61, 66, 67, 68, 69)
+      group by b.kind
+      having count(*) > case
+        when b.kind = 52 then (case when v_manor >= 21 then 2 + (least(v_manor, 25) - 21) else 0 end)
+        when b.kind = 66 then (case when v_manor >= 21 then 1 + (least(v_manor, 25) - 21) / 2 else 0 end)
+        when b.kind = 67 then (case when v_manor >= 21 then 6 + 2 * (least(v_manor, 25) - 21) else 0 end)
+        when v_manor < 26 then 0
+        when b.kind in (68, 69) then 1
+        when b.kind = 59 then 2 + (least(v_manor, 30) - 26)
+        else 1 + (least(v_manor, 30) - 26) / 2 end) then
+    return 'bad_building';
+  end if;
+  if exists (select 1 from private.castle_levels(p_castle) b
+      where b.id is distinct from v_manor_id
+        -- budynki złota (`private.gold_building`: GOLD_MINE = 53, GOLD_FOUNDRY = 54, EXCHANGE = 55): GOLD_LEVELS_PER_AGE = 3
+        -- poziomy na epokę Dworu (3, 6, 9, 12, 15, 18)
+        and b.level > case when b.kind in (23, 33, 45, 47) then 1 when b.kind = 21 then v_keep
+          when private.gold_building(b.kind) then 3 * ((v_manor - 1) / 5 + 1) else v_manor end) then
+    return 'building_over_manor';
+  end if;
+  if v_manor >= 6 and not (jsonb_typeof(p_castle -> 'research' -> 'done') = 'array'
+      and (p_castle -> 'research' -> 'done') @> '["O1", "G1", "A7"]'::jsonb) then
+    return 'age_locked';
+  end if;
+  -- TRANSITION_TECHS II → III = ["G6"]
+  if v_manor >= 11 and not (jsonb_typeof(p_castle -> 'research' -> 'done') = 'array'
+      and (p_castle -> 'research' -> 'done') @> '["G6"]'::jsonb) then
+    return 'age_locked';
+  end if;
+  -- przejście III → IV: tu tylko A12 (ADR 0060); G32 (#1039) sprawdza `locked_new_building` tylko dla nowego przejścia
+  if v_manor >= 16 and not (jsonb_typeof(p_castle -> 'research' -> 'done') = 'array'
+      and (p_castle -> 'research' -> 'done') @> '["A12"]'::jsonb) then
+    return 'age_locked';
+  end if;
+  -- przejście IV → V: tu tylko O14 (ADR 0126); G33 (#1040) sprawdza `locked_new_building` tylko dla nowego przejścia
+  if v_manor >= 21 and not (jsonb_typeof(p_castle -> 'research' -> 'done') = 'array'
+      and (p_castle -> 'research' -> 'done') @> '["O14"]'::jsonb) then
+    return 'age_locked';
+  end if;
+  -- przejście V → VI: tu tylko O19 (ADR 0182); G15 sprawdza `locked_new_building` tylko dla nowego przejścia
+  if v_manor >= 26 and not (jsonb_typeof(p_castle -> 'research' -> 'done') = 'array'
+      and (p_castle -> 'research' -> 'done') @> '["O19"]'::jsonb) then
+    return 'age_locked';
+  end if;
+  -- miejsca kolejki za złoto (#447, ADR 0042): 0..MAX_EXTRA_SLOTS, a zleceń najwyżej
+  -- place budowy (`private.builders`) + MAX_WAITING + miejsca
+  if p_castle -> 'queue' ? 'extra_slots'
+      and private.json_int(p_castle -> 'queue' -> 'extra_slots', 0, 4) is null then
+    return 'bad_queue';
+  end if;
+  if jsonb_typeof(p_castle -> 'queue' -> 'orders') = 'array'
+      and jsonb_array_length(p_castle -> 'queue' -> 'orders') > private.builders(p_castle) + 3 + private.queue_extra_slots(p_castle) then
+    return 'queue_full';
+  end if;
+  return null;
+end;
+$$;
+revoke all on function private.castle_buildings_problem(jsonb) from public, anon, authenticated;

@@ -7,10 +7,10 @@ const MIGRATION := "res://supabase/migrations/20261124120000_building_sanity.sql
 ## Czasy budowy poziomów 1–15 (ciągła krzywa, #262, #104) ma najnowsza wersja `private.build_time_ms`.
 const BALANCE_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowsza tabela czasu poziomu 1 i lista umocnień w `private.build_time_ms` (od #1085 z obroną epoki VI) i `REQUIRED_TECH`.
-const MILL_MIGRATION := "res://supabase/migrations/20270613100000_casemate_store.sql"
+const MILL_MIGRATION := "res://supabase/migrations/20270629100000_tavern.sql"
 ## Najnowsze tabele Dworu i umocnień w `private.build_time_ms` (ADR 0123: jeden poziom na epokę; epoka V, ADR 0126;
 ## czasy ADR 0145, od #1085 w migracji obrony epoki VI).
-const MANOR_MIGRATION := "res://supabase/migrations/20270613100000_casemate_store.sql"
+const MANOR_MIGRATION := "res://supabase/migrations/20270629100000_tavern.sql"
 ## `private.locked_new_building` z przejściami epok (#1041: Bank z G15, Kantor z G33, Mennica z G32, G30–G33 przy nowych
 ## przejściach I → II, II → III, III → IV i IV → V).
 const TECH_MIGRATION := "res://supabase/migrations/20270613100000_casemate_store.sql"

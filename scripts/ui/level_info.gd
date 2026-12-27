@@ -22,6 +22,7 @@ const TRAPS_HEAD := "Pułapki"
 const QUEUE_HEAD := "Kolejka"
 const SPEED_HEAD := "Tempo"
 const MORALE_HEAD := "Morale"
+const COURAGE_HEAD := "Odwaga"
 const RANGE_HEAD := "Zasięg"
 const DAMAGE_HEAD := "Obrażenia"
 const COVER_HEAD := "Strzały"
@@ -167,6 +168,8 @@ static func _columns(kind: int, level: int, goods: Array[int], grid: BuildGrid, 
 			out.append([TRAPS_HEAD, Cell.new(str(TrapConfig.limit(level)))])
 		BuildingTypes.Kind.CHAPEL:
 			out.append([MORALE_HEAD, Cell.new("+%d" % BattleConfig.chapel_level_morale(level))])
+		BuildingTypes.Kind.TAVERN:
+			out.append([COURAGE_HEAD, Cell.new("%d s" % BattleConfig.tavern_courage_s(level))])
 		BuildingTypes.Kind.SCOUT_HOUSE:
 			out.append([RANGE_HEAD, Cell.new("+%d%%" % (ScoutConfig.LEVEL_PERCENT * (level - 1)))])
 		BuildingTypes.Kind.SIEGE_WORKSHOP:

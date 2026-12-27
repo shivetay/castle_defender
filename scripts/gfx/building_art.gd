@@ -1578,6 +1578,12 @@ static func _draw_prop(img: Image, kind: int, at: Vector2i, big: bool, size: Vec
 			HouseKit.stamp(img, at, ["Oa.aO", "cdddc", ".bdb.", ".bdb.", "cdddc", "Oa.aO"] as Array[String])
 			if big:
 				HouseKit.stamp(img, at + Vector2i(0, 8), ["dddd", "cccc", ".kl.", "klmk"] as Array[String])
+		BuildingTypes.Kind.TAVERN:
+			# stół z dwoma kuflami i beczka miodu przed Karczmą (#525), na wyższych poziomach druga beczka
+			HouseKit.stamp(img, at, ["ddddd", "dGdGd", "d4d4d", "aaaaa"] as Array[String])
+			HouseKit.stamp(img, at + Vector2i(0, 5), [".bb.", "bccb", "bccb", ".bb."] as Array[String])
+			if big:
+				HouseKit.stamp(img, at + Vector2i(1, 10), [".bb.", "bccb", ".bb."] as Array[String])
 		BuildingTypes.Kind.TAX_COLLECTOR:
 			# stół poborcy z okutą skrzynią na złoto i stosikami monet (#372), bez poziomów
 			HouseKit.stamp(img, at, ["ddddd", "dcGcd", "dbgbd", "ddddd"] as Array[String])
