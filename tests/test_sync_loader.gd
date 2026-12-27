@@ -213,3 +213,63 @@ func test_smith_icon_frames_differ_and_use_palette() -> bool:
 		frames.append(img.get_region(Rect2i(f * SmithIcon.W, 0, SmithIcon.W, SmithIcon.H)).get_data())
 	assert_true(frames[0] != frames[1] and frames[1] != frames[2], "klatki się różnią")
 	return true
+
+
+## Zasłona po Pomiń: bez limitu, dopóki liczy się bitwa, potem do odpowiedzi serwera albo REPLY_MAX_S.
+func test_battle_curtain_waits_for_result() -> bool:
+	var s := SyncCurtain.new()
+	s.finish_battle()
+	assert_true(not s.is_visible(), "bez pominiętej bitwy nic się nie dzieje")
+	s.start_battle()
+	s.on_castle_checked()
+	s.on_net_state(SupabaseClient.State.OFFLINE)
+	s.advance(SyncCurtain.STARTUP_MAX_S * 3.0)
+	assert_true(s.is_visible(), "stoi, dopóki liczy się bitwa")
+	s.await_reply()
+	s.advance(SyncCurtain.REPLY_MAX_S - 0.1)
+	assert_true(s.is_visible(), "czeka na odpowiedź serwera")
+	assert_true(s.advance(0.2), "bez odpowiedzi schodzi po limicie")
+	s.start_battle()
+	s.finish_battle()
+	s.advance(SyncCurtain.BATTLE_MIN_S - 0.1)
+	assert_true(s.is_visible(), "szybki wynik nie miga zasłoną")
+	assert_true(s.advance(0.2), "potem schodzi")
+	s.start_restore()
+	s.finish_battle()
+	assert_true(not s.advance(SyncCurtain.BATTLE_MIN_S), "wynik bitwy nie zdejmuje zasłony przywracania")
+	return true
+
+
+## Pojedynek: szarża, potem ciosy w kółko; teksty bitwy mieszczą się w ekranie w obu językach.
+func test_battle_curtain_duel_and_lines() -> bool:
+	var s := SyncCurtain.new()
+	s.start_battle()
+	assert_eq(s.line(), Lang.t(SyncCurtain.BATTLE_LINES[0]), "tekst bitwy")
+	assert_eq(s.duel_frame(), SyncCurtain.CHARGE[0], "najpierw szarża")
+	s.advance(SyncCurtain.DUEL_S * (SyncCurtain.CHARGE.size() + 0.5))
+	assert_eq(s.duel_frame(), SyncCurtain.BLOWS[0], "potem cios")
+	assert_true(SyncCurtain.DUEL_S * (SyncCurtain.CHARGE.size() + 1) < SyncCurtain.BATTLE_MIN_S, "cios pada przed końcem")
+	var before := Lang.locale
+	for locale: String in ["pl", "en"]:
+		Lang.locale = locale
+		for line in SyncCurtain.BATTLE_LINES:
+			assert_true(PixelFont.text_width(Lang.t(line)) <= 300, "mieści się: %s" % line)
+	Lang.locale = before
+	return true
+
+
+## Wzory rycerza mają równe wymiary i znane znaki, a atlas jest powtarzalny.
+func test_duel_icon_patterns() -> bool:
+	assert_eq(DuelIcon.BASE.size(), DuelIcon.LEGS_Y, "tułów kończy się nad nogami")
+	var parts: Array = [DuelIcon.BASE]
+	parts.append_array(DuelIcon.LEGS)
+	parts.append_array(DuelIcon.ARMS)
+	for part: Array in parts:
+		for row: String in part:
+			assert_eq(row.length(), DuelIcon.W, "szerokość wiersza")
+			for ch in row:
+				assert_true(ch == "." or DuelIcon.LEGEND.has(ch) or DuelIcon.TEAMS[0].has(ch), "znak %s" % ch)
+	for legs: Array in DuelIcon.LEGS:
+		assert_eq(legs.size(), DuelIcon.H - DuelIcon.LEGS_Y, "wysokość nóg")
+	assert_eq(DuelIcon.make_atlas().get_data(), DuelIcon.make_atlas().get_data(), "ten sam atlas")
+	return true

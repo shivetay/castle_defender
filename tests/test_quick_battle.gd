@@ -29,6 +29,17 @@ func _battle() -> Battle:
 			[[U.SHIELDBEARER, 3], [U.ARCHER, 3]], SPAWN, 42)
 
 
+## Pominięcie bitwy klatka po klatce, z budżetem na jeden krok, więc liczy się w wielu klatkach.
+func _skip(view: BattleView) -> void:
+	view.step_budget_us = 0
+	view.start_skip()
+	view._process(0.0)
+	var frames := 1
+	while view.battle.winner == Battle.Winner.NONE and frames < BattleConfig.time_limit_ticks():
+		view._process(0.0)
+		frames += 1
+
+
 ## Bitwa oglądana krok po kroku (jak BattleView z efektami) i ta sama bitwa pominięta po kilku sekundach
 ## kończą się tak samo: ten sam zwycięzca, tick, ocaleli i suma kontrolna.
 func test_skipped_battle_matches_watched() -> bool:
@@ -42,7 +53,7 @@ func test_skipped_battle_matches_watched() -> bool:
 	view.battle.record_fx = true
 	for i in 3 * BattleConfig.TICK_HZ:
 		view.battle.step()
-	view.finish_now()
+	_skip(view)
 	var quick := view.battle
 	assert_true(quick.winner != Battle.Winner.NONE, "pominięta bitwa ma zwycięzcę")
 	assert_eq(quick.winner, watched.winner, "ten sam zwycięzca")
@@ -55,13 +66,13 @@ func test_skipped_battle_matches_watched() -> bool:
 	return true
 
 
-## Skończonej bitwy nie da się pominąć drugi raz: finish_now niczego nie zmienia.
-func test_finish_now_on_finished_battle_is_noop() -> bool:
+## Skończonej bitwy nie da się pominąć drugi raz: start_skip niczego nie zmienia.
+func test_start_skip_on_finished_battle_is_noop() -> bool:
 	var view := BattleView.new()
 	view.battle = _battle()
-	view.finish_now()
+	_skip(view)
 	var tick := view.battle.tick
-	view.finish_now()
+	_skip(view)
 	assert_eq(view.battle.tick, tick, "tick bez zmian")
 	view.free()
 	return true

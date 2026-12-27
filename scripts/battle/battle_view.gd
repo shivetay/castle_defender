@@ -46,6 +46,8 @@ var effects := BattleEffects.new()
 ## doleciały, a pył opadł, zamiast zastygnąć na ostatniej klatce.
 var fx_tick := 0
 var _acc_us := 0
+## Pominięta bitwa (#260): reszta kroków liczy się bez efektów w kolejnych klatkach, pod zasłoną z pojedynkiem.
+var _skipping := false
 ## Budżet kroków (#1157): ile czasu zajęły już kroki w klatce obrazu `_budget_frame`.
 var step_budget_us := STEP_BUDGET_US
 var _budget_frame := -1
@@ -72,7 +74,7 @@ func show_tent(spawn: Vector2i, side: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if battle == null or not running:
+	if battle == null or not running or _skipping:
 		return
 	queue_redraw()  # także bez kroku: układ odznak odlicza SETTLE_FRAMES w rysowaniach
 	_acc_us += int(delta * 1000000.0) * speed
@@ -115,13 +117,30 @@ func _step_in_budget() -> bool:
 	return true
 
 
-## Szybka bitwa (#260): liczy resztę bitwy w tej klatce, bez efektów do pokazania. Wynik jest ten sam co po
+## Szybka bitwa (#260): od następnej klatki liczy resztę bitwy bez efektów do pokazania. Wynik jest ten sam co po
 ## obejrzeniu, bo kroki symulacji są te same; zmienia się tylko czas oglądania.
-func finish_now() -> void:
+func start_skip() -> void:
 	if battle == null or battle.winner != Battle.Winner.NONE:
 		return
 	battle.record_fx = false
-	battle.run()
+	_skipping = true
+
+
+func _process(_delta: float) -> void:
+	if _skipping:
+		skip_steps()
+
+
+## Kroki pominiętej bitwy w jednej klatce obrazu: najwyżej `step_budget_us`, żeby zasłona się ruszała, ale zawsze
+## co najmniej jeden. Po ostatnim kroku pokazuje stan końcowy.
+func skip_steps() -> void:
+	var start := Time.get_ticks_usec()
+	battle.step()
+	while battle.winner == Battle.Winner.NONE and Time.get_ticks_usec() - start < step_budget_us:
+		battle.step()
+	if battle.winner == Battle.Winner.NONE:
+		return
+	_skipping = false
 	battle.take_fx()
 	effects = BattleEffects.new()
 	fx_tick = battle.tick
