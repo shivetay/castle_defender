@@ -22,7 +22,9 @@ serwer pilnuje górną granicą `private.ruler_gold_left` ([[Ekonomia i złoto]]
    wyszarzony, a dotknięcie pokazuje tylko komunikat. Przewijanie ×2/×4 działa jak dotąd.
 3. **Natychmiast:** po potwierdzeniu klient liczy resztę bitwy (`BattleView.start_skip`, te same kroki
    symulacji) w kolejnych klatkach pod zasłoną z pojedynkiem konnych rycerzy (zmiana z 27.12.2026: liczenie w jednej
-   klatce wyglądało na zawieszenie gry). Zasłona stoi co najmniej 1,6 s, a w PvP do odpowiedzi serwera, najwyżej 10 s), a wynik, raport i łup idą zwykłą drogą. Złoto ubywa przy potwierdzeniu i nie wraca.
+   klatce wyglądało na zawieszenie gry). Zasłona stoi co najmniej 1,6 s, a w PvP do odpowiedzi serwera,
+   najwyżej 10 s. Wynik, raport i łup idą zwykłą drogą, a dźwięk wyniku gra, gdy zasłona zejdzie.
+   Złoto ubywa przy potwierdzeniu i nie wraca.
 4. **Gdzie nie ma:** w powtórce obrony, w samouczku (do końca prowadzenia) i w bitwie bez serwera (offline bitwa nic
    nie daje, a serwer nie zobaczyłby opłaty).
 5. **Flaga `quick`:** wynik szybkiej bitwy idzie z `"quick": true` (`finish_attack` i koniec fali w `pve_wave`). Serwer

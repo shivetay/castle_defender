@@ -3377,12 +3377,20 @@ func _finish_attack(b: Battle) -> void:
 	# wynik jest w oknie, więc pasek komunikatu go nie powtarza (review #194)
 	hud.message = ""
 	hud.overlay = true
-	SoundFx.notify()
+	_notify_result()
 	result_panel.show_result(result, got, fallen, unlock, _attack_scout_note, _healed,
 			Hud.general_kind_of(b, Battle.Side.ATTACKER), _tent, _wagons)
 	_tent = false
 	_wagons = 0
 	_save()
+
+
+## Dźwięk okna wyniku: pod zasłoną po Pomiń czeka, aż zejdzie, żeby nie wyprzedzał okna.
+func _notify_result() -> void:
+	if not sync_loader.visible:
+		SoundFx.notify()
+	elif not sync_loader.lifted.is_connected(SoundFx.notify):
+		sync_loader.lifted.connect(SoundFx.notify, CONNECT_ONE_SHOT)
 
 
 ## Linia odblokowania w oknie wyniku, gdy zdobytych jest już `beaten` zamków.
@@ -3557,7 +3565,7 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 		note = AttackFinish.error_note(error)
 	hud.message = ""
 	hud.overlay = true
-	SoundFx.notify()
+	_notify_result()
 	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed, _finish_general,
 			_finish_tent, _finish_wagons)
 	_save()

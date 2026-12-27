@@ -5,6 +5,9 @@ extends Node2D
 ## Kiedy się pokazuje i znika, decyduje SyncCurtain.
 ## Dopóki stoi, łapie każdy dotyk (stoi nad wszystkim, także nad onboardingiem).
 
+## Zasłona właśnie zeszła i widać grę.
+signal lifted
+
 ## Pozycje tekstów względem środka ekranu (całe piksele).
 ## Kowal w skali 2× (całkowitej, piksele zostają ostre), żeby był czytelny na telefonie.
 const ICON_SCALE := 2
@@ -67,10 +70,13 @@ func on_castle_checked() -> void:
 func _process(delta: float) -> void:
 	if not curtain.is_visible():
 		return
-	if curtain.advance(delta):
+	var done := curtain.advance(delta)
+	if done:
 		RenderingServer.set_default_clear_color(
 				ProjectSettings.get_setting("rendering/environment/defaults/default_clear_color") as Color)
 	_refresh()
+	if done:
+		lifted.emit()
 
 
 ## Pokazuje albo chowa zasłonę i przerysowuje ją tylko wtedy, gdy zmienił się tekst.

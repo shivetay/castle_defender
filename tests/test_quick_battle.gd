@@ -10,6 +10,38 @@ const SPAWN := Vector2i(32, 60)
 const MAIN := "res://scripts/main.gd"
 
 
+## Gra bez sceny: bitwa przez serwer, zapis i koniec bitwy tylko policzone, Pomiń idzie prawdziwym kodem.
+class Game:
+	extends "res://scripts/main.gd"
+	var saves := 0
+	func _save() -> void:
+		saves += 1
+	func _battle_online() -> bool:
+		return true
+
+
+func _game(gold: int) -> Game:
+	var game := Game.new()
+	game.hud = Hud.new()
+	game.sync_loader = SyncLoaderPanel.new()
+	game.result_panel = ResultPanel.new()
+	game.economy = Economy.new(0)
+	game.economy.amounts[EconomyConfig.Res.GOLD] = gold
+	game.pve_cleared = PveWaves.COUNT
+	game.battle_view = BattleView.new()
+	game.battle_view.battle = _battle()
+	return game
+
+
+func _free_game(game: Game) -> void:
+	if game.battle_view != null:
+		game.battle_view.free()
+	game.result_panel.free()
+	game.sync_loader.free()
+	game.hud.free()
+	game.free()
+
+
 ## Zamek z palisadą wokół Dworu i wieżą obok (jak w test_battle_effects).
 func _battle() -> Battle:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
@@ -245,4 +277,58 @@ func test_squad_row_fits_before_speed() -> bool:
 	assert_true(hud.shows_battle_squads(), "z oddziałami rząd")
 	assert_eq(Hud.target_at(rects[0].get_center(), VIEW, b.x, b.y, false, false, true), T.NONE, "rząd bez dotyku")
 	hud.free()
+	return true
+
+
+## Pomiń pobiera złoto raz i pokazuje pojedynek; drugie dotknięcie w trakcie liczenia nic nie robi.
+func test_skip_pays_once_and_shows_duel() -> bool:
+	var game := _game(BattleConfig.QUICK_BATTLE_GOLD * 2)
+	game._on_skip_pressed()
+	game._on_skip_pressed()
+	assert_eq(game.economy.amounts[EconomyConfig.Res.GOLD], BattleConfig.QUICK_BATTLE_GOLD, "jedna opłata")
+	assert_eq(game.saves, 1, "jeden zapis")
+	assert_true(game._quick, "wynik pójdzie z flagą quick")
+	assert_eq(game.sync_loader.curtain.mode, SyncCurtain.Mode.BATTLE, "pojedynek na ekranie")
+	assert_eq(game.battle_view.battle.winner, Battle.Winner.NONE, "bitwa liczy się dopiero w kolejnych klatkach")
+	_free_game(game)
+	return true
+
+
+func test_skip_without_gold_changes_nothing() -> bool:
+	var game := _game(BattleConfig.QUICK_BATTLE_GOLD - 1)
+	game._on_skip_pressed()
+	assert_eq(game.economy.amounts[EconomyConfig.Res.GOLD], BattleConfig.QUICK_BATTLE_GOLD - 1, "złoto zostaje")
+	assert_true(not game._quick and not game.sync_loader.curtain.is_visible(), "bitwa trwa dalej bez zasłony")
+	assert_eq(game.hud.message, Hud.skip_denied_text(), "powód")
+	_free_game(game)
+	return true
+
+
+## Odpowiedź o starym ataku nie odsłania liczonej bitwy, a odpowiedź o tym ataku zdejmuje zasłonę. Dźwięk wyniku gra
+## dopiero wtedy, gdy zasłona zejdzie.
+func test_reply_lifts_curtain_then_plays_sound() -> bool:
+	var before := SoundFx.current
+	var sound := SoundFx.new()
+	SoundFx.current = sound
+	var game := _game(BattleConfig.QUICK_BATTLE_GOLD)
+	var result := BattleResult.of(game.battle_view.battle)
+	game._on_skip_pressed()
+	game._finish_result = result
+	game._finish_resumed = true
+	game._on_player_attack_finished({}, ClientVersion.UPDATE_REQUIRED_ERROR)
+	game.sync_loader._process(SyncCurtain.BATTLE_MIN_S)
+	assert_true(game.sync_loader.visible, "stara odpowiedź nie zdejmuje zasłony")
+	game.battle_view.free()
+	game.battle_view = null
+	game.sync_loader.start_battle()
+	game._finish_result = result
+	game._on_player_attack_finished({}, ClientVersion.UPDATE_REQUIRED_ERROR)
+	game.sync_loader._process(SyncCurtain.BATTLE_MIN_S / 2.0)
+	assert_eq(sound.notifies, 0, "pod zasłoną cisza")
+	game.sync_loader._process(SyncCurtain.BATTLE_MIN_S)
+	assert_true(not game.sync_loader.visible, "zasłona zeszła")
+	assert_eq(sound.notifies, 1, "dźwięk razem z oknem wyniku")
+	SoundFx.current = before
+	sound.free()
+	_free_game(game)
 	return true
