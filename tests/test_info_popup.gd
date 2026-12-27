@@ -50,6 +50,11 @@ func test_army_info_explains_limit() -> bool:
 			"Plac łuczniczy i Masztalnia: %s" % text)
 	assert_true(text.contains("Masztalnia: +2 za poziom"), "ile daje poziom")
 	assert_true(text.contains("przebuduj Dwór") and text.contains("Kwatery"), "jak podnieść")
+	assert_true(not text.contains("rozliczenie strat"), "bez strat bez linii o rozliczeniu")
+	var squad := rec.add_squad(UnitTypes.Unit.AXE_WARRIOR, 10)
+	rec.apply_losses_held("atak", [squad] as Array[int], [4] as Array[int], 0)
+	text = " | ".join(InfoText.army(grid, rec))
+	assert_true(text.contains("Miejsca: 4 z 20 | Czeka na rozliczenie strat: 6"), "polegli czekają na serwer: %s" % text)
 	return true
 
 

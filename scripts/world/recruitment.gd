@@ -618,9 +618,19 @@ static func army_limit(grid: BuildGrid) -> int:
 	return limit
 
 
-## Wolne miejsca w armii (z jednostkami w szkoleniu).
+## Miejsca w armii zajęte przez poległych, których serwer jeszcze nie odjął (`held`), też bez jednostek spoza armii.
+func held_size() -> int:
+	var n := 0
+	for h in held:
+		if not UnitTypes.is_support(int(h["unit"])):
+			n += int(h["n"])
+	return n
+
+
+## Wolne miejsca w armii (z jednostkami w szkoleniu). Polegli czekający na serwer (#427) zajmują miejsca do
+## rozliczenia: zapis zamku wysyła ich jeszcze w oddziałach (server_data), a serwer liczy z nimi limit armii.
 func free_army(grid: BuildGrid) -> int:
-	return maxi(0, army_limit(grid) - army_size() - training_size())
+	return maxi(0, army_limit(grid) - army_size() - training_size() - held_size())
 
 
 ## Utrzymanie armii w żywności na godzinę: wyszkoleni i szkoleni (#214).
@@ -822,7 +832,8 @@ func check(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 		if tents_total() >= RecruitmentConfig.MAX_TENTS:
 			return Result.TENTS_FULL
 	elif free_army(grid) <= 0:
-		return Result.ARMY_FULL
+		# miejsca zwolnią się po rozliczeniu strat, więc to nie jest pełny limit
+		return Result.LOSSES_PENDING if army_size() + training_size() < army_limit(grid) else Result.ARMY_FULL
 	if UnitTypes.upkeep(unit) > free_upkeep(grid, research):
 		return Result.NO_UPKEEP
 	var res_cost := _resource_array(unit)

@@ -26,7 +26,7 @@ dwa razy.
    w kolejności `Recruitment.battle_ids` bez garnizonu Dworu.
 3. Telefon odejmuje poległych u siebie od razu, ale trzyma ich w `Recruitment.held` i w zapisie zamku wysyła ich
    jeszcze w oddziale (`Recruitment.server_data`), dopóki odpowiedź na zapis ich nie rozliczy. Miejsca poległych
-   w oddziale są zajęte do rozliczenia. Rozliczenie bez wpisu w `held` (przywrócony zamek, bitwa przerwana
+   w oddziale i w limicie całej armii (`Recruitment.free_army`) są zajęte do rozliczenia. Rozliczenie bez wpisu w `held` (przywrócony zamek, bitwa przerwana
    zamknięciem gry) odejmuje poległych z oddziału. Wpis nierozliczony przez dobę gra zapomina.
 4. Ocaleli: z wyniku workera (`enforce`, porzucony atak), w `shadow` z wyniku telefonu. Job `failed` w `enforce`
    bierze ocalałych z telefonu, a porzucony atak bez wyniku telefonu traci całą armię ataku.

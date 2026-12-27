@@ -712,6 +712,7 @@ Pojemność: Dwór %d; więcej mieści Magazyn,Capacity: Manor %d; a Storehouse 
 "W armii %s, w szkoleniu %s","In army %s, training %s"
 Miejsca: %d z %d,Slots: %d of %d
 Limit pełny: nikogo więcej nie wyszkolisz,Limit reached: you cannot train more
+Czeka na rozliczenie strat: %d,Awaiting loss settlement: %d
 Limit to suma:,The limit adds up:
 "- Dwór, %s: +%d","- Manor, %s: +%d"
 - Kwatery: brak,- Quarters: none
