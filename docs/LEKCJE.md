@@ -56,6 +56,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Kontrola zapisu zamku, która porównuje armię, towary albo surowce z poprzednim zapisem | Wyzwalacze działają po kolei według nazwy: sprawdź, czy wcześniejszy (np. `castles_army_losses`) nie zmienił już `new.data`. Wydatki licz z tego, co wysłał telefon. Test pgTAP łączy zmianę serwera (straty, łup) z wydatkiem gracza w jednym zapisie | L26 |
 | Edycja albo podgląd na zamku pod mgłą (plan ataku) | Budynek z siatki celu czytaj przez `AttackPlanner.seen_id` ze zwiadem, nie przez `target_id` ani `building_at`. Odpowiedź (stan, napis, ramka, podgląd) jest taka sama dla ukrytego budynku i pustej kratki; test przechodzi cały obszar mgły | L29 |
 | Kody z zapisu klienta (technologie, budynki, jednostki), także po usunięciu któregoś z drzewka | Każde miejsce zapisu, które trzyma kod, odrzuca nieznany: `done`, `active`, `active2`, kolejka. Test pgTAP wstawia zmyślony kod w każde z nich | L30 |
+| Miejsce albo zapas, który gra zwalnia przed rozliczeniem przez serwer (polegli w `held`) | Do rozliczenia liczy się jako zajęte w każdym limicie, który serwer sprawdza w zapisie: porównuj z tym, co wysyła `server_data`, nie ze stanem na ekranie. Test wypełnia limit w trakcie weryfikacji i sumuje wysłany zapis | L33 |
 
 ## Wpisy
 
@@ -498,3 +499,16 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Strażnik:** `supabase/tests/database/first_save_trim_test.sql` i `test_first_save_trimmed` w `tests/test_castle_sync.gd`.
   pgTAP nie był puszczony lokalnie (brak Postgresa), liczy go CI. Że bez poprawki zapis pada, potwierdzał usunięty test
   z `economy_growth_test.sql`.
+
+### L33: szkolenie w miejsce poległych przed weryfikacją ataku daje `army_over_limit` (27.12.2026, logi produkcji)
+
+- **Objaw:** zapis zamku odrzucony 46 s po szybkim ataku (147 jednostek, 36 ocalałych), 14 s przed końcem weryfikacji. Gra
+  wczytała zamek z serwera i cofnęła postęp od poprzedniego zapisu. Odrzuconego zapisu nie ma w logach, więc przyczynę
+  ustalono z kodu i czasów, nie z jego treści.
+- **Początek:** `33276048` (#428, od 0.7.0): polegli znikają z armii od razu, ale do serwera idą jeszcze w oddziałach.
+  `free_in_squad` liczył ich miejsca jako zajęte, a `free_army` nie, więc szkolenie do nowego oddziału przechodziło.
+- **Dlaczego przeszło:** testy strat sprawdzały wolne miejsca w oddziale, nie w całej armii, a `train_after_losses_test.sql`
+  zakłada, że straty już czekają w `castle_army_pending`. Przed końcem weryfikacji ich tam nie ma.
+- **Rodzeństwo:** `free_in_squad` i `tents_total` liczą `held` dobrze, a łączenie i dzielenie oddziałów czeka na rozliczenie.
+  Utrzymania w żywności zapis zamku nie sprawdza (tylko start ataku). Limit na serwerze zostaje bez zmian.
+- **Strażnik:** `test_unsettled_losses_keep_army_places` w `tests/test_recruitment.gd`, pada bez poprawki.

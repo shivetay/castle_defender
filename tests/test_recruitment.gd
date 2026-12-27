@@ -297,6 +297,42 @@ func test_free_army_counts_training() -> bool:
 	return true
 
 
+## Polegli czekający na serwer (`held`) zajmują miejsca w armii do rozliczenia, bo zapis zamku wysyła ich jeszcze
+## w oddziałach: szkolenie w ich miejsce w trakcie weryfikacji ataku dawało `army_over_limit` (LEKCJE, L33).
+func test_unsettled_losses_keep_army_places() -> bool:
+	var c := _castle()
+	var grid: BuildGrid = c["grid"]
+	var rec := Recruitment.new()
+	var limit := Recruitment.army_limit(grid)
+	var ids: Array[int] = []
+	var alive: Array[int] = []
+	while rec.army_size() < limit - 1:
+		ids.append(rec.add_squad(U.AXE_WARRIOR, mini(RecruitmentConfig.SQUAD_SIZE, limit - 1 - rec.army_size())))
+		alive.append(1)
+	rec.apply_losses_held("atak", ids, alive, T0)
+	var args := [c["range_a"], Recruitment.NEW_SQUAD, grid, c["e"], c["goods"], c["r"], 0, T0]
+	assert_eq(rec.free_army(grid), 1, "wolne tylko miejsce sprzed ataku")
+	assert_eq(rec.callv("start", [U.ARCHER] + args), Recruitment.Result.OK, "jedno wolne miejsce")
+	assert_eq(rec.callv("start", [U.ARCHER] + args), Recruitment.Result.LOSSES_PENDING, "miejsca poległych czekają na serwer")
+	var sent := Recruitment.server_data(rec.save_data())
+	var total := (sent["orders"] as Array).size()
+	for s: Variant in sent["squads"] as Array:
+		total += int((s as Array)[2])
+	assert_eq(total, limit, "zapis zamku mieści się w limicie serwera")
+	var applied: Array = []
+	for h in rec.held:
+		applied.append([h["attack"], h["squad"], h["n"]])
+	rec.settle_losses(applied)
+	assert_eq(rec.free_army(grid), limit - ids.size() - 1, "po rozliczeniu miejsca poległych są wolne")
+	assert_eq(rec.callv("start", [U.ARCHER] + args), Recruitment.Result.OK, "szkolenie znowu rusza")
+	# stracony namiot medyka nie zajmował miejsca w armii, więc i czekając go nie zajmuje
+	var tents := Recruitment.new()
+	var tent := tents.add_squad(U.MEDIC_TENT, 1)
+	tents.apply_losses_held("atak", [tent] as Array[int], [0] as Array[int], T0)
+	assert_eq(tents.free_army(grid), limit, "namiot poza limitem armii")
+	return true
+
+
 func test_empty_squad_disappears_with_its_building() -> bool:
 	var c := _castle()
 	var rec := Recruitment.new()
