@@ -15,9 +15,16 @@ func test_state_follows_research() -> bool:
 	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.ACTIVE, "badana A2 w toku")
 	r.jobs.clear()
 	r.done["A2"] = true
-	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.DONE, "zbadana A2")
+	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.LEVELING, "zbadana A2 ma dalsze poziomy w epoce I")
 	r.jobs = [Research.Job.new("A2", 0, 0, [] as Array[int])]
-	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.DONE, "kolejny poziom doktryny: kafelek dalej zbadany")
+	assert_eq(ResearchPanel.tile_state(r, "A2", 0), S.LEVELING, "kolejny poziom w toku: kafelek żółty")
+	r.jobs.clear()
+	var top := TechTree.max_level("A2", 1)
+	assert_true(top > 1, "A2 ma poziomy w epoce II")
+	r.levels["A2"] = top - 1
+	assert_eq(ResearchPanel.tile_state(r, "A2", 1), S.LEVELING, "poziom do zdobycia: kafelek żółty")
+	r.levels["A2"] = top
+	assert_eq(ResearchPanel.tile_state(r, "A2", 1), S.DONE, "najwyższy poziom epoki: kafelek zielony")
 	return true
 
 
@@ -38,7 +45,7 @@ func test_other_ruler_perk_is_locked() -> bool:
 
 
 func test_state_colors_differ() -> bool:
-	var states: Array[int] = [S.DONE, S.ACTIVE, S.AVAILABLE, S.LOCKED]
+	var states: Array[int] = [S.DONE, S.LEVELING, S.ACTIVE, S.AVAILABLE, S.LOCKED]
 	for a in states:
 		for b in states:
 			if a < b:

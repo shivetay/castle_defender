@@ -3,6 +3,7 @@ extends Node2D
 ## Ekran drzewka badań (#12) na całą mapę, między górnym a dolnym paskiem HUD.
 ## U góry zakładki gałęzi (Atak, Obrona, Gospodarka, Użyteczne, Specjalne), pod nimi kafelki technologii
 ## z kodem. Kafelek pokazuje stan (TileState, #356): zbadana ma zielony kafelek z ptaszkiem w lewym rogu,
+## zbadana z poziomami do zdobycia w tej epoce żółty (z klepsydrą, gdy kolejny poziom się bada),
 ## dostępna jest wypukła jak przycisk, w toku ma złoty napis, a niedostępna (brak wymaganej technologii,
 ## budynku badań gałęzi z #165 albo późniejsza epoka) jest ciemna i płaska z przygaszonym napisem;
 ## wykluczona perkiem innego władcy ma dodatkowo kłódkę. Technologia kluczowa ★ ma czerwony znacznik
@@ -34,7 +35,7 @@ signal closed
 
 enum Target { NONE = -1, CLOSE = 1, START = 2, BUY = 3, TAB = 100, AGE_TAB = 150, TILE = 200, DOCTRINE = 300 }
 ## Stan kafelka technologii (#356), od niego zależy wygląd.
-enum TileState { DONE, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
+enum TileState { DONE, LEVELING, ACTIVE, AVAILABLE, LOCKED, PERK_LOCKED }
 
 const TAB_Y := Hud.BAR_H + 3
 const TAB_H := 14
@@ -591,30 +592,33 @@ static func with_queue(r: Research, text: String) -> String:
 
 
 ## Kafelek technologii w ramce epoki (#673). Stan widać po kształcie i znaczku, nie tylko po kolorze: zbadana
-## zielona z ptaszkiem, w toku z klepsydrą i złotym kodem, dostępna wypukła, niedostępna płaska i ciemna
+## zielona z ptaszkiem, z poziomami do zdobycia żółta z ciemnym kodem, w toku z klepsydrą i złotym kodem,
+## dostępna wypukła, niedostępna płaska i ciemna
 ## z kłódką (wykluczona perkiem innego władcy: kłódka w kolorze blokady). Kluczowa ★ ma czerwony znacznik.
 func _draw_tile(r: Rect2, code: String, active: bool, frame: Color) -> void:
 	var state := tile_state(research, code, age, grid)
 	var locked := state == TileState.LOCKED or state == TileState.PERK_LOCKED
 	PixelUi.frame(self, r, PixelUi.theme_age, active, locked and not active)
-	if state == TileState.DONE:
+	var known := state == TileState.DONE or state == TileState.LEVELING
+	if known:
 		draw_rect(r.grow(-2), state_color(state, active))
 	var col := tile_text_color(state, active)
-	if research.is_planned(code):
-		# kolejny poziom zbadanej doktryny: kafelek zostaje zielony, napis złoty jak w toku
-		col = Palette.THATCH[2]
-	if state == TileState.DONE:
-		_draw_mark(r.position + Vector2(1, 1), CHECK_MARK, Palette.VALID)
-		# kolejne poziomy doktryny: znaczek za każdy poziom ponad pierwszy w lewym dolnym rogu
+	if known:
+		var mark_col := Palette.VALID if state == TileState.DONE else Palette.SHADOW
+		if state == TileState.DONE:
+			_draw_mark(r.position + Vector2(1, 1), CHECK_MARK, mark_col)
+		elif research.is_planned(code):
+			_draw_mark(r.position + Vector2(1, 1), BUSY_MARK, mark_col)
+		# kolejne poziomy: znaczek za każdy poziom ponad pierwszy w lewym dolnym rogu
 		for i in research.level(code) - 1:
-			draw_rect(Rect2(r.position.x + 2 + 3 * i, r.end.y - 4, 2, 2), Palette.VALID)
+			draw_rect(Rect2(r.position.x + 2 + 3 * i, r.end.y - 4, 2, 2), mark_col)
 	elif state == TileState.ACTIVE:
 		_draw_mark(r.position + Vector2(1, 1), BUSY_MARK, Palette.THATCH[2])
 	elif locked:
 		_draw_mark(Vector2(r.end.x - 4, r.end.y - 4), LOCK_MARK,
 				Palette.LOCKED[1] if state == TileState.PERK_LOCKED else Palette.WOOD[3])
 	var label := code
-	if code == CastleDoctrine.TECH and state == TileState.DONE and doctrine != null \
+	if code == CastleDoctrine.TECH and known and doctrine != null \
 			and CastleDoctrine.is_known(doctrine.active):
 		label = Lang.short(CastleDoctrine.SHORT_NAMES[doctrine.active])  # aktywna doktryna (#107)
 	PixelFont.draw_centered(self, r, label, col)
@@ -641,12 +645,13 @@ func _draw_mark(at: Vector2, rows: Array[String], col: Color) -> void:
 				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), col)
 
 
-## Stan kafelka technologii `code`: zbadana (też w trakcie kolejnego poziomu doktryny), w toku,
+## Stan kafelka technologii `code`: zbadana do końca, zbadana z poziomami do zdobycia w tej epoce
+## (także gdy kolejny poziom się bada albo czeka), w toku,
 ## wykluczona perkiem innego władcy, niedostępna (późniejsza epoka, brak wymagań albo budynku badań)
 ## albo dostępna.
 static func tile_state(r: Research, code: String, current_age: int, grid: BuildGrid = null) -> TileState:
 	if r.is_done(code):
-		return TileState.DONE
+		return TileState.LEVELING if r.is_planned(code) or can_research_more(r, code, current_age) else TileState.DONE
 	if r.is_planned(code):
 		return TileState.ACTIVE
 	if RulerPerks.is_locked(code, r.done, r.active_perk()):
@@ -700,24 +705,28 @@ static func tile_color(done: bool, active: bool) -> Color:
 	return state_color(TileState.DONE if done else TileState.AVAILABLE, active)
 
 
-## Tło kafelka technologii w stanie `state`: zbadana zielona (trawa), dostępna i w toku drewniana jak przycisk,
+## Tło kafelka technologii w stanie `state`: zbadana zielona (trawa), z poziomami do zdobycia
+## żółta (strzecha), dostępna i w toku drewniana jak przycisk,
 ## niedostępna ciemna i płaska; zaznaczony kafelek jest jaśniejszy.
 static func state_color(state: TileState, active: bool) -> Color:
 	match state:
 		TileState.DONE:
 			return Palette.GRASS[2] if active else Palette.GRASS[0]
+		TileState.LEVELING:
+			return Palette.THATCH[2] if active else Palette.THATCH[1]
 		TileState.LOCKED, TileState.PERK_LOCKED:
 			return Palette.WOOD[1] if active else Palette.WOOD[0]
 	return Palette.WOOD[2] if active else Palette.WOOD[1]
 
 
 ## Kolor kodu na kafelku: w toku złoty, niedostępna przygaszona, ale czytelna (na jaśniejszym tle
-## zaznaczenia jaśniejsza), reszta kremowa. Zbadana doktryna w trakcie kolejnego poziomu ma stan DONE,
-## więc złoto dostaje dopiero przy rysowaniu (_draw_tile).
+## zaznaczenia jaśniejsza), na żółtym tle poziomów do zdobycia ciemna, reszta kremowa.
 static func tile_text_color(state: TileState, active: bool) -> Color:
 	match state:
 		TileState.ACTIVE:
 			return Palette.THATCH[2]
+		TileState.LEVELING:
+			return Palette.SHADOW
 		TileState.LOCKED, TileState.PERK_LOCKED:
 			return Palette.WOOD[3] if active else Palette.WOOD[2]
 	return Palette.INK
