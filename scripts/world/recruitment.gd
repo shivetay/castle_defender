@@ -81,6 +81,9 @@ var legacy := LegacyUnits.new()
 ## (SiegeUpkeep.parse_unpaid). Nie idą do ataku; liczą się najpierw jako machiny z garnizonu. Zostaje w zapisie
 ## lokalnym (bitwa z botem bez sieci), ale nie idzie do `castles.data` (server_data).
 var siege_unpaid: Dictionary = {}
+## Do kiedy trwa premia za zaopatrzenie armii (#1376, ArmySupply), w czasie telefonu; liczona z `castles.supply_left_ms`.
+## Tylko w zapisie na telefonie, jak siege_unpaid.
+var supplied_until_ms := 0
 
 
 ## Zakłada oddział z `count` wyszkolonymi jednostkami i zwraca jego id.
@@ -472,6 +475,8 @@ static func server_data(d: Dictionary) -> Dictionary:
 	out.erase("held")
 	# nieopłacone machiny (#535) pisze tylko serwer, w osobnej kolumnie
 	out.erase("siege_unpaid")
+	# koniec premii za zaopatrzenie (#1376) też zna serwer
+	out.erase("supplied_until_ms")
 	if not raw is Array or (raw as Array).is_empty() or not out.get("squads") is Array:
 		return out
 	var squad_list := out["squads"] as Array
@@ -768,7 +773,9 @@ func start(unit: int, building_id: int, squad_id: int, grid: BuildGrid, economy:
 	o.unit = unit
 	o.building_id = building_id
 	o.squad_id = squad_id
-	o.duration_ms = Rulers.train_ms(RecruitmentConfig.supplied_ms(RecruitmentConfig.train_ms(unit, level), research), ruler)
+	o.duration_ms = ArmySupply.train_ms(Rulers.train_ms(
+			RecruitmentConfig.supplied_ms(RecruitmentConfig.train_ms(unit, level), research), ruler),
+			ArmySupply.active(goods, self, now_ms))
 	o.start_ms = now_ms if queue_of(building_id).is_empty() else -1
 	orders.append(o)
 	last_building = building_id
@@ -907,7 +914,7 @@ func save_data() -> Dictionary:
 	for unit: int in siege_unpaid:
 		unpaid[str(unit)] = int(siege_unpaid[unit])
 	return {"squads": squad_list, "next_squad": _next_squad, "orders": list, "held": held_list,
-			"siege_unpaid": unpaid}
+			"siege_unpaid": unpaid, "supplied_until_ms": supplied_until_ms}
 
 
 ## Wczytuje stan z save_data(). Złe oddziały i zlecenia budynków, których nie ma w siatce,
@@ -920,6 +927,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	orders.clear()
 	held.clear()
 	siege_unpaid = SiegeUpkeep.parse_unpaid(d.get("siege_unpaid", {}))
+	supplied_until_ms = clampi(int(d.get("supplied_until_ms", 0)), 0, now_ms + ArmySupply.DAY_MS)
 	_next_squad = 1
 	for entry: Variant in d.get("squads", []) as Array:
 		var e := entry as Array

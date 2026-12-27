@@ -274,6 +274,8 @@ Kontrminy (#1263, [[ADR/0220-kontrminy-zadanie-obrony|ADR 0220]], tymczasowe): O
 
 Petardier (#1262, [[ADR/0217-petardier-petarda-na-brame|ADR 0217]], tymczasowe): 15 żywności, 5 żelaza, 4 prochu, 60 s, utrzymanie 2 Ży/h. Petarda 600 w bramę albo Barbakan: Brama V.1 pada po ok. 12, z Broną po ok. 18, V.5 po ok. 16.
 
+Zaopatrzenie armii (#1376, [[ADR/0243-zaopatrzenie-armii-z-nadwyzek|ADR 0243]], tymczasowe, `army_supply.gd`): od epoki II na dobę 50% kosztu szkolenia armii w towarach, bez koni i machin; nietykalne 300 sztuk każdego towaru; przy średnim pokryciu co najmniej 50% szkolenie trwa 90% czasu przez 24 h.
+
 Inżynieria epoki VI (#1090, [[ADR/0235-minier-i-pontonier-mina-i-most|ADR 0235]], tymczasowe): Minier 20 żywności, 5 żelaza, 10 prochu; Pontonier 20 żywności, 40 drewna, 2 liny; oba 100 s i 2 Ży/h, bez złota. Mina 2000: Ostrokół VI.1 (4860 HP) pada po 3, Wał VI.1 (7290) po 4, Bastion VI.1 (17 010) po ok. 9, Kazamata VI.1 (19 440) po ok. 10. Most: 20 s na kratkę Fosy zalewowej.
 
 ### 1.12 Tempo epok (#1025, ADR 0145, tymczasowe)
