@@ -43,6 +43,9 @@ const BUTTON_GAP := 4
 ## Namiot medyka po ataku (#642): po wygranym wraca, po przegranym przepada.
 const TENT_BACK := "Namiot medyka wrócił z armią"
 const TENT_LOST := "Namiot medyka przepadł"
+## Wozy wyprawy (#1377), z liczbą.
+const WAGONS_BACK := "Wozy wróciły: %d"
+const WAGONS_LOST := "Wozy przepadły: %d"
 const BUTTON := Vector2(64, 16)
 const BOTTOM_PAD := 6
 ## Medalion generała (#597): od lewego marginesu na wysokości wyniku, a za nim odstęp do wyniku i paska.
@@ -74,6 +77,8 @@ var fallen := 0
 var healed := 0
 ## Z atakiem pojechał namiot medyka (#642): osobny wiersz, czy wrócił.
 var tent := false
+## Ile wozów pojechało z atakiem (#1377): po wygranej wróciły, po przegranej przepadły.
+var wagons := 0
 ## Generał strony gracza (Generals.Kind) z portretem w rogu okna (#597) albo -1.
 var general := -1
 ## Np. „Odblokowany: 2. Bobrowa Wola”; pusty, gdy nic się nie odblokowało.
@@ -93,13 +98,15 @@ var _pressed := false
 
 
 func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String, scout: String = "",
-		healed_count: int = 0, general_kind: int = -1, with_tent: bool = false) -> void:
+		healed_count: int = 0, general_kind: int = -1, with_tent: bool = false,
+		wagon_count: int = 0) -> void:
 	result = r
 	general = general_kind
 	got = gained
 	fallen = fallen_count
 	healed = healed_count
 	tent = with_tent
+	wagons = wagon_count
 	unlock_text = unlock
 	scout_text = scout
 	killed = r.defenders_killed
@@ -203,7 +210,7 @@ static func goal_rect(p: Rect2, i: int) -> Rect2:
 ## jednostki (`lost_count`, #992) w kolejnym; puste wiersze znikają.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
 		as_defender: bool = false, scout: String = "", healed_count: int = 0, killed_count: int = 0,
-		lost_count: int = 0, with_tent: bool = false) -> Array:
+		lost_count: int = 0, with_tent: bool = false, wagon_count: int = 0) -> Array:
 	var out: Array = []
 	if not scout.is_empty():
 		out.append([PixelIcons.ACTION_SCOUT, [[scout, Palette.THATCH[2]]]])
@@ -217,8 +224,14 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 		losses.append([Lang.t("Ranni wrócili: %d") % healed_count, Palette.VALID])
 	if not losses.is_empty():
 		out.append([-1, losses])
+	var fate: Color = Palette.VALID if r.won else Palette.ACCENT
+	var train: Array = []
 	if with_tent:
-		out.append([-1, [[Lang.t(TENT_BACK) if r.won else Lang.t(TENT_LOST), Palette.VALID if r.won else Palette.ACCENT]]])
+		train.append([Lang.t(TENT_BACK) if r.won else Lang.t(TENT_LOST), fate])
+	if wagon_count > 0:
+		train.append([Lang.t(WAGONS_BACK if r.won else WAGONS_LOST) % wagon_count, fate])
+	if not train.is_empty():
+		out.append([-1, train])
 	if killed_count > 0 or lost_count > 0:
 		out.append([-1, [[Lang.t("Zabici wrogowie: %d") % killed_count, Palette.VALID],
 				[Lang.t("Stracone jednostki: %d") % lost_count, Palette.ACCENT]]])
@@ -285,7 +298,7 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	var age := PixelUi.theme_age
-	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost, tent)
+	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost, tent, wagons)
 	var p := panel_rect(view, report.size())
 	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
 	PixelUi.popup(self, view, p, title(result, defender),
@@ -315,7 +328,7 @@ func _draw() -> void:
 
 func _line_count() -> int:
 	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost,
-			tent).size()
+			tent, wagons).size()
 
 
 ## Pasek zniszczeń: wklęsła ramka, wypełnienie w kolorze proporca (u obrońcy czerwone) i procent na środku.

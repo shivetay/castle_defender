@@ -264,12 +264,13 @@ static func doctrine_from(v: Variant) -> int:
 
 
 ## Wynik skończonej bitwy z łupem z kopii zapasów (z kopii zamku także Bank obrońcy, #1041, i ochrona zapasów, ADR 0233), przyciętym
-## do capacity ocalałych (jak `end_attack`).
-func result_of(b: Battle) -> BattleResult:
+## do capacity ocalałych i `wagons` wozów wyprawy (#1377), jak `end_attack`.
+func result_of(b: Battle, wagons: int = 0) -> BattleResult:
 	var r := BattleResult.of(b)
 	r.compute_player_loot(stash, attacker_ruler_perk, attacker_doctrine, attacker_ruler, GoldMine.has_bank(target.grid),
 			BattleResult.protected_percent(target.grid, research))
-	r.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))  # rezerwy spoza bitwy nie (#691)
+	# rezerwy spoza bitwy nie (#691)
+	r.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)) + BattleResult.wagon_capacity(wagons))
 	return r
 
 

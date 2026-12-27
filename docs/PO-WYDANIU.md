@@ -414,6 +414,10 @@ bez pasa i źle odtwarza obrony przed atakami z nowej. PR z mapą scal dopiero p
 „Przygotuj wydanie” (`minor`): do podbicia wersji ataki w buildach z `main` nie działają na pasie. Niższej wersji z mapą
 nie przepuści `tools/version.py`.
 
+Wozy w wyprawie (ADR 0245): migracja `expedition_wagons` i funkcja `start_attack` muszą być na produkcji przed wydaniem 0.31.0.
+Dopóki `min_code` jest niższe niż 3100, zmieniony klient może podać starszą wersję i wysłać wozy jako oddział, z pominięciem
+limitu i straty wszystkich wozów. Zamyka to `min_code` = 3100 z mapy 72×72 (wyżej).
+
 Gra pyta o progi przy starcie i po powrocie z tła (najwyżej co godzinę), a Edge Functions trzymają
 minimum w pamięci do minuty.
 

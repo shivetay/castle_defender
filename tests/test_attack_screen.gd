@@ -266,7 +266,6 @@ func test_manoeuvres_follow_units() -> bool:
 		assert_eq(AttackPlan.unit_can(M.FRONTAL, u), u != U.WAGON, "%d: szturm dla każdego poza Wozem" % u)
 		assert_eq(AttackPlan.unit_can(M.CONVOY, u), u == U.WAGON, "%d: Tabor tylko dla Wozu" % u)
 	assert_eq(AttackPlan.missing(M.CONVOY, -1, 0), "tylko Wóz", "Tabor bez znanej jednostki niedostępny")
-	assert_eq(AttackPlanner.next_manoeuvre(M.CONVOY, 0, null, U.WAGON), M.CONVOY, "Wóz: tylko Tabor")
 	assert_eq(AttackPlanner.next_manoeuvre(M.FRONTAL, 0, null, U.PEASANT), M.FLANK, "Kmieć: po szturmie oskrzydlenie")
 	assert_eq(AttackPlan.missing(M.RANGED, U.PEASANT, 0), "tylko strzelcy", "powód: jednostka")
 	assert_eq(AttackPlan.missing(M.RANGED, U.ARCHER, 0), "", "Łucznik: dostępny")
@@ -298,8 +297,7 @@ func test_manoeuvre_picker() -> bool:
 				if m != AttackPanel.MORE:
 					seen.append(m)
 		assert_eq(seen, all, "%d: każdy manewr na którejś stronie" % u)
-	assert_eq(AttackPanel.pick_list(U.WAGON), [M.CONVOY] as Array[int], "Wóz: sam Tabor")
-	assert_true(not AttackPanel.pick_list(U.PEASANT).has(M.CONVOY), "inni bez Taboru")
+	assert_true(not AttackPanel.pick_list(U.PEASANT).has(M.CONVOY), "bez Taboru")
 	for i in AttackPanel.PICK_ROWS:
 		var row := AttackPanel.pick_rect(right, left, i)
 		assert_true(row.size.y >= 12, "%d: cel dotyku 12 px" % i)

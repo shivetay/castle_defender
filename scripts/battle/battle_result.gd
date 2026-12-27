@@ -219,8 +219,8 @@ static func carry_capacity(army: Array, alive: Array[int]) -> int:
 	return total
 
 
-## Capacity łupu armii `army` [rodzaj, liczba], gdy wszyscy wrócą (plan ataku, #235): górna granica
-## tego, co policzy carry_capacity po bitwie.
+## Capacity łupu armii `army` [rodzaj, liczba], gdy wszyscy wrócą (Skład wyprawy i plan ataku, #235): górna granica
+## tego, co policzy carry_capacity po bitwie, bez wozów (wagon_capacity).
 static func army_capacity(army: Array) -> int:
 	var alive: Array[int] = []
 	for sq: Array in army:
@@ -228,13 +228,15 @@ static func army_capacity(army: Array) -> int:
 	return carry_capacity(army, alive)
 
 
-## Ile z capacity armii `army` dają Wozy (#235).
-static func wagon_capacity(army: Array) -> int:
-	var total := 0
-	for sq: Array in army:
-		if int(sq[0]) == UnitTypes.Unit.WAGON:
-			total += maxi(0, int(sq[1])) * UnitTypes.carry(UnitTypes.Unit.WAGON)
-	return total
+## Ile dokłada `n` wozów dołączonych do wyprawy (#1377). Po wygranej wracają wszystkie, a po przegranej łupu nie ma.
+static func wagon_capacity(n: int) -> int:
+	return maxi(0, n) * UnitTypes.carry(UnitTypes.Unit.WAGON)
+
+
+## Szacowany łup wyprawy, np. „Łup 150 (+100)”: armia `army` i `wagons` wozów, a w nawiasie same wozy.
+static func capacity_text(army: Array, wagons: int) -> String:
+	var extra := wagon_capacity(wagons)
+	return Lang.t("Łup %d") % (army_capacity(army) + extra) + (" (+%d)" % extra if extra > 0 else "")
 
 
 ## Przycina łup do `capacity`: przy nadmiarze każdy surowiec maleje w tej samej proporcji (w dół,
