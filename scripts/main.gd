@@ -2317,7 +2317,7 @@ func _on_skip_denied() -> void:
 
 
 ## Szybka bitwa (#260): złoto ubywa od razu (bez zwrotu, wynik jest ten sam co po obejrzeniu), reszta bitwy
-## liczy się w tej klatce, a wynik idzie zwykłą drogą z flagą `quick`.
+## liczy się w kolejnych klatkach pod zasłoną z pojedynkiem rycerzy, a wynik idzie zwykłą drogą z flagą `quick`.
 func _on_skip_pressed() -> void:
 	_update_skip()
 	if not hud.skip_shown:
@@ -2329,8 +2329,8 @@ func _on_skip_pressed() -> void:
 	_quick = true
 	hud.skip_shown = false
 	_save()
-	battle_view.finish_now()
-	_update_battle()
+	battle_view.start_skip()
+	sync_loader.start_battle()
 
 
 ## Tempo bitwy: 1 → 2 → 4 → 1.
@@ -2401,6 +2401,7 @@ func _update_battle() -> void:
 	if _attacking:
 		_finish_attack(b)
 		return
+	sync_loader.finish_battle()
 	# polegli znikają z armii, ocalali (także wycofani) wracają do swoich oddziałów (#164), a z nimi ranni (#108)
 	var survivors := recruitment.with_trained(_battle_ids, _battle_army, b.survivors(Battle.Side.DEFENDER))
 	var alive := recruitment.with_wounded(_battle_ids, survivors, research.wounded_percent(grid))
@@ -3332,6 +3333,7 @@ func _finish_attack(b: Battle) -> void:
 	if _player != null:
 		_finish_player_attack(b)
 		return
+	sync_loader.finish_battle()
 	var army := _battle_army  # skład z chwili startu bitwy, przed stratami
 	var alive := b.survivors(Battle.Side.ATTACKER)
 	var won := b.winner == Battle.Winner.ATTACKER
@@ -3485,6 +3487,7 @@ func _finish_player_attack(b: Battle) -> void:
 	_leave_player()
 	hud.overlay = true
 	_save()
+	sync_loader.await_reply()  # pominięta bitwa: pojedynek stoi do odpowiedzi serwera
 	_send_finish()
 
 
@@ -3509,6 +3512,8 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 		hud.message = Lang.t("Goniec zawrócił, ślę wynik ponownie...")
 		get_tree().create_timer(AttackFinish.RETRY_S).timeout.connect(_send_finish)
 		return
+	if battle_view == null:  # spóźniona odpowiedź o starym ataku nie odsłania liczonej właśnie bitwy
+		sync_loader.finish_battle()
 	var r := _finish_result
 	var body := _finish_body
 	var resumed := _finish_resumed

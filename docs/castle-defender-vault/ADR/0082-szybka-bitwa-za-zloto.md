@@ -20,8 +20,9 @@ serwer pilnuje górną granicą `private.ruler_gold_left` ([[Ekonomia i złoto]]
 2. **UI:** przycisk „Pomiń” na pasku bitwy pod „Tempo ×N”, czynny przez całą bitwę. Pierwsze dotknięcie zmienia napis na
    „5 zł?” i pyta na pasku. Dopiero drugie dotknięcie pobiera złoto i kończy bitwę. Przy braku złota przycisk jest
    wyszarzony, a dotknięcie pokazuje tylko komunikat. Przewijanie ×2/×4 działa jak dotąd.
-3. **Natychmiast:** po potwierdzeniu klient liczy resztę bitwy w jednej klatce (`BattleView.finish_now`, te same kroki
-   symulacji), a wynik, raport i łup idą zwykłą drogą. Złoto ubywa przy potwierdzeniu i nie wraca.
+3. **Natychmiast:** po potwierdzeniu klient liczy resztę bitwy (`BattleView.start_skip`, te same kroki
+   symulacji) w kolejnych klatkach pod zasłoną z pojedynkiem konnych rycerzy (zmiana z 27.12.2026: liczenie w jednej
+   klatce wyglądało na zawieszenie gry). Zasłona stoi co najmniej 1,6 s, a w PvP do odpowiedzi serwera, najwyżej 10 s), a wynik, raport i łup idą zwykłą drogą. Złoto ubywa przy potwierdzeniu i nie wraca.
 4. **Gdzie nie ma:** w powtórce obrony, w samouczku (do końca prowadzenia) i w bitwie bez serwera (offline bitwa nic
    nie daje, a serwer nie zobaczyłby opłaty).
 5. **Flaga `quick`:** wynik szybkiej bitwy idzie z `"quick": true` (`finish_attack` i koniec fali w `pve_wave`). Serwer
@@ -50,13 +51,13 @@ serwer pilnuje górną granicą `private.ruler_gold_left` ([[Ekonomia i złoto]]
 ## Konsekwencje
 
 - Gra: nowy, mały wydatek złota. Wynik, łup, gwiazdki i ranking się nie zmieniają.
-- Kod: przycisk `Hud.Target.SKIP`, `BattleView.finish_now`, pole `quick` w `AttackFinish.request` i
+- Kod: przycisk `Hud.Target.SKIP`, `BattleView.start_skip`, pole `quick` w `AttackFinish.request` i
   `WaveReport.finish_request`, opóźnione wysłanie szybkiej fali (`quick_wave_wait_ms`).
 - Serwer: migracja `*_quick_battle.sql` (kolumny `quick`, funkcje `mark_quick_attack` i `mark_quick_wave` tylko dla
   service_role, nowa `ruler_gold_left`, reguła czasu w `submit_verification`) i testy pgTAP. Edge Functions
   `finish_attack` i `pve_wave` przyjmują `quick`.
 - Dane graczy: jedna flaga przy ataku i przebiegu fali, kasowana z nimi (retencja ataków, usunięcie konta).
-- Na telefonie zostaje do sprawdzenia, jak długo liczy się reszta bitwy w jednej klatce (najwyżej 5400 kroków).
+- Na telefonie zostaje do sprawdzenia, jak długo liczy się reszta bitwy pod zasłoną (najwyżej 5400 kroków).
 
 ## Dotknięte notatki
 

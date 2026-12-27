@@ -25,6 +25,7 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `kind_highlight.gd` | Podświetlenie wszystkich budynków jednego rodzaju na przyciemnionej mapie (#1224) |
 | `pixel_font.gd` / `pixel_icons.gd` | Font 8 px i ikony UI (skróty surowców w tekście rysują się ikonami; ikony sklepu 12×12 `SHOP_ICONS` z eksportem dla panelu admina do `tools/shop_icons.json`, ADR 0066) |
 | `smith_icon.gd` | Animowany kowal przy kowadle 22×16 (3 klatki) na zasłonie ładowania (#316) |
+| `duel_icon.gd` | Pojedynek dwóch konnych rycerzy, każdy 30×27 (3 układy nóg × 3 ręki), na zasłonie po Pomiń |
 | `brand_icons.gd` | Ikony 9×9 Google i Discord (kolory z `Palette.BRAND`) pod „Graj” na ekranie tytułowym (#657) |
 
 Determinizm faktury: `PixelCanvas.hash2()`, nie `randf()` bez seeda.
