@@ -118,6 +118,10 @@ static func army(grid: BuildGrid, recruitment: Recruitment, research: Research =
 	out.append(Lang.t("Miejsca: %d z %d") % [used, limit])
 	if used >= limit:
 		out.append(Lang.t("Limit pełny: nikogo więcej nie wyszkolisz"))
+	# polegli, których serwer jeszcze nie odjął, zajmują miejsca do rozliczenia (Recruitment.free_army)
+	var unsettled := recruitment.held_size()
+	if unsettled > 0:
+		out.append(Lang.t("Czeka na rozliczenie strat: %d") % unsettled)
 	out.append(Lang.t("Limit to suma:"))
 	out.append(Lang.t("- Dwór, %s: +%d") % [Ages.age_name(grid.age()), RecruitmentConfig.manor_army(grid.manor_level())])
 	# Kwatery w jednej linii i reszta budynków klas w drugiej, więc okienko nie rośnie z ich liczbą
