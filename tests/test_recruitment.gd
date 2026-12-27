@@ -298,7 +298,7 @@ func test_free_army_counts_training() -> bool:
 
 
 ## Polegli czekający na serwer (`held`) zajmują miejsca w armii do rozliczenia, bo zapis zamku wysyła ich jeszcze
-## w oddziałach: szkolenie w ich miejsce w trakcie weryfikacji ataku dawało `army_over_limit` (LEKCJE, L33).
+## w oddziałach: szkolenie w ich miejsce w trakcie weryfikacji ataku dawało `army_over_limit` (LEKCJE, L34).
 func test_unsettled_losses_keep_army_places() -> bool:
 	var c := _castle()
 	var grid: BuildGrid = c["grid"]

@@ -4,7 +4,7 @@ extends RefCounted
 ## technologii i (poza Kolczatką) budynku, stoi w strefie obrony na wolnej kratce, którą da się przejść,
 ## jest ukryta przed atakującym (odsłania ją dopiero zwiad, #28) i działa raz na bitwę; po bitwie odnawia
 ## się za darmo. Limit: LIMIT_PER_MANOR_LEVEL pułapek na poziom Dworu i 1 na poziom Warsztatu oblężniczego, najwyżej
-## WORKSHOP_LIMIT_MAX (#1120, ADR 0165). Liczby są TYMCZASOWE.
+## WORKSHOP_LIMIT_MAX (#1120, ADR 0165), a O33 Sztuka pułapek po TRAPS_PER_TECH_LEVEL na poziom (ADR 0244). Liczby są TYMCZASOWE.
 
 enum Kind { PIT, CALTROPS, LOGS, FIRE_ARROWS, PITCH }
 ## Gdzie stoi pułapka: na trawie, tuż przed wałem albo palisadą (od zewnątrz), przy murze albo wieży,
@@ -34,6 +34,9 @@ const GOODS_COST: Array = [{}, {}, {}, {GoodsConfig.Good.PITCH: 1, GoodsConfig.G
 const LIMIT_PER_MANOR_LEVEL := 2
 ## Najwięcej pułapek, które dokłada Warsztat oblężniczy (#1120). To samo liczy serwer (`private.trap_limit`).
 const WORKSHOP_LIMIT_MAX := 5
+## O33 Sztuka pułapek (ADR 0244): tyle pułapek więcej za każdy poziom. To samo liczy `private.trap_limit`.
+const LIMIT_TECH := "O33"
+const TRAPS_PER_TECH_LEVEL := 4
 
 ## Wilczy dół: obrażenia i ile sekund ofiara stoi (Taran dłużej).
 const PIT_DAMAGE := 60
@@ -63,14 +66,20 @@ static func count() -> int:
 	return NAMES.size()
 
 
-static func limit(manor_level: int, workshop_level: int = 0) -> int:
+static func limit(manor_level: int, workshop_level: int = 0, tech_level: int = 0) -> int:
 	# poziomy kolejnych epok Dworu dokładają miejsca jak epoka I (Ages.bonus_level, #262)
-	return LIMIT_PER_MANOR_LEVEL * maxi(1, Ages.bonus_level(manor_level)) + clampi(workshop_level, 0, WORKSHOP_LIMIT_MAX)
+	return LIMIT_PER_MANOR_LEVEL * maxi(1, Ages.bonus_level(manor_level)) + clampi(workshop_level, 0, WORKSHOP_LIMIT_MAX) \
+			+ TRAPS_PER_TECH_LEVEL * tech_level
 
 
-## Limit pułapek zamku `grid`: z Dworu i gotowego Warsztatu oblężniczego.
+## Premia limitu z O33 Sztuka pułapek w badaniach `research` (0 bez badań).
+static func tech_bonus(research: Research) -> int:
+	return TRAPS_PER_TECH_LEVEL * research.level(LIMIT_TECH) if research != null else 0
+
+
+## Limit pułapek zamku `grid`: z Dworu, gotowego Warsztatu oblężniczego i O33 (BuildGrid.trap_bonus).
 static func limit_for(grid: BuildGrid) -> int:
-	return limit(grid.manor_level(), grid.top_level(BuildingTypes.Kind.SIEGE_WORKSHOP))
+	return limit(grid.manor_level(), grid.top_level(BuildingTypes.Kind.SIEGE_WORKSHOP)) + grid.trap_bonus
 
 
 ## Pusty napis, gdy pułapkę `kind` można postawić (epoka, technologia, budynki); inaczej powód.

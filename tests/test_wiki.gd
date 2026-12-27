@@ -799,6 +799,15 @@ func test_polish_rulers_only_for_owner() -> bool:
 	return true
 
 
+## Technologie z poziomem na epokę (ADR 0244): limit pułapek przy Dworze i Warsztacie machin, krótszy czas przy Dworze.
+func test_age_leveled_techs_described() -> bool:
+	var traps := Lang.t(WikiText.TRAP_TECH_TEXT) % TrapConfig.TRAPS_PER_TECH_LEVEL
+	for kind: int in [K.MANOR, K.SIEGE_WORKSHOP]:
+		assert_true(WikiText.building_body(kind).has(traps), "limit pułapek: %s" % BuildingTypes.NAMES[kind])
+	assert_true(WikiText.building_body(K.MANOR).has(Lang.t(WikiText.WORK_TECH_TEXT) % ResearchConfig.WORK_CUT_PER_LEVEL), "czas")
+	return true
+
+
 ## Wóz taborowy (#1377): zamiast „Tylko w ataku” ma regułę dołączania do wyprawy, bez liczb.
 func test_wagon_rule() -> bool:
 	var lines := WikiText.unit_body(UnitTypes.Unit.WAGON)

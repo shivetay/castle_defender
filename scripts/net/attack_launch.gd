@@ -21,6 +21,9 @@ extends RefCounted
 ## (`side`, `side2` albo null).
 
 const PATH := "/functions/v1/launch_attack"
+## Badania atakującego, które serwer podaje do bitwy (`launch_attack`), i te z nich, które mają poziomy (ADR 0244).
+const TECHS: Array[String] = ["A1", "A2", "A7", "A67", "A68"]
+const LEVELED_TECHS: Array[String] = ["A1", "A2", "A67", "A68"]
 
 
 static func request(attack_id: String, plan: AttackPlan, general: int = -1) -> Dictionary:
@@ -33,23 +36,23 @@ static func request(attack_id: String, plan: AttackPlan, general: int = -1) -> D
 	return d
 
 
-## Badania z odpowiedzi serwera: tylko kody, które działają w bitwie po stronie atakującego (A1, A2, A7),
-## i poziomy doktryn ataku jako „A1:3” (TechTree.LEVELED_DOCTRINES, 2..najwyższy poziom), bez powtórek.
+## Badania z odpowiedzi serwera: tylko kody, które działają w bitwie po stronie atakującego (TECHS),
+## i poziomy jako „A1:3” (LEVELED_TECHS, 2..najwyższy poziom), bez powtórek.
 static func parse_techs(raw: Variant) -> Array[String]:
 	var out: Array[String] = []
 	if not raw is Array:
 		return out
 	for v: Variant in raw as Array:
 		var code := str(v) if v is String else ""
-		if (code in ["A1", "A2", "A7"] or _level_token(code) > 0) and not out.has(code):
+		if (code in TECHS or _level_token(code) > 0) and not out.has(code):
 			out.append(code)
 	return out
 
 
-## Poziom z wpisu „A1:3” albo 0, gdy to nie jest poprawny poziom doktryny ataku.
+## Poziom z wpisu „A1:3” albo 0, gdy to nie jest poprawny poziom technologii ataku.
 static func _level_token(token: String) -> int:
 	var parts := token.split(":")
-	if parts.size() != 2 or not parts[0] in ["A1", "A2"] or not parts[1].is_valid_int():
+	if parts.size() != 2 or not parts[0] in LEVELED_TECHS or not parts[1].is_valid_int():
 		return 0
 	var n := int(parts[1])
 	return n if n >= 2 and n <= TechTree.max_level_any(parts[0]) else 0

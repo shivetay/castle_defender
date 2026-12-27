@@ -180,6 +180,39 @@ func test_fire_burns_wooden_buildings() -> bool:
 	return true
 
 
+## Kilku Żagwiarzy bije częściej niż co sekundę: ogień i tak zabiera swoje co sekundę (LEKCJE, L33) i po FIRE_SPREAD_S
+## przechodzi na sąsiednie drewno.
+func test_many_fire_raisers_burn_and_spread() -> bool:
+	for gap: int in [1, 7, 10, 15, 30]:
+		var grid := BuildGrid.new(TerrainMap.generate(1337))
+		var id := grid.place(grid.manor_spot(64), K.MANOR, 3)
+		var r := grid.buildings[id]
+		var next := grid.place(Rect2i(r.end.x, r.position.y, 1, 1), K.PALISADE, 1)
+		var b := Battle.create(grid, id, {}, {}, SPAWN, 1)
+		var manor := b.structures[id]
+		var raisers: Array[Battle.Fighter] = []
+		for i in 3:
+			raisers.append(_fighter(U.FIRE_RAISER, Battle.Side.ATTACKER, 10, 10 + i))
+		var burned := 0
+		for i in BattleConfig.FIRE_S * BattleConfig.TICK_HZ:
+			if i % gap == 0:
+				@warning_ignore("integer_division")
+				var f := raisers[i / gap % raisers.size()]
+				f.cooldown = 0
+				b._strike_structure(f, manor)
+			manor.hp = manor.max_hp
+			b._burn(manor)
+			burned += manor.max_hp - manor.hp
+			if i == BattleConfig.FIRE_SPREAD_S * BattleConfig.TICK_HZ - 1:
+				assert_true(b.structures[next].burning > 0, "uderzenie co %d kroków: ogień przeszedł na palisadę" % gap)
+		assert_eq(burned, BattleConfig.FIRE_S * BattleConfig.FIRE_DAMAGE_PER_S, "uderzenie co %d kroków: ogień co sekundę" % gap)
+		assert_eq(manor.burning, 0, "po FIRE_S gaśnie")
+		raisers[0].cooldown = 0
+		b._strike_structure(raisers[0], manor)
+		assert_true(manor.burning > 0, "i da się podpalić znowu")
+	return true
+
+
 func test_traits_battle_is_deterministic() -> bool:
 	var c := _castle()
 	var att := [[U.LANCER, 3], [U.FIRE_RAISER, 4], [U.JAVELINEER, 5], [U.RAM, 1]]
