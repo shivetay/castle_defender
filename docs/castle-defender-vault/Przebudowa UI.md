@@ -54,6 +54,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   na środku.
 - **Badania** (#684): kafelki i podzakładki w ramce panelu, znaczki stanu w rogach kafelka (ptaszek,
   klepsydra, kłódka, gwiazdka) bez nachodzenia na kod, koszt tym samym rzędem co w Wojsku.
+  Zbadana technologia z poziomami do zdobycia w tej epoce jest żółta, zielona dopiero na najwyższym poziomie.
 - **Obrona** (#686): dolny panel w ramce z opisem i kafelkami, jak w Wojsku; same przyciski kolumny
   w ramkach epoki; dotknięcie panelu poza kafelkami nie idzie do mapy; pułapki z kosztem
   „masz/trzeba”. Wybrany kafelek ma jasny tekst (ciemny znikał na jasnym tle).
