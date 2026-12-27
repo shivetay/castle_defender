@@ -62,6 +62,8 @@ class Entry:
 	var healed := 0
 	## Czy z armią pojechał namiot medyka (#642), do tego samego okna; plik sprzed #642 bez pola: nie.
 	var tent := false
+	## Ile wozów pojechało z armią (#1377), do tego samego okna; plik sprzed #1377 bez pola: 0.
+	var wagons := 0
 	## Czas dodania (s, Unix).
 	var added_unix := 0
 	## Ile prób już poszło.
@@ -87,7 +89,8 @@ class Entry:
 
 	func to_dict() -> Dictionary:
 		return {"body": body.duplicate(true), "bot": bot, "bot_idx": bot_idx, "fallen": fallen, "healed": healed,
-				"tent": tent, "added_unix": added_unix, "tries": tries, "next_unix": next_unix, "interrupted": interrupted}
+				"tent": tent, "wagons": wagons, "added_unix": added_unix, "tries": tries, "next_unix": next_unix,
+				"interrupted": interrupted}
 
 
 ## Od najstarszego.
@@ -102,7 +105,7 @@ static func next_delay(tries: int) -> int:
 
 ## Nowy atak w weryfikacji (ten sam atak drugi raz zastępuje swój wpis). Pierwsza próba po next_delay(0).
 func add(body: Dictionary, bot: bool, bot_idx: int, fallen: int, now_unix: int, healed: int = 0,
-		tent: bool = false) -> void:
+		tent: bool = false, wagons: int = 0) -> void:
 	var e := Entry.new()
 	e.body = body.duplicate(true)
 	e.bot = bot
@@ -110,6 +113,7 @@ func add(body: Dictionary, bot: bool, bot_idx: int, fallen: int, now_unix: int, 
 	e.fallen = maxi(0, fallen)
 	e.healed = maxi(0, healed)
 	e.tent = tent
+	e.wagons = wagons
 	e.added_unix = now_unix
 	e.next_unix = now_unix + next_delay(0)
 	_put(e)
@@ -117,13 +121,15 @@ func add(body: Dictionary, bot: bool, bot_idx: int, fallen: int, now_unix: int, 
 
 ## Atak z planem zatwierdzonym na serwerze tuż przed bitwą (#431): wpis przerwany z samym id. Gdy gra zgaśnie
 ## w trakcie bitwy, odpytanie powie, jak atak rozstrzygnął serwer. Pusty id nic nie dodaje.
-func add_interrupted(attack_id: String, bot: bool, bot_idx: int, now_unix: int, tent: bool = false) -> void:
+func add_interrupted(attack_id: String, bot: bool, bot_idx: int, now_unix: int, tent: bool = false,
+		wagons: int = 0) -> void:
 	if attack_id.is_empty():
 		return
 	var e := Entry.new()
 	e.body = AttackFinish.status_request(attack_id)
 	e.interrupted = true
 	e.tent = tent
+	e.wagons = wagons
 	e.bot = bot
 	e.bot_idx = bot_idx if bot else -1
 	e.added_unix = now_unix
@@ -134,12 +140,13 @@ func add_interrupted(attack_id: String, bot: bool, bot_idx: int, now_unix: int, 
 ## Spóźniona odpowiedź startu wyprawy (#457): bitwa poszła już lokalnie, ale odpowiedź z planem znaczy, że serwer
 ## zatwierdził plan (`begin_bot_attack`) i rozstrzygnie porzucony atak sam (ADR 0018). Wtedy wpis przerwany, jak przy
 ## zgaszonej grze. Zwraca, czy coś dodano (wtedy trzeba zapisać plik).
-func add_late_bot(start: Dictionary, error: String, now_unix: int, tent: bool = false) -> bool:
+func add_late_bot(start: Dictionary, error: String, now_unix: int, tent: bool = false,
+		wagons: int = 0) -> bool:
 	var id := str(start.get("id", ""))
 	var bot_idx := int(start.get("bot_idx", -1))
 	if not error.is_empty() or id.is_empty() or bot_idx < 0 or start.get("plan") == null:
 		return false
-	add_interrupted(id, true, bot_idx, now_unix, tent)
+	add_interrupted(id, true, bot_idx, now_unix, tent, wagons)
 	return find(id) != null
 
 
@@ -328,6 +335,7 @@ static func _entry(raw: Variant) -> Entry:
 	e.bot = bot as bool
 	e.interrupted = interrupted as bool
 	e.tent = d.get("tent", false) is bool and bool(d.get("tent", false))
+	e.wagons = PendingFinish.wagons_from(d.get("wagons", 0))
 	if e.interrupted:
 		e.body = AttackFinish.status_request(str(b["attack_id"]))
 	else:

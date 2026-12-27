@@ -14,8 +14,8 @@ extends RefCounted
 const PATH := "/functions/v1/find_targets"
 ## Ile celów pokazuje ekran.
 const COUNT := 3
-## Najwyżej tyle prostokątów zarysu z serwera: liczba kratek mapy, jak w `private.target_card`.
-const MAX_FOOTPRINT := TerrainMap.SIZE * TerrainMap.SIZE
+## Najwyżej tyle prostokątów zarysu z serwera: liczba kratek terenu zamku, jak w `private.target_card`.
+const MAX_FOOTPRINT := TerrainMap.CORE_SIZE * TerrainMap.CORE_SIZE
 ## Ranking i łup z serwera najwyżej tyle (karta i tak ich więcej nie zmieści).
 const MAX_RATING := 99999
 const MAX_LOOT := 999999
@@ -129,12 +129,13 @@ static func parse_revenge(data: Variant, attack_id: String) -> Target:
 	return list[0]
 
 
-## Zarys budynków: prostokąty [x, y, szer., wys.] mieszczące się w mapie; reszta odpada.
+## Zarys budynków: prostokąty [x, y, szer., wys.] w kratkach zapisu, mieszczące się na terenie zamku; reszta odpada.
+## Wynik jest w kratkach mapy (TerrainMap.rect_from_save).
 static func parse_footprint(raw: Variant) -> Array[Rect2i]:
 	var out: Array[Rect2i] = []
 	if not raw is Array:
 		return out
-	var map := Rect2i(0, 0, TerrainMap.SIZE, TerrainMap.SIZE)
+	var core := Rect2i(0, 0, TerrainMap.CORE_SIZE, TerrainMap.CORE_SIZE)
 	for e: Variant in raw as Array:
 		if out.size() >= MAX_FOOTPRINT:
 			break
@@ -147,9 +148,9 @@ static func parse_footprint(raw: Variant) -> Array[Rect2i]:
 		if not ok:
 			continue
 		var r := Rect2i(int(a[0]), int(a[1]), int(a[2]), int(a[3]))
-		if r.size.x < 1 or r.size.y < 1 or not map.encloses(r):
+		if r.size.x < 1 or r.size.y < 1 or not core.encloses(r):
 			continue
-		out.append(r)
+		out.append(TerrainMap.rect_from_save(r))
 	return out
 
 

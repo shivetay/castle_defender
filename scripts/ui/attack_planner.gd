@@ -22,7 +22,6 @@ const END_DRAG := "Przenieś koniec: na budynek albo mgłę"
 const FOG_TARGET := "Cel: miejsce pod mgłą"
 ## Bombardowanie (#1089): donżon nie może być celem.
 const BOMBARDMENT_HINT := "Bombardowanie: wskaż budynek, nie Donżon"
-const WAGON_HINT := "Wóz: dotknij trawy, ostatni punkt to postój"
 ## Ostrzał (#314): obszar postoju łuczników na mapie, kratki wokół punktu postoju (3×3).
 const HOLD_RADIUS := 1
 ## Ręczny postój Ostrzału (#730): nazwa rozkazu na pasku i komunikaty.
@@ -141,7 +140,7 @@ static func terrain_age(target: BotCastle) -> int:
 
 ## Dopasowuje plan do `count` oddziałów w falach `wave_sizes` (bez nich jedna fala): rozkazy zostają przy swoich falach
 ## (AttackPlan.refit), a każdy oddział 1. fali ma rozkaz. Z `units` rozkaz, którego jednostka oddziału nie umie wykonać
-## (np. inny skład armii), wraca do domyślnego manewru jednostki (Szturm, a dla Wozu Tabor, #235), a rozkaz rezerwy taki
+## (np. inny skład armii), wraca do domyślnego manewru jednostki (Szturm), a rozkaz rezerwy taki
 ## sam jak odziedziczony po 1. fali wypada (ADR 0176). Pomocnik (#1343) rozkazu nie ma: idzie przy swoim oddziale.
 static func fit_plan(p: AttackPlan, count: int, units: Array[int] = [], wave_sizes: Array[int] = []) -> void:
 	var sizes := wave_sizes if not wave_sizes.is_empty() else ([count] as Array[int])
@@ -237,7 +236,7 @@ func inherited_text(squad: int) -> String:
 	var from := plan.source_for(squad, AttackPlan.units_of(squads), _wave_sizes()[0])
 	if from > 0:
 		return Lang.t("Jak oddział %d z fali 1") % AttackPlan.local_number(_wave_sizes(), from, AttackPlan.units_of(squads))
-	return Lang.t("Bez trasy: stoi w obozie") if unit_of(squad) == UnitTypes.Unit.WAGON else Lang.t("Bez rozkazu: szturm Donżonu")
+	return Lang.t("Bez rozkazu: szturm Donżonu")
 
 
 ## Rozkaz wybranego oddziału do zmiany. Oddział rezerwy bez własnego dostaje kopię odziedziczonego; Osłona i Wieża
@@ -328,9 +327,7 @@ func unit_of(squad: int) -> int:
 static func next_start(o: AttackPlan.Order, last: int, first: int = 1, units: Array[int] = []) -> void:
 	var options: Array[Vector2i] = [Vector2i(AttackPlan.Start.NOW, 0)]
 	for s in START_SECONDS:
-		# Wóz i tak czeka WAGON_DELAY_S sekund: krótsze czasy nic by nie zmieniły (#235)
-		if o.manoeuvre != AttackPlan.Manoeuvre.CONVOY or s > AttackPlan.WAGON_DELAY_S:
-			options.append(Vector2i(AttackPlan.Start.AFTER_SECONDS, s))
+		options.append(Vector2i(AttackPlan.Start.AFTER_SECONDS, s))
 	for i in range(first, last + 1):
 		if i != o.squad and not AttackPlan.helper_at(units, i):
 			options.append(Vector2i(AttackPlan.Start.AFTER_SQUAD, i))
@@ -371,14 +368,11 @@ static func target_fits(m: int, grid: BuildGrid, cell: Vector2i) -> bool:
 
 
 ## Dotknięcie kratki `cell` mapy celu: budynek staje się celem rozkazu, trawa i kratka pod mgłą (#1323) dodaje punkt trasy
-## (czwarty punkt zaczyna trasę od nowa). Tabor (#235) nie ma celu-budynku: ostatni punkt trasy
-## to postój Wozu. Zwraca komunikat dla paska.
+## (czwarty punkt zaczyna trasę od nowa). Zwraca komunikat dla paska.
 static func tap(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: ScoutIntel = null) -> String:
 	if not grid.terrain.in_bounds(cell):
 		return Lang.t(HINT)
 	var id := seen_id(grid, cell, scout)
-	if id != 0 and o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
-		return Lang.t(WAGON_HINT)
 	if id != 0 and not target_fits(o.manoeuvre, grid, cell):
 		return Lang.t(BOMBARDMENT_HINT)
 	if id != 0:
@@ -393,11 +387,8 @@ static func tap(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: Sco
 	return Lang.t("%s: punkt %d z %d") % [label, o.waypoints.size(), AttackPlan.MAX_WAYPOINTS]
 
 
-## Kratka końca strzałki: wskazany cel albo środek donżonu (domyślny koniec). Tabor: ostatni punkt
-## trasy, a bez trasy brak końca (Wóz stoi na wejściu).
+## Kratka końca strzałki: wskazany cel albo środek donżonu (domyślny koniec).
 static func end_cell(o: AttackPlan.Order, b: BotCastle) -> Vector2i:
-	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
-		return o.waypoints[-1] if not o.waypoints.is_empty() else AttackPlan.NO_TARGET
 	if o.target != AttackPlan.NO_TARGET:
 		return o.target
 	if b != null and b.grid.buildings.has(b.objective):
@@ -418,15 +409,8 @@ static func hit_end(o: AttackPlan.Order, b: BotCastle, world: Vector2, half: flo
 
 ## Ustawia koniec trasy na budynek w kratce `cell` (przeciągnięcie uchwytu). Trawa i woda
 ## nie zmieniają celu, a każda kratka pod mgłą nim zostaje (#1323: cel w ciemno; gdy nic tam nie stoi, bitwa wybiera
-## cel sama). Tabor (#235): przenosi postój (ostatni punkt trasy) na trawę.
-## Zwraca komunikat dla paska.
+## cel sama). Zwraca komunikat dla paska.
 static func set_end(o: AttackPlan.Order, grid: BuildGrid, cell: Vector2i, scout: ScoutIntel = null) -> String:
-	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
-		if not grid.terrain.in_bounds(cell) or seen_id(grid, cell, scout) != 0 \
-				or grid.terrain.get_tile(cell) == TerrainMap.Tile.WATER or o.waypoints.is_empty():
-			return Lang.t(WAGON_HINT)
-		o.waypoints[-1] = cell
-		return Lang.t("Postój Wozu przeniesiony")
 	if not grid.terrain.in_bounds(cell):
 		return Lang.t("Koniec trasy: wskaż budynek")
 	var id := seen_id(grid, cell, scout)
@@ -461,17 +445,15 @@ static func new_target(p: AttackPlan) -> void:
 	p.side2 = -1
 
 
-## Start rozkazu na pasku. Wóz (#235) rusza najwcześniej po AttackPlan.WAGON_DELAY_S sekundach,
-## więc krótszy czas pokazuje się jako to opóźnienie. `first`: pierwszy oddział fali, od którego liczą się numery
+## Start rozkazu na pasku. `first`: pierwszy oddział fali, od którego liczą się numery
 ## (z `units` bez pomocników, AttackPlan.slots_in).
 static func start_text(o: AttackPlan.Order, first: int = 1, units: Array[int] = []) -> String:
-	var wagon := o.manoeuvre == AttackPlan.Manoeuvre.CONVOY
 	match o.start:
 		AttackPlan.Start.AFTER_SECONDS:
-			return Lang.t("po %d s") % (maxi(o.start_value, AttackPlan.WAGON_DELAY_S) if wagon else o.start_value)
+			return Lang.t("po %d s") % o.start_value
 		AttackPlan.Start.AFTER_SQUAD:
 			return Lang.t("po oddz. %d") % AttackPlan.slots_in(units, first, o.start_value)
-	return Lang.t("po %d s") % AttackPlan.WAGON_DELAY_S if wagon else Lang.t("od razu")
+	return Lang.t("od razu")
 
 
 static func retreat_text(percent: int) -> String:
@@ -604,12 +586,6 @@ static func arrow_cells(o: AttackPlan.Order, b: BotCastle, end_override: Vector2
 		return out_hold
 	var start := camp if camp != AttackPlan.NO_TARGET else b.spawn
 	var out: Array[Vector2i] = [start]
-	if o.manoeuvre == AttackPlan.Manoeuvre.CONVOY:
-		# Tabor: sama trasa, z podglądem przenoszonego postoju
-		out.append_array(o.waypoints)
-		if end_override != AttackPlan.NO_TARGET and out.size() > 1:
-			out[-1] = end_override
-		return out
 	var goal := end_override if end_override != AttackPlan.NO_TARGET else end_cell(o, b)
 	if o.manoeuvre == AttackPlan.Manoeuvre.FLANK and o.waypoints.is_empty() and goal != AttackPlan.NO_TARGET:
 		# ten sam punkt obejścia, który wyznaczy bitwa (Battle.set_plan)

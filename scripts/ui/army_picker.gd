@@ -18,14 +18,15 @@ extends Node2D
 ## nic nie trafia do kamery ani do HUD.
 @warning_ignore_start("integer_division")
 
-## Zatwierdzony skład: fale i czy jedzie z nimi namiot medyka (#642).
-signal confirmed(waves: Array, tent: bool)
+## Zatwierdzony skład: fale, czy jedzie z nimi namiot medyka (#642) i ile wozów (#1377).
+signal confirmed(waves: Array, tent: bool, wagons: int)
 signal closed
 signal hint(message: String)
 ## Opłać nieopłacone machiny (#1327): złoto odejmuje serwer.
 signal pay_requested
 
-enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, PAY = 12, ROW = 100, HELPER = 1000, OPTION = 2000 }
+enum Target { NONE = -1, NEXT = 1, CLOSE = 2, UP = 3, TAB = 4, DOWN = 10, TENT = 11, PAY = 12, LESS_WAGONS = 13, MORE_WAGONS = 14,
+	ROW = 100, HELPER = 1000, OPTION = 2000 }
 
 const TITLE := "Skład wyprawy"
 const COLS := 2
@@ -38,6 +39,15 @@ const UNPAID_LABEL := "Nieopłacone machiny: %d"
 const PAY_LABEL := "Opłać"
 const PAY_SHORT_HINT := "Za mało złota, potrzeba %d"
 const PAY_PAD := 10
+## Wiersz wozów wyprawy (#1377) nad pozostałymi: nazwa, - liczba +, szacowany łup i co grozi po przegranej.
+const WAGONS_LABEL := "Wozy"
+const WAGONS_RISK := "przegrana: przepadną"
+const WAGONS_OWNED := "masz: %d"
+const WAGONS_LIMIT_HINT := "Najwyżej %d wozów na wyprawę w tej epoce"
+const WAGONS_ALL_HINT := "Więcej wozów nie masz. Szkoli je Masztalnia"
+const WAGONS_RISK_HINT := "Po przegranej wszystkie wozy przepadną"
+const WAGON_LESS_X := 44
+const WAGON_COUNT_W := 34
 const TILE_H := 16
 const GAP := 3
 ## Zakładki fal nad panelem, przy prawej krawędzi: wysokość celu dotyku i odstęp tekstu od ramki. Na lewo od nich
@@ -112,6 +122,10 @@ var tents := -1
 var tent := false
 ## Ile procent rannych wróci z namiotem po wygranej (Research.attack_wounded_percent).
 var tent_percent := 0
+## Wozy w zamku (#1377; 0: bez wiersza wozów), limit epoki na wyprawę i ile gracz dołączył.
+var wagons_owned := 0
+var wagon_limit := 0
+var wagons := 0
 ## Pierwszy widoczny rząd kafelków (przewijanie strzałkami).
 var first_row := 0
 ## Oddział, któremu gracz wybiera pomocnika (#1343); 0: wybór zamknięty.
@@ -126,9 +140,10 @@ var _pressed: int = Target.NONE
 
 ## Otwiera listę oddziałów `available` z falami `selected` (AttackPick.resolve_waves) w limitach `caps`
 ## (AttackPick.caps). Aktywna jest 1. fala. `tent_count` i `percent`: wiersz namiotu (`tents`, `tent_percent`); namiot
-## zaznacza się za każdym razem od nowa, bo przegrany atak go zabiera.
+## zaznacza się za każdym razem od nowa, bo przegrany atak go zabiera. Tak samo wozy (#1377): `owned_wagons` w zamku
+## i `max_wagons` na wyprawę.
 func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[int], tent_count: int = -1,
-		percent: int = 0) -> void:
+		percent: int = 0, owned_wagons: int = 0, max_wagons: int = 0) -> void:
 	recruitment = rec
 	ids = available.duplicate()
 	waves = AttackPick.empty_waves()
@@ -139,6 +154,9 @@ func open(rec: Recruitment, available: Array[int], selected: Array, caps: Array[
 	limits = caps.duplicate()
 	tents = tent_count
 	tent = false
+	wagons_owned = owned_wagons
+	wagon_limit = max_wagons
+	wagons = 0
 	choosing = 0
 	tent_percent = percent
 	_select_wave(0)
@@ -179,7 +197,7 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return Rect2(left - PANEL_OUT, PANEL_TOP, right - left + 2 * PANEL_OUT, Hud.row_y(view) - 3 - PANEL_TOP)
 
 
-## Dół listy kafelków; lista kończy się nad `footers` wierszami na dole panelu (namiot #642, machiny #1327).
+## Dół listy kafelków; lista kończy się nad `footers` wierszami na dole panelu (namiot #642, machiny #1327, wozy #1377).
 static func list_bottom(view: Vector2, footers: int = 0) -> float:
 	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2 - footers * (TILE_H + GAP)
 
@@ -192,6 +210,20 @@ static func tent_rect(view: Vector2, left: float, right: float) -> Rect2:
 ## Wiersz nieopłaconych machin (#1327): na dole panelu, a z wierszem namiotu (`with_tent`) nad nim.
 static func unpaid_rect(view: Vector2, left: float, right: float, with_tent: bool) -> Rect2:
 	return Rect2(left, list_bottom(view, 1 if with_tent else 0) - TILE_H, right - left, TILE_H)
+
+
+## Wiersz wozów wyprawy (#1377): nad `below` innymi wierszami (footer_count bez wozów).
+static func wagon_rect(view: Vector2, left: float, right: float, below: int) -> Rect2:
+	return Rect2(left, list_bottom(view, below) - TILE_H, right - left, TILE_H)
+
+
+## Przyciski - i + w wierszu wozów `row`, na całą jego wysokość.
+static func less_rect(row: Rect2) -> Rect2:
+	return Rect2(row.position.x + WAGON_LESS_X, row.position.y, TILE_H, row.size.y)
+
+
+static func more_rect(row: Rect2) -> Rect2:
+	return Rect2(less_rect(row).end.x + WAGON_COUNT_W, row.position.y, TILE_H, row.size.y)
 
 
 ## Przycisk Opłać przy prawej krawędzi wiersza machin `row`, na szerokość napisu z kosztem `cost`.
@@ -279,8 +311,10 @@ static func order_text(n: int) -> String:
 
 ## Cel dotyku w punkcie `p` przy `shown` widocznych kafelkach, `total` oddziałach na liście i limicie epoki `limit`
 ## (zakładki). `unpaid`: koszt opłaty machin (#1327) albo 0 bez wiersza machin. `with_helpers`: kafelki mają kwadrat pomocnika (#1343).
+## `with_wagons`: jest wiersz wozów (#1377).
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, shown: int, total: int,
-		limit: int = 1, with_tent: bool = false, unpaid: int = 0, with_helpers: bool = false) -> int:
+		limit: int = 1, with_tent: bool = false, unpaid: int = 0, with_helpers: bool = false,
+		with_wagons: bool = false) -> int:
 	for i in BattleConfig.ATTACK_WAVES:
 		if tab_rect(i, right, limit).has_point(p):
 			return Target.TAB + i
@@ -292,7 +326,13 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, show
 		return Target.TENT
 	if unpaid > 0 and pay_rect(unpaid_rect(view, left, right, with_tent), unpaid).has_point(p):
 		return Target.PAY
-	var footers := footer_count(with_tent, unpaid)
+	if with_wagons:
+		var row := wagon_rect(view, left, right, footer_count(with_tent, unpaid))
+		if less_rect(row).has_point(p):
+			return Target.LESS_WAGONS
+		if more_rect(row).has_point(p):
+			return Target.MORE_WAGONS
+	var footers := footer_count(with_tent, unpaid, with_wagons)
 	var scroll := row_count(total) > rows_fit(view, footers)
 	if scroll and up_rect(right).has_point(p):
 		return Target.UP
@@ -325,11 +365,11 @@ static func tile_name(unit: int, w: float) -> String:
 	return name if PixelFont.text_width(name) <= name_width(w) else UnitLook.own_short(unit)
 
 
-## Suma wszystkich fal `w`: [ludzie (#862), miejsca, żywność].
-static func totals(rec: Recruitment, w: Array) -> Array[int]:
-	var men := 0
-	var units := 0
-	var upkeep := 0
+## Suma wszystkich fal `w` i `train` wozów (#1377): [ludzie (#862), miejsca, żywność].
+static func totals(rec: Recruitment, w: Array, train: int = 0) -> Array[int]:
+	var men := RecruitmentConfig.men(UnitTypes.Unit.WAGON, train)
+	var units := train
+	var upkeep := train * UnitTypes.upkeep(UnitTypes.Unit.WAGON)
 	for wave: Array in w:
 		for id: int in wave:
 			var s := rec.squad(id)
@@ -371,9 +411,9 @@ func _select_wave(wave: int) -> void:
 	rows_order.assign(rows_order.filter(func(id: int) -> bool: return not AttackPick.is_helper(recruitment, id)))
 
 
-## Ile wierszy stoi pod listą: namiot i nieopłacone machiny (koszt `unpaid` > 0).
-static func footer_count(with_tent: bool, unpaid: int) -> int:
-	return (1 if with_tent else 0) + (1 if unpaid > 0 else 0)
+## Ile wierszy stoi pod listą: namiot, nieopłacone machiny (koszt `unpaid` > 0) i wozy.
+static func footer_count(with_tent: bool, unpaid: int, with_wagons: bool = false) -> int:
+	return (1 if with_tent else 0) + (1 if unpaid > 0 else 0) + (1 if with_wagons else 0)
 
 
 ## Koszt opłaty nieopłaconych machin (#1327); 0, gdy żadna nie stoi.
@@ -387,7 +427,29 @@ func can_pay() -> bool:
 
 
 func _footers() -> int:
-	return footer_count(tents >= 0, unpaid_cost())
+	return footer_count(tents >= 0, unpaid_cost(), wagons_owned > 0)
+
+
+## Dokłada wóz do wyprawy (#1377). Ponad limit epoki, wozy z zamku albo miejsca i żywność nic nie zmienia i zwraca
+## komunikat.
+func add_wagon() -> String:
+	if wagons >= wagon_limit:
+		return Lang.t(WAGONS_LIMIT_HINT) % wagon_limit
+	if wagons >= wagons_owned:
+		return Lang.t(WAGONS_ALL_HINT)
+	var limit := AttackPick.waves_limit(recruitment, waves, limits, wagons + 1)
+	if limit != AttackPick.Limit.OK:
+		return AttackPick.limit_message(limit)
+	wagons += 1
+	return ""
+
+
+## Szacowany łup wybranych fal z wozami.
+func loot_text() -> String:
+	var army: Array = []
+	for wave: Array in waves:
+		army.append_array(AttackPick.squads_of(recruitment, Array(wave, TYPE_INT, "", null)))
+	return BattleResult.capacity_text(army, wagons)
 
 
 ## Oddziały w widocznych rzędach.
@@ -462,7 +524,7 @@ func set_helper(id: int, unit: int) -> String:
 		if from == 0:
 			return no_free_text(unit)
 		wave.insert(at, from)
-		var limit := AttackPick.waves_limit(recruitment, trial, limits)
+		var limit := AttackPick.waves_limit(recruitment, trial, limits, wagons)
 		if limit != AttackPick.Limit.OK:
 			return AttackPick.limit_message(limit)
 	waves = trial
@@ -497,7 +559,7 @@ func toggle(id: int) -> String:
 	(trial[active] as Array).append(id)
 	if helper > 0:
 		(trial[active] as Array).append(helper)
-	var limit := AttackPick.waves_limit(recruitment, trial, limits)
+	var limit := AttackPick.waves_limit(recruitment, trial, limits, wagons)
 	if limit == AttackPick.Limit.AGE:
 		return Lang.t(FULL_HINT) % (active + 1)
 	if limit != AttackPick.Limit.OK:
@@ -541,6 +603,12 @@ func _activate(t: int) -> void:
 	elif t == Target.TENT:
 		tent = tents > 0 and not tent
 		hint.emit(_idle_hint() if tents > 0 else Lang.t(TENT_MISSING_HINT))
+	elif t == Target.LESS_WAGONS:
+		wagons = maxi(0, wagons - 1)
+		hint.emit(Lang.t(WAGONS_RISK_HINT) if wagons > 0 else _idle_hint())
+	elif t == Target.MORE_WAGONS:
+		var why := add_wagon()
+		hint.emit(why if not why.is_empty() else Lang.t(WAGONS_RISK_HINT))
 	elif t == Target.PAY:
 		if not can_pay():
 			hint.emit(Lang.t(PAY_SHORT_HINT) % unpaid_cost())
@@ -549,7 +617,7 @@ func _activate(t: int) -> void:
 	elif t == Target.NEXT:
 		if can_confirm():
 			visible = false
-			confirmed.emit(waves.duplicate(true), tent)
+			confirmed.emit(waves.duplicate(true), tent, wagons)
 		else:
 			var empty := gap()
 			hint.emit(Lang.t(EMPTY_HINT) if empty == 0 else Lang.t(GAP_HINT) % (empty + 1))
@@ -594,7 +662,8 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := option_at(touch.position) if choosing > 0 else target_at(touch.position, view, content_left, content_right,
-			page_ids().size(), rows_order.size(), limits[0], tents >= 0, unpaid_cost(), has_helpers())
+			page_ids().size(), rows_order.size(), limits[0], tents >= 0, unpaid_cost(), has_helpers(),
+			wagons_owned > 0)
 	if choosing > 0 and touch.pressed and not choice_rect(view, options(choosing).size()).has_point(touch.position):
 		choosing = 0  # dotknięcie obok panelu zamyka wybór
 		_pressed = Target.NONE
@@ -638,6 +707,8 @@ func _draw() -> void:
 		_draw_tent(tent_rect(view, content_left, content_right), age)
 	if unpaid_cost() > 0:
 		_draw_unpaid(unpaid_rect(view, content_left, content_right, tents >= 0), age)
+	if wagons_owned > 0:
+		_draw_wagons(wagon_rect(view, content_left, content_right, _footers() - 1), age)
 	if recruitment != null:
 		_draw_totals(view)
 	var next := next_rect(view, content_right)
@@ -766,6 +837,27 @@ func _draw_tent(r: Rect2, age: int) -> void:
 	PixelFont.draw_right(self, r.end.x - 4, text_y, count_text(tents), Palette.THATCH[2])
 
 
+## Wiersz wozów wyprawy (#1377): ikona, nazwa, - liczba +, szacowany łup, a po prawej, że po przegranej przepadną (bez
+## wozów w wyprawie: ile ich stoi w zamku).
+func _draw_wagons(r: Rect2, age: int) -> void:
+	PixelUi.frame(self, r, age, false, wagons == 0)
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+	PixelIcons.draw_unit_badge(self, r.position + Vector2(4, floorf((r.size.y - PixelIcons.SIZE) / 2.0)), UnitTypes.Unit.WAGON)
+	PixelFont.draw_text(self, Vector2(r.position.x + BADGE_X, text_y), Lang.t(WAGONS_LABEL), Palette.INK)
+	var less := less_rect(r)
+	var more := more_rect(r)
+	var most := mini(wagons_owned, wagon_limit)
+	PixelUi.framed_button(self, less, "-", age, _pressed == Target.LESS_WAGONS, wagons == 0)
+	PixelUi.framed_button(self, more, "+", age, _pressed == Target.MORE_WAGONS, wagons >= most)
+	PixelFont.draw_centered(self, Rect2(less.end.x, r.position.y, more.position.x - less.end.x, r.size.y),
+			"%d/%d" % [wagons, most], Palette.INK)
+	PixelFont.draw_text(self, Vector2(more.end.x + 6, text_y), loot_text(), Palette.THATCH[2])
+	if wagons > 0:
+		PixelFont.draw_right(self, r.end.x - 4, text_y, Lang.t(WAGONS_RISK), Palette.ACCENT)
+	else:
+		PixelFont.draw_right(self, r.end.x - 4, text_y, Lang.t(WAGONS_OWNED) % wagons_owned, Palette.THATCH[2])
+
+
 ## Wiersz nieopłaconych machin (#1327): ikona machiny, ile sztuk stoi i przycisk Opłać z kosztem i monetą.
 func _draw_unpaid(r: Rect2, age: int) -> void:
 	PixelUi.frame(self, r, age, false, true)
@@ -780,7 +872,7 @@ func _draw_unpaid(r: Rect2, age: int) -> void:
 
 ## Suma wszystkich fal pod panelem: miecz i ludzie, ikona Wojska i miejsca, jabłko i żywność; pełny limit na czerwono.
 func _draw_totals(view: Vector2) -> void:
-	var sum := totals(recruitment, waves)
+	var sum := totals(recruitment, waves, wagons)
 	var y := Hud.row_y(view)
 	var x := content_left
 	for i in 3:

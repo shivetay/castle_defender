@@ -20,7 +20,7 @@ func _done(codes: Array) -> Dictionary:
 
 
 func _battle(attackers: Array, defenders: Array, seed_value: int = 1, defender_perk: int = P.NONE) -> Battle:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	grid.ruler_perk = defender_perk
 	var objective := grid.place(grid.manor_spot(64), K.MANOR, 3)
 	return Battle.create_squads(grid, objective, attackers, defenders, SPAWN, seed_value)

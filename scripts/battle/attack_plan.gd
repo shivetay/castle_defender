@@ -11,7 +11,8 @@ extends RefCounted
 ## Plan to same liczby całkowite, więc ten sam plan daje ten sam przebieg (powtórka, weryfikacja PvP
 ## na serwerze). Oddział bez rozkazu walczy jak dotąd, czyli jak Szturm frontalny na donżon.
 ##
-## Tabor (#235): jedyny manewr Wozu. Wóz nie walczy, jedzie trasą z planu i staje na jej ostatnim
+## Tabor (#235): jedyny manewr Wozu. Od #1377 (ADR 0245) wozy jadą z całą wyprawą poza bitwą, więc nowy plan go nie
+## daje, a kod Taboru służy powtórkom i weryfikacji ataków starszej gry. Wóz nie walczy, jedzie trasą z planu i staje na jej ostatnim
 ## punkcie. Trasę trzeba zaplanować (bez punktu trasy plan jest niepoprawny), a start ma zawsze
 ## co najmniej WAGON_DELAY_S sekund opóźnienia, żeby wozy nie wjeżdżały przed wojskiem.
 ##
@@ -108,15 +109,17 @@ const MAX_SQUADS := 8 + SQUADS_TECH_BONUS
 const MAX_WAVE_ENTRIES := MAX_SQUADS + BattleConfig.MAX_WAVE_HELPERS
 const NO_TARGET := Vector2i(-1, -1)
 ## Zakresy planu z serwera (#29), te same co w `private.check_plan` (migracja *_attack_replay.sql):
-## START_VALUE_MAX = 600, RETREAT_MAX = 100, CELL_MAX = 63.
+## START_VALUE_MAX = 600, RETREAT_MAX = 100, CELL_MAX = 71 (cała mapa z pasem, #1364; wersje symulacji przed nim: 63).
 const START_VALUE_MAX := 600
 const RETREAT_MAX := 100
-const CELL_MAX := 63
+const CELL_MAX := TerrainMap.SIZE - 1
 ## Klucze rozkazu w to_server(); innych serwer nie przyjmie.
 ## `escort` (#106) wysyła tylko Osłona: rozkaz bez niego przejdzie też przez starszy serwer. `hold` (#730)
 ## wysyła tylko Ostrzał z ręcznym postojem.
 const ORDER_KEYS: Array[String] = ["squad", "manoeuvre", "target", "waypoints", "start", "start_value", "retreat",
 		"flank_left", "escort", "hold"]
+## Rozmiar mapy, na której powstał plan w zapisie gry (#1364). Plan bez niego jest sprzed pasa: jego kratki to 0..63.
+const MAP_KEY := "map"
 ## Klucz drugiego startu w rozkazie (#834): poza ORDER_KEYS (kontrakt z `private.check_plan`), bo serwer sprawdza go
 ## osobno w `private.check_second_plan` i tylko przy ataku na gracza.
 const SECOND_KEY := "second"
@@ -548,9 +551,6 @@ func problem(squad_count: int, age: int, research: Research = null, units: Array
 		var why := _order_problem(o, wave_span(sizes, wave), age, research, units)
 		if not why.is_empty():
 			return why if wave == 1 else Lang.t("Fala %d: %s") % [wave, why]
-	for i in mini(units.size(), sizes[0]):
-		if units[i] == UnitTypes.Unit.WAGON and order_for(i + 1) == null:
-			return Lang.t("Oddział %d: wyznacz trasę Wozu") % (i + 1)
 	return ""
 
 
@@ -580,8 +580,6 @@ func _order_problem(o: Order, span: Vector2i, age: int, research: Research, unit
 		return Lang.t("Oddział %d: wskaż odcinek muru") % n  # Podkop (#460): rodzaj sprawdza bitwa, jak wyżej
 	if o.manoeuvre == Manoeuvre.BOMBARDMENT and o.target == NO_TARGET:
 		return Lang.t("Oddział %d: wskaż budynek za murami") % n  # rodzaj sprawdza bitwa, jak wyżej
-	if o.manoeuvre == Manoeuvre.CONVOY and o.waypoints.is_empty():
-		return Lang.t("Oddział %d: wyznacz trasę Wozu") % n
 	if o.waypoints.size() > MAX_WAYPOINTS:
 		return Lang.t("Najwyżej %d punkty trasy") % MAX_WAYPOINTS
 	if o.retreat_percent < 0 or o.retreat_percent > 100:
@@ -657,7 +655,7 @@ func to_dict() -> Dictionary:
 		if o.second and side2 >= 0:
 			d[SECOND_KEY] = true  # tylko stary atak (#834), i tylko gdy plan ma drugi start
 		list.append(d)
-	var out := {"orders": list}
+	var out := {"orders": list, MAP_KEY: TerrainMap.SIZE}
 	if not waves.is_empty():
 		out["waves"] = waves.duplicate()  # tylko w zapisie gry: serwer dostaje same rozkazy (to_server)
 	if not helpers.is_empty():
@@ -810,8 +808,10 @@ static func _saved_waves(raw: Variant) -> Array[int]:
 	return out
 
 
+## Plan sprzed pasa dookoła zamku (#1364, bez MAP_KEY) przesuwa się razem z terenem, więc cele i trasa zostają na miejscu.
 static func from_dict(d: Dictionary) -> AttackPlan:
 	var p := AttackPlan.new()
+	var old_map := not d.has(MAP_KEY)
 	p.side2 = maxi(-1, side_from(d.get("side2")))
 	p.waves = _saved_waves(d.get("waves"))
 	var aides: Variant = d.get("helpers")
@@ -824,10 +824,9 @@ static func from_dict(d: Dictionary) -> AttackPlan:
 			continue
 		var od := e as Dictionary
 		var t: Array = od.get("target", [-1, -1])
-		var o := p.add(int(od.get("squad", 1)), int(od.get("manoeuvre", 0)), Vector2i(int(t[0]), int(t[1])))
+		var o := p.add(int(od.get("squad", 1)), int(od.get("manoeuvre", 0)), _saved_cell(t, old_map))
 		for w: Variant in od.get("waypoints", []) as Array:
-			var wa := w as Array
-			o.waypoints.append(Vector2i(int(wa[0]), int(wa[1])))
+			o.waypoints.append(_saved_cell(w as Array, old_map))
 		o.start = int(od.get("start", 0))
 		o.start_value = int(od.get("start_value", 0))
 		o.retreat_percent = int(od.get("retreat", 0))
@@ -836,5 +835,10 @@ static func from_dict(d: Dictionary) -> AttackPlan:
 		o.second = od.get(SECOND_KEY) is bool and od.get(SECOND_KEY)
 		var h: Variant = od.get("hold")
 		if o.manoeuvre == Manoeuvre.RANGED and h is Array and (h as Array).size() == 2:
-			o.hold = Vector2i(int((h as Array)[0]), int((h as Array)[1]))
+			o.hold = _saved_cell(h as Array, old_map)
 	return p
+
+
+static func _saved_cell(a: Array, old_map: bool) -> Vector2i:
+	var c := Vector2i(int(a[0]), int(a[1]))
+	return TerrainMap.from_save(c) if old_map else c

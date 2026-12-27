@@ -2,7 +2,7 @@ extends TestCase
 ## A67 Ostrzenie broni i A68 Wzmocnione pancerze (ADR 0244): +2% obrażeń w jednostki i +2% HP żołnierzy na poziom, po obu
 ## stronach. Poziom atakującego przychodzi z serwera w `techs` („A67:3”), obrońcy z kopii zamku.
 
-const MIGRATION := "res://supabase/migrations/20270630110000_soldier_techs.sql"
+const MIGRATION := "res://supabase/migrations/20270702110000_soldier_techs.sql"
 const U := UnitTypes.Unit
 const K := BuildingTypes.Kind
 const SIDE := Battle.Side

@@ -19,9 +19,11 @@ signal closed
 signal focus_changed(recipe: int, value: int)
 ## Gracz przywrócił równe wagi wytwórcy `producer` (przycisk „Równo”).
 signal focus_reset(producer: String)
+## Gracz przełączył zaopatrzenie armii (#1376) w Zbrojowni.
+signal supply_toggled
 
 enum Tab { ECONOMY, ARMORY, ARMY, PRODUCTION }
-enum Target { NONE = -1, ECONOMY, ARMORY, ARMY, PRODUCTION, CLOSE, UP, DOWN }
+enum Target { NONE = -1, ECONOMY, ARMORY, ARMY, PRODUCTION, CLOSE, UP, DOWN, SUPPLY }
 ## Podzakładki Produkcji: Ogólne i kategorie wytwórców (SUB_PRODUCERS).
 enum Sub { GENERAL, WEAPONS, ARMOR, ARCHERY, MEDICINE }
 ## Ikona przed napisem wiersza.
@@ -46,6 +48,13 @@ const RESET_LABEL := "Równo"
 ## listy, kategorie pod wytwórcą najbliższy próg z wyrobami, np. „Od poz. IV.1: Topór żelazny, Pika”.
 const UNLOCK_TIP := "Nowe wyroby: ulepsz budynek, sama epoka nie wystarczy"
 const UNLOCK_NOTE := "Od poz. %s: %s"
+## Pasek zaopatrzenia armii nad listą Zbrojowni (#1376): przełącznik i stan. Zużycie na dobę stoi w dopisku towaru.
+const SUPPLY_ON := "Zaopatrzenie armii: wł."
+const SUPPLY_OFF := "Zaopatrzenie armii: wył."
+const SUPPLY_LOCKED := "Zaopatrzenie armii: od epoki II"
+const SUPPLY_BONUS := "szkolenie -%d%%"
+const SUPPLY_SPARE := "bierze ponad %d"
+const SUPPLY_NOTE := "armia -%d/24 h"
 ## Wiersz Produkcji mieści przycisk 12×12 (cel dotyku) i 1 px odstępu; podzakładki nad listą.
 const FOCUS_ROW_H := 13
 const SUB_H := 12
@@ -97,6 +106,11 @@ var tabs: Array = [[], [], [], [[], [], [], []]]
 var scroll := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
+
+## Zaopatrzenie armii (#1376): czy zamek ma już epokę, w której działa, czy jest włączone i dopisek stanu.
+var supply_open := false
+var supply_on := true
+var supply_note := ""
 
 var _pressed: int = Target.NONE
 var _drag := 0.0
@@ -414,6 +428,7 @@ static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, g
 	var rates := goods_rates(grid, goods)
 	var res_rates := resource_rates(grid, research, economy, r.army_upkeep() if r != null else 0, now_ms, goods)
 	var missing := missing_inputs(grid, economy, goods, res_rates)
+	var demand := ArmySupply.demand(r, grid.age()) if r != null and goods.supply else {}
 	var out: Array = []
 	for g in GoodsConfig.count():
 		if rates[g] == 0 and goods.amounts[g] <= 0 and not missing.has(g):
@@ -427,6 +442,8 @@ static func armory_rows(grid: BuildGrid, research: Research, economy: Economy, g
 		elif missing.has(g):
 			note = (note + " " if not note.is_empty() else "") + Lang.t(MISSING_PREFIX) + " " + str(missing[g])
 			col = Palette.ACCENT
+		if demand.has(g):
+			note = (note + " " if not note.is_empty() else "") + Lang.t(SUPPLY_NOTE) % int(demand[g])
 		var line := row(Icon.GOOD, g, Lang.t(GoodsConfig.NAMES[g]), value, note, col)
 		line[10] = source_text(grid, Icon.GOOD, g)
 		out.append(line)
@@ -618,9 +635,28 @@ static func list_bottom(view: Vector2) -> float:
 	return RankingPanel.list_bottom(view)
 
 
-## Górna krawędź listy: w Produkcji pod podzakładkami.
+## Stan zaopatrzenia armii obok przełącznika (#1376): premia z czasem do końca, zasada nadwyżki albo nic, gdy wyłączone.
+static func supply_text(goods: Goods, r: Recruitment, now_ms: int) -> String:
+	if not goods.supply:
+		return ""
+	if ArmySupply.active(goods, r, now_ms):
+		return Lang.t(SUPPLY_BONUS) % (100 - ArmySupply.TRAIN_PERCENT) + " " + Hud.time_text(r.supplied_until_ms - now_ms)
+	return Lang.t(SUPPLY_SPARE) % ArmySupply.RESERVE
+
+
+static func supply_label(on: bool) -> String:
+	return Lang.t(SUPPLY_ON if on else SUPPLY_OFF)
+
+
+## Przełącznik zaopatrzenia nad listą Zbrojowni; szerokość dłuższego napisu, żeby nie skakał po dotknięciu.
+static func supply_rect(left: float) -> Rect2:
+	var w := maxi(PixelFont.text_width(supply_label(true)), PixelFont.text_width(supply_label(false)))
+	return Rect2(left + LIST_INSET, LIST_Y, w + TAB_PAD, SUB_H)
+
+
+## Górna krawędź listy: w Produkcji pod podzakładkami, w Zbrojowni pod paskiem zaopatrzenia.
 static func list_top(which_tab: int = Tab.ECONOMY) -> float:
-	return LIST_Y + (SUB_H + SUB_GAP if which_tab == Tab.PRODUCTION else 0)
+	return LIST_Y + (SUB_H + SUB_GAP if which_tab == Tab.PRODUCTION or which_tab == Tab.ARMORY else 0)
 
 
 ## Wysokość wiersza: w Produkcji mieści przyciski −/+.
@@ -701,6 +737,8 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, whic
 			for side in (2 if control == RowControl.FOCUS else 1):
 				if control_rect(r, control, side).has_point(p):
 					return ROW_TARGET + 2 * (first + i) + side
+	if which_tab == Tab.ARMORY and supply_rect(left).has_point(p):
+		return Target.SUPPLY
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	if up_rect(right).has_point(p):
@@ -767,6 +805,9 @@ func _activate(t: int) -> void:
 			scroll = clampi(scroll + (1 if t == Target.DOWN else -1), 0, max_scroll(rows().size(), shown))
 		Target.CLOSE:
 			close()
+		Target.SUPPLY:
+			if supply_open:
+				supply_toggled.emit()
 	queue_redraw()
 
 
@@ -838,6 +879,8 @@ func _draw() -> void:
 		for k in SUB_LABELS.size():
 			PixelUi.framed_button(self, sub_rect(k, content_left), Lang.t(SUB_LABELS[k]), ta,
 					k == sub or _pressed == SUB_TARGET + k, false)
+	if tab == Tab.ARMORY:
+		_draw_supply(ta)
 	var list := rows()
 	var shown := visible_rows(view, tab)
 	var top := list_top(tab)
@@ -850,6 +893,19 @@ func _draw() -> void:
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(CLOSE_LABEL), ta,
 			_pressed == Target.CLOSE, false)
 	_draw_tip(view, list, shown)
+
+
+## Pasek zaopatrzenia armii (#1376); w epoce I sam napis, od kiedy działa.
+func _draw_supply(ta: int) -> void:
+	var r := supply_rect(content_left)
+	var text_y := r.position.y + floorf((r.size.y - PixelFont.LINE) / 2.0)
+	if not supply_open:
+		PixelFont.draw_text(self, Vector2(r.position.x, text_y), Lang.t(SUPPLY_LOCKED), Palette.WOOD[3])
+		return
+	PixelUi.framed_button(self, r, supply_label(supply_on), ta, supply_on or _pressed == Target.SUPPLY, false)
+	var x := r.end.x + 4
+	var room := int(content_right - LIST_INSET - ARROW - 3 - x)
+	PixelFont.draw_text(self, Vector2(x, text_y), TargetPicker.fit(supply_note, room), Palette.WOOD[3])
 
 
 ## Dymek źródeł przytrzymanego wiersza (#1094): zawsze, także przy wyłączonych Podpowiedziach (decyzja właścicielki).

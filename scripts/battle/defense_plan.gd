@@ -465,20 +465,22 @@ static func reach_level(research: Research) -> int:
 	return research.level(REACH_TECH) if research != null else 0
 
 
-## Strefa obrony: kratki, na których może stać posterunek i pułapka (przycięta do mapy).
+## Strefa obrony: kratki, na których może stać posterunek i pułapka (przycięta do terenu zamku, bez pasa, #1364).
 static func zone(grid: BuildGrid) -> Rect2i:
 	var c := keep_center(grid)
 	if c == NO_POST:
 		return Rect2i()
 	var rad := radius(grid)
 	var r := Rect2i(c - Vector2i.ONE * rad, Vector2i.ONE * (2 * rad + 1))
-	return r.intersection(Rect2i(0, 0, grid.terrain.size, grid.terrain.size))
+	return r.intersection(grid.terrain.core_rect())
 
 
 ## Pusty napis, gdy na kratce `cell` może stać posterunek; inaczej powód po polsku (pasek komunikatu).
 static func post_problem(grid: BuildGrid, cell: Vector2i) -> String:
 	if not grid.terrain.in_bounds(cell):
 		return Lang.t("Poza mapą")
+	if not grid.terrain.in_core(cell):
+		return Lang.t(BuildGrid.STRIP_HINT)
 	if not zone(grid).has_point(cell):
 		return Lang.t("Za daleko od donżonu: najwyżej %d kratek") % radius(grid)
 	if grid.terrain.get_tile(cell) == TerrainMap.Tile.WATER:
@@ -817,6 +819,7 @@ func battle_traps(grid: BuildGrid, research: Research, age: int) -> Array[Trap]:
 	return ok.traps
 
 
+## Układ do zapisu gry i na serwer, w kratkach zapisu (TerrainMap.to_save).
 func to_dict() -> Dictionary:
 	var ids: Array[int] = []
 	for id: int in orders:
@@ -827,21 +830,27 @@ func to_dict() -> Dictionary:
 		var o := orders[id]
 		var route: Array = []
 		for p in o.route:
-			route.append([p.x, p.y])
-		list.append([id, o.task, o.post.x, o.post.y, route])
+			var w := TerrainMap.to_save(p)
+			route.append([w.x, w.y])
+		var post := TerrainMap.to_save(o.post)
+		list.append([id, o.task, post.x, post.y, route])
 	var trap_list: Array = []
 	for t in traps:
-		trap_list.append([t.kind, t.cell.x, t.cell.y, 1 if t.revealed else 0])
+		var at := TerrainMap.to_save(t.cell)
+		trap_list.append([t.kind, at.x, at.y, 1 if t.revealed else 0])
 	var out := {"orders": list, "tower_priority": tower_priority, "traps": trap_list, "commander": commander}
 	if not decoy_traps.is_empty():
-		out["decoy_traps"] = decoy_traps.map(func(t: Trap) -> Array: return [t.kind, t.cell.x, t.cell.y])
+		out["decoy_traps"] = decoy_traps.map(func(t: Trap) -> Array:
+			var at := TerrainMap.to_save(t.cell)
+			return [t.kind, at.x, at.y])
 	if trace_squad != 0:
-		out["trace"] = [trace_squad, trace_cell.x, trace_cell.y]
+		var at := TerrainMap.to_save(trace_cell)
+		out["trace"] = [trace_squad, at.x, at.y]
 	return out
 
 
 ## Układ z danych zapisu (JSON daje liczby jako float, więc wszystko idzie przez int()). Złe wpisy
-## są pomijane.
+## są pomijane. Kratki zapisu zmieniają się na kratki mapy (TerrainMap.from_save).
 static func from_dict(d: Dictionary) -> DefensePlan:
 	var p := DefensePlan.new()
 	for e: Variant in d.get("traps", []) as Array:
@@ -849,18 +858,18 @@ static func from_dict(d: Dictionary) -> DefensePlan:
 			continue
 		var a := e as Array
 		var kind := int(a[0])
-		var cell := Vector2i(int(a[1]), int(a[2]))
+		var cell := TerrainMap.from_save(Vector2i(int(a[1]), int(a[2])))
 		if kind < 0 or kind >= TrapConfig.count() or p.trap_at(cell) != null:
 			continue
 		p.add_trap(kind, cell).revealed = a.size() > 3 and int(a[3]) != 0
 	for e: Variant in _entries(d.get("decoy_traps")):
-		var cell := Vector2i(int(e[1]), int(e[2]))
+		var cell := TerrainMap.from_save(Vector2i(int(e[1]), int(e[2])))
 		if int(e[0]) >= 0 and int(e[0]) < TrapConfig.count() and p.trap_at(cell) == null and p.decoy_trap_at(cell) == null:
 			p.add_decoy_trap(int(e[0]), cell)
 	for e: Variant in _entries([d.get("trace")]):
 		if int(e[0]) > 0 and int(e[1]) >= 0 and int(e[2]) >= 0:
 			p.trace_squad = int(e[0])
-			p.trace_cell = Vector2i(int(e[1]), int(e[2]))
+			p.trace_cell = TerrainMap.from_save(Vector2i(int(e[1]), int(e[2])))
 	p.tower_priority = clampi(int(d.get("tower_priority", 0)), 0, TOWER_PRIORITY_NAMES.size() - 1)
 	var cmd := Generals._int_of(d.get("commander"), -1)
 	p.commander = cmd if cmd >= 0 and cmd < Generals.count() else -1
@@ -871,11 +880,11 @@ static func from_dict(d: Dictionary) -> DefensePlan:
 		if a.size() < 4 or int(a[0]) <= 0 or int(a[1]) < 0 or int(a[1]) >= TASK_NAMES.size():
 			continue
 		var o := p.set_task(int(a[0]), int(a[1]))
-		o.post = Vector2i(int(a[2]), int(a[3]))
+		o.post = TerrainMap.from_save(Vector2i(int(a[2]), int(a[3])))
 		if o.task == Task.PATROL and a.size() > 4 and a[4] is Array:
 			for w: Variant in a[4] as Array:
 				if w is Array and (w as Array).size() >= 2 and o.route.size() < MAX_ROUTE:
-					o.route.append(Vector2i(int((w as Array)[0]), int((w as Array)[1])))
+					o.route.append(TerrainMap.from_save(Vector2i(int((w as Array)[0]), int((w as Array)[1]))))
 	return p
 
 

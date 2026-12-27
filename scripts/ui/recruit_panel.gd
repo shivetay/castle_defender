@@ -115,6 +115,8 @@ var target_squad := Recruitment.NEW_SQUAD
 ## Zwraca oddziały garnizonu Dworu (DefensePlan.garrison_ids, ustawia main): łączą się tylko między sobą
 ## (Recruitment.merge). Bez niej żaden oddział nie jest w garnizonie.
 var garrison_ids := Callable()
+## Czy trwa premia za zaopatrzenie armii (#1376): () -> bool z main, bo panel nie ma zegara gry.
+var supplied := Callable()
 ## Co pokazują szczegóły: koszt, opis, produkcję cywilną albo zapas zbrojowni.
 var detail_mode := DetailMode.COST
 var content_left := float(Hud.CORNER_INSET)
@@ -395,8 +397,10 @@ static func detail_lines(name: String, state: String, cost: String, extra: Strin
 
 
 ## Czas szkolenia i utrzymanie jednej jednostki: żywność na godzinę, a przy machinie także złoto na dobę (#535).
-static func time_upkeep_text(unit: int, ruler: String = "", research: Research = null) -> String:
-	var time := Hud.time_text(Rulers.train_ms(RecruitmentConfig.supplied_ms(RecruitmentConfig.train_ms(unit, 1), research), ruler))
+## `supplied`: trwa premia za zaopatrzenie armii (#1376).
+static func time_upkeep_text(unit: int, ruler: String = "", research: Research = null, supplied: bool = false) -> String:
+	var time := Hud.time_text(ArmySupply.train_ms(Rulers.train_ms(
+			RecruitmentConfig.supplied_ms(RecruitmentConfig.train_ms(unit, 1), research), ruler), supplied))
 	var gold := SiegeUpkeep.rate(unit)
 	if gold > 0:
 		return Lang.t("%s, utrzym. %d Ży/h, %d Zł/24 h") % [time, UnitTypes.upkeep(unit), gold]
@@ -988,7 +992,7 @@ func _draw_details() -> void:
 	var right := content_right - TEXT_IN
 	var width := int(right - left)
 	var ruler := recruitment.ruler if recruitment != null else ""
-	var cost := time_upkeep_text(selected, ruler, research)
+	var cost := time_upkeep_text(selected, ruler, research, supplied.is_valid() and bool(supplied.call()))
 	var extra := missing_text(selected, goods, age)
 	var extra_col: Color = Palette.ACCENT
 	var queued := recruitment.orders.size()

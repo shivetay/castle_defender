@@ -4,9 +4,9 @@ extends TestCase
 ## Poziom N da się zbadać od epoki N, kosztuje i trwa tyle, co technologia bez wymagań tej epoki, i nie wchodzi do
 ## wspólnej puli doktryn. Serwer liczy to samo (`*_age_leveled_techs.sql`, pgTAP `age_leveled_techs_test.sql`).
 
-const MIGRATION := "res://supabase/migrations/20270630100000_age_leveled_techs.sql"
+const MIGRATION := "res://supabase/migrations/20270702100000_age_leveled_techs.sql"
 ## Najnowsze `research_age_leveled` i `research_step_cost`, z A67 i A68.
-const CODES_MIGRATION := "res://supabase/migrations/20270630110000_soldier_techs.sql"
+const CODES_MIGRATION := "res://supabase/migrations/20270702110000_soldier_techs.sql"
 const T0 := 1_700_000_000_000
 const K := BuildingTypes.Kind
 const P := RulerPerks.Perk

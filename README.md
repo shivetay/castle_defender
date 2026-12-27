@@ -204,6 +204,12 @@ w sekcji „Następny etap”.
   Od #966 (ADR 0141) fala epoki V ma Hajduków, Muszkieterów, Gwardzistów i Rycerza (do Rajtara, #965) i daje też
   proch, a Wyprawa ma 20 botów epoki V na poziomach 21–25 z Bastionami; jedno i drugie gracz zobaczy dopiero w epoce V.
   Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
+- Mapa 72×72 z pasem bez zabudowy (#1364, ADR 0240, pierwsze wydanie po 0.30.0, wersja symulacji 3100): teren zamku 64×64 zostaje
+  co do kratki, a dookoła dochodzi pas 4 kratek dzikiego terenu, przez który biegną rzeka i drogi i na którego krawędzi stoją
+  obozy. Na pasie nie stanie budynek, posterunek, patrol ani pułapka, a trasa ataku i postój Ostrzału tak. Zapis zamku, obrona
+  i dane na serwerze zostają w kratkach 0..63, plan ataku ma 0..71 (migracja `map_strip`: wyżej niż 63 tylko od wersji 3100).
+  Obrony sprzed zmiany tracą powtórkę („Powtórka z poprzedniej wersji gry”), a wynik i łup zostają.
+  Bitwa trwa do 188 s, Gospodarka jest celem do 98 s (o 8 s dłużej, na marsz przez pas), a plan ataku na gracza ma 6 minut.
 - Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
   rysunek na każdym poziomie. Epoki V i VI są zamknięte (`Ages.OPEN_COUNT` = 4) i od migracji `age_six_balance` pilnuje
   tego też serwer (`private.open_ages`): zapis z Dworem zamkniętej epoki to `building_locked`. Otwarcie epoki podnosi obie
@@ -488,6 +494,9 @@ w sekcji „Następny etap”.
   najwyższa), a U3 osobno +10 (`BattleConfig.defender_morale_bonus`); obrona przed falą i w PvP, nie przy ataku.
   Rysunki w `scripts/gfx/age_ii_building_art.gd`. Migracja `chapel` (wgrana na `castle_defender` 2.12.2026) uczy serwer rodzaju 42
   (koszt, czas, U1, U3 dla poziomu 6+).
+- **Karczma** (#525, ADR 0242, liczby tymczasowe): 2×2 w zakładce Wojsko, jedna na zamek, bez technologii (80 Dr, 20 Ka, 40 Ży,
+  45 s). Oddział załogi, którego morale spadło poniżej progu, walczy jeszcze 5 s i 1 s za poziom (najwyżej 15 s), raz w bitwie
+  i tylko w obronie (`Battle.emboldened`, kufel nad odznaką). Migracja `tavern` uczy serwer rodzaju 70.
 - **Częstokół** (#390, ADR 0092, liczby tymczasowe): kratka 1×1 w zakładce Umocnienia po O4 Częstokół (Obrona,
   epoka II, wymaga O3), stawiana od razu na II.1 (170 Dr, 85 Ży, 10 s × 110 jak umocnienia) i ulepszana tylko
   do II.5 (`BuildConfig.LAST_LEVEL`). W bitwie przechodnia jak Fosa sucha i nie do zburzenia: konnica atakującego
@@ -796,10 +805,10 @@ w sekcji „Następny etap”.
   atakiem dojdzie w #28.
   Do tego Wóz (#235): wóz na łup z epoki I, szkoli się w Stajni bez badań za 40 drewna, konia i uprząż
   od Rymarza. Ma 120 HP, nie walczy, szybkość 2, utrzymanie 2 Ży/h i unosi 50 surowców łupu (piechota 5,
-  konnica 10). W planie ataku ma tylko manewr Tabor: gracz wyznacza trasę (ostatni punkt to postój, bez
-  trasy plan jest niepoprawny), a Wóz rusza najwcześniej po 20 s bitwy (`AttackPlan.WAGON_DELAY_S`).
-  Jedzie drogą, która omija budynki. Same wozy nie przedłużają bitwy. Ekran planu pokazuje capacity
-  łupu armii z udziałem wozów, a serwer zna Wóz z migracji `wagon_carry` (`private.unit_carry`).
+  konnica 10). Od #1377 (ADR 0245) nie jest oddziałem: gracz dołącza wozy do wyprawy licznikiem na Składzie
+  wyprawy, najwyżej 5 w epoce I i o 1 więcej w każdej następnej (do 10). Po wygranej wracają, po przegranej
+  przepadają wszystkie, a limit, udźwig i stratę liczy serwer. Skład wyprawy i ekran planu pokazują szacowany
+  łup z udziałem wozów, a serwer zna Wóz z migracji `wagon_carry` (`private.unit_carry`).
   Widok globalny Wojska ma przy 16 jednostkach 4 kolumny kafelków. Liczby tymczasowe. To nie Wóz bojowy
   z epoki IV.
   Każda jednostka ma krótki opis roli (`ROLES`) i linię przewag liczoną z tabeli klas
@@ -839,7 +848,7 @@ w sekcji „Następny etap”.
   i ścieżki z AStarGrid2D, w którym budynki są drogie, ale przechodnie: atakujący burzą najsłabsze miejsce
   linii umocnień. Atakujący idą do celu i walczą z obrońcami po drodze, obrońcy trzymają pozycję przy celu,
   wieże strzelają (wolniej bez strzał w zbrojowni). Koniec: cel zniszczony, atakujący wybici albo limit
-  180 s. `checksum()` daje sumę kontrolną stanu do testów i przyszłej weryfikacji na serwerze. Liczby
+  188 s. `checksum()` daje sumę kontrolną stanu do testów i przyszłej weryfikacji na serwerze. Liczby
   w `BattleConfig` (poza palisadą) tymczasowe.
 - Donżon (#120): Wieża grodowa stoi od startu obok Dworu (starsze zapisy dostają ją przy wczytaniu), nie ma
   jej na pasku, nie da się jej rozebrać ani ulepszyć (#232; karta ma sam przycisk Zamknij, a donżon
@@ -1412,6 +1421,9 @@ w sekcji „Następny etap”.
   w dobie, potem dar stoi przy portrecie (kropka, gdy czeka). Edge Function `login_reward` (`status`, `claim`,
   `build`), funkcje tylko dla `service_role`. Kolejność wdrożenia: migracja `login_reward`, funkcja `login_reward`,
   potem klient; bez nich ikona daru się nie pokazuje. Konfigurację zmieni panel admina (#911).
+- **Zaopatrzenie armii** (#1376, ADR 0243, `scripts/world/army_supply.gd`): od epoki II wojsko raz na dobę zużywa
+  nadwyżki broni, pancerzy i amunicji ponad 300 sztuk. Odejmuje je serwer przy zapisie zamku. Zaopatrzona armia
+  szkoli się o 10% szybciej przez dobę, a brak nadwyżek nie karze. Przełącznik: Statystyki Dworu, Zbrojownia.
 - **Skala armii** (#862, ADR 0121): jedno miejsce w oddziale to kilku ludzi według klasy (strzelecka 20, lekka 15,
   ciężka 10, szybka 5, specjalna i inżynierowie 2, machiny 1 sztuka; `RecruitmentConfig.men_per_unit`). To tylko
   prezentacja: kwadrat `7/10`, symulacja, limity, zapis i serwer liczą miejsca. Sumy wojska (Wojsko, kolejka,

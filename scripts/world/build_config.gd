@@ -115,6 +115,8 @@ const BASE_COST := {
 	K.HEADQUARTERS: [150, 140, 100, 12],
 	# Magazyn kazamatowy (#1086, ADR 0233): od poziomu 26, jeden na zamek. TYMCZASOWE
 	K.CASEMATE_STORE: [120, 150, 40, 6],
+	# Karczma (#525, ADR 0242): od poziomu 1, jedna na zamek. TYMCZASOWE
+	K.TAVERN: [80, 20, 40, 0],
 }
 ## Czas poziomu 1 w sekundach.
 const BASE_TIME_S := {
@@ -131,12 +133,13 @@ const BASE_TIME_S := {
 	K.GOLD_FOUNDRY: 55, K.EXCHANGE: 60, K.DECOY_TOWER: 30, K.HERBALIST: 50,
 	K.GLACIS: 10, K.CASEMATE: 70, K.REDOUBT: 50, K.LUNETTE: 60,
 	K.SALTPETRE_WORKS: 45, K.HOSPITAL: 60, K.SLUICE: 60, K.BARBICAN: 60, K.RAVELIN: 50, K.COVERED_WAY: 10,
-	K.HEADQUARTERS: 70, K.CASEMATE_STORE: 60,
+	K.HEADQUARTERS: 70, K.CASEMATE_STORE: 60, K.TAVERN: 45,
 }
 ## Technologia, bez której budynku nie da się postawić (Drzewko technologiczne). Ulepszenia
 ## już postawionego budynku jej nie sprawdzają. Stajnia (#91) i Koszary (#119) nie mają technologii
 ## w drzewku, więc stoją od początku epoki I. Fosa sucha, Pole i spichlerz oraz Studnia (#35) też, a także
-## Warsztat oblężniczy (#662, ADR 0089): każda machina ma własną technologię, i Sztab (#1086, ADR 0231): wystarcza epoka VI.
+## Warsztat oblężniczy (#662, ADR 0089): każda machina ma własną technologię, Sztab (#1086, ADR 0231): wystarcza epoka VI,
+## i Karczma (#525).
 const REQUIRED_TECH := {
 	K.HUNTER: "G18", K.TANNERY: "G19", K.LEATHERWORKER: "A38", K.POLEARM: "A39", K.BOWSTRING: "A40",
 	K.BOWYER: "A41", K.FLETCHER: "A42", K.SADDLER: "A43", K.TAR_KILN: "G24",

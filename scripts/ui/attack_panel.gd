@@ -112,6 +112,8 @@ var scout_note := ""
 var scouted: Array[int] = []
 ## Cel to zamek-bot (#834): stron do wyboru nie ma.
 var on_bot := false
+## Wozy tej wyprawy (#1377) do szacowanego łupu na karcie.
+var wagons := 0
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 ## Przycisk do podświetlenia przez samouczek (#57, TutorialHints): Target albo NONE.
@@ -288,13 +290,6 @@ static func bubble_rect(left: float, g: Generals) -> Rect2:
 			GeneralCard.can_change(g))
 
 
-## Łup na karcie, np. „Łup 115 (+100)”: wszyscy, a w nawiasie wozy.
-static func card_loot(army: Array) -> String:
-	var text := Lang.t("Łup %d") % BattleResult.army_capacity(army)
-	var wagons := BattleResult.wagon_capacity(army)
-	return text + (" (+%d)" % wagons if wagons > 0 else "")
-
-
 ## Napis przycisku strony fal 1 i 3 (ADR 0232) w ataku z `waves` falami: „Fale 1 i 3: Zachód” albo „Fala 1: Zachód”.
 static func side1_label(side: int, waves: int) -> String:
 	return (Lang.t("Fale 1 i 3: %s") if waves >= 3 else Lang.t("Fala 1: %s")) % Lang.t(AttackSide.NAMES[side])
@@ -363,7 +358,7 @@ static func order_state(o: AttackPlan.Order, squad_count: int, age: int, researc
 		return 0
 	var one := AttackPlan.new()
 	one.orders.append(o)
-	# tylko jednostka tego oddziału: reguły całego planu (np. Wóz bez rozkazu) nie barwią cudzych kafelków;
+	# tylko jednostka tego oddziału: reguły całego planu (np. za dużo oddziałów) nie barwią cudzych kafelków;
 	# pomocnicy zostają, bo nie liczą się do limitu fali
 	var own: Array[int] = []
 	for i in units.size():
@@ -422,11 +417,9 @@ func capacity_visible() -> bool:
 	return not picking
 
 
-## Manewry na liście wyboru dla jednostki oddziału `unit`: Wóz ma sam Tabor (#235), inne jednostki te
-## manewry poza Taborem, które umieją wykonać (#106; jednostka -1: wszystkie poza Taborem).
+## Manewry na liście wyboru dla jednostki oddziału `unit`: te, które umie wykonać (#106; jednostka -1: wszystkie), bez
+## Taboru, który mają tylko powtórki ataków sprzed #1377.
 static func pick_list(unit: int) -> Array[int]:
-	if unit == UnitTypes.Unit.WAGON:
-		return [AttackPlan.Manoeuvre.CONVOY] as Array[int]
 	var out: Array[int] = []
 	for m in AttackPlan.MANOEUVRE_NAMES.size():
 		if m != AttackPlan.Manoeuvre.CONVOY and (unit < 0 or AttackPlan.unit_can(m, unit)):
@@ -955,7 +948,7 @@ func _draw_card() -> void:
 	GeneralCard.draw_portrait(self, portrait_rect(content_left), generals, attack_kind_of(generals))
 	var w := card_text_w(content_left)
 	var lines: Array = [[strength_text(_wave_squads()), -1], [scout_note, UnitTypes.Unit.SCOUT],
-			[card_loot(_wave_squads()), UnitTypes.Unit.WAGON]]
+			[BattleResult.capacity_text(_wave_squads(), wagons), UnitTypes.Unit.WAGON]]
 	var widest := 0
 	for line: Array in lines:
 		widest = maxi(widest, PixelFont.text_width(ResearchPanel.fit_text(line[0] as String, w - CARD_ICON_W)))

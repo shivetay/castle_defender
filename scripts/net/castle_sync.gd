@@ -30,8 +30,9 @@ const SELECT_SEASON := "castle_season,season_seed,castle_reset_at"
 const MAX_ARMY_APPLIED := 64
 ## Doktryna zamku (#107): liczba płatnych zmian i chwila ostatniej zmiany według zegara serwera (blokada 8 h).
 ## Utrzymanie machin (#535): nieopłacone machiny i złoto odjęte w tym zapisie (jest też w `loot_applied`).
+## Zaopatrzenie armii (#1376): towary zużyte w tym zapisie i reszta premii w ms.
 const SELECT_PUSH := "revision,loot_applied,goods_applied,army_applied,doctrine_paid,doctrine_changed_at," \
-		+ "siege_unpaid,siege_upkeep_charged"
+		+ "siege_unpaid,siege_upkeep_charged,supply_applied,supply_left_ms"
 ## Kod HTTP, którym serwer odrzuca zapis zamku spoza limitów surowców (#274, SQLSTATE PT422 w wyzwalaczu
 ## `castles_resources`). Telefon przywraca wtedy zamek z serwera, zamiast ponawiać ten sam zapis.
 const REJECTED_HTTP := 422
@@ -243,7 +244,22 @@ static func army_from_rows(rows: Variant) -> Array:
 ## Towary z nagród fal, które serwer dopisał przy tym zapisie (#843, `castles.goods_applied`, ADR 0104):
 ## {towar: liczba > 0}. Pusty słownik, gdy odpowiedź ich nie ma albo jest zła (zły towar, ujemna liczba).
 static func goods_from_rows(rows: Variant) -> Dictionary:
-	var raw: Variant = first_row(rows).get("goods_applied")
+	return _goods(first_row(rows).get("goods_applied"))
+
+
+## Towary, które armia zużyła przy tym zapisie (#1376, `castles.supply_applied`), {towar: liczba > 0}.
+static func supply_from_rows(rows: Variant) -> Dictionary:
+	return _goods(first_row(rows).get("supply_applied"))
+
+
+## Ile ms premii za zaopatrzenie zostało według serwera (#1376); 0, gdy odpowiedź jej nie ma albo jest zła.
+static func supply_left_from_rows(rows: Variant) -> int:
+	var v: Variant = first_row(rows).get("supply_left_ms")
+	return clampi(int(v), 0, ArmySupply.DAY_MS) if _whole(v) else 0
+
+
+## {towar: liczba > 0} z obiektu JSON {"numer": liczba}; zły wpis odrzuca całość.
+static func _goods(raw: Variant) -> Dictionary:
 	if not raw is Dictionary:
 		return {}
 	var out := {}

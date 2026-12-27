@@ -9,7 +9,7 @@ const T := DefensePlan.Task
 
 func test_attack_skips_scouts_and_support() -> bool:
 	for unit in UnitTypes.UNITS.size():
-		var outside := unit == U.TRACKER or unit == U.SCOUT or unit == U.MEDIC_TENT
+		var outside := unit == U.TRACKER or unit == U.SCOUT or unit == U.MEDIC_TENT or unit == U.WAGON
 		assert_eq(UnitTypes.in_attack(unit), not outside, "%s w ataku" % UnitTypes.unit_name(unit))
 	return true
 

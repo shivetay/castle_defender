@@ -20,6 +20,8 @@
 // domyślny i baza odrzuca każde `side` jako `bad_side`; odpowiedź oddaje zapisaną stronę (`side`, bez klucza: domyślna).
 // #642 (ADR 0194): pole `tent` mówi tylko, czy z atakiem jedzie namiot medyka. Wolny namiot w zamku sprawdza baza
 // (`tent_not_owned`), a rannych i stratę namiotu liczy serwer z przyjętego wyniku.
+// #1377 (ADR 0245): pole `wagons` mówi tylko, ile wozów taborowych jedzie z atakiem. Limit epoki (`bad_wagons`) i wolne wozy
+// w zamku (`wagons_not_owned`) sprawdza baza, a łup i stratę wozów liczy serwer z przyjętego wyniku.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { attackRulers } from "../_shared/attack_rulers.ts";
@@ -31,7 +33,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, x-client-version, apikey, content-type",
 };
 
-const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "waves", "side", "revenge_of", "tent"]);
+const ALLOWED_KEYS = new Set(["defender_id", "bot_idx", "army", "plan", "general", "sim_version", "front", "waves", "side", "revenge_of", "tent", "wagons"]);
 // jak w launch_attack: AttackPlan.MAX_SQUADS (z U12, #794), kod wersji do 99.99.99 (MAX_GENERAL z _shared/generals.ts)
 const MAX_ORDERS = 9;
 // #1343: wpisy armii w jednej fali razem z 4 pomocnikami (AttackPlan.MAX_WAVE_ENTRIES)
@@ -41,6 +43,8 @@ const MAX_WAVES = 4;
 const MAX_SIM_VERSION = 999999;
 // #601: strona startu ataku na zamek-bota (AttackSide.Side 0..3); na bocie każda strona jest wolna
 const MAX_SIDE = 3;
+// #1377: RecruitmentConfig.MAX_WAGONS; limit epoki sprawdza begin_attack
+const MAX_WAGONS = 10;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // błędy z begin_attack (raise exception ... P0001) → kod HTTP
@@ -66,6 +70,9 @@ const ERRORS: Record<string, number> = {
   army_not_owned: 400,
   // #642: w kopii zamku na serwerze nie ma wolnego namiotu medyka (jedzie już z innym atakiem albo przepadł)
   tent_not_owned: 409,
+  // #1377: za dużo wozów na epokę albo wozy zajęte innym atakiem
+  bad_wagons: 400,
+  wagons_not_owned: 409,
   bad_army: 400,
   bad_target: 400,
   self_attack: 400,
@@ -175,6 +182,15 @@ Deno.serve(async (req) => {
   }
   const tent = b.tent === true;
 
+  // #1377: liczba wozów taborowych przy każdym celu; bez pola (starszy klient) żaden nie jedzie
+  let wagons = 0;
+  if (b.wagons !== undefined) {
+    if (typeof b.wagons !== "number" || !Number.isInteger(b.wagons) || b.wagons < 0 || b.wagons > MAX_WAGONS) {
+      return json({ error: "bad_wagons" }, 400);
+    }
+    wagons = b.wagons;
+  }
+
   // #413: plan tylko przy zamku-bocie; kształt i zakresy rozkazów sprawdza check_plan w bazie
   const withPlan = b.plan !== undefined;
   if ((withPlan || b.general !== undefined || b.sim_version !== undefined || b.side !== undefined) && botIdx == null) {
@@ -229,6 +245,7 @@ Deno.serve(async (req) => {
       p_side: side,
       p_waves: waves,
       p_tent: tent,
+      p_wagons: wagons,
     })
     : await admin.rpc("begin_attack", {
       p_attacker: attackerId,
@@ -240,6 +257,7 @@ Deno.serve(async (req) => {
       p_revenge: revengeOf,
       p_waves: waves,
       p_tent: tent,
+      p_wagons: wagons,
     });
   if (error) {
     const code = known(error);

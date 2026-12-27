@@ -18,7 +18,7 @@ func _general(kind: int) -> Generals.General:
 
 
 func _grid() -> BuildGrid:
-	return BuildGrid.new(TerrainMap.generate(1337))
+	return BuildGrid.new(TerrainMap.generate_core(1337))
 
 
 func _battle(attackers: Array, defenders: Array = [], seed_value: int = 1) -> Battle:

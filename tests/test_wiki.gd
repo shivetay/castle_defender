@@ -102,6 +102,7 @@ func test_start_entry() -> bool:
 	assert_true(text.contains("bez pustej w środku"), "fale po kolei (ADR 0172)")
 	assert_true(text.contains("własne rozkazy") and text.contains("tylko w tej samej fali"), "rozkazy każdej fali (ADR 0176)")
 	assert_true(text.contains("zamku-bocie jest jeden obóz"), "na bocie jeden obóz")
+	assert_true(text.contains("pas dzikiego terenu") and text.contains("Nie wolno tam budować"), "pas bez zabudowy (#1364)")
 	assert_eq(e.age, -1, "bez epoki")
 	return true
 
@@ -117,6 +118,17 @@ func test_fog_plan_entry() -> bool:
 	assert_true(text.contains("przeciągnij koniec strzałki"), "cel w ciemno")
 	assert_true(text.contains("najbliższe wolne miejsce"), "postój przesuwa się w bitwie")
 	assert_eq(e.age, -1, "bez epoki")
+	return true
+
+
+## Zaopatrzenie armii (#1376, ADR 0243): liczby z ArmySupply w haśle reguł.
+func test_army_supply_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Zaopatrzenie armii")
+	assert_true(e != null, "hasło Zaopatrzenie armii")
+	var text := _text(e)
+	assert_true(text.contains("potrzebuje 50%"), "zapotrzebowanie")
+	assert_true(text.contains("zostaje 300 sztuk"), "zapas")
+	assert_true(text.contains("o 10% krócej"), "premia")
 	return true
 
 
@@ -558,7 +570,7 @@ func test_class_entries() -> bool:
 			and targets.contains("zobaczą donżon") and targets.contains("w połowie bitwy"),
 			"hasło Cele w ataku: baszta, Gospodarka i Wytwórcy, donżon (ADR 0185, ADR 0197)")
 	var end := _text(_find(classes, "Koniec bitwy"))
-	assert_true(end.contains("10 s") and end.contains("3:00") and end.contains("polegną") and end.contains("ucieka"),
+	assert_true(end.contains("10 s") and end.contains("3:08") and end.contains("polegną") and end.contains("ucieka"),
 			"hasło Koniec bitwy: zdobycie, czas, polegli i odwrót (#1155)")
 	var morale := _text(_find(classes, "Morale"))
 	assert_true(morale.contains("Poniżej 30") and morale.contains("Kodeks rycerski") and morale.contains("co najmniej 40")
@@ -574,6 +586,9 @@ func test_class_entries() -> bool:
 	assert_true(manor.contains("dwa badania naraz") and manor.contains("nie czekają w kolejce"), "Kwatermistrzostwo w haśle Dworu (#1253)")
 	var staff := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.HEADQUARTERS)))
 	assert_true(staff.contains("Szkoli: Dobosz, Minier, Pontonier") and staff.contains("bada Specjalne"), "hasło Sztabu (#1086, #1090)")
+	var tavern := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.TAVERN)))
+	assert_true(tavern.contains(WikiText.COURAGE_TEXT), "odwaga w haśle Karczmy (#525)")
+	assert_true(_text(WikiText.morale_entry()).contains(WikiText.COURAGE_TEXT), "odwaga w haśle Morale (#525)")
 	for kind: int in [BuildingTypes.Kind.WAREHOUSE, BuildingTypes.Kind.CASEMATE_STORE]:
 		var store := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(kind)))
 		assert_true(store.contains("chroni 50% zapasów") and store.contains("chroniony 65%") and store.contains("chroni 70% i o 2%"),
@@ -790,4 +805,13 @@ func test_age_leveled_techs_described() -> bool:
 	for kind: int in [K.MANOR, K.SIEGE_WORKSHOP]:
 		assert_true(WikiText.building_body(kind).has(traps), "limit pułapek: %s" % BuildingTypes.NAMES[kind])
 	assert_true(WikiText.building_body(K.MANOR).has(Lang.t(WikiText.WORK_TECH_TEXT) % ResearchConfig.WORK_CUT_PER_LEVEL), "czas")
+	return true
+
+
+## Wóz taborowy (#1377): zamiast „Tylko w ataku” ma regułę dołączania do wyprawy, bez liczb.
+func test_wagon_rule() -> bool:
+	var lines := WikiText.unit_body(UnitTypes.Unit.WAGON)
+	assert_true(lines.has(WikiText.ATTACHED_TEXT), "reguła wozu")
+	assert_true(not lines.has("Tylko w ataku: nie broni zamku."), "bez ogólnej linii")
+	assert_true(WikiText.unit_body(UnitTypes.Unit.RAM).has("Tylko w ataku: nie broni zamku."), "Taran bez zmian")
 	return true

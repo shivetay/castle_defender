@@ -18,7 +18,7 @@ const TAP_SLOP := 4.0
 ## Zmiana odległości palców, po której zoom przeskakuje o jeden poziom.
 const PINCH_STEP := 1.4
 
-var world_size := Vector2i(512, 512)
+var world_size := Vector2i.ONE * TerrainMap.SIZE * TerrainMap.CELL
 var zoom_level := 100
 ## Rozmiar widoku podany z zewnątrz (testy bez drzewa sceny). Zero oznacza rozmiar viewportu.
 var view_size_override := Vector2.ZERO

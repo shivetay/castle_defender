@@ -104,13 +104,13 @@ func clear() -> void:
 	selected = NO_GAP
 
 
-## Stan do zapisu gry (SaveGame, klucz "seal").
+## Stan do zapisu gry (SaveGame, klucz "seal"), w kratkach zapisu (TerrainMap.to_save).
 func save_data() -> Dictionary:
 	var cells: Array = []
 	for c in gaps:
-		cells.append([c.x, c.y])
+		cells.append(_saved(c))
 	return {"busy": busy, "start_ms": start_ms, "revealed": revealed, "gaps": cells,
-			"selected": [selected.x, selected.y]}
+			"selected": _saved(selected)}
 
 
 ## Wczytuje stan z zapisu. Luki spoza mapy i wpisy w złym formacie pomija; start z przyszłości
@@ -135,8 +135,13 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	return skipped
 
 
+static func _saved(c: Vector2i) -> Array:
+	var s := TerrainMap.to_save(c)
+	return [s.x, s.y]
+
+
 static func _cell(e: Variant) -> Vector2i:
 	if not (e is Array) or (e as Array).size() != 2:
 		return NO_GAP
 	var a := e as Array
-	return Vector2i(int(a[0]), int(a[1]))
+	return TerrainMap.from_save(Vector2i(int(a[0]), int(a[1])))

@@ -13,8 +13,8 @@ extends RefCounted
 ## Chwila odczytu kopii zamku (ms): bez nadrabiania produkcji i bez kończenia budów w toku.
 const READ_MS := 0
 ## Ile sekund od startu ataku można planować. Serwer przyjmuje wynik do 10 minut od startu, a bitwa
-## trwa najwyżej BattleConfig.time_limit_ticks() (180 s), więc zostaje zapas na wysłanie wyniku.
-const PLAN_LIMIT_MIN := 7
+## trwa najwyżej BattleConfig.time_limit_ticks() (188 s), więc zostaje niecała minuta na wysłanie wyniku.
+const PLAN_LIMIT_MIN := 6
 const PLAN_LIMIT_S := PLAN_LIMIT_MIN * 60
 ## Rodzaj zaślepki dla budynku spoza zwiadu w siatce planu (rysuje się jako zarys).
 const HIDDEN_KIND := BuildingTypes.Kind.LUMBER_HUT
@@ -264,12 +264,13 @@ static func doctrine_from(v: Variant) -> int:
 
 
 ## Wynik skończonej bitwy z łupem z kopii zapasów (z kopii zamku także Bank obrońcy, #1041, i ochrona zapasów, ADR 0233), przyciętym
-## do capacity ocalałych (jak `end_attack`).
-func result_of(b: Battle) -> BattleResult:
+## do capacity ocalałych i `wagons` wozów wyprawy (#1377), jak `end_attack`.
+func result_of(b: Battle, wagons: int = 0) -> BattleResult:
 	var r := BattleResult.of(b)
 	r.compute_player_loot(stash, attacker_ruler_perk, attacker_doctrine, attacker_ruler, GoldMine.has_bank(target.grid),
 			BattleResult.protected_percent(target.grid, research))
-	r.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)))  # rezerwy spoza bitwy nie (#691)
+	# rezerwy spoza bitwy nie (#691)
+	r.limit_to_capacity(BattleResult.carry_capacity(army, b.carriers(Battle.Side.ATTACKER)) + BattleResult.wagon_capacity(wagons))
 	return r
 
 

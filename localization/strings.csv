@@ -927,7 +927,7 @@ Ciężka jazda. Pierwsze uderzenie to szarża ×2.,Heavy cavalry. The first blow
 "Pomocnik w ataku: w 10 s zasypuje kratkę suchej fosy, także dla Tarana.","Helper in attack: fills one tile of a dry moat in 10 s, for the Ram too."
 "Pospolite ruszenie: tanie, bez towarów i badań, tylko w epoce I.","Levy: cheap, no goods or research, Age I only."
 Konny zwiad z większym zasięgiem niż Tropiciel. W walce słaby.,Mounted scout with more range than the Tracker. Weak in combat.
-"Wóz na łup: unosi 50 surowców (piechota 5). Nie walczy, jedzie trasą z planu.","Loot wagon: carries 50 resources (infantry 5). Does not fight, follows the planned route."
+"Wóz na łup: unosi 50 surowców (piechota 5). Dołączasz go do wyprawy. Po przegranej przepada.","Loot wagon: carries 50 resources (infantry 5). Attach it to an expedition. Lost if you are defeated."
 Stawia pawęż: −40% obrażeń od strzał dla siebie i sąsiadów. Następca Tarczownika.,Sets a pavise: −40% arrow damage for itself and neighbours. Succeeds the Shieldbearer.
 "Halabarda z 2 kratek, ×2 obrażeń przeciw konnicy. Następca Drużynnika.","Halberd from 2 tiles, ×2 damage against cavalry. Succeeds the Retainer."
 "Kusza z 7 kratek: bełt przebija pancerz ciężkich, ale przeładowanie trwa 2 s. Kryj go Pawężnikiem.","Crossbow from 7 tiles: bolts pierce heavy armour, but reloading takes 2 s. Cover him with a Pavisier."
@@ -1076,7 +1076,6 @@ Oddział %d: wskaż oddział do osłony,Squad %d: pick a squad to cover
 Oddział %d: wskaż oddział z Wieżą oblężniczą,Squad %d: pick a squad with a Siege tower
 Oddział %d: wskaż odcinek muru lub bramę,Squad %d: pick a wall section or gate
 Oddział %d: wskaż odcinek muru,Squad %d: pick a wall section
-Oddział %d: wyznacz trasę Wozu,Squad %d: set the Wagon's route
 Najwyżej %d punkty trasy,At most %d route points
 Odwrót: od 0 do 100% strat,Retreat: 0 to 100% losses
 Start: czas nie może być ujemny,Start: time cannot be negative
@@ -1121,7 +1120,6 @@ Trasa nie prowadzi przez wodę,The route cannot cross water
 Marsz od postoju,March from the halt
 Trasa,Route
 %s: punkt %d z %d,%s: point %d of %d
-Postój Wozu przeniesiony,Wagon halt moved
 Koniec trasy: wskaż budynek,Route end: pick a building
 Cel: %s,Target: %s
 po %d s,after %d s
@@ -1214,7 +1212,6 @@ Cel i trasa wyczyszczone,Target and route cleared
 "Wyczyszczone, postój: auto","Cleared, halt: auto"
 "Dotknij budynku: cel, trawy, mgły: trasa","Tap a building: target; grass, fog: route"
 Cel: miejsce pod mgłą,Target: spot in the fog
-"Wóz: dotknij trawy, ostatni punkt to postój","Wagon: tap grass, the last point is the halt"
 Ostrzał: postój ręczny,Volley: manual halt
 Postój: ręczny,Halt: manual
 "Postój tylko na lądzie, poza budynkiem","Halt only on land, off buildings"
@@ -1988,7 +1985,6 @@ Obrona zamku,Castle defence
 "Udany zwiad pozwala wybrać obóz na stronach, które odsłonił: osobno dla fal 1 i 3 i osobno dla fal 2 i 4. Każda grupa wchodzi z innej strony.","A successful scout lets you choose a camp on the sides it revealed: one for waves 1 and 3, another for waves 2 and 4. Each group enters from a different side."
 "Na początku wojsko staje tylko w fali 1, a następne fale układasz po kolei, bez pustej w środku. Gdy fala straci wszystkie oddziały, następne się przesuwają.","At first your troops stand only in wave 1, and you fill the next waves in order, with no empty one in between. When a wave loses all its squads, the next ones move up."
 Jak oddział %d z fali 1,Like squad %d of wave 1
-Bez trasy: stoi w obozie,No route: stays in camp
 Bez rozkazu: szturm Donżonu,No order: assaults the Keep
 Fala %d: %s,Wave %d: %s
 Fala %d wchodzi z obozu %d,Wave %d enters from camp %d
@@ -2082,13 +2078,14 @@ Nie udało się otworzyć sklepu,Could not open the store
 Hurdycję stawiasz na gotowym wale grodowym,Hoardings go on a finished earthen rampart
 Dalej jest już koniec mapy,Beyond this is the edge of the map
 Brak miejsca na donżon: rozbierz coś obok Dworu,No room for the keep: clear space by the Manor
-Zwiad nie atakuje: wyszkol wojsko,Scouts do not attack: train troops
+Zwiad i wozy nie atakują: wyszkol wojsko,Scouts and wagons do not attack: train troops
 Zwiad i machiny nie bronią: wyszkol wojsko,Scouts and engines do not defend: train troops
 Zrób miejsce 4×4 na Targ,Clear a 4×4 space for the Market
 Zrób miejsce 2×2 na Tablicę,Clear a 2×2 space for the Notice board
 "Fale, wyprawy i rankingi","Waves, raids and rankings"
 "Trofeum Sezonu %d: bez kosztu, staje od razu","Season %d trophy: free, placed at once"
 Tu nie postawisz trofeum,You cannot place the trophy here
+Tu nie wolno budować: miejsce na obóz wroga,No building here: enemy camp ground
 Trofeum Sezonu %d stoi na zamku,The Season %d trophy stands on your castle
 Trofeum wróciło do kolekcji,The trophy went back to your collection
 Tego trofeum nie ma w kolekcji,This trophy is not in your collection
@@ -3019,6 +3016,8 @@ Pałac,Palace
 "Zamek Jana wygląda od epoki IV jak barokowa rezydencja, wcześniej tylko w dodatkach. Jeden budynek ma własną nazwę:","Jan's castle looks like a baroque residence from age IV, before that only in details. One building has its own name:"
 "Zamek Mieszka wygląda jak gród Piastów, od epoki IV tylko w dodatkach. Jeden budynek ma własną nazwę:","Mieszko's castle looks like a Piast stronghold, from age IV only in details. One building has its own name:"
 "Rozmiary, koszty i działanie budynków są takie jak zwykle.","Building sizes, costs and effects are the same as usual."
+Powtórka z poprzedniej wersji gry,Replay from an older game version
+"Zamek otacza pas dzikiego terenu na obóz wroga. Nie wolno tam budować ani ustawiać oddziałów i pułapek, ale trasa ataku i postój Ostrzału mogą na nim leżeć.","A strip of wild land for the enemy camp surrounds the castle. You cannot build or place squads and traps there, but an attack route and a Volley fire halt may lie on it."
 Tarcza: drakkar,Shield: longship
 Tarcza: młot Thora,Shield: Thor's hammer
 Tarcza: runy,Shield: runes
@@ -3329,8 +3328,36 @@ Wzmocnione pancerze,Reinforced armor
 "żołnierze +2% HP na poziom, nowy poziom w każdej epoce","soldiers get +2% HP per level, a new level in every age"
 Obrażenia żołnierzy +%d%%,Soldier damage +%d%%
 HP żołnierzy +%d%%,Soldier HP +%d%%
-"%s, następny poziom +%d%%","%s, next level +%d%%"
 "Badania Ostrzenie broni i Wzmocnione pancerze wzmacniają żołnierzy w ataku i w obronie: pierwsze zwiększa obrażenia w jednostki, drugie wytrzymałość. Nie działają na machiny i pomocników, a na budynki broń bije jak dotąd. W każdej epoce zbadasz jeden kolejny poziom.","The Weapon sharpening and Reinforced armor researches strengthen soldiers in attack and defense: the first raises damage to units, the second hit points. They do not affect machines and helpers, and weapons hit buildings as before. You can research one more level in every age."
 Strzały zapalające,Incendiary arrows
 "łucznicy na murze i wieży +15% obrażeń, podpalają machiny","archers on walls and towers +15% damage, set machines on fire"
 "Badanie Strzały zapalające działa na łuczników obrońcy, którzy stoją na murze, wieży albo donżonie: ich strzały mocniej ranią i podpalają drewniane machiny oraz Żagwiarza. Kusznicy i strzelcy z bronią palną z niego nie korzystają. Z pułapką Płonące strzały się nie sumuje, działa mocniejsza premia.","The Incendiary arrows research affects the defender's archers standing on a wall, tower or keep: their arrows hurt more and set wooden machines and the Firebrand on fire. Crossbowmen and firearm shooters do not use it. It does not add up with the Fire arrows trap, the stronger bonus applies."
+Wozy,Wagons
+przegrana: przepadną,defeat: lost
+masz: %d,owned: %d
+Najwyżej %d wozów na wyprawę w tej epoce,At most %d wagons per expedition in this age
+Więcej wozów nie masz. Szkoli je Masztalnia,No more wagons. Build them in the Horse yard
+Po przegranej wszystkie wozy przepadną,All wagons are lost if you are defeated
+Wozy wróciły: %d,Wagons returned: %d
+Wozy przepadły: %d,Wagons lost: %d
+Wozy jeszcze nie wróciły. Ruszysz bez nich,The wagons are not back yet. You will go without them
+"Nie broni zamku i nie idzie jako oddział. Dołączasz go na Składzie wyprawy przyciskami - i +, bez zajmowania miejsca oddziału. Im późniejsza epoka, tym więcej wozów weźmie jedna wyprawa. Po wygranej wszystkie wracają z łupem, a po przegranej wszystkie przepadają.","Does not defend the castle and does not march as a squad. Attach it on the expedition screen with - and +, without using a squad slot. Later ages let one expedition take more wagons. After a victory they all return with the loot, after a defeat they are all lost."
+Karczma,Tavern
+skrót:Karczma,Tavern
+Odwaga,Courage
+Jedna na zamek; odwaga: załoga o złamanym morale walczy jeszcze chwilę,One per castle; courage: a garrison with broken morale fights on for a while
+"Karczma w twoim zamku daje załodze odwagę. Oddział, którego morale spadnie poniżej progu, walczy jeszcze chwilę, zanim się wycofa. Im wyższy poziom, tym dłużej. Działa raz na oddział w bitwie i tylko w obronie, także po zburzeniu Karczmy. Kufel nad odznaką znaczy, że odwaga trwa.","The Tavern in your castle gives the garrison courage. A squad whose morale drops below the threshold keeps fighting for a while before it retreats. The higher the level, the longer it lasts. It works once per squad per battle and only in defence, even after the Tavern is destroyed. A mug above the badge means courage is active."
+"Zaopatrzenie armii","Army supply"
+"Od epoki II armia raz na dobę zużywa nadwyżki towarów ze zbrojowni: broń, pancerze i amunicję, także garnizon. Na dobę potrzebuje %d%% tego, co kosztowało jej szkolenie.","From Age II the army uses up spare goods from the armoury once a day: weapons, armour and ammunition, garrison included. Each day it needs %d%% of what its training cost."
+"Zawsze zostaje %d sztuk każdego towaru, więc na szkolenie i pułapki nie zabraknie. Kto nie ma nadwyżek, nic nie traci.","%d pieces of each good always stay, so there is enough for training and traps. Without spare goods you lose nothing."
+"Gdy armia dostanie co najmniej połowę potrzebnych towarów, przez następną dobę szkolenie trwa o %d%% krócej. Liczy się średnia ze wszystkich rodzajów towarów.","When the army gets at least half of the goods it needs, training takes %d%% less time for the next day. The average over all kinds of goods counts."
+"Koni armia nie zużywa, a machiny i działa płacą utrzymanie w złocie. Towary schodzą przy zapisie zamku, najwyżej za jedną dobę naraz.","The army does not use up horses, and siege engines and guns pay their upkeep in gold. Goods are taken when the castle is saved, for one day at most."
+"Zaopatrzenie wyłączysz i włączysz w Statystykach Dworu, w zakładce Zbrojownia.","Turn supply on or off in the Manor Statistics, in the Armoury tab."
+"Zaopatrzenie armii: -%d towarów","Army supply: -%d goods"
+"Zaopatrzenie armii: -%d towarów, szkolenie szybsze","Army supply: -%d goods, faster training"
+"Zaopatrzenie armii: wł.","Army supply: on"
+"Zaopatrzenie armii: wył.","Army supply: off"
+"Zaopatrzenie armii: od epoki II","Army supply: from Age II"
+"szkolenie -%d%%","training -%d%%"
+"bierze ponad %d","takes above %d"
+"armia -%d/24 h","army -%d/24 h"

@@ -160,6 +160,8 @@ func test_launch_rules() -> bool:
 	var pc := PlayerCastle.from_start(_start(), ARMY, 1000)
 	assert_true(pc.can_launch(1000 + PlayerCastle.PLAN_LIMIT_S), "w limicie planu")
 	assert_true(not pc.can_launch(1001 + PlayerCastle.PLAN_LIMIT_S), "za długo")
+	# serwer przyjmuje wynik do 10 minut od startu (ATTACK_TIMEOUT), więc najdłuższy plan i bitwa muszą się w nich zmieścić (#1364)
+	assert_true(PlayerCastle.PLAN_LIMIT_S + BattleConfig.TIME_LIMIT_S + 30 <= 600, "zapas na wysłanie wyniku")
 	var r := Recruitment.new()
 	var ids: Array[int] = []
 	for e: Array in ARMY:

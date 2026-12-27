@@ -72,9 +72,13 @@ const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w za
 ## Kasztelania (#711, ADR 0226): lista ruin i odcinki bez Kontrmin.
 const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie."
 const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny."
+## Wóz taborowy (#1377, ADR 0245): dołączany do wyprawy zamiast oddziału.
+const ATTACHED_TEXT := "Nie broni zamku i nie idzie jako oddział. Dołączasz go na Składzie wyprawy przyciskami - i +, bez zajmowania miejsca oddziału. Im późniejsza epoka, tym więcej wozów weźmie jedna wyprawa. Po wygranej wszystkie wracają z łupem, a po przegranej wszystkie przepadają."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
+## Odwaga z Karczmy (#525, ADR 0242), w haśle Karczmy i w haśle Morale.
+const COURAGE_TEXT := "Karczma w twoim zamku daje załodze odwagę. Oddział, którego morale spadnie poniżej progu, walczy jeszcze chwilę, zanim się wycofa. Im wyższy poziom, tym dłużej. Działa raz na oddział w bitwie i tylko w obronie, także po zburzeniu Karczmy. Kufel nad odznaką znaczy, że odwaga trwa."
 ## Ochrona zapasów (#609, #1086, ADR 0233, BattleResult.protected_percent), w hasłach obu magazynów.
 const PROTECTION_TEXT := "Magazyn chroni %d%% zapasów przed łupem PvP, a po badaniu Spichlerz chroniony %d%%. Magazyn kazamatowy chroni %d%% i o %d%% więcej na każdym poziomie. Liczy się najwyższa ochrona, bez sumowania, także z pieczęcią reklamy. Gdy zamek sam chroni tyle co reklama albo więcej, pieczęć znika."
 const VOUCHER_AD_TEXT := "Gdy gra pokazuje reklamy, w Wyprawie po dotknięciu Zwiadu stoi pieczęć: reklama daje talon. Następny zwiad na gracza ma pewny sukces, a koszt zapłacony przy wysyłce wraca do skarbca."
@@ -240,6 +244,8 @@ static func unit_body(unit: int) -> PackedStringArray:
 		out.append_array(counter_lines(unit))
 	if UnitTypes.is_support(unit):
 		out.append(Lang.t("Jednostka spoza armii: nie zajmuje miejsc w limicie, nie broni zamku. Głód jej nie zabiera."))
+	elif UnitTypes.ATTACHED.has(unit):
+		out.append(Lang.t(ATTACHED_TEXT))
 	elif UnitTypes.SCOUT_ONLY.has(unit):
 		out.append(Lang.t("Tylko zwiad: nie idzie do ataku i nie broni zamku."))
 	elif not UnitTypes.in_defense(unit):
@@ -465,6 +471,8 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.WAREHOUSE or kind == BuildingTypes.Kind.CASEMATE_STORE:
 		out.append(Lang.t(PROTECTION_TEXT) % [BattleResult.PROTECTED_PERCENT, BattleResult.GRANARY_PROTECTED_PERCENT,
 				BattleResult.CASEMATE_PROTECTED_PERCENT, BattleResult.CASEMATE_PROTECTED_STEP])
+	if kind == BuildingTypes.Kind.TAVERN:
+		out.append(Lang.t(COURAGE_TEXT))
 	if RecruitmentConfig.ARMY_PER_LEVEL.has(kind):
 		out.append(Lang.t(ARMY_PLACES_TEXT) % int(RecruitmentConfig.ARMY_PER_LEVEL[kind]))
 	if kind == BuildingTypes.Kind.SIEGE_WORKSHOP:
@@ -774,6 +782,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(start_entry())
 	out.append(fog_plan_entry())
 	out.append(siege_upkeep_entry())
+	out.append(army_supply_entry())
 	out.append(season_entry())
 	out.append(hall_entry())
 	out.append(ruler_entry())
@@ -793,7 +802,7 @@ static func battle_end_entry() -> Entry:
 
 
 ## Morale oddziału: kiedy się wycofuje, kiedy bije mocniej, co daje Kodeks rycerski (U5, #606, ADR 0189)
-## i Chorągwie (U8, #609).
+## i Chorągwie (U8, #609) oraz odwaga z Karczmy (#525).
 static func morale_entry() -> Entry:
 	var e := Entry.new(Lang.t("Morale"), -1)
 	e.body.append(Lang.t("Każdy poległy zabiera morale swojemu oddziałowi. Poniżej %d oddział się wycofuje, a powyżej %d zadaje większe obrażenia.")
@@ -806,6 +815,7 @@ static func morale_entry() -> Entry:
 			% [RulerPerks.CHARISMA_MORALE, RulerPerks.CHARISMA_ATTACK_MORALE])
 	e.body.append(Lang.t("Umiejętność władcy Żelazna dyscyplina (epoka V) sprawia, że twoje oddziały wycofują się dopiero poniżej %d morale, w ataku i w obronie.")
 			% RulerPerks.DISCIPLINE_ROUT)
+	e.body.append(Lang.t(COURAGE_TEXT))
 	return e
 
 
@@ -1038,6 +1048,17 @@ static func siege_upkeep_entry() -> Entry:
 	return e
 
 
+## Zaopatrzenie armii (#1376, ADR 0243): liczby z ArmySupply, reguły spoza danych gry. Stoi za Utrzymaniem machin.
+static func army_supply_entry() -> Entry:
+	var e := Entry.new(Lang.t("Zaopatrzenie armii"), -1)
+	e.body.append(Lang.t("Od epoki II armia raz na dobę zużywa nadwyżki towarów ze zbrojowni: broń, pancerze i amunicję, także garnizon. Na dobę potrzebuje %d%% tego, co kosztowało jej szkolenie.") % ArmySupply.DEMAND_PERCENT)
+	e.body.append(Lang.t("Zawsze zostaje %d sztuk każdego towaru, więc na szkolenie i pułapki nie zabraknie. Kto nie ma nadwyżek, nic nie traci.") % ArmySupply.RESERVE)
+	e.body.append(Lang.t("Gdy armia dostanie co najmniej połowę potrzebnych towarów, przez następną dobę szkolenie trwa o %d%% krócej. Liczy się średnia ze wszystkich rodzajów towarów.") % (100 - ArmySupply.TRAIN_PERCENT))
+	e.body.append(Lang.t("Koni armia nie zużywa, a machiny i działa płacą utrzymanie w złocie. Towary schodzą przy zapisie zamku, najwyżej za jedną dobę naraz."))
+	e.body.append(Lang.t("Zaopatrzenie wyłączysz i włączysz w Statystykach Dworu, w zakładce Zbrojownia."))
+	return e
+
+
 ## Obóz ataku (#601, #834, ADR 0110, ADR 0232, #400): reguła planu ataku spoza danych gry, w dziale Klasy obok Odwetu.
 static func start_entry() -> Entry:
 	var start := Entry.new(Lang.t("Obóz ataku"), -1)
@@ -1049,6 +1070,7 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali."))
 	start.body.append(Lang.t("Gdy nie wybierzesz strony dla fal 2 i 4, wchodzą z tego samego obozu co fale 1 i 3."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
+	start.body.append(Lang.t("Zamek otacza pas dzikiego terenu na obóz wroga. Nie wolno tam budować ani ustawiać oddziałów i pułapek, ale trasa ataku i postój Ostrzału mogą na nim leżeć."))
 	return start
 
 
