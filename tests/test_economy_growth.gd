@@ -11,7 +11,7 @@ const UNITS_MIGRATION := "res://supabase/migrations/20270615100000_powder_miner_
 ## Najnowsza wersja `private.consumption_max` (#965: drewno pistoletu).
 const MILL_MIGRATION := "res://supabase/migrations/20270610100000_drummer.sql"
 ## Najnowszy koszt budowy (`private.build_cost`, od #1085 z obroną epoki VI).
-const BUILD_MIGRATION := "res://supabase/migrations/20270613100000_casemate_store.sql"
+const BUILD_MIGRATION := "res://supabase/migrations/20270629100000_tavern.sql"
 ## Najnowsze premie technologii w `private.production_max` (#609: G12 Kopalnie, +25% kamienia; od #1025 w migracji
 ## z liczbami ADR 0145).
 const BONUS_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
@@ -20,7 +20,7 @@ const PRODUCTION_MIGRATION := "res://supabase/migrations/20270501100000_age_six_
 ## Najnowszy koszt badań (`private.research_cost`, od #442 z epoką III).
 const RESEARCH_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
 ## Najnowsze tabele Dworu w `private.build_cost` (ADR 0123: jeden poziom na epokę; od #1085 w migracji obrony epoki VI).
-const MANOR_MIGRATION := "res://supabase/migrations/20270613100000_casemate_store.sql"
+const MANOR_MIGRATION := "res://supabase/migrations/20270629100000_tavern.sql"
 const R := EconomyConfig.Res
 
 

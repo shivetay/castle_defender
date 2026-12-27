@@ -87,7 +87,7 @@ create trigger attacks_attacker_wagons
   before insert on public.attacks
   for each row execute function private.attacks_attacker_wagons();
 
--- Od wersji 0.30.0 (3000) wozów w armii nie ma: zmieniony klient nie obejdzie limitu ani straty wszystkich wozów.
+-- Od wersji 0.31.0 (3100) wozów w armii nie ma: zmieniony klient nie obejdzie limitu ani straty wszystkich wozów.
 create function private.attacks_check_wagons()
 returns trigger
 language plpgsql
@@ -95,7 +95,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if new.sim_version >= 3000 and jsonb_typeof(new.attacker_army) = 'array' and exists (
+  if new.sim_version >= 3100 and jsonb_typeof(new.attacker_army) = 'array' and exists (
       select 1 from jsonb_array_elements(new.attacker_army) as x
       where jsonb_typeof(x.value) = 'array' and private.json_int(x.value -> 0, 0, 1000) = 15) then
     raise exception 'bad_army' using errcode = 'P0001';
@@ -104,7 +104,7 @@ begin
 end;
 $$;
 comment on function private.attacks_check_wagons() is
-  'Wóz taborowy jako oddział ataku od wersji symulacji 3000 to bad_army (#1377).';
+  'Wóz taborowy jako oddział ataku od wersji symulacji 3100 to bad_army (#1377).';
 revoke all on function private.attacks_check_wagons() from public, anon, authenticated, service_role;
 create trigger attacks_check_wagons
   before insert or update of attacker_army, sim_version on public.attacks

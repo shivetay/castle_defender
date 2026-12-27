@@ -38,7 +38,7 @@ w ataku nic nie ograniczało. Ustalenia z właścicielką: 26.12.2026 w
 - **Kod:** `UnitTypes.ATTACHED`, `RecruitmentConfig.wagon_limit`, pole `wagons` w `start_attack`. Tabor zostaje w `Battle`
   i `AttackPlan` wyłącznie dla powtórek i weryfikacji ataków starszej gry.
 - **Serwer:** migracja `*_expedition_wagons.sql` i funkcja `start_attack` muszą wejść przed wydaniem gry, bo starszy serwer
-  odrzuca nieznane pole. Starsza gra dalej wysyła wozy jako oddział; od wersji symulacji 3000 serwer to odrzuca.
+  odrzuca nieznane pole. Starsza gra dalej wysyła wozy jako oddział; od wersji symulacji 3100 (0.31.0) serwer to odrzuca.
 - **Bezpieczeństwo:** kolumny wozów w `attacks` nie mają uprawnień dla klienta. Odmowy: `bad_wagons` i `wagons_not_owned`.
 - **Dane graczy:** przy ataku dochodzi liczba wozów i ich oddziały; kasują się z atakiem.
 

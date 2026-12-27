@@ -56,8 +56,8 @@ update public.players set age = 2 where id = '00000000-0000-0000-0000-0000000137
 delete from private.attack_verifications;
 update private.settings set value = 'shadow' where key in ('verification_mode', 'bot_verification_mode');
 update private.settings set value = '501' where key = 'army_losses_min_sim';
--- fale wymagają wersji co najmniej 1001, a wóz jako oddział odpada od 3000
-insert into private.sim_versions (version, supported) values (1001, true), (3000, true)
+-- fale wymagają wersji co najmniej 1001, a wóz jako oddział odpada od 3100
+insert into private.sim_versions (version, supported) values (1001, true), (3100, true)
   on conflict (version) do update set supported = true;
 create temp table runs (n int primary key, attack_id uuid) on commit drop;
 grant select, insert on runs to service_role;
@@ -108,7 +108,7 @@ select is(pg_temp.bot(1, 8), 'bad_wagons', 'epoka III: 8 wozów to za dużo');
 select is(pg_temp.bot(1, 11), 'bad_wagons', '11 wozów w żadnej epoce');
 select is(pg_temp.bot(1, -1), 'bad_wagons', 'liczba ujemna odrzucona');
 select is(pg_temp.bot(1, 2, null, '[[0, 10], [15, 1]]'), 'bad_army', 'wozy naraz w oddziale i dołączone odrzucone');
-select is(pg_temp.bot(1, 0, null, '[[0, 10], [15, 1]]', 3000), 'bad_army', 'od wersji 3000 wóz nie jest oddziałem');
+select is(pg_temp.bot(1, 0, null, '[[0, 10], [15, 1]]', 3100), 'bad_army', 'od wersji 3100 wóz nie jest oddziałem');
 reset role;
 update public.players set age = 0 where id = '00000000-0000-0000-0000-0000000137a1';
 set local role service_role;

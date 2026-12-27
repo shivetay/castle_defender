@@ -128,6 +128,7 @@ const DESCRIPTIONS := {
 	BuildingTypes.Kind.WELL: "Woda do gaszenia pożarów (zadanie obrony)",
 	BuildingTypes.Kind.SIGNAL_TOWER: "Bada Specjalne; utrudnia wrogom zwiad",
 	BuildingTypes.Kind.CHAPEL: "Morale załogi +1 za poziom; od II Kaplica (U3), szkoli Cyrulika",
+	BuildingTypes.Kind.TAVERN: "Jedna na zamek; odwaga: załoga o złamanym morale walczy jeszcze chwilę",
 	BuildingTypes.Kind.HOSPITAL: "Od epoki III, jeden na zamek; szkoli Namiot medyka. Od poziomu 16 wraca 30% rannych",
 	BuildingTypes.Kind.CASEMATE_STORE: "Epoka VI, jeden na zamek; chroni od 70% zapasów przed łupem, z każdym poziomem więcej",
 	BuildingTypes.Kind.HEADQUARTERS: "Epoka VI, jeden na zamek; szkoli Dobosza, Miniera i Pontoniera, bada Specjalne VI",

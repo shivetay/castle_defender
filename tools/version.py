@@ -30,12 +30,14 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT / "project.godot"
 PRESETS = ROOT / "export_presets.cfg"
 CHANGELOG = ROOT / "CHANGELOG.md"
+BATTLE_CONFIG = ROOT / "scripts" / "battle" / "battle_config.gd"
 
 UNRELEASED = "Nieopublikowane"
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 RE_PROJECT = re.compile(r'^config/version="([^"]*)"$', re.M)
 RE_NAME = re.compile(r'^version/name="([^"]*)"$', re.M)
 RE_CODE = re.compile(r"^version/code=(\d+)$", re.M)
+RE_STRIP = re.compile(r"^const STRIP_SIM_VERSION := (\d+)$", re.M)
 RE_SECTION = re.compile(r"^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?\s*$", re.M)
 
 
@@ -72,6 +74,15 @@ def find_one(regex: re.Pattern[str], text: str, where: str) -> str:
     if len(found) != 1:
         fail(f"{where}: oczekiwano dokładnie jednego wpisu {regex.pattern}, jest {len(found)}")
     return found[0]
+
+
+def release_error(ver: str) -> str | None:
+    """Mapa z pasem (#1364, ADR 0240) działa dopiero od STRIP_SIM_VERSION: pod niższym numerem serwer odrzuca rozkazy
+    na pasie, a historia obron oznacza każdy atak jako starą mapę. Takiej wersji nie wolno wydać."""
+    least = int(find_one(RE_STRIP, read(BATTLE_CONFIG), "battle_config.gd"))
+    if version_code(ver) >= least:
+        return None
+    return f"wersji {ver} nie można wydać: mapa z pasem wymaga co najmniej {least // 10000}.{least // 100 % 100}.{least % 100}"
 
 
 def find_all_same(regex: re.Pattern[str], text: str, where: str) -> str:
@@ -132,6 +143,8 @@ def cmd_check(tag: str | None) -> None:
             errors.append(f"CHANGELOG.md: sekcja [{sec}] nie ma daty (## [{sec}] - RRRR-MM-DD)")
     if tag is not None and tag != f"v{ver}":
         errors.append(f"tag {tag} nie pasuje do wersji {ver} (oczekiwano v{ver})")
+    if tag is not None and (blocked := release_error(ver)):
+        errors.append(blocked)
     if errors:
         for e in errors:
             print(f"BŁĄD: {e}", file=sys.stderr)
@@ -156,6 +169,8 @@ def cmd_bump(what: str, repo: str | None = None, offline: bool = False) -> None:
     # pierwsze wydanie może opublikować bieżącą wersję (np. 0.0.1) bez podbijania numeru
     if version_code(new) < version_code(old) or (version_code(new) == version_code(old) and not first_release):
         fail(f"nowa wersja {new} musi być wyższa niż {old}")
+    if blocked := release_error(new):
+        fail(blocked)
 
     body = section_body(log, UNRELEASED)
     if body is None:

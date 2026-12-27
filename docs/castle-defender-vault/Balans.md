@@ -57,6 +57,7 @@ Kolejność surowców: Dr / Ka / Ży / Zł. Poziomy 2–5: mnożniki kosztu **10
 | Kamieniołom | 100 / 0 / 30 / 0 | 50 s | G4 | #35; epoka I od #315 |
 | Magazyn | 100 / 40 / 0 / 0 | 45 s | — | pojemność +500…+6000 (L1–10) |
 | Koszary | 100 / 20 / 40 / 0 | 60 s | — | — |
+| Karczma | 80 / 20 / 40 / 0 | 45 s | — | #525, [[ADR/0242-karczma-odwaga-zalogi\|ADR 0242]] |
 | Dom drużyny | 140 / 30 / 40 / 0 | 75 s | A45 | — |
 | Strzelnica | 120 / 10 / 40 / 0 | 70 s | A44 | — |
 | Stajnia | 100 / 20 / 40 / 0 | 60 s | — | — |
@@ -273,6 +274,8 @@ Saper (#1261, [[ADR/0214-saper-podkop-bastionu-i-pulapki|ADR 0214]], tymczasowe)
 Kontrminy (#1263, [[ADR/0220-kontrminy-zadanie-obrony|ADR 0220]], tymczasowe): O18 41470 Dr, 69120 Ka, 27645 Ży i 15 h. Słuch do 5 kratek, 20 górniko-sekund, 40 obrażeń dla każdego kopiącego (Górnik ma 60 HP, Saper 70).
 
 Petardier (#1262, [[ADR/0217-petardier-petarda-na-brame|ADR 0217]], tymczasowe): 15 żywności, 5 żelaza, 4 prochu, 60 s, utrzymanie 2 Ży/h. Petarda 600 w bramę albo Barbakan: Brama V.1 pada po ok. 12, z Broną po ok. 18, V.5 po ok. 16.
+
+Zaopatrzenie armii (#1376, [[ADR/0243-zaopatrzenie-armii-z-nadwyzek|ADR 0243]], tymczasowe, `army_supply.gd`): od epoki II na dobę 50% kosztu szkolenia armii w towarach, bez koni i machin; nietykalne 300 sztuk każdego towaru; przy średnim pokryciu co najmniej 50% szkolenie trwa 90% czasu przez 24 h.
 
 Inżynieria epoki VI (#1090, [[ADR/0235-minier-i-pontonier-mina-i-most|ADR 0235]], tymczasowe): Minier 20 żywności, 5 żelaza, 10 prochu; Pontonier 20 żywności, 40 drewna, 2 liny; oba 100 s i 2 Ży/h, bez złota. Mina 2000: Ostrokół VI.1 (4860 HP) pada po 3, Wał VI.1 (7290) po 4, Bastion VI.1 (17 010) po ok. 9, Kazamata VI.1 (19 440) po ok. 10. Most: 20 s na kratkę Fosy zalewowej.
 

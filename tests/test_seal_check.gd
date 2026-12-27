@@ -219,7 +219,8 @@ func test_seal_state_survives_save() -> bool:
 	var s3 := SaveGame.from_dict(SaveGame.to_dict(1337, grid, e, BuildQueue.new(), null, null, null, 0, null, 0,
 			null, 0, future), 1000)
 	assert_eq(s3.seal.start_ms, 1000, "start z przyszłości przycięty do teraz")
-	var bad := {"busy": false, "revealed": true, "gaps": [[-5, 2], "x", [a.x, a.y], [a.x, a.y]], "selected": [9999, 0]}
+	var saved := TerrainMap.to_save(a)
+	var bad := {"busy": false, "revealed": true, "gaps": [[-5, 2], "x", [saved.x, saved.y], [saved.x, saved.y]], "selected": [9999, 0]}
 	var c := SealCheck.new()
 	assert_eq(c.load_data(bad, grid, 0), 3, "złe wpisy pominięte")
 	assert_eq(c.gaps, [a] as Array[Vector2i], "dobra luka zostaje")
