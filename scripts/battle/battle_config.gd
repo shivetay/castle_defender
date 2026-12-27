@@ -7,11 +7,11 @@ extends RefCounted
 const TICK_HZ := 30
 ## Podjednostki na kratkę: pozycja jednostki to (kratka × SUB + przesunięcie).
 const SUB := 256
-## Limit czasu bitwy (notatka: 60–180 s); po nim wygrywa obrońca.
-const TIME_LIMIT_S := 180
+## Limit czasu bitwy; po nim wygrywa obrońca. 8 s ponad 180 z notatki to marsz przez pas dookoła zamku (#1364, ADR 0240).
+const TIME_LIMIT_S := 188
 ## Od tej sekundy bitwy atakujący nie burzy już Gospodarki ani Wytwórców z własnego wyboru i idzie na donżon
-## (ADR 0197): druga połowa limitu zostaje na dojście i zdobycie.
-const ECONOMY_LIMIT_S := 90
+## (ADR 0197): reszta limitu zostaje na dojście i zdobycie. Z 90 s przesunięte o marsz przez pas (ADR 0240).
+const ECONOMY_LIMIT_S := 98
 ## Szybkość z notatki Jednostki (1–6) to ćwierć kratki na sekundę za punkt: 6 = 1,5 kratki/s.
 const SPEED_SUB_PER_TICK := SUB / 4 / TICK_HZ
 ## Odstęp między uderzeniami jednostki (1 na sekundę).
@@ -294,6 +294,9 @@ const MAX_WAVE_DRUMMERS := 2
 ## Pierwsza wersja symulacji z Doboszem (#1091): wydanie 0.30.0. Starszy pack nie zna jednostki 62, więc serwer odrzuca
 ## atak z nią ze starszą wersją (`unsupported_version`, migracja `*_drummer.sql`).
 const DRUMMER_SIM_VERSION := 3000
+## Pierwsza wersja symulacji na mapie z pasem dookoła zamku (#1364, ADR 0240, wydanie 0.31.0): plan ataku sięga kratki 71,
+## a starszych bitew nie da się odtworzyć (`attacks_check_plan_cells` i `old_map` w migracji `*_map_strip.sql`).
+const STRIP_SIM_VERSION := 3100
 ## Wojownik z toporem: ×1,5 obrażeń przeciw drewnu (budynki poza wałem ziemnym).
 const AXE_VS_WOOD_PERCENT := 150
 ## Jednostki z toporem (×1,5 przeciw drewnu i premia A1): Wojownik z toporem i Drab (#623, ADR 0075).

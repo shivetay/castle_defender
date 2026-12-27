@@ -12,7 +12,7 @@ const TOUGH := 1_000_000
 
 ## Otwarte pole z samym donżonem: bitwa jednostek bez murów.
 func _battle(attackers: Array, defenders: Array, seed_value: int = 1001) -> Battle:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var keep := grid.place(grid.keep_spot(64), K.KEEP, 1)
 	var b := Battle.create_squads(grid, keep, attackers, defenders, SPAWN, seed_value)
 	b.record_fx = true

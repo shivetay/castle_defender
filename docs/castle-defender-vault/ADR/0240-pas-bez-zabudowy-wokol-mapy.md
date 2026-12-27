@@ -58,6 +58,13 @@ mógłby nie zadziałać. Zysk artylerii (próg 5 punktów) liczy się ze wszyst
 
 Skutek: o limicie bitwy decydują epoki I–IV i część V, a epoka VI czeka na dane z prawdziwych bitew.
 
+**Dopisek 24.12.2026: limit 188/98 s bez pełnego pomiaru**
+- Właścicielka przerwała pomiar po 209 z 1080 par bitew i zdecydowała o zmianie na 188 s i 98 s od razu.
+- Wynik częściowy: atakujący wygrał 142 bitwy przed zmianą mapy i 132 po niej (68% i 63%). To prawie same małe zamki,
+  a artyleria tylko w epoce I. Reguła o artylerii (próg 5 punktów) zostaje niesprawdzona: działa dalej mogą strzelać z pasa.
+- Plan ataku na gracza ma 6 minut zamiast 7. Serwer przyjmuje wynik do 10 minut od startu, a 7 minut planu i 188 s bitwy
+  już się w nich nie mieszczą.
+
 ## Rozważane opcje
 
 - **Pas 4 kratek** (wybrany): odsuwa obóz przy umiarkowanie dłuższym marszu.

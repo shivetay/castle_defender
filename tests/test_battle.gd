@@ -124,7 +124,7 @@ func test_time_limit_means_defender_wins() -> bool:
 	# Tropiciel nie ma ataku: dojdzie do celu, ale go nie zniszczy
 	var b := Battle.create(c[0], c[1], {U.TRACKER: 2}, {}, SPAWN, 1)
 	assert_eq(b.run(), W.DEFENDER, "po limicie czasu wygrywa obrońca")
-	assert_eq(b.tick, BattleConfig.time_limit_ticks(), "180 s × 30 Hz")
+	assert_eq(b.tick, BattleConfig.time_limit_ticks(), "188 s × 30 Hz")
 	return true
 
 

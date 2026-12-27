@@ -1,5 +1,5 @@
 extends Node2D
-## Widok zamku z budynkami epoki I, ekonomią i kolejką budowy. Teren 64×64 kratki z seeda,
+## Widok zamku z budynkami epoki I, ekonomią i kolejką budowy. Teren 64×64 kratki z seeda i pas 4 kratek dookoła,
 ## siatka budowy, kamera z gestami. Na środku od startu stoi Dwór (poziom zamku).
 ## Tryb oglądania: dotknięcie budynku otwiera kartę z przyciskami Ulepsz, Rozbierz (albo Anuluj
 ## dla zlecenia w kolejce) i Zamknij, z kosztem ulepszenia. Przycisk Buduj otwiera panel budowy
@@ -1836,7 +1836,10 @@ func _refresh_preview() -> void:
 	if _preview.kind == BuildingTypes.Kind.TROPHY:
 		_cursor = Rect2i(_preview.anchor, Vector2i.ONE)
 		_cursor_ok = trophy_fits(grid, _preview.anchor, _trophy)
-		hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % _trophy.x if _cursor_ok else Lang.t(TROPHY_NO_PLACE)
+		if _cursor_ok:
+			hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % _trophy.x
+		else:
+			hud.message = Lang.t(BuildGrid.STRIP_HINT if not grid.terrain.in_core(_preview.anchor) else TROPHY_NO_PLACE)
 		queue_redraw()
 		return
 	_cursor = _preview.frame(grid)
@@ -1855,6 +1858,8 @@ func _build_problem(result: BuildQueue.Result, p: BuildPreview) -> String:
 	var blocker := p.blocker(grid)
 	if blocker != 0:
 		return Lang.t("Tu stoi %s") % BuildingLook.own_name(grid.kinds[blocker])
+	if p.on_strip(grid):
+		return Lang.t(BuildGrid.STRIP_HINT)
 	if result == BuildQueue.Result.NEEDS_TECH and BuildConfig.is_unlocked(p.kind, research):
 		# technologia poziomu po drodze do epoki budowy (#664), np. U3 dla Kaplicy
 		var level := BuildQueue.new_level(p.kind, p.age)

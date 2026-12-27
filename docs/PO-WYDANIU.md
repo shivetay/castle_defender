@@ -409,6 +409,11 @@ Proch z saletry (ADR 0183): migracja `powder_from_saltpetre` musi być na produk
 `min_code` jest niższe niż 2700, i 2 dni po jego podniesieniu, serwer przyjmuje też dawny przepis prochu. Gdyby zmiana wyszła
 dopiero po wersji 0.27.0, najpierw podnieś próg 2700 nową migracją.
 
+Mapa 72×72 (ADR 0240): `min_code` = 3100 od razu po publikacji 0.31.0 w Play, bez czekania na 100%. Starsza gra ma mapę
+bez pasa i źle odtwarza obrony przed atakami z nowej. PR z mapą scal dopiero po wydaniu 0.30.0 i od razu potem puść
+„Przygotuj wydanie” (`minor`): do podbicia wersji ataki w buildach z `main` nie działają na pasie. Niższej wersji z mapą
+nie przepuści `tools/version.py`.
+
 Gra pyta o progi przy starcie i po powrocie z tła (najwyżej co godzinę), a Edge Functions trzymają
 minimum w pamięci do minuty.
 

@@ -6,7 +6,7 @@ Dane i logika świata zamku (poza bitwą i UI). Tu żyje **ekonomia**, budowa i 
 
 | Plik | Rola |
 |---|---|
-| `terrain_map.gd` | Mapa 64×64 z seeda (trawa, woda, drogi, wysokości) |
+| `terrain_map.gd` | Mapa 72×72 z seeda (trawa, woda, drogi, wysokości): teren zamku 64×64 i pas 4 kratek bez zabudowy (ADR 0240). W pamięci kratki mapy 0..71, w zapisie i na serwerze kratki terenu zamku 0..63 (`from_save`, `to_save`) |
 | `world_seed.gd` / `player_profile.gd` | Seed zamku i tożsamość gracza (`user://player.json`) |
 | `rulers.gd` | Władcy zamku: Kasztelan bez premii (#228) i władcy sezonowi (#871) z perkami wrodzonymi w bitwie, łupie, armii, produkcji i budowie (#872) |
 | `ruler_perks.gd` | Perki władcy z technologii (#308, #39, #644, #47; ADR 0002, 0054, 0203, 0224): 1 miejsce, 4 linie po 5 poziomów, zamiana na perk z S14 za 500 zł |

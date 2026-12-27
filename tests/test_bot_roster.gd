@@ -292,14 +292,17 @@ func test_age_five_covered_way_and_ravelin() -> bool:
 	return true
 
 
-## Zamki 81–100 zostają bit w bit takie same po dodaniu epoki VI (#1092).
+## Zamki 81–100 zostają bit w bit takie same po dodaniu epoki VI (#1092) i pasa dookoła mapy (#1364): start liczy się tu
+## z kratki drogi na krawędzi terenu zamku, bo obóz stoi teraz 4 kratki dalej.
 func test_age_five_castles_unchanged() -> bool:
 	var md5: Array[String] = ["bfda5fd0", "6ddfb500", "ace42870", "54e4daa9", "9bffae7f", "9d54f2af", "803983c5", "63409ac3",
 			"f8984c3e", "70d6334d", "8d9fd4b5", "b8cc2c3f", "c1816380", "31b30594", "f76ef1b2", "002b6598",
 			"a1c36773", "b07c25e3", "207372bb", "de64646f"]
 	for k in md5.size():
 		var b := BotRoster.generate(BotRoster.first_of_age(4) + k)
-		var text := JSON.stringify([b.grid.save_data(), b.defenders, b.spawn, b.objective])
+		var core := b.grid.terrain.core_rect()
+		var road := TerrainMap.to_save(b.spawn.clamp(core.position, core.end - Vector2i.ONE))
+		var text := JSON.stringify([b.grid.save_data(), b.defenders, road, b.objective])
 		assert_eq(text.md5_text().substr(0, 8), md5[k], "zamek %d bez zmian" % (BotRoster.first_of_age(4) + k + 1))
 	return true
 
@@ -395,7 +398,9 @@ func test_age_four_castles_unchanged() -> bool:
 	var first := BotRoster.first_of_age(3)
 	for k in md5.size():
 		var b := BotRoster.generate(first + k)
-		var text := JSON.stringify([b.grid.save_data(), b.defenders, b.spawn, b.objective])
+		var core := b.grid.terrain.core_rect()
+		var road := TerrainMap.to_save(b.spawn.clamp(core.position, core.end - Vector2i.ONE))
+		var text := JSON.stringify([b.grid.save_data(), b.defenders, road, b.objective])
 		assert_eq(text.md5_text().substr(0, 8), md5[k], "zamek %d bez zmian" % (first + k + 1))
 	return true
 
@@ -411,7 +416,9 @@ func test_age_three_castles_unchanged() -> bool:
 	var first := BotRoster.first_of_age(2)
 	for k in md5.size():
 		var b := BotRoster.generate(first + k)
-		var text := JSON.stringify([b.grid.save_data(), b.defenders, b.spawn, b.objective])
+		var core := b.grid.terrain.core_rect()
+		var road := TerrainMap.to_save(b.spawn.clamp(core.position, core.end - Vector2i.ONE))
+		var text := JSON.stringify([b.grid.save_data(), b.defenders, road, b.objective])
 		assert_eq(text.md5_text().substr(0, 8), md5[k], "zamek %d bez zmian" % (first + k + 1))
 	return true
 
@@ -428,7 +435,9 @@ func test_age_one_two_castles_unchanged() -> bool:
 	]
 	for i in md5.size():
 		var b := BotRoster.generate(i)
-		var text := JSON.stringify([b.grid.save_data(), b.defenders, b.spawn, b.objective])
+		var core := b.grid.terrain.core_rect()
+		var road := TerrainMap.to_save(b.spawn.clamp(core.position, core.end - Vector2i.ONE))
+		var text := JSON.stringify([b.grid.save_data(), b.defenders, road, b.objective])
 		assert_eq(text.md5_text().substr(0, 8), md5[i], "zamek %d bez zmian" % (i + 1))
 	return true
 

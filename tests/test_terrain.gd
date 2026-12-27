@@ -14,10 +14,11 @@ func test_same_seed_same_terrain() -> bool:
 	return true
 
 
-func test_map_is_64x64() -> bool:
+func test_map_size() -> bool:
 	var map := TerrainMap.generate(5)
-	assert_eq(map.size, 64, "rozmiar mapy")
-	assert_eq(map.tiles.size(), 64 * 64, "liczba kratek")
+	assert_eq(map.size, 72, "rozmiar mapy: teren zamku 64 i pas 4 kratek (#1364)")
+	assert_eq(map.tiles.size(), 72 * 72, "liczba kratek")
+	assert_eq(map.core_rect(), Rect2i(4, 4, 64, 64), "teren zamku")
 	return true
 
 
@@ -78,7 +79,7 @@ func test_render_is_deterministic_and_uses_palette() -> bool:
 	var map := TerrainMap.generate(42)
 	var a := TerrainRenderer.render(map)
 	var b := TerrainRenderer.render(TerrainMap.generate(42))
-	assert_eq(a.get_size(), Vector2i(512, 512), "rozmiar obrazu")
+	assert_eq(a.get_size(), Vector2i(576, 576), "rozmiar obrazu")
 	assert_eq(a.get_data(), b.get_data(), "ten sam seed, te same piksele")
 	var allowed := {}
 	var sources: Array[Color] = []
@@ -129,7 +130,7 @@ func test_cell_centres_use_their_ramp() -> bool:
 func test_build_grid_only_on_grass_corners() -> bool:
 	var map := TerrainMap.generate(42)
 	var grid := TerrainRenderer.build_grid(map)
-	assert_eq(grid.get_size(), Vector2i(512, 512), "siatka wielkości mapy")
+	assert_eq(grid.get_size(), Vector2i(576, 576), "siatka wielkości mapy")
 	assert_eq(grid.get_data(), TerrainRenderer.build_grid(TerrainMap.generate(42)).get_data(), "deterministyczna")
 	var cell := TerrainMap.CELL
 	var marks := 0
@@ -138,6 +139,11 @@ func test_build_grid_only_on_grass_corners() -> bool:
 			var col := grid.get_pixel(x, y)
 			var c := Vector2i(x / cell, y / cell)
 			var on_cross := TerrainRenderer.is_grid_pixel(x % cell, y % cell)
+			if col.a == 1.0 and Rect2i(map.core_rect().position * cell, map.core_rect().size * cell).grow(1).has_point(Vector2i(x, y)):
+				continue  # linia granicy zabudowy (#1364, test_map_strip)
+			if not map.in_core(c):
+				assert_eq(col.a, 0.0, "pas bez siatki: %d,%d" % [x, y])
+				continue
 			if col.a == 0.0:
 				assert_true(not on_cross or map.get_tile(c) != TerrainMap.Tile.GRASS,
 						"brak krzyżyka na trawie w %d,%d" % [x, y])
@@ -196,12 +202,12 @@ func test_decor_is_seeded_and_only_on_open_grass() -> bool:
 			assert_eq(d, TerrainRenderer.decor_at(again, c), "ten sam seed, ta sama ozdoba")
 			if d == TerrainRenderer.Decor.NONE:
 				continue
-			count += 1
+			count += 1 if map.in_core(c) else 0  # pas jest gęściej porośnięty (#1364)
 			assert_eq(map.get_tile(c), TerrainMap.Tile.GRASS, "ozdoba na trawie")
 			for n: Vector2i in [c + Vector2i.UP, c + Vector2i.DOWN, c + Vector2i.LEFT, c + Vector2i.RIGHT]:
 				if map.in_bounds(n):
 					assert_eq(map.get_tile(n), TerrainMap.Tile.GRASS, "nie przy ścieżce ani wodzie")
-	var cells := map.size * map.size
+	var cells := TerrainMap.CORE_SIZE * TerrainMap.CORE_SIZE
 	assert_true(count > cells / 20 and count < cells / 4, "ozdób: %d z %d kratek" % [count, cells])
 	return true
 
