@@ -34,7 +34,7 @@ func _free_cell(grid: BuildGrid, kind: int) -> Vector2i:
 ## Donżon w pierścieniu muru poziomu `level` (odstęp `gap` kratek), w rogu Baszta okrągła, z `powder` Prochownia.
 func _battle(attackers: Array, defenders: Array = [[U.ARCHER, 3]], level: int = 16, gap: int = 4,
 		powder: bool = false, techs: Array[String] = [], seed_value: int = 751) -> Battle:
-	var grid := BuildGrid.new(TerrainMap.generate(1337))
+	var grid := BuildGrid.new(TerrainMap.generate_core(1337))
 	var keep := grid.place(grid.keep_spot(64), K.KEEP, 1)
 	var ring := grid.buildings[keep].grow(gap)
 	for x in range(ring.position.x, ring.end.x):

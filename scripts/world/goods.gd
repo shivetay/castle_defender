@@ -14,6 +14,9 @@ var amounts: Array[int] = []
 var last_update_ms := 0
 ## Wagi skupienia produkcji każdego przepisu (#981, ADR 0147), 0–GoodsConfig.FOCUS_MAX.
 var focus: Array[int] = []
+## Zaopatrzenie armii (#1376): czy wojsko może zużywać nadwyżki. Serwer czyta to z zapisu zamku; zapis starszej gry bez pola
+## nic nie zużywa, a tu po wczytaniu jest włączone.
+var supply := true
 ## Ułamki cykli każdego przepisu (cykl × milisekunda).
 var _progress: Array[int] = []
 
@@ -69,6 +72,12 @@ func reset_focus(producer: String) -> void:
 
 func is_full(good: int) -> bool:
 	return amounts[good] >= GoodsConfig.capacity(good)
+
+
+## Odejmuje towary zużyte przez armię na serwerze (#1376). Zapas nie schodzi poniżej zera.
+func consume(taken: Dictionary) -> void:
+	for good: int in taken:
+		amounts[good] = maxi(0, amounts[good] - int(taken[good]))
 
 
 ## Dodaje towar do pojemności zbrojowni. Zwraca, ile faktycznie weszło.
@@ -173,7 +182,7 @@ func _run(recipe: int, ms: int, per_hour: int, economy: Economy, factor: int) ->
 ## Stan do zapisu: zapasy, ułamki cykli, wagi skupienia i czas ostatniego naliczenia (liczby całkowite).
 func save_data() -> Dictionary:
 	return {"amounts": amounts.duplicate(), "progress": _progress.duplicate(), "focus": focus.duplicate(),
-		"recipe_order": GoodsConfig.RECIPE_ORDER, "last_update_ms": last_update_ms}
+		"supply": supply, "recipe_order": GoodsConfig.RECIPE_ORDER, "last_update_ms": last_update_ms}
 
 
 ## Wczytuje stan z save_data(). Zapasy są przycięte do pojemności zbrojowni. Ułamki i wagi zapisu ze starszą kolejnością
@@ -181,6 +190,7 @@ func save_data() -> Dictionary:
 func load_data(d: Dictionary) -> void:
 	var saved_amounts: Array = d.get("amounts", []) as Array
 	var saved_progress: Array = d.get("progress", []) as Array
+	supply = d.get("supply", true) != false
 	var saved_focus: Array = d.get("focus", []) as Array
 	for good in amounts.size():
 		if good < saved_amounts.size():

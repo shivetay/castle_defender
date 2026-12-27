@@ -74,6 +74,8 @@ Deno.serve(async (req) => {
     was_revenge: row.was_revenge === true,
     // #641: herb, odznaka i tytuł napastnika za ligę
     showcase: cleanShowcase(row.showcase),
+    // #1364: bitwa na mapie sprzed pasa dookoła zamku; nowa gra jej nie odtworzy
+    old_map: row.old_map === true,
   }));
   return json({ rows });
 });

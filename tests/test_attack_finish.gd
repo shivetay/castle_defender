@@ -115,8 +115,8 @@ func test_start_response_snapshots() -> bool:
 	var p := AttackStart.parse_response({"id": "p", "map_seed": 42, "battle_seed": 7, "defender_id": "u",
 			"footprint": [[10, 10, 2, 2], [1, 1, 99, 1]], "keep": [10, 10, 2, 2],
 			"castle": {"economy": {"amounts": [1, 2, 3, 4]}}, "defense": {"traps": []}})
-	assert_eq(p["keep"], Rect2i(10, 10, 2, 2), "donżon")
-	assert_eq(p["footprint"], [Rect2i(10, 10, 2, 2)] as Array[Rect2i], "zarys w mapie")
+	assert_eq(p["keep"], Rect2i(14, 14, 2, 2), "donżon w kratkach mapy z pasem (#1364)")
+	assert_eq(p["footprint"], [Rect2i(14, 14, 2, 2)] as Array[Rect2i], "zarys w mapie")
 	assert_true(not p.has("castle") and not p.has("defense"), "kopie z odpowiedzi nie przechodzą")
 	assert_true((p["intel"] as ScoutIntel).is_empty(), "bez zwiadu nic odsłonięte")
 	var bad := AttackStart.parse_response({"map_seed": 42, "battle_seed": 7, "defender_id": "u", "keep": 5})

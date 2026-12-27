@@ -88,6 +88,11 @@ func frame(grid: BuildGrid) -> Rect2i:
 	return grid.placement_candidates(anchor, kind, true, vertical)[0]
 
 
+## Czy ramka wchodzi na pas dookoła terenu zamku, gdzie nie wolno budować (#1364).
+func on_strip(grid: BuildGrid) -> bool:
+	return not grid.terrain.core_rect().encloses(frame(grid))
+
+
 ## Wynik zlecenia w tym miejscu bez pobierania kosztu (BuildQueue.check_build). Budynek pod punktem
 ## zaczepienia daje NO_PLACE; jego nazwę podaje blocker().
 func check(grid: BuildGrid, economy: Economy, queue: BuildQueue, research: Research = null) -> BuildQueue.Result:

@@ -764,6 +764,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(start_entry())
 	out.append(fog_plan_entry())
 	out.append(siege_upkeep_entry())
+	out.append(army_supply_entry())
 	out.append(season_entry())
 	out.append(hall_entry())
 	out.append(ruler_entry())
@@ -1029,6 +1030,17 @@ static func siege_upkeep_entry() -> Entry:
 	return e
 
 
+## Zaopatrzenie armii (#1376, ADR 0243): liczby z ArmySupply, reguły spoza danych gry. Stoi za Utrzymaniem machin.
+static func army_supply_entry() -> Entry:
+	var e := Entry.new(Lang.t("Zaopatrzenie armii"), -1)
+	e.body.append(Lang.t("Od epoki II armia raz na dobę zużywa nadwyżki towarów ze zbrojowni: broń, pancerze i amunicję, także garnizon. Na dobę potrzebuje %d%% tego, co kosztowało jej szkolenie.") % ArmySupply.DEMAND_PERCENT)
+	e.body.append(Lang.t("Zawsze zostaje %d sztuk każdego towaru, więc na szkolenie i pułapki nie zabraknie. Kto nie ma nadwyżek, nic nie traci.") % ArmySupply.RESERVE)
+	e.body.append(Lang.t("Gdy armia dostanie co najmniej połowę potrzebnych towarów, przez następną dobę szkolenie trwa o %d%% krócej. Liczy się średnia ze wszystkich rodzajów towarów.") % (100 - ArmySupply.TRAIN_PERCENT))
+	e.body.append(Lang.t("Koni armia nie zużywa, a machiny i działa płacą utrzymanie w złocie. Towary schodzą przy zapisie zamku, najwyżej za jedną dobę naraz."))
+	e.body.append(Lang.t("Zaopatrzenie wyłączysz i włączysz w Statystykach Dworu, w zakładce Zbrojownia."))
+	return e
+
+
 ## Obóz ataku (#601, #834, ADR 0110, ADR 0232, #400): reguła planu ataku spoza danych gry, w dziale Klasy obok Odwetu.
 static func start_entry() -> Entry:
 	var start := Entry.new(Lang.t("Obóz ataku"), -1)
@@ -1040,6 +1052,7 @@ static func start_entry() -> Entry:
 	start.body.append(Lang.t("Start po czasie liczy się od wejścia oddziału na pole. Osłona i start po innym oddziale działają tylko w tej samej fali."))
 	start.body.append(Lang.t("Gdy nie wybierzesz strony dla fal 2 i 4, wchodzą z tego samego obozu co fale 1 i 3."))
 	start.body.append(Lang.t("Na zamku-bocie jest jeden obóz."))
+	start.body.append(Lang.t("Zamek otacza pas dzikiego terenu na obóz wroga. Nie wolno tam budować ani ustawiać oddziałów i pułapek, ale trasa ataku i postój Ostrzału mogą na nim leżeć."))
 	return start
 
 
