@@ -8,7 +8,7 @@ extends RefCounted
 ## Technologię można badać, gdy gra jest w jej epoce (lub późniejszej) i zbadano wszystkie
 ## technologie, których wymaga, a na zamku stoi budynek badań jej gałęzi (#165, np. Atak w Koszarach,
 ## ResearchConfig.research_building). Doktryny z poziomami (TechTree.LEVELED_DOCTRINES) bada się
-## ponownie na kolejne poziomy, do TechTree.max_level w epoce zamku. Efekty działają razem z budynkami,
+## ponownie na kolejne poziomy, do TechTree.max_level w epoce zamku, tak samo TechTree.AGE_LEVELED (ADR 0244). Efekty działają razem z budynkami,
 ## jednostkami i bitwą; premia do produkcji (G1, G2) rośnie z poziomem doktryny.
 
 enum Result { OK, BUSY, ALREADY_DONE, WRONG_AGE, MISSING_REQUIREMENTS, NO_RESOURCES, UNKNOWN, NO_BUILDING, MAX_LEVEL,
@@ -237,16 +237,18 @@ func doctrine_step(tech_age: int) -> int:
 func cost_of(code: String) -> Array[int]:
 	var a := TechTree.age(code)
 	var out := ResearchConfig.doctrine_cost(a, doctrine_step(a)) if TechTree.is_doctrine(code) \
-			else ResearchConfig.tech_cost(code)
+			else _own_cost(code)
 	out[EconomyConfig.Res.GOLD] += RulerPerks.swap_gold(code, done)
 	return out
 
 
 ## Czas badania technologii `code` z miejsca w drzewku (ResearchConfig.tech_time_ms, ADR 0125), z Uczonym (#644)
-## krótszy (RulerPerks.research_time_ms). Liczy się przy starcie badania, więc trwające badanie się nie zmienia,
+## krótszy (RulerPerks.research_time_ms), a potem z G36 Organizacja pracy (ResearchConfig.work_cut, ADR 0244). Liczy się przy starcie badania, więc trwające badanie się nie zmienia,
 ## a czekające startuje z perkiem z chwili końca poprzedniego (update).
 func time_of(code: String) -> int:
-	return RulerPerks.research_time_ms(ResearchConfig.tech_time_ms(code), ruler_perk())
+	var base := ResearchConfig.step_time_ms(level(code) + 1) if TechTree.AGE_LEVELED.has(code) else ResearchConfig.tech_time_ms(code)
+	@warning_ignore("integer_division")
+	return RulerPerks.research_time_ms(base, ruler_perk()) * (100 - ResearchConfig.work_cut(self)) / 100
 
 
 ## Perk władcy z badań (RulerPerks.from_done) do czasu badań. Badanie nie zna epoki zamku, więc liczy perk w epoce
@@ -317,6 +319,13 @@ func queued_cost(code: String) -> Array[int]:
 	var a := TechTree.age(code)
 	if TechTree.is_doctrine(code):
 		return ResearchConfig.doctrine_cost(a, doctrine_step(a) - 1)
+	return _own_cost(code)
+
+
+## Koszt technologii spoza puli doktryn: następny poziom TechTree.AGE_LEVELED (ADR 0244) albo miejsce w drzewku.
+func _own_cost(code: String) -> Array[int]:
+	if TechTree.AGE_LEVELED.has(code):
+		return ResearchConfig.step_cost(code, level(code) + 1)
 	return ResearchConfig.tech_cost(code)
 
 

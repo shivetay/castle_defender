@@ -64,3 +64,6 @@ Gotowe Fałszywe stanowisko (S6) dokłada ponad limit 2 darmowe fałszywe pułap
 | Zrzucane kłody | I | G1 Karczowanie lasu, Chata rębacza | tuż przed wałem albo ostrokołem, od zewnątrz | 40 HP każdemu na 3 kratkach wzdłuż muru | 50 Dr |
 | Płonące strzały | I | A42 Strzałmistrzostwo, Grotnik, Smolarnia | kosz z żarem przy murze albo wieży | gdy wróg podejdzie na 4 kratki: przez 15 s strzelcy i wieże do 2 kratek od kosza +30% obrażeń, taran i Żagwiarz płoną | 20 Dr, 1 smoła, 5 strzał |
 | Wrząca smoła | II | G24 Smolarstwo, Smolarnia | tuż przed bramą, od zewnątrz | gdy wróg stanie pod bramą: 50 HP w promieniu 1 kratki i podpalenie; brama nie cierpi | 40 Dr, 1 smoła |
+
+O34 Strzały zapalające ([[ADR/0246-strzaly-zapalajace-lucznikow|ADR 0246]]): łucznicy na murze, wieży i donżonie +15% obrażeń, drewniane
+machiny i Żagwiarz płoną. Z koszem Płonących strzał się nie sumuje.

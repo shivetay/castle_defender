@@ -547,7 +547,7 @@ func tap_trap(grid: BuildGrid, cell: Vector2i) -> String:
 	if plan.traps.size() >= limit:
 		if grid.top_level(BuildingTypes.Kind.SIEGE_WORKSHOP) < TrapConfig.WORKSHOP_LIMIT_MAX:
 			return Lang.t("Limit pułapek: %d (więcej: Warsztat machin)") % limit
-		return Lang.t("Limit pułapek: %d (wyższy Dwór da więcej)") % limit
+		return Lang.t("Limit pułapek: %d (więcej: wyższy Dwór, Sztuka pułapek)") % limit
 	problem = plan.trap_place_problem(grid, trap_kind, cell)
 	if not problem.is_empty():
 		return problem

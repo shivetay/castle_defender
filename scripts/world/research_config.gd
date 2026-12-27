@@ -53,6 +53,10 @@ const GATE_GOLD_STEP := 5
 const RESEARCHERS := 1
 const MAX_RESEARCHERS := 2
 const SECOND_RESEARCH_TECH := "U10"
+## G36 Organizacja pracy (ADR 0244): tyle punktów procentowych krócej trwają budowa (BuildConfig.time_cut) i badania
+## (Research.time_of) za każdy poziom. Serwer: `private.work_cut`. TYMCZASOWE.
+const WORK_TECH := "G36"
+const WORK_CUT_PER_LEVEL := 1
 ## Kolejka badań (#527, ADR 0102), osobna od kolejki budowy: za trwającymi badaniami czeka FREE_WAITING miejsc,
 ## a gracz dokupuje za złoto najwyżej MAX_EXTRA_SLOTS kolejnych, po cenach miejsc budowy
 ## (BuildConfig.slot_price: 100, 125, 156, 195). Serwer liczy te same ceny (`private.queue_slots_gold`). TYMCZASOWE.
@@ -114,6 +118,30 @@ static func tech_cost(code: String) -> Array[int]:
 		out.append(total * share / 100 / COST_ROUND * COST_ROUND)
 	out.append(gate_gold(code))
 	return out
+
+
+## Koszt poziomu `level` technologii z TechTree.AGE_LEVELED (ADR 0244): suma epoki tego poziomu w składzie gałęzi, bez
+## złota i bez dopłat za miejsce w drzewku. Serwer: `private.research_step_cost`.
+static func step_cost(code: String, level: int) -> Array[int]:
+	var total := 0
+	for x: int in BASE_COST[clampi(level - 1, 0, BASE_COST.size() - 1)]:
+		total += x
+	var out: Array[int] = []
+	for share: int in BRANCH_SHARE[TechTree.branch(code)]:
+		@warning_ignore("integer_division")
+		out.append(total * share / 100 / COST_ROUND * COST_ROUND)
+	out.append(0)
+	return out
+
+
+## Czas poziomu `level` technologii z TechTree.AGE_LEVELED w milisekundach: czas epoki tego poziomu.
+static func step_time_ms(level: int) -> int:
+	return BASE_TIME_S[clampi(level - 1, 0, BASE_TIME_S.size() - 1)] * 1000
+
+
+## Skrócenie budowy i badań z G36 w procentach.
+static func work_cut(research: Research) -> int:
+	return WORK_CUT_PER_LEVEL * research.level(WORK_TECH) if research != null else 0
 
 
 ## Złoto technologii `code`: GATE_GOLD_STEP razy epoka (0 = I), gdy wymaga jej przejście do następnej epoki, inaczej 0.

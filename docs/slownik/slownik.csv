@@ -283,6 +283,8 @@ tech.a62,badania,Oblegający,,Besieger,,OK,EN draft,48,38,,
 tech.a63,badania,Wódz-uzdrowiciel,,Warlord healer,,OK,EN draft,78,68,,
 tech.a65,badania,Pogromca murów,,Wall breaker,,OK,EN draft,0,0,,#644
 tech.a66,badania,Strateg,,Strategist,,OK,EN draft,0,0,,#47
+tech.a67,badania,Ostrzenie broni,,Weapon sharpening,,OK,EN draft,0,0,,
+tech.a68,badania,Wzmocnione pancerze,,Reinforced armor,,OK,EN draft,0,0,,
 tech.o1,badania,Sypanie kopców,,Mound raising,,OK,EN draft,66,61,,
 tech.o2,badania,Zaostrzone pale,,Sharpened stakes,,OK,EN draft,71,76,,
 tech.o3,badania,Fosa z kolcami,,Spiked ditch,,OK,EN draft,65,54,,
@@ -292,6 +294,8 @@ tech.o24,badania,Gospodarz grodu II,,Lord of the fort II,,OK,EN draft,83,82,,
 tech.o28,badania,Gospodarz grodu III,,Lord of the fort III,,OK,EN draft,87,86,,
 tech.o29,badania,Pan na zamku,,Lord of the castle,,OK,EN draft,56,81,,
 tech.o31,badania,Niezłomny,,Steadfast,,OK,EN draft,0,0,,#644
+tech.o33,badania,Sztuka pułapek,,Trapcraft,,OK,EN draft,0,0,,
+tech.o34,badania,Strzały zapalające,,Incendiary arrows,,OK,EN draft,0,0,,
 tech.o32,badania,Mistrz fortyfikacji,,Master of fortifications,,OK,EN draft,0,0,,#47
 tech.o4,badania,Zasieki,,Abatis,,poprawione (PL),EN draft,32,27,,
 tech.o5,badania,Hurdycje,,Hoardings,,OK,EN draft,38,43,,
@@ -345,6 +349,7 @@ tech.g25,badania,Gospodarny,,Thrifty,,OK,EN draft,48,30,,
 tech.g26,badania,Budowniczy,,Builder,,OK,EN draft,48,33,,
 tech.g27,badania,Kupiec,,Merchant,,OK,EN draft,28,39,,
 tech.g34,badania,Uczony,,Scholar,,OK,EN draft,0,0,,#644
+tech.g36,badania,Organizacja pracy,,Work organization,,OK,EN draft,0,0,,
 tech.g35,badania,Szafarz,,Storekeeper,,OK,EN draft,0,0,,#47
 tech.u1,badania,Wiec grodowy,,Fort assembly,,OK,EN draft,57,61,,
 tech.u2,badania,Zielarstwo,,Herbalism,,OK,EN draft,48,44,,

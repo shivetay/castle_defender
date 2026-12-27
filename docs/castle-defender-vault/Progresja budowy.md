@@ -72,7 +72,7 @@ Koszt poziomu 1: 20 Dr i 5 Ży, czas 10 s. W epoce II czas umocnień to połowa 
 
 ## Typowe czasy budowy (z kodu)
 
-Czasy bez premii. Cechy rzemieślnicze (G9) skracają je o 10%, z Manufakturami (G14) o 13%, a wynik mnoży się z perkiem
+Czasy bez premii. Cechy rzemieślnicze (G9) skracają je o 10%, z Manufakturami (G14) o 13%, Organizacja pracy (G36, [[ADR/0244-technologie-z-poziomem-na-epoke|ADR 0244]]) dokłada 1% na poziom, a wynik mnoży się z perkiem
 Budowniczy ([[ADR/0209-krotsza-budowa-z-technologii|ADR 0209]]). Technologia U6 Drugi plac budowy (epoka III) pozwala na dwie
 budowy naraz, także z Dworem ([[ADR/0216-drugi-plac-budowy|ADR 0216]]).
 
