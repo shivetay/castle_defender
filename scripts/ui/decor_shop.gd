@@ -162,9 +162,9 @@ static func draw_preview(ci: CanvasItem, view: Vector2, o: ShopNet.Offer, ruler:
 		var worn := set_id
 		if o.cosmetic_kind == ShopNet.COSMETIC_SET:
 			worn = o.cosmetic_item
-		else:
-			PortraitOrnaments.draw_under(ci, crest, o.cosmetic_item, ORNAMENT, ORNAMENT_DROP, worn, age)
 		PortraitSets.draw_shield(ci, crest, worn, age)
+		if o.cosmetic_kind == ShopNet.COSMETIC_ORNAMENT:
+			PortraitOrnaments.draw_under(ci, crest, o.cosmetic_item, ORNAMENT, ORNAMENT_DROP, worn, age)
 		ci.draw_texture_rect(PortraitSets.portrait_texture(ruler, worn, variant), RulerPanel.portrait_in(crest), false)
 	var lines := name_lines(o)
 	var box := name_rect(view, lines.size())
