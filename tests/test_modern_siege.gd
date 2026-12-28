@@ -1,6 +1,6 @@
 extends TestCase
 ## Szturm epok V i VI (ADR 0248): jednostki od epoki V biją budynki od poziomu 21 mocniej (artyleria jeszcze mocniej),
-## a działa w zamku z Dworem epoki VI biją słabiej. Zamki i jednostki epok I–IV zostają bez zmian. Petarda i mina mają
+## a działa w zamku z Dworem epoki V i VI biją słabiej. Zamki i jednostki epok I–IV zostają bez zmian. Petarda i mina mają
 ## własne, stałe obrażenia i premii nie dostają.
 
 const K := BuildingTypes.Kind
@@ -27,7 +27,8 @@ func _battle(manor: int, redoubt: int, attackers: Array = [[U.AXE_WARRIOR, 6]], 
 
 func test_numbers() -> bool:
 	assert_eq([BattleConfig.MODERN_SIEGE_PERCENT, BattleConfig.MODERN_ARTILLERY_PERCENT], [300, 500], "×3, artyleria ×5")
-	assert_eq([BattleConfig.TOWER_GUN_ATTACK, BattleConfig.TOWER_GUN_ATTACK_AGE_SIX], [40, 20], "działa 40, w epoce VI 20")
+	assert_eq(BattleConfig.TOWER_GUN_ATTACK, 40, "działa epok I–IV: 40")
+	assert_eq(BattleConfig.TOWER_GUN_ATTACK_BY_AGE, {4: 30, 5: 15}, "epoka V: 30, epoka VI: 15")
 	return true
 
 
@@ -68,11 +69,13 @@ func test_petard_and_mine_keep_their_damage() -> bool:
 
 ## Liczy się epoka Dworu, a nie budynku: ulepszenie Reduty nie osłabia jej działa.
 func test_gun_attack_follows_manor_age() -> bool:
-	for manor: int in [1, 16, 20, 21, 25]:
+	for manor: int in [1, 16, 20]:
 		assert_eq(_battle(manor, 26).tower_gun_attack, 40, "Dwór %d" % manor)
+	for manor: int in [21, 25]:
+		assert_eq(_battle(manor, 16).tower_gun_attack, 30, "Dwór %d" % manor)
 	for manor: int in [26, 30]:
 		for redoubt: int in [16, 26]:
-			assert_eq(_battle(manor, redoubt).tower_gun_attack, 20, "Dwór %d, Reduta %d" % [manor, redoubt])
+			assert_eq(_battle(manor, redoubt).tower_gun_attack, 15, "Dwór %d, Reduta %d" % [manor, redoubt])
 	return true
 
 
@@ -93,5 +96,5 @@ func test_wiki_lines() -> bool:
 	assert_true(WikiText.unit_body(U.MORTAR).has(guns), "Moździerz")
 	for unit: int in [U.CULVERIN, U.PETARDIER, U.POWDER_MINER, U.AXE_WARRIOR]:
 		assert_true(not WikiText.unit_body(unit).has(line) and not WikiText.unit_body(unit).has(guns), UnitTypes.unit_name(unit))
-	assert_true(WikiText.building_body(K.POWDER_HOUSE).has(Lang.t(WikiText.AGE_SIX_GUNS_TEXT)), "Prochownia")
+	assert_true(WikiText.building_body(K.POWDER_HOUSE).has(Lang.t(WikiText.MODERN_GUNS_TEXT)), "Prochownia")
 	return true

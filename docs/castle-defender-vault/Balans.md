@@ -198,7 +198,7 @@ Minimalny zasięg artylerii (#751, [[ADR/0088-minimalny-zasieg-artylerii|ADR 008
 
 Wóz bojowy (#627, [[ADR/0080-woz-bojowy|ADR 0080]], tymczasowe): osłania najwyżej 4 najbliższych strzelców o kratkę od siebie, osłonięty dostaje 50% obrażeń od strzał, kul i smoły; koszt 120 drewna, 20 żelaza, koń i uprząż; utrzymanie 8 żywności na godzinę (4 przed [[ADR/0145-limit-budynkow-produkcji-i-wolniejsze-epoki|ADR 0145]]), szkolenie 90 s.
 
-Działo w Baszcie artyleryjskiej (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]], tymczasowe): z O11 i przy żywej Prochowni, obok strzał baszty; kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s, inni atakujący w obszarze 3×3 dostają 50%; najpierw machiny. W zamku z Dworem epoki VI kula zadaje 20 ([[ADR/0248-szturm-epok-v-i-vi|ADR 0248]]).
+Działo w Baszcie artyleryjskiej (#629, [[ADR/0081-dziala-obroncy-w-basztach|ADR 0081]], tymczasowe): z O11 i przy żywej Prochowni, obok strzał baszty; kula 40 obrażeń, zasięg 10 kratek, przeładowanie 5 s, inni atakujący w obszarze 3×3 dostają 50%; najpierw machiny. W zamku z Dworem epoki V kula zadaje 30, a z Dworem epoki VI 15 ([[ADR/0248-szturm-epok-v-i-vi|ADR 0248]]).
 
 Szturm epok V i VI ([[ADR/0248-szturm-epok-v-i-vi|ADR 0248]], tymczasowe): jednostki epok V i VI biją budynki na poziomach 21–30 za 300%, artyleria tych epok za 500%. Petarda (600) i mina (2000) bez premii, epoki I–IV bez zmian.
 

@@ -488,8 +488,8 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		b.structures[id] = s
 		if s.kind == BuildingTypes.Kind.SLUICE:
 			b.sluice = id
-		if s.kind == BuildingTypes.Kind.MANOR and Ages.of_level(s.level) > BattleConfig.MODERN_AGE:
-			b.tower_gun_attack = BattleConfig.TOWER_GUN_ATTACK_AGE_SIX
+		if s.kind == BuildingTypes.Kind.MANOR:
+			b.tower_gun_attack = int(BattleConfig.TOWER_GUN_ATTACK_BY_AGE.get(Ages.of_level(s.level), BattleConfig.TOWER_GUN_ATTACK))
 	for id: int in b.structures:
 		if b.structures[id].kind == BuildingTypes.Kind.BARBICAN:
 			var gate := grid.barbican_gate(b.structures[id].rect)

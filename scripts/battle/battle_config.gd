@@ -575,8 +575,9 @@ const CROSSFIRE_PERCENT := 125
 ## a innym atakującym w obszarze 3×3 wokół niego (AREA_RADIUS) AREA_UNIT_PERCENT%. Zasięg w kratkach od środka baszty,
 ## przeładowanie w sekundach. TYMCZASOWE.
 const TOWER_GUN_ATTACK := 40
-## Kula działa w zamku z Dworem epoki VI (ADR 0248): takich dział jest tam kilka razy więcej niż w epoce V. TYMCZASOWE.
-const TOWER_GUN_ATTACK_AGE_SIX := 20
+## Kula działa w zamku z Dworem epoki V i VI (ADR 0248), według epoki Dworu; wcześniejsze epoki mają TOWER_GUN_ATTACK.
+## W epoce VI dział jest kilka razy więcej niż w V. TYMCZASOWE.
+const TOWER_GUN_ATTACK_BY_AGE := {4: 30, 5: 15}
 const TOWER_GUN_RANGE := 10
 ## Działo Fortu zewnętrznego (#1085) stoi przed murem i sięga dalej (tower_gun_range). TYMCZASOWE.
 const LUNETTE_GUN_RANGE := 12

@@ -117,7 +117,7 @@ const FIRE_ARROWS_TEXT := "Badanie Strzały zapalające działa na łuczników o
 ## Szturm epok V i VI (ADR 0248): w hasłach jednostek z BattleConfig.siege_percent i w haśle Prochowni.
 const MODERN_SIEGE_TEXT := "Budynki w zamkach epok V i VI burzy dużo szybciej niż jednostki wcześniejszych epok. Budynki wcześniejszych epok bije jak dotąd."
 const MODERN_ARTILLERY_TEXT := "Najszybciej ze wszystkich burzy budynki w zamkach epok V i VI. Budynki wcześniejszych epok bije jak dotąd."
-const AGE_SIX_GUNS_TEXT := "W zamku z Dworem epoki VI stoi dużo dział, więc każde z nich rani wroga słabiej niż we wcześniejszych epokach."
+const MODERN_GUNS_TEXT := "W zamku z Dworem epoki V działa ranią wroga słabiej niż we wcześniejszych epokach, a w epoce VI jeszcze słabiej, bo jest ich dużo więcej."
 ## A67 i A68 (ADR 0244) w haśle budynku, który bada Atak.
 const SOLDIER_TECHS_TEXT := "Badania Ostrzenie broni i Wzmocnione pancerze wzmacniają żołnierzy w ataku i w obronie: pierwsze zwiększa obrażenia w jednostki, drugie wytrzymałość. Nie działają na machiny i pomocników, a na budynki broń bije jak dotąd. W każdej epoce zbadasz jeden kolejny poziom."
 ## Technologie z poziomem na epokę (ADR 0244): O33 w haśle Dworu i Warsztatu machin, G36 w haśle Dworu.
@@ -476,7 +476,7 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.BARRACKS:
 		out.append(Lang.t(SOLDIER_TECHS_TEXT))
 	if kind == BuildingTypes.Kind.POWDER_HOUSE:
-		out.append(Lang.t(AGE_SIX_GUNS_TEXT))
+		out.append(Lang.t(MODERN_GUNS_TEXT))
 	if kind == BuildingTypes.Kind.FLETCHER:
 		out.append(Lang.t(FIRE_ARROWS_TEXT))
 	if kind == BuildingTypes.Kind.MARKET:
