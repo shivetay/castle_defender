@@ -968,6 +968,7 @@ func _ready() -> void:
 	net.account_lost.connect(_on_account_lost)
 	net.castle_reset_done.connect(_on_castle_reset_done)
 	net.season_reset.connect(_on_season_reset)
+	SeasonNumbers.load_cache()
 	net.season_loaded.connect(_on_season_loaded)
 	net.rulers_loaded.connect(_on_rulers_loaded)
 	net.ruler_chosen.connect(_on_ruler_chosen)
@@ -1118,6 +1119,7 @@ func _on_season_requested() -> void:
 ## Stan sezonu z serwera (#640): zakładka Sezon i ekran „Nowy sezon”.
 func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 	if ok:
+		SeasonNumbers.remember(state.cancelled)
 		news_panel.set_season(state)
 		new_season_panel.set_state(state)
 		net.load_rulers()  # władcy odświeżają się razem z sezonem (#871)
@@ -1958,7 +1960,7 @@ func _place_trophy(cell: Vector2i) -> void:
 	var season := _trophy.x
 	_trophy = Vector3i.ZERO
 	hud.set_building(false)
-	hud.message = Lang.t(TROPHY_PLACED_MESSAGE) % season
+	hud.message = Lang.t(TROPHY_PLACED_MESSAGE) % SeasonNumbers.shown(season)
 	_save()
 	queue_redraw()
 
@@ -2023,7 +2025,7 @@ func _on_trophies_loaded(ok: bool) -> void:
 func _on_trophy_requested(season: int, league: int, place: int) -> void:
 	_on_place_requested(BuildingTypes.Kind.TROPHY)
 	_trophy = Vector3i(season, league, place)
-	hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % season
+	hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % SeasonNumbers.shown(season)
 
 
 ## Postaw z panelu budowy: tryb budowy z wybranym budynkiem od epoki `age` (#664), kolejne dotknięcia mapy

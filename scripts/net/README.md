@@ -21,6 +21,7 @@ Klient sieciowy PvP (Supabase). W kliencie **tylko** klucz publishable/`anon` �
 | `defense_log.gd` | Ostatnie obrony gracza (#99): zniszczone budynki z `attacks.destroyed` do odbudowy (`Ruins`); historia obron z Edge Function `defense_history` (#29, #328); PD komendanta za obrony z tabeli `defense_xp` (ADR 0163) |
 | `attack_replay.gd` | Powtórka obrony (#29): kontrakt `attack_replay`, sprawdzenie armii, seedów i wyniku z serwera |
 | `ranking_board.gd` | Rankingi PvP (#27) i PvE (#242): odpowiedź `ranking`, wiersze tabeli, liga wiersza w sezonie (#640) |
+| `season_numbers.gd` | Numer sezonu dla gracza bez anulowanych sezonów (LEKCJE L35): lista z `season`, plik `user://season_numbers.json` |
 | `season_state.gd` | Liga i sezon w grze (#640): odpowiedź `season` (stan sezonu, własna liga i liczniki, wynik poprzedniego sezonu, uprawnienia), fazy sezonu i odliczanie od zegara serwera |
 | `ruler_net.gd` | Władcy gracza (#871, ADR 0112): odpowiedź `rulers` (odblokowani, wybór na sezon, draft top 4), kto wybiera i z kogo, kolejność w drafcie, linia draftu na ekranie „Nowy sezon” |
 | `pve_report.gd` | Wyprawa na zamek-bota w rankingu PvE (#242): start i wynik na serwerze, kolejność odpowiedzi, ponowienia |

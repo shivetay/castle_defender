@@ -1,6 +1,6 @@
 // season (#640): stan sezonu gracza dla zakładki „Sezon” na Tablicy, odznaki ligi w panelu władcy i ekranu „Nowy sezon”.
 // Woła `season_me` z id gracza z tokenu, nigdy z treści żądania. Treść: `{}`.
-// Odpowiedź: {"now", "last_settled", "season", "me", "prev", "perks"} (czasy w sekundach Unix); przepuszcza tylko
+// Odpowiedź: {"now", "last_settled", "season", "me", "prev", "perks", "cancelled"} (czasy w sekundach Unix); przepuszcza tylko
 // znane pola z liczbami w zakresie. Niczego nie zapisuje.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -12,6 +12,7 @@ const cors = {
 };
 
 const LEAGUE_COUNT = 6;
+const CANCELLED_MAX = 1000;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -68,6 +69,7 @@ Deno.serve(async (req) => {
     me: cleanMe(d.me),
     prev: cleanPrev(d.prev),
     perks: cleanPerks(d.perks),
+    cancelled: cleanCancelled(d.cancelled),
   });
 });
 
@@ -162,6 +164,13 @@ function cleanPerks(raw: unknown): Obj | null {
     free_general: k.free_general === true,
     extra_slot_until: int(k.extra_slot_until, 0, Number.MAX_SAFE_INTEGER),
   };
+}
+
+// Numery anulowanych sezonów: klient pomija je w numerze, który widzi gracz.
+function cleanCancelled(raw: unknown): number[] {
+  return Array.isArray(raw)
+    ? raw.map((x) => int(x, 1, 100000)).filter((x): x is number => x !== null).slice(0, CANCELLED_MAX)
+    : [];
 }
 
 function json(body: unknown, status = 200): Response {
