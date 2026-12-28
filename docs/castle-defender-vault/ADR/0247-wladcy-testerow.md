@@ -17,7 +17,7 @@ zdecydował, którego użyje.
    sezon”, bo Sezon 1 zeruje im zamek. „Dalej” czeka tam na odpowiedź serwera o władcach.
 2. **Kto dostaje:** gracze, których wskaże admin w panelu (Kosmetyka), po jednym władcy, z dekoracjami. Tytuł Wielki Tester
    przyznaje osobno. Pierwsza wersja dawała komplet każdemu kontu z zamkiem na start Sezonu 1. Właścicielka zmieniła to
-   28.12.2026, bo do startu (planowo maj 2027) dojdą gracze, którzy nie testowali. Sezon nic teraz nie daje
+   28.12.2026, bo do startu (prawdopodobnie maj 2027) dojdą gracze, którzy nie testowali. Sezon nic teraz nie daje
    (`20270706100000_tester_rulers_by_admin.sql`). Kto dostanie władcę w trakcie zamku, wybierze go do następnego.
 3. **Nigdy na sprzedaż:** w katalogu są tylko „od admina” (`{admin}`), a dekoracje „z władcą” (`{ruler}`).
 4. **Perki tylko w zamku** (TYMCZASOWE), bez wpływu na bitwę:

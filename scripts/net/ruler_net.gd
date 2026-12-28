@@ -117,7 +117,7 @@ class State:
 		return out
 
 	## Władcy na ekranie „Nowy sezon”: odblokowani na sezon (gdy wyboru jeszcze nie było), a za nimi władcy testerów,
-	## bo dostaje się ich razem z zerowaniem zamku.
+	## bo sezon zeruje zamek, a admin mógł ich przyznać wcześniej (#1390).
 	func season_start_choices() -> Array[String]:
 		var out: Array[String] = [base_ruler()]
 		if can_choose():
