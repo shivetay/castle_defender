@@ -545,6 +545,11 @@ const LOWERED_WALL_MIN_LEVEL := 16
 ## Mur od tego poziomu, czyli od epoki V, to Kurtyna ziemna z okładziną, gdy obrońca ma O15 (#958, ADR 0129).
 ## Bez O15 liczy się jak mur epoki IV (z O13 mur obniżony).
 const EARTH_CURTAIN_MIN_LEVEL := 21
+## Szturm epok V i VI (ADR 0248): jednostki od epoki MODERN_AGE biją budynki od tej samej epoki za tyle procent,
+## a artyleria (ARTILLERY) za MODERN_ARTILLERY_PERCENT%. Wcześniejsze epoki bez zmian. TYMCZASOWE.
+const MODERN_AGE := 4
+const MODERN_SIEGE_PERCENT := 300
+const MODERN_ARTILLERY_PERCENT := 500
 ## Jednostki strzelające kulami w budynki: Taraśnica, Kolubryna i Bombarda (#626), Działo 12-funtowe i Artyleria konna
 ## (#1089), Kartauna (#1260). Haubica i Moździerz miotają granaty, a Rakiety to nie kule. Działa w basztach (#629) biją
 ## tylko jednostki, więc tabela materiałów ich nie dotyczy.
@@ -570,6 +575,8 @@ const CROSSFIRE_PERCENT := 125
 ## a innym atakującym w obszarze 3×3 wokół niego (AREA_RADIUS) AREA_UNIT_PERCENT%. Zasięg w kratkach od środka baszty,
 ## przeładowanie w sekundach. TYMCZASOWE.
 const TOWER_GUN_ATTACK := 40
+## Kula działa w zamku z Dworem epoki VI (ADR 0248): takich dział jest tam kilka razy więcej niż w epoce V. TYMCZASOWE.
+const TOWER_GUN_ATTACK_AGE_SIX := 20
 const TOWER_GUN_RANGE := 10
 ## Działo Fortu zewnętrznego (#1085) stoi przed murem i sięga dalej (tower_gun_range). TYMCZASOWE.
 const LUNETTE_GUN_RANGE := 12
@@ -815,3 +822,10 @@ const QUICK_BATTLE_GOLD := 5
 ## Czy A67 i A68 wzmacniają jednostkę `unit`: walczy sama i nie jest machiną, inżynierem ani pomocnikiem oddziału.
 static func is_soldier(unit: int) -> bool:
 	return UnitTypes.unit_class(unit) != UnitTypes.ENGINEERING and UnitTypes.attack(unit) > 0 and not HELPERS.has(unit)
+
+
+## Procent obrażeń jednostki `unit` w budynek poziomu `level` (ADR 0248).
+static func siege_percent(unit: int, level: int) -> int:
+	if UnitTypes.age(unit) < MODERN_AGE or Ages.of_level(level) < MODERN_AGE:
+		return 100
+	return MODERN_ARTILLERY_PERCENT if ARTILLERY.has(unit) else MODERN_SIEGE_PERCENT
