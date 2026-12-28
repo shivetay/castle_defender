@@ -17,7 +17,8 @@ zdecydował, którego użyje.
    sezon”, bo prezent przychodzi razem z zerowaniem zamku. „Dalej” czeka tam na odpowiedź serwera o władcach.
 2. **Kto dostaje:** każde konto, które ma zamek w chwili zerowania na start Sezonu 1. Dostaje wszystkich trzech, ich
    dekoracje i tytuł Wielki Tester. Nadaje serwer (`private.season_reset_castles`), raz, bez udziału klienta. Gracz z atakiem
-   w toku dostaje je razem z zerowaniem swojego zamku. Kolejne sezony nic nie dają.
+   w toku dostaje je razem z zerowaniem swojego zamku. Kolejne sezony nic nie dają. Liczy się
+   pierwszy nieanulowany sezon, a nie numer 1: na produkcji numer 1 zużył anulowany sezon próbny z 8.12.2026.
 3. **Nigdy na sprzedaż:** w katalogu są tylko „od admina” (`{admin}`), a dekoracje „z władcą” (`{ruler}`).
 4. **Perki tylko w zamku** (TYMCZASOWE), bez wpływu na bitwę:
 

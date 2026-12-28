@@ -2,7 +2,8 @@
 --
 -- - Katalog: władcy 4, 5 i 6 od admina, a z nimi zestawy portretu 46..48 i ozdoby 33..35 (sposób zdobycia `ruler`, jak
 --   u wikingów). Bez `shop` i `cash`, więc nie da się ich wystawić na sprzedaż (`cosmetic_not_for_sale`).
--- - Nadanie: `private.season_reset_castles` na start Sezonu 1 daje wszystkich trzech i tytuł Wielki Tester (100) każdemu
+-- - Nadanie: `private.season_reset_castles` na start Sezonu 1 (pierwszego nieanulowanego, bo produkcja ma już anulowany
+--   próbny sezon z numerem 1) daje wszystkich trzech i tytuł Wielki Tester (100) każdemu
 --   kontu, któremu kasuje zamek. Idempotentne; gracz z atakiem w toku dostaje je w ticku, który zeruje jego zamek.
 --   Źródło `admin`, żeby panel mógł je cofnąć. Kolejne sezony nic nie dają.
 -- - Wybór, zapis zamku i cofnięcie bez zmian: decyduje `private.castle_ruler_ids`.
@@ -109,8 +110,8 @@ begin
     return 0;
   end if;
   -- Prezent dla testerów (#1390, ADR 0247): konto z zamkiem w chwili startu Sezonu 1, przed usunięciem zamku. Dekoracje
-  -- dokłada wyzwalacz władcy.
-  if p_season = 1 then
+  -- dokłada wyzwalacz władcy. Anulowany sezon zużywa numer, więc liczy się pierwszy nieanulowany, a nie numer 1.
+  if not exists (select 1 from public.seasons s where s.number < p_season and s.status <> 'cancelled') then
     insert into public.entitlements (player_id, kind, item, source)
     select c.player_id, g.kind, g.item::smallint, 'admin'
     from public.castles c

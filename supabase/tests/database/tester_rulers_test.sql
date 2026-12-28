@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(44);
+select plan(45);
 
 -- Ulga przejścia z #954 skraca trwające badanie w świeżej bazie; test sprawdza zwykłe zasady.
 create or replace function private.research_legacy_until() returns timestamptz language sql immutable set search_path = ''
@@ -93,19 +93,31 @@ insert into public.castles (player_id, map_seed, save_version, data)
   values ('00000000-0000-0000-0000-000000139001', 777, 12, pg_temp.castle('kasztelan'));
 select private.season_tick();
 select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), '{}'::text[], 'nowe konto w Sezonie 1 nic nie dostaje');
--- zerowanie w innym sezonie: zamek znika, a prezentu nie ma
-update public.players set castle_season = null where id = '00000000-0000-0000-0000-000000139001';
--- numeru sezonu nie da się zmienić (`seasons_guard`), a rozliczony atak zostawił wiersze z kluczem obcym do sezonu
--- (`season_pairs`), więc na czas zmiany numeru bez wyzwalaczy i kluczy obcych
-set local session_replication_role = replica;
-update public.seasons set number = 2 where number = 1;
-set local session_replication_role = origin;
+-- zerowanie w kolejnym sezonie: zamek znika, a prezentu nie ma. Bez wyzwalaczy i kluczy obcych, bo reguły sezonów
+-- (`seasons_guard`) nie pozwalają ruszyć zamkniętego sezonu
+create function pg_temp.next_season(p_first text) returns void language plpgsql as $$
+begin
+  perform set_config('session_replication_role', 'replica', true);
+  update public.players set castle_season = null where id = '00000000-0000-0000-0000-000000139001';
+  update public.seasons set status = p_first, settled_at = case when p_first = 'settled' then now() end where number = 1;
+  insert into public.seasons (number, starts_at, ends_at, settings, begun_at)
+    select 2, now(), now() + interval '42 days', settings, now() from public.seasons where number = 1
+    on conflict do nothing;
+  perform set_config('session_replication_role', 'origin', true);
+end;
+$$;
+select pg_temp.next_season('settled');
 select private.season_reset_castles(2);
 select ok(not exists (select 1 from public.castles where player_id = '00000000-0000-0000-0000-000000139001'), 'Sezon 2 zeruje zamek');
 select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), '{}'::text[], 'ale nic nie daje');
+-- anulowany próbny sezon zużył numer 1 (tak jest na produkcji): prezent daje pierwszy nieanulowany, z numerem 2
 set local session_replication_role = replica;
-update public.seasons set number = 1 where number = 2;
+insert into public.castles (player_id, map_seed, save_version, data)
+  select id, season_seed, 12, pg_temp.castle('kasztelan') from public.players where id = '00000000-0000-0000-0000-000000139001';
 set local session_replication_role = origin;
+select pg_temp.next_season('cancelled');
+select private.season_reset_castles(2);
+select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), pg_temp.tester_loot(), 'po anulowanym sezonie 1 prezent daje sezon 2');
 
 -- ---- wybór ----
 set local role service_role;

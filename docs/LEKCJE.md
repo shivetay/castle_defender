@@ -527,3 +527,13 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Rodzeństwo:** `free_in_squad` i `tents_total` liczą `held` dobrze, a łączenie i dzielenie oddziałów czeka na rozliczenie.
   Utrzymania w żywności zapis zamku nie sprawdza (tylko start ataku). Limit na serwerze zostaje bez zmian.
 - **Strażnik:** `test_unsettled_losses_keep_army_places` w `tests/test_recruitment.gd`, pada bez poprawki.
+
+### L35: prezent na Sezon 1 nie trafiłby do nikogo, bo numer 1 zużył anulowany sezon (28.12.2026, review PR #1391)
+
+- **Objaw:** wykryte przed wgraniem. Na produkcji sezon 1 jest anulowany (próba z 8.12), więc prawdziwy Sezon 1 dostanie numer 2,
+  a władcy testerów byli dawani tylko przy `p_season = 1`.
+- **Początek:** ten sam PR; warunek przepisany z odznaki Pionier.
+- **Dlaczego przeszło:** testy zaczynają od pustej tabeli `seasons`, gdzie pierwszy sezon zawsze ma numer 1.
+- **Rodzeństwo:** Pionier (odznaka i tytuł 101) w `private.grant_season_rewards` nadal sprawdza `p_season = 1`; osobna poprawka.
+- **Reguła:** „pierwszy sezon” to pierwszy nieanulowany, nigdy numer 1.
+- **Strażnik:** asercja „po anulowanym sezonie 1 prezent daje sezon 2” w `supabase/tests/database/tester_rulers_test.sql`.
