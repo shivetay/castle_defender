@@ -34,10 +34,10 @@ static func status(state: SeasonState, at_s: int) -> String:
 			return Lang.t(CLOSING)
 		SeasonState.Phase.PLANNED:
 			if left <= 0:
-				return Lang.t("Sezon %d zaraz się zacznie") % state.number
+				return Lang.t("Sezon %d zaraz się zacznie") % SeasonNumbers.shown(state.number)
 			if state.last_settled > 0:
-				return Lang.t("Przerwa. Sezon %d za %s") % [state.number, duration(left)]
-			return Lang.t("Sezon %d za %s") % [state.number, duration(left)]
+				return Lang.t("Przerwa. Sezon %d za %s") % [SeasonNumbers.shown(state.number), duration(left)]
+			return Lang.t("Sezon %d za %s") % [SeasonNumbers.shown(state.number), duration(left)]
 		SeasonState.Phase.BREAK:
 			return Lang.t(BREAK)
 	return Lang.t(NONE)
@@ -47,7 +47,7 @@ static func status(state: SeasonState, at_s: int) -> String:
 static func title(state: SeasonState, at_s: int) -> String:
 	var p := state.phase(at_s) if state != null else SeasonState.Phase.NONE
 	if p == SeasonState.Phase.RUNNING or p == SeasonState.Phase.CLOSING:
-		return Lang.t("Sezon %d") % state.number
+		return Lang.t("Sezon %d") % SeasonNumbers.shown(state.number)
 	return Lang.t("Sezon")
 
 
@@ -79,17 +79,17 @@ static func progress(state: SeasonState) -> Array:
 # --- Ekran „Nowy sezon” ------------------------------------------------------------------------
 
 static func new_season_title(number: int) -> String:
-	return Lang.t("Sezon %d") % number
+	return Lang.t("Sezon %d") % SeasonNumbers.shown(number)
 
 
 ## Pierwsza linia: powitanie albo wynik poprzedniego sezonu.
 static func new_season_header(state: SeasonState, number: int) -> String:
 	if state == null or not state.has_prev:
-		return Lang.t("Witaj w Sezonie %d") % number
+		return Lang.t("Witaj w Sezonie %d") % SeasonNumbers.shown(number)
 	if state.prev_top_place > 0:
-		return Lang.t("Sezon %d: %d. miejsce, liga %s") % [state.prev_season, state.prev_top_place,
+		return Lang.t("Sezon %d: %d. miejsce, liga %s") % [SeasonNumbers.shown(state.prev_season), state.prev_top_place,
 			SeasonLadder.league_name(state.prev_league)]
-	return Lang.t("Sezon %d: liga %s") % [state.prev_season, SeasonLadder.league_name(state.prev_league)]
+	return Lang.t("Sezon %d: liga %s") % [SeasonNumbers.shown(state.prev_season), SeasonLadder.league_name(state.prev_league)]
 
 
 ## Linie pod nagłówkiem: co gracz dostaje na nowy sezon.
@@ -105,7 +105,7 @@ static func new_season_lines(state: SeasonState, number: int) -> PackedStringArr
 		out.append_array(SeasonLadder.earned(state, state.prev_league))
 	var end := ""
 	if state != null and state.has_season and state.number == number:
-		end = Lang.t("Sezon %d trwa do %s") % [number, end_date(state.ends_at)]
+		end = Lang.t("Sezon %d trwa do %s") % [SeasonNumbers.shown(number), end_date(state.ends_at)]
 	if not end.is_empty():
 		out.append(end)
 	return out

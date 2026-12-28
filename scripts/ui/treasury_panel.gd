@@ -167,13 +167,13 @@ func is_shown(t: int, i: int) -> bool:
 func caption(t: int, i: int) -> String:
 	match t:
 		Tab.CRESTS:
-			return "S%d" % state.crests[i].x
+			return "S%d" % SeasonNumbers.shown(state.crests[i].x)
 		Tab.BADGES:
-			return Lang.t("Tytuł") if is_title(i) else "S%d" % state.badges[i].season
+			return Lang.t("Tytuł") if is_title(i) else "S%d" % SeasonNumbers.shown(state.badges[i].season)
 		Tab.UNITS:
-			return "S%d" % state.legacy[i].x
+			return "S%d" % SeasonNumbers.shown(state.legacy[i].x)
 		Tab.TROPHIES:
-			return "S%d" % trophies[i].x
+			return "S%d" % SeasonNumbers.shown(trophies[i].x)
 	return ""
 
 
@@ -186,24 +186,24 @@ func detail(t: int, i: int) -> PackedStringArray:
 		Tab.CRESTS:
 			var c := state.crests[i]
 			return PackedStringArray([_upper_first(Lang.t(SeasonLadder.CRESTS[c.y])),
-				Lang.t("Liga %s, Sezon %d%s") % [Lang.t(SeasonLadder.NAMES[c.y]), c.x, shown]])
+				Lang.t("Liga %s, Sezon %d%s") % [Lang.t(SeasonLadder.NAMES[c.y]), SeasonNumbers.shown(c.x), shown]])
 		Tab.BADGES:
 			if is_title(i):
 				return PackedStringArray([title_word(state.title.y, true),
-					Lang.t("Z Sezonu %d, do końca następnego%s") % [state.title.x, shown]])
+					Lang.t("Z Sezonu %d, do końca następnego%s") % [SeasonNumbers.shown(state.title.x), shown]])
 			var b := state.badges[i]
 			match b.kind:
 				TreasuryNet.BadgeKind.LEAGUE:
 					return PackedStringArray([Lang.t("Odznaka ligi %s") % Lang.t(SeasonLadder.NAMES_GEN[b.league]),
-						Lang.t("Sezon %d%s") % [b.season, shown]])
+						Lang.t("Sezon %d%s") % [SeasonNumbers.shown(b.season), shown]])
 				TreasuryNet.BadgeKind.PIONEER:
-					return PackedStringArray([Lang.t("Odznaka Pionier"), Lang.t("Za Sezon %d%s") % [b.season, shown]])
+					return PackedStringArray([Lang.t("Odznaka Pionier"), Lang.t("Za Sezon %d%s") % [SeasonNumbers.shown(b.season), shown]])
 			return PackedStringArray([Lang.t("Odznaka top 10 PvE"), Lang.t("%s, Sezon %d%s") % [TargetSearch.age_label(b.age),
-				b.season, shown]])
+				SeasonNumbers.shown(b.season), shown]])
 		Tab.UNITS:
 			var v := state.legacy[i]
 			return PackedStringArray([Lang.t("%s, proporzec ligi %s") % [UnitTypes.unit_name(v.y), Lang.t(SeasonLadder.NAMES_GEN[v.z])],
-				Lang.t("Sezon %d · Kwatera weteranów%s") % [v.x, shown]])
+				Lang.t("Sezon %d · Kwatera weteranów%s") % [SeasonNumbers.shown(v.x), shown]])
 		Tab.TROPHIES:
 			var tr := trophies[i]
 			var where := Lang.t(BuildPanel.TROPHY_PLACED) if placed_seasons.has(tr.x) else Lang.t(BuildPanel.TROPHY_OWNED)
@@ -509,7 +509,7 @@ func _draw_item(r: Rect2, i: int) -> void:
 	match tab:
 		Tab.CRESTS:
 			var c := state.crests[i]
-			PixelUi.season_crest(self, Rect2(top, CREST_TILE), c.y, c.x, PixelUi.theme_age)
+			PixelUi.season_crest(self, Rect2(top, CREST_TILE), c.y, SeasonNumbers.shown(c.x), PixelUi.theme_age)
 		Tab.BADGES:
 			if is_title(i):
 				var word := title_word(state.title.y)

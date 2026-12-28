@@ -63,6 +63,9 @@ sezon (#815) są na `main`, ale gracz nie widzi w grze ani ligi, ani czasu do ko
 
 ## Konsekwencje
 
+- Numer sezonu, który widzi gracz, pomija anulowane sezony (decyzja właścicielki, 28.12.2026, LEKCJE L35): pierwszy
+  prawdziwy sezon to „Sezon 1”. `season_me` podaje `cancelled`, a klient liczy numer w `SeasonNumbers.shown`. Numer
+  z tabeli `seasons` zostaje kluczem w bazie, żądaniach i zapisie zamku; panel admina pokazuje numer z tabeli.
 - Bez nowych danych gracza; funkcje niczego nie zapisują.
 - Migrację wgrywa się przed wydaniem klienta z zakładką „Sezon”. Bez niej `season` odpowiada błędem, a ranking nie
   ma ligi (klient pokazuje wtedy wiersz bez odznaki).

@@ -59,7 +59,8 @@ static func parse(rows: Variant) -> Array[Vector3i]:
 
 ## Nazwa trofeum Sezonu `season` (karta i szczegóły w panelu budowy, #822); `place` > 0: trofeum zwycięzcy (#877).
 static func title(season: int, place: int = 0) -> String:
-	return (Lang.t("Trofeum zwycięzcy S%d") if place > 0 else Lang.t("Trofeum Sezonu %d")) % season
+	return (Lang.t("Trofeum zwycięzcy S%d") if place > 0 else Lang.t("Trofeum Sezonu %d")) \
+			% SeasonNumbers.shown(season)
 
 
 ## Napis miejsca trofeum zwycięzcy, np. „2. miejsce” (pusty dla trofeum ligowego).
