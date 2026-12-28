@@ -350,16 +350,16 @@ func target_at(p: Vector2, area: Rect2) -> int:
 ## Tarcza z portretem 2× i ozdobą pod nią jak w okienku władcy (RulerPanel).
 static func draw_ruler_crest(ci: CanvasItem, crest: Rect2, ruler_id: String, set_id: int, ornament: int,
 		variant: int, age: int) -> void:
-	PortraitOrnaments.draw_under(ci, crest, ornament, PortraitOrnaments.LARGE, PortraitOrnaments.LARGE_DROP, set_id, age)
 	PortraitSets.draw_shield(ci, crest, set_id, age)
+	PortraitOrnaments.draw_under(ci, crest, ornament, PortraitOrnaments.LARGE, PortraitOrnaments.LARGE_DROP, set_id, age)
 	ci.draw_texture_rect(PortraitSets.portrait_texture(ruler_id, set_id, variant), RulerPanel.portrait_in(crest), false)
 
 
 ## Tarcza z portretem i ozdobą pod nią jak na karcie celu (TargetPicker).
 static func draw_card_crest(ci: CanvasItem, crest: Rect2, ruler_id: String, set_id: int, ornament: int,
 		variant: int, age: int) -> void:
-	PortraitOrnaments.draw_under(ci, crest, ornament, PortraitOrnaments.CARD, PortraitOrnaments.CARD_DROP, set_id, age)
 	PortraitSets.draw_shield(ci, crest, set_id, age)
+	PortraitOrnaments.draw_under(ci, crest, ornament, PortraitOrnaments.CARD, PortraitOrnaments.CARD_DROP, set_id, age)
 	ci.draw_texture(PortraitSets.portrait_texture(ruler_id, set_id, variant), TargetPicker.portrait_at(crest))
 
 
