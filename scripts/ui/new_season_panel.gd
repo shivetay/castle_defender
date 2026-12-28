@@ -95,8 +95,8 @@ func wants_choice() -> bool:
 	return rulers != null and (rulers.can_choose() or not rulers.tester_choices().is_empty())
 
 
-## Wyniki czekają na świeżych władców z serwera: władcy testerów przychodzą razem z zerowaniem zamku, a później wybrać
-## się ich nie da. Kończy to `rulers_answered`, także po błędzie.
+## Wyniki czekają na świeżych władców z serwera: admin mógł dać władców testerów (#1390) przed chwilą, a później
+## wybrać się ich do tego zamku nie da. Kończy to `rulers_answered`, także po błędzie.
 func wait_for_rulers() -> void:
 	busy = true
 	queue_redraw()

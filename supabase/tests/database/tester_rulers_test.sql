@@ -1,12 +1,11 @@
 -- Testy władców testerów (#1390, migracja `*_tester_rulers.sql`, ADR 0247), `supabase test db` (pgTAP).
--- Kryteria: start Sezonu 1 daje wszystkich trzech, dekoracje i tytuł kontu z zamkiem, a nowemu kontu, kontu bez zamku
--- i w kolejnym sezonie nic; gracz sam ich sobie nie nada; wybór tylko posiadanego i tylko do nowego zamku; nie da się
+-- Kryteria: władców z dekoracjami i tytuł daje tylko admin; start Sezonu 1 zeruje zamki i nic nie daje ani nie zabiera; gracz sam ich sobie nie nada; wybór tylko posiadanego i tylko do nowego zamku; nie da się
 -- ich sprzedać; limity budowy, badań i żywności znają perki, także w ciągu dwóch zapisów; cofnięcie zostawia Kasztelana.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(45);
+select plan(40);
 
 -- Ulga przejścia z #954 skraca trwające badanie w świeżej bazie; test sprawdza zwykłe zasady.
 create or replace function private.research_legacy_until() returns timestamptz language sql immutable set search_path = ''
@@ -42,7 +41,7 @@ create temp table ruler_probe (player_id uuid, data jsonb);
 create trigger probe before insert on ruler_probe for each row execute function private.check_castle_ruler();
 grant insert on ruler_probe to authenticated;
 
--- A zamek, B konto bez zamku, C zamek z atakiem w toku, D obrońca C, E ma już Strażnika od admina, F admin
+-- A zamek, B konto bez zamku, C zamek z atakiem w toku na B, D zwykły zamek, E ma już Strażnika od admina, F admin
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-0000001390a1'), ('00000000-0000-0000-0000-0000001390b1'),
   ('00000000-0000-0000-0000-0000001390c1'), ('00000000-0000-0000-0000-0000001390d1'),
@@ -72,52 +71,23 @@ select throws_ok($$insert into public.shop_offers (group_id, slot, name, kind, c
     select id, 1, 'Tester', 8, 'ruler', 4, 'ruler_straznik' from public.shop_groups where name = 'Test 1390'$$,
   'P0001', 'cosmetic_not_for_sale', 'ani za pieniądze');
 
--- ---- nadanie na start Sezonu 1 ----
+-- ---- nadanie: tylko admin ----
 select public.cosmetics_grant('00000000-0000-0000-0000-0000001390f1', '00000000-0000-0000-0000-0000001390e1', 'ruler', 4, 'test');
 select is(pg_temp.owned('00000000-0000-0000-0000-0000001390e1'),
   array['portrait_ornament:33:ruler', 'portrait_set:46:ruler', 'ruler:4:admin'], 'admin daje jednego władcę z dekoracjami');
+select public.cosmetics_grant('00000000-0000-0000-0000-0000001390f1', '00000000-0000-0000-0000-0000001390a1', g.kind, g.item, 'test')
+from (values ('ruler', 4), ('ruler', 5), ('ruler', 6), ('player_title', 100)) as g (kind, item);
+select is(pg_temp.owned('00000000-0000-0000-0000-0000001390a1'), pg_temp.tester_loot(), 'albo komplet z tytułem');
 insert into public.attacks (attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot)
-  values ('00000000-0000-0000-0000-0000001390c1', '00000000-0000-0000-0000-0000001390d1', 1, 1, '{}', '{}');
-select is(pg_temp.owned('00000000-0000-0000-0000-0000001390a1'), '{}'::text[], 'przed sezonem nikt nic nie ma');
+  values ('00000000-0000-0000-0000-0000001390c1', '00000000-0000-0000-0000-0000001390b1', 1, 1, '{}', '{}');
 insert into public.seasons (starts_at, ends_at) values (now(), now() + interval '42 days');
 select private.season_tick();
-select is(pg_temp.owned('00000000-0000-0000-0000-0000001390a1'), pg_temp.tester_loot(), 'konto z zamkiem dostaje komplet');
-select is(pg_temp.owned('00000000-0000-0000-0000-0000001390e1'), pg_temp.tester_loot(), 'posiadany władca nie przeszkadza');
-select is(pg_temp.owned('00000000-0000-0000-0000-0000001390b1'), '{}'::text[], 'konto bez zamku nic nie dostaje');
-select is(pg_temp.owned('00000000-0000-0000-0000-0000001390c1'), '{}'::text[], 'gracz z atakiem w toku czeka');
-update public.attacks set status = 'abandoned', finished_at = now() where attacker_id = '00000000-0000-0000-0000-0000001390c1';
-select private.season_tick();
-select is(pg_temp.owned('00000000-0000-0000-0000-0000001390c1'), pg_temp.tester_loot(), 'i dostaje komplet z zerowaniem zamku');
-insert into auth.users (id) values ('00000000-0000-0000-0000-000000139001');
-insert into public.castles (player_id, map_seed, save_version, data)
-  values ('00000000-0000-0000-0000-000000139001', 777, 12, pg_temp.castle('kasztelan'));
-select private.season_tick();
-select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), '{}'::text[], 'nowe konto w Sezonie 1 nic nie dostaje');
--- zerowanie w kolejnym sezonie: zamek znika, a prezentu nie ma. Bez wyzwalaczy i kluczy obcych, bo reguły sezonów
--- (`seasons_guard`) nie pozwalają ruszyć zamkniętego sezonu
-create function pg_temp.next_season(p_first text) returns void language plpgsql as $$
-begin
-  perform set_config('session_replication_role', 'replica', true);
-  update public.players set castle_season = null where id = '00000000-0000-0000-0000-000000139001';
-  update public.seasons set status = p_first, settled_at = case when p_first = 'settled' then now() end where number = 1;
-  insert into public.seasons (number, starts_at, ends_at, settings, begun_at)
-    select 2, now(), now() + interval '42 days', settings, now() from public.seasons where number = 1
-    on conflict do nothing;
-  perform set_config('session_replication_role', 'origin', true);
-end;
-$$;
-select pg_temp.next_season('settled');
-select private.season_reset_castles(2);
-select ok(not exists (select 1 from public.castles where player_id = '00000000-0000-0000-0000-000000139001'), 'Sezon 2 zeruje zamek');
-select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), '{}'::text[], 'ale nic nie daje');
--- anulowany próbny sezon zużył numer 1 (tak jest na produkcji): prezent daje pierwszy nieanulowany, z numerem 2
-set local session_replication_role = replica;
-insert into public.castles (player_id, map_seed, save_version, data)
-  select id, season_seed, 12, pg_temp.castle('kasztelan') from public.players where id = '00000000-0000-0000-0000-000000139001';
-set local session_replication_role = origin;
-select pg_temp.next_season('cancelled');
-select private.season_reset_castles(2);
-select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), pg_temp.tester_loot(), 'po anulowanym sezonie 1 prezent daje sezon 2');
+select is((select array_agg(right(c.player_id::text, 2)) from public.castles c where c.player_id::text like '%1390__'), array['c1'],
+  'start Sezonu 1 zeruje zamki (C czeka na koniec ataku)');
+select is(pg_temp.owned('00000000-0000-0000-0000-0000001390d1'), '{}'::text[], 'ale sam nikomu nic nie daje');
+select is(pg_temp.owned('00000000-0000-0000-0000-0000001390e1'),
+  array['portrait_ornament:33:ruler', 'portrait_set:46:ruler', 'ruler:4:admin'], 'ani nie dokłada reszty');
+select is(pg_temp.owned('00000000-0000-0000-0000-0000001390a1'), pg_temp.tester_loot(), 'i nie zabiera prezentu od admina');
 
 -- ---- wybór ----
 set local role service_role;

@@ -69,7 +69,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 
 ## Władcy testerów
 
-- Żelazny Strażnik, Zegarmistrz i Alchemik (#1390, [[ADR/0247-wladcy-testerow|ADR 0247]]): prezent dla każdego konta, które ma zamek na start Sezonu 1, razem z dekoracjami i tytułem Wielki Tester. Nigdy na sprzedaż. Gracz ma wszystkich trzech i wybiera jednego do nowego zamku: na ekranie „Nowy sezon” albo po „Zacznij od nowa”.
+- Żelazny Strażnik, Zegarmistrz i Alchemik (#1390, [[ADR/0247-wladcy-testerow|ADR 0247]]): prezent za testy, przyznaje go admin w panelu wskazanym graczom, razem z dekoracjami; tytuł Wielki Tester osobno. Nigdy na sprzedaż. Gracz wybiera jednego z posiadanych do nowego zamku: na ekranie „Nowy sezon” albo po „Zacznij od nowa”.
 - Perki (TYMCZASOWE) działają tylko w zamku: Strażnik budowa −5% czasu, Zegarmistrz badania −5% czasu (obaj szkolenie +5% czasu), Alchemik żywność +5%, a budowa budynków gospodarczych +5% czasu.
 - Budynki i nazwy zostają zwykłe. Okna i proporce świecą na błękitno, a trzy budynki mają mosiężną zębatkę.
 

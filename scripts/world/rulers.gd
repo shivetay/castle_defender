@@ -14,7 +14,7 @@ extends RefCounted
 ## Wikingowie mur stawiają dopiero od epoki III (`forbids`); serwer odrzuca zapis z ostrokołem (migracja `*_viking_perks.sql`).
 ## Mieszko I i Jan III (#1351, ADR 0238): zakup, wybór i cofnięcie jak u wikingów (`CASTLE_RULERS`), ale z ostrokołem.
 ## Perki (#1353) działają w bitwie na klasy jednostek, jak u wikingów, w ataku na graczy i zamki-boty.
-## Władcy testerów (#1390, ADR 0247): Żelazny Strażnik, Zegarmistrz i Alchemik, prezent za grę przed Sezonem 1, nigdy na
+## Władcy testerów (#1390, ADR 0247): Żelazny Strażnik, Zegarmistrz i Alchemik, prezent od admina za testy, nigdy na
 ## sprzedaż. Wybór jak u wikingów, a perki działają tylko w zamku: czas budowy, badań i szkolenia oraz żywność. Szybszą
 ## budowę, badania i żywność liczy też serwer (migracja `*_tester_rulers.sql`).
 
