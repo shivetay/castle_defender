@@ -95,14 +95,17 @@ select private.season_tick();
 select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), '{}'::text[], 'nowe konto w Sezonie 1 nic nie dostaje');
 -- zerowanie w innym sezonie: zamek znika, a prezentu nie ma
 update public.players set castle_season = null where id = '00000000-0000-0000-0000-000000139001';
--- numeru sezonu nie da się zmienić (`seasons_guard`), więc bez wyzwalaczy; ALTER cofa rollback
-alter table public.seasons disable trigger user;
+-- numeru sezonu nie da się zmienić (`seasons_guard`), a rozliczony atak zostawił wiersze z kluczem obcym do sezonu
+-- (`season_pairs`), więc na czas zmiany numeru bez wyzwalaczy i kluczy obcych
+set local session_replication_role = replica;
 update public.seasons set number = 2 where number = 1;
+set local session_replication_role = origin;
 select private.season_reset_castles(2);
 select ok(not exists (select 1 from public.castles where player_id = '00000000-0000-0000-0000-000000139001'), 'Sezon 2 zeruje zamek');
 select is(pg_temp.owned('00000000-0000-0000-0000-000000139001'), '{}'::text[], 'ale nic nie daje');
+set local session_replication_role = replica;
 update public.seasons set number = 1 where number = 2;
-alter table public.seasons enable trigger user;
+set local session_replication_role = origin;
 
 -- ---- wybór ----
 set local role service_role;
