@@ -11,6 +11,31 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.31.0] - 2026-12-28
+
+### Dodane
+
+- Mapa: pas dzikiego terenu wokół zamku, obozy dalej od murów (#1364) (#1374)
+- Zaopatrzenie armii: wojsko zużywa nadwyżki towarów i szybciej się szkoli (#1376) (#1378)
+- Karczma: załoga walczy chwilę dłużej po załamaniu morale (#525) (#1379)
+- Wozy taborowe: dołączasz je do wyprawy, po przegranej przepadają (#1377) (#1380)
+- Nowe technologie z poziomami: więcej pułapek oraz szybsza budowa i badania (#1381)
+- Badania: technologia z poziomami do zdobycia jest żółta, nie zielona (#1389)
+- Pomiń bitwę: pojedynek konnych rycerzy zamiast zamrożonego ekranu (#1388)
+- Władcy testerów: Żelazny Strażnik, Zegarmistrz i Alchemik za grę przed Sezonem 1 (#1390) (#1391)
+
+### Zmienione
+
+- Władcy testerów: prezent przyznaje admin, a nie start Sezonu 1 (#1390) (#1395)
+- Płatności: paczki 500 i 1000 złota, limit 3000 na sezon (#1204) (#1397)
+- Epoki V i VI: łatwiej zburzyć zamek, słabsze działa obrońcy (#1396)
+
+### Naprawione
+
+- Wojsko: szkolenie po ataku nie cofa już zamku (#1387)
+- Panel Buduj: przyciski epok V i VI mieszczą się obok zakupu miejsca (#1392)
+- Portret: chorągwie nie zasłaniają już ozdób (#1398)
+
 ## [0.30.0] - 2026-12-26
 
 ### Dodane
