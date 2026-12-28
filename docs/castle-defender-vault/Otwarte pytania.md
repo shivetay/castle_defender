@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Paczki złota i limit sezonu (28.12.2026, #1204): 50, 500 i 1000 złota za 4,99, 12,99 i 29,99 zł, najwyżej 3000 kupionego złota na sezon (było 1000), 6 razy w tygodniu na paczkę bez zmian. Zmienia część ADR 0167. [[ADR/0249-paczki-zlota-500-i-1000-limit-3000|ADR 0249]].
 - Władcy testerów (28.12.2026, #1390): Żelazny Strażnik, Zegarmistrz i Alchemik za darmo dla graczy wskazanych przez admina w panelu (nie automatycznie na start sezonu), gracz wybiera jednego z posiadanych do nowego zamku; perk ±5% tylko w zamku, nigdy na sprzedaż (liczby tymczasowe). [[ADR/0247-wladcy-testerow|ADR 0247]].
 - Karczma (26.12.2026, #525): załoga o złamanym morale walczy jeszcze 5 s i 1 s za poziom (najwyżej 15 s), raz na oddział w bitwie i tylko w obronie; jedna na zamek, od epoki I, bez technologii (liczby tymczasowe). [[ADR/0242-karczma-odwaga-zalogi|ADR 0242]].
 - Dekoracje za pieniądze (24.12.2026, #1069): 26 chorągwi, 26 ozdób pod portretem i 221 flag zamku (20 wzorów, 195 państw, 6 wikingów); zestaw wikingów to po 6 elementów w rodzaju, a jego chorągwie to okrągłe tarcze; jeden produkt Google Play na rodzaj (9,99 zł, 4,99 zł, 7,99 zł); Targ pokazuje wszystkie sam, przełącznik na element w panelu admina; w Dekoracjach podzakładki Chorągwie, Ozdoby, Flagi zamku; zwrot zabiera element; dotychczasowe 13 za złoto zostaje. [[ADR/0241-dekoracje-za-pieniadze-i-flagi-zamku|ADR 0241]].
