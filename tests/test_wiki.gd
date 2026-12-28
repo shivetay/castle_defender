@@ -823,3 +823,15 @@ func test_tester_rulers_only_for_owner() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES, [Rulers.ALCHEMIK] as Array[String]), "Władcy testerów")
 	assert_true(e != null and _text(e).contains("Alchemik: ") and not _text(e).contains("Zegarmistrz: "), "tylko posiadani")
 	return true
+
+
+## Szturm epok V i VI (ADR 0248): zdanie o burzeniu mają tylko jednostki z premią, a Prochownia zdanie o działach.
+func test_modern_siege_lines() -> bool:
+	var line := Lang.t(WikiText.MODERN_SIEGE_TEXT)
+	var guns := Lang.t(WikiText.MODERN_ARTILLERY_TEXT)
+	assert_true(WikiText.unit_body(U.FUSILIER).has(line), "Fizylier")
+	assert_true(WikiText.unit_body(U.MORTAR).has(guns), "Moździerz")
+	for unit: int in [U.CULVERIN, U.PETARDIER, U.POWDER_MINER, U.AXE_WARRIOR]:
+		assert_true(not WikiText.unit_body(unit).has(line) and not WikiText.unit_body(unit).has(guns), UnitTypes.unit_name(unit))
+	assert_true(WikiText.building_body(K.POWDER_HOUSE).has(Lang.t(WikiText.MODERN_GUNS_TEXT)), "Prochownia")
+	return true

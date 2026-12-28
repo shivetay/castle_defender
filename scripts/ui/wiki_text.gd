@@ -114,6 +114,10 @@ const BANK_TEXT := "Od poziomu %s (epoka V) Kantor staje się Bankiem, a przebud
 const MARKET_LAW_TEXT := "Badanie Prawo targowe (epoka III) dokłada %d%% złota Poborcy podatkowego i Kopalni złota i sumuje się z podatkiem i Bankiem. Doba Poborcy i cykl Kopalni w toku liczą się dalej."
 ## O34 (ADR 0246) w haśle Grotnika, który daje strzały.
 const FIRE_ARROWS_TEXT := "Badanie Strzały zapalające działa na łuczników obrońcy, którzy stoją na murze, wieży albo donżonie: ich strzały mocniej ranią i podpalają drewniane machiny oraz Żagwiarza. Kusznicy i strzelcy z bronią palną z niego nie korzystają. Z pułapką Płonące strzały się nie sumuje, działa mocniejsza premia."
+## Szturm epok V i VI (ADR 0248): w hasłach jednostek z BattleConfig.siege_percent i w haśle Prochowni.
+const MODERN_SIEGE_TEXT := "Budynki w zamkach epok V i VI burzy dużo szybciej niż jednostki wcześniejszych epok. Budynki wcześniejszych epok bije jak dotąd."
+const MODERN_ARTILLERY_TEXT := "Najszybciej ze wszystkich burzy budynki w zamkach epok V i VI. Budynki wcześniejszych epok bije jak dotąd."
+const MODERN_GUNS_TEXT := "W zamku z Dworem epoki V działa ranią wroga słabiej niż we wcześniejszych epokach, a w epoce VI jeszcze słabiej, bo jest ich dużo więcej."
 ## A67 i A68 (ADR 0244) w haśle budynku, który bada Atak.
 const SOLDIER_TECHS_TEXT := "Badania Ostrzenie broni i Wzmocnione pancerze wzmacniają żołnierzy w ataku i w obronie: pierwsze zwiększa obrażenia w jednostki, drugie wytrzymałość. Nie działają na machiny i pomocników, a na budynki broń bije jak dotąd. W każdej epoce zbadasz jeden kolejny poziom."
 ## Technologie z poziomem na epokę (ADR 0244): O33 w haśle Dworu i Warsztatu machin, G36 w haśle Dworu.
@@ -252,9 +256,22 @@ static func unit_body(unit: int) -> PackedStringArray:
 		out.append(Lang.t("Tylko zwiad: nie idzie do ataku i nie broni zamku."))
 	elif not UnitTypes.in_defense(unit):
 		out.append(Lang.t("Tylko w ataku: nie broni zamku."))
+	var siege := siege_text(unit)
+	if not siege.is_empty():
+		out.append(Lang.t(siege))
 	if SiegeUpkeep.rate(unit) > 0:
 		out.append(Lang.t(SIEGE_UNIT_TEXT))
 	return out
+
+
+## Zdanie o burzeniu budynków epok V i VI (ADR 0248); puste, gdy jednostka nie ma tej premii (epoki I–IV, petarda, mina,
+## pomocnicy i jednostki, które nie walczą).
+static func siege_text(unit: int) -> String:
+	if BattleConfig.siege_percent(unit, Ages.COUNT * Ages.LEVELS_PER_AGE) == 100 or UnitTypes.attack(unit) <= 0 \
+			or UnitTypes.is_support(unit) or UnitTypes.ATTACHED.has(unit) or UnitTypes.SCOUT_ONLY.has(unit) \
+			or AttackPlan.is_helper(unit):
+		return ""
+	return MODERN_ARTILLERY_TEXT if BattleConfig.ARTILLERY.has(unit) else MODERN_SIEGE_TEXT
 
 
 ## Oddział jednostki (#919): do ilu miejsc, ilu ludzi na miejsce i ilu w pełnym oddziale (RecruitmentConfig.men);
@@ -458,6 +475,8 @@ static func building_body(kind: int) -> PackedStringArray:
 			out.append(Lang.t(text))
 	if kind == BuildingTypes.Kind.BARRACKS:
 		out.append(Lang.t(SOLDIER_TECHS_TEXT))
+	if kind == BuildingTypes.Kind.POWDER_HOUSE:
+		out.append(Lang.t(MODERN_GUNS_TEXT))
 	if kind == BuildingTypes.Kind.FLETCHER:
 		out.append(Lang.t(FIRE_ARROWS_TEXT))
 	if kind == BuildingTypes.Kind.MARKET:

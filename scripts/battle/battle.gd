@@ -212,6 +212,8 @@ var covered_way: Dictionary[Vector2i, int] = {}
 var _withdrawn: Dictionary[int, bool] = {}
 ## Śluza obrońcy (#1273, ADR 0196): id budynku bitwy albo 0. Stoi jedna na zamek, a moczy proch na całej fosie wodnej (_soak).
 var sluice := 0
+## Obrażenia kuli z działa obrońcy (_gun_act): z epoki jego Dworu (ADR 0248), stałe przez całą bitwę.
+var tower_gun_attack := BattleConfig.TOWER_GUN_ATTACK
 ## Barbakan obrońcy (#615, ADR 0200): id budynku bitwy → id Bramy bitwy, przed którą stoi (BuildGrid.barbican_gate). Taran
 ## rozbija go przed tą bramą (_ram_act), a konnica obrońcy jedzie przez niego jak przez bramę (_walk).
 var _barbican_gate: Dictionary[int, int] = {}
@@ -486,6 +488,8 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		b.structures[id] = s
 		if s.kind == BuildingTypes.Kind.SLUICE:
 			b.sluice = id
+		if s.kind == BuildingTypes.Kind.MANOR:
+			b.tower_gun_attack = int(BattleConfig.TOWER_GUN_ATTACK_BY_AGE.get(Ages.of_level(s.level), BattleConfig.TOWER_GUN_ATTACK))
 	for id: int in b.structures:
 		if b.structures[id].kind == BuildingTypes.Kind.BARBICAN:
 			var gate := grid.barbican_gate(b.structures[id].rect)
@@ -2871,7 +2875,8 @@ func structure_hit(f: Fighter, s: Structure) -> int:
 ## przeciw drewnu (od poziomu 11 mur, baszta i donżon są z kamienia, ADR 0026), Taran tylko w bramy i Barbakan (#615),
 ## Petardier (#1262) tylko w nie i za PETARD_DAMAGE, Minier (#1090) tylko pod to, co umie zaminować (minable). Garnek
 ## Ogniomistrza (#625, ADR 0077) bije drewno ×2 (FIRE_POT_VS_WOOD_PERCENT). Ogień stromy (STEEP_FIRE_UNITS) słabiej bije
-## Kazamatę, a granat mocniej Kazamatę i Redutę (#1085, ADR 0180).
+## Kazamatę, a granat mocniej Kazamatę i Redutę (#1085, ADR 0180). Od epoki V dochodzi BattleConfig.siege_percent (ADR 0248),
+## ale nie do petardy ani miny.
 static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if unit == UnitTypes.Unit.RAM and kind != BuildingTypes.Kind.GATE and kind != BuildingTypes.Kind.BARBICAN:
 		return 0
@@ -2893,7 +2898,8 @@ static func structure_damage(unit: int, kind: int, level: int = 0) -> int:
 	if BattleConfig.GRENADE_UNITS.has(unit) and BattleConfig.GRENADE_WEAK_KINDS.has(kind):
 		@warning_ignore("integer_division")
 		dmg = dmg * BattleConfig.GRENADE_VS_WEAK_PERCENT / 100
-	return dmg
+	@warning_ignore("integer_division")
+	return dmg * BattleConfig.siege_percent(unit, level) / 100
 
 
 ## Obrażenia `dmg` strzelca `f` w budynek `s` według tabeli kul (#612, ADR 0076): działa (BattleConfig.BALL_UNITS)
@@ -6245,7 +6251,7 @@ func gun_target(s: Structure) -> Fighter:
 
 
 ## Działa w baszcie `s` w jednym kroku (#629, ADR 0081): po przeładowaniu każde miejsce na działo (gun_slots) strzela
-## kulą w gun_target. Cel dostaje TOWER_GUN_ATTACK, inni żywi atakujący na kwadracie 3×3 wokół jego kratki
+## kulą w gun_target. Cel dostaje tower_gun_attack, inni żywi atakujący na kwadracie 3×3 wokół jego kratki
 ## AREA_UNIT_PERCENT% tego, każdy z rozrzutem, po osłonie Kota albo Wozu bojowego (mantlet_damage) i Stoku (exposed_damage).
 func _gun_act(s: Structure) -> void:
 	if s.gun_cooldown > 0:
@@ -6258,7 +6264,7 @@ func _gun_act(s: Structure) -> void:
 			break
 		fired = true
 		var c := best.cell()
-		var hit := crossfire_damage(s, BattleConfig.TOWER_GUN_ATTACK)  # O17 (#959): kule Bastionu też mocniej
+		var hit := crossfire_damage(s, tower_gun_attack)  # O17 (#959): kule Bastionu też mocniej
 		_hurt(best, _roll(exposed_damage(best, artillery_damage(best, mantlet_damage(best, hit))), _tower_percent(s)))
 		@warning_ignore("integer_division")
 		var splash := hit * BattleConfig.AREA_UNIT_PERCENT / 100

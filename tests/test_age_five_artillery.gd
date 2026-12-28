@@ -175,7 +175,8 @@ func test_mortar_destroys_a_building_over_the_wall() -> bool:
 
 func test_cannon_royal_hits_only_fortifications() -> bool:
 	for kind: int in [K.PALISADE, K.GATE, K.TOWER, K.ROUND_TOWER, K.BASTION, K.CASEMATE, K.REDOUBT, K.LUNETTE, K.RAVELIN]:
-		assert_eq(Battle.structure_damage(U.CANNON_ROYAL, kind, 21), 140, "%s: pełny strzał" % BuildingTypes.name_of(kind))
+		assert_eq(Battle.structure_damage(U.CANNON_ROYAL, kind, 20), 140, "%s: pełny strzał" % BuildingTypes.name_of(kind))
+		assert_eq(Battle.structure_damage(U.CANNON_ROYAL, kind, 21), 700, "%s: w zamku epoki V ×5 (ADR 0248)" % BuildingTypes.name_of(kind))
 	for kind: int in [K.KEEP, K.MANOR, K.LUMBER_HUT, K.POWDER_HOUSE]:
 		assert_eq(Battle.structure_damage(U.CANNON_ROYAL, kind, 21), 0, "%s: nie bije" % BuildingTypes.name_of(kind))
 	assert_eq(Battle.structure_damage(U.CANNON_ROYAL, K.COVERED_WAY, 21), 0, "Droga kryta (#1257) nie jest dziełem do zburzenia")
