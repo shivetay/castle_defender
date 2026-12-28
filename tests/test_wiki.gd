@@ -815,3 +815,11 @@ func test_wagon_rule() -> bool:
 	assert_true(not lines.has("Tylko w ataku: nie broni zamku."), "bez ogólnej linii")
 	assert_true(WikiText.unit_body(UnitTypes.Unit.RAM).has("Tylko w ataku: nie broni zamku."), "Taran bez zmian")
 	return true
+
+
+## Władcy testerów (#1390): hasło tylko dla posiadacza i tylko z jego perkami.
+func test_tester_rulers_only_for_owner() -> bool:
+	assert_true(_find(WikiText.entries(S.CLASSES), "Władcy testerów") == null, "bez nich nie ma hasła")
+	var e := _find(WikiText.entries(S.CLASSES, [Rulers.ALCHEMIK] as Array[String]), "Władcy testerów")
+	assert_true(e != null and _text(e).contains("Alchemik: ") and not _text(e).contains("Zegarmistrz: "), "tylko posiadani")
+	return true

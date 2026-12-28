@@ -17,7 +17,7 @@ func _state(extra: Dictionary = {}) -> RulerNet.State:
 func test_ids_match_server() -> bool:
 	assert_true(FileAccess.get_file_as_string(MIGRATION).contains("array['jarl', 'konung', 'mieszko', 'jan']"), "migracja")
 	assert_true(FileAccess.get_file_as_string(EDGE).contains("\"jarl\", \"konung\", \"mieszko\", \"jan\""), "Edge Function")
-	assert_eq(Rulers.CASTLE_RULERS, Rulers.VIKINGS + OURS, "kolejność z katalogu")
+	assert_eq(Rulers.CASTLE_RULERS.slice(0, 4), Rulers.VIKINGS + OURS, "kolejność z katalogu")
 	for id in OURS:
 		assert_true(Rulers.is_known(id) and Rulers.is_castle_ruler(id), "%s znany" % id)
 		assert_true(not Rulers.is_viking(id) and not Rulers.is_seasonal(id), "%s ani wiking, ani sezonowy" % id)

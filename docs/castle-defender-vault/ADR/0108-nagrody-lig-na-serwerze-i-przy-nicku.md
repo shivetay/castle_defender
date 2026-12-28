@@ -36,7 +36,7 @@ wyświetlanie i Wiki. B odbija od A.
 
 - herb i odznaka ligi: każdy z minimum udziału, liga po spadku;
 - tytuł: z minimum udziału w Złotej i Cesarskiej;
-- „Pionier”: Sezon 1 z minimum udziału (na stałe w kodzie);
+- „Pionier”: Sezon 1 z minimum udziału (na stałe w kodzie; pierwszy nieanulowany sezon, LEKCJE L35);
 - top 10 PvE: w każdej epoce (`players.age`) top 10 punktów PvE (remis: to samo miejsce), punkty > 0, zamek z tego
   sezonu, bez wymogu PvP; zapis przed zerowaniem zamków;
 - sezon anulowany nic nie daje.

@@ -60,7 +60,7 @@ select results_eq($$select kind, item::int, name_pl, obtained from public.cosmet
     ('portrait_ornament', 6, 'Skrzydła husarskie', '{ruler}'), ('portrait_set', 18, 'Tarcza Mieszka', '{ruler}'),
     ('portrait_set', 19, 'Kartusz Jana', '{ruler}'), ('ruler', 2, 'Mieszko I', '{ruler}'),
     ('ruler', 3, 'Jan III', '{ruler}')$$, 'katalog: władcy przychodzą z portretem, dekoracje z władcą');
-select is(private.castle_ruler_ids(), private.viking_ruler_ids() || array['mieszko', 'jan'],
+select is((private.castle_ruler_ids())[1:4], private.viking_ruler_ids() || array['mieszko', 'jan'],
   'kolejność: wikingowie zachowują swoje id');
 select is(cardinality(private.castle_ruler_ids()), (select count(*)::int from public.cosmetic_items where kind = 'ruler'),
   'każdy władca z katalogu ma identyfikator');

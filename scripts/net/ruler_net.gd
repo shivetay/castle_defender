@@ -101,12 +101,28 @@ class State:
 			castle = ""
 
 	## Władcy do wyboru po kolei: Kasztelan, a za nim odblokowani przed startem sezonu. Władców ze stylem tu na razie nie ma
-	## (decyzja właścicielki, #1212): wybiera się ich tylko po „Zacznij od nowa” (`new_castle_choices`).
+	## (decyzja właścicielki, #1212): wybiera się ich po „Zacznij od nowa” (`new_castle_choices`), a władców testerów także
+	## na starcie sezonu (`season_start_choices`).
 	func choices() -> Array[String]:
 		var out: Array[String] = [Rulers.DEFAULT]
 		for id in Rulers.SEASONAL:
 			if usable.has(id):
 				out.append(id)
+		return out
+
+	## Władcy testerów do wyboru do nowego zamku na starcie sezonu (#1390); pusto w trakcie zamku.
+	func tester_choices() -> Array[String]:
+		var out: Array[String] = []
+		out.assign(viking_choices().filter(Rulers.is_tester))
+		return out
+
+	## Władcy na ekranie „Nowy sezon”: odblokowani na sezon (gdy wyboru jeszcze nie było), a za nimi władcy testerów,
+	## bo dostaje się ich razem z zerowaniem zamku.
+	func season_start_choices() -> Array[String]:
+		var out: Array[String] = [base_ruler()]
+		if can_choose():
+			out = choices()
+		out.append_array(tester_choices())
 		return out
 
 	## Czy kolejność w drafcie da się jeszcze zmienić w chwili `at_s` (zegar serwera).

@@ -527,3 +527,17 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Rodzeństwo:** `free_in_squad` i `tents_total` liczą `held` dobrze, a łączenie i dzielenie oddziałów czeka na rozliczenie.
   Utrzymania w żywności zapis zamku nie sprawdza (tylko start ataku). Limit na serwerze zostaje bez zmian.
 - **Strażnik:** `test_unsettled_losses_keep_army_places` w `tests/test_recruitment.gd`, pada bez poprawki.
+
+### L35: prezent na Sezon 1 nie trafiłby do nikogo, bo numer 1 zużył anulowany sezon (28.12.2026, review PR #1391)
+
+- **Objaw:** wykryte przed wgraniem. Na produkcji sezon 1 jest anulowany (próba z 8.12), więc prawdziwy Sezon 1 dostanie numer 2,
+  a władcy testerów byli dawani tylko przy `p_season = 1`.
+- **Początek:** ten sam PR; warunek przepisany z odznaki Pionier.
+- **Dlaczego przeszło:** testy zaczynają od pustej tabeli `seasons`, gdzie pierwszy sezon zawsze ma numer 1.
+- **Rodzeństwo:** ten sam błąd miały Pionier (odznaka i tytuł 101) i Harcownik (`private.season_legacy_unit`) w
+  `private.grant_season_rewards`. Poprawione migracją `20270704100000_first_real_season.sql`. Teksty gry
+  i listy pokazywały `seasons.number` („Sezon 2” na pierwszy); teraz liczą go `SeasonNumbers.shown` i `private.season_ordinal`.
+- **Reguła:** „pierwszy sezon” to pierwszy nieanulowany (`private.season_ordinal`), nigdy numer 1. `seasons.number` to klucz; do napisu idzie numer bez anulowanych
+  (klient: `SeasonNumbers.shown`).
+- **Strażnik:** asercja „po anulowanym sezonie 1 prezent daje sezon 2” w `supabase/tests/database/tester_rulers_test.sql`
+  `supabase/tests/database/season_ordinal_test.sql` i `tests/test_season_numbers.gd`.

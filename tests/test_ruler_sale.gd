@@ -222,7 +222,7 @@ func test_layout_and_texts_fit() -> bool:
 			assert_true(PixelFont.text_width(Lang.t(ShopPanel.TAB_LABELS[i])) <= int(tabs[i].size.x) - 4, "%s zakładka %d" % [lang, i])
 			assert_true(tabs[i].position.x >= tabs[i - 1].end.x, "zakładki obok siebie")
 		var side := int(RulerOfferCard.WINDOW.x) - RulerOfferCard.SIDE_X - PixelUi.PANEL_BORDER
-		for ruler in Rulers.CASTLE_RULERS:
+		for ruler: String in Rulers.VIKINGS + [Rulers.MIESZKO, Rulers.JAN]:
 			assert_true(PixelFont.text_width(Rulers.ruler_name(ruler)) <= int(RulerOfferCard.TILE.x) - 6, "nazwa %s" % ruler)
 			assert_eq(Rulers.innate_perk(ruler).split(", ").size(), 2, "%s plus i minus %s" % [lang, ruler])
 			for line in RulerOfferCard.perk_lines(ruler):

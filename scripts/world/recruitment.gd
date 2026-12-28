@@ -71,8 +71,8 @@ var orders: Array[Order] = []
 var last_building := 0
 var last_squad := 0
 var _next_squad := 1
-## Władca sezonowy gracza (#872, Rulers.innate_id): Wojewoda skraca szkolenie i podnosi utrzymanie armii. Ustawia go
-## main z profilu; nie trafia do zapisu.
+## Władca sezonowy gracza (#872, Rulers.innate_id): Wojewoda skraca szkolenie i podnosi utrzymanie armii, a dwaj
+## władcy testerów szkolenie wydłużają. Ustawia go main z profilu; nie trafia do zapisu.
 var ruler := ""
 ## Odblokowane jednostki dziedzictwa (#817): bez wpisu Donżon ich nie szkoli. Ustawia je main z serwera; nie trafia
 ## do zapisu.

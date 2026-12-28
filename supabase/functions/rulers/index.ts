@@ -5,7 +5,7 @@
 //   miejsce, termin, kolejność, warianty, czy rozliczony). Do tego posiadani władcy ze stylem (`vikings`), władca obecnego
 //   zamku (`castle`, null: obowiązuje wybór na sezon) i czy gracz jest bez zamku na serwerze (`new_castle`).
 // - `{"action": "choose", "ruler": "wodz"}` → `ruler_choose`: wybór władcy na trwający sezon, raz na sezon; władca
-//   ze stylem (`jarl`, `konung`, `mieszko`, `jan`) do nowego zamku, tylko posiadany i tylko bez zamku na serwerze (`castle_running`).
+//   ze stylem (`jarl`, `konung`, `mieszko`, `jan`, `straznik`, `zegarmistrz`, `alchemik`) do nowego zamku, tylko posiadany i tylko bez zamku na serwerze (`castle_running`).
 // - `{"action": "prefs", "prefs": ["wodz", "komes"]}` → `ruler_draft_prefs`: kolejność wariantów w drafcie top 4
 //   (władcy albo rodzaje unikalnych generałów jako tekst, np. `["15", "12"]`; który rodzaj, wie serwer).
 // Przepuszcza tylko znane pola i znane identyfikatory. Bez id gracza w logach.
@@ -27,7 +27,7 @@ const KEYS: Record<string, Set<string>> = {
 const SEASON_RULERS = new Set(["wojewoda", "starosta", "komes", "wodz"]);
 const RULERS = new Set(["kasztelan", ...SEASON_RULERS]);
 // władcy ze stylem na jeden zamek (private.castle_ruler_ids), poza draftem i wyborem na sezon
-const CASTLE_RULERS = new Set(["jarl", "konung", "mieszko", "jan"]);
+const CASTLE_RULERS = new Set(["jarl", "konung", "mieszko", "jan", "straznik", "zegarmistrz", "alchemik"]);
 // unikalni generałowie (private.unique_general_kinds, w grze Generals.UNIQUE)
 const UNIQUE_GENERALS = new Set([12, 13, 14, 15]);
 // warianty draftu każdego rodzaju nagrody (private.draft_variants)

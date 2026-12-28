@@ -968,6 +968,7 @@ func _ready() -> void:
 	net.account_lost.connect(_on_account_lost)
 	net.castle_reset_done.connect(_on_castle_reset_done)
 	net.season_reset.connect(_on_season_reset)
+	SeasonNumbers.load_cache()
 	net.season_loaded.connect(_on_season_loaded)
 	net.rulers_loaded.connect(_on_rulers_loaded)
 	net.ruler_chosen.connect(_on_ruler_chosen)
@@ -1118,6 +1119,7 @@ func _on_season_requested() -> void:
 ## Stan sezonu z serwera (#640): zakładka Sezon i ekran „Nowy sezon”.
 func _on_season_loaded(state: SeasonState, ok: bool) -> void:
 	if ok:
+		SeasonNumbers.remember(state.cancelled)
 		news_panel.set_season(state)
 		new_season_panel.set_state(state)
 		net.load_rulers()  # władcy odświeżają się razem z sezonem (#871)
@@ -1134,6 +1136,7 @@ func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
 	if _new_castle_wait:
 		_choose_new_castle()
 		return
+	new_season_panel.rulers_answered()
 	if not ok:
 		return
 	if new_season_panel.visible:
@@ -1229,11 +1232,12 @@ func _on_ruler_locked() -> void:
 	net.load_rulers()
 
 
-## Perk wrodzony władcy z profilu (#872) w zamku i w armii: produkcja, czas budowy, obrona, szkolenie i utrzymanie.
+## Perk wrodzony władcy z profilu (#872) w zamku i w armii: produkcja, czas budowy, obrona, szkolenie, utrzymanie i badania.
 func _sync_ruler() -> void:
 	var id := Rulers.innate_id(identity.ruler) if identity != null else ""
 	grid.ruler = id
 	recruitment.ruler = id
+	research.ruler = id
 	UnitLook.own_ruler = id
 
 
@@ -1850,7 +1854,7 @@ func _refresh_preview() -> void:
 		_cursor = Rect2i(_preview.anchor, Vector2i.ONE)
 		_cursor_ok = trophy_fits(grid, _preview.anchor, _trophy)
 		if _cursor_ok:
-			hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % _trophy.x
+			hud.message = trophy_build_message(_trophy.x)
 		else:
 			hud.message = Lang.t(BuildGrid.STRIP_HINT if not grid.terrain.in_core(_preview.anchor) else TROPHY_NO_PLACE)
 		queue_redraw()
@@ -1956,7 +1960,7 @@ func _place_trophy(cell: Vector2i) -> void:
 	var season := _trophy.x
 	_trophy = Vector3i.ZERO
 	hud.set_building(false)
-	hud.message = Lang.t(TROPHY_PLACED_MESSAGE) % season
+	hud.message = Lang.t(TROPHY_PLACED_MESSAGE) % SeasonNumbers.shown(season)
 	_save()
 	queue_redraw()
 
@@ -2016,12 +2020,17 @@ func _on_trophies_loaded(ok: bool) -> void:
 		build_panel.trophy_pick = clampi(build_panel.trophy_pick, 0, maxi(0, net.trophies.size() - 1))
 
 
+## Komunikat trybu budowy trofeum: ten sam po wyborze w panelu i przy podglądzie na mapie.
+static func trophy_build_message(season: int) -> String:
+	return Lang.t(TROPHY_BUILD_MESSAGE) % SeasonNumbers.shown(season)
+
+
 ## Postaw w zakładce Trofea (#822): tryb budowy trofeum Sezonu `season` w wariancie ligi `league` (`place` > 0:
 ## trofeum zwycięzcy z miejscem, #877); dotknięcie mapy pokazuje podgląd, Buduj stawia je od razu.
 func _on_trophy_requested(season: int, league: int, place: int) -> void:
 	_on_place_requested(BuildingTypes.Kind.TROPHY)
 	_trophy = Vector3i(season, league, place)
-	hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % season
+	hud.message = trophy_build_message(season)
 
 
 ## Postaw z panelu budowy: tryb budowy z wybranym budynkiem od epoki `age` (#664), kolejne dotknięcia mapy
@@ -4825,7 +4834,8 @@ func _on_season_reset(season: int, first_seed: int) -> void:
 	new_season_panel.look.open(_treasury_state(), net.is_online())  # strona „Wygląd” (#60)
 	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
 	net.load_season()  # wynik poprzedniego sezonu i uprawnienia nowego
-	net.load_rulers()  # odblokowani władcy i wynik draftu (#871)
+	if net.load_rulers() or net.is_rulers_loading():  # odblokowani władcy, wynik draftu (#871) i władcy testerów (#1390)
+		new_season_panel.wait_for_rulers()
 
 
 func _on_season_accepted(season: int, first_seed: int) -> void:

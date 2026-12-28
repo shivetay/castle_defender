@@ -24,7 +24,7 @@ $$;
 
 -- ---- bez sezonów ----
 select is((select pg_temp.me('00000000-0000-0000-0000-0000000640a1') - 'now'),
-  '{"last_settled": 0, "season": null, "me": null, "prev": null, "perks": null}'::jsonb,
+  '{"last_settled": 0, "season": null, "me": null, "prev": null, "perks": null, "cancelled": []}'::jsonb,
   'bez sezonów: pusto');
 select ok(abs((pg_temp.me('00000000-0000-0000-0000-0000000640a1') ->> 'now')::bigint
   - floor(extract(epoch from now()))::bigint) <= 1, 'zegar serwera w sekundach Unix');
@@ -122,7 +122,7 @@ select throws_ok($$select public.season_me(null)$$, 'P0001', 'bad_player', 'bez 
 update public.seasons set ends_at = now() where number = 1;
 select private.season_tick();
 select is((select pg_temp.me('00000000-0000-0000-0000-0000000640a1') - 'now'),
-  jsonb_build_object('last_settled', 1, 'season', null, 'me', null, 'perks', null,
+  jsonb_build_object('last_settled', 1, 'season', null, 'me', null, 'perks', null, 'cancelled', '[]'::jsonb,
     'prev', jsonb_build_object('season', 1, 'league', 3, 'eligible', false, 'attacks', 4, 'demoted', false,
       'top_place', null)),
   'przerwa: wynik z rozliczonego sezonu, bez ligi bieżącej');

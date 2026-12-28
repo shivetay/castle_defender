@@ -394,7 +394,7 @@ static func badge_pos(r: Rect2, row: RankingBoard.Row) -> Vector2:
 ## (po odznace ligi), przycięty do szerokości `w`. Puste miejsce i usunięte konto są przygaszone.
 static func hall_lines(l: HallOfFame.Line, w: int) -> Array:
 	if l.place == 0:
-		return [[Vector2(2, 1), Lang.t("Sezon %d") % l.season, Palette.THATCH[2]]]
+		return [[Vector2(2, 1), Lang.t("Sezon %d") % SeasonNumbers.shown(l.season), Palette.THATCH[2]]]
 	var text_x := PLACE_W + badge_w()
 	var col := Palette.WOOD[3] if l.empty or l.deleted else Palette.INK
 	return [

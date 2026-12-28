@@ -89,9 +89,23 @@ func set_rulers(rulers_state: RulerNet.State) -> void:
 		queue_redraw()
 
 
-## Czy gracz wybiera władcę przed startem: serwer nie ma wyboru, a gracz ma odblokowanych władców.
+## Czy gracz wybiera władcę przed startem: serwer nie ma wyboru, a gracz ma odblokowanych władców, albo gracz ma władców
+## testerów (#1390).
 func wants_choice() -> bool:
-	return rulers != null and rulers.can_choose()
+	return rulers != null and (rulers.can_choose() or not rulers.tester_choices().is_empty())
+
+
+## Wyniki czekają na świeżych władców z serwera: władcy testerów przychodzą razem z zerowaniem zamku, a później wybrać
+## się ich nie da. Kończy to `rulers_answered`, także po błędzie.
+func wait_for_rulers() -> void:
+	busy = true
+	queue_redraw()
+
+
+func rulers_answered() -> void:
+	if page == Page.RESULTS:
+		busy = false
+		queue_redraw()
 
 
 ## Czy zaznaczony władca wymaga zgody serwera: bez sieci nie da się zacząć z władcą ze stylem ani porzucić już wybranego.
@@ -107,7 +121,7 @@ func wants_look() -> bool:
 func choices() -> Array[String]:
 	if rulers == null:
 		return [Rulers.DEFAULT]
-	return rulers.new_castle_choices() if castle_only else rulers.choices()
+	return rulers.new_castle_choices() if castle_only else rulers.season_start_choices()
 
 
 func start_label() -> String:
@@ -145,7 +159,7 @@ func _start() -> void:
 		return
 	if page == Page.RESULTS and wants_choice():
 		_open_choose()
-	elif page == Page.CHOOSE and castle_only and not rulers.needs_choice(selected):
+	elif page == Page.CHOOSE and (castle_only or not rulers.can_choose()) and not rulers.needs_choice(selected):
 		_choice_settled()
 	elif page == Page.CHOOSE:
 		busy = true

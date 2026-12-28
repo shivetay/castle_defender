@@ -5,6 +5,7 @@ extends RefCounted
 ## Id 16 i 17 to zestawy wikingów (#1212, ADR 0192): okrągła tarcza z umbem przy dolnym brzegu i ramka z plecionki.
 ## Id 18 i 19 to zestawy Mieszka i Jana (#1352, ADR 0238): migdałowa tarcza w bieli i czerwieni ze złotym umbem i kartusz
 ## barokowy w karmazynie i złocie z małą tarczką. Id 20..45 to płatne chorągwie i okrągłe tarcze (#1069, PaidBanners).
+## Id 46..48 to zestawy władców testerów (#1390, ADR 0247, TesterLooks): tarcza z miedzi i stali ze świecącym rdzeniem.
 ## Inne id (przyszłe) i -1 rysują się jak bez zestawu: tarcza PixelUi.crest w kolorach epoki i zwykły portret.
 ## Tarcza ma obrys SHADOW i listwę materiału epoki (PixelUi.frame_ramp), pole w kolorach ligi (Palette.LEAGUES
 ## i LEAGUE_SHADES). Ramka zastępuje złoty pierścień portretu tonami ligi, z sękami, blokami, nitami, rombami
@@ -28,14 +29,19 @@ const SHOP_NAMES: Array[String] = ["Jaskółczy ogon, czerwień", "Trzy szpice, 
 ## Zestawy wikingów: id VIKING_FIRST + pozycja w Rulers.VIKINGS, gracz dostaje je razem z władcą.
 const VIKING_FIRST := SHOP_FIRST + SHOP_COUNT
 const VIKING_NAMES: Array[String] = ["Okrągła tarcza Jarla", "Okrągła tarcza Konunga"]
-## Zestawy Mieszka i Jana, też razem z władcą. Zestaw władcy ma id VIKING_FIRST + pozycja w Rulers.CASTLE_RULERS.
+## Zestawy Mieszka i Jana, też razem z władcą.
 const MIESZKO_SET := VIKING_FIRST + 2
 const JAN_SET := MIESZKO_SET + 1
 const POLISH_NAMES: Array[String] = ["Tarcza Mieszka", "Kartusz Jana"]
 ## Płatne chorągwie i tarcze wikingów (#1069, ADR 0241): id PAID_FIRST + pozycja w PaidBanners.ITEMS.
 const PAID_FIRST := JAN_SET + 1
+## Zestawy władców testerów: id TESTER_FIRST + pozycja w Rulers.TESTERS, też razem z władcą.
+const TESTER_FIRST := PAID_FIRST + PaidBanners.COUNT
+## Zestawy władców na jeden zamek w kolejności Rulers.CASTLE_RULERS.
+const RULER: Array[int] = [VIKING_FIRST, VIKING_FIRST + 1, MIESZKO_SET, JAN_SET, TESTER_FIRST, TESTER_FIRST + 1,
+		TESTER_FIRST + 2]
 ## Ile zestawów umie narysować klient.
-const TOTAL := PAID_FIRST + PaidBanners.COUNT
+const TOTAL := TESTER_FIRST + TesterLooks.COUNT
 ## Ramka z plecionki: liczba odcinków pierścienia (trzy tony na zmianę).
 const BRAID := 24
 ## Klinów na okrągłej tarczy i nitów na jej obręczy.
@@ -74,12 +80,17 @@ static func is_polish(set_id: int) -> bool:
 
 ## Czy `set_id` to płatna chorągiew albo tarcza (PaidBanners).
 static func is_paid(set_id: int) -> bool:
-	return set_id >= PAID_FIRST and set_id < TOTAL
+	return set_id >= PAID_FIRST and set_id < TESTER_FIRST
+
+
+## Czy `set_id` to zestaw władcy testerów (TesterLooks).
+static func is_tester(set_id: int) -> bool:
+	return set_id >= TESTER_FIRST and set_id < TOTAL
 
 
 ## Czy `set_id` przychodzi tylko z władcą na jeden zamek, więc nie jest towarem.
 static func comes_with_ruler(set_id: int) -> bool:
-	return is_viking(set_id) or is_polish(set_id)
+	return RULER.has(set_id)
 
 
 ## Kształt zestawu ze sklepu: 0 Jaskółczy ogon, 1 Trzy szpice, 2 Drobne zęby, 3 Rozdarta płachta, 4 Trzy języki.
@@ -96,6 +107,8 @@ static func split_field(set_id: int) -> bool:
 static func colors(set_id: int) -> Array[Color]:
 	if is_paid(set_id):
 		return PaidBanners.colors(set_id - PAID_FIRST)
+	if is_tester(set_id):
+		return TesterLooks.colors(set_id - TESTER_FIRST)
 	if set_id == VIKING_FIRST:
 		return [Palette.ACCENT, Palette.SHADOW]
 	if is_viking(set_id):
@@ -137,6 +150,8 @@ static func inside(set_id: int, x: int, y: int, w: int, h: int) -> bool:
 		return Vector2(x, y).distance_to(_round_center(w, h)) <= w / 2.0
 	if is_polish(set_id):
 		return _inside_polish(set_id, absf((x + 0.5) / w * 2.0 - 1.0), (y + 0.5) / h)
+	if is_tester(set_id):
+		return TesterLooks.inside(set_id - TESTER_FIRST, x, y, w, h)
 	var fx := (x + 0.5) / w * 2.0 - 1.0
 	var fy := (y + 0.5) / h
 	var ax := absf(fx)
@@ -196,6 +211,8 @@ static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
 		return _round_shield(set_id, size)
 	if is_polish(set_id):
 		return _polish_shield(set_id, size)
+	if is_tester(set_id):
+		return TesterLooks.shield(set_id - TESTER_FIRST, size)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var c := PixelUi.frame_ramp(age)
 	for y in size.y:
@@ -359,6 +376,9 @@ static func frame(img: Image, set_id: int) -> void:
 	if is_paid(set_id):
 		PaidBanners.frame(img, set_id - PAID_FIRST)
 		return
+	if is_tester(set_id):
+		TesterLooks.frame(img, set_id - TESTER_FIRST)
+		return
 	if comes_with_ruler(set_id):
 		_braid_frame(img, set_id)
 		return
@@ -406,7 +426,7 @@ static func frame(img: Image, set_id: int) -> void:
 		img.set_pixelv(s, stud)
 
 
-## Ramka zestawu władcy na jeden zamek: obrys, pierścień z trzech tonów na zmianę jak plecionka i guz na każdym skosie.
+## Ramka zestawu wikinga, Mieszka albo Jana: obrys, pierścień z trzech tonów na zmianę jak plecionka i guz na każdym skosie.
 static func _braid_frame(img: Image, set_id: int) -> void:
 	var strands: Array[Color] = [Palette.ACCENT, Palette.STONE[2], Palette.ROOF_TILE_RED[0]]
 	var stud := Palette.STONE[2]

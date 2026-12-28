@@ -41,8 +41,8 @@ static func draw(ci: CanvasItem, at: Vector2, sc: Showcase, nick: String, width:
 	var l := layout(sc, nick, width)
 	var crest_x := int(l["crest_x"])
 	if crest_x >= 0:
-		PixelUi.season_crest(ci, Rect2(at + Vector2(crest_x, -rise), CREST), sc.crest_league, sc.crest_season,
-				PixelUi.theme_age)
+		PixelUi.season_crest(ci, Rect2(at + Vector2(crest_x, -rise), CREST), sc.crest_league,
+				SeasonNumbers.shown(sc.crest_season), PixelUi.theme_age)
 	var badge_x := int(l["badge_x"])
 	if badge_x >= 0:
 		PixelIcons.draw_badge(ci, at + Vector2(badge_x, 0), sc.badge_kind, sc.badge_league)
