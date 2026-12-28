@@ -205,7 +205,7 @@ func test_panel_limit_and_buy_button() -> bool:
 	assert_eq(panel.slot_price(), -1, "bez przycisku przed limitem")
 	panel.built_kinds[4] = K.LUMBER_HUT
 	assert_true(panel.is_full(panel.selected) and not panel.can_place(), "4 z 4: limit")
-	assert_eq(panel.slot_price(), 300, "Dokup miejsce za 300 zł")
+	assert_eq(panel.slot_price(), 300, "Dokup za 300 zł")
 	panel.building_slots = {K.LUMBER_HUT: 1}
 	assert_true(not panel.is_full(panel.selected), "z kupionym miejscem: 4 z 5")
 	panel.built_kinds[5] = K.LUMBER_HUT
@@ -244,7 +244,9 @@ func test_panel_buttons_fit() -> bool:
 	var view := Vector2(320, 180)
 	var left := float(Hud.CORNER_INSET)
 	var right := 320.0 - Hud.CORNER_INSET
-	var ages := BuildConfig.build_ages(K.LUMBER_HUT, Ages.MAX_OPEN_LEVEL, null).size()
+	# wszystkie epoki gry, także zamknięte: otwarcie epoki nie może zepsuć rzędu
+	var ages := BuildConfig.build_ages(K.LUMBER_HUT, Ages.MAX_TOTAL_LEVEL, null).size()
+	assert_eq(ages, Ages.COUNT, "Chata drwala ma przycisk każdej epoki")
 	for locale: String in ["pl", "en"]:
 		Lang.locale = locale
 		if locale == "en":
@@ -252,8 +254,8 @@ func test_panel_buttons_fit() -> bool:
 		for price in BuildConfig.BUILDING_SLOT_GOLD:
 			var r := BuildPanel.slot_rect(view, right, price)
 			assert_true(r.size.x >= 12 and r.size.y >= 12, "%s: cel dotyku" % locale)
-			var age_rects := BuildPanel.build_age_rects(view, left, right, maxi(ages, 2))
-			assert_true(age_rects.back().end.x < r.position.x, "%s: przycisk nie wchodzi na epoki" % locale)
+			var age_rects := BuildPanel.build_age_rects(view, left, right, ages)
+			assert_true(age_rects.back().end.x + BuildPanel.GAP <= r.position.x, "%s: przycisk nie wchodzi na epoki" % locale)
 			assert_true(PixelFont.text_width(Lang.t(BuildPanel.SLOT_YES_LABEL) % price) <= Hud.BUTTON_SIZE.x - 2,
 					"%s: Kup mieści się w przycisku" % locale)
 		for l in BuildPanel.slot_confirm_lines(K.WAREHOUSE):

@@ -2235,7 +2235,7 @@ Ochrona %s,Guard %s
 "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować.","You can scout only a player you can attack right now. The last player you scouted comes first in the Raid list, also after Random, and is hidden while you cannot attack them."
 Ten budynek ma już wszystkie dokupione miejsca,This building already has all its extra slots
 Za mało złota na miejsce ponad limit,Not enough gold for a slot over the limit
-"Dokup miejsce, %d Zł","Buy slot, %d Zł"
+"Dokup, %d Zł","Buy, %d Zł"
 Dokupić miejsce: %s?,Buy a slot: %s?
 "Limit +1 w każdej epoce, do końca sezonu.","Limit +1 in every age, until the season ends."
 Najwyżej %d miejsca ponad limit na rodzaj.,At most %d slots over the limit per building.

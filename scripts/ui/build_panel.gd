@@ -60,14 +60,14 @@ const BUILD_AGE_W := 18
 const CLOSE_LABEL := "Zamknij"
 ## Limit budynków produkcji (#1025): przycisk zakupu miejsca ponad limit i okno potwierdzenia.
 const LIMIT_LABEL := "Limit %d/%d"
-const SLOT_LABEL := "Dokup miejsce, %d Zł"
+const SLOT_LABEL := "Dokup, %d Zł"
 const SLOT_TITLE := "Dokupić miejsce: %s?"
 const SLOT_LINES: Array[String] = ["Limit +1 w każdej epoce, do końca sezonu.", "Najwyżej %d miejsca ponad limit na rodzaj."]
 const SLOT_YES_LABEL := "Kup %d Zł"
 const SLOT_BACK_LABEL := "Wróć"
 ## Wewnętrzny margines napisu przycisku zakupu miejsca (px z każdej strony).
-const SLOT_PAD := 4
-## Pokaż (#1224) w prawym górnym rogu szczegółów, jak „?” na karcie budynku: dolny rząd zajmują już epoki, Dokup miejsce,
+const SLOT_PAD := 3
+## Pokaż (#1224) w prawym górnym rogu szczegółów, jak „?” na karcie budynku: dolny rząd zajmują już epoki, Dokup,
 ## Postaw i Zamknij.
 const SHOW_LABEL := "Pokaż"
 const SHOW_H := 12
@@ -449,7 +449,8 @@ static func place_rect(view: Vector2, right: float) -> Rect2:
 	return Rect2(r.position - Vector2(Hud.BUTTON_SIZE.x + Hud.BUTTON_GAP, 0), r.size)
 
 
-## Dokup miejsce (#1025) na lewo od Postaw, w rzędzie Postaw i Zamknij, szerokie na napis z ceną `price`.
+## Dokup (#1025, miejsce ponad limit) na lewo od Postaw, w rzędzie Postaw i Zamknij, szerokie na napis z ceną `price`. Napis
+## jest krótki, bo obok stoją przyciski wszystkich epok (build_age_rects).
 static func slot_rect(view: Vector2, right: float, price: int) -> Rect2:
 	var r := place_rect(view, right)
 	var w := PixelFont.text_width(slot_label(price)) + 2 * SLOT_PAD
@@ -747,7 +748,7 @@ func _input(event: InputEvent) -> void:
 		_activate(was)
 
 
-## Element pod punktem `p`: w oknie zakupu miejsca (#1025) tylko Kup (PLACE) i Wróć (CLOSE), poza nim też Dokup miejsce.
+## Element pod punktem `p`: w oknie zakupu miejsca (#1025) tylko Kup (PLACE) i Wróć (CLOSE), poza nim też Dokup.
 func _target_at(p: Vector2) -> int:
 	var view := get_viewport_rect().size
 	if slot_confirm:
