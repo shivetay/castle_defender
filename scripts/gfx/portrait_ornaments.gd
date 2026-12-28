@@ -1,7 +1,8 @@
 class_name PortraitOrnaments
 extends RefCounted
 ## Ozdoby pod portretem władcy (#60, ADR 0158): dwa przedmioty skrzyżowane pod ostrzem tarczy (wariant B
-## z makiety). Rysują się za tarczą, więc górne końce wystają po bokach jej dolnej części, a dolne spod ostrza.
+## z makiety). Rysują się na tarczy, a pod portretem: szeroki dół chorągwi ich nie zasłania. Górne końce wystają
+## po bokach dolnej części tarczy, a dolne pod ostrzem.
 ## Id: 0 rogi, 1 flagi, 2 trąby, 3 topory Jarla, 4 włócznie Konunga (#1212), 5 miecze Mieszka i 6 skrzydła
 ## husarskie Jana (#1352); ozdoby 3..6 gracz dostaje razem z władcą. Id 7..32 to płatne
 ## ozdoby (#1069, PaidOrnaments), a 33..35 ozdoby władców testerów (#1390, TesterLooks). Inne id (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
@@ -120,7 +121,7 @@ static func texture(id: int, size: Vector2i, set_id: int, age: int) -> ImageText
 	return _textures[key]
 
 
-## Ozdoba `id` pod tarczą `crest` (rysować przed tarczą, żeby była za nią); nieznane id: nic.
+## Ozdoba `id` pod tarczą `crest` (rysować po tarczy, a przed portretem); nieznane id: nic.
 static func draw_under(ci: CanvasItem, crest: Rect2, id: int, size: Vector2i, drop: int, set_id: int, age: int) -> void:
 	if valid(id):
 		ci.draw_texture(texture(id, size, set_id, age), rect_under(crest, size, drop).position)

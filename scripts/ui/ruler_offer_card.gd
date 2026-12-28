@@ -76,9 +76,9 @@ static func _draw_crest(ci: CanvasItem, at: Vector2, o: ShopNet.Offer) -> void:
 	var age := PixelUi.theme_age
 	var i := Rulers.CASTLE_RULERS.find(o.ruler)
 	var set_id := PortraitSets.RULER[i]
+	PortraitSets.draw_shield(ci, crest, set_id, age)
 	PortraitOrnaments.draw_under(ci, crest, PortraitOrnaments.RULER[i], ORNAMENT,
 			ORNAMENT_DROP, set_id, age)
-	PortraitSets.draw_shield(ci, crest, set_id, age)
 	ci.draw_texture_rect(PortraitSets.portrait_texture(o.ruler, set_id, o.portrait), RulerPanel.portrait_in(crest), false)
 
 

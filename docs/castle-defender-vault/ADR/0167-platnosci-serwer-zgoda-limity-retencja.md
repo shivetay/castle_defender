@@ -3,6 +3,7 @@
 - **Status:** przyjęty
 - **Uściślenie (19.12.2026, #1217):** pkt 2, 4 i 5 dotyczą złota. Władca za pieniądze nie ma limitu tygodnia ani sezonu
   (kupuje się go raz), a zwrot go zabiera ([[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]])
+- **Zmiana (28.12.2026, #1204):** limit sezonu z pkt 2 i produkty z pkt 8 zmienia [[ADR/0249-paczki-zlota-500-i-1000-limit-3000|ADR 0249]]
 - **Data:** 2026-12-15
 - **Issue:** #893
 
