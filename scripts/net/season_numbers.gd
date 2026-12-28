@@ -6,6 +6,8 @@ extends RefCounted
 ## Lista anulowanych przychodzi z `season` (SeasonState.cancelled) i zostaje w pliku, żeby numery zgadzały się offline.
 
 const CACHE_PATH := "user://season_numbers.json"
+## Najwięcej numerów na liście, jak w Edge Function `season`.
+const CANCELLED_MAX := 1000
 
 ## Numery anulowanych sezonów, rosnąco i bez powtórek.
 static var cancelled := PackedInt32Array()
@@ -44,11 +46,12 @@ static func load_cache(path: String = CACHE_PATH) -> void:
 		cancelled = clean((json.data as Dictionary).get("cancelled"))
 
 
-## Lista z odpowiedzi serwera albo pliku: całe numery w zakresie, rosnąco i bez powtórek; reszta wypada.
+## Lista z odpowiedzi serwera albo pliku: całe numery w zakresie, rosnąco i bez powtórek, z najwyżej
+## CANCELLED_MAX pierwszych pozycji; reszta wypada.
 static func clean(raw: Variant) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	if raw is Array:
-		for v: Variant in raw as Array:
+		for v: Variant in (raw as Array).slice(0, CANCELLED_MAX):
 			if (v is int or v is float) and float(v) == floorf(float(v)) and float(v) >= 1.0 \
 					and float(v) <= SeasonState.MAX_COUNT and not out.has(int(v)):
 				out.append(int(v))

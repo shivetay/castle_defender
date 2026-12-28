@@ -1854,7 +1854,7 @@ func _refresh_preview() -> void:
 		_cursor = Rect2i(_preview.anchor, Vector2i.ONE)
 		_cursor_ok = trophy_fits(grid, _preview.anchor, _trophy)
 		if _cursor_ok:
-			hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % _trophy.x
+			hud.message = trophy_build_message(_trophy.x)
 		else:
 			hud.message = Lang.t(BuildGrid.STRIP_HINT if not grid.terrain.in_core(_preview.anchor) else TROPHY_NO_PLACE)
 		queue_redraw()
@@ -2020,12 +2020,17 @@ func _on_trophies_loaded(ok: bool) -> void:
 		build_panel.trophy_pick = clampi(build_panel.trophy_pick, 0, maxi(0, net.trophies.size() - 1))
 
 
+## Komunikat trybu budowy trofeum: ten sam po wyborze w panelu i przy podglądzie na mapie.
+static func trophy_build_message(season: int) -> String:
+	return Lang.t(TROPHY_BUILD_MESSAGE) % SeasonNumbers.shown(season)
+
+
 ## Postaw w zakładce Trofea (#822): tryb budowy trofeum Sezonu `season` w wariancie ligi `league` (`place` > 0:
 ## trofeum zwycięzcy z miejscem, #877); dotknięcie mapy pokazuje podgląd, Buduj stawia je od razu.
 func _on_trophy_requested(season: int, league: int, place: int) -> void:
 	_on_place_requested(BuildingTypes.Kind.TROPHY)
 	_trophy = Vector3i(season, league, place)
-	hud.message = Lang.t(TROPHY_BUILD_MESSAGE) % SeasonNumbers.shown(season)
+	hud.message = trophy_build_message(season)
 
 
 ## Postaw z panelu budowy: tryb budowy z wybranym budynkiem od epoki `age` (#664), kolejne dotknięcia mapy

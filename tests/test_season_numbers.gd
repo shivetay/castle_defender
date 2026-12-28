@@ -2,6 +2,7 @@ extends TestCase
 ## Numer sezonu dla gracza (LEKCJE, L35): anulowany sezon się nie liczy na żadnym ekranie, a numer z serwera zostaje
 ## kluczem stanu.
 
+const Main := preload("res://scripts/main.gd")
 const PATH := "user://test_season_numbers.json"
 const NOW := 1_900_000_000
 
@@ -27,6 +28,7 @@ func test_shown_skips_cancelled() -> bool:
 
 func test_clean_drops_nonsense() -> bool:
 	assert_eq(SeasonNumbers.clean([3, 1.0, 1, 0, -2, 1.5, "2", null, 1e12]), PackedInt32Array([1, 3]), "tylko numery")
+	assert_eq(SeasonNumbers.clean(range(1, 5000)).size(), SeasonNumbers.CANCELLED_MAX, "długa lista ucięta")
 	assert_eq(SeasonNumbers.clean({"a": 1}), PackedInt32Array(), "nie lista")
 	assert_eq(SeasonNumbers.clean(null), PackedInt32Array(), "stary serwer bez pola")
 	return true
@@ -58,6 +60,7 @@ func test_screens_show_first_real_season() -> bool:
 		assert_eq(SeasonText.new_season_header(null, 2), "Witaj w Sezonie 1", "powitanie")
 		assert_eq(TrophyNet.title(2), "Trofeum Sezonu 1", "trofeum")
 		assert_eq(TrophyNet.title(2, 1), "Trofeum zwycięzcy S1", "trofeum zwycięzcy")
+		assert_eq(Main.trophy_build_message(2), "Trofeum Sezonu 1: bez kosztu, staje od razu", "budowa trofeum")
 		assert_eq(BuildPanel.trophy_label(2), "Sezon 1", "kafelek trofeum")
 		var line := HallOfFame.Line.new()
 		line.season = 2
