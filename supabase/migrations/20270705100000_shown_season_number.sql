@@ -11,6 +11,9 @@
 -- Uprawnienia bez zmian (`create or replace` je zachowuje). Bez zmian danych. pgTAP: `season_ordinal_test.sql`,
 -- `season_me_test.sql`.
 
+comment on function private.season_ordinal(integer) is
+  'Który to nieanulowany sezon z kolei (LEKCJE, L35): nagrody Sezonu 1 i numer w listach, nie seasons.number. Tylko dla nieanulowanego sezonu; dla anulowanego zwraca kolejność poprzedniego.';
+
 create or replace function public.season_me(p_player uuid)
 returns jsonb
 language plpgsql

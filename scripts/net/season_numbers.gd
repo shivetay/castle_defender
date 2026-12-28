@@ -12,6 +12,7 @@ static var cancelled := PackedInt32Array()
 
 
 ## Numer do pokazania dla numeru `season` z serwera: bez anulowanych sezonów przed nim, co najmniej 1.
+## Anulowany sezon sam nie ma numeru dla gracza: nie daje wyników ani nagród, więc nigdzie się nie pokazuje.
 static func shown(season: int) -> int:
 	var before := 0
 	for n in cancelled:

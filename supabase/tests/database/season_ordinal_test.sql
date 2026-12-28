@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(12);
+select plan(13);
 
 create function pg_temp.first_season_loot(p_id uuid) returns text[] language sql as $$
   select coalesce(array_agg(x order by x), '{}') from (
@@ -39,6 +39,7 @@ select is(array(select private.season_ordinal(n) from generate_series(1, 3) n), 
   'anulowany sezon się nie liczy');
 select private.grant_season_rewards(2);
 select private.grant_season_rewards(3);
+select lives_ok($$select private.grant_season_rewards(2)$$, 'drugie przyznanie tego samego sezonu bez błędu');
 select is(pg_temp.first_season_loot('00000000-0000-0000-0000-0000000035a1'),
   '{legacy_unit:2,pioneer:2,player_title:101}'::text[], 'pierwszy nieanulowany sezon daje Pioniera i Harcownika, raz');
 select is((select unit from public.player_rewards where player_id = '00000000-0000-0000-0000-0000000035a1'
