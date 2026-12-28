@@ -53,7 +53,7 @@ static func pictures() -> Dictionary:
 	for i in Rulers.CASTLE_RULERS.size():
 		var id := Rulers.CASTLE_RULERS[i]
 		out["ruler:%d" % i] = PortraitArt.ruler_image(id)
-		if Rulers.is_viking(id):
+		if Rulers.portrait_item(id, 0) < 0 or Rulers.is_viking(id):
 			continue
 		for variant in PortraitArt.variants(id):
 			out["ruler_portrait:%d" % Rulers.portrait_item(id, variant)] = PortraitArt.ruler_image(id, variant)

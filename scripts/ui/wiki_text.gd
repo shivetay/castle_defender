@@ -161,7 +161,7 @@ const PORTRAIT_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz portret za pie
 
 ## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
 ## (wśród posiadanych władców ze stylem `vikings`) albo może go kupić (`sold`, #1217), a hasło o Mieszku i Janie
-## (#1352, #1357) tak samo dla nich.
+## (#1352, #1357) tak samo dla nich. Hasło o władcach testerów (#1390) widzi tylko ich posiadacz.
 static func entries(section: int, vikings: Array[String] = [], sold: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
@@ -175,6 +175,8 @@ static func entries(section: int, vikings: Array[String] = [], sold: Array[Strin
 			var polish := func(id: String) -> bool: return id in [Rulers.MIESZKO, Rulers.JAN]
 			if vikings.any(polish) or sold.any(polish):
 				out.append(polish_entry(vikings, sold))
+			if vikings.any(Rulers.is_tester):
+				out.append(tester_entry(vikings))
 			return out
 		Section.GOODS:
 			return good_entries()
@@ -1210,6 +1212,25 @@ static func polish_entry(owned: Array[String], sold: Array[String] = []) -> Entr
 	e.body.append(Lang.t("Z Mieszkiem dostajesz migdałową tarczę i skrzyżowane miecze, a z Janem kartusz i skrzydła husarskie."))
 	e.body.append(Lang.t("Każdy z nich ma dwa portrety. Gdy masz oba, wybierasz jeden na ekranie %s.")
 			% Lang.t(RulerLookPanel.TITLE))
+	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
+			% Lang.t(RulerLookPanel.TITLE))
+	return e
+
+
+## Władcy testerów (#1390, ADR 0247): skąd są, zasady wyboru, perki posiadanych (`owned`), wygląd zamku i dekoracje.
+static func tester_entry(owned: Array[String]) -> Entry:
+	var e := Entry.new(Lang.t("Władcy testerów"), -1)
+	e.body.append(Lang.t("Prezent za grę przed Sezonem 1. Nie da się ich kupić ani zdobyć później."))
+	e.body.append(Lang.t("Wybierasz jednego z nich tylko do nowego zamku: na starcie sezonu albo po „Zacznij od nowa”."))
+	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	for id in Rulers.TESTERS:
+		if owned.has(id):
+			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	e.body.append(Lang.t("Ich umiejętności działają tylko w zamku. W bitwie nic nie zmieniają."))
+	e.body.append(Lang.t("Okna i proporce zamku świecą na błękitno, a trzy budynki mają mosiężną zębatkę:"))
+	for kind in TesterLooks.GEAR_KINDS:
+		e.body.append(Lang.t(BuildingTypes.NAMES[kind]))
+	e.body.append(Lang.t("Z każdym dostajesz jego tarczę z ramką i ozdobę pod portretem."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))
 	return e

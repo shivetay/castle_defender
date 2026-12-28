@@ -4,7 +4,7 @@ extends RefCounted
 ## z makiety). Rysują się za tarczą, więc górne końce wystają po bokach jej dolnej części, a dolne spod ostrza.
 ## Id: 0 rogi, 1 flagi, 2 trąby, 3 topory Jarla, 4 włócznie Konunga (#1212), 5 miecze Mieszka i 6 skrzydła
 ## husarskie Jana (#1352); ozdoby 3..6 gracz dostaje razem z władcą. Id 7..32 to płatne
-## ozdoby (#1069, PaidOrnaments). Inne id (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
+## ozdoby (#1069, PaidOrnaments), a 33..35 ozdoby władców testerów (#1390, TesterLooks). Inne id (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
 ## kolor pokazanego zestawu portretu (PortraitSets.colors: ligi albo barwa zestawu ze sklepu), a bez zestawu kolor
 ## proporca epoki.
 
@@ -16,12 +16,15 @@ enum Kind { HORNS, FLAGS, TRUMPETS, AXES, SPEARS, SWORDS, WINGS }
 
 ## Płatne ozdoby (#1069, ADR 0241): id PAID_FIRST + pozycja w PaidOrnaments.ITEMS.
 const PAID_FIRST := 7
+## Ozdoby władców testerów (#1390, ADR 0247): id TESTER_FIRST + pozycja w Rulers.TESTERS.
+const TESTER_FIRST := PAID_FIRST + PaidOrnaments.COUNT
 ## Ile ozdób umie narysować klient.
-const COUNT := PAID_FIRST + PaidOrnaments.COUNT
+const COUNT := TESTER_FIRST + TesterLooks.COUNT
 ## Ozdoby z płatem w kolorze zestawu albo epoki; reszta ma jedną teksturę na rozmiar.
 const WITH_CLOTH: Array[int] = [Kind.FLAGS, Kind.TRUMPETS]
 ## Ozdoby władców na jeden zamek w kolejności Rulers.CASTLE_RULERS.
-const RULER: Array[int] = [Kind.AXES, Kind.SPEARS, Kind.SWORDS, Kind.WINGS]
+const RULER: Array[int] = [Kind.AXES, Kind.SPEARS, Kind.SWORDS, Kind.WINGS, TESTER_FIRST, TESTER_FIRST + 1,
+		TESTER_FIRST + 2]
 ## Bez ozdoby.
 const NONE := -1
 ## Rozmiary: pod tarczą okienka władcy (52×64), na kafelku wyboru i pod tarczą karty celu (28×32).
@@ -49,11 +52,13 @@ static func valid(id: int) -> bool:
 
 ## Czy `id` to płatna ozdoba (PaidOrnaments).
 static func is_paid(id: int) -> bool:
-	return id >= PAID_FIRST and id < COUNT
+	return id >= PAID_FIRST and id < TESTER_FIRST
 
 
 ## Polska nazwa ozdoby `id` (valid).
 static func name_of(id: int) -> String:
+	if id >= TESTER_FIRST:
+		return TesterLooks.ORNAMENT_NAMES[id - TESTER_FIRST]
 	return NAMES[id] if id < PAID_FIRST else PaidOrnaments.name_of(id - PAID_FIRST)
 
 
@@ -77,6 +82,11 @@ static func image(id: int, size: Vector2i, set_id: int, age: int) -> Image:
 		return PaidOrnaments.image(id - PAID_FIRST, size)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	if not valid(id):
+		return img
+	if id >= TESTER_FIRST:
+		for side: int in [-1, 1]:
+			TesterLooks.ornament(img, side, id - TESTER_FIRST)
+		_outline(img)
 		return img
 	var colors := cloth(set_id, age)
 	# lewy przedmiot pod spodem, prawy na wierzchu; dolny koniec przy środku, górny na zewnątrz

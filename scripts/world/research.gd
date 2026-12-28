@@ -60,6 +60,8 @@ var jobs: Array[Job] = []
 var queue: Array[String] = []
 ## Miejsca czekające dokupione za złoto (0..ResearchConfig.MAX_EXTRA_SLOTS, #527). Zostają na stałe.
 var extra_slots := 0
+## Władca gracza (#1390, Rulers.innate_id): Zegarmistrz skraca badania. Ustawia go main z profilu; nie trafia do zapisu.
+var ruler := ""
 
 
 func is_done(code: String) -> bool:
@@ -243,12 +245,14 @@ func cost_of(code: String) -> Array[int]:
 
 
 ## Czas badania technologii `code` z miejsca w drzewku (ResearchConfig.tech_time_ms, ADR 0125), z Uczonym (#644)
-## krótszy (RulerPerks.research_time_ms), a potem z G36 Organizacja pracy (ResearchConfig.work_cut, ADR 0244). Liczy się przy starcie badania, więc trwające badanie się nie zmienia,
+## krótszy (RulerPerks.research_time_ms), a potem z G36 Organizacja pracy (ResearchConfig.work_cut, ADR 0244)
+## i z Zegarmistrzem (Rulers.research_ms). Liczy się przy starcie badania, więc trwające badanie się nie zmienia,
 ## a czekające startuje z perkiem z chwili końca poprzedniego (update).
 func time_of(code: String) -> int:
 	var base := ResearchConfig.step_time_ms(level(code) + 1) if TechTree.AGE_LEVELED.has(code) else ResearchConfig.tech_time_ms(code)
 	@warning_ignore("integer_division")
-	return RulerPerks.research_time_ms(base, ruler_perk()) * (100 - ResearchConfig.work_cut(self)) / 100
+	var ms := RulerPerks.research_time_ms(base, ruler_perk()) * (100 - ResearchConfig.work_cut(self)) / 100
+	return Rulers.research_ms(ms, ruler)
 
 
 ## Perk władcy z badań (RulerPerks.from_done) do czasu badań. Badanie nie zna epoki zamku, więc liczy perk w epoce

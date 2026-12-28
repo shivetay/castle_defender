@@ -14,6 +14,9 @@ extends RefCounted
 ## Wikingowie mur stawiają dopiero od epoki III (`forbids`); serwer odrzuca zapis z ostrokołem (migracja `*_viking_perks.sql`).
 ## Mieszko I i Jan III (#1351, ADR 0238): zakup, wybór i cofnięcie jak u wikingów (`CASTLE_RULERS`), ale z ostrokołem.
 ## Perki (#1353) działają w bitwie na klasy jednostek, jak u wikingów, w ataku na graczy i zamki-boty.
+## Władcy testerów (#1390, ADR 0247): Żelazny Strażnik, Zegarmistrz i Alchemik, prezent za grę przed Sezonem 1, nigdy na
+## sprzedaż. Wybór jak u wikingów, a perki działają tylko w zamku: czas budowy, badań i szkolenia oraz żywność. Szybszą
+## budowę, badania i żywność liczy też serwer (migracja `*_tester_rulers.sql`).
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -32,8 +35,15 @@ const VIKINGS: Array[String] = [JARL, KONUNG]
 
 const MIESZKO := "mieszko"
 const JAN := "jan"
+
+const STRAZNIK := "straznik"
+const ZEGARMISTRZ := "zegarmistrz"
+const ALCHEMIK := "alchemik"
+## Władcy testerów w kolejności z katalogu.
+const TESTERS: Array[String] = [STRAZNIK, ZEGARMISTRZ, ALCHEMIK]
+
 ## Władcy ze stylem na jeden zamek w kolejności z katalogu (jak `private.castle_ruler_ids` na serwerze).
-const CASTLE_RULERS: Array[String] = [JARL, KONUNG, MIESZKO, JAN]
+const CASTLE_RULERS: Array[String] = [JARL, KONUNG, MIESZKO, JAN, STRAZNIK, ZEGARMISTRZ, ALCHEMIK]
 
 ## Nazwy władców w UI.
 const NAMES := {
@@ -46,6 +56,9 @@ const NAMES := {
 	KONUNG: "Konung",
 	MIESZKO: "Mieszko I",
 	JAN: "Jan III",
+	STRAZNIK: "Żelazny Strażnik",
+	ZEGARMISTRZ: "Zegarmistrz",
+	ALCHEMIK: "Alchemik",
 }
 
 ## Perk wrodzony władcy (#308): plus i minus jedną linią albo pusty napis. Domyślny władca nie ma żadnego.
@@ -59,6 +72,9 @@ const INNATE := {
 	KONUNG: "Ciężka -15% od strzał, strzelcy -10% obrażeń",
 	MIESZKO: "Piechota w obronie bije +10%, morale ataku -5",
 	JAN: "Konnica ataku -10% od strzał, ciężka bije -10%",
+	STRAZNIK: "Budowa -5% czasu, szkolenie +5% czasu",
+	ZEGARMISTRZ: "Badania -5% czasu, szkolenie +5% czasu",
+	ALCHEMIK: "Żywność +5%, budowa gospodarcza +5% czasu",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -89,6 +105,13 @@ const MIESZKO_ATTACK_MORALE := -5
 ## w procentach, w ataku i w obronie.
 const JAN_ARROW_PERCENT := 90
 const JAN_HEAVY_PERCENT := 90
+## Władcy testerów (#1390): czas budowy Strażnika, czas badań Zegarmistrza i czas szkolenia u obu w procentach.
+const STRAZNIK_BUILD_PERCENT := 95
+const ZEGARMISTRZ_RESEARCH_PERCENT := 95
+const TESTER_TRAIN_PERCENT := 105
+## Alchemik: punkty procentowe produkcji żywności i czas budowy budynków z kategorii Gospodarka w procentach.
+const ALCHEMIK_FOOD_BONUS := 5
+const ALCHEMIK_BUILD_PERCENT := 105
 ## Pierwsza epoka (0 = I), w której wiking stawia mur.
 const VIKING_WALL_AGE := 2
 
@@ -120,15 +143,20 @@ static func is_viking(id: String) -> bool:
 	return VIKINGS.has(id)
 
 
-## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I i Jan III).
+static func is_tester(id: String) -> bool:
+	return TESTERS.has(id)
+
+
+## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I, Jan III i władcy testerów).
 static func is_castle_ruler(id: String) -> bool:
 	return CASTLE_RULERS.has(id)
 
 
-## Numer portretu `variant` (PortraitArt.variants) władcy `id` w katalogu serwera (`ruler_portrait`); -1: bez numeru.
+## Numer portretu `variant` (PortraitArt.variants) władcy `id` w katalogu serwera (`ruler_portrait`); -1: bez numeru,
+## także u władców testerów, bo mają po jednym portrecie.
 static func portrait_item(id: String, variant: int) -> int:
 	var at := CASTLE_RULERS.find(id)
-	return at * 2 + variant if at >= 0 else -1
+	return at * 2 + variant if at >= 0 and not is_tester(id) else -1
 
 
 static func is_known(id: String) -> bool:
@@ -183,12 +211,25 @@ static func pvp_loot(amount: int, id: String) -> int:
 	return amount * WODZ_LOOT_PERCENT / 100
 
 
-## Czas szkolenia jednostki `duration_ms` z władcą `id` (Wojewoda -20%, w dół do pełnych ms), jak `private.train_plan`.
+## Czas szkolenia jednostki `duration_ms` z władcą `id` (Wojewoda -20%, Strażnik i Zegarmistrz +5%, w dół do pełnych ms),
+## Wojewoda jak `private.train_plan`. Serwer nie sprawdza wolniejszego szkolenia, więc +5% liczy tylko telefon.
 static func train_ms(duration_ms: int, id: String) -> int:
-	if id != WOJEWODA:
+	var percent := 100
+	match id:
+		WOJEWODA:
+			percent = WOJEWODA_TRAIN_PERCENT
+		STRAZNIK, ZEGARMISTRZ:
+			percent = TESTER_TRAIN_PERCENT
+	@warning_ignore("integer_division")
+	return duration_ms * percent / 100
+
+
+## Czas badania `duration_ms` z władcą `id` (Zegarmistrz -5%, w dół do pełnych ms), jak `private.research_cut`.
+static func research_ms(duration_ms: int, id: String) -> int:
+	if id != ZEGARMISTRZ:
 		return duration_ms
 	@warning_ignore("integer_division")
-	return duration_ms * WOJEWODA_TRAIN_PERCENT / 100
+	return duration_ms * ZEGARMISTRZ_RESEARCH_PERCENT / 100
 
 
 ## Utrzymanie armii `food` Ży/h z władcą `id` (Wojewoda +15%, w górę), jak `begin_attack`.
@@ -199,20 +240,29 @@ static func upkeep(food: int, id: String) -> int:
 	return (food * WOJEWODA_UPKEEP_PERCENT + 99) / 100
 
 
-## Punkty procentowe produkcji surowca `res` z władcą `id` (Starosta: drewno i kamień), jak `private.production_max`.
+## Punkty procentowe produkcji surowca `res` z władcą `id` (Starosta: drewno i kamień, Alchemik: żywność), jak `private.production_max`.
 static func production_bonus(res: int, id: String) -> int:
 	if id == STAROSTA and (res == EconomyConfig.Res.WOOD or res == EconomyConfig.Res.STONE):
 		return STAROSTA_PRODUCTION_BONUS
+	if id == ALCHEMIK and res == EconomyConfig.Res.FOOD:
+		return ALCHEMIK_FOOD_BONUS
 	return 0
 
 
-## Czas budowy `duration_ms` budynku `kind` z władcą `id` (Komes: Gospodarka +10%, w dół do pełnych ms). Serwer
-## nie sprawdza wolniejszej budowy, więc liczy tylko telefon.
+## Czas budowy `duration_ms` budynku `kind` z władcą `id` (Strażnik -5%, a Gospodarka u Komesa +10%
+## i u Alchemika +5%, w dół do pełnych ms). Strażnika zna `private.build_time_cut`, a wolniejszej budowy serwer nie
+## sprawdza, więc liczy ją tylko telefon.
 static func build_ms(duration_ms: int, kind: int, id: String) -> int:
-	if id != KOMES or BuildingTypes.category(kind) != BuildingTypes.Category.ECONOMY:
-		return duration_ms
+	var percent := 100
+	match id:
+		STRAZNIK:
+			percent = STRAZNIK_BUILD_PERCENT
+		KOMES when BuildingTypes.category(kind) == BuildingTypes.Category.ECONOMY:
+			percent = KOMES_BUILD_PERCENT
+		ALCHEMIK when BuildingTypes.category(kind) == BuildingTypes.Category.ECONOMY:
+			percent = ALCHEMIK_BUILD_PERCENT
 	@warning_ignore("integer_division")
-	return duration_ms * KOMES_BUILD_PERCENT / 100
+	return duration_ms * percent / 100
 
 
 ## Dodatkowa szybkość jednostki `unit` atakującego z władcą `id` (Jarl: lekka piechota).

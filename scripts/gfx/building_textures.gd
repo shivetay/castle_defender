@@ -18,7 +18,7 @@ var festive := false:
 			festive = on
 			_clear()
 
-## Budynki wikinga, Mieszka I i Jana III (#1215, #1355, #1356): styl całego cache, ustawia go tylko styled().
+## Budynki wikinga, Mieszka I, Jana III i władców testerów (#1215, #1355, #1356, #1390): styl całego cache, ustawia go tylko styled().
 var style := VikingBuildingArt.Style.NONE
 ## Osobne cache stylów wikingów: własny zamek i cel ataku mogą mieć naraz różne.
 var _styled: Dictionary[int, BuildingTextures] = {}
@@ -31,9 +31,11 @@ var _shadows: Dictionary[int, ImageTexture] = {}
 ## Brak drzwi na teksturze (find_door).
 const NO_DOOR := Vector2i(-1, -1)
 
-## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.BUILDING_FLAGS),
-## wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
+## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.BUILDING_FLAGS
+## albo TESTER_FLAG), wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
 var _flags: Dictionary[int, Array] = {}
+## Zamiast epoki koloru: świecący proporzec władcy testerów (#1390).
+const TESTER_FLAG := -1
 ## Drzwi na teksturze (#850): lewy górny róg w pikselach obrazu albo NO_DOOR, wykryte raz razem z teksturą.
 ## TorchLights stawia przy nich pochodnię.
 var _doors: Dictionary[int, Vector2i] = {}
@@ -168,9 +170,21 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 			if BuildingTypes.is_moat(kind) and intact:
 				# Fosa wodna ma własną skarpę 2 px: śnieg tylko na jej koronie, kamień zostaje widoczny
 				SnowCover.apply_rim(img, m, 1 if kind == BuildingTypes.Kind.WATER_MOAT else 2)
+		if style == VikingBuildingArt.Style.TESTER and lv >= 1:
+			# po śniegu i po wykryciu proporców, bo oba szukają zwykłych kolorów
+			TesterLooks.accent(img, kind, state)
+			var found: Array[Vector4i] = []
+			for f: Vector4i in _flags[k]:
+				found.append(Vector4i(f.x, f.y, f.z, TESTER_FLAG))
+			_flags[k] = found
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex
 	return tex
+
+
+## Kolor proporca o wartości `age` z flags(): epoka albo TESTER_FLAG.
+static func flag_color(age: int) -> Color:
+	return TesterLooks.GLOW[0] if age == TESTER_FLAG else Palette.BUILDING_FLAGS[age]
 
 
 func _clear() -> void:

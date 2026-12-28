@@ -23,7 +23,12 @@ const LEGEND := {
 ## opaską na długich włosach, z wąsem, w czerwonym płaszczu spiętym złotą fibulą; Wódz w kapturze z wilczej skóry
 ## z uszami, z czerwonymi pasami barwy pod oczami i w futrze na ramionach. Mieszko I (#1352) w złoconym hełmie
 ## z nosalem i białym płaszczu, Jan III w koronie, z sumiastym wąsem i w karmazynowej delii.
+## Władcy testerów (#1390): Strażnik w zamkniętym hełmie ze świecącą szczeliną, Zegarmistrz w goglach z miedzianą laską,
+## Alchemik w fioletowym kapturze i masce z zielonymi szkłami (wzory w TesterLooks).
 const PATTERNS := {
+	Rulers.STRAZNIK: TesterLooks.WARDEN,
+	Rulers.ZEGARMISTRZ: TesterLooks.CLOCKMASTER,
+	Rulers.ALCHEMIK: TesterLooks.ALCHEMIST,
 	Rulers.DEFAULT: [
 		"......................",
 		"......................",
@@ -1040,6 +1045,8 @@ static var seasonal_legend: Dictionary = _seasonal_legend()
 static var viking_legend: Dictionary = _viking_legend()
 ## Legendy Mieszka i Jana (#1352): legenda władców sezonowych i biel, u Jana też karmazyn.
 static var polish_legends: Dictionary = _polish_legends()
+## Legenda władców testerów (#1390): legenda władców sezonowych, świecący błękit, fiolet i zieleń.
+static var tester_legend: Dictionary = _tester_legend()
 
 ## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
 const GENERAL_KEY := "_general_%d"
@@ -1065,7 +1072,8 @@ static func ruler_image(ruler_id: String, variant: int = 0) -> Image:
 	var id := ruler_id if PATTERNS.has(ruler_id) else Rulers.DEFAULT
 	var v := known_variant(id, variant)
 	var rows: Array = PATTERNS[id] if v == 0 else VARIANT_PATTERNS[id][v - 1]
-	return _circle(rows, ruler_legend(id), Palette.WATER[1], Palette.THATCH[1])
+	var back := TesterLooks.BACKS[Rulers.TESTERS.find(id)] if Rulers.is_tester(id) else Palette.WATER[1]
+	return _circle(rows, ruler_legend(id), back, Palette.THATCH[1])
 
 
 ## Znaki wzoru władcy `id` i ich kolory.
@@ -1074,6 +1082,8 @@ static func ruler_legend(id: String) -> Dictionary:
 		return viking_legend
 	if polish_legends.has(id):
 		return polish_legends[id]
+	if Rulers.is_tester(id):
+		return tester_legend
 	return seasonal_legend if Rulers.is_seasonal(id) else LEGEND
 
 
@@ -1103,6 +1113,18 @@ static func _polish_legends() -> Dictionary:
 	var jan := mieszko.duplicate()
 	jan["r"] = Palette.AGE_III_ACCENT
 	return {Rulers.MIESZKO: mieszko, Rulers.JAN: jan}
+
+
+static func _tester_legend() -> Dictionary:
+	var out: Dictionary = _seasonal_legend()
+	out["e"] = TesterLooks.GLOW[0]
+	out["E"] = TesterLooks.GLOW[1]
+	out["P"] = Palette.IMPERIAL[1]
+	out["p"] = Palette.IMPERIAL[0]
+	out["q"] = Palette.TITLE[3]
+	out["v"] = Palette.VALID
+	out["G"] = Palette.FIRE[4]
+	return out
 
 
 ## Portret generała `kind`: srebrny pierścień, tło według głównej specjalizacji. Unikalny (#826): złoty pierścień

@@ -313,8 +313,8 @@ static func portrait_of(product: String) -> int:
 	var parts := product.split("_")
 	if parts.size() == 2 and parts[0] + "_" == RULER_PRODUCT and Rulers.is_viking(parts[1]):
 		return 0
-	if parts.size() != 3 or not parts[0] + "_" in [RULER_PRODUCT, PORTRAIT_PRODUCT] or not Rulers.is_castle_ruler(parts[1]) \
-			or Rulers.is_viking(parts[1]):
+	if parts.size() != 3 or not parts[0] + "_" in [RULER_PRODUCT, PORTRAIT_PRODUCT] \
+			or not parts[1] in [Rulers.MIESZKO, Rulers.JAN]:
 		return -1
 	return PORTRAIT_LETTERS.find(parts[2])
 

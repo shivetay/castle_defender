@@ -54,7 +54,7 @@ func test_ids_match_server() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	for i in OURS.size():
 		var at := Rulers.CASTLE_RULERS.find(OURS[i])
-		assert_eq(PortraitSets.VIKING_FIRST + at, SETS[i], "%s: zestaw według kolejności" % OURS[i])
+		assert_eq(PortraitSets.RULER[at], SETS[i], "%s: zestaw według kolejności" % OURS[i])
 		assert_eq(PortraitOrnaments.RULER[at], ORNAMENTS[i], "%s: ozdoba według kolejności" % OURS[i])
 		assert_true(sql.contains("('portrait_set', %d, 'Zestawy portretu', 'Słowianie', '%s'" % [SETS[i],
 				PortraitSets.POLISH_NAMES[i]]), "%s: zestaw jak w katalogu" % OURS[i])
@@ -222,7 +222,7 @@ func test_layout() -> bool:
 func test_new_castle_row() -> bool:
 	var s := RulerNet.parse_state({"now": 1_800_000_000, "vikings": Rulers.CASTLE_RULERS, "castle": null, "new_castle": true})
 	var choices := s.new_castle_choices()
-	assert_eq(choices.slice(-2), OURS, "obaj na końcu rzędu")
+	assert_eq(choices.slice(3, 5), OURS, "obaj za wikingami")
 	var box := NewSeasonPanel.box_rect(VIEW).grow(-PixelUi.PANEL_BORDER)
 	for r in NewSeasonPanel.pick_rects(VIEW, choices.size()):
 		assert_true(box.encloses(r), "portret w panelu")

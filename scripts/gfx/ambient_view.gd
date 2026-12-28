@@ -573,7 +573,7 @@ func _draw_person(at: Vector2i, right: bool, tunic: Color) -> void:
 ## wyprostowana (wcięcie wypełnione, koniec dłuższy o piksel) i opadający koniec.
 func _draw_flags() -> void:
 	for f in _flags:
-		var col := Palette.BUILDING_FLAGS[clampi(f.w, 0, Palette.BUILDING_FLAGS.size() - 1)]
+		var col := BuildingTextures.flag_color(f.w)
 		var d := f.z
 		match (_tick / 2 + PixelCanvas.hash2(f.x, f.y, 17)) % 4:
 			1:

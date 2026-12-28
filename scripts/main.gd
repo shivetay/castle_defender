@@ -1134,6 +1134,7 @@ func _on_rulers_loaded(state: RulerNet.State, ok: bool) -> void:
 	if _new_castle_wait:
 		_choose_new_castle()
 		return
+	new_season_panel.rulers_answered()
 	if not ok:
 		return
 	if new_season_panel.visible:
@@ -1229,11 +1230,12 @@ func _on_ruler_locked() -> void:
 	net.load_rulers()
 
 
-## Perk wrodzony władcy z profilu (#872) w zamku i w armii: produkcja, czas budowy, obrona, szkolenie i utrzymanie.
+## Perk wrodzony władcy z profilu (#872) w zamku i w armii: produkcja, czas budowy, obrona, szkolenie, utrzymanie i badania.
 func _sync_ruler() -> void:
 	var id := Rulers.innate_id(identity.ruler) if identity != null else ""
 	grid.ruler = id
 	recruitment.ruler = id
+	research.ruler = id
 	UnitLook.own_ruler = id
 
 
@@ -4825,7 +4827,8 @@ func _on_season_reset(season: int, first_seed: int) -> void:
 	new_season_panel.look.open(_treasury_state(), net.is_online())  # strona „Wygląd” (#60)
 	new_season_panel.accepted.connect(_on_season_accepted.bind(season, first_seed), CONNECT_ONE_SHOT)
 	net.load_season()  # wynik poprzedniego sezonu i uprawnienia nowego
-	net.load_rulers()  # odblokowani władcy i wynik draftu (#871)
+	if net.load_rulers() or net.is_rulers_loading():  # odblokowani władcy, wynik draftu (#871) i władcy testerów (#1390)
+		new_season_panel.wait_for_rulers()
 
 
 func _on_season_accepted(season: int, first_seed: int) -> void:
