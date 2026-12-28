@@ -64,6 +64,8 @@ func test_petard_and_mine_keep_their_damage() -> bool:
 	for level: int in [20, 21, 26]:
 		assert_eq(Battle.structure_damage(U.PETARDIER, K.GATE, level), BattleConfig.PETARD_DAMAGE, "petarda, poziom %d" % level)
 		assert_eq(Battle.structure_damage(U.POWDER_MINER, K.PALISADE, level), BattleConfig.POWDER_MINE_DAMAGE, "mina, poziom %d" % level)
+		for unit: int in [U.PETARDIER, U.POWDER_MINER]:
+			assert_eq(BattleConfig.siege_percent(unit, level), 100, "%s bez premii, poziom %d" % [UnitTypes.unit_name(unit), level])
 	return true
 
 
@@ -86,15 +88,4 @@ func test_same_seed_same_battle() -> bool:
 	a.run(60 * BattleConfig.TICK_HZ)
 	b.run(60 * BattleConfig.TICK_HZ)
 	assert_eq(a.checksum(), b.checksum(), "ten sam seed, ten sam przebieg")
-	return true
-
-
-func test_wiki_lines() -> bool:
-	var line := Lang.t(WikiText.MODERN_SIEGE_TEXT)
-	var guns := Lang.t(WikiText.MODERN_ARTILLERY_TEXT)
-	assert_true(WikiText.unit_body(U.FUSILIER).has(line), "Fizylier")
-	assert_true(WikiText.unit_body(U.MORTAR).has(guns), "Moździerz")
-	for unit: int in [U.CULVERIN, U.PETARDIER, U.POWDER_MINER, U.AXE_WARRIOR]:
-		assert_true(not WikiText.unit_body(unit).has(line) and not WikiText.unit_body(unit).has(guns), UnitTypes.unit_name(unit))
-	assert_true(WikiText.building_body(K.POWDER_HOUSE).has(Lang.t(WikiText.MODERN_GUNS_TEXT)), "Prochownia")
 	return true

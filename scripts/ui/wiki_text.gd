@@ -269,7 +269,7 @@ static func unit_body(unit: int) -> PackedStringArray:
 static func siege_text(unit: int) -> String:
 	if BattleConfig.siege_percent(unit, Ages.COUNT * Ages.LEVELS_PER_AGE) == 100 or UnitTypes.attack(unit) <= 0 \
 			or UnitTypes.is_support(unit) or UnitTypes.ATTACHED.has(unit) or UnitTypes.SCOUT_ONLY.has(unit) \
-			or AttackPlan.is_helper(unit) or BattleConfig.PETARDIERS.has(unit) or BattleConfig.POWDER_MINERS.has(unit):
+			or AttackPlan.is_helper(unit):
 		return ""
 	return MODERN_ARTILLERY_TEXT if BattleConfig.ARTILLERY.has(unit) else MODERN_SIEGE_TEXT
 

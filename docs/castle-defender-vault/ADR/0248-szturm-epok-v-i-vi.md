@@ -20,6 +20,7 @@ ma ich 21, a w epoce V 4.
 3. **Petarda i mina** ([[ADR/0217-petardier-petarda-na-brame|ADR 0217]], [[ADR/0235-minier-i-pontonier-mina-i-most|ADR 0235]])
    mają stałe obrażenia i premii nie dostają. Mina ×3 burzyłaby mur jednym wybuchem.
 4. **Epoki I–IV bez zmian:** ich zamki dostają tyle co dotąd od każdego, a ich jednostki biją tyle co dotąd.
+   Jednostka epoki I–IV, która atakuje zamek z Dworem epoki V albo VI (np. w fali PvE), też trafia na słabsze działa.
    Wspólne zasady (188 s, limit oddziałów, morale) też zostają.
 
 Liczby są TYMCZASOWE.

@@ -577,7 +577,7 @@ const CROSSFIRE_PERCENT := 125
 const TOWER_GUN_ATTACK := 40
 ## Kula działa w zamku z Dworem epoki V i VI (ADR 0248), według epoki Dworu; wcześniejsze epoki mają TOWER_GUN_ATTACK.
 ## W epoce VI dział jest kilka razy więcej niż w V. TYMCZASOWE.
-const TOWER_GUN_ATTACK_BY_AGE := {4: 30, 5: 15}
+const TOWER_GUN_ATTACK_BY_AGE: Dictionary[int, int] = {MODERN_AGE: 30, MODERN_AGE + 1: 15}
 const TOWER_GUN_RANGE := 10
 ## Działo Fortu zewnętrznego (#1085) stoi przed murem i sięga dalej (tower_gun_range). TYMCZASOWE.
 const LUNETTE_GUN_RANGE := 12
@@ -825,8 +825,9 @@ static func is_soldier(unit: int) -> bool:
 	return UnitTypes.unit_class(unit) != UnitTypes.ENGINEERING and UnitTypes.attack(unit) > 0 and not HELPERS.has(unit)
 
 
-## Procent obrażeń jednostki `unit` w budynek poziomu `level` (ADR 0248).
+## Procent obrażeń jednostki `unit` w budynek poziomu `level` (ADR 0248). Petarda i mina mają stałe obrażenia, bez premii.
 static func siege_percent(unit: int, level: int) -> int:
-	if UnitTypes.age(unit) < MODERN_AGE or Ages.of_level(level) < MODERN_AGE:
+	if UnitTypes.age(unit) < MODERN_AGE or Ages.of_level(level) < MODERN_AGE \
+			or PETARDIERS.has(unit) or POWDER_MINERS.has(unit):
 		return 100
 	return MODERN_ARTILLERY_PERCENT if ARTILLERY.has(unit) else MODERN_SIEGE_PERCENT
