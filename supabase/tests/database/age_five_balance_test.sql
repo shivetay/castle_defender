@@ -54,8 +54,8 @@ select is(private.tech_tree() -> 'O14', '[3, ["O11", "O13"]]'::jsonb, 'O14 Szko�
 select is(private.research_need_ms('{}'::text[], '{O14}'::text[]), 66960000::numeric, 'O14 ★: czas z miejsca w drzewku (ADR 0125), 18,6 h');
 select is(private.research_tech_cost('O14'), '{16200, 27000, 10800, 15}'::bigint[], 'O14 ★: koszt Obrony z miejsca w drzewku (ADR 0125)');
 select is(private.doctrine_max_level(4), 5, 'doktryny w epoce V do poziomu 5');
-select is(private.pve_endless_wave(9999), '{3, 80}'::integer[], 'pułap fal w epoce IV, póki epoka V zamknięta (#966)');
-select is(private.pve_wave_reward(9999), '{3200, 1920, 3200, 0}'::integer[], 'nagroda fali na pułapie: ×4 (epoka IV)');
+select is(private.pve_endless_wave(9999), '{4, 80}'::integer[], 'pułap fal w epoce V, póki epoka VI zamknięta (#1082)');
+select is(private.pve_wave_reward(9999), '{4000, 2400, 4000, 0}'::integer[], 'nagroda fali na pułapie: ×5 (epoka V)');
 
 -- ---- epoka zamku i przejście IV → V ----
 select is(private.castle_age('{"grid": {"buildings": [[1, 5, 20, 30, 30, 2, 2]]}, "research": {"done": ["O1", "G1", "A7", "G6", "A12", "O14", "G4", "G30", "G31", "G22", "G23", "G32", "G12", "G33"]}}'),
@@ -80,9 +80,6 @@ select is(private.castle_buildings_problem('{"grid": {"buildings": [[1, 5, 31, 3
   'bad_building', 'poziom 31 spoza gry');
 
 -- ---- zapis zamku przez gracza: właściciel tak, obcy nie ----
--- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
--- w swojej transakcji.
-create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 -- Bilans surowców ma własny test (`economy_growth_test.sql`); tu każdy zapis dostaje kredyt bez limitu.
 create function pg_temp.economy_free() returns trigger language plpgsql security definer set search_path = '' as $$
 begin

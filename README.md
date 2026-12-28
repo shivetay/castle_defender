@@ -200,7 +200,7 @@ w sekcji „Następny etap”.
   25600/19200/12800 i 5 h (ADR 0125), doktryny zostają do poziomu 5, a donżon skacze na poziom 21. Paleta `AGE_V`:
   darń (`TURF`), cegła kurtyn (`BRICK_RED`), piaskowiec (`SANDSTONE`) i fioletowy proporzec (`AGE_V_ACCENT`).
   Dwór ma własny rysunek na każdym poziomie epoki V, inne budynki na 21–25 wyglądają jak na IV.5. Fale po
-  samouczku idą tylko przez epoki otwarte (`Ages.OPEN_COUNT`), więc póki epoka V jest zamknięta, pułap stoi w epoce IV.
+  samouczku idą tylko przez epoki otwarte (`Ages.OPEN_COUNT`), więc od otwarcia epoki V (#1082) pułap stoi w epoce V.
   Od #966 (ADR 0141) fala epoki V ma Hajduków, Muszkieterów, Gwardzistów i Rycerza (do Rajtara, #965) i daje też
   proch, a Wyprawa ma 20 botów epoki V na poziomach 21–25 z Bastionami; jedno i drugie gracz zobaczy dopiero w epoce V.
   Migracja `age_five_balance` powtarza liczby na serwerze (wgrywa właścicielka). Liczby epoki V są tymczasowe.
@@ -211,7 +211,7 @@ w sekcji „Następny etap”.
   Obrony sprzed zmiany tracą powtórkę („Powtórka z poprzedniej wersji gry”), a wynik i łup zostają.
   Bitwa trwa do 188 s, Gospodarka jest celem do 98 s (o 8 s dłużej, na marsz przez pas), a plan ataku na gracza ma 6 minut.
 - Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
-  rysunek na każdym poziomie. Epoki V i VI są zamknięte (`Ages.OPEN_COUNT` = 4) i od migracji `age_six_balance` pilnuje
+  rysunek na każdym poziomie. Epoka V jest otwarta od #1082 (`Ages.OPEN_COUNT` = 5, migracja `open_age_five`), a VI zamknięta i pilnuje
   tego też serwer (`private.open_ages`): zapis z Dworem zamkniętej epoki to `building_locked`. Otwarcie epoki podnosi obie
   liczby razem. Przejście V → VI to Dwór 25, O19 ★ System fortów zewnętrznych (po nowej O16 Rawelin i O17) i G15 ★, po 20 zł,
   368000/303000/303000 i 140 h. Krzywa 59300–123000% kosztu i ×9000–×15000 czasu, premie w tempie 21–25, armia 3 za poziom

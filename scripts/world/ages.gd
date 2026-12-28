@@ -20,12 +20,12 @@ const COUNT := 6
 const LEVELS_PER_AGE := 5
 ## Najwyższy poziom narastająco (poziom 5 ostatniej epoki).
 const MAX_TOTAL_LEVEL := LEVELS_PER_AGE * COUNT
-## Epoki otwarte dla gracza: I–IV. Epoka V jest zamknięta do 06.01.2027 (decyzja właścicielki), a VI w budowie (#1084),
-## więc przebudowy Dworu na V nie da się zlecić, choć gracz ma już O14. Otwarcie epoki podnosi OPEN_COUNT razem z migracją,
+## Epoki otwarte dla gracza: I–V (#1082). Epoka VI jest zamknięta (#1093), więc przebudowy Dworu na VI nie da się zlecić,
+## choć gracz ma już O19 i G15. Otwarcie epoki podnosi OPEN_COUNT razem z migracją,
 ## która podnosi `private.open_ages`: serwer odrzuca Dwór zamkniętej epoki (ADR 0182), a fale po samouczku dochodzą do nowej
 ## epoki (PveWaves.open_ages, ADR 0141).
-const OPEN_COUNT := 4
-## Najwyższy poziom Dworu, który gracz może zbudować: koniec ostatniej otwartej epoki (20).
+const OPEN_COUNT := 5
+## Najwyższy poziom Dworu, który gracz może zbudować: koniec ostatniej otwartej epoki (25).
 const MAX_OPEN_LEVEL := LEVELS_PER_AGE * OPEN_COUNT
 ## Rok na pasku dla każdej epoki: pierwszy rok epoki (ADR 0123). Epoka II to zamek drewniano-ziemny (od 1050),
 ## epoka III zamek murowany (od 1230, ADR 0022), epoka IV zamek późnogotycki (od 1430, ADR 0060), epoka V twierdza
@@ -107,7 +107,7 @@ static func transition_missing(manor_level: int, research: Research) -> PackedSt
 	return out
 
 
-## Napis zamkniętej epoki `age`, np. „Epoka V wkrótce” na karcie Dworu IV.
+## Napis zamkniętej epoki `age`, np. „Epoka VI wkrótce” na karcie Dworu V.
 static func locked_text(age: int) -> String:
 	return Lang.t("%s wkrótce") % age_name(age)
 
