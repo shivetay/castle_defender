@@ -691,7 +691,7 @@ static func detail_lines(kind: int, r: Research, e: Economy, width: int,
 
 ## Napis kafelka trofeum Sezonu `season`.
 static func trophy_label(season: int) -> String:
-	return Lang.t("Sezon %d") % season
+	return Lang.t("Sezon %d") % SeasonNumbers.shown(season)
 
 
 ## Linie szczegółów trofeum `t` (sezon, liga, miejsce) jak detail_lines: tytuł na wstędze ze stanem (w kolekcji albo

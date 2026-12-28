@@ -85,6 +85,9 @@ var free_general := false
 ## Koniec miejsca w kolejce za ligę, 0 = brak.
 var extra_slot_until := 0
 
+## Numery anulowanych sezonów: gracz ich nie widzi (SeasonNumbers).
+var cancelled := PackedInt32Array()
+
 ## Czas na telefonie (ms od startu, Time.get_ticks_msec) w chwili przyjęcia odpowiedzi.
 var received_ms := 0
 
@@ -105,6 +108,7 @@ static func parse_response(data: Variant, ticks_ms: int = 0) -> SeasonState:
 	s.now_s = now
 	s.received_ms = ticks_ms
 	s.last_settled = _int(d.get("last_settled"), 0, MAX_COUNT, 0)
+	s.cancelled = SeasonNumbers.clean(d.get("cancelled"))
 	s._read_season(d.get("season"))
 	s._read_me(d.get("me"))
 	s._read_prev(d.get("prev"))

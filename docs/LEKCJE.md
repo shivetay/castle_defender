@@ -535,8 +535,9 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Początek:** ten sam PR; warunek przepisany z odznaki Pionier.
 - **Dlaczego przeszło:** testy zaczynają od pustej tabeli `seasons`, gdzie pierwszy sezon zawsze ma numer 1.
 - **Rodzeństwo:** ten sam błąd miały Pionier (odznaka i tytuł 101) i Harcownik (`private.season_legacy_unit`) w
-  `private.grant_season_rewards`. Poprawione migracją `20270704100000_first_real_season.sql`. Numer sezonu w tekstach gry
-  nadal pochodzi z `seasons.number`.
-- **Reguła:** „pierwszy sezon” to pierwszy nieanulowany (`private.season_ordinal`), nigdy numer 1.
+  `private.grant_season_rewards`. Poprawione migracją `20270704100000_first_real_season.sql`. Teksty gry
+  i listy pokazywały `seasons.number` („Sezon 2” na pierwszy); teraz liczą go `SeasonNumbers.shown` i `private.season_ordinal`.
+- **Reguła:** „pierwszy sezon” to pierwszy nieanulowany (`private.season_ordinal`), nigdy numer 1. `seasons.number` to klucz; do napisu idzie numer bez anulowanych
+  (klient: `SeasonNumbers.shown`).
 - **Strażnik:** asercja „po anulowanym sezonie 1 prezent daje sezon 2” w `supabase/tests/database/tester_rulers_test.sql`
-  i `supabase/tests/database/season_ordinal_test.sql`.
+  `supabase/tests/database/season_ordinal_test.sql` i `tests/test_season_numbers.gd`.
