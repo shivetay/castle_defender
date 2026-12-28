@@ -22,7 +22,7 @@ Od 29.11.2026 obok reklam są też dobrowolne zakupy w grze. Kupuje się złoto,
 
 ## Wydania, sezony i 1.0
 - Do startu Sezonu 1 epoki wychodzą, gdy są gotowe. Od Sezonu 1 nowa epoka i zmiana symulacji wchodzą tylko na start sezonu, bez flagi; wydanie w przerwie (co najmniej 10 dni): zamknięte testy, rollout etapowy, `min_code` przed startem. [[ADR/0137-wydania-epok-i-premiera-1-0-w-cyklu-sezonow|ADR 0137]]
-- Sezon 1 startuje we wczesnym dostępie po progu aktywności PvP (TYMCZASOWE: 30 graczy × 3 ataki tygodniowo przez 2 tygodnie), planowo w styczniu 2027. Zeruje zamki; gracze wiedzą o tym z Google Play, Poczty i Wiki, a aktywni testerzy dostają odznakę „Założyciel”.
+- Sezon 1 startuje we wczesnym dostępie po progu aktywności PvP (TYMCZASOWE: 30 graczy × 3 ataki tygodniowo przez 2 tygodnie), prawdopodobnie w maju 2027 (wcześniej plan na styczeń; termin może się przesunąć). Zeruje zamki; gracze wiedzą o tym z Google Play, Poczty i Wiki, a aktywni testerzy dostają odznakę „Założyciel”.
 - Premiera 1.0 to start Sezonu 2, bez dodatkowego resetu. Kryteria: zamknięte #137, jeden pełny sezon bez anulowania, zdrowe Android Vitals. Kolejne epoki to wersje 1.x.
 - Płatności (flaga `purchases`) najwcześniej ze startem Sezonu 1 i tylko na start sezonu.
 

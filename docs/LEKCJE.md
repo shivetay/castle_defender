@@ -539,5 +539,5 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   i listy pokazywały `seasons.number` („Sezon 2” na pierwszy); teraz liczą go `SeasonNumbers.shown` i `private.season_ordinal`.
 - **Reguła:** „pierwszy sezon” to pierwszy nieanulowany (`private.season_ordinal`), nigdy numer 1. `seasons.number` to klucz; do napisu idzie numer bez anulowanych
   (klient: `SeasonNumbers.shown`).
-- **Strażnik:** asercja „po anulowanym sezonie 1 prezent daje sezon 2” w `supabase/tests/database/tester_rulers_test.sql`
-  `supabase/tests/database/season_ordinal_test.sql` i `tests/test_season_numbers.gd`.
+- **Strażnik:** `supabase/tests/database/season_ordinal_test.sql` i `tests/test_season_numbers.gd`. Prezent testerów nie zależy już
+  od sezonu, przyznaje go admin (ADR 0247).

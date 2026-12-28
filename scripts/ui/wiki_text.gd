@@ -1220,7 +1220,7 @@ static func polish_entry(owned: Array[String], sold: Array[String] = []) -> Entr
 ## Władcy testerów (#1390, ADR 0247): skąd są, zasady wyboru, perki posiadanych (`owned`), wygląd zamku i dekoracje.
 static func tester_entry(owned: Array[String]) -> Entry:
 	var e := Entry.new(Lang.t("Władcy testerów"), -1)
-	e.body.append(Lang.t("Prezent za grę przed Sezonem 1. Nie da się ich kupić ani zdobyć później."))
+	e.body.append(Lang.t("Prezent za pomoc w testach gry. Nie da się ich kupić."))
 	e.body.append(Lang.t("Wybierasz jednego z nich tylko do nowego zamku: na starcie sezonu albo po „Zacznij od nowa”."))
 	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
 	for id in Rulers.TESTERS:

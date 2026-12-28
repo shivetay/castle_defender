@@ -14,11 +14,11 @@ zdecydował, którego użyje.
 1. **Trzej władcy na jeden zamek**, wybierani jak Jarl, Konung, Mieszko i Jan
    ([[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]], [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): tylko do nowego
    zamku, do jego końca, bez zużycia wyboru na sezon. Inaczej niż tamtych, testerzy wybierają ich także na ekranie „Nowy
-   sezon”, bo prezent przychodzi razem z zerowaniem zamku. „Dalej” czeka tam na odpowiedź serwera o władcach.
-2. **Kto dostaje:** każde konto, które ma zamek w chwili zerowania na start Sezonu 1. Dostaje wszystkich trzech, ich
-   dekoracje i tytuł Wielki Tester. Nadaje serwer (`private.season_reset_castles`), raz, bez udziału klienta. Gracz z atakiem
-   w toku dostaje je razem z zerowaniem swojego zamku. Kolejne sezony nic nie dają. Liczy się
-   pierwszy nieanulowany sezon, a nie numer 1: na produkcji numer 1 zużył anulowany sezon próbny z 8.12.2026.
+   sezon”, bo Sezon 1 zeruje im zamek. „Dalej” czeka tam na odpowiedź serwera o władcach.
+2. **Kto dostaje:** gracze, których wskaże admin w panelu (Kosmetyka), po jednym władcy, z dekoracjami. Tytuł Wielki Tester
+   przyznaje osobno. Pierwsza wersja dawała komplet każdemu kontu z zamkiem na start Sezonu 1. Właścicielka zmieniła to
+   28.12.2026, bo do startu (prawdopodobnie maj 2027) dojdą gracze, którzy nie testowali. Sezon nic teraz nie daje
+   (`20270706100000_tester_rulers_by_admin.sql`). Kto dostanie władcę w trakcie zamku, wybierze go do następnego.
 3. **Nigdy na sprzedaż:** w katalogu są tylko „od admina” (`{admin}`), a dekoracje „z władcą” (`{ruler}`).
 4. **Perki tylko w zamku** (TYMCZASOWE), bez wpływu na bitwę:
 
@@ -38,6 +38,6 @@ zdecydował, którego użyje.
   i `private.food_production`. Wolniejszych czasów nie sprawdza, jak u Komesa.
 - `attacks` zapisuje także tych władców, bo wygląd zamku obrońcy zależy od władcy.
 - Starszy klient nie zna tych identyfikatorów: pokazuje zwykły zamek i ich nie proponuje.
-- Admin może ich dać i cofnąć pojedynczemu graczowi. Po cofnięciu zamkiem rządzi Kasztelan.
+- Admin może ich też cofnąć. Po cofnięciu zamkiem rządzi Kasztelan.
 - Id zestawów (46–48) i ozdób (33–35) stoją za płatnymi, więc zestaw władcy to `PortraitSets.RULER`, a nie liczba od
   pierwszego wikinga.
