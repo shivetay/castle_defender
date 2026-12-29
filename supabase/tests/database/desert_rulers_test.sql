@@ -124,6 +124,8 @@ select pg_temp.as_server();
 -- ---- atak i perki ----
 select is(private.castle_ruler(pg_temp.castle(r, false)), null, 'serwer nie liczy perku w zamku: ' || r)
 from unnest(array['saladyn', 'mansur']) r;
+-- koniec ochrony nowego gracza (ADR 0166), inaczej atak na A odpada
+update public.newcomer_protection set until = now() where player_id = '00000000-0000-0000-0000-0000001405a1';
 insert into public.attacks (attacker_id, defender_id, map_seed, battle_seed, defense_snapshot, castle_snapshot)
   values ('00000000-0000-0000-0000-0000001405b1', '00000000-0000-0000-0000-0000001405a1', 1, 1, '{}', '{}');
 select results_eq($$select attacker_ruler, defender_ruler from public.attacks where attacker_id = '00000000-0000-0000-0000-0000001405b1'$$,
