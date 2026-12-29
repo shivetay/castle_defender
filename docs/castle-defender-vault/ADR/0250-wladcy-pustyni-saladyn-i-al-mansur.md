@@ -34,8 +34,7 @@ palmy, suche krzewy i kamienie. Drogi zależą od epoki jak dotąd, z piaskiem n
 ataku, bitwie i powtórce. Zamki-boty zostają zielone. Osobnej skórki pustyni dla innych władców nie ma.
 
 **4. Zima.** Zamek na pustyni nie ma śniegu na ziemi i budynkach ani padającego śniegu. Reszta motywu zostaje:
-ekran startowy, ikona, lampki i chłodniejszy odcień pory dnia. Czy oaza zamarza, jak woda w innych zamkach (ADR 0143),
-rozstrzygnie się przed kodem terenu (#1407).
+ekran startowy, ikona, lampki i chłodniejszy odcień pory dnia. Oaza nie zamarza, inaczej niż woda w innych zamkach (ADR 0143).
 
 **5. Perki** (liczby TYMCZASOWE):
 
@@ -122,5 +121,5 @@ atakujący Saladyna, bo minusy morale się sumują (start 55).
 - [[Władca i generałowie]]: sekcja „Władcy pustyni (plan)”.
 - [[Widok zamku]]: pustynny teren w warstwie terenu.
 - [[Roadmapa do 1.0]]: trzecia para władców ze stylem.
-- [[Otwarte pytania]]: wpis w „Ustalone”; ceny, trzy nazwy jednostek, lód na oazie i Dragon bez konia otwarte.
+- [[Otwarte pytania]]: wpis w „Ustalone”; ceny, trzy nazwy jednostek i Dragon bez konia otwarte.
 - [[ADR/0143-motywy-sezonowe-z-panelu-admina|ADR 0143]] i [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]: linia „Zmieniony przez”.
