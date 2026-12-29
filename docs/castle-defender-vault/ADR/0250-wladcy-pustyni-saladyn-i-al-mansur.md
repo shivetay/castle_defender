@@ -17,7 +17,8 @@ Fakty z kodu i vaultu:
 - Zieleń podłoża jest też w rysunkach budynków: wał, kopiec, pola, ogródki, darń wałów epok V–VI.
 - Perki obrony biorą władcę z zamku, więc działają też w falach Oblężenia. Oddział ataku startuje z 70 morale i ucieka
   poniżej 30.
-- Budynki w bitwie płoną, a Kaplica może się zapalić jak inne.
+- Budynki w bitwie płoną i da się je zburzyć. Z budynków wiary płonie tylko drewniana Kapliczka epoki I; Kaplica od
+  epoki II jest murowana i nie płonie, ale nadal da się ją zburzyć.
 
 ## Decyzja
 
@@ -32,7 +33,9 @@ palmy, suche krzewy i kamienie. Drogi zależą od epoki jak dotąd, z piaskiem n
 **3. Kto ma pustynię.** Tylko zamek Saladyna albo Al-Mansura, we wszystkich epokach. Rywal widzi ją w zwiadzie, planie
 ataku, bitwie i powtórce. Zamki-boty zostają zielone. Osobnej skórki pustyni dla innych władców nie ma.
 
-**4. Zima.** Zamek na pustyni nie ma śniegu na ziemi i budynkach ani padającego śniegu. Reszta motywu zostaje.
+**4. Zima.** Zamek na pustyni nie ma śniegu na ziemi i budynkach ani padającego śniegu. Reszta motywu zostaje:
+ekran startowy, ikona, lampki i chłodniejszy odcień pory dnia. Czy oaza zamarza, jak woda w innych zamkach (ADR 0143),
+rozstrzygnie się przed kodem terenu (#1407).
 
 **5. Perki** (liczby TYMCZASOWE):
 
@@ -40,6 +43,9 @@ ataku, bitwie i powtórce. Zamki-boty zostają zielone. Osobnej skórki pustyni 
 |---|---|---|
 | Saladyn, „Hattin” | oddziały atakujące jego zamek −10 morale na start, także w falach Oblężenia | własna ciężka piechota −10% obrażeń, w ataku i w obronie |
 | Al-Mansur, „Tondibi” | klasa strzelecka w ataku +10% obrażeń | własna konnica −10% obrażeń, w ataku i w obronie |
+
+Czy minus Al-Mansura obejmuje Dragona po zejściu z konia, rozstrzygnie się przed kodem perków (#1408). U Jana liczy się
+tylko jazda w siodle.
 
 **6. Portrety**, po jednym na władcę. Saladyn: hełm owinięty turbanem, krótka ciemna broda, łuskowa zbroja, szafranowy
 płaszcz. Al-Mansur: duży biały turban ze złotą zapinką, siwiejąca broda, biały burnus z zielono-złotym brzegiem.
@@ -69,9 +75,12 @@ darni. Własne kształty (kopuły, łuki, płaskie dachy) ma Saladyn w epokach I
 i złotem. Obrys w kratkach się nie zmienia.
 
 **10. Nazwy budynków** u obu, we wszystkich epokach: Dwór to „Kasba” (EN „Kasbah”), a Kapliczka i Kaplica to „Dom mądrości”
-(EN „House of Wisdom”). Na karcie jest dopisek „(Dwór)” i „(Kaplica)”. Działanie i warunki budowy się nie zmieniają.
+(EN „House of Wisdom”). Na karcie jest dopisek ze zwykłą nazwą: „(Dwór)”, a w epoce I
+„(Kapliczka)”, później „(Kaplica)”. Działanie i warunki budowy się nie zmieniają.
 
-**11. Bez symboli religijnych.** Na budynkach, portretach i dekoracjach nie ma półksiężyców, napisów ani meczetu.
+**11. Bez symboli religijnych.** Na budynkach, portretach i dekoracjach nie ma półksiężyców, krzyży,
+napisów ani meczetu. Dom mądrości nie ma krzyża na szczycie ani cmentarzyka z krzyżami w żadnej epoce, także tam, gdzie
+poza kolorami wygląda jak zwykła Kaplica.
 
 **12. Ostrokół zostaje**, z wyglądem pni palmowych.
 
@@ -79,7 +88,8 @@ i złotem. Obrys w kratkach się nie zmienia.
 produkty, po jednym na władcę. **Ceny są otwarte.** Do czasu ofert z panelu admina gracz ich nie widzi.
 
 **14. Balans.** Próg jak dotąd: najwyżej 5 punktów procentowych wygranych ponad najlepszego władcę sezonowego, osobno
-w ataku i w obronie. Osobno liczą się: Al-Mansur z generałem od kusz (+15%), fale Oblężenia z Saladynem oraz Mieszko
+w ataku i w obronie. Osobno liczą się: Al-Mansur z generałami, którzy wzmacniają strzelców (Mistrz kuszników
++15%, Mistrz łuku +15%, Hetman taboru +20% za Wozem, Pułkownik gwardii +10%), fale Oblężenia z Saladynem oraz Mieszko
 atakujący Saladyna, bo minusy morale się sumują (start 55).
 
 ## Rozważane opcje
@@ -88,7 +98,7 @@ atakujący Saladyna, bo minusy morale się sumują (start 55).
 - **Pustynia z własnymi zasadami** (mniej wody, wolniejszy marsz): odrzucona z tego powodu.
 - **Pustynia jako skórka dla każdego władcy**: odrzucona, teren należy do stylu władcy.
 - **Poza epokami władcy tylko akcenty**, jak u Mieszka i Jana: odrzucone, strzechy, łupek i zielona darń nie pasują do piasku.
-- **Meczet zamiast Kaplicy**: odrzucony, bo palony w bitwie mógłby urazić graczy.
+- **Meczet zamiast Kaplicy**: odrzucony, bo burzony w bitwie mógłby urazić graczy.
 - **Dwa portrety na władcę**: odrzucone, jeden to mniej pracy i prostsze zwroty.
 - **Bez ostrokołu jak u wikingów**: odrzucone, nie ma powodu w stylu ani w balansie.
 
@@ -112,5 +122,5 @@ atakujący Saladyna, bo minusy morale się sumują (start 55).
 - [[Władca i generałowie]]: sekcja „Władcy pustyni (plan)”.
 - [[Widok zamku]]: pustynny teren w warstwie terenu.
 - [[Roadmapa do 1.0]]: trzecia para władców ze stylem.
-- [[Otwarte pytania]]: wpis w „Ustalone”; ceny i trzy nazwy jednostek otwarte.
-- [[ADR/0143-motywy-sezonowe-z-panelu-admina|ADR 0143]]: linia „Zmieniony przez”.
+- [[Otwarte pytania]]: wpis w „Ustalone”; ceny, trzy nazwy jednostek, lód na oazie i Dragon bez konia otwarte.
+- [[ADR/0143-motywy-sezonowe-z-panelu-admina|ADR 0143]] i [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]: linia „Zmieniony przez”.
