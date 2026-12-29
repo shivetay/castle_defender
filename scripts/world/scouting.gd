@@ -49,6 +49,8 @@ class Mission:
 	var remote_id := ""
 	## Zwiad z karty Odwetu (#41): id ataku, który mści; pusty przy zwykłym celu.
 	var revenge_of := ""
+	## Władca celu z jego karty (Target.ruler), dla wyglądu zamku w planie ataku.
+	var ruler := Rulers.DEFAULT
 
 	func is_remote() -> bool:
 		return not remote_id.is_empty()
@@ -79,6 +81,8 @@ class Report:
 	var intel: Dictionary = {}
 	## Id ataku do Odwetu z misji (Mission.revenge_of), żeby Atakuj z okna raportu było Odwetem.
 	var revenge_of := ""
+	## Władca celu z misji (Mission.ruler); w starych raportach domyślny.
+	var ruler := Rulers.DEFAULT
 	## Raport czeka na decyzję gracza (ikona oka przy portrecie, ScoutNotice): Atakuj albo Odrzuć.
 	var unseen := false
 
@@ -89,11 +93,12 @@ class Report:
 	func is_stale(now_ms: int) -> bool:
 		return not target().is_bot and now_ms >= finished_ms + INTEL_MS
 
-	## Cel ataku z raportu: tyle, ile trzeba do startu ataku (bot po numerze, gracz po id, nazwa i Odwet).
+	## Cel ataku z raportu: tyle, ile trzeba do startu ataku (bot po numerze, gracz po id, nazwa, Odwet i władca).
 	func target() -> TargetSearch.Target:
 		var t := TargetSearch.Target.new()
 		t.castle_name = target_name
 		t.revenge_of = revenge_of
+		t.ruler = ruler
 		t.is_bot = target_key.begins_with("bot:")
 		if t.is_bot:
 			t.bot_idx = int(target_key.trim_prefix("bot:"))
@@ -314,6 +319,7 @@ func apply_reports(rows: Array[Dictionary], recruitment: Recruitment, now_ms: in
 			rep.percent = 0
 			rep.intel = {}
 		rep.revenge_of = mission.revenge_of
+		rep.ruler = mission.ruler
 		rep.unseen = true
 		_return_units(recruitment, mission.units, rep.returned)
 		mission = null
@@ -433,7 +439,7 @@ func save_data() -> Dictionary:
 	for r in reports:
 		reps.append({"key": r.target_key, "name": r.target_name, "outcome": r.outcome, "percent": r.percent,
 				"sent": r.sent, "returned": r.returned, "at": r.finished_ms, "region": r.region_seed,
-				"intel": r.intel, "revenge": r.revenge_of, "unseen": r.unseen})
+				"intel": r.intel, "revenge": r.revenge_of, "ruler": r.ruler, "unseen": r.unseen})
 	var d := {"sent": missions_sent, "reports": reps}
 	if mission != null:
 		var units: Array = []
@@ -442,7 +448,7 @@ func save_data() -> Dictionary:
 		d["mission"] = {"key": mission.target_key, "name": mission.target_name, "units": units,
 				"duration": mission.duration, "start_ms": mission.start_ms, "seed": mission.seed_value,
 				"s3": mission.s3, "towers": mission.towers, "level": mission.level, "remote": mission.remote_id,
-				"revenge": mission.revenge_of}
+				"revenge": mission.revenge_of, "ruler": mission.ruler}
 	return d
 
 
@@ -471,6 +477,12 @@ func load_data(d: Dictionary, now_ms: int) -> int:
 	return skipped
 
 
+## Władca celu z zapisu; nieznany albo z zapisu bez tego pola: domyślny.
+static func _ruler_from(d: Dictionary) -> String:
+	var id := str(d.get("ruler", ""))
+	return id if Rulers.is_known(id) else Rulers.DEFAULT
+
+
 static func _report_from(e: Variant) -> Report:
 	if not e is Dictionary:
 		return null
@@ -491,6 +503,7 @@ static func _report_from(e: Variant) -> Report:
 	var intel: Variant = d.get("intel", {})
 	rep.intel = intel as Dictionary if intel is Dictionary else {}
 	rep.revenge_of = str(d.get("revenge", ""))
+	rep.ruler = _ruler_from(d)
 	rep.unseen = bool(d.get("unseen", false))
 	return rep
 
@@ -521,4 +534,5 @@ static func _mission_from(d: Dictionary, now_ms: int) -> Mission:
 	m.level = clampi(int(d.get("level", 1)), 1, Ages.MAX_TOTAL_LEVEL)
 	m.remote_id = str(d.get("remote", ""))
 	m.revenge_of = str(d.get("revenge", ""))
+	m.ruler = _ruler_from(d)
 	return m

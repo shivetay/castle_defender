@@ -19,6 +19,7 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `age_v_building_art.gd` | Budowle epoki V z własnym rysunkiem na każdym poziomie 21–25: Kurtyna ziemna z okładziną (#958, mur od poziomu 21, wał 6 px z darnią i ceglaną okładziną, ADR 0129) |
 | `building_textures.gd` | Cache tekstur budynków, `warm_up()` |
 | `terrain_renderer.gd` | Tekstura terenu z mapy w rampach `Palette.TERRAIN` (#667, ADR 0068): kafelki bazowe przez `blit_rect`, piksele liczone tylko na zboczach, brzegach, mostach i ozdobach; nawierzchnia dróg i most według epoki zamku (`render(map, age)`, ADR 0069: ziemia, żwir, bruk, płyty); `build_grid` to osobna warstwa krzyżyków siatki budowy (tylko w trybie budowy) |
+| `desert_terrain.gd` | Pustynia w zamku Saladyna i Al-Mansura (#1407, ADR 0250): zamienia gotowy zielony teren na piasek z oazą, palmami i krzewami z ramp `Palette.DESERT_*`; tylko czyta mapę |
 | `portrait_art.gd` | Portret władcy w okręgu do HUD-u (#228) |
 | `castle_view.gd` | Widok zamku na mapie; okap przybudówki dochodzi do lica muru (`_add_eaves`, #830) |
 | `ambient_view.gd` | Dym, błyski wody w kolorach `TERRAIN_WATER` (niska częstotliwość) |
