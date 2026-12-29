@@ -138,6 +138,14 @@ static func pick_rects(center_x: float, y: float, count: int) -> Array[Rect2]:
 	return out
 
 
+## Portret z ramkami `rects` pod punktem `p`; -1 poza nimi. Na zakładce wygrywa prawa ramka, bo leży na wierzchu.
+static func pick_index(rects: Array[Rect2], p: Vector2) -> int:
+	for i in range(rects.size() - 1, -1, -1):
+		if rects[i].has_point(p):
+			return i
+	return -1
+
+
 static func buttons_y(view: Vector2) -> float:
 	return Hud.backdrop_rect(view).end.y - BUTTON_SIZE.y - 2
 
@@ -180,10 +188,9 @@ func target_at(p: Vector2, view: Vector2) -> int:
 	if ok_rect(view).has_point(p):
 		return Target.OK
 	if mode == Mode.CHOOSE:
-		var rects := pick_rects(view.x / 2.0, choose_row_y(), choices.size())
-		for i in rects.size():
-			if rects[i].has_point(p):
-				return Target.PICK + i
+		var pick := pick_index(pick_rects(view.x / 2.0, choose_row_y(), choices.size()), p)
+		if pick >= 0:
+			return Target.PICK + pick
 	elif draft_is_open():
 		for i in range(1, order.size()):
 			if up_rect(view, i).has_point(p):
@@ -251,7 +258,12 @@ static func choose_hint(id: String) -> String:
 ## mówi, który portret władcy ma gracz (#1352).
 static func draw_pick(ci: CanvasItem, rects: Array[Rect2], ids: Array[String], chosen: String, pressed: int,
 		treasury: TreasuryNet.State = null) -> void:
-	for i in mini(rects.size(), ids.size()):
+	var order: Array = range(mini(rects.size(), ids.size()))
+	# zaznaczony na wierzchu, bo ramki długiego rzędu nachodzą na siebie
+	if ids.has(chosen) and ids.find(chosen) < order.size():
+		order.erase(ids.find(chosen))
+		order.append(ids.find(chosen))
+	for i: int in order:
 		PixelUi.frame(ci, rects[i], PixelUi.theme_age, ids[i] == chosen or pressed == i)
 		ci.draw_texture(PortraitArt.ruler_texture(ids[i], treasury.variant(ids[i]) if treasury != null else 0),
 				rects[i].position + Vector2(2, 2))

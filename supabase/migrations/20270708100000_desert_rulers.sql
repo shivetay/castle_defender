@@ -48,7 +48,7 @@ as $$
 $$;
 
 comment on table public.entitlements is
-  'Trwałe odblokowania (#60, ADR 0157, ADR 0158, ADR 0116, ADR 0192, ADR 0208, ADR 0238, ADR 0247, ADR 0250): kind i item zawsze z katalogu public.cosmetic_items; ruler to pozycja w private.castle_ruler_ids licząc od 0 (7 Saladyn, 8 Al-Mansur); source league | admin | gold | cash | ruler (dekoracja dana i zabierana razem z władcą). Sezon i zerowanie zamku ich nie ruszają. Pisze tylko serwer.';
+  'Trwałe odblokowania (#60, ADR 0157, ADR 0158, ADR 0116, ADR 0192, ADR 0208, ADR 0238, ADR 0247, ADR 0250): kind portrait_set (item = id zestawu portretu, 0..5 zestawy ligowe, id = liga), portrait_ornament (item = id ozdoby pod portretem), ruler (item = pozycja w private.castle_ruler_ids licząc od 0, np. 7 Saladyn, 8 Al-Mansur) albo player_title (item = id tytułu gracza, 0..5 ligowe, id = liga; 100+ od admina), zawsze z katalogu public.cosmetic_items; source league | admin | gold | cash | ruler (dekoracja dana i zabierana razem z władcą). Sezon i zerowanie zamku ich nie ruszają. Pisze tylko serwer.';
 
 alter table public.castle_rulers
   drop constraint castle_rulers_ruler_check,

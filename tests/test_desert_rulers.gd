@@ -72,6 +72,9 @@ func test_full_row_fits() -> bool:
 		var rects := NewSeasonPanel.pick_rects(VIEW, count)
 		for i in count:
 			assert_true(box.encloses(rects[i]), "%d portretów: %d w panelu" % [count, i])
+			assert_eq(SeasonRulerPanel.pick_index(rects, rects[i].get_center()), i, "%d portretów: dotyk %d" % [count, i])
 			if i > 0:
 				assert_true(rects[i].position.x >= rects[i - 1].end.x - 2, "%d portretów: %d nie zasłania twarzy" % [count, i])
+				assert_eq(SeasonRulerPanel.pick_index(rects, rects[i].position), i, "%d portretów: na zakładce wygrywa prawy" % count)
+	assert_eq(SeasonRulerPanel.pick_index(NewSeasonPanel.pick_rects(VIEW, 3), Vector2.ZERO), -1, "poza rzędem")
 	return true
