@@ -1269,6 +1269,10 @@ static func desert_entry(owned: Array[String]) -> Entry:
 	for id in Rulers.DESERT:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	if owned.has(Rulers.SALADYN):
+		e.body.append(Lang.t("Zamek Saladyna osłabia morale atakujących na start bitwy, także w Oblężeniu."))
+	if owned.has(Rulers.MANSUR):
+		e.body.append(Lang.t("Słabsza konnica Al-Mansura to każda w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije jak zwykle."))
 	e.body.append(Lang.t("Z Saladynem dostajesz okrągłą tarczę oraz łuk i kołczan, a z Al-Mansurem ośmiokątną tarczę i skrzyżowane muszkiety."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))

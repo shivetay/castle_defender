@@ -320,15 +320,13 @@ static func arrow_damage(dmg: int, unit: int, id: String, riding_attack: bool) -
 
 
 ## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id`, w dół: Konung: klasa strzelecka -10%, Jan
-## i Saladyn: ciężka piechota -10%, Mieszko: lekka i ciężka piechota w obronie (`defends`) +10%, Al-Mansur: klasa strzelecka
-## w ataku +10%, a konnica -10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez minusa).
+## i Saladyn: ciężka piechota -10%, Mieszko: lekka i ciężka piechota w obronie (`defends`) +10%, Al-Mansur: konnica -10%,
+## gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez minusa). Premię strzelców Al-Mansura liczy strike_percent.
 static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted: bool) -> int:
 	var percent := 100
 	match UnitTypes.unit_class(unit):
 		RecruitmentConfig.UnitClass.RANGED when id == KONUNG:
 			percent = KONUNG_RANGED_PERCENT
-		RecruitmentConfig.UnitClass.RANGED when id == MANSUR and not defends:
-			percent = MANSUR_RANGED_PERCENT
 		RecruitmentConfig.UnitClass.FAST when id == MANSUR and mounted:
 			percent = MANSUR_CAVALRY_PERCENT
 		RecruitmentConfig.UnitClass.HEAVY when id == JAN:
@@ -339,6 +337,14 @@ static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted
 			percent = MIESZKO_INFANTRY_PERCENT
 	@warning_ignore("integer_division")
 	return dmg * percent / 100
+
+
+## Procent trafienia jednostki `unit` strony z władcą `id`: Al-Mansur, klasa strzelecka w ataku +10%. Bitwa liczy go razem
+## z rozrzutem (Battle._strike), bo osobno +10% znikałoby w zaokrągleniu przy słabych strzałach (łucznik 7).
+static func strike_percent(unit: int, id: String, defends: bool) -> int:
+	if id == MANSUR and not defends and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
+		return MANSUR_RANGED_PERCENT
+	return 100
 
 
 ## Czy władca `id` nie stawia budynku `kind` na poziomie `level`: wiking nie ma ostrokołu, mur dopiero od epoki III.
