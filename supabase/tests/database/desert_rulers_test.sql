@@ -6,7 +6,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(42);
+select plan(43);
 
 create function pg_temp.as_player(p_id uuid) returns void language sql as $$
   select set_config('request.jwt.claims', jsonb_build_object('sub', p_id, 'role', 'authenticated')::text, true)
@@ -47,8 +47,8 @@ create trigger probe before insert on ruler_probe for each row execute function 
 grant insert on ruler_probe to authenticated;
 
 select pg_temp.as_server();
--- A dostanie obu, B nic, F admin
-insert into auth.users (id) values ('00000000-0000-0000-0000-0000001405a1'), ('00000000-0000-0000-0000-0000001405b1'), ('00000000-0000-0000-0000-0000001405f1');
+-- A dostanie obu, B nic, D usunie konto z Saladynem, F admin
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000001405a1'), ('00000000-0000-0000-0000-0000001405b1'), ('00000000-0000-0000-0000-0000001405d1'), ('00000000-0000-0000-0000-0000001405f1');
 
 -- ---- katalog ----
 select results_eq($$select kind, item::int, name_pl, name_en, obtained from public.cosmetic_items
@@ -150,10 +150,13 @@ reset role;
 select pg_temp.as_server();
 
 -- ---- usunięcie konta ----
-select public.cosmetics_grant('00000000-0000-0000-0000-0000001405f1', '00000000-0000-0000-0000-0000001405a1', 'ruler', 7, 'test');
-delete from auth.users where id = '00000000-0000-0000-0000-0000001405a1';
-select is((select count(*)::int from public.castle_rulers where player_id = '00000000-0000-0000-0000-0000001405a1')
-  + (select count(*)::int from public.entitlements where player_id = '00000000-0000-0000-0000-0000001405a1'), 0, 'wybór i odblokowania kasują się z kontem');
+select public.cosmetics_grant('00000000-0000-0000-0000-0000001405f1', '00000000-0000-0000-0000-0000001405d1', 'ruler', 7, 'test');
+select public.ruler_choose('00000000-0000-0000-0000-0000001405d1', 'saladyn');
+select pg_temp.found_castle('00000000-0000-0000-0000-0000001405d1', 'saladyn');
+select is(pg_temp.chosen('00000000-0000-0000-0000-0000001405d1'), 'saladyn', 'D rządzi Saladynem');
+delete from auth.users where id = '00000000-0000-0000-0000-0000001405d1';
+select is((select count(*)::int from public.castle_rulers where player_id = '00000000-0000-0000-0000-0000001405d1')
+  + (select count(*)::int from public.entitlements where player_id = '00000000-0000-0000-0000-0000001405d1'), 0, 'wybór i odblokowania kasują się z kontem');
 
 select * from finish();
 rollback;
