@@ -131,6 +131,8 @@ insert into auth.users (id) values ('00000000-0000-0000-0000-000000108401');
 -- konto sprzed 400 dni: zabudowa i badania z czasu gry
 update public.players set created_at = now() - interval '400 days' where id = '00000000-0000-0000-0000-000000108401';
 
+-- znowu prawdziwy stan: epoka VI zamknięta (wyżej test otworzył ją na chwilę)
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000108401", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data)
