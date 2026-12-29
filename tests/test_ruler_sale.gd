@@ -216,11 +216,14 @@ func test_layout_and_texts_fit() -> bool:
 	for lang: String in ["pl", "en"]:
 		Lang.locale = lang
 		var tabs := ShopPanel.tab_rects(VIEWS[0], true)
-		assert_eq(tabs.size(), T.size(), "sześć zakładek")
+		assert_eq(tabs.size(), T.size(), "wszystkie zakładki")
 		assert_true(tabs[-1].end.x <= ShopPanel.cards_left(VIEWS[0]) + ShopPanel.row_width(), "%s zakładki w rzędzie" % lang)
 		for i in range(1, tabs.size()):
 			assert_true(PixelFont.text_width(Lang.t(ShopPanel.TAB_LABELS[i])) <= int(tabs[i].size.x) - 4, "%s zakładka %d" % [lang, i])
 			assert_true(tabs[i].position.x >= tabs[i - 1].end.x, "zakładki obok siebie")
+		var no_rulers := ShopPanel.tab_rects(VIEWS[0])
+		for i in range(1, no_rulers.size()):
+			assert_true(PixelFont.text_width(Lang.t(ShopPanel.TAB_LABELS[i])) <= int(no_rulers[i].size.x) - 4, "%s bez Władców: zakładka %d" % [lang, i])
 		var side := int(RulerOfferCard.WINDOW.x) - RulerOfferCard.SIDE_X - PixelUi.PANEL_BORDER
 		for ruler: String in Rulers.VIKINGS + [Rulers.MIESZKO, Rulers.JAN]:
 			assert_true(PixelFont.text_width(Rulers.ruler_name(ruler)) <= int(RulerOfferCard.TILE.x) - 6, "nazwa %s" % ruler)

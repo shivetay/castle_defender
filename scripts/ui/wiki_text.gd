@@ -74,6 +74,8 @@ const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje b
 const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny."
 ## Wóz taborowy (#1377, ADR 0245): dołączany do wyprawy zamiast oddziału.
 const ATTACHED_TEXT := "Nie broni zamku i nie idzie jako oddział. Dołączasz go na Składzie wyprawy przyciskami - i +, bez zajmowania miejsca oddziału. Im późniejsza epoka, tym więcej wozów weźmie jedna wyprawa. Po wygranej wszystkie wracają z łupem, a po przegranej wszystkie przepadają."
+## Zakładka Czas (ShopPanel.Tab.TIME) w haśle Targu.
+const TIME_TAB_TEXT := "Skrócenia budowy są w Targu, w zakładce Czas."
 ## Wóz kupca (#268, ADR 0120, push #1013): reguła spoza danych gry w haśle Targu.
 ## Nagrody PvP za reklamę (ADR 0144): ochrona Magazynu i talon na zwiad z Chaty tropicieli.
 const GUARD_AD_TEXT := "Gdy gra pokazuje reklamy, w prawym dolnym rogu karty Magazynu stoi pieczęć: reklama raz na dobę chroni przez %d h %d%% zapasów przed łupem zamiast %d%%. Napastnik tego nie widzi, a w trakcie ochrony karta pokazuje jej czas."
@@ -480,6 +482,7 @@ static func building_body(kind: int) -> PackedStringArray:
 	if kind == BuildingTypes.Kind.FLETCHER:
 		out.append(Lang.t(FIRE_ARROWS_TEXT))
 	if kind == BuildingTypes.Kind.MARKET:
+		out.append(Lang.t(TIME_TAB_TEXT))
 		out.append(Lang.t(MERCHANT_TEXT))
 		out.append(Lang.t(PURCHASE_TEXT))
 	if kind == BuildingTypes.Kind.WATCHTOWER:

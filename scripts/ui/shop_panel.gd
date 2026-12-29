@@ -15,14 +15,15 @@ extends Node2D
 ## przeciągnięciem palca, po całej grupie, więc rysunek zostaje w całych pikselach.
 ## Generał ze sklepu (#599) ma podwójną kartę: portret po prawej, imię z funkcją, premię i przycisk „Kup 150 Zł”; generał,
 ## który już służy, ma przygaszone „Służy”, a oferty z epoki wyższej niż zamek sklep nie pokazuje (ADR 0052).
-## Zakładki kategorii (#860) pod wstęgą „Targ”: Przypięte (pinezka), Surowce, Złoto, Dekoracje i Generałowie. Kategorię
+## Zakładki kategorii (#860) pod wstęgą „Targ”: Przypięte (pinezka), Surowce, Złoto, Czas (skrócenia budowy), Dekoracje i Generałowie. Kategorię
 ## liczy klient z typu oferty, a grupa z panelu admina pokazuje w zakładce tylko pasujące oferty, pod tą samą nazwą.
 ## Pinezka przed nazwą (w lewym górnym rogu karty, a na straganie za półką) przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
 ## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
 ## w tej wizycie przygaszone „Kupione”. Oferta wozu za reklamę (ADR 0174) ma „Obejrzyj” bez licznika doby, a bez reklam
-## (`ads_on`) przygaszone „Niedostępne”. Po odjeździe lista znika.
+## (`ads_on`) przygaszone „Niedostępne”. Trzy oferty stoją w dwóch rzędach: pierwsza na całą szerokość, dwie pod nią
+## (`merchant_rows`). Po odjeździe lista znika.
 ## Kosmetyka (#1069, ADR 0159, ADR 0241) w zakładce Dekoracje ma podzakładki z rodzajami, duży podgląd z ceną po lewej
 ## i kafelki wszystkich elementów po prawej (DecorShop): najpierw za pieniądze, niżej za złoto. Kupiony ma zamiast ceny
 ## „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada się samo). Rodzaj bez elementów nie ma podzakładki.
@@ -32,7 +33,7 @@ extends Node2D
 ## Paczki złota za pieniądze (#894, ADR 0167) są w zakładce Złoto pod darmowymi i za reklamę, bez pinezki, z ceną z Google
 ## na przycisku. Przed zapłatą większe okienko podaje cenę, koniec sezonu i ile złota gracz już w nim kupił. Limit
 ## i blokada wyszarzają przycisk; bez konta Google przycisk prosi o logowanie (`login_requested`).
-## Władcy za pieniądze (#1217) mają szóstą zakładkę Władcy, widoczną tylko, gdy serwer ich sprzedaje: kafelki i okno
+## Władcy za pieniądze (#1217) mają ostatnią zakładkę Władcy, widoczną tylko, gdy serwer ich sprzedaje: kafelki i okno
 ## z osadą (RulerOfferCard). Kafelek otwiera okno także przy posiadanym władcy, a płaci się dopiero przyciskiem w oknie.
 
 signal closed
@@ -59,7 +60,7 @@ enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CON
 		CLOSE = 100, TILE = 200, CARD = 1000, PAY = -100, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT, NO_ADS, WEEK_LIMIT, SEASON_LIMIT, BLOCKED, PAYMENT }
 ## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069), a Władcy (#1217) są tylko w czasie sprzedaży.
-enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS, RULERS }
+enum Tab { PINNED, RESOURCES, GOLD, TIME, DECOR, GENERALS, RULERS }
 
 const TITLE := "Targ"
 const CLAIM_LABEL := "Odbierz"
@@ -75,7 +76,7 @@ const PRICE_LABEL := "%d Zł"
 const CONFIRM_QUESTION := "Kupić za %d Zł?"
 const CONFIRM_BUY_LABEL := "Kup"
 const CONFIRM_CANCEL_LABEL := "Anuluj"
-## Okienko przed reklamą skrócenia z odnowieniem (ADR 0202), gdy budowie zostało mniej niż daje skrócenie.
+## Okienko przed reklamą skrócenia z odnowieniem (ADR 0202) albo z wozu kupca, gdy budowie zostało mniej niż daje skrócenie.
 const WASTE_LEFT := "Do końca budowy: %s"
 const WASTE_LOST := "Reszta skrócenia przepadnie"
 ## Okienko potwierdzenia: CONFIRM_SIZE na środku listy, dwa przyciski CONFIRM_BUTTON z odstępem 4 px.
@@ -107,7 +108,7 @@ const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
 const EMPTY := "Brak ofert, zajrzyj później"
 ## Napisy zakładek w kolejności Tab; Przypięte ma zamiast napisu pinezkę.
-const TAB_LABELS: Array[String] = ["", "Surowce", "Złoto", "Dekoracje", "Generałowie", "Władcy"]
+const TAB_LABELS: Array[String] = ["", "Surowce", "Złoto", "Czas", "Dekoracje", "Generałowie", "Władcy"]
 const EMPTY_TAB := "Brak ofert w tej kategorii"
 const EMPTY_PINNED := "Przypnij ofertę pinezką na karcie"
 const PINS_FULL := "Najwyżej %d przypiętych ofert"
@@ -154,8 +155,8 @@ const PILE_STEPS: Array[int] = [50, 100, 200, 500, 1000]
 const PILE_GOLD_STEPS: Array[int] = [10, 25, 50, 150, 400]
 ## Ikona towaru na półce dla surowca (EconomyConfig.Res, klucz PixelIcons.SHOP_ICON_KEYS).
 const PILE_KEYS: Array[String] = ["log", "stone_block", "grain_sack", "coins"]
-## Oferty czasu: skrócenie budowy i ×2, z klepsydrą.
-const TIME_KINDS: Array[int] = [ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST]
+## Rodzaje ofert z klepsydrą na karcie: skrócenie budowy i ×2 (szerzej niż zakładka Czas).
+const HOURGLASS_KINDS: Array[int] = [ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST]
 ## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
 const CLOSE_SIZE := Vector2(76, 14)
@@ -288,7 +289,7 @@ func set_merchant(visit: ShopNet.Visit, ok: bool) -> void:
 	queue_redraw()
 
 
-## Oferty w kolejności serwera, najpierw te za reklamę (rząd wozu kupca).
+## Oferty w kolejności serwera, najpierw te za reklamę (wóz kupca).
 static func ads_first(offers: Array[ShopNet.Offer]) -> Array[ShopNet.Offer]:
 	var out := offers.filter(func(o: ShopNet.Offer) -> bool: return o.ad)
 	out.append_array(offers.filter(func(o: ShopNet.Offer) -> bool: return not o.ad))
@@ -382,8 +383,30 @@ func pay_offers() -> Array[ShopNet.Offer]:
 ## Grupy na liście aktywnej zakładki; wóz kupca bez zakładek, a po odjeździe pusty.
 func shown_groups() -> Array[ShopNet.Group]:
 	if merchant:
-		return groups if not departed(_now_ms()) else [] as Array[ShopNet.Group]
+		if departed(_now_ms()):
+			return []
+		return merchant_rows(groups)
 	return spent_below(tab_groups(all_groups(), tab, pins), _spent_ads)
+
+
+## Rzędy wozu kupca: przy trzech ofertach pierwsza sama w rzędzie, a dwie następne pod nią, w rzędzie bez nazwy (bez wstęgi).
+static func merchant_rows(list: Array[ShopNet.Group]) -> Array[ShopNet.Group]:
+	var out: Array[ShopNet.Group] = []
+	for g in list:
+		if g.offers.size() < ShopNet.MAX_OFFERS:
+			out.append(g)
+			continue
+		var top := ShopNet.Group.new()
+		top.id = g.id
+		top.name = g.name
+		top.icon = g.icon
+		top.offers = g.offers.slice(0, 1)
+		var below := ShopNet.Group.new()
+		below.id = g.id
+		below.offers = g.offers.slice(1)
+		out.append(top)
+		out.append(below)
+	return out
 
 
 ## Id ofert Targu za reklamę bez wolnego limitu doby (oferty albo łącznego) albo w trakcie odnowienia. Katalog z poprzedniej doby niczego nie
@@ -428,8 +451,8 @@ func empty_text() -> String:
 	return Lang.t(EMPTY_PINNED) if tab == Tab.PINNED else Lang.t(EMPTY_TAB)
 
 
-## Zakładka oferty (#860) z jej typu: władca, generał ze sklepu, kosmetyka w Dekoracjach, złoto, a reszta (surowce, wóz,
-## skrócenie, ×2) to Surowce.
+## Zakładka oferty (#860) z jej typu: władca, generał ze sklepu, kosmetyka w Dekoracjach, złoto, skrócenie budowy
+## w Czasie, a reszta (surowce, pakiet, ×2) to Surowce.
 static func category(o: ShopNet.Offer) -> int:
 	if not o.ruler.is_empty():
 		return Tab.RULERS
@@ -437,6 +460,8 @@ static func category(o: ShopNet.Offer) -> int:
 		return Tab.GENERALS
 	if o.kind == ShopNet.Kind.COSMETIC:
 		return Tab.DECOR
+	if o.kind == ShopNet.Kind.BUILD or o.kind == ShopNet.Kind.BUILD_PERCENT:
+		return Tab.TIME
 	if o.kind == ShopNet.Kind.RESOURCE and o.resource == EconomyConfig.Res.GOLD:
 		return Tab.GOLD
 	return Tab.RESOURCES
@@ -1004,27 +1029,15 @@ static func pin_rect(card: Rect2, general: bool = false) -> Rect2:
 	return Rect2(icon + Vector2(1 - CARD_PAD, -4), Vector2(PIN_HIT, PIN_HIT))
 
 
-## Zakładki (#860) w szerokości rzędu kart: wąska Przypięte z pinezką, a za nią cztery kategorie równej szerokości.
-## Z zakładką Władcy (`rulers`, #1217) równe są za wąskie, więc każda ma szerokość napisu i równy zapas.
+## Zakładki (#860) w szerokości rzędu kart: wąska Przypięte z pinezką, a za nią kategorie, każda na szerokość napisu
+## i równy zapas. Zakładka Władcy tylko z `rulers` (#1217).
 static func tab_rects(view: Vector2, rulers: bool = false) -> Array[Rect2]:
-	var left := cards_left(view)
-	if rulers:
-		return _tab_rects_by_text(left)
-	var n := Tab.size() - 2
-	var w := floorf((row_width() - PIN_TAB_W - n * TAB_GAP) / n)
-	var out: Array[Rect2] = [Rect2(left, TAB_Y, PIN_TAB_W, TAB_H)]
-	for i in n:
-		out.append(Rect2(left + PIN_TAB_W + TAB_GAP + i * (w + TAB_GAP), TAB_Y, w, TAB_H))
-	return out
-
-
-static func _tab_rects_by_text(left: float) -> Array[Rect2]:
-	var out: Array[Rect2] = [Rect2(left, TAB_Y, PIN_TAB_W, TAB_H)]
-	var n := Tab.size() - 1
+	var out: Array[Rect2] = [Rect2(cards_left(view), TAB_Y, PIN_TAB_W, TAB_H)]
+	var n := Tab.size() - (1 if rulers else 2)
 	var room := int(row_width()) - PIN_TAB_W - n * TAB_GAP
-	for i in range(1, Tab.size()):
+	for i in range(1, n + 1):
 		room -= PixelFont.text_width(Lang.t(TAB_LABELS[i]))
-	for i in range(1, Tab.size()):
+	for i in range(1, n + 1):
 		@warning_ignore("integer_division")
 		var w := PixelFont.text_width(Lang.t(TAB_LABELS[i])) + room / n
 		out.append(Rect2(out[i - 1].end.x + TAB_GAP, TAB_Y, w, TAB_H))
@@ -1362,6 +1375,9 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	if confirm_offer != 0 and departed(_now_ms()):
+		confirm_offer = 0  # wóz odjechał przy otwartym okienku
+		queue_redraw()
 	# odliczanie zmienia się co minutę; odświeżenie co sekundę wystarcza
 	_tick_left -= delta
 	if _tick_left <= 0.0 or _tiles_waiting:
@@ -1439,10 +1455,11 @@ static func confirm_lines(o: ShopNet.Offer) -> PackedStringArray:
 	return PackedStringArray([o.name, Lang.t(CONFIRM_QUESTION) % o.price_gold])
 
 
-## Ile minut skrócenia przepadnie, gdy budowie zostało `left_ms` (ADR 0202): tylko oferta za reklamę z odnowieniem,
-## bo z nią gracz czeka długo na następną szansę. 0: nic nie przepada albo zwykła oferta.
+## Ile minut skrócenia przepadnie, gdy budowie zostało `left_ms` (ADR 0202): tylko oferta za reklamę z odnowieniem
+## albo z wozu kupca (`daily_limit` 0, raz na wizytę), bo z nią gracz czeka długo na następną szansę. 0: nic nie przepada albo zwykła oferta.
 static func wasted_ms(o: ShopNet.Offer, left_ms: int) -> int:
-	if not o.ad or o.cooldown_minutes <= 0 or o.kind != ShopNet.Kind.BUILD:
+	var rare := o.cooldown_minutes > 0 or o.daily_limit == 0
+	if not o.ad or not rare or o.kind != ShopNet.Kind.BUILD:
 		return 0
 	return maxi(0, o.build_minutes * 60 * 1000 - maxi(0, left_ms))
 
@@ -1551,7 +1568,8 @@ func _draw_groups(view: Vector2) -> void:
 			if rects[i].size.x <= 0:
 				continue
 			_draw_card(rects[i], o, offer_state(o, now), now)
-		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
+		if not g.name.is_empty():
+			PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
 		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)
@@ -1604,7 +1622,7 @@ func _draw_compact(r: Rect2, o: ShopNet.Offer) -> void:
 		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)  # ikona z panelu admina (#673) zamiast ikony typu
 	elif o.kind == ShopNet.Kind.BUNDLE:
 		PixelIcons.draw_wagon(self, corner)
-	elif o.kind in TIME_KINDS:
+	elif o.kind in HOURGLASS_KINDS:
 		PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
 	_draw_offer_text(o, r.position + Vector2(name_left(), NAME_Y), r.position + Vector2(CARD_PAD, AMOUNT_Y), name_width(o), CARD_TEXT_W)
 
@@ -1621,7 +1639,7 @@ func _draw_stall(r: Rect2, o: ShopNet.Offer, pinned: bool) -> void:
 	var indent := PIN_W if pinned else 0
 	var row := text.position + Vector2(0, AMOUNT_Y - NAME_Y)
 	var row_w := int(text.size.x)
-	if o.kind in TIME_KINDS:
+	if o.kind in HOURGLASS_KINDS:
 		PixelIcons.draw_menu(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.MENU_SIZE)), HOURGLASS_ICON)
 		row.x += PixelIcons.MENU_SIZE + 2
 		row_w -= PixelIcons.MENU_SIZE + 2
@@ -1630,7 +1648,7 @@ func _draw_stall(r: Rect2, o: ShopNet.Offer, pinned: bool) -> void:
 
 ## Nazwa i wiersz z ilością. Pakiet w dwóch wierszach zajmuje też miejsce nazwy.
 func _draw_offer_text(o: ShopNet.Offer, name_at: Vector2, row: Vector2, name_w: int, row_w: int) -> void:
-	if o.kind != ShopNet.Kind.BUNDLE and not o.kind in TIME_KINDS:
+	if o.kind != ShopNet.Kind.BUNDLE and not o.kind in HOURGLASS_KINDS:
 		PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_w), Palette.INK)
 		PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
 		PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
