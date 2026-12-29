@@ -155,8 +155,8 @@ const PILE_STEPS: Array[int] = [50, 100, 200, 500, 1000]
 const PILE_GOLD_STEPS: Array[int] = [10, 25, 50, 150, 400]
 ## Ikona towaru na półce dla surowca (EconomyConfig.Res, klucz PixelIcons.SHOP_ICON_KEYS).
 const PILE_KEYS: Array[String] = ["log", "stone_block", "grain_sack", "coins"]
-## Oferty czasu: skrócenie budowy i ×2, z klepsydrą.
-const TIME_KINDS: Array[int] = [ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST]
+## Rodzaje ofert z klepsydrą na karcie: skrócenie budowy i ×2 (szerzej niż zakładka Czas).
+const HOURGLASS_KINDS: Array[int] = [ShopNet.Kind.BUILD, ShopNet.Kind.BUILD_PERCENT, ShopNet.Kind.BOOST]
 ## Przycisk na karcie: 86×12 px, ponad minimum 12×12 z CLAUDE.md.
 const BUTTON_H := 12
 const CLOSE_SIZE := Vector2(76, 14)
@@ -1617,7 +1617,7 @@ func _draw_compact(r: Rect2, o: ShopNet.Offer) -> void:
 		PixelIcons.draw_shop(self, shop_icon_pos(r), o.icon)  # ikona z panelu admina (#673) zamiast ikony typu
 	elif o.kind == ShopNet.Kind.BUNDLE:
 		PixelIcons.draw_wagon(self, corner)
-	elif o.kind in TIME_KINDS:
+	elif o.kind in HOURGLASS_KINDS:
 		PixelIcons.draw_menu(self, corner, HOURGLASS_ICON)
 	_draw_offer_text(o, r.position + Vector2(name_left(), NAME_Y), r.position + Vector2(CARD_PAD, AMOUNT_Y), name_width(o), CARD_TEXT_W)
 
@@ -1634,7 +1634,7 @@ func _draw_stall(r: Rect2, o: ShopNet.Offer, pinned: bool) -> void:
 	var indent := PIN_W if pinned else 0
 	var row := text.position + Vector2(0, AMOUNT_Y - NAME_Y)
 	var row_w := int(text.size.x)
-	if o.kind in TIME_KINDS:
+	if o.kind in HOURGLASS_KINDS:
 		PixelIcons.draw_menu(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.MENU_SIZE)), HOURGLASS_ICON)
 		row.x += PixelIcons.MENU_SIZE + 2
 		row_w -= PixelIcons.MENU_SIZE + 2
@@ -1643,7 +1643,7 @@ func _draw_stall(r: Rect2, o: ShopNet.Offer, pinned: bool) -> void:
 
 ## Nazwa i wiersz z ilością. Pakiet w dwóch wierszach zajmuje też miejsce nazwy.
 func _draw_offer_text(o: ShopNet.Offer, name_at: Vector2, row: Vector2, name_w: int, row_w: int) -> void:
-	if o.kind != ShopNet.Kind.BUNDLE and not o.kind in TIME_KINDS:
+	if o.kind != ShopNet.Kind.BUNDLE and not o.kind in HOURGLASS_KINDS:
 		PixelFont.draw_text(self, name_at, PixelFont._fit(o.name, name_w), Palette.INK)
 		PixelIcons.draw_resource(self, row + Vector2(0, PixelFont.icon_top(PixelIcons.RES_SIZE)), o.resource)
 		PixelFont.draw_text(self, row + Vector2(PixelIcons.RES_SIZE + 2, 0), "+%d" % o.amount, Palette.THATCH[2])
