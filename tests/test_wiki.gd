@@ -584,6 +584,9 @@ func test_class_entries() -> bool:
 	var manor := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.MANOR)))
 	assert_true(manor.contains("dwie rzeczy naraz") and manor.contains("zostało więcej czasu"), "Drugi plac budowy w haśle Dworu (#1250)")
 	assert_true(manor.contains("dwa badania naraz") and manor.contains("nie czekają w kolejce"), "Kwatermistrzostwo w haśle Dworu (#1253)")
+	var market := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.MARKET)))
+	assert_true(market.contains("Skrócenia budowy") and market.contains("w zakładce " + ShopPanel.TAB_LABELS[ShopPanel.Tab.TIME]),
+			"zakładka Czas w haśle Targu")
 	var staff := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.HEADQUARTERS)))
 	assert_true(staff.contains("Szkoli: Dobosz, Minier, Pontonier") and staff.contains("bada Specjalne"), "hasło Sztabu (#1086, #1090)")
 	var tavern := _text(_find(WikiText.building_entries(), BuildingLook.own_full_name(BuildingTypes.Kind.TAVERN)))

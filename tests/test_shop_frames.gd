@@ -119,7 +119,7 @@ func test_pile_icons() -> bool:
 	var mix := ShopPanel.pile_icons(o)
 	assert_eq(mix.size(), 6, "pakiet wypełnia półkę")
 	assert_true(mix.has(8) and mix.has(9) and mix.has(0) and not mix.has(2), "po trochu z każdego surowca pakietu")
-	for kind: int in ShopPanel.TIME_KINDS:
+	for kind: int in ShopPanel.HOURGLASS_KINDS:
 		o.kind = kind
 		o.resource = -1
 		assert_eq(ShopPanel.pile_icons(o).size(), 3, "oferta czasu %d" % kind)

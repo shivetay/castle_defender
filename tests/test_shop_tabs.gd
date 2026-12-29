@@ -196,6 +196,7 @@ func test_panel_tabs_and_pins() -> bool:
 	assert_eq(_ids(panel.shown_groups()), [[1, [11]]], "lista Złota")
 	panel.activate(ShopPanel.Target.TAB + T.TIME)
 	assert_eq(_ids(panel.shown_groups()), [[3, [30]]], "lista Czasu")
+	panel.activate(ShopPanel.Target.TAB + T.GOLD)
 	panel.activate(ShopPanel.pin_target(11))
 	assert_eq(panel.pins, [11] as Array[int], "przypięte")
 	assert_eq(saved, [[11]], "zapis pinów")
