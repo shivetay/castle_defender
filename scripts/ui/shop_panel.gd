@@ -383,7 +383,9 @@ func pay_offers() -> Array[ShopNet.Offer]:
 ## Grupy na liście aktywnej zakładki; wóz kupca bez zakładek, a po odjeździe pusty.
 func shown_groups() -> Array[ShopNet.Group]:
 	if merchant:
-		return merchant_rows(groups) if not departed(_now_ms()) else [] as Array[ShopNet.Group]
+		if departed(_now_ms()):
+			return []
+		return merchant_rows(groups)
 	return spent_below(tab_groups(all_groups(), tab, pins), _spent_ads)
 
 
@@ -1373,6 +1375,9 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	if confirm_offer != 0 and departed(_now_ms()):
+		confirm_offer = 0  # wóz odjechał przy otwartym okienku
+		queue_redraw()
 	# odliczanie zmienia się co minutę; odświeżenie co sekundę wystarcza
 	_tick_left -= delta
 	if _tick_left <= 0.0 or _tiles_waiting:

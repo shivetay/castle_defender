@@ -460,6 +460,13 @@ select public.client_version_policy();
 
 ---
 
+## 9. Wydanie ze skróceniami budowy w wozie kupca
+
+Gdy nowa wersja jest już w Google Play: panel admina → Wóz → zamiast obecnych ofert trzy skrócenia budowy
+za reklamę, w tej kolejności: 120, 60 i 30 min (pierwsza ma cały rząd). Starsza gra pokaże je w jednym rzędzie.
+
+---
+
 ## Rollback
 
 **Gdzie:** podane w każdym wierszu: Play Console (przeglądarka), VPS (SSH) albo SQL Editor (przeglądarka).

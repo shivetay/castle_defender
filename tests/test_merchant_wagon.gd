@@ -149,6 +149,8 @@ func test_three_offers_in_two_rows() -> bool:
 		assert_eq(panel.target_at(ShopPanel.button_rect(small[i]).get_center(), view), ShopPanel.Target.CARD + 2 + i, "przycisk %d" % (i + 2))
 	panel.set_merchant(ShopNet.parse_merchant([_row(1, 1), _row(2, 2)], ShopPanel._now_ms()), true)
 	assert_eq(panel.shown_groups().size(), 1, "dwie oferty: jeden rząd")
+	panel.set_merchant(ShopNet.parse_merchant([_row(1, 1)], ShopPanel._now_ms()), true)
+	assert_eq(panel.shown_groups().size(), 1, "jedna oferta: jeden rząd")
 	panel.free()
 	return true
 
@@ -172,8 +174,23 @@ func test_build_ad_warns_about_waste() -> bool:
 	panel.queue.orders.append(order)
 	panel.activate(ShopPanel.Target.CARD + 1)
 	assert_true(panel.confirm_offer == 1 and asked.is_empty(), "najpierw okienko")
+	panel.activate(ShopPanel.Target.CONFIRM_CANCEL)
+	assert_true(panel.confirm_offer == 0 and asked.is_empty(), "Anuluj: bez reklamy")
+	panel.activate(ShopPanel.Target.CARD + 1)
 	panel.activate(ShopPanel.Target.CONFIRM_BUY)
 	assert_eq(asked, [1], "reklama po zgodzie")
+	panel.ad_failed("not_watched")
+	order.duration_ms = 3 * HOUR
+	panel.activate(ShopPanel.Target.CARD + 1)
+	assert_true(panel.confirm_offer == 0 and asked == [1, 1], "czasu wystarcza: reklama bez okienka")
+	panel.ad_failed("not_watched")
+	order.duration_ms = HOUR / 3
+	panel.activate(ShopPanel.Target.CARD + 1)
+	panel.leaves_at_ms = ShopPanel._now_ms() - 1
+	panel._process(0.0)
+	assert_eq(panel.confirm_offer, 0, "odjazd wozu zamyka okienko")
+	panel.activate(ShopPanel.Target.CARD + 1)
+	assert_eq(asked.size(), 2, "po odjeździe bez reklamy")
 	panel.free()
 	return true
 
