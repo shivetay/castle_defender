@@ -59,6 +59,7 @@ func test_new_castle_screen() -> bool:
 		Lang.locale = locale
 		for id in Rulers.DESERT:
 			assert_true(PixelFont.text_width(Rulers.ruler_name(id)) <= NewSeasonPanel.text_width(), "%s: nazwa %s" % [locale, id])
+			assert_true(PixelFont.text_width(Rulers.perk_text(id)) <= NewSeasonPanel.text_width(), "%s: perk %s" % [locale, id])
 	Lang.locale = "en"
 	assert_eq(Rulers.ruler_name(Rulers.SALADYN), "Saladin", "nazwa po angielsku")
 	Lang.locale = was
@@ -148,9 +149,13 @@ func test_decorations() -> bool:
 		for pair: Array in [[ShopNet.COSMETIC_SET, set_id], [ShopNet.COSMETIC_ORNAMENT, ornament]]:
 			assert_true(not ShopNet.cosmetic_into(ShopNet.Offer.new(), {"cosmetic_kind": pair[0], "cosmetic_item": pair[1]}),
 					"%s %d nie jest towarem" % pair)
-		for locale: String in ["pl", "en"]:
-			Lang.locale = locale
-			assert_eq(RulerLook.set_title(set_id), Lang.t(DesertLooks.SET_NAMES[i]), "nazwa zestawu")
-			assert_eq(RulerLook.ornament_title(ornament), Lang.t(DesertLooks.ORNAMENT_NAMES[i]), "nazwa ozdoby")
+		Lang.locale = "pl"
+		assert_eq(RulerLook.set_title(set_id), DesertLooks.SET_NAMES[i], "nazwa zestawu")
+		assert_eq(RulerLook.ornament_title(ornament), DesertLooks.ORNAMENT_NAMES[i], "nazwa ozdoby")
+		Lang.locale = "en"
+		assert_true(sql.contains("'%s', '%s', '{ruler}')" % [DesertLooks.SET_NAMES[i], RulerLook.set_title(set_id).replace("'", "''")]),
+				"angielska nazwa zestawu jak na serwerze")
+		assert_true(sql.contains("'%s', '%s', '{ruler}')" % [DesertLooks.ORNAMENT_NAMES[i], RulerLook.ornament_title(ornament).replace("'", "''")]),
+				"angielska nazwa ozdoby jak na serwerze")
 	Lang.locale = was
 	return true
