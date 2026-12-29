@@ -93,6 +93,25 @@ func _ready() -> void:
 	add_child(_lights)
 
 
+## Rysuje teren celu, gdy zmieniła się jego epoka albo pustynia (#1407).
+func _refresh_terrain() -> void:
+	var desert := Rulers.is_desert(bot.grid.ruler)
+	if _terrain_age == terrain_age(bot) and _terrain_desert == desert:
+		return
+	_terrain_age = terrain_age(bot)
+	_terrain_desert = desert
+	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(bot.grid.terrain, _terrain_age,
+			GameTheme.current.has(GameTheme.Part.TERRAIN), desert))
+
+
+## Start bitwy: prawdziwy zamek `target` zamiast odsłoniętego zwiadem, bez mgły. Teren i kratki są te same, więc cele i trasy
+## planu zostają, ale władca z serwera może zmienić trawę w pustynię.
+func reveal(target: BotCastle) -> void:
+	bot = target
+	intel = ScoutIntel.new()
+	_refresh_terrain()
+
+
 ## Otwiera plan dla zamku `target` i oddziałów `army` w falach `army_waves` (AttackPlan.wave_list), na 1. fali. Rozkazy
 ## dopasowuje fit_plan.
 func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: Array[int], current_age: int,
@@ -102,13 +121,10 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: A
 	banner = banner_league
 	pennant = pennant_league
 	castle_flag = flag
-	var desert := Rulers.is_desert(target.grid.ruler)
-	if bot != target or _terrain_age != terrain_age(target) or _terrain_desert != desert:
-		_terrain_age = terrain_age(target)
-		_terrain_desert = desert
-		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age,
-				GameTheme.current.has(GameTheme.Part.TERRAIN), desert))
+	if bot != target:
+		_terrain_age = -1
 	bot = target
+	_refresh_terrain()
 	_render_fog()
 	states = {}
 	plan = attack_plan

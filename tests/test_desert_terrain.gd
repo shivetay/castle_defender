@@ -1,6 +1,6 @@
 extends TestCase
 ## Pustynia w zamku Saladyna i Al-Mansura (#1407, ADR 0250): deterministyczny obraz z palety pustyni, zielony teren innych
-## bez zmian, zimą bez śniegu i lodu, a układ mapy taki sam jak na trawie.
+## bez zmian, zimą bez śniegu i lodu, a mapa taka sama jak na trawie.
 
 const SEED := 42
 ## Suma kontrolna zielonego terenu z seeda SEED w epokach I i III, policzona przed dodaniem pustyni.
@@ -51,7 +51,7 @@ func test_no_snow_or_ice_in_winter() -> bool:
 	return true
 
 
-## Woda, drogi i mosty stoją tam, gdzie na zielonym terenie, a rośliny tylko na piasku i w obu odmianach.
+## Woda stoi tam, gdzie na zielonym terenie, a rośliny tylko na piasku i w obu odmianach.
 func test_layout_and_plants() -> bool:
 	var map := TerrainMap.generate(SEED)
 	var img := TerrainRenderer.render(map, 0, false, true)
@@ -67,4 +67,39 @@ func test_layout_and_plants() -> bool:
 			if map.get_tile(c) != TerrainMap.Tile.GRASS:
 				assert_eq(plant, DesertTerrain.Plant.NONE, "%s: roślina poza piaskiem" % c)
 	assert_true(count[DesertTerrain.Plant.PALM] > 20 and count[DesertTerrain.Plant.SHRUB] > 20, "palmy i krzewy")
+	return true
+
+
+## Rysowanie pustyni tylko czyta mapę, więc bitwa i budowa mają te same kratki.
+func test_map_is_untouched() -> bool:
+	var map := TerrainMap.generate(SEED)
+	var tiles := func() -> Array:
+		var out: Array = []
+		for y in map.size:
+			for x in map.size:
+				out.append([map.get_tile(Vector2i(x, y)), map.get_height(Vector2i(x, y))])
+		return out
+	var before: Array = tiles.call()
+	TerrainRenderer.render(map, 0, false, true)
+	assert_eq(tiles.call(), before, "kratki i wysokości bez zmian")
+	return true
+
+
+## Plan ataku: pustynia tylko u władcy pustyni, a gdy władcę podaje dopiero start bitwy, teren rysuje się od nowa.
+func test_attack_planner_terrain() -> bool:
+	var planner := AttackPlanner.new()
+	var army: Array = [[UnitTypes.Unit.AXE_WARRIOR, 5]]
+	var seen := BotRoster.generate(0)
+	planner.open(seen, AttackPlan.new(), army, [1] as Array[int], 0)
+	assert_true(not planner._terrain_desert, "zwykły władca na trawie")
+	var grass := planner._terrain_tex
+	planner.reveal(BotRoster.generate(0))
+	assert_true(planner._terrain_tex == grass, "bez zmiany władcy ten sam obraz")
+	var real := BotRoster.generate(0)
+	real.grid.ruler = Rulers.SALADYN
+	planner.reveal(real)
+	assert_true(planner._terrain_desert and planner._terrain_tex != grass, "bitwa na pustyni")
+	planner.open(real, AttackPlan.new(), army, [1] as Array[int], 0)
+	assert_true(planner._terrain_desert, "plan na pustyni")
+	planner.free()
 	return true
