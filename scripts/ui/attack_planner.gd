@@ -56,8 +56,9 @@ var textures: BuildingTextures
 ## Strzałki planu; w trakcie bitwy schowane, żeby nie zasłaniały walki.
 var show_plan := true
 var _terrain_tex: ImageTexture
-## Epoka, w której narysowano _terrain_tex (drogi i most celu, #667).
+## Epoka, w której narysowano _terrain_tex (drogi i most celu, #667), i czy na pustyni (#1407).
 var _terrain_age := -1
+var _terrain_desert := false
 ## Stan zniszczeń budynków celu w trwającej bitwie (BattleView.states_of); poza bitwą pusty.
 var states: Dictionary = {}
 ## Podgląd przeciąganego końca strzałki (kratka); NO_TARGET = bez przeciągania.
@@ -92,6 +93,25 @@ func _ready() -> void:
 	add_child(_lights)
 
 
+## Rysuje teren celu, gdy zmieniła się jego epoka albo pustynia (#1407).
+func _refresh_terrain() -> void:
+	var desert := Rulers.is_desert(bot.grid.ruler)
+	if _terrain_age == terrain_age(bot) and _terrain_desert == desert:
+		return
+	_terrain_age = terrain_age(bot)
+	_terrain_desert = desert
+	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(bot.grid.terrain, _terrain_age,
+			GameTheme.current.has(GameTheme.Part.TERRAIN), desert))
+
+
+## Start bitwy: prawdziwy zamek `target` zamiast odsłoniętego zwiadem, bez mgły. Teren i kratki są te same, więc cele i trasy
+## planu zostają, ale władca z serwera może zmienić trawę w pustynię.
+func reveal(target: BotCastle) -> void:
+	bot = target
+	intel = ScoutIntel.new()
+	_refresh_terrain()
+
+
 ## Otwiera plan dla zamku `target` i oddziałów `army` w falach `army_waves` (AttackPlan.wave_list), na 1. fali. Rozkazy
 ## dopasowuje fit_plan.
 func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: Array[int], current_age: int,
@@ -101,11 +121,10 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: A
 	banner = banner_league
 	pennant = pennant_league
 	castle_flag = flag
-	if bot != target or _terrain_age != terrain_age(target):
-		_terrain_age = terrain_age(target)
-		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age,
-				GameTheme.current.has(GameTheme.Part.TERRAIN)))
+	if bot != target:
+		_terrain_age = -1
 	bot = target
+	_refresh_terrain()
 	_render_fog()
 	states = {}
 	plan = attack_plan
@@ -787,7 +806,8 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	if hold != AttackPlan.NO_TARGET:
 		if o.squad == selected:
 			# zasięg wybranego oddziału z postoju (#730), pod obszarem postoju
-			PlanMarks.reach(self, hold_reach(hold, unit, research, bot.grid.terrain.size), Palette.SIDE_ATTACKER)
+			PlanMarks.reach(self, hold_reach(hold, unit, research, bot.grid.terrain.size), Palette.SIDE_ATTACKER,
+					PlanMarks.is_light(bot.grid))
 		# Ostrzał (#314): obszar postoju łuczników, jasna zieleń
 		PlanMarks.zone(self, hold_rect(hold, bot.grid.terrain.size), Palette.VALID, 0.35 * col.a)
 		if cells.size() < 2:

@@ -14,11 +14,13 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `mvp_building_art.gd` / `age_ii_building_art.gd` | Budynki MVP z #35 (od #667 w stylu ADR 0067: rampy `BUILDING`, trawa z `TERRAIN_GRASS`, podwórze przy studni i kamieniołomie) i budynki epoki II z #102 (Młyn, #388, Kaplica, #391); od ADR 0071 Targ, Młyn i Kaplica w rampach epok |
 | `age_iii_building_art.gd` | Kamienne budowle epoki III (#103) oraz Węglarz, Kopalnia rudy (#462), Kuźnia (#463), Płatnerz (#464), Warsztat kuszniczy (#465), Fosa wodna (#446) i Baszta okrągła (#444); od ADR 0071 w kamieniu i dachu epoki, z rekwizytami wytwórców |
 | `viking_building_art.gd` | Budynki zamku wikinga (ADR 0192): w epokach I–III długie domy i dachy (#1215), w IV–VI akcenty na zwykłych budynkach (#1216), tarcze na murach; ten sam układ ma Mieszko I (#1355); styl bierze `BuildingTextures.styled(ruler)` |
+| `desert_building_art.gd` | Budynki Saladyna i Al-Mansura (#1410, ADR 0250): płaskie dachy domów, zamiana kolorów gotowego obrazu na pustynne (`paint`), Kasba, Donżon i brama w epokach władcy (I–III, IV–VI) oraz Dom mądrości w każdej |
 | `polish_building_art.gd` | Własne rysunki Dworu i Kapliczki polskich władców (ADR 0238): Mieszka I w epokach I–III (#1355, Palatium) i Jana III w IV–VI (#1356, Pałac) |
 | `age_iv_building_art.gd` | Budowle epoki IV z własnym rysunkiem na każdym poziomie 16–20: Rusznikarnia (#620, od ADR 0071 z hakownicami pod łupkiem), Prochownia (#616, kamienna komora z beczkami i znakiem ostrzegawczym), Saletrzarnia (#643, warzelnia z pryzmami ziemi i kotłem) |
 | `age_v_building_art.gd` | Budowle epoki V z własnym rysunkiem na każdym poziomie 21–25: Kurtyna ziemna z okładziną (#958, mur od poziomu 21, wał 6 px z darnią i ceglaną okładziną, ADR 0129) |
 | `building_textures.gd` | Cache tekstur budynków, `warm_up()` |
 | `terrain_renderer.gd` | Tekstura terenu z mapy w rampach `Palette.TERRAIN` (#667, ADR 0068): kafelki bazowe przez `blit_rect`, piksele liczone tylko na zboczach, brzegach, mostach i ozdobach; nawierzchnia dróg i most według epoki zamku (`render(map, age)`, ADR 0069: ziemia, żwir, bruk, płyty); `build_grid` to osobna warstwa krzyżyków siatki budowy (tylko w trybie budowy) |
+| `desert_terrain.gd` | Pustynia w zamku Saladyna i Al-Mansura (#1407, ADR 0250): zamienia gotowy zielony teren na piasek z oazą, palmami i krzewami z ramp `Palette.DESERT_*`; tylko czyta mapę |
 | `portrait_art.gd` | Portret władcy w okręgu do HUD-u (#228) |
 | `castle_view.gd` | Widok zamku na mapie; okap przybudówki dochodzi do lica muru (`_add_eaves`, #830) |
 | `ambient_view.gd` | Dym, błyski wody w kolorach `TERRAIN_WATER` (niska częstotliwość) |

@@ -48,9 +48,9 @@ var herald := false
 var wagon := false
 ## Pochodnie nocą (#850): main gasi je na mapie celu ataku (plan, powtórka), bo tam nie ma pory dnia.
 var torches_shown := true
-## Motyw zimy (#729, ADR 0143): woda skuta lodem (bez błysków) i chłodniejsza pora dnia.
+## Motyw zimy (#729, ADR 0143): woda skuta lodem (bez błysków; na pustyni nie zamarza, #1407) i chłodniejsza pora dnia.
 var winter := false
-## Padający śnieg nad widokiem zamku (#729): warstwa ekranu pod HUD-em; ustawia main.gd z motywu.
+## Padający śnieg nad widokiem zamku (#729): warstwa ekranu pod HUD-em; ustawia main.gd z motywu i zamku na ekranie.
 var snowfall := false
 
 ## Kratki wody w kubełkach po fazie błysku (hash2 % GLINT_CYCLE): w danym tyknięciu błyszczą tylko
@@ -161,7 +161,7 @@ func _draw() -> void:
 	if grid == null:
 		return
 	_refresh_layout()
-	if not winter:
+	if not winter or Rulers.is_desert(grid.ruler):
 		_draw_glints()
 	if life:
 		if villagers_out(_minute()):
@@ -176,8 +176,9 @@ func _draw() -> void:
 
 
 ## Błysk: krótka jasna kreska, która przez 3 tyknięcia przesuwa się po kratce wody, w kolorach
-## refleksów podłoża (Palette.TERRAIN_WATER, #667).
+## refleksów podłoża (Palette.TERRAIN_WATER, #667, a na pustyni DESERT_WATER).
 func _draw_glints() -> void:
+	var water := Palette.DESERT_WATER if Rulers.is_desert(grid.ruler) else Palette.TERRAIN_WATER
 	var cell := TerrainMap.CELL
 	for phase in 3:
 		# faza (tick + h) % CYCLE == phase  ⇔  h % CYCLE == (phase - tick) mod CYCLE
@@ -185,9 +186,9 @@ func _draw_glints() -> void:
 		for g: Vector3i in bucket:
 			var h := g.z
 			var at := Vector2i(g.x, g.y) * cell + Vector2i(1 + h % 3 + phase, 2 + (h / 3) % 4)
-			draw_rect(Rect2(at.x, at.y, 3 - absi(phase - 1), 1), Palette.TERRAIN_WATER[3])
+			draw_rect(Rect2(at.x, at.y, 3 - absi(phase - 1), 1), water[3])
 			if phase == 1:
-				draw_rect(Rect2(at.x + 1, at.y, 1, 1), Palette.TERRAIN_WATER[4])
+				draw_rect(Rect2(at.x + 1, at.y, 1, 1), water[4])
 
 
 ## Dym: kłęby z komina (prawa trzecia część dachu) unoszą się, dryfują na boki i bledną.

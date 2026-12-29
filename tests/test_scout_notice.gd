@@ -71,6 +71,7 @@ func test_player_report_target() -> bool:
 	var s := Scouting.new()
 	s.mission = _mission("gracz:" + PLAYER, "id")
 	s.mission.revenge_of = "atak"
+	s.mission.ruler = Rulers.SALADYN
 	var back := Scouting.new()
 	back.load_data(s.save_data(), T0)
 	var rows: Array[Dictionary] = [{"id": "id", "finished": true, "outcome": O.ESCAPED, "returned": 3, "percent": 0}]
@@ -81,6 +82,14 @@ func test_player_report_target() -> bool:
 	assert_eq(t.player_id, PLAYER, "id obrońcy")
 	assert_eq(t.revenge_of, "atak", "Odwet zostaje Odwetem")
 	assert_eq(t.key(), rep.target_key, "ten sam klucz")
+	assert_eq(t.ruler, Rulers.SALADYN, "władca celu dla pustyni w planie (#1407)")
+	var saved := back.save_data()
+	var kept := Scouting.new()
+	kept.load_data(saved, T0)
+	assert_eq(kept.reports[0].target().ruler, Rulers.SALADYN, "władca w zapisanym raporcie")
+	((saved["reports"] as Array)[0] as Dictionary).erase("ruler")
+	kept.load_data(saved, T0)
+	assert_eq(kept.reports[0].target().ruler, Rulers.DEFAULT, "stary raport bez władcy")
 	var bot := _report(O.SUCCESS, 30).target()
 	assert_true(bot.is_bot and bot.bot_idx == 4, "zamek-bot po numerze")
 	return true
