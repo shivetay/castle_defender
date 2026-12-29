@@ -65,8 +65,11 @@ Dekoracje działają z każdym władcą, jak w ADR 0192.
 | Al-Mansur | Muszkieter | Arma | V |
 | Al-Mansur | Gwardzista z partyzaną | Mechazni | V |
 
-Szybkie wyszukiwanie potwierdziło Beduina, Mameluka, Farisa, Andaluza i Armę. Nabbal, Spahis w wojsku Al-Mansura i pisownia
-„Mechazni” nie mają jeszcze źródła; trzeba je sprawdzić przed kodem nazw.
+Źródła nazw (sprawdzone 2026-12-29, #1409): Spahis to 500 konnych arkebuzerów w wyprawie Judara obok arkebuzerów andaluzyjskich
+([LesEco](https://leseco.ma/maroc/la-ruee-vers-l-or-la-conquete-saadienne-du-soudan.html)). Nabbal to pojedynczy żołnierz
+`nabbala`, łuczników w armii Saladyna ([Alukah](https://www.alukah.net/culture/0/306/), tylko fragment z wyszukiwarki).
+Mechazni to polski zapis `mkhzani`, szeregowego żołnierza makhzenu ([Guich](https://en.wikipedia.org/wiki/Guich)); źródło nie
+mówi wprost o czasach Al-Mansura, a polska pisownia jest nasza. W grze po angielsku: Nabbal, Spahi, Mkhazni.
 
 **9. Budynki.** We wszystkich epokach obaj mają pustynne kolory ścian, dachów i wałów: glina, piaskowiec, piasek zamiast
 darni. Własne kształty (kopuły, łuki, płaskie dachy) ma Saladyn w epokach I–III, a Al-Mansur w IV–VI, z zieloną dachówką
@@ -120,5 +123,5 @@ atakujący Saladyna, bo minusy morale się sumują (start 55).
 - [[Władca i generałowie]]: sekcja „Władcy pustyni (plan)”.
 - [[Widok zamku]]: pustynny teren w warstwie terenu.
 - [[Roadmapa do 1.0]]: trzecia para władców ze stylem.
-- [[Otwarte pytania]]: wpis w „Ustalone”; ceny i trzy nazwy jednostek otwarte.
+- [[Otwarte pytania]]: wpis w „Ustalone”; ceny otwarte.
 - [[ADR/0143-motywy-sezonowe-z-panelu-admina|ADR 0143]] i [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]: linia „Zmieniony przez”.
