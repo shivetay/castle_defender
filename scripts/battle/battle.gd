@@ -2775,7 +2775,7 @@ func _age_six_general(f: Fighter, dmg: int) -> int:
 
 
 ## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213: klasa strzelecka -10%,
-## Jan i Mieszko, #1353: piechota, Saladyn i Al-Mansur, #1408), w jednostki i budynki.
+## Jan i Mieszko, #1353: piechota, Saladyn, a u Al-Mansura konnica, #1408), w jednostki i budynki.
 func _innate_damage(f: Fighter, dmg: int) -> int:
 	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side), f.side == Side.DEFENDER, _mounted(f))
 
@@ -3159,10 +3159,13 @@ func _strategist_percent(f: Fighter) -> int:
 	return RulerPerks.later_wave_percent(ruler_perk(Side.ATTACKER))
 
 
-## Trafienie jednostki `f`: _roll z procentem perka `percent` i premiami Taktyka, Stratega i Sztabu (#117).
+## Trafienie jednostki `f`: _roll z procentem perka `percent` i premiami Taktyka, Stratega, Sztabu (#117) i Al-Mansura
+## (#1408).
 func _strike(f: Fighter, base: int, percent: int) -> int:
 	@warning_ignore("integer_division")
 	percent = percent * _tactician_percent(f) / 100 * _strategist_percent(f) / 100
+	@warning_ignore("integer_division")
+	percent = percent * Rulers.strike_percent(f.unit, ruler_of(f.side), f.side == Side.DEFENDER) / 100
 	if general_perk(f.side, Generals.Perk.HEADQUARTERS):
 		@warning_ignore("integer_division")
 		percent = percent * Generals.HEADQUARTERS_PERCENT / 100

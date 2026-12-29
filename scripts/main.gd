@@ -2830,6 +2830,7 @@ func _on_scout_sent(send: Dictionary, error: String) -> void:
 	scouting.start_remote(str(send["id"]), t.key(), t.castle_name, _scout_duration,
 			send["units"] as Dictionary[int, int], int(send["remaining_s"]) * 1000, _now_ms(), recruitment, economy)
 	scouting.mission.revenge_of = t.revenge_of
+	scouting.mission.ruler = t.ruler
 	hud.message = Lang.t("Zwiad wyruszył: %s, %s") % [t.castle_name, Hud.format_time(int(send["remaining_s"]) * 1000)]
 	if bool(send.get("voucher", false)):
 		# talon zużyty (#636): koszt wraca z najbliższym zapisem zamku (castle_loot_pending)
@@ -3304,9 +3305,7 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 	if not _player.apply_launch(launch):
 		hud.message = Lang.t("Zamek gracza jest nieczytelny. Wybierz inny cel")
 		return
-	# ten sam teren i te same kratki: cele i trasy planu zostają, bitwa rysuje prawdziwy zamek
-	planner.bot = _player.target
-	planner.intel = ScoutIntel.new()
+	planner.reveal(_player.target)
 	_on_attack_launched()
 
 
