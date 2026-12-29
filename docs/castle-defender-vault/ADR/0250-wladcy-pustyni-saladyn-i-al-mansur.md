@@ -43,8 +43,7 @@ ekran startowy, ikona, lampki i chłodniejszy odcień pory dnia. Oaza nie zamarz
 | Saladyn, „Hattin” | oddziały atakujące jego zamek −10 morale na start, także w falach Oblężenia | własna ciężka piechota −10% obrażeń, w ataku i w obronie |
 | Al-Mansur, „Tondibi” | klasa strzelecka w ataku +10% obrażeń | własna konnica −10% obrażeń, w ataku i w obronie |
 
-Czy minus Al-Mansura obejmuje Dragona po zejściu z konia, rozstrzygnie się przed kodem perków (#1408). U Jana liczy się
-tylko jazda w siodle.
+Minus Al-Mansura liczy się tylko dla konnicy w siodle: Dragon, który zsiadł, bije bez niego, tak jak u Jana.
 
 **6. Portrety**, po jednym na władcę. Saladyn: hełm owinięty turbanem, krótka ciemna broda, łuskowa zbroja, szafranowy
 płaszcz. Al-Mansur: duży biały turban ze złotą zapinką, siwiejąca broda, biały burnus z zielono-złotym brzegiem.
@@ -121,5 +120,5 @@ atakujący Saladyna, bo minusy morale się sumują (start 55).
 - [[Władca i generałowie]]: sekcja „Władcy pustyni (plan)”.
 - [[Widok zamku]]: pustynny teren w warstwie terenu.
 - [[Roadmapa do 1.0]]: trzecia para władców ze stylem.
-- [[Otwarte pytania]]: wpis w „Ustalone”; ceny, trzy nazwy jednostek i Dragon bez konia otwarte.
+- [[Otwarte pytania]]: wpis w „Ustalone”; ceny i trzy nazwy jednostek otwarte.
 - [[ADR/0143-motywy-sezonowe-z-panelu-admina|ADR 0143]] i [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]: linia „Zmieniony przez”.

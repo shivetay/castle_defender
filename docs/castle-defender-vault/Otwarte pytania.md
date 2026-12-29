@@ -184,7 +184,6 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 ## Pytania otwarte
 
 - Ceny Saladyna i Al-Mansura w Google Play (#270, [[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]]): do ustalenia przed sprzedażą.
-- Czy minus konnicy Al-Mansura obejmuje Dragona po zejściu z konia (#1408, [[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]]): do ustalenia przed kodem perków.
 - Źródła dla nazw Nabbal, Spahis i Mechazni (#270, [[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]]): do sprawdzenia przed kodem nazw jednostek.
 - Ceny ośmiu produktów Mieszka I i Jana III w Google Play: cztery pełne i cztery tańsze dla drugiego portretu (#1357, #270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): do ustalenia przed sprzedażą.
 - Cena Jarla i Konunga w Google Play (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]): do ustalenia przed sprzedażą.
