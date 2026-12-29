@@ -1,6 +1,6 @@
 extends TestCase
-## Nazwy i ikony jednostek Mieszka I i Jana III (#1354, ADR 0238): po cztery u każdego, jeden nie zmienia jednostek
-## drugiego, wikingowie zostają bez zmian, a przebieg bitwy nie zależy od nazw.
+## Nazwy i ikony jednostek Mieszka I i Jana III (#1354, ADR 0238) oraz Saladyna i Al-Mansura (#1409, ADR 0250): po cztery
+## u każdego, jeden nie zmienia jednostek drugiego, wikingowie zostają bez zmian, a przebieg bitwy nie zależy od nazw.
 
 const U := UnitTypes.Unit
 const VIEW := Vector2(320, 180)
@@ -11,6 +11,10 @@ const EXPECTED: Dictionary[String, Dictionary] = {
 			U.GAMBESON_WARRIOR: "Pancerny (Drużynnik)", U.LANCER: "Witeź (Kopijnik)"},
 	Rulers.JAN: {U.MERCENARY: "Wybraniec (Drab)", U.MUSKETEER: "Janczar (Muszkieter)",
 			U.GUARDSMAN: "Drabant (Gwardzista z partyzaną)", U.REITER: "Arkebuzer (Rajtar)"},
+	Rulers.SALADYN: {U.RIDER: "Beduin (Jeździec)", U.GAMBESON_WARRIOR: "Mameluk (Drużynnik)",
+			U.REFLEX_ARCHER: "Nabbal (Strzelec z łukiem refleksyjnym)", U.LANCER: "Faris (Kopijnik)"},
+	Rulers.MANSUR: {U.ARQUEBUSIER: "Andaluz (Hakownik)", U.MOUNTED_CROSSBOWMAN: "Spahis (Strzelec konny)",
+			U.MUSKETEER: "Arma (Muszkieter)", U.GUARDSMAN: "Mechazni (Gwardzista z partyzaną)"},
 }
 
 
@@ -33,16 +37,17 @@ func test_names_follow_ruler() -> bool:
 	return true
 
 
-## Każda nazwa ma ikonę 5×5 z legendy, inną niż zwykłe, wikińskie i drugiego władcy.
+## Każda nazwa ma ikonę 5×5 z legendy, inną niż zwykłe, wikińskie i innych władców.
 func test_icons() -> bool:
 	assert_eq(PixelIcons.RULER_UNITS.keys(), UnitLook.RULER_NAMES.keys(), "ci sami władcy")
 	for ruler: String in PixelIcons.RULER_UNITS:
 		assert_eq(PixelIcons.RULER_UNITS[ruler].keys(), UnitLook.RULER_NAMES[ruler].keys(), "%s: ikona do każdej nazwy" % ruler)
-	var ours: Array = PixelIcons.MIESZKO_UNITS.values() + PixelIcons.JAN_UNITS.values()
+	var ours: Array = PixelIcons.MIESZKO_UNITS.values() + PixelIcons.JAN_UNITS.values() \
+			+ PixelIcons.SALADYN_UNITS.values() + PixelIcons.MANSUR_UNITS.values()
 	var seen := {}
 	for rows: Array in PixelIcons.UNITS + PixelIcons.VIKING_UNITS.values() + ours:
 		seen[rows] = true
-	assert_eq(seen.size(), UnitTypes.count() + UnitLook.VIKING_NAMES.size() + 8, "każda ikona jest inna")
+	assert_eq(seen.size(), UnitTypes.count() + UnitLook.VIKING_NAMES.size() + 16, "każda ikona jest inna")
 	for rows: Array in ours:
 		assert_eq(rows.size(), PixelIcons.SIZE, "5 wierszy")
 		for row: String in rows:

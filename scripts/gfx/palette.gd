@@ -287,6 +287,22 @@ const DESERT_WATER: Array[Color] = [DESERT[11], DESERT[12], DESERT[13], DESERT[1
 const DESERT_GREEN: Array[Color] = [DESERT[16], DESERT[17], DESERT[18], DESERT[19]]
 const DESERT_PALM: Array[Color] = [DESERT[20], DESERT[21]]
 const DESERT_STONE: Array[Color] = [DESERT[22], DESERT[23], DESERT[24], DESERT[25]]
+## Budynki na pustyni (#1410, DesertBuildingArt), rampy ciemny → jasny: glina dachów, jasna glina ścian, czerwona glina kurtyn,
+## zielona dachówka i biały mur Al-Mansura oraz pnie palm zamiast bali (jak TIMBER[1..3]).
+const DESERT_BUILDING: Array[Color] = [
+	DESERT[20], DESERT[21], Color("b2855a"), Color("cfa676"),  # 0–3 glina
+	Color("8a6f4c"), Color("b0946a"), Color("d0b88c"), Color("ead9b2"),  # 4–7 jasna glina ścian
+	Color("693c28"), Color("885036"), Color("a76a47"), Color("c28a60"),  # 8–11 czerwona glina
+	Color("1c3a30"), Color("2a5745"), Color("3c7759"), Color("62a077"),  # 12–15 zielona dachówka
+	Color("8f7f66"), Color("bdae90"), Color("ded2b6"), Color("f3ead2"),  # 16–19 biały mur
+	Color("5a3d28"), Color("80593a"), Color("a87c50"),  # 20–22 pnie palm
+]
+const KASBA_CLAY: Array[Color] = [DESERT_BUILDING[0], DESERT_BUILDING[1], DESERT_BUILDING[2], DESERT_BUILDING[3]]
+const KASBA_WALL: Array[Color] = [DESERT_BUILDING[4], DESERT_BUILDING[5], DESERT_BUILDING[6], DESERT_BUILDING[7]]
+const KASBA_RED_CLAY: Array[Color] = [DESERT_BUILDING[8], DESERT_BUILDING[9], DESERT_BUILDING[10], DESERT_BUILDING[11]]
+const KASBA_GREEN_TILE: Array[Color] = [DESERT_BUILDING[12], DESERT_BUILDING[13], DESERT_BUILDING[14], DESERT_BUILDING[15]]
+const KASBA_WHITE: Array[Color] = [DESERT_BUILDING[16], DESERT_BUILDING[17], DESERT_BUILDING[18], DESERT_BUILDING[19]]
+const PALM_TIMBER: Array[Color] = [DESERT_BUILDING[20], DESERT_BUILDING[21], DESERT_BUILDING[22]]
 
 ## Pora dnia (#36): mnożnik koloru świata (CanvasModulate), nie kolor do rysowania. Noc, świt,
 ## dzień i zmierzch. Noc jest jasna na tyle, żeby budynki i jednostki dało się rozpoznać na telefonie.
