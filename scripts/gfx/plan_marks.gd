@@ -141,11 +141,11 @@ const REACH_FILL := 0.12
 
 ## Zasięg strzału (#730): kratki `cells` (Battle.reach_cells) z lekkim wypełnieniem w kolorze `col`
 ## i przerywanym obrysem 1 px po wewnętrznej stronie granicy obszaru. Kreska liczy się od pikseli świata,
-## więc przerwy na sąsiednich krawędziach się zgadzają.
-static func reach(ci: CanvasItem, cells: Array[Vector2i], col: Color) -> void:
+## więc przerwy na sąsiednich krawędziach się zgadzają. `light_ground`: śnieg albo pustynia pod spodem.
+static func reach(ci: CanvasItem, cells: Array[Vector2i], col: Color, light_ground: bool) -> void:
 	if cells.is_empty():
 		return
-	col = reach_color(col, GameTheme.current.has(GameTheme.Part.TERRAIN))
+	col = reach_color(col, light_ground)
 	var inside: Dictionary[Vector2i, bool] = {}
 	for c in cells:
 		inside[c] = true
@@ -166,9 +166,14 @@ static func reach(ci: CanvasItem, cells: Array[Vector2i], col: Color) -> void:
 		ci.draw_rect(Rect2(p.x, p.y, 1, 1), col)
 
 
-## Kolor zasięgu `col`; na zimowym podłożu (`winter`) z Palette.WINTER_REACH.
-static func reach_color(col: Color, winter: bool) -> Color:
-	return Palette.WINTER_REACH.get(col, col) as Color if winter else col
+## Czy zamek `grid` stoi na jasnym podłożu: śnieg (motyw zimowy) albo pustynia (#1407).
+static func is_light(grid: BuildGrid) -> bool:
+	return Rulers.is_desert(grid.ruler) or GameTheme.current.has(GameTheme.Part.TERRAIN)
+
+
+## Kolor zasięgu `col`; na jasnym podłożu z Palette.LIGHT_GROUND_REACH.
+static func reach_color(col: Color, light_ground: bool) -> Color:
+	return Palette.LIGHT_GROUND_REACH.get(col, col) as Color if light_ground else col
 
 
 ## Piksele przerywanego obrysu obszaru `inside` (kratki → true): krawędzie kratek bez sąsiada w obszarze,
@@ -302,11 +307,11 @@ static func defence(ci: CanvasItem, grid: BuildGrid, plan: DefensePlan, squads: 
 		selected: int, research: Research = null, tower_reach: bool = false) -> void:
 	zone(ci, DefensePlan.zone(grid), Palette.VALID, 0.1)
 	if tower_reach:
-		reach(ci, DefensePanel.tower_reach(grid), Palette.SIDE_DEFENDER)
-		reach(ci, DefensePanel.gun_reach(grid, research), Palette.FIRE[2])
+		reach(ci, DefensePanel.tower_reach(grid), Palette.SIDE_DEFENDER, is_light(grid))
+		reach(ci, DefensePanel.gun_reach(grid, research), Palette.FIRE[2], is_light(grid))
 	if selected >= 0 and selected < ids.size():
 		reach(ci, DefensePanel.squad_reach(grid, plan, int((squads[selected] as Array)[0]), ids[selected], research),
-				Palette.INK)
+				Palette.INK, is_light(grid))
 	for i in ids.size():
 		var o := plan.order_for(ids[i])
 		if o != null and o.task == DefensePlan.Task.PATROL and o.post != DefensePlan.NO_POST and i != selected:

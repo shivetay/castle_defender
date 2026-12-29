@@ -56,8 +56,9 @@ var textures: BuildingTextures
 ## Strzałki planu; w trakcie bitwy schowane, żeby nie zasłaniały walki.
 var show_plan := true
 var _terrain_tex: ImageTexture
-## Epoka, w której narysowano _terrain_tex (drogi i most celu, #667).
+## Epoka, w której narysowano _terrain_tex (drogi i most celu, #667), i czy na pustyni (#1407).
 var _terrain_age := -1
+var _terrain_desert := false
 ## Stan zniszczeń budynków celu w trwającej bitwie (BattleView.states_of); poza bitwą pusty.
 var states: Dictionary = {}
 ## Podgląd przeciąganego końca strzałki (kratka); NO_TARGET = bez przeciągania.
@@ -101,10 +102,12 @@ func open(target: BotCastle, attack_plan: AttackPlan, army: Array, army_waves: A
 	banner = banner_league
 	pennant = pennant_league
 	castle_flag = flag
-	if bot != target or _terrain_age != terrain_age(target):
+	var desert := Rulers.is_desert(target.grid.ruler)
+	if bot != target or _terrain_age != terrain_age(target) or _terrain_desert != desert:
 		_terrain_age = terrain_age(target)
+		_terrain_desert = desert
 		_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(target.grid.terrain, _terrain_age,
-				GameTheme.current.has(GameTheme.Part.TERRAIN)))
+				GameTheme.current.has(GameTheme.Part.TERRAIN), desert))
 	bot = target
 	_render_fog()
 	states = {}
@@ -787,7 +790,8 @@ func _draw_arrow(o: AttackPlan.Order, col: Color) -> void:
 	if hold != AttackPlan.NO_TARGET:
 		if o.squad == selected:
 			# zasięg wybranego oddziału z postoju (#730), pod obszarem postoju
-			PlanMarks.reach(self, hold_reach(hold, unit, research, bot.grid.terrain.size), Palette.SIDE_ATTACKER)
+			PlanMarks.reach(self, hold_reach(hold, unit, research, bot.grid.terrain.size), Palette.SIDE_ATTACKER,
+					PlanMarks.is_light(bot.grid))
 		# Ostrzał (#314): obszar postoju łuczników, jasna zieleń
 		PlanMarks.zone(self, hold_rect(hold, bot.grid.terrain.size), Palette.VALID, 0.35 * col.a)
 		if cells.size() < 2:

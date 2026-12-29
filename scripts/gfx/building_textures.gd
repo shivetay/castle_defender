@@ -18,9 +18,9 @@ var festive := false:
 			festive = on
 			_clear()
 
-## Budynki wikinga, Mieszka I, Jana III i władców testerów (#1215, #1355, #1356, #1390): styl całego cache, ustawia go tylko styled().
+## Budynki wikinga, Mieszka I, Jana III, władców testerów i pustyni (#1215, #1355, #1356, #1390, #1407): styl całego cache, ustawia go tylko styled().
 var style := VikingBuildingArt.Style.NONE
-## Osobne cache stylów wikingów: własny zamek i cel ataku mogą mieć naraz różne.
+## Osobne cache stylów: własny zamek i cel ataku mogą mieć naraz różne.
 var _styled: Dictionary[int, BuildingTextures] = {}
 
 var _cache: Dictionary[int, ImageTexture] = {}
@@ -48,7 +48,7 @@ var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 var _lights: Dictionary[int, Array] = {}
 
 
-## Tekstury zamku władcy `ruler`: te same albo osobny cache w stylu wikinga, z tym samym motywem zimy. Rysowanie zamku
+## Tekstury zamku władcy `ruler`: te same albo osobny cache w jego stylu, z tym samym motywem zimy; na pustyni bez śniegu. Rysowanie zamku
 ## (CastleView.drawing_of), światła i proporce biorą je same z BuildGrid.ruler.
 func styled(ruler: String) -> BuildingTextures:
 	var want := VikingBuildingArt.style_of(ruler)
@@ -59,7 +59,7 @@ func styled(ruler: String) -> BuildingTextures:
 		out = BuildingTextures.new()
 		out.style = want
 		_styled[want] = out
-	out.winter = winter
+	out.winter = winter and want != VikingBuildingArt.Style.DESERT
 	out.festive = festive
 	return out
 

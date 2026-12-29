@@ -1275,6 +1275,8 @@ w sekcji „Następny etap”.
 - **Droga i most z epoką zamku** (#667, ADR 0069): nawierzchnia dróg zmienia się z epoką Dworu (ubita ziemia,
   żwir z koleinami, bruk z kamienia polnego, kamienne płyty), a most od epoki III jest kamienny z balustradą.
   Teren rysuje się od nowa raz przy zmianie epoki; mapa celu ataku pokazuje drogi w epoce obrońcy.
+- **Pustynia Saladyna i Al-Mansura** (#1407, ADR 0250, `DesertTerrain`): ich zamek stoi na piasku z oazą i palmami, także
+  w planie ataku, bitwie i powtórce. To tylko wygląd, układ mapy się nie zmienia. Zimą nie ma tam śniegu ani lodu.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

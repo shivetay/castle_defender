@@ -14,8 +14,10 @@ extends RefCounted
 @warning_ignore_start("integer_division")
 
 ## Kto rządzi zamkiem: NONE to zwykłe budynki. TESTER (#1390) też ma zwykłe budynki, a jego światła i zębatki dokłada
-## BuildingTextures na gotowym obrazie (TesterLooks.accent).
-enum Style { NONE, JARL, KONUNG, MIESZKO, JAN, TESTER }
+## BuildingTextures na gotowym obrazie (TesterLooks.accent). DESERT (#1407) ma zwykłe budynki, tylko nigdy pod śniegiem.
+enum Style { NONE, JARL, KONUNG, MIESZKO, JAN, TESTER, DESERT }
+## Style bez własnych kształtów i tarcz na murach.
+const PLAIN_STYLES: Array[Style] = [Style.NONE, Style.TESTER, Style.DESERT]
 
 ## Najwyższa epoka (indeks) z rysunkami i dachami wikinga; w wyższych są tylko akcenty. U Jana odwrotnie.
 const LAST_OWN_AGE := 2
@@ -119,12 +121,14 @@ static func style_of(ruler: String) -> Style:
 			return Style.MIESZKO
 		Rulers.JAN:
 			return Style.JAN
+	if Rulers.is_desert(ruler):
+		return Style.DESERT
 	return Style.TESTER if Rulers.is_tester(ruler) else Style.NONE
 
 
 ## Wygląd wikinga dla budynku albo null, gdy rysuje się zwyczajnie. `level`: poziom rysunku (BuildingTextures.art_level).
 static func look_of(kind: int, level: int, state: int, style: Style, snowy: bool) -> Look:
-	if style in [Style.NONE, Style.TESTER] or level < 1 or state == BuildingTypes.State.RUBBLE or kind in PLAIN_KINDS:
+	if style in PLAIN_STYLES or level < 1 or state == BuildingTypes.State.RUBBLE or kind in PLAIN_KINDS:
 		return null
 	var out := Look.new()
 	out.style = style
@@ -642,7 +646,7 @@ static func _draw_chapel(img: Image, look: Look) -> void:
 ## w epokach I–II, co czwarta od III; o miejscu decyduje tylko kratka, więc zamek wygląda tak samo u każdego. Odcinek
 ## z wyrwą albo zburzony tarczy nie ma.
 static func shield_for(style: Style, kind: int, level: int, state: int, cell: Vector2i) -> ImageTexture:
-	if style in [Style.NONE, Style.TESTER] or level < 1 or state >= BuildingTypes.State.BREACHED \
+	if style in PLAIN_STYLES or level < 1 or state >= BuildingTypes.State.BREACHED \
 			or not kind in [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE]:
 		return null
 	var every := SHIELD_EVERY[Ages.of_level(level)]
