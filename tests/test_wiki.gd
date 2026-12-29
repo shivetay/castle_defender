@@ -840,6 +840,11 @@ func test_desert_rulers_only_for_owner() -> bool:
 		assert_true(e.body.has(UnitLook.both_names(unit, Rulers.SALADYN)), "jednostka %d Saladyna" % unit)
 	for unit: int in UnitLook.MANSUR_NAMES:
 		assert_true(not e.body.has(UnitLook.both_names(unit, Rulers.MANSUR)), "bez jednostek Al-Mansura")
+	var mansur := _find(WikiText.entries(S.CLASSES, [Rulers.MANSUR] as Array[String]), "Władcy pustyni")
+	for unit: int in UnitLook.MANSUR_NAMES:
+		assert_true(mansur.body.has(UnitLook.both_names(unit, Rulers.MANSUR)), "jednostka %d Al-Mansura" % unit)
+	for unit: int in UnitLook.SALADYN_NAMES:
+		assert_true(not mansur.body.has(UnitLook.both_names(unit, Rulers.SALADYN)), "bez jednostek Saladyna")
 	return true
 
 

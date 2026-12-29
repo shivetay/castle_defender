@@ -28,7 +28,7 @@ const JAN_NAMES: Dictionary[int, String] = {
 	UnitTypes.Unit.GUARDSMAN: "Drabant",
 	UnitTypes.Unit.REITER: "Arkebuzer",
 }
-## Jednostka → nazwa u Saladyna i u Al-Mansura; źródła nazw są w ADR 0250.
+## Jednostka → nazwa u Saladyna i u Al-Mansura; źródła nazw są w ADR 0250 i w opisie PR #1416.
 const SALADYN_NAMES: Dictionary[int, String] = {
 	UnitTypes.Unit.RIDER: "Beduin",
 	UnitTypes.Unit.GAMBESON_WARRIOR: "Mameluk",
