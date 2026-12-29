@@ -130,13 +130,64 @@ func test_panel_merchant_mode() -> bool:
 	return true
 
 
-## Rząd wozu: najpierw oferty za reklamę, w obrębie rodzaju kolejność serwera.
-func test_ads_first_in_row() -> bool:
+## Trzy oferty wozu: pierwsza na cały rząd, dwie pod nią po połowie, obie dotykalne; mniej ofert zostaje w jednym rzędzie.
+func test_three_offers_in_two_rows() -> bool:
+	var view := Vector2(320, 180)
+	var panel := ShopPanel.new()
+	panel.open_merchant(Economy.new(0))
+	panel.set_merchant(ShopNet.parse_merchant([_row(1, 1), _row(2, 2), _row(3, 3)], ShopPanel._now_ms()), true)
+	var rows := panel.shown_groups()
+	assert_eq(rows.map(func(g: ShopNet.Group) -> int: return g.offers.size()), [1, 2], "jedna nad dwiema")
+	assert_eq([rows[0].name, rows[1].name], ["Wóz kupca", ""], "nazwa tylko nad pierwszym rzędem")
+	assert_true(ShopPanel.visible_groups(view.y) >= 2, "oba rzędy bez przewijania")
+	var wide := ShopPanel.offer_rects(view, 0, rows[0].offers)
+	var small := ShopPanel.offer_rects(view, 1, rows[1].offers)
+	assert_eq(wide[0].size.x, ShopPanel.row_width(), "pierwsza na całą szerokość")
+	assert_true(small[0].size == small[1].size and small[0].size.x < wide[0].size.x, "dwie mniejsze równe")
+	assert_eq(panel.target_at(ShopPanel.button_rect(wide[0]).get_center(), view), ShopPanel.Target.CARD + 1, "przycisk pierwszej")
+	for i in 2:
+		assert_eq(panel.target_at(ShopPanel.button_rect(small[i]).get_center(), view), ShopPanel.Target.CARD + 2 + i, "przycisk %d" % (i + 2))
+	panel.set_merchant(ShopNet.parse_merchant([_row(1, 1), _row(2, 2)], ShopPanel._now_ms()), true)
+	assert_eq(panel.shown_groups().size(), 1, "dwie oferty: jeden rząd")
+	panel.free()
+	return true
+
+
+## Skrócenie z wozu za reklamę: gdy budowie zostało mniej, najpierw okienko, a reklama dopiero po zgodzie.
+func test_build_ad_warns_about_waste() -> bool:
+	var panel := ShopPanel.new()
+	panel.open_merchant(Economy.new(0), BuildQueue.new())
+	panel.ads_on = true
+	var v := ShopNet.parse_merchant([_row(1, 1, {"ad": true, "price_gold": null, "kind": ShopNet.Kind.BUILD,
+			"resource": null, "amount": null, "build_minutes": 120})], ShopPanel._now_ms())
+	panel.set_merchant(v, true)
+	var o := v.group.offers[0]
+	assert_eq(ShopPanel.wasted_ms(o, HOUR / 3), 100 * 60 * 1000, "zostało 20 min: 1 h 40 min przepada")
+	assert_eq(ShopPanel.wasted_ms(o, 3 * HOUR), 0, "zostało więcej niż 2 h: nic nie przepada")
+	var asked: Array = []
+	panel.ad_requested.connect(func(id: int, _res: int) -> void: asked.append(id))
+	var order := BuildQueue.Order.new()
+	order.duration_ms = HOUR / 3
+	order.start_ms = ShopPanel._now_ms()
+	panel.queue.orders.append(order)
+	panel.activate(ShopPanel.Target.CARD + 1)
+	assert_true(panel.confirm_offer == 1 and asked.is_empty(), "najpierw okienko")
+	panel.activate(ShopPanel.Target.CONFIRM_BUY)
+	assert_eq(asked, [1], "reklama po zgodzie")
+	panel.free()
+	return true
+
+
+## Wóz: najpierw oferty za reklamę, w obrębie rodzaju kolejność serwera.
+func test_ads_first() -> bool:
 	var panel := ShopPanel.new()
 	panel.open_merchant(Economy.new(0))
 	panel.set_merchant(ShopNet.parse_merchant([_row(1, 1), _row(2, 2), _row(3, 3, {"ad": true, "price_gold": null})],
 			ShopPanel._now_ms()), true)
-	var ids := panel.shown_groups()[0].offers.map(func(o: ShopNet.Offer) -> int: return o.id)
+	var ids: Array = []
+	for g in panel.shown_groups():
+		for o in g.offers:
+			ids.append(o.id)
 	assert_eq(ids, [3, 1, 2], "reklama pierwsza")
 	panel.free()
 	return true

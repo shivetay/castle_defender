@@ -22,7 +22,8 @@ extends Node2D
 ## Wóz kupca (#268, ADR 0120) to ten sam panel w trybie `merchant`: wstęga „Wóz kupca”, bez zakładek i pinezek,
 ## w miejscu zakładek „Odjeżdża za 2 h”, jedna grupa ofert wozu. Oferta z ceną ma „Kup 100 Zł”, a kupiona
 ## w tej wizycie przygaszone „Kupione”. Oferta wozu za reklamę (ADR 0174) ma „Obejrzyj” bez licznika doby, a bez reklam
-## (`ads_on`) przygaszone „Niedostępne”. Po odjeździe lista znika.
+## (`ads_on`) przygaszone „Niedostępne”. Trzy oferty stoją w dwóch rzędach: pierwsza na całą szerokość, dwie pod nią
+## (`merchant_rows`). Po odjeździe lista znika.
 ## Kosmetyka (#1069, ADR 0159, ADR 0241) w zakładce Dekoracje ma podzakładki z rodzajami, duży podgląd z ceną po lewej
 ## i kafelki wszystkich elementów po prawej (DecorShop): najpierw za pieniądze, niżej za złoto. Kupiony ma zamiast ceny
 ## „Załóż”, które otwiera ekran „Wygląd władcy” (nic nie zakłada się samo). Rodzaj bez elementów nie ma podzakładki.
@@ -75,7 +76,7 @@ const PRICE_LABEL := "%d Zł"
 const CONFIRM_QUESTION := "Kupić za %d Zł?"
 const CONFIRM_BUY_LABEL := "Kup"
 const CONFIRM_CANCEL_LABEL := "Anuluj"
-## Okienko przed reklamą skrócenia z odnowieniem (ADR 0202), gdy budowie zostało mniej niż daje skrócenie.
+## Okienko przed reklamą skrócenia z odnowieniem (ADR 0202) albo z wozu kupca, gdy budowie zostało mniej niż daje skrócenie.
 const WASTE_LEFT := "Do końca budowy: %s"
 const WASTE_LOST := "Reszta skrócenia przepadnie"
 ## Okienko potwierdzenia: CONFIRM_SIZE na środku listy, dwa przyciski CONFIRM_BUTTON z odstępem 4 px.
@@ -288,7 +289,7 @@ func set_merchant(visit: ShopNet.Visit, ok: bool) -> void:
 	queue_redraw()
 
 
-## Oferty w kolejności serwera, najpierw te za reklamę (rząd wozu kupca).
+## Oferty w kolejności serwera, najpierw te za reklamę (wóz kupca).
 static func ads_first(offers: Array[ShopNet.Offer]) -> Array[ShopNet.Offer]:
 	var out := offers.filter(func(o: ShopNet.Offer) -> bool: return o.ad)
 	out.append_array(offers.filter(func(o: ShopNet.Offer) -> bool: return not o.ad))
@@ -382,8 +383,28 @@ func pay_offers() -> Array[ShopNet.Offer]:
 ## Grupy na liście aktywnej zakładki; wóz kupca bez zakładek, a po odjeździe pusty.
 func shown_groups() -> Array[ShopNet.Group]:
 	if merchant:
-		return groups if not departed(_now_ms()) else [] as Array[ShopNet.Group]
+		return merchant_rows(groups) if not departed(_now_ms()) else [] as Array[ShopNet.Group]
 	return spent_below(tab_groups(all_groups(), tab, pins), _spent_ads)
+
+
+## Rzędy wozu kupca: przy trzech ofertach pierwsza sama w rzędzie, a dwie następne pod nią, w rzędzie bez nazwy (bez wstęgi).
+static func merchant_rows(list: Array[ShopNet.Group]) -> Array[ShopNet.Group]:
+	var out: Array[ShopNet.Group] = []
+	for g in list:
+		if g.offers.size() < ShopNet.MAX_OFFERS:
+			out.append(g)
+			continue
+		var top := ShopNet.Group.new()
+		top.id = g.id
+		top.name = g.name
+		top.icon = g.icon
+		top.offers = g.offers.slice(0, 1)
+		var below := ShopNet.Group.new()
+		below.id = g.id
+		below.offers = g.offers.slice(1)
+		out.append(top)
+		out.append(below)
+	return out
 
 
 ## Id ofert Targu za reklamę bez wolnego limitu doby (oferty albo łącznego) albo w trakcie odnowienia. Katalog z poprzedniej doby niczego nie
@@ -1429,10 +1450,11 @@ static func confirm_lines(o: ShopNet.Offer) -> PackedStringArray:
 	return PackedStringArray([o.name, Lang.t(CONFIRM_QUESTION) % o.price_gold])
 
 
-## Ile minut skrócenia przepadnie, gdy budowie zostało `left_ms` (ADR 0202): tylko oferta za reklamę z odnowieniem,
-## bo z nią gracz czeka długo na następną szansę. 0: nic nie przepada albo zwykła oferta.
+## Ile minut skrócenia przepadnie, gdy budowie zostało `left_ms` (ADR 0202): tylko oferta za reklamę z odnowieniem
+## albo z wozu kupca (`daily_limit` 0, raz na wizytę), bo z nią gracz czeka długo na następną szansę. 0: nic nie przepada albo zwykła oferta.
 static func wasted_ms(o: ShopNet.Offer, left_ms: int) -> int:
-	if not o.ad or o.cooldown_minutes <= 0 or o.kind != ShopNet.Kind.BUILD:
+	var rare := o.cooldown_minutes > 0 or o.daily_limit == 0
+	if not o.ad or not rare or o.kind != ShopNet.Kind.BUILD:
 		return 0
 	return maxi(0, o.build_minutes * 60 * 1000 - maxi(0, left_ms))
 
@@ -1541,7 +1563,8 @@ func _draw_groups(view: Vector2) -> void:
 			if rects[i].size.x <= 0:
 				continue
 			_draw_card(rects[i], o, offer_state(o, now), now)
-		PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
+		if not g.name.is_empty():
+			PixelUi.ribbon(self, row_rect(view, row), PixelFont._fit(g.name, CARD_W * 2), PixelUi.theme_age, false, -1, g.icon)
 	# strzałki przewijania, gdy są grupy poza widokiem
 	if first > 0:
 		PixelUi.arrow(self, arrow_up_rect(view), Vector2i.UP, Palette.INK)

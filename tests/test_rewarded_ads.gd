@@ -617,7 +617,7 @@ func test_weekly_build_offer() -> bool:
 	assert_eq(ShopPanel.card_state(free, now + HOUR, amounts, caps, 0), S.COOLDOWN, "po nagrodzie odlicza")
 	free.used_today = 0  # nowa doba: katalog zeruje licznik doby
 	assert_eq(ShopPanel.card_state(free, now + 7 * 24 * HOUR, amounts, caps, 0), S.READY, "po 7 dniach znowu")
-	# przepadający czas: tylko skrócenie o minuty z odnowieniem, a okienko mieści się w szerokości
+	# przepadający czas: skrócenie o minuty z odnowieniem (wóz kupca: test_merchant_wagon), a okienko mieści się w szerokości
 	assert_eq(ShopPanel.wasted_ms(free, 25 * MIN), 215 * MIN, "zostało 25 min: 3 h 35 min przepada")
 	assert_eq(ShopPanel.wasted_ms(free, 5 * HOUR), 0, "zostało więcej niż 4 h: nic nie przepada")
 	var daily := AdNet.offer_from(_row(3, ShopNet.Kind.BUILD, {"build_minutes": 240}))

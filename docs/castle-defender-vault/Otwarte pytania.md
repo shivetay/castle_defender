@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Wóz kupca ze skróceniami budowy (29.12.2026, bez issue): docelowo trzy oferty za reklamę, 2 h, 1 h i 30 min, wpisane w panelu admina zamiast obecnych; pierwsza na cały rząd, dwie pod nią. Gdy budowie zostało mniej niż daje skrócenie, przed reklamą okienko o przepadającym czasie jak w [[ADR/0202-reklama-skrocenie-budowy-raz-na-7-dni|ADR 0202]].
 - Zakładka Czas w Targu (29.12.2026, bez issue): skrócenia budowy (minuty i procent) mają własną zakładkę za Złotem i znikają z Surowców; ×2 zbiorów zostaje w Surowcach. Pinezki działają jak dotąd.
 - Paczki złota i limit sezonu (28.12.2026, #1204): 50, 500 i 1000 złota za 4,99, 12,99 i 29,99 zł, najwyżej 3000 kupionego złota na sezon (było 1000), 6 razy w tygodniu na paczkę bez zmian. Zmienia część ADR 0167. [[ADR/0249-paczki-zlota-500-i-1000-limit-3000|ADR 0249]].
 - Władcy testerów (28.12.2026, #1390): Żelazny Strażnik, Zegarmistrz i Alchemik za darmo dla graczy wskazanych przez admina w panelu (nie automatycznie na start sezonu), gracz wybiera jednego z posiadanych do nowego zamku; perk ±5% tylko w zamku, nigdy na sprzedaż (liczby tymczasowe). [[ADR/0247-wladcy-testerow|ADR 0247]].
