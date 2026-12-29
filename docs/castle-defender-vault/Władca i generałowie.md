@@ -67,6 +67,13 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Portrety: każdy ma dwa, w osobnych ofertach. Pierwszy daje władcę, perk i dekoracje, drugi dokłada tylko portret. Kto ma oba, przełącza je na ekranie „Wygląd władcy”.
 - Budynki: pełny styl Mieszka w epokach I–III, Jana w epokach IV–VI, w pozostałych tylko akcenty. Obaj budują ostrokół.
 
+## Władcy pustyni (plan)
+
+- Saladyn i Al-Mansur (#270, [[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]]): trzecia para płatnych władców ze stylem, jeszcze nie w grze. Zakup, wybór przy nowym zamku i zwrot jak u wikingów, po jednym portrecie; ceny są otwarte.
+- Perki (TYMCZASOWE): Saladyn „Hattin” (oddziały atakujące jego zamek −10 morale na start, także w falach Oblężenia, własna ciężka piechota −10% obrażeń), Al-Mansur „Tondibi” (klasa strzelecka w ataku +10% obrażeń, własna konnica −10% obrażeń).
+- Nazwy u Saladyna: Jeździec to Beduin, Drużynnik Mameluk, Strzelec z łukiem refleksyjnym Nabbal, Kopijnik Faris. U Al-Mansura: Hakownik to Andaluz, Strzelec konny Spahis, Muszkieter Arma, Gwardzista z partyzaną Mechazni. U obu Dwór to Kasba, a Kaplica Dom mądrości.
+- Zamek stoi na pustyni zamiast na trawie, co zmienia tylko wygląd. Pustynne kolory budynków są we wszystkich epokach, a własne kształty u Saladyna w I–III, u Al-Mansura w IV–VI. Bez symboli religijnych. Obaj budują ostrokół.
+
 ## Władcy testerów
 
 - Żelazny Strażnik, Zegarmistrz i Alchemik (#1390, [[ADR/0247-wladcy-testerow|ADR 0247]]): prezent za testy, przyznaje go admin w panelu wskazanym graczom, razem z dekoracjami; tytuł Wielki Tester osobno. Nigdy na sprzedaż. Gracz wybiera jednego z posiadanych do nowego zamku: na ekranie „Nowy sezon” albo po „Zacznij od nowa”.

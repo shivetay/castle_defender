@@ -1,6 +1,7 @@
 # ADR 0143: Motywy sezonowe z panelu admina (zima i święta)
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]] (zamek na pustyni bez śniegu)
 - **Data:** 2026-12-11
 - **Issue:** #729
 
