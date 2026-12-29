@@ -11,6 +11,13 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.32.0] - 2026-12-29
+
+### Dodane
+
+- Epoka V otwarta dla graczy (#1082) (#1400)
+- Targ: zakładka Czas ze skróceniami budowy (#1401)
+
 ## [0.31.0] - 2026-12-28
 
 ### Dodane
