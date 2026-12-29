@@ -190,7 +190,8 @@ const LAST_DRAWN_LEVEL := 15
 const LAST_ART_LEVEL := 20
 
 
-## `style` i `snowy`: budynki wikinga (VikingBuildingArt, #1215) i ich dachy pod śniegiem; bez stylu `snowy` nic nie zmienia.
+## `style` i `snowy`: budynki władcy (VikingBuildingArt, #1215, i DesertBuildingArt, #1410) i ich dachy pod śniegiem; bez stylu
+## `snowy` nic nie zmienia. Kolory pustyni dokłada dopiero BuildingTextures (DesertBuildingArt.paint).
 static func make_image(kind: int, level: int, state: int, mask: int = 0, vertical: bool = false,
 		lean: int = Lean.NONE, cells: Vector2i = Vector2i.ZERO,
 		style: VikingBuildingArt.Style = VikingBuildingArt.Style.NONE, snowy: bool = false) -> Image:
@@ -218,6 +219,10 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 	var img := Image.create(sz.x, sz.y, false, Image.FORMAT_RGBA8)
 	if level <= 0:
 		_draw_site(img, kind, mask, lean)
+		return img
+	if DesertBuildingArt.draws(style, kind, level, state):
+		DesertBuildingArt.draw(img, style, kind, level, v)
+		_apply_state(img, kind, state, mask, level)
 		return img
 	var look := VikingBuildingArt.look_of(kind, level, state, style, snowy)
 	if VikingBuildingArt.draws(look, kind, lean if can_lean(kind) else Lean.NONE):
@@ -343,7 +348,7 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		BuildingTypes.Kind.TOWER:
 			_draw_tower(img, lv)
 		BuildingTypes.Kind.LUMBER_HUT:
-			_draw_hut(img, lv, ln, mirror)
+			_draw_hut(img, lv, ln, mirror, style, age)
 		BuildingTypes.Kind.MANOR:
 			if age >= 5:
 				_draw_manor_age_vi(img, Ages.local_level(level))
@@ -390,23 +395,23 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 				AgeIiBuildingArt.draw_wayside_shrine(img, lv)
 		BuildingTypes.Kind.TAX_COLLECTOR:
 			# Poborca (#372) ma jeden poziom: od razu izba z kominem i drugim oknem (warsztat poziomu 3), nie wiata
-			_draw_workshop(img, kind, 3, ln, mirror, look)
+			_draw_workshop(img, kind, 3, ln, mirror, look, style, age)
 		BuildingTypes.Kind.STAKES:
 			# tylko epoka II (poziomy 6–10, BuildConfig.LAST_LEVEL)
 			AgeIiBuildingArt.draw_stakes(img, Ages.local_level(level))
 		BuildingTypes.Kind.GOLD_FOUNDRY:
-			_draw_workshop(img, kind, lv, ln, mirror, look)
+			_draw_workshop(img, kind, lv, ln, mirror, look, style, age)
 			# Mennica (#1039): poziomy 7+ budynku złota rysują się w epoce III i dalej (make_image), a zamiast pieca
 			# i form stoją prasa menniczna i skrzynie monet
 			if age >= 2:
 				_draw_mint_press(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
 		BuildingTypes.Kind.EXCHANGE:
-			_draw_workshop(img, kind, lv, ln, mirror, look)
+			_draw_workshop(img, kind, lv, ln, mirror, look, style, age)
 			# Bank (#1041): zamiast lady kantora kamienny skarbiec z kolumnami i okutymi drzwiami, przed nim skrzynie monet
 			if bank:
 				_draw_bank_vault(img, _prop_anchor(img.get_size(), shape_of(kind) == Shape.LONG))
 		_:
-			_draw_workshop(img, kind, lv, ln, mirror, look)
+			_draw_workshop(img, kind, lv, ln, mirror, look, style, age)
 	if mirror:
 		# połacie narysowano już z odwróconym światłem (HouseKit.roof, `flip`), więc po odbiciu jasne są od zachodu
 		img.flip_x()
@@ -992,17 +997,26 @@ static func chimney_at(body: Rect2i) -> Vector2i:
 ## drzwi, okna i szczyt domu (`gable`). `windows`: liczba okien przy drzwiach frontu (0–2); pozostałe części mają
 ## po jednym oknie, gdy `windows` > 1. `doors`: 1 drzwi, 2 szerokie wrota (Magazyn), więcej to wrota boksów
 ## w rzędzie (stajnia), bez okien przy nich.
+## `style` i `age`: u władców pustyni płaskie dachy bez okapu i szczytu (DesertBuildingArt).
 ## Zwraca prostokąt frontowej części (dla komina i proporca).
 static func _house(img: Image, parts: Array[Array], ramp: Array[Color], tex: int, flip: bool, tex_seed: int,
-		wall: Array[Color], gable: bool, windows: int, lean: int = Lean.NONE, doors: int = 1) -> Rect2i:
+		wall: Array[Color], gable: bool, windows: int, lean: int = Lean.NONE, doors: int = 1,
+		style: VikingBuildingArt.Style = VikingBuildingArt.Style.NONE, age: int = 0) -> Rect2i:
+	var flat := DesertBuildingArt.is_desert(style)
+	if flat:
+		wall = DesertBuildingArt.house_wall(style, age)
 	var front: Rect2i = parts[parts.size() - 1][0]
 	for n in parts.size():
 		var r: Rect2i = parts[n][0]
-		HouseKit.roof(img, r, parts[n][1], ramp, tex, flip, tex_seed + n)
+		if flat:
+			DesertBuildingArt.flat_roof(img, r, DesertBuildingArt.wall_ramp(style, age), DesertBuildingArt.roof_ramp(style, age),
+					tex_seed + n, flip)
+		else:
+			HouseKit.roof(img, r, parts[n][1], ramp, tex, flip, tex_seed + n)
 		if lean == Lean.SOUTH:
 			continue  # przy murze od południa fasada stoi przy murze, z góry jej nie widać
-		var fx := r.position.x + (0 if lean == Lean.WEST and r.position.x == 0 else 1)
-		var fw := r.end.x - 1 - fx
+		var fx := r.position.x + (0 if flat or (lean == Lean.WEST and r.position.x == 0) else 1)
+		var fw := r.end.x - (0 if flat else 1) - fx
 		var win: Array[int] = []
 		var door: Array[int] = []
 		if n == parts.size() - 1:
@@ -1033,7 +1047,7 @@ static func _house(img: Image, parts: Array[Array], ramp: Array[Color], tex: int
 		elif windows > 1 and fw >= 3:
 			win.append(fw / 2)
 		HouseKit.facade(img, fx, r.end.y, fw, door, win, wall)
-	if gable and doors == 1 and lean != Lean.SOUTH:
+	if gable and not flat and doors == 1 and lean != Lean.SOUTH:
 		var cx := front.position.x + front.size.x / 2 - 1
 		var height := mini(4 if front.size.y >= 9 else 3, front.size.y - 3)
 		height = mini(height, mini(cx - front.position.x, front.end.x - 3 - cx))
@@ -1044,7 +1058,8 @@ static func _house(img: Image, parts: Array[Array], ramp: Array[Color], tex: int
 
 ## Chata drwala (2×2), gospodarka pod strzechą (#667). Poziomy: 1 wiata ze stosem bali, 2 chata z pieńkiem
 ## i siekierą, 3 ze stosem bali z boku, 4 większa z kominem, 5 z drugim stosem i proporcem.
-static func _draw_hut(img: Image, level: int, lean: int = Lean.NONE, flip: bool = false) -> void:
+static func _draw_hut(img: Image, level: int, lean: int = Lean.NONE, flip: bool = false,
+		style: VikingBuildingArt.Style = VikingBuildingArt.Style.NONE, age: int = 0) -> void:
 	var size := img.get_size()
 	if level == 1:
 		_shed(img, Rect2i(1, 1, 9, 6), lean, size, flip)
@@ -1055,8 +1070,10 @@ static func _draw_hut(img: Image, level: int, lean: int = Lean.NONE, flip: bool 
 	var body := _body(r, lean, size)
 	var parts: Array[Array] = [[body, HouseKit.Roof.GABLE_EW if lean == Lean.NONE else _lean_roof(lean)]]
 	_house(img, parts, Palette.ROOF_THATCH, HouseKit.Tex.THATCH, flip, 3, HouseKit.house_wall(), lean == Lean.NONE,
-			1 if level < 4 else 2, lean)
-	if level >= 4:
+			1 if level < 4 else 2, lean, 1, style, age)
+	if level >= 4 and DesertBuildingArt.is_desert(style):
+		DesertBuildingArt.roof_detail(img, body, BuildingTypes.Kind.LUMBER_HUT, style, age)
+	elif level >= 4:
 		HouseKit.chimney(img, chimney_at(body))
 	_stump(img, Vector2i(12, 12))
 	if level >= 3:
@@ -1401,7 +1418,8 @@ static func yard_rect(kind: int, sz: Vector2i) -> Rect2i:
 ## 4 najwyższa z większym rekwizytem, 5 z proporcem w rogu dachu i tarczą przy wejściu.
 ## `mirrored`: obraz zostanie odbity w poziomie (przybudówka przy murze z prawej).
 static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.NONE,
-		mirrored: bool = false, look: VikingBuildingArt.Look = null) -> void:
+		mirrored: bool = false, look: VikingBuildingArt.Look = null,
+		style: VikingBuildingArt.Style = VikingBuildingArt.Style.NONE, age: int = 0) -> void:
 	var size := img.get_size()
 	# większy budynek (#340): bryła rośnie o nadmiar ponad 2×2, rekwizyt zostaje przy prawej krawędzi
 	var extra := size - Vector2i(16, 16)
@@ -1436,10 +1454,12 @@ static func _draw_workshop(img: Image, kind: int, level: int, lean: int = Lean.N
 	var ramp := roof_ramp(kind) if not VikingBuildingArt.has_roof(look) else VikingBuildingArt.house_roof(look, kind)
 	var tex := roof_texture(kind) if not VikingBuildingArt.has_roof(look) else VikingBuildingArt.house_tex(look, kind)
 	var front := _house(img, parts, ramp, tex, mirrored, 17 + kind, wall,
-			is_house(kind) and lean == Lean.NONE, 1 if level < 3 else 2, lean, doors)
+			is_house(kind) and lean == Lean.NONE, 1 if level < 3 else 2, lean, doors, style, age)
 	var body: Rect2i = parts[0][0]
 	if shape == Shape.HEARTH and lean == Lean.NONE:
 		HouseKit.hearth(img, Rect2i(e.end.x - 5, e.position.y, 5, 5))
+	elif level >= 3 and DesertBuildingArt.is_desert(style):
+		DesertBuildingArt.roof_detail(img, front, kind, style, age)
 	elif level >= 3 and is_house(kind):
 		HouseKit.chimney(img, chimney_at(body))
 	_draw_prop(img, kind, prop, big, size)

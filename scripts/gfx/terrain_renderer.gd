@@ -10,6 +10,7 @@ extends RefCounted
 ## Hasze wyglądu liczą się od rogu terenu zamku (_seed_cell), więc pas dookoła (#1364) nie zmienił wyglądu istniejących
 ## zamków. Sam pas jest gęściej zarośnięty (STRIP_*), żeby było widać, że to dziki teren.
 ## Siatkę budowy (krzyżyki na rogach kratek trawy) rysuje osobno build_grid, jako warstwę nad terenem.
+## Zamek Saladyna i Al-Mansura stoi na pustyni (DesertTerrain, #1407, ADR 0250).
 ## Zimą (motyw z panelu admina, #729, ADR 0143) gotowy obraz przechodzi przez winterize: trawa pod śniegiem,
 ## ścieżki i żwir z ubitego śniegu, woda skuta lodem, śnieg na najjaśniejszych kamieniach. Tylko wygląd.
 @warning_ignore_start("integer_division")
@@ -89,7 +90,8 @@ class RoadArt:
 
 
 ## Teren w epoce zamku `age` (0 = I): od niej zależą tylko drogi i most. `winter`: zimowe podłoże.
-static func render(map: TerrainMap, age: int = 0, winter: bool = false) -> Image:
+## `desert`: pustynia (Rulers.is_desert), także zimą bez śniegu.
+static func render(map: TerrainMap, age: int = 0, winter: bool = false, desert: bool = false) -> Image:
 	age = clampi(age, 0, Ages.COUNT - 1)
 	var cell := TerrainMap.CELL
 	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
@@ -133,19 +135,29 @@ static func render(map: TerrainMap, age: int = 0, winter: bool = false) -> Image
 	for y in map.size:
 		for x in map.size:
 			_draw_edges(img, map, Vector2i(x, y), grass_px, road)
+	# na pustyni część ozdób zastępują palmy i suche krzewy
+	var plants: Dictionary[Vector2i, DesertTerrain.Plant] = {}
+	if desert:
+		plants = DesertTerrain.plants(map)
 	for y in map.size:
 		for x in map.size:
-			_draw_decor(img, map, Vector2i(x, y))
-	if winter:
+			if not plants.has(Vector2i(x, y)):
+				_draw_decor(img, map, Vector2i(x, y))
+	if desert:
+		DesertTerrain.paint(img, map, plants)
+	elif winter:
 		winterize(img)
 	return img
 
 
-## Zamiana kolorów podłoża z lata na zimowe (Palette.WINTER_TERRAIN), piksel po pikselu w jednym przebiegu
-## po danych obrazu. Most, kamyki i obrys zostają.
+## Zamiana kolorów podłoża z lata na zimowe (Palette.WINTER_TERRAIN). Most, kamyki i obrys zostają.
 static func winterize(img: Image) -> void:
-	assert(img.get_format() == Image.FORMAT_RGBA8, "winterize: tylko obraz RGBA8 z render()")
-	var swap := _winter_swap()
+	recolor(img, _winter_swap())
+
+
+## Zamiana kolorów obrazu według `swap` (z swap_of), w jednym przebiegu po jego danych.
+static func recolor(img: Image, swap: Dictionary[int, int]) -> void:
+	assert(img.get_format() == Image.FORMAT_RGBA8, "recolor: tylko obraz RGBA8 z render()")
 	var data := img.get_data().to_int32_array()
 	for i in data.size():
 		var to: Variant = swap.get(data[i])
@@ -154,8 +166,8 @@ static func winterize(img: Image) -> void:
 	img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, data.to_byte_array())
 
 
-## Słownik koloru lata na kolor zimy, oba jako int32 pikseli RGBA8 (jak w PackedInt32Array obrazu).
-static func _winter_swap() -> Dictionary:
+## Kolory lata → zimy.
+static func _winter_swap() -> Dictionary[int, int]:
 	var pairs: Array[Array] = []
 	for i in Palette.TERRAIN_GRASS.size():
 		pairs.append([Palette.TERRAIN_GRASS[i], Palette.SNOW_GROUND[i]])
@@ -172,8 +184,13 @@ static func _winter_swap() -> Dictionary:
 	pairs.append([Palette.TERRAIN_GRAVEL[3], Palette.TRODDEN_SNOW[0]])
 	pairs.append([Palette.TERRAIN_COBBLE[3], Palette.SNOW_GROUND[6]])
 	pairs.append([Palette.TERRAIN_SLAB[3], Palette.SNOW_GROUND[6]])
-	var out := {}
-	for p: Array in pairs:
+	return swap_of(pairs)
+
+
+## Słownik zamiany z par [stary kolor, nowy kolor], oba jako int32 pikseli RGBA8 (jak w PackedInt32Array obrazu).
+static func swap_of(pairs: Array[Array]) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	for p in pairs:
 		out[pixel_int(p[0] as Color)] = pixel_int(p[1] as Color)
 	return out
 
@@ -187,11 +204,11 @@ static func pixel_int(c: Color) -> int:
 ## Siatka budowy (#667, ADR 0068): przezroczysty obraz wielkości mapy z krzyżykiem na każdym rogu kratek
 ## (piksel rogu i po 1 px w każdą stronę). Piksel krzyżyka stoi tylko na kratce trawy terenu zamku, bo tylko na niej
 ## wolno budować, a granicę z pasem (#1364) obrysowuje linia. Powstaje raz z mapy; gra pokazuje ją wyłącznie
-## w trybie budowy (Hud.build_grid_visible).
-static func build_grid(map: TerrainMap) -> Image:
+## w trybie budowy (Hud.build_grid_visible). Na pustyni (`desert`) jest w kolorze cienia wydmy.
+static func build_grid(map: TerrainMap, desert: bool = false) -> Image:
 	var cell := TerrainMap.CELL
 	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
-	var col := Color(Palette.TERRAIN_GRASS[0], GRID_ALPHA)
+	var col := Color(Palette.DESERT_SAND[0] if desert else Palette.TERRAIN_GRASS[0], GRID_ALPHA)
 	var last := map.size * cell - 1
 	for cy in map.size + 1:
 		for cx in map.size + 1:
@@ -203,15 +220,14 @@ static func build_grid(map: TerrainMap) -> Image:
 				if map.is_buildable(Vector2i(p.x / cell, p.y / cell)):
 					img.set_pixelv(p, col)
 	if map.margin > 0:
-		_draw_border(img, map)
+		_draw_border(img, map, Palette.DESERT_SAND[0] if desert else Palette.THATCH[2])
 	return img
 
 
 ## Linia 1 px po zewnętrznej stronie terenu zamku: dalej nie wolno budować (#1364).
-static func _draw_border(img: Image, map: TerrainMap) -> void:
+static func _draw_border(img: Image, map: TerrainMap, col: Color) -> void:
 	var core := map.core_rect()
 	var r := Rect2i(core.position * TerrainMap.CELL, core.size * TerrainMap.CELL).grow(1)
-	var col: Color = Palette.THATCH[2]
 	img.fill_rect(Rect2i(r.position, Vector2i(r.size.x, 1)), col)
 	img.fill_rect(Rect2i(r.position.x, r.end.y - 1, r.size.x, 1), col)
 	img.fill_rect(Rect2i(r.position, Vector2i(1, r.size.y)), col)

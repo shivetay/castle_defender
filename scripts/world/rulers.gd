@@ -17,8 +17,8 @@ extends RefCounted
 ## Władcy testerów (#1390, ADR 0247): Żelazny Strażnik, Zegarmistrz i Alchemik, prezent od admina za testy, nigdy na
 ## sprzedaż. Wybór jak u wikingów, a perki działają tylko w zamku: czas budowy, badań i szkolenia oraz żywność. Szybszą
 ## budowę, badania i żywność liczy też serwer (migracja `*_tester_rulers.sql`).
-## Władcy pustyni Saladyn i Al-Mansur (#1405, ADR 0250): wybór i cofnięcie jak u wikingów, z ostrokołem. Portrety i dekoracje
-## dochodzą w #1406, a perki w #1408; do tego czasu grają jak Kasztelan.
+## Władcy pustyni Saladyn i Al-Mansur (#1405, ADR 0250): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
+## jest w DesertLooks. Perki (#1408) działają w bitwie, a serwer tylko podaje władców obu stron.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -84,8 +84,8 @@ const INNATE := {
 	STRAZNIK: "Budowa -5% czasu, szkolenie +5% czasu",
 	ZEGARMISTRZ: "Badania -5% czasu, szkolenie +5% czasu",
 	ALCHEMIK: "Żywność +5%, budowa gospodarcza +5% czasu",
-	SALADYN: "",
-	MANSUR: "",
+	SALADYN: "Morale atakujących go -10, ciężka bije -10%",
+	MANSUR: "Strzelcy ataku biją +10%, konnica bije -10%",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -116,6 +116,14 @@ const MIESZKO_ATTACK_MORALE := -5
 ## w procentach, w ataku i w obronie.
 const JAN_ARROW_PERCENT := 90
 const JAN_HEAVY_PERCENT := 90
+## Saladyn, „Hattin” (#1408, TYMCZASOWE): morale oddziałów atakujących jego zamek na start bitwy, także fal Oblężenia,
+## i obrażenia własnej ciężkiej piechoty w procentach, w ataku i w obronie.
+const SALADYN_ENEMY_MORALE := -10
+const SALADYN_HEAVY_PERCENT := 90
+## Al-Mansur, „Tondibi” (#1408, TYMCZASOWE): obrażenia własnej klasy strzeleckiej w ataku i własnej konnicy w siodle
+## w procentach, konnicy w ataku i w obronie.
+const MANSUR_RANGED_PERCENT := 110
+const MANSUR_CAVALRY_PERCENT := 90
 ## Władcy testerów (#1390): czas budowy Strażnika, czas badań Zegarmistrza i czas szkolenia u obu w procentach.
 const STRAZNIK_BUILD_PERCENT := 95
 const ZEGARMISTRZ_RESEARCH_PERCENT := 95
@@ -209,6 +217,11 @@ static func attack_morale(id: String) -> int:
 ## Morale załogi obrońcy z władcą `id` na start bitwy (Starosta, ujemne).
 static func defense_morale(id: String) -> int:
 	return STAROSTA_DEFENSE_MORALE if id == STAROSTA else 0
+
+
+## Morale oddziałów, które atakują zamek władcy `id`, na start bitwy (Saladyn, ujemne).
+static func enemy_morale(id: String) -> int:
+	return SALADYN_ENEMY_MORALE if id == SALADYN else 0
 
 
 ## Obrażenia pułapki `dmg` obrońcy z władcą `id` (Komes +20%, w dół).
@@ -306,19 +319,32 @@ static func arrow_damage(dmg: int, unit: int, id: String, riding_attack: bool) -
 	return dmg * KONUNG_ARROW_PERCENT / 100
 
 
-## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id`, w dół: Konung: klasa strzelecka -10%, Jan: ciężka
-## piechota -10%, Mieszko: lekka i ciężka piechota w obronie (`defends`) +10%.
-static func dealt_damage(dmg: int, unit: int, id: String, defends: bool) -> int:
+## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id`, w dół: Konung: klasa strzelecka -10%, Jan
+## i Saladyn: ciężka piechota -10%, Mieszko: lekka i ciężka piechota w obronie (`defends`) +10%, Al-Mansur: konnica -10%,
+## gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez minusa). Premię strzelców Al-Mansura liczy strike_percent.
+static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted: bool) -> int:
 	var percent := 100
 	match UnitTypes.unit_class(unit):
 		RecruitmentConfig.UnitClass.RANGED when id == KONUNG:
 			percent = KONUNG_RANGED_PERCENT
+		RecruitmentConfig.UnitClass.FAST when id == MANSUR and mounted:
+			percent = MANSUR_CAVALRY_PERCENT
 		RecruitmentConfig.UnitClass.HEAVY when id == JAN:
 			percent = JAN_HEAVY_PERCENT
+		RecruitmentConfig.UnitClass.HEAVY when id == SALADYN:
+			percent = SALADYN_HEAVY_PERCENT
 		RecruitmentConfig.UnitClass.LIGHT, RecruitmentConfig.UnitClass.HEAVY when id == MIESZKO and defends:
 			percent = MIESZKO_INFANTRY_PERCENT
 	@warning_ignore("integer_division")
 	return dmg * percent / 100
+
+
+## Procent trafienia jednostki `unit` strony z władcą `id`: Al-Mansur, klasa strzelecka w ataku +10%. Bitwa liczy go razem
+## z rozrzutem (Battle._strike), bo osobno +10% znikałoby w zaokrągleniu przy słabych strzałach (łucznik 7).
+static func strike_percent(unit: int, id: String, defends: bool) -> int:
+	if id == MANSUR and not defends and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
+		return MANSUR_RANGED_PERCENT
+	return 100
 
 
 ## Czy władca `id` nie stawia budynku `kind` na poziomie `level`: wiking nie ma ostrokołu, mur dopiero od epoki III.

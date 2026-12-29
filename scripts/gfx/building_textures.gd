@@ -18,9 +18,9 @@ var festive := false:
 			festive = on
 			_clear()
 
-## Budynki wikinga, Mieszka I, Jana III i władców testerów (#1215, #1355, #1356, #1390): styl całego cache, ustawia go tylko styled().
+## Budynki wikinga, Mieszka I, Jana III, władców testerów i pustyni (#1215, #1355, #1356, #1390, #1407): styl całego cache, ustawia go tylko styled().
 var style := VikingBuildingArt.Style.NONE
-## Osobne cache stylów wikingów: własny zamek i cel ataku mogą mieć naraz różne.
+## Osobne cache stylów: własny zamek i cel ataku mogą mieć naraz różne.
 var _styled: Dictionary[int, BuildingTextures] = {}
 
 var _cache: Dictionary[int, ImageTexture] = {}
@@ -32,10 +32,13 @@ var _shadows: Dictionary[int, ImageTexture] = {}
 const NO_DOOR := Vector2i(-1, -1)
 
 ## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.BUILDING_FLAGS
-## albo TESTER_FLAG), wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
+## albo TESTER_FLAG, SALADYN_FLAG, MANSUR_FLAG), wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
 var _flags: Dictionary[int, Array] = {}
 ## Zamiast epoki koloru: świecący proporzec władcy testerów (#1390).
 const TESTER_FLAG := -1
+## Proporce władców pustyni (#1410).
+const SALADYN_FLAG := -2
+const MANSUR_FLAG := -3
 ## Drzwi na teksturze (#850): lewy górny róg w pikselach obrazu albo NO_DOOR, wykryte raz razem z teksturą.
 ## TorchLights stawia przy nich pochodnię.
 var _doors: Dictionary[int, Vector2i] = {}
@@ -48,7 +51,7 @@ var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 var _lights: Dictionary[int, Array] = {}
 
 
-## Tekstury zamku władcy `ruler`: te same albo osobny cache w stylu wikinga, z tym samym motywem zimy. Rysowanie zamku
+## Tekstury zamku władcy `ruler`: te same albo osobny cache w jego stylu, z tym samym motywem zimy; na pustyni bez śniegu. Rysowanie zamku
 ## (CastleView.drawing_of), światła i proporce biorą je same z BuildGrid.ruler.
 func styled(ruler: String) -> BuildingTextures:
 	var want := VikingBuildingArt.style_of(ruler)
@@ -59,7 +62,7 @@ func styled(ruler: String) -> BuildingTextures:
 		out = BuildingTextures.new()
 		out.style = want
 		_styled[want] = out
-	out.winter = winter
+	out.winter = winter and not DesertBuildingArt.is_desert(want)
 	out.festive = festive
 	return out
 
@@ -173,18 +176,34 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		if style == VikingBuildingArt.Style.TESTER and lv >= 1:
 			# po śniegu i po wykryciu proporców, bo oba szukają zwykłych kolorów
 			TesterLooks.accent(img, kind, state)
-			var found: Array[Vector4i] = []
-			for f: Vector4i in _flags[k]:
-				found.append(Vector4i(f.x, f.y, f.z, TESTER_FLAG))
-			_flags[k] = found
+			_recolor_flags(k, TESTER_FLAG)
+		if DesertBuildingArt.is_desert(style):
+			DesertBuildingArt.paint(img, style, kind, lv)
+			BuildingArt.draw_veteran_banner(img, b)  # barwa ligi zostaje, a nie pustynna
+			_recolor_flags(k, MANSUR_FLAG if style == VikingBuildingArt.Style.MANSUR else SALADYN_FLAG)
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex
 	return tex
 
 
-## Kolor proporca o wartości `age` z flags(): epoka albo TESTER_FLAG.
+## Proporce tekstury `k` w kolorze władcy `col` (TESTER_FLAG i dalsze) zamiast epoki.
+func _recolor_flags(k: int, col: int) -> void:
+	var found: Array[Vector4i] = []
+	for f: Vector4i in _flags[k]:
+		found.append(Vector4i(f.x, f.y, f.z, col))
+	_flags[k] = found
+
+
+## Kolor proporca o wartości `age` z flags(): epoka albo stała władcy (TESTER_FLAG i dalsze).
 static func flag_color(age: int) -> Color:
-	return TesterLooks.GLOW[0] if age == TESTER_FLAG else Palette.BUILDING_FLAGS[age]
+	match age:
+		TESTER_FLAG:
+			return TesterLooks.GLOW[0]
+		SALADYN_FLAG:
+			return DesertBuildingArt.flag(VikingBuildingArt.Style.SALADYN)
+		MANSUR_FLAG:
+			return DesertBuildingArt.flag(VikingBuildingArt.Style.MANSUR)
+	return Palette.BUILDING_FLAGS[age]
 
 
 func _clear() -> void:
@@ -307,6 +326,8 @@ func ground(kind: int, level: int, lean: int = 0, cells: Vector2i = Vector2i.ZER
 		var img := BuildingArt.yard_image(kind, lv, BuildingArt.footprint(kind, cells))
 		if winter:
 			SnowCover.apply_yard(img)
+		if DesertBuildingArt.is_desert(style):
+			DesertBuildingArt.paint(img, style, kind, lv)
 		tex = ImageTexture.create_from_image(img)
 	_grounds[k] = tex
 	return tex

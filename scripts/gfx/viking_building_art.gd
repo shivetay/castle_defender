@@ -14,8 +14,10 @@ extends RefCounted
 @warning_ignore_start("integer_division")
 
 ## Kto rządzi zamkiem: NONE to zwykłe budynki. TESTER (#1390) też ma zwykłe budynki, a jego światła i zębatki dokłada
-## BuildingTextures na gotowym obrazie (TesterLooks.accent).
-enum Style { NONE, JARL, KONUNG, MIESZKO, JAN, TESTER }
+## BuildingTextures na gotowym obrazie (TesterLooks.accent). Budynki SALADYN i MANSUR rysuje DesertBuildingArt (#1410), nigdy pod śniegiem.
+enum Style { NONE, JARL, KONUNG, MIESZKO, JAN, TESTER, SALADYN, MANSUR }
+## Style bez wyglądu z tej klasy (Look) i bez tarcz na murach.
+const PLAIN_STYLES: Array[Style] = [Style.NONE, Style.TESTER, Style.SALADYN, Style.MANSUR]
 
 ## Najwyższa epoka (indeks) z rysunkami i dachami wikinga; w wyższych są tylko akcenty. U Jana odwrotnie.
 const LAST_OWN_AGE := 2
@@ -119,23 +121,33 @@ static func style_of(ruler: String) -> Style:
 			return Style.MIESZKO
 		Rulers.JAN:
 			return Style.JAN
+		Rulers.SALADYN:
+			return Style.SALADYN
+		Rulers.MANSUR:
+			return Style.MANSUR
 	return Style.TESTER if Rulers.is_tester(ruler) else Style.NONE
 
 
 ## Wygląd wikinga dla budynku albo null, gdy rysuje się zwyczajnie. `level`: poziom rysunku (BuildingTextures.art_level).
 static func look_of(kind: int, level: int, state: int, style: Style, snowy: bool) -> Look:
-	if style in [Style.NONE, Style.TESTER] or level < 1 or state == BuildingTypes.State.RUBBLE or kind in PLAIN_KINDS:
+	if style in PLAIN_STYLES or level < 1 or state == BuildingTypes.State.RUBBLE or kind in PLAIN_KINDS:
 		return null
 	var out := Look.new()
 	out.style = style
 	out.snowy = snowy
 	out.age = Ages.of_level(level)
-	var grows := out.age <= LAST_OWN_AGE and (out.age == 0 or kind == BuildingTypes.Kind.MANOR \
-			or AgeIiiBuildingArt.draws(kind, level) or (out.age == 1 and AgeIiBuildingArt.draws_levels(kind)))
+	out.level = level_in_age(kind, level)
 	if style == Style.JAN and kind == BuildingTypes.Kind.MANOR:
-		grows = true  # Pałac rośnie także w epokach IV–VI
-	out.level = Ages.local_level(level) if grows else BuildingTypes.MAX_LEVEL
+		out.level = Ages.local_level(level)  # Pałac rośnie także w epokach IV–VI
 	return out
+
+
+## Poziom w epoce 1–5 dla własnego rysunku; najwyższy, gdy epoka ma jeden rysunek (BuildingTextures.art_level).
+static func level_in_age(kind: int, level: int) -> int:
+	var age := Ages.of_level(level)
+	var grows := age <= LAST_OWN_AGE and (age == 0 or kind == BuildingTypes.Kind.MANOR \
+			or AgeIiiBuildingArt.draws(kind, level) or (age == 1 and AgeIiBuildingArt.draws_levels(kind)))
+	return Ages.local_level(level) if grows else BuildingTypes.MAX_LEVEL
 
 
 # --- Dachy domów ---------------------------------------------------------------------------
@@ -642,7 +654,7 @@ static func _draw_chapel(img: Image, look: Look) -> void:
 ## w epokach I–II, co czwarta od III; o miejscu decyduje tylko kratka, więc zamek wygląda tak samo u każdego. Odcinek
 ## z wyrwą albo zburzony tarczy nie ma.
 static func shield_for(style: Style, kind: int, level: int, state: int, cell: Vector2i) -> ImageTexture:
-	if style in [Style.NONE, Style.TESTER] or level < 1 or state >= BuildingTypes.State.BREACHED \
+	if style in PLAIN_STYLES or level < 1 or state >= BuildingTypes.State.BREACHED \
 			or not kind in [BuildingTypes.Kind.RAMPART, BuildingTypes.Kind.PALISADE]:
 		return null
 	var every := SHIELD_EVERY[Ages.of_level(level)]

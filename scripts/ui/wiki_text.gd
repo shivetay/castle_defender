@@ -167,7 +167,7 @@ const PORTRAIT_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz portret za pie
 
 ## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
 ## (wśród posiadanych władców ze stylem `vikings`) albo może go kupić (`sold`, #1217), a hasło o Mieszku i Janie
-## (#1352, #1357) tak samo dla nich. Hasło o władcach testerów (#1390) widzi tylko ich posiadacz.
+## (#1352, #1357) tak samo dla nich. Hasła o władcach testerów (#1390) i pustyni (#1406) widzi tylko ich posiadacz.
 static func entries(section: int, vikings: Array[String] = [], sold: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
@@ -183,6 +183,8 @@ static func entries(section: int, vikings: Array[String] = [], sold: Array[Strin
 				out.append(polish_entry(vikings, sold))
 			if vikings.any(Rulers.is_tester):
 				out.append(tester_entry(vikings))
+			if vikings.any(Rulers.is_desert):
+				out.append(desert_entry(vikings))
 			return out
 		Section.GOODS:
 			return good_entries()
@@ -1253,6 +1255,33 @@ static func tester_entry(owned: Array[String]) -> Entry:
 	for kind in TesterLooks.GEAR_KINDS:
 		e.body.append(Lang.t(BuildingTypes.NAMES[kind]))
 	e.body.append(Lang.t("Z każdym dostajesz jego tarczę z ramką i ozdobę pod portretem."))
+	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
+			% Lang.t(RulerLookPanel.TITLE))
+	return e
+
+
+## Władcy pustyni (#1406, ADR 0250): zasady wyboru, perki i nazwy jednostek (#1409) posiadanych (`owned`) oraz dekoracje.
+static func desert_entry(owned: Array[String]) -> Entry:
+	var e := Entry.new(Lang.t("Władcy pustyni"), -1)
+	e.body.append(Lang.t("Saladyna i Al-Mansura wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
+	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	e.body.append(Lang.t("Ich zamek stoi na pustyni z oazą, także u rywala na mapie ataku. To tylko wygląd."))
+	for id in Rulers.DESERT:
+		if owned.has(id):
+			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+			e.body.append(Lang.t("Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
+			for unit: int in UnitLook.names_of(id):
+				e.body.append(UnitLook.both_names(unit, id))
+	e.body.append(Lang.t("Domy mają płaskie dachy z gliny. Saladyn ma własną Kasbę, Donżon i bramę do epoki III, a Al-Mansur od IV."))
+	e.body.append(Lang.t("Dwa budynki mają u nich własną nazwę:"))
+	for kind: int in BuildingLook.DESERT_NAMES:
+		e.body.append(BuildingLook.both_names(kind, Rulers.SALADYN))
+	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle."))
+	if owned.has(Rulers.SALADYN):
+		e.body.append(Lang.t("Zamek Saladyna osłabia morale atakujących na start bitwy, także w Oblężeniu."))
+	if owned.has(Rulers.MANSUR):
+		e.body.append(Lang.t("Słabsza konnica Al-Mansura to każda w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije jak zwykle."))
+	e.body.append(Lang.t("Z Saladynem dostajesz okrągłą tarczę oraz łuk i kołczan, a z Al-Mansurem ośmiokątną tarczę i skrzyżowane muszkiety."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))
 	return e

@@ -1275,6 +1275,16 @@ w sekcji „Następny etap”.
 - **Droga i most z epoką zamku** (#667, ADR 0069): nawierzchnia dróg zmienia się z epoką Dworu (ubita ziemia,
   żwir z koleinami, bruk z kamienia polnego, kamienne płyty), a most od epoki III jest kamienny z balustradą.
   Teren rysuje się od nowa raz przy zmianie epoki; mapa celu ataku pokazuje drogi w epoce obrońcy.
+- **Pustynia Saladyna i Al-Mansura** (#1407, ADR 0250, `DesertTerrain`): ich zamek stoi na piasku z oazą i palmami, także
+  w planie ataku, bitwie i powtórce. To tylko wygląd, układ mapy się nie zmienia. Zimą nie ma tam śniegu ani lodu.
+- **Perki Saladyna i Al-Mansura** (#1408, ADR 0250, liczby TYMCZASOWE): zamek Saladyna atakują oddziały z morale -10 na start,
+  także w falach Oblężenia, a jego ciężka piechota bije o 10% słabiej. Strzelcy Al-Mansura w ataku biją o 10% mocniej, a jego
+  konnica w siodle o 10% słabiej; Dragon, który zsiadł, bije bez minusa. Balans nie jest jeszcze policzony symulacjami.
+- **Jednostki Saladyna i Al-Mansura** (#1409, ADR 0250): po cztery mają własną nazwę i ikonę. U Saladyna Beduin, Mameluk,
+  Nabbal i Faris, u Al-Mansura Andaluz, Spahis, Arma i Mechazni. Statystyki i koszty bez zmian, a rywal widzi je w bitwie.
+- **Budynki Saladyna i Al-Mansura** (#1410, ADR 0250, `DesertBuildingArt`): w każdej epoce glina, piaskowiec i pnie palm, płaskie
+  dachy domów i piasek zamiast darni, zimą bez śniegu. Kasbę (Dwór), Donżon i bramę w swoim stylu Saladyn ma w epokach I–III,
+  a Al-Mansur w IV–VI, z białym murem i zieloną dachówką. Kapliczka i Kaplica to u nich Dom mądrości. Statystyki bez zmian.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

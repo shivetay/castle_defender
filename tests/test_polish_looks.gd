@@ -60,8 +60,7 @@ func test_ids_match_server() -> bool:
 				PortraitSets.POLISH_NAMES[i]]), "%s: zestaw jak w katalogu" % OURS[i])
 		assert_true(sql.contains("('portrait_ornament', %d, 'Ozdoby pod portretem', 'Słowianie', '%s'" % [ORNAMENTS[i],
 				PortraitOrnaments.NAMES[ORNAMENTS[i]]]), "%s: ozdoba jak w katalogu" % OURS[i])
-	# władcy pustyni dostają dekoracje w #1406
-	assert_eq(PortraitOrnaments.RULER.size(), Rulers.CASTLE_RULERS.size() - Rulers.DESERT.size(), "każdy władca na jeden zamek ma ozdobę")
+	assert_eq(PortraitOrnaments.RULER.size(), Rulers.CASTLE_RULERS.size(), "każdy władca na jeden zamek ma ozdobę")
 	var portraits := FileAccess.get_file_as_string(PORTRAITS_SQL)
 	for id in OURS:
 		for v in PortraitArt.variants(id):

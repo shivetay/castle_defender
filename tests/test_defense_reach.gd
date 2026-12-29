@@ -157,5 +157,9 @@ func test_reach_color_on_snow() -> bool:
 	for col: Color in [Palette.INK, Palette.SIDE_DEFENDER, Palette.FIRE[2]]:
 		assert_eq(PlanMarks.reach_color(col, false), col, "bez zimy kolor bez zmian")
 		assert_true(PlanMarks.reach_color(col, true) != col, "na śniegu inny kolor")
+	var grid := BuildGrid.new(TerrainMap.generate(1))
+	assert_true(not PlanMarks.is_light(grid), "trawa")
+	grid.ruler = Rulers.MANSUR
+	assert_true(PlanMarks.is_light(grid), "piasek pustyni jak śnieg")
 	assert_eq(PlanMarks.reach_color(Palette.SIDE_ATTACKER, true), Palette.SIDE_ATTACKER, "czerwony widać na śniegu")
 	return true
