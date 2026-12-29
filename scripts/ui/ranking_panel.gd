@@ -2,7 +2,7 @@ class_name RankingPanel
 extends Node2D
 ## Rankingi z karty Strażnicy, na przyciemnionym zamku. Trzy widoki o tym samym układzie: PvP (#27)
 ## Atak (punkty za ataki na graczy) i Obrona (punkty za obronę przed nimi) oraz osobny ranking PvE
-## (#242, punkty za zdobyte zamki-boty). Każda tabela jest jednej epoki: zakładki I–IV
+## (#242, punkty za zdobyte zamki-boty). Każda tabela jest jednej epoki: zakładki otwartych epok (Ages.OPEN_COUNT)
 ## w kolumnie po lewej (ADR 0177), na start epoka gracza, a wybrana zostaje przy zmianie widoku. Wiersz: miejsce, portret władcy, imię gracza, nazwa zamku i punkty; własny wiersz jest
 ## w kolorze proporców epoki, a gdy gracz jest poza 20 najlepszymi, stoi pod nimi. Wygląd (#673): panel w ramce epoki
 ## z tytułem na wstędze, widoki na zakładkach nad panelem, wiersze w ramkach z portretem na tarczy herbowej,

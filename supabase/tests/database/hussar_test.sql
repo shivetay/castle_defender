@@ -12,10 +12,6 @@ set search_path = public, extensions;
 
 select plan(35);
 
--- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
--- w swojej transakcji.
-create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
-
 -- ---- drzewko i koszt badań ----
 select is(private.tech_tree() -> 'A26', '[4, ["A22"]]'::jsonb, 'A26 Kopia husarska: epoka V, wymaga A22');
 select is(private.tech_tree() -> 'A57', '[4, ["A49", "A24"]]'::jsonb, 'A57 z poprzedniej wersji drzewka zostaje');

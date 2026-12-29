@@ -47,9 +47,9 @@ select is(private.research_tech_cost('O19'), array[67390, 112320, 44925, 20]::bi
 select is(private.research_tech_cost('O16'), array[39740, 66240, 26495, 0]::bigint[], 'O16 bez złota (ADR 0175)');
 select is(private.research_cost(5, 0), '{102400, 76800, 51200, 0}'::bigint[], 'doktryna epoki VI');
 select is(private.doctrine_max_level(5), 5, 'doktryny w epoce VI do poziomu 5');
-select is(private.research_old_price() ? 'G15', false, 'G15 bez ulgi na starą cenę: epoka V jest zamknięta');
-select is(private.open_ages(), 4, 'otwarte epoki I–IV (Ages.OPEN_COUNT)');
-select is(private.pve_endless_wave(9999), '{3, 80}'::integer[], 'pułap fal w epoce IV, póki epoka V zamknięta');
+select is(private.research_old_price() ? 'G15', false, 'G15 bez ulgi na starą cenę');
+select is(private.open_ages(), 5, 'otwarte epoki I–V (Ages.OPEN_COUNT)');
+select is(private.pve_endless_wave(9999), '{4, 80}'::integer[], 'pułap fal w epoce V, póki epoka VI zamknięta');
 
 -- ---- epoka zamku i przejście V → VI ----
 -- p_codes i wszystkie ich wymagania z drzewka
@@ -85,25 +85,23 @@ select is(private.castle_buildings_problem(pg_temp.castle(31, pg_temp.all_done()
 select is(private.castle_buildings_problem(pg_temp.castle(30, pg_temp.all_done(), null, (select jsonb_agg(jsonb_build_array(10 + i, 52, 21, i * 3, 1, 2, 2))
   from generate_series(1, 7) i))), 'bad_building', 'siódmy Bastion w epoce VI odrzucony');
 
--- ---- zamknięta epoka ----
-select ok(private.locked_new_building(pg_temp.castle(20, pg_temp.all_done()), pg_temp.castle(25, pg_temp.all_done())),
-  'zamknięta epoka V: Dwór V odrzucony mimo O14 i G33');
-select ok(private.locked_new_building(pg_temp.castle(20, pg_temp.all_done()), pg_temp.castle(20, pg_temp.all_done(), 25)),
-  'zamknięta epoka V: przebudowa w kolejce odrzucona');
-select ok(not private.locked_new_building(pg_temp.castle(15, pg_temp.all_done()), pg_temp.castle(20, pg_temp.all_done())),
-  'epoka IV dalej otwarta');
-select ok(not private.locked_new_building(pg_temp.castle(25, pg_temp.all_done()), pg_temp.castle(25, pg_temp.all_done())),
-  'zamek, który już jest w epoce V, zapisuje się dalej');
-select ok(private.locked_new_building(pg_temp.castle(25, pg_temp.all_done()), pg_temp.castle(30, pg_temp.all_done())),
-  'zamek w zamkniętej epoce V nie wejdzie do VI');
-
-create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
+-- ---- otwarta epoka V, zamknięta VI (#1082) ----
 select ok(not private.locked_new_building(pg_temp.castle(20, pg_temp.all_done()), pg_temp.castle(25, pg_temp.all_done())),
-  'po otwarciu epoki V Dwór V przechodzi');
+  'epoka V otwarta: Dwór V z O14 i G33 przechodzi');
+select ok(not private.locked_new_building(pg_temp.castle(20, pg_temp.all_done()), pg_temp.castle(20, pg_temp.all_done(), 25)),
+  'epoka V otwarta: przebudowa w kolejce przechodzi');
+select ok(private.locked_new_building(pg_temp.castle(20, pg_temp.all_done()), pg_temp.castle(25, pg_temp.all_done() - 'G33')),
+  'Dwór V bez G33 odrzucony');
+select ok(not private.locked_new_building(pg_temp.castle(25, pg_temp.all_done()), pg_temp.castle(25, pg_temp.all_done())),
+  'zamek w epoce V zapisuje się dalej');
+select ok(not private.locked_new_building(pg_temp.castle(30, pg_temp.all_done()), pg_temp.castle(30, pg_temp.all_done())),
+  'zamek, który już jest w zamkniętej epoce VI, zapisuje się dalej');
+select ok(private.locked_new_building(pg_temp.castle(25, pg_temp.all_done()), pg_temp.castle(30, pg_temp.all_done())),
+  'zamknięta epoka VI: Cytadela odrzucona mimo O19 i G15');
 select ok(private.locked_new_building(pg_temp.castle(25, pg_temp.all_done()), pg_temp.castle(25, pg_temp.all_done(), 30)),
-  'otwarta V, zamknięta VI: Cytadela w kolejce odrzucona');
+  'zamknięta epoka VI: Cytadela w kolejce odrzucona');
 select ok(private.locked_new_building(pg_temp.castle(20, pg_temp.all_done()), pg_temp.castle(30, pg_temp.all_done())),
-  'otwarta V, zamknięta VI: skok z IV do VI odrzucony');
+  'zamknięta epoka VI: skok z IV do VI odrzucony');
 
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
 select ok(not private.locked_new_building(pg_temp.castle(25, pg_temp.all_done()), pg_temp.castle(30, pg_temp.all_done())),
@@ -133,12 +131,13 @@ insert into auth.users (id) values ('00000000-0000-0000-0000-000000108401');
 -- konto sprzed 400 dni: zabudowa i badania z czasu gry
 update public.players set created_at = now() - interval '400 days' where id = '00000000-0000-0000-0000-000000108401';
 
-create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 4';
+-- znowu prawdziwy stan: epoka VI zamknięta (wyżej test otworzył ją na chwilę)
+create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000000108401", "role": "authenticated"}', true);
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data)
-  values ('00000000-0000-0000-0000-000000108401', 84, 12, pg_temp.castle(20, pg_temp.done('{O1, G1, A7, G30, G6, G31, A12, G32, O14, G33}'), 25))$$,
-  'PT422', 'building_locked', 'zmodyfikowana gra nie zapisze przebudowy Dworu na zamkniętą epokę V');
+  values ('00000000-0000-0000-0000-000000108401', 84, 12, pg_temp.castle(25, pg_temp.all_done(), 30))$$,
+  'PT422', 'building_locked', 'zmodyfikowana gra nie zapisze przebudowy Dworu na zamkniętą epokę VI');
 reset role;
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
 set local role authenticated;
