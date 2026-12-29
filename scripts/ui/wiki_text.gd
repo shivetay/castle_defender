@@ -1260,7 +1260,7 @@ static func tester_entry(owned: Array[String]) -> Entry:
 	return e
 
 
-## Władcy pustyni (#1406, ADR 0250): zasady wyboru, perki posiadanych (`owned`) i dekoracje.
+## Władcy pustyni (#1406, ADR 0250): zasady wyboru, perki i nazwy jednostek (#1409) posiadanych (`owned`) oraz dekoracje.
 static func desert_entry(owned: Array[String]) -> Entry:
 	var e := Entry.new(Lang.t("Władcy pustyni"), -1)
 	e.body.append(Lang.t("Saladyna i Al-Mansura wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
@@ -1269,6 +1269,9 @@ static func desert_entry(owned: Array[String]) -> Entry:
 	for id in Rulers.DESERT:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+			e.body.append(Lang.t("Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
+			for unit: int in UnitLook.names_of(id):
+				e.body.append(UnitLook.both_names(unit, id))
 	e.body.append(Lang.t("Z Saladynem dostajesz okrągłą tarczę oraz łuk i kołczan, a z Al-Mansurem ośmiokątną tarczę i skrzyżowane muszkiety."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))
