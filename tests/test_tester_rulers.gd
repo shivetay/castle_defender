@@ -105,7 +105,7 @@ func test_nothing_in_battle() -> bool:
 				Rulers.upkeep(100, id), Rulers.wall_hp(100, K.GATE, id)], [0, 0, 100, 100, 100, 100], "%s poza bitwą" % id)
 		for unit in UnitTypes.count():
 			assert_eq([Rulers.attack_speed(unit, id), Rulers.arrow_damage(100, unit, id, true),
-					Rulers.dealt_damage(100, unit, id, true)], [0, 100, 100], "%s: jednostka %d" % [id, unit])
+					Rulers.dealt_damage(100, unit, id, true, true)], [0, 100, 100], "%s: jednostka %d" % [id, unit])
 	return true
 
 

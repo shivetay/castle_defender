@@ -1,6 +1,6 @@
 extends TestCase
 ## Pustynia w zamku Saladyna i Al-Mansura (#1407, ADR 0250): deterministyczny obraz z palety pustyni, zielony teren innych
-## bez zmian, zimą bez śniegu i lodu, a mapa i bitwa takie same jak na trawie.
+## bez zmian, zimą bez śniegu i lodu, a układ mapy taki sam jak na trawie.
 
 const SEED := 42
 ## Suma kontrolna zielonego terenu z seeda SEED w epokach I i III, policzona przed dodaniem pustyni.
@@ -67,19 +67,4 @@ func test_layout_and_plants() -> bool:
 			if map.get_tile(c) != TerrainMap.Tile.GRASS:
 				assert_eq(plant, DesertTerrain.Plant.NONE, "%s: roślina poza piaskiem" % c)
 	assert_true(count[DesertTerrain.Plant.PALM] > 20 and count[DesertTerrain.Plant.SHRUB] > 20, "palmy i krzewy")
-	return true
-
-
-## Kopia zamku do bitwy: ten sam przebieg z władcą pustyni i bez niego (perki dojdą w #1408).
-func test_battle_is_the_same() -> bool:
-	var sums: Array = []
-	for ruler: String in ["", Rulers.SALADYN, Rulers.MANSUR]:
-		var bot := BotRoster.generate(0)
-		bot.grid.ruler = ruler
-		var b := BotBattle.create(bot, [[UnitTypes.Unit.AXE_WARRIOR, 12], [UnitTypes.Unit.ARCHER, 8]], 77, AttackPlan.new(),
-				Research.new(), null, RulerPerks.Perk.NONE)
-		b.run()
-		sums.append([b.tick, b.checksum()])
-	assert_eq(sums[1], sums[0], "Saladyn")
-	assert_eq(sums[2], sums[0], "Al-Mansur")
 	return true

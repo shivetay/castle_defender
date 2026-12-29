@@ -543,6 +543,9 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 	var innate := Rulers.defense_morale(b.ruler_of(Side.DEFENDER))
 	if innate != 0:
 		b.add_side_morale(Side.DEFENDER, innate)  # Starosta (#872): -10 morale załogi
+	var feared := Rulers.enemy_morale(b.ruler_of(Side.DEFENDER))
+	if feared != 0:
+		b.add_side_morale(Side.ATTACKER, feared)  # Saladyn (#1408): -10 morale oddziałów ataku
 	return b
 
 
@@ -725,7 +728,7 @@ func set_ruler_perk(side: int, perk: int) -> void:
 		add_side_morale(side, morale_bonus)  # Charyzma (#644): +10 morale oddziałów ataku
 
 
-## Władca atakującego z perkiem wrodzonym (#872, #1213, #1353, Rulers.has_innate; z serwera przy ataku na gracza,
+## Władca atakującego z perkiem wrodzonym (#872, #1213, #1353, #1408, Rulers.has_innate; z serwera przy ataku na gracza,
 ## z profilu przy ataku na bota).
 ## Wołać po create i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Wódz od razu daje oddziałom ataku
 ## +10 morale, a Mieszko -5. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
@@ -2772,9 +2775,9 @@ func _age_six_general(f: Fighter, dmg: int) -> int:
 
 
 ## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213: klasa strzelecka -10%,
-## Jan i Mieszko, #1353: piechota), w jednostki i budynki.
+## Jan i Mieszko, #1353: piechota, Saladyn i Al-Mansur, #1408), w jednostki i budynki.
 func _innate_damage(f: Fighter, dmg: int) -> int:
-	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side), f.side == Side.DEFENDER)
+	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side), f.side == Side.DEFENDER, _mounted(f))
 
 
 ## Perk wrodzony władcy strony `target` w obrażeniach od strzały albo kuli, także z wieży (Konung, #1213: ciężka piechota,
