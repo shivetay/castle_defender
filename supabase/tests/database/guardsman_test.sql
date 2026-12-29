@@ -11,10 +11,6 @@ set search_path = public, extensions;
 
 select plan(41);
 
--- Epoka V jest zamknięta dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza jej treść: otwiera ją
--- w swojej transakcji.
-create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 5';
-
 -- ---- tabele jednostek ----
 select is(private.unit_count(), 65, '65 rodzajów jednostek (Gwardzista 40, od #963 Muszkieter 41, od #964 Strzelec wyborowy 42, od #470 Cyrulik 43, od #1087 piechota epoki VI 44–46, od #624 Strzelec konny 52, od #1254 Husarz 53, od #965 Rajtar 54, od #1255 Dragon 55, od #1260 Moździerz 56 i Kartauna 57, od #1261 Saper 58, od #1262 Petardier 59, od #1088 Ułan 60 i Kirasjer 61, od #1091 Dobosz 62, od #1090 Minier 63 i Pontonier 64)');
 select is(private.unit_carry(40), 5, 'Gwardzista: udźwig 5 jak piechota');

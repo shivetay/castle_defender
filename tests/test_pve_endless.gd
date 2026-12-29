@@ -76,24 +76,22 @@ func test_last_age_stays_at_cap() -> bool:
 
 
 ## Epoka V w falach (#966, ADR 0141): skład V to Hajduk, Muszkieter, Gwardzista, Rajtar (#965) i Dragon (#1255), a towary
-## to surowce III–IV i proch. Dopóki przebudowy Dworu na V nie da się zlecić (Ages.OPEN_COUNT), żadna fala nie ma
-## jednostek ani towarów epoki V: pułap stoi w epoce IV.
-func test_age_five_waves_wait_for_open_age() -> bool:
+## to surowce III–IV i proch. Epoka V jest otwarta (#1082), a dopóki przebudowy Dworu na VI nie da się zlecić
+## (Ages.OPEN_COUNT), żadna fala nie ma jednostek ani towarów epoki VI: pułap stoi w epoce V.
+func test_age_five_waves_open_age_six_waits() -> bool:
 	var five: Array = PveWaves.AGE_BASES[4]
 	assert_eq(five, [[U.HAJDUK, 8], [U.MUSKETEER, 3], [U.GUARDSMAN, 3], [U.REITER, 1], [U.DRAGOON, 1]],
 			"skład epoki V")
-	assert_true((PveWaves.ENDLESS_GOODS[4] as Array).has(GoodsConfig.Good.POWDER), "towary epoki V z prochem")
-	assert_eq(PveWaves.open_ages(), mini(PveWaves.AGE_BASES.size(), Ages.OPEN_COUNT), "fale do epok otwartych")
-	if Ages.OPEN_COUNT > 4:
-		return true
+	assert_eq(PveWaves.open_ages(), 5, "fale do epoki V")
 	for w in range(0, PveWaves.MAX_WAVE + 1, 7):
 		assert_true(PveWaves.enemy_age(w) < Ages.OPEN_COUNT, "fala %d: wróg z otwartej epoki" % (w + 1))
 		for sq: Array in PveWaves.squads(w):
-			assert_true(UnitTypes.age(int(sq[0])) < Ages.OPEN_COUNT, "fala %d: bez jednostek epoki V" % (w + 1))
-		assert_true(not PveWaves.goods_reward(w).has(GoodsConfig.Good.POWDER), "fala %d: bez prochu" % (w + 1))
+			assert_true(UnitTypes.age(int(sq[0])) < Ages.OPEN_COUNT, "fala %d: bez jednostek epoki VI" % (w + 1))
+		assert_true(not PveWaves.goods_reward(w).has(GoodsConfig.Good.SALTPETRE), "fala %d: bez saletry" % (w + 1))
 	var far := PveWaves.MAX_WAVE
-	assert_eq(_count(far, U.MERCENARY) > 0 and _count(far, U.ARQUEBUSIER) > 0 and _count(far, U.PIKEMAN) > 0
-			and _count(far, U.KNIGHT) > 0, true, "pułap: skład epoki IV")
+	assert_true(PveWaves.goods_reward(far).has(GoodsConfig.Good.POWDER), "pułap: proch w nagrodzie")
+	for sq: Array in five:
+		assert_true(_count(far, int(sq[0])) > 0, "pułap: skład epoki V")
 	return true
 
 

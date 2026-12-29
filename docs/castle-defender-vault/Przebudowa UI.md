@@ -122,7 +122,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - miejsca 1–3 mają kolory medali (`THATCH[2]`, `STONE[2]`, `WOOD[3]`);
   - przewijanie: strzałki 12×12 z paskiem między nimi, przeciąganie działa jak wcześniej;
   - stan wczytywania i pusty ranking stoją na środku listy;
-  - Atak, Obrona i PvE mają przy lewej ramce kolumnę epok I–IV ([[ADR/0177-ranking-kazdej-epoki|ADR 0177]]): wybrana w kolorze proporców, epoka gracza ze złotym znacznikiem, gdy ogląda inną.
+  - Atak, Obrona i PvE mają przy lewej ramce kolumnę otwartych epok, dziś I–V ([[ADR/0177-ranking-kazdej-epoki|ADR 0177]]): wybrana w kolorze proporców, epoka gracza ze złotym znacznikiem, gdy ogląda inną.
 
 - **Raport bitwy** (po Rankingu, okno wyniku ataku i raport obrony):
   - tytuł na wyśrodkowanej wstędze z mieczem (atak) albo tarczą (obrona), pod nią „Zwycięstwo” złotem albo „Porażka” na czerwono z perspektywy gracza;
