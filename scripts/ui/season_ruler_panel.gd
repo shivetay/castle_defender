@@ -29,6 +29,9 @@ const SAVED := "Kolejność zapisana"
 ## Portret w ramce: PICK_SIZE px, odstęp PICK_GAP (cel dotyku ponad 12×12).
 const PICK_SIZE := Vector2(PortraitArt.SIZE + 4, PortraitArt.SIZE + 4)
 const PICK_GAP := 6
+## Najszerszy rząd portretów: mieści się w panelu „Nowy sezon”. Dłuższy zmniejsza odstęp, a od 10 portretów ramki
+## nachodzą na siebie brzegiem (#1405).
+const PICK_ROW_W := 250
 const LIST_TOP := 18
 const ROW_W := 248.0
 const ROW_H := 24
@@ -127,10 +130,11 @@ func ok_enabled() -> bool:
 ## Ramki `count` portretów w rzędzie wyśrodkowanym na `center_x`, od wysokości `y`.
 static func pick_rects(center_x: float, y: float, count: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var span := count * PICK_SIZE.x + maxi(0, count - 1) * PICK_GAP
+	var gap := PICK_GAP if count < 2 else mini(PICK_GAP, floori((PICK_ROW_W - count * PICK_SIZE.x) / (count - 1)))
+	var span := count * PICK_SIZE.x + maxi(0, count - 1) * gap
 	var x := floorf(center_x - span / 2.0)
 	for i in count:
-		out.append(Rect2(Vector2(x + i * (PICK_SIZE.x + PICK_GAP), y), PICK_SIZE))
+		out.append(Rect2(Vector2(x + i * (PICK_SIZE.x + gap), y), PICK_SIZE))
 	return out
 
 

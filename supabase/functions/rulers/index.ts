@@ -27,7 +27,8 @@ const KEYS: Record<string, Set<string>> = {
 const SEASON_RULERS = new Set(["wojewoda", "starosta", "komes", "wodz"]);
 const RULERS = new Set(["kasztelan", ...SEASON_RULERS]);
 // władcy ze stylem na jeden zamek (private.castle_ruler_ids), poza draftem i wyborem na sezon
-const CASTLE_RULERS = new Set(["jarl", "konung", "mieszko", "jan", "straznik", "zegarmistrz", "alchemik"]);
+const CASTLE_RULERS = new Set(["jarl", "konung", "mieszko", "jan", "straznik", "zegarmistrz", "alchemik",
+  "saladyn", "mansur"]);
 // unikalni generałowie (private.unique_general_kinds, w grze Generals.UNIQUE)
 const UNIQUE_GENERALS = new Set([12, 13, 14, 15]);
 // warianty draftu każdego rodzaju nagrody (private.draft_variants)

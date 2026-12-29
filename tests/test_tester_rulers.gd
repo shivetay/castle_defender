@@ -28,8 +28,8 @@ func _assert_palette(img: Image, colors: Dictionary, what: String) -> void:
 
 func test_match_server() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
-	assert_eq(Rulers.CASTLE_RULERS.slice(4), Rulers.TESTERS, "na końcu katalogu")
-	assert_true(sql.contains("array['%s']" % "', '".join(Rulers.CASTLE_RULERS)), "kolejność w migracji")
+	assert_eq(Rulers.CASTLE_RULERS.slice(4, 7), Rulers.TESTERS, "za Polakami w katalogu")
+	assert_true(sql.contains("array['%s']" % "', '".join(Rulers.CASTLE_RULERS.slice(0, 7))), "kolejność w migracji")
 	var edge := FileAccess.get_file_as_string(EDGE)
 	for i in Rulers.TESTERS.size():
 		var id := Rulers.TESTERS[i]
@@ -162,7 +162,7 @@ func test_season_start() -> bool:
 	p.free()
 	var box := NewSeasonPanel.box_rect(Vector2(320, 180)).grow(-PixelUi.PANEL_BORDER)
 	for r in NewSeasonPanel.pick_rects(Vector2(320, 180), 1 + Rulers.CASTLE_RULERS.size()):
-		assert_true(box.encloses(r), "osiem portretów w panelu")
+		assert_true(box.encloses(r), "wszyscy władcy w panelu")
 	var body := FileAccess.get_file_as_string("res://scripts/main.gd")
 	assert_true(body.get_slice("func _on_season_reset", 1).get_slice("\nfunc ", 0).contains("wait_for_rulers()"), "main czeka")
 	assert_true(body.get_slice("func _on_rulers_loaded", 1).get_slice("if not ok", 0).contains("rulers_answered()"), "także po błędzie")

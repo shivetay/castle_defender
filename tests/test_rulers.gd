@@ -50,10 +50,13 @@ func test_seasonal_rulers_match_server() -> bool:
 	return true
 
 
-## Portret każdego władcy: 22×22, deterministyczny, inny niż pozostałe; nieznany dostaje Kasztelana.
+## Portret każdego władcy: 22×22, deterministyczny, inny niż pozostałe; nieznany dostaje Kasztelana. Władcy pustyni
+## dostają portrety w #1406.
 func test_portraits() -> bool:
 	var seen: Array[PackedByteArray] = []
 	for id: String in [Rulers.DEFAULT] + Rulers.SEASONAL + Rulers.CASTLE_RULERS:
+		if Rulers.is_desert(id):
+			continue
 		var rows: Array = PortraitArt.PATTERNS[id]
 		assert_eq(rows.size(), PortraitArt.SIZE, "%s: wiersze" % id)
 		for row: String in rows:
