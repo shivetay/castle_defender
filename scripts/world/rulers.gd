@@ -17,8 +17,8 @@ extends RefCounted
 ## Władcy testerów (#1390, ADR 0247): Żelazny Strażnik, Zegarmistrz i Alchemik, prezent od admina za testy, nigdy na
 ## sprzedaż. Wybór jak u wikingów, a perki działają tylko w zamku: czas budowy, badań i szkolenia oraz żywność. Szybszą
 ## budowę, badania i żywność liczy też serwer (migracja `*_tester_rulers.sql`).
-## Władcy pustyni Saladyn i Al-Mansur (#1405, ADR 0250): wybór i cofnięcie jak u wikingów, z ostrokołem. Portrety i dekoracje
-## dochodzą w #1406, a perki w #1408; do tego czasu grają jak Kasztelan.
+## Władcy pustyni Saladyn i Al-Mansur (#1405, ADR 0250): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
+## jest w DesertLooks. Perki dochodzą w #1408; do tego czasu grają jak Kasztelan.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"

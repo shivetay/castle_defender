@@ -336,6 +336,10 @@ const BRAND: Array[Color] = [Color("4285f4"), Color("ea4335"), Color("fbbc05"), 
 const GOOGLE_COLORS: Array[Color] = [BRAND[0], BRAND[1], BRAND[2], BRAND[3]]
 const DISCORD_BLURPLE: Color = BRAND[4]
 
+## Barwy władców pustyni (#1406, ADR 0250) [ciemna, jasna]: szafran Saladyna i zieleń Al-Mansura.
+const SAFFRON: Array[Color] = [Color("9a5f1a"), Color("dc9a2c")]
+const MANSUR_GREEN: Array[Color] = [Color("1d5a3c"), Color("2f8a58")]
+
 ## Barwy płatnych dekoracji (#1069, ADR 0241; PaidBanners, PaidOrnaments, CastleFlags) pod krótkimi nazwami: same kolory
 ## z palet powyżej. DECO_SHADES podaje ciemniejszy ton na cień obręczy i szpary desek okrągłych tarcz.
 const DECO: Dictionary[String, Color] = {

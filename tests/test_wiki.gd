@@ -828,6 +828,14 @@ func test_tester_rulers_only_for_owner() -> bool:
 	return true
 
 
+## Władcy pustyni (#1406): hasło tylko dla posiadacza i tylko z jego perkami.
+func test_desert_rulers_only_for_owner() -> bool:
+	assert_true(_find(WikiText.entries(S.CLASSES), "Władcy pustyni") == null, "bez nich nie ma hasła")
+	var e := _find(WikiText.entries(S.CLASSES, [Rulers.SALADYN] as Array[String]), "Władcy pustyni")
+	assert_true(e != null and _text(e).contains("Saladyn: ") and not _text(e).contains("Al-Mansur: "), "tylko posiadani")
+	return true
+
+
 ## Szturm epok V i VI (ADR 0248): zdanie o burzeniu mają tylko jednostki z premią, a Prochownia zdanie o działach.
 func test_modern_siege_lines() -> bool:
 	var line := Lang.t(WikiText.MODERN_SIEGE_TEXT)
