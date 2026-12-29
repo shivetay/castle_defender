@@ -1272,6 +1272,11 @@ static func desert_entry(owned: Array[String]) -> Entry:
 			e.body.append(Lang.t("Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
 			for unit: int in UnitLook.names_of(id):
 				e.body.append(UnitLook.both_names(unit, id))
+	e.body.append(Lang.t("Domy mają płaskie dachy z gliny. Saladyn ma własną Kasbę, Donżon i bramę do epoki III, a Al-Mansur od IV."))
+	e.body.append(Lang.t("Dwa budynki mają u nich własną nazwę:"))
+	for kind: int in BuildingLook.DESERT_NAMES:
+		e.body.append(BuildingLook.both_names(kind, Rulers.SALADYN))
+	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle."))
 	if owned.has(Rulers.SALADYN):
 		e.body.append(Lang.t("Zamek Saladyna osłabia morale atakujących na start bitwy, także w Oblężeniu."))
 	if owned.has(Rulers.MANSUR):
