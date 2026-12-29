@@ -15,7 +15,7 @@ extends Node2D
 ## przeciągnięciem palca, po całej grupie, więc rysunek zostaje w całych pikselach.
 ## Generał ze sklepu (#599) ma podwójną kartę: portret po prawej, imię z funkcją, premię i przycisk „Kup 150 Zł”; generał,
 ## który już służy, ma przygaszone „Służy”, a oferty z epoki wyższej niż zamek sklep nie pokazuje (ADR 0052).
-## Zakładki kategorii (#860) pod wstęgą „Targ”: Przypięte (pinezka), Surowce, Złoto, Dekoracje i Generałowie. Kategorię
+## Zakładki kategorii (#860) pod wstęgą „Targ”: Przypięte (pinezka), Surowce, Złoto, Czas (skrócenia budowy), Dekoracje i Generałowie. Kategorię
 ## liczy klient z typu oferty, a grupa z panelu admina pokazuje w zakładce tylko pasujące oferty, pod tą samą nazwą.
 ## Pinezka przed nazwą (w lewym górnym rogu karty, a na straganie za półką) przypina ofertę (najwyżej MAX_PINS, zapis w profilu telefonu przez `pins_changed`).
 ## Pierwsze otwarcie w sesji zaczyna od Przypiętych, gdy jest tam coś z katalogu, a potem Targ pamięta zakładkę.
@@ -32,7 +32,7 @@ extends Node2D
 ## Paczki złota za pieniądze (#894, ADR 0167) są w zakładce Złoto pod darmowymi i za reklamę, bez pinezki, z ceną z Google
 ## na przycisku. Przed zapłatą większe okienko podaje cenę, koniec sezonu i ile złota gracz już w nim kupił. Limit
 ## i blokada wyszarzają przycisk; bez konta Google przycisk prosi o logowanie (`login_requested`).
-## Władcy za pieniądze (#1217) mają szóstą zakładkę Władcy, widoczną tylko, gdy serwer ich sprzedaje: kafelki i okno
+## Władcy za pieniądze (#1217) mają ostatnią zakładkę Władcy, widoczną tylko, gdy serwer ich sprzedaje: kafelki i okno
 ## z osadą (RulerOfferCard). Kafelek otwiera okno także przy posiadanym władcy, a płaci się dopiero przyciskiem w oknie.
 
 signal closed
@@ -59,7 +59,7 @@ enum Target { NONE = -1, CHOICE = 10, TAB = 20, WEAR = 30, CONFIRM_BUY = 40, CON
 		CLOSE = 100, TILE = 200, CARD = 1000, PAY = -100, PIN = -1000 }
 enum CardState { READY, COOLDOWN, FULL, BUSY, NO_BUILD, LIMIT, OWNED, BOUGHT, NO_ADS, WEEK_LIMIT, SEASON_LIMIT, BLOCKED, PAYMENT }
 ## Zakładki Targu (#860) od lewej; w Dekoracjach jest kosmetyka (#1069), a Władcy (#1217) są tylko w czasie sprzedaży.
-enum Tab { PINNED, RESOURCES, GOLD, DECOR, GENERALS, RULERS }
+enum Tab { PINNED, RESOURCES, GOLD, TIME, DECOR, GENERALS, RULERS }
 
 const TITLE := "Targ"
 const CLAIM_LABEL := "Odbierz"
@@ -107,7 +107,7 @@ const HOURGLASS_ICON := 4
 const LOADING := "Wczytywanie ofert..."
 const EMPTY := "Brak ofert, zajrzyj później"
 ## Napisy zakładek w kolejności Tab; Przypięte ma zamiast napisu pinezkę.
-const TAB_LABELS: Array[String] = ["", "Surowce", "Złoto", "Dekoracje", "Generałowie", "Władcy"]
+const TAB_LABELS: Array[String] = ["", "Surowce", "Złoto", "Czas", "Dekoracje", "Generałowie", "Władcy"]
 const EMPTY_TAB := "Brak ofert w tej kategorii"
 const EMPTY_PINNED := "Przypnij ofertę pinezką na karcie"
 const PINS_FULL := "Najwyżej %d przypiętych ofert"
@@ -428,8 +428,8 @@ func empty_text() -> String:
 	return Lang.t(EMPTY_PINNED) if tab == Tab.PINNED else Lang.t(EMPTY_TAB)
 
 
-## Zakładka oferty (#860) z jej typu: władca, generał ze sklepu, kosmetyka w Dekoracjach, złoto, a reszta (surowce, wóz,
-## skrócenie, ×2) to Surowce.
+## Zakładka oferty (#860) z jej typu: władca, generał ze sklepu, kosmetyka w Dekoracjach, złoto, skrócenie budowy
+## w Czasie, a reszta (surowce, pakiet, ×2) to Surowce.
 static func category(o: ShopNet.Offer) -> int:
 	if not o.ruler.is_empty():
 		return Tab.RULERS
@@ -437,6 +437,8 @@ static func category(o: ShopNet.Offer) -> int:
 		return Tab.GENERALS
 	if o.kind == ShopNet.Kind.COSMETIC:
 		return Tab.DECOR
+	if o.kind == ShopNet.Kind.BUILD or o.kind == ShopNet.Kind.BUILD_PERCENT:
+		return Tab.TIME
 	if o.kind == ShopNet.Kind.RESOURCE and o.resource == EconomyConfig.Res.GOLD:
 		return Tab.GOLD
 	return Tab.RESOURCES
@@ -1004,27 +1006,15 @@ static func pin_rect(card: Rect2, general: bool = false) -> Rect2:
 	return Rect2(icon + Vector2(1 - CARD_PAD, -4), Vector2(PIN_HIT, PIN_HIT))
 
 
-## Zakładki (#860) w szerokości rzędu kart: wąska Przypięte z pinezką, a za nią cztery kategorie równej szerokości.
-## Z zakładką Władcy (`rulers`, #1217) równe są za wąskie, więc każda ma szerokość napisu i równy zapas.
+## Zakładki (#860) w szerokości rzędu kart: wąska Przypięte z pinezką, a za nią kategorie, każda na szerokość napisu
+## i równy zapas. Zakładka Władcy tylko z `rulers` (#1217).
 static func tab_rects(view: Vector2, rulers: bool = false) -> Array[Rect2]:
-	var left := cards_left(view)
-	if rulers:
-		return _tab_rects_by_text(left)
-	var n := Tab.size() - 2
-	var w := floorf((row_width() - PIN_TAB_W - n * TAB_GAP) / n)
-	var out: Array[Rect2] = [Rect2(left, TAB_Y, PIN_TAB_W, TAB_H)]
-	for i in n:
-		out.append(Rect2(left + PIN_TAB_W + TAB_GAP + i * (w + TAB_GAP), TAB_Y, w, TAB_H))
-	return out
-
-
-static func _tab_rects_by_text(left: float) -> Array[Rect2]:
-	var out: Array[Rect2] = [Rect2(left, TAB_Y, PIN_TAB_W, TAB_H)]
-	var n := Tab.size() - 1
+	var out: Array[Rect2] = [Rect2(cards_left(view), TAB_Y, PIN_TAB_W, TAB_H)]
+	var n := Tab.size() - (1 if rulers else 2)
 	var room := int(row_width()) - PIN_TAB_W - n * TAB_GAP
-	for i in range(1, Tab.size()):
+	for i in range(1, n + 1):
 		room -= PixelFont.text_width(Lang.t(TAB_LABELS[i]))
-	for i in range(1, Tab.size()):
+	for i in range(1, n + 1):
 		@warning_ignore("integer_division")
 		var w := PixelFont.text_width(Lang.t(TAB_LABELS[i])) + room / n
 		out.append(Rect2(out[i - 1].end.x + TAB_GAP, TAB_Y, w, TAB_H))

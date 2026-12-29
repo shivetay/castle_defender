@@ -129,6 +129,7 @@ const BUILD_TIME_TEXT := "Badanie Cechy rzemieślnicze (epoka III) skraca budow�
 const SECOND_SITE_TEXTS: Array[String] = [
 	"Badanie Drugi plac budowy (epoka III) pozwala budować dwie rzeczy naraz, także Dwór. Miejsc czekających w kolejce jest tyle samo.",
 	"Skrócenie budowy ze sklepu, z reklamy i z Daru władcy dostaje ta budowa, której zostało więcej czasu.",
+	"Skrócenia budowy są w Targu, w zakładce Czas.",
 ]
 ## Kwatermistrzostwo (U10, #1253, ADR 0218), w haśle Dworu, bo tam bada się Użyteczne.
 const SECOND_RESEARCH_TEXTS: Array[String] = [

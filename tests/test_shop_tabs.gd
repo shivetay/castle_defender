@@ -1,5 +1,5 @@
 extends TestCase
-## Zakładki kategorii Targu (#860): kategoria oferty z jej typu (Surowce, Złoto, Dekoracje, Generałowie), filtr grup
+## Zakładki kategorii Targu (#860): kategoria oferty z jej typu (Surowce, Złoto, Czas, Dekoracje, Generałowie), filtr grup
 ## (grupa mieszana pokazuje w zakładce tylko pasujące oferty), przypięte oferty gracza (zakładka z pinezką, najwyżej
 ## ShopPanel.MAX_PINS, zapis w profilu telefonu), zakładka przy otwarciu i układ zakładek i pinezek na 320×180.
 
@@ -47,8 +47,11 @@ func test_category_from_kind() -> bool:
 	for g in list:
 		for o in g.offers:
 			by_id[o.id] = ShopPanel.category(o)
-	assert_eq(by_id, {10: T.RESOURCES, 11: T.GOLD, 12: T.RESOURCES, 20: T.GENERALS, 30: T.RESOURCES},
-			"drewno, wóz i skrócenie w Surowcach, złoto w Złocie, generał w Generałach")
+	assert_eq(by_id, {10: T.RESOURCES, 11: T.GOLD, 12: T.RESOURCES, 20: T.GENERALS, 30: T.TIME},
+			"drewno i wóz w Surowcach, złoto w Złocie, skrócenie w Czasie, generał w Generałach")
+	var percent := ShopNet.Offer.new()
+	percent.kind = ShopNet.Kind.BUILD_PERCENT
+	assert_eq(ShopPanel.category(percent), T.TIME, "skrócenie procentowe w Czasie")
 	var boost := ShopNet.Offer.new()
 	boost.kind = ShopNet.Kind.BOOST
 	boost.resource = -1
@@ -62,9 +65,10 @@ func test_category_from_kind() -> bool:
 func test_tab_groups_filter_offers() -> bool:
 	var list := _catalog()
 	var none: Array[int] = []
-	assert_eq(_ids(ShopPanel.tab_groups(list, T.RESOURCES, none)), [[1, [10, 12]], [3, [30]]],
+	assert_eq(_ids(ShopPanel.tab_groups(list, T.RESOURCES, none)), [[1, [10, 12]]],
 			"Surowce: grupa mieszana tylko z pasującymi ofertami")
 	assert_eq(_ids(ShopPanel.tab_groups(list, T.GOLD, none)), [[1, [11]]], "Złoto")
+	assert_eq(_ids(ShopPanel.tab_groups(list, T.TIME, none)), [[3, [30]]], "Czas")
 	assert_eq(_ids(ShopPanel.tab_groups(list, T.GENERALS, none)), [[2, [20]]], "Generałowie")
 	assert_true(ShopPanel.tab_groups(list, T.DECOR, none).is_empty(), "Dekoracje na razie puste")
 	var mixed := ShopPanel.tab_groups(list, T.GOLD, none)[0]
@@ -105,6 +109,7 @@ func test_pin_ad_card() -> bool:
 	var asked: Array = []
 	panel.claim_requested.connect(func(id: int) -> void: asked.append(id))
 	panel.ad_requested.connect(func(id: int, res: int) -> void: asked.append([id, res]))
+	panel.select_tab(T.TIME)
 	var view := Vector2(320, 180)
 	var card := ShopPanel.offer_rects(view, 0, panel.shown_groups()[0].offers)[0]
 	var t := panel.target_at(ShopPanel.pin_rect(card).get_center(), view)
@@ -136,7 +141,7 @@ func test_ads_on_top() -> bool:
 	panel.set_groups(_catalog(), true)
 	var ads := AdNet.parse_catalog([_ad_row(7, 70, 2), _ad_row(8, 80, 1)], now)
 	panel.set_ads(ads, true)
-	var order := [[8, [80]], [1, [10, 12]], [3, [30]], [7, [70]]]
+	var order := [[8, [80]], [1, [10, 12]], [7, [70]]]
 	assert_eq(_ids(panel.shown_groups()), order, "wolna reklama na górze, wyczerpana pod darmowymi")
 	ads.note_granted(80, now)
 	assert_eq(_ids(panel.shown_groups()), order, "po ostatniej reklamie karty zostają na miejscu")
@@ -145,7 +150,7 @@ func test_ads_on_top() -> bool:
 	panel.open(Economy.new(0))
 	panel.set_groups(_catalog(), true)
 	panel.set_ads(ads, true)
-	assert_eq(_ids(panel.shown_groups()), [[1, [10, 12]], [3, [30]], [7, [70]], [8, [80]]], "nowe otwarcie: obie na dole")
+	assert_eq(_ids(panel.shown_groups()), [[1, [10, 12]], [7, [70]], [8, [80]]], "nowe otwarcie: obie na dole")
 	panel.free()
 	return true
 
@@ -185,10 +190,12 @@ func test_panel_tabs_and_pins() -> bool:
 	panel.open(Economy.new(0))
 	panel.set_groups(_catalog(), true)
 	assert_eq(panel.tab, T.RESOURCES, "pierwsze otwarcie bez pinów: Surowce")
-	assert_eq(_ids(panel.shown_groups()), [[1, [10, 12]], [3, [30]]], "lista Surowców")
+	assert_eq(_ids(panel.shown_groups()), [[1, [10, 12]]], "lista Surowców")
 	panel.activate(ShopPanel.Target.TAB + T.GOLD)
 	assert_eq(panel.tab, T.GOLD, "dotknięcie zakładki")
 	assert_eq(_ids(panel.shown_groups()), [[1, [11]]], "lista Złota")
+	panel.activate(ShopPanel.Target.TAB + T.TIME)
+	assert_eq(_ids(panel.shown_groups()), [[3, [30]]], "lista Czasu")
 	panel.activate(ShopPanel.pin_target(11))
 	assert_eq(panel.pins, [11] as Array[int], "przypięte")
 	assert_eq(saved, [[11]], "zapis pinów")

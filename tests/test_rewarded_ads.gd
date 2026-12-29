@@ -739,6 +739,7 @@ func test_shop_panel_boost_choice() -> bool:
 	panel.activate(ShopPanel.Target.CARD + 5)
 	assert_eq(asked.size(), 1, "druga reklama nie startuje w trakcie")
 	panel.ad_failed("not_watched")
+	panel.select_tab(ShopPanel.Tab.TIME)
 	panel.activate(ShopPanel.Target.CARD + 5)
 	assert_eq(asked[-1], [5, -1], "skrócenie bez wyboru")
 	cat.note_granted(5, 0)

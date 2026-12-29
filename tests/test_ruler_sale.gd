@@ -216,7 +216,7 @@ func test_layout_and_texts_fit() -> bool:
 	for lang: String in ["pl", "en"]:
 		Lang.locale = lang
 		var tabs := ShopPanel.tab_rects(VIEWS[0], true)
-		assert_eq(tabs.size(), T.size(), "sześć zakładek")
+		assert_eq(tabs.size(), T.size(), "wszystkie zakładki")
 		assert_true(tabs[-1].end.x <= ShopPanel.cards_left(VIEWS[0]) + ShopPanel.row_width(), "%s zakładki w rzędzie" % lang)
 		for i in range(1, tabs.size()):
 			assert_true(PixelFont.text_width(Lang.t(ShopPanel.TAB_LABELS[i])) <= int(tabs[i].size.x) - 4, "%s zakładka %d" % [lang, i])
