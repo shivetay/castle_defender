@@ -213,6 +213,8 @@ static func set_title(set_id: int) -> String:
 		return Lang.t(PaidBanners.name_of(set_id - PortraitSets.PAID_FIRST))
 	if PortraitSets.is_tester(set_id):
 		return Lang.t(TesterLooks.SET_NAMES[set_id - PortraitSets.TESTER_FIRST])
+	if PortraitSets.is_desert(set_id):
+		return Lang.t(DesertLooks.SET_NAMES[set_id - PortraitSets.DESERT_FIRST])
 	return Lang.t(SET_NAME) % Lang.t(SeasonLadder.NAMES_GEN[set_id])
 
 

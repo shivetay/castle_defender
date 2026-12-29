@@ -6,6 +6,7 @@ extends RefCounted
 ## Id 18 i 19 to zestawy Mieszka i Jana (#1352, ADR 0238): migdałowa tarcza w bieli i czerwieni ze złotym umbem i kartusz
 ## barokowy w karmazynie i złocie z małą tarczką. Id 20..45 to płatne chorągwie i okrągłe tarcze (#1069, PaidBanners).
 ## Id 46..48 to zestawy władców testerów (#1390, ADR 0247, TesterLooks): tarcza z miedzi i stali ze świecącym rdzeniem.
+## Id 49 i 50 to zestawy władców pustyni (#1406, ADR 0250, DesertLooks): okrągła i ośmiokątna tarcza z gwiazdą.
 ## Inne id (przyszłe) i -1 rysują się jak bez zestawu: tarcza PixelUi.crest w kolorach epoki i zwykły portret.
 ## Tarcza ma obrys SHADOW i listwę materiału epoki (PixelUi.frame_ramp), pole w kolorach ligi (Palette.LEAGUES
 ## i LEAGUE_SHADES). Ramka zastępuje złoty pierścień portretu tonami ligi, z sękami, blokami, nitami, rombami
@@ -37,11 +38,13 @@ const POLISH_NAMES: Array[String] = ["Tarcza Mieszka", "Kartusz Jana"]
 const PAID_FIRST := JAN_SET + 1
 ## Zestawy władców testerów: id TESTER_FIRST + pozycja w Rulers.TESTERS, też razem z władcą.
 const TESTER_FIRST := PAID_FIRST + PaidBanners.COUNT
+## Zestawy władców pustyni: id DESERT_FIRST + pozycja w Rulers.DESERT, też razem z władcą.
+const DESERT_FIRST := TESTER_FIRST + TesterLooks.COUNT
 ## Zestawy władców na jeden zamek w kolejności Rulers.CASTLE_RULERS.
 const RULER: Array[int] = [VIKING_FIRST, VIKING_FIRST + 1, MIESZKO_SET, JAN_SET, TESTER_FIRST, TESTER_FIRST + 1,
-		TESTER_FIRST + 2]
+		TESTER_FIRST + 2, DESERT_FIRST, DESERT_FIRST + 1]
 ## Ile zestawów umie narysować klient.
-const TOTAL := TESTER_FIRST + TesterLooks.COUNT
+const TOTAL := DESERT_FIRST + DesertLooks.COUNT
 ## Ramka z plecionki: liczba odcinków pierścienia (trzy tony na zmianę).
 const BRAID := 24
 ## Klinów na okrągłej tarczy i nitów na jej obręczy.
@@ -85,7 +88,12 @@ static func is_paid(set_id: int) -> bool:
 
 ## Czy `set_id` to zestaw władcy testerów (TesterLooks).
 static func is_tester(set_id: int) -> bool:
-	return set_id >= TESTER_FIRST and set_id < TOTAL
+	return set_id >= TESTER_FIRST and set_id < DESERT_FIRST
+
+
+## Czy `set_id` to zestaw władcy pustyni (DesertLooks).
+static func is_desert(set_id: int) -> bool:
+	return set_id >= DESERT_FIRST and set_id < TOTAL
 
 
 ## Czy `set_id` przychodzi tylko z władcą na jeden zamek, więc nie jest towarem.
@@ -109,6 +117,8 @@ static func colors(set_id: int) -> Array[Color]:
 		return PaidBanners.colors(set_id - PAID_FIRST)
 	if is_tester(set_id):
 		return TesterLooks.colors(set_id - TESTER_FIRST)
+	if is_desert(set_id):
+		return DesertLooks.colors(set_id - DESERT_FIRST)
 	if set_id == VIKING_FIRST:
 		return [Palette.ACCENT, Palette.SHADOW]
 	if is_viking(set_id):
@@ -152,6 +162,8 @@ static func inside(set_id: int, x: int, y: int, w: int, h: int) -> bool:
 		return _inside_polish(set_id, absf((x + 0.5) / w * 2.0 - 1.0), (y + 0.5) / h)
 	if is_tester(set_id):
 		return TesterLooks.inside(set_id - TESTER_FIRST, x, y, w, h)
+	if is_desert(set_id):
+		return DesertLooks.inside(set_id - DESERT_FIRST, x, y, w, h)
 	var fx := (x + 0.5) / w * 2.0 - 1.0
 	var fy := (y + 0.5) / h
 	var ax := absf(fx)
@@ -213,6 +225,8 @@ static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
 		return _polish_shield(set_id, size)
 	if is_tester(set_id):
 		return TesterLooks.shield(set_id - TESTER_FIRST, size)
+	if is_desert(set_id):
+		return DesertLooks.shield(set_id - DESERT_FIRST, size)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var c := PixelUi.frame_ramp(age)
 	for y in size.y:
@@ -378,6 +392,9 @@ static func frame(img: Image, set_id: int) -> void:
 		return
 	if is_tester(set_id):
 		TesterLooks.frame(img, set_id - TESTER_FIRST)
+		return
+	if is_desert(set_id):
+		DesertLooks.frame(img, set_id - DESERT_FIRST)
 		return
 	if comes_with_ruler(set_id):
 		_braid_frame(img, set_id)

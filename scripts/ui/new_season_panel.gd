@@ -294,11 +294,7 @@ func _input(event: InputEvent) -> void:
 func pick_at(p: Vector2, view: Vector2) -> int:
 	if page != Page.CHOOSE:
 		return -1
-	var rects := pick_rects(view, choices().size())
-	for i in rects.size():
-		if rects[i].has_point(p):
-			return i
-	return -1
+	return SeasonRulerPanel.pick_index(pick_rects(view, choices().size()), p)
 
 
 # --- Rysowanie ---------------------------------------------------------------------------------

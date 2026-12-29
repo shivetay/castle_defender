@@ -3374,6 +3374,8 @@ Jedna na zamek; odwaga: załoga o złamanym morale walczy jeszcze chwilę,One pe
 "bierze ponad %d","takes above %d"
 "armia -%d/24 h","army -%d/24 h"
 Żelazny Strażnik,Iron Warden
+Saladyn,Saladin
+Al-Mansur,Al-Mansur
 Zegarmistrz,Clockmaster
 Alchemik,Alchemist
 "Budowa -5% czasu, szkolenie +5% czasu","Building -5% time, training +5% time"
@@ -3385,9 +3387,34 @@ Tarcza Alchemika,Alchemist's shield
 Iskrzące ostrza,Arc blades
 Piorunochrony,Lightning rods
 Skrzyżowane fiolki,Crossed vials
+Tarcza Saladyna,Saladin's shield
+Tarcza Al-Mansura,Al-Mansur's shield
+Łuk i kołczan,Bow and quiver
+Skrzyżowane muszkiety,Crossed muskets
+Władcy pustyni,Desert rulers
+"Saladyna i Al-Mansura wybierasz tylko do nowego zamku, po „Zacznij od nowa”.","You choose Saladin and Al-Mansur only for a new castle, after “Start over”."
+"Z Saladynem dostajesz okrągłą tarczę oraz łuk i kołczan, a z Al-Mansurem ośmiokątną tarczę i skrzyżowane muszkiety.","With Saladin you get a round shield plus a bow and quiver, and with Al-Mansur an octagonal shield and crossed muskets."
 Władcy testerów,Tester rulers
 Prezent za pomoc w testach gry. Nie da się ich kupić.,A gift for helping to test the game. They cannot be bought.
 Wybierasz jednego z nich tylko do nowego zamku: na starcie sezonu albo po „Zacznij od nowa”.,You choose one of them only for a new castle: at the start of a season or after “Start over”.
 Ich umiejętności działają tylko w zamku. W bitwie nic nie zmieniają.,Their abilities work only in the castle. They change nothing in battle.
 "Okna i proporce zamku świecą na błękitno, a trzy budynki mają mosiężną zębatkę:","The castle's windows and pennants glow blue, and three buildings have a brass gear:"
 Z każdym dostajesz jego tarczę z ramką i ozdobę pod portretem.,With each you get their shield with a frame and an ornament under the portrait.
+"Ich zamek stoi na pustyni z oazą, także u rywala na mapie ataku. To tylko wygląd.","Their castle stands in a desert with an oasis, and rivals see it too on the attack map. It only changes the look."
+"Morale atakujących go -10, ciężka bije -10%","Attackers' morale -10, own heavy deals -10%"
+"Strzelcy ataku biją +10%, konnica bije -10%","Attack ranged deals +10%, cavalry deals -10%"
+Beduin,Bedouin
+Mameluk,Mamluk
+Nabbal,Nabbal
+Faris,Faris
+Andaluz,Andalusian
+Spahis,Spahi
+Arma,Arma
+Mechazni,Mkhazni
+"Zamek Saladyna osłabia morale atakujących na start bitwy, także w Oblężeniu.","Saladin's castle lowers attackers' morale at the start of battle, also in the Siege."
+"Słabsza konnica Al-Mansura to każda w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije jak zwykle.","Al-Mansur's weaker cavalry means all mounted units, mounted shooters too. A Dragoon that has dismounted hits as usual."
+Kasba,Kasbah
+Dom mądrości,House of Wisdom
+Mądrość,Wisdom
+"Domy mają płaskie dachy z gliny. Saladyn ma własną Kasbę, Donżon i bramę do epoki III, a Al-Mansur od IV.","Houses have flat clay roofs. Saladin has his own Kasbah, Keep and gate until age III, Al-Mansur from age IV."
+Dwa budynki mają u nich własną nazwę:,Two buildings have their own name here:

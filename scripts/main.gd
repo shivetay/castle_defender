@@ -460,6 +460,8 @@ var _wave_limited_message := ""
 var _terrain_tex: ImageTexture
 ## Epoka zamku, w której narysowano _terrain_tex (#667); -1 = jeszcze nie narysowano.
 var _terrain_age := -1
+## Czy _terrain_tex to pustynia (#1407).
+var _terrain_desert := false
 ## Siatka budowy (#667): krzyżyki na rogach kratek trawy, raz z terenu; widoczna tylko w trybie budowy.
 var _grid_tex: ImageTexture
 var _grid_shown := false
@@ -538,10 +540,11 @@ func _ready() -> void:
 	# Tablica (#707): po Targu, tak samo w nowej grze i w starym zapisie
 	var board_missing := not grid.place_notice_board()
 	var keep_missing := grid.keep_id() == 0
-	_refresh_terrain()
-	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain))
 	identity = PlayerProfile.read_identity(PlayerProfile.PATH)
-	textures.styled(identity.ruler if identity != null else "").warm_up()
+	# władca przed terenem i teksturami: od niego zależy styl budynków i pustynia (reszta w _sync_ruler)
+	grid.ruler = Rulers.innate_id(identity.ruler) if identity != null else ""
+	_refresh_terrain()
+	textures.styled(grid.ruler).warm_up()
 	castle_layer = CastleLayer.new()
 	add_child(castle_layer)
 	animations = CastleAnimations.new()
@@ -551,7 +554,6 @@ func _ready() -> void:
 	ambient = AmbientView.new()
 	ambient.setup(grid, textures)
 	ambient.winter = GameTheme.current.has(GameTheme.Part.TERRAIN)
-	ambient.snowfall = GameTheme.current.has(GameTheme.Part.SNOWFALL)
 	add_child(ambient)
 	highlight = KindHighlight.new()
 	highlight.grid = grid
@@ -1288,6 +1290,9 @@ func _process(delta: float) -> void:
 	ambient.states = battle_states if own_battle else _ruin_states
 	# pochodnie (#850) tylko na własnym zamku: plan ataku i powtórka rysują zamek celu
 	ambient.torches_shown = not planner.visible
+	# na pustyni nie pada (#1407): liczy się zamek na ekranie, własny albo celu
+	var shown := planner.bot.grid if planner.visible and planner.bot != null else grid
+	ambient.snowfall = GameTheme.current.has(GameTheme.Part.SNOWFALL) and not Rulers.is_desert(shown.ruler)
 	# gwar zamku (#476) tylko na własnym zamku, bez bitwy, nakładek, ekranu tytułowego i tła
 	sound.in_castle = battle_view == null and not hud.overlay and not _in_background \
 		and not is_instance_valid(_title_layer)
@@ -1754,7 +1759,7 @@ func _tick() -> void:
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
 	PixelUi.theme_age = hud.age
-	if hud.age != _terrain_age:
+	if hud.age != _terrain_age or Rulers.is_desert(grid.ruler) != _terrain_desert:
 		_refresh_terrain()
 		queue_redraw()
 	if not queue.orders.is_empty():
@@ -1781,11 +1786,14 @@ func _tick() -> void:
 		_refresh_card()
 
 
-## Teren w epoce zamku (drogi i most, #667): rysuje się na nowo tylko przy zmianie epoki Dworu.
+## Teren w epoce zamku (drogi i most, #667) i na pustyni władcy (#1407), z siatką budowy: rysuje się na nowo tylko przy
+## zmianie epoki Dworu albo władcy.
 func _refresh_terrain() -> void:
 	_terrain_age = grid.age()
+	_terrain_desert = Rulers.is_desert(grid.ruler)
 	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age,
-			GameTheme.current.has(GameTheme.Part.TERRAIN)))
+			GameTheme.current.has(GameTheme.Part.TERRAIN), _terrain_desert))
+	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain, _terrain_desert))
 
 
 ## Przebudowa Dworu skończona, czyli zamek wszedł w nową epokę (#34). Zamek, budynki i premie
@@ -2822,6 +2830,7 @@ func _on_scout_sent(send: Dictionary, error: String) -> void:
 	scouting.start_remote(str(send["id"]), t.key(), t.castle_name, _scout_duration,
 			send["units"] as Dictionary[int, int], int(send["remaining_s"]) * 1000, _now_ms(), recruitment, economy)
 	scouting.mission.revenge_of = t.revenge_of
+	scouting.mission.ruler = t.ruler
 	hud.message = Lang.t("Zwiad wyruszył: %s, %s") % [t.castle_name, Hud.format_time(int(send["remaining_s"]) * 1000)]
 	if bool(send.get("voucher", false)):
 		# talon zużyty (#636): koszt wraca z najbliższym zapisem zamku (castle_loot_pending)
@@ -3296,9 +3305,7 @@ func _on_player_launched(launch: Dictionary, error: String) -> void:
 	if not _player.apply_launch(launch):
 		hud.message = Lang.t("Zamek gracza jest nieczytelny. Wybierz inny cel")
 		return
-	# ten sam teren i te same kratki: cele i trasy planu zostają, bitwa rysuje prawdziwy zamek
-	planner.bot = _player.target
-	planner.intel = ScoutIntel.new()
+	planner.reveal(_player.target)
 	_on_attack_launched()
 
 

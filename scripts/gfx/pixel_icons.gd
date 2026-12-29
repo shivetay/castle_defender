@@ -184,12 +184,30 @@ const JAN_UNITS: Dictionary[int, Array] = {
 	UnitTypes.Unit.GUARDSMAN: ["..T..", ".TtT.", "a.l.a", ".al..", "..m.."],
 	UnitTypes.Unit.REITER: ["E....", ".E.T.", "..Ew.", "..wlm", "...mm"],
 }
+## Ikony jednostek Saladyna (#1409, ADR 0250, makiety z #1404), jak w UnitLook.SALADYN_NAMES: Beduin (wielbłąd), Mameluk
+## (szabla ze złotą rękojeścią), Nabbal (krótki łuk refleksyjny ze strzałą) i Faris (spiczasty hełm z zawojem i kolczugą).
+const SALADYN_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.RIDER: ["...lw", ".l.l.", "lllm.", "lwlm.", "l..m."],
+	UnitTypes.Unit.GAMBESON_WARRIOR: ["...f.", "..ff.", ".fE..", "TE...", "mT..."],
+	UnitTypes.Unit.REFLEX_ARCHER: ["mw...", "..wt.", "lllfE", "..wt.", "mw..."],
+	UnitTypes.Unit.LANCER: ["..T..", ".fEe.", "iifii", "ixlxi", "EeEeE"],
+}
+## Ikony jednostek Al-Mansura, jak w UnitLook.MANSUR_NAMES: Andaluz (ukośny arkebuz ze złotym zamkiem), Spahis (głowa konia
+## z zieloną uzdą), Arma (skrzyżowane muszkiety) i Mechazni (partyzana z zieloną chustą).
+const MANSUR_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.ARQUEBUSIER: ["....f", "..Ef.", ".TEw.", "ww...", "m...."],
+	UnitTypes.Unit.MOUNTED_CROSSBOWMAN: ["..l.l", ".lwwm", "lwxwm", "gG.wm", "..GGm"],
+	UnitTypes.Unit.MUSKETEER: ["f...f", ".E.E.", "..T..", ".w.w.", "ww.ww"],
+	UnitTypes.Unit.GUARDSMAN: ["..f..", ".fEe.", "ggl..", "gGl..", "..m.."],
+}
 ## Władca → ikony jego jednostek, te same klucze co w UnitLook.RULER_NAMES.
 const RULER_UNITS: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_UNITS,
 	Rulers.KONUNG: VIKING_UNITS,
 	Rulers.MIESZKO: MIESZKO_UNITS,
 	Rulers.JAN: JAN_UNITS,
+	Rulers.SALADYN: SALADYN_UNITS,
+	Rulers.MANSUR: MANSUR_UNITS,
 }
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

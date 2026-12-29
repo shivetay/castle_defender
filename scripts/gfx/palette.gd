@@ -269,6 +269,41 @@ const TERRAIN_GRAVEL: Array[Color] = [TERRAIN[18], TERRAIN[19], TERRAIN[20], TER
 const TERRAIN_COBBLE: Array[Color] = [TERRAIN[22], TERRAIN[23], TERRAIN[24], TERRAIN[25]]
 const TERRAIN_SLAB: Array[Color] = [TERRAIN[26], TERRAIN[27], TERRAIN[28], TERRAIN[29]]
 
+## Pustynia Saladyna i Al-Mansura (#1407, ADR 0250): piasek (indeksy jak TERRAIN_GRASS), ziemia dróg (jak TERRAIN_PATH),
+## woda oazy (jak TERRAIN_WATER), zieleń oazy i palm od cienia do blasku, pień palmy i piaskowiec (jak MASONRY).
+## Tylko dla DesertTerrain, siatki budowy i błysków na wodzie.
+const DESERT: Array[Color] = [
+	Color("5c4530"), Color("725738"), Color("866843"), Color("98784e"), Color("ab8a5c"), Color("bd9c6c"),
+	Color("d2b484"),  # 0–6 piasek od cienia wydmy do blasku
+	Color("46301f"), Color("5a402b"), Color("6c4f36"), Color("806044"),  # 7–10 ubita ziemia drogi
+	Color("14323a"), Color("1b444b"), Color("265e63"), Color("3a7c7c"), Color("78b0a2"),  # 11–15 woda oazy
+	Color("2c4426"), Color("44622f"), Color("648243"), Color("86a052"),  # 16–19 zieleń oazy i palm
+	Color("6a4630"), Color("8e6444"),  # 20–21 pień palmy
+	Color("75603f"), Color("97805a"), Color("b79f74"), Color("d3bd92"),  # 22–25 piaskowiec (kamyki, kamienny most)
+]
+const DESERT_SAND: Array[Color] = [DESERT[0], DESERT[1], DESERT[2], DESERT[3], DESERT[4], DESERT[5], DESERT[6]]
+const DESERT_PATH: Array[Color] = [DESERT[7], DESERT[8], DESERT[9], DESERT[10]]
+const DESERT_WATER: Array[Color] = [DESERT[11], DESERT[12], DESERT[13], DESERT[14], DESERT[15]]
+const DESERT_GREEN: Array[Color] = [DESERT[16], DESERT[17], DESERT[18], DESERT[19]]
+const DESERT_PALM: Array[Color] = [DESERT[20], DESERT[21]]
+const DESERT_STONE: Array[Color] = [DESERT[22], DESERT[23], DESERT[24], DESERT[25]]
+## Budynki na pustyni (#1410, DesertBuildingArt), rampy ciemny → jasny: glina dachów, jasna glina ścian, czerwona glina kurtyn,
+## zielona dachówka i biały mur Al-Mansura oraz pnie palm zamiast bali (jak TIMBER[1..3]).
+const DESERT_BUILDING: Array[Color] = [
+	DESERT[20], DESERT[21], Color("b2855a"), Color("cfa676"),  # 0–3 glina
+	Color("8a6f4c"), Color("b0946a"), Color("d0b88c"), Color("ead9b2"),  # 4–7 jasna glina ścian
+	Color("693c28"), Color("885036"), Color("a76a47"), Color("c28a60"),  # 8–11 czerwona glina
+	Color("1c3a30"), Color("2a5745"), Color("3c7759"), Color("62a077"),  # 12–15 zielona dachówka
+	Color("8f7f66"), Color("bdae90"), Color("ded2b6"), Color("f3ead2"),  # 16–19 biały mur
+	Color("5a3d28"), Color("80593a"), Color("a87c50"),  # 20–22 pnie palm
+]
+const KASBA_CLAY: Array[Color] = [DESERT_BUILDING[0], DESERT_BUILDING[1], DESERT_BUILDING[2], DESERT_BUILDING[3]]
+const KASBA_WALL: Array[Color] = [DESERT_BUILDING[4], DESERT_BUILDING[5], DESERT_BUILDING[6], DESERT_BUILDING[7]]
+const KASBA_RED_CLAY: Array[Color] = [DESERT_BUILDING[8], DESERT_BUILDING[9], DESERT_BUILDING[10], DESERT_BUILDING[11]]
+const KASBA_GREEN_TILE: Array[Color] = [DESERT_BUILDING[12], DESERT_BUILDING[13], DESERT_BUILDING[14], DESERT_BUILDING[15]]
+const KASBA_WHITE: Array[Color] = [DESERT_BUILDING[16], DESERT_BUILDING[17], DESERT_BUILDING[18], DESERT_BUILDING[19]]
+const PALM_TIMBER: Array[Color] = [DESERT_BUILDING[20], DESERT_BUILDING[21], DESERT_BUILDING[22]]
+
 ## Pora dnia (#36): mnożnik koloru świata (CanvasModulate), nie kolor do rysowania. Noc, świt,
 ## dzień i zmierzch. Noc jest jasna na tyle, żeby budynki i jednostki dało się rozpoznać na telefonie.
 const DAYLIGHT: Array[Color] = [Color("aab0d8"), Color("ecd0b6"), Color("ffffff"), Color("ecc2a0")]
@@ -300,8 +335,8 @@ const LOCKED: Array[Color] = [UI[4], UI[5]]
 ## Strony bitwy (#15): obrońca niebieski z UI, atakujący czerwony jak sztandary.
 const SIDE_DEFENDER: Color = UI[2]
 const SIDE_ATTACKER: Color = ACCENT
-## Zasięg strzału na śniegu (motyw zimowy): jasne kolory giną, więc dostają ciemne odpowiedniki.
-const WINTER_REACH := {INK: SHADOW, SIDE_DEFENDER: WATER[0], FIRE[2]: ACCENT}
+## Zasięg strzału na jasnym podłożu (śnieg, piasek pustyni): jasne kolory giną, więc dostają ciemne odpowiedniki.
+const LIGHT_GROUND_REACH := {INK: SHADOW, SIDE_DEFENDER: WATER[0], FIRE[2]: ACCENT}
 ## Pułapki na mapie planu (#673): pomarańcz, żeby nie myliły się z czerwonym zablokowanym miejscem.
 const TRAP: Color = UI[6]
 
@@ -335,6 +370,10 @@ const FOG_CLOUD: Array[Color] = [Color("5e6577"), Color("858c9c"), Color("aab0bc
 const BRAND: Array[Color] = [Color("4285f4"), Color("ea4335"), Color("fbbc05"), Color("34a853"), Color("5865f2")]
 const GOOGLE_COLORS: Array[Color] = [BRAND[0], BRAND[1], BRAND[2], BRAND[3]]
 const DISCORD_BLURPLE: Color = BRAND[4]
+
+## Barwy władców pustyni (#1406, ADR 0250) [ciemna, jasna]: szafran Saladyna i zieleń Al-Mansura.
+const SAFFRON: Array[Color] = [Color("9a5f1a"), Color("dc9a2c")]
+const MANSUR_GREEN: Array[Color] = [Color("1d5a3c"), Color("2f8a58")]
 
 ## Barwy płatnych dekoracji (#1069, ADR 0241; PaidBanners, PaidOrnaments, CastleFlags) pod krótkimi nazwami: same kolory
 ## z palet powyżej. DECO_SHADES podaje ciemniejszy ton na cień obręczy i szpary desek okrągłych tarcz.

@@ -25,10 +25,13 @@ const LEGEND := {
 ## z nosalem i białym płaszczu, Jan III w koronie, z sumiastym wąsem i w karmazynowej delii.
 ## Władcy testerów (#1390): Strażnik w zamkniętym hełmie ze świecącą szczeliną, Zegarmistrz w goglach z miedzianą laską,
 ## Alchemik w fioletowym kapturze i masce z zielonymi szkłami (wzory w TesterLooks).
+## Władcy pustyni (#1406): Saladyn w hełmie owiniętym turbanem i Al-Mansur w szerokim turbanie z klejnotem (DesertLooks).
 const PATTERNS := {
 	Rulers.STRAZNIK: TesterLooks.WARDEN,
 	Rulers.ZEGARMISTRZ: TesterLooks.CLOCKMASTER,
 	Rulers.ALCHEMIK: TesterLooks.ALCHEMIST,
+	Rulers.SALADYN: DesertLooks.SALADYN,
+	Rulers.MANSUR: DesertLooks.MANSUR,
 	Rulers.DEFAULT: [
 		"......................",
 		"......................",
@@ -1047,6 +1050,8 @@ static var viking_legend: Dictionary = _viking_legend()
 static var polish_legends: Dictionary = _polish_legends()
 ## Legenda władców testerów (#1390): legenda władców sezonowych, świecący błękit, fiolet i zieleń.
 static var tester_legend: Dictionary = _tester_legend()
+## Legenda władców pustyni (#1406): legenda Mieszka (złoto i biel), szafran, zieleń i ciemna broda.
+static var desert_legend: Dictionary = _desert_legend()
 
 ## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
 const GENERAL_KEY := "_general_%d"
@@ -1084,6 +1089,8 @@ static func ruler_legend(id: String) -> Dictionary:
 		return polish_legends[id]
 	if Rulers.is_tester(id):
 		return tester_legend
+	if Rulers.is_desert(id):
+		return desert_legend
 	return seasonal_legend if Rulers.is_seasonal(id) else LEGEND
 
 
@@ -1124,6 +1131,16 @@ static func _tester_legend() -> Dictionary:
 	out["q"] = Palette.TITLE[3]
 	out["v"] = Palette.VALID
 	out["G"] = Palette.FIRE[4]
+	return out
+
+
+static func _desert_legend() -> Dictionary:
+	var out: Dictionary = (polish_legends[Rulers.MIESZKO] as Dictionary).duplicate()
+	out["q"] = Palette.SAFFRON[1]
+	out["Q"] = Palette.SAFFRON[0]
+	out["e"] = Palette.MANSUR_GREEN[1]
+	out["b"] = Palette.TIMBER[0]
+	out["B"] = Palette.TIMBER[1]
 	return out
 
 
