@@ -211,10 +211,9 @@ func test_unlock_tip_shows_building_level() -> bool:
 	assert_eq(int(rows[1][7]), StatsPanel.RowControl.NONE, "jeden przepis bez −/+")
 	assert_eq(rows[2][2], "Od poz. 3: %s" % GoodsConfig.NAMES[G.REFLEX_BOW], "próg Łukmistrza")
 	assert_eq(int(rows[2][7]), StatsPanel.RowControl.NONE, "wskazówka bez przycisków")
-	# Kuźnia: próg epoki IV do poziomu 15, od 16 nic, bo epoka V jest zamknięta; liczy się najwyższy budynek
+	# Kuźnia: próg epoki IV do poziomu 15, od 16 próg epoki V; liczy się najwyższy budynek
 	assert_eq(StatsPanel.next_unlock_level({"forge": [11, 15] as Array[int]}, "forge"), 16, "Kuźnia III.5")
-	assert_eq(StatsPanel.next_unlock_level({"forge": [11, 16] as Array[int]}, "forge"),
-		21 if Ages.OPEN_COUNT > 4 else 0, "Kuźnia IV.1")
+	assert_eq(StatsPanel.next_unlock_level({"forge": [11, 16] as Array[int]}, "forge"), 21, "Kuźnia IV.1")
 	assert_eq(StatsPanel.next_unlock_level({"fletcher": [10] as Array[int]}, "fletcher"), 11, "najbliższy próg")
 	assert_eq(StatsPanel.next_unlock_level({}, "forge"), 0, "bez budynku bez wskazówki")
 	assert_eq(StatsPanel.unlock_text("forge", 16), "Od poz. IV.1: %s, %s, %s" % [GoodsConfig.NAMES[G.IRON_AXE],

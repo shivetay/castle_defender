@@ -51,8 +51,8 @@ const ENDLESS_MIN_S := 30
 ## w epoce V (#1255) także 1 Dragon, a w epoce VI (#1092, ADR 0236) Ułan, Działo 12-funtowe i Haubica.
 ## Epoka I to fala 5 samouczka; fala 6 to ona +20%. Nowa epoka to nowy wiersz. Epoka V (#956, ADR 0126) przesuwa
 ## pułap wzrostu fal na siebie; od #966 ma własne jednostki, a konnym jest Rajtar (#965), obok niego Dragon (#1255).
-## Fale idą tylko przez epoki otwarte dla gracza (`open_ages`, Ages.OPEN_COUNT): dopóki przebudowy Dworu na V nie da się
-## zlecić, pułap stoi w epoce IV i nikt nie dostaje jednostek ani prochu epoki V (#966, ADR 0141).
+## Fale idą tylko przez epoki otwarte dla gracza (`open_ages`, Ages.OPEN_COUNT): dopóki przebudowy Dworu na VI nie da się
+## zlecić, pułap stoi w epoce V i nikt nie dostaje jednostek ani saletry epoki VI (ADR 0141, ADR 0236).
 const AGE_BASES: Array = [
 	[[U.AXE_WARRIOR, 8], [U.JAVELINEER, 3], [U.ARCHER, 3], [U.RIDER, 1]],
 	[[U.SPEARMAN, 8], [U.REFLEX_ARCHER, 3], [U.GAMBESON_WARRIOR, 3], [U.LANCER, 1]],

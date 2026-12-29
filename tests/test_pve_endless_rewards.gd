@@ -5,7 +5,7 @@ extends TestCase
 const MIGRATION := "res://supabase/migrations/20261212110000_pve_endless_rewards.sql"
 const FUNCTION := "res://supabase/functions/pve_wave/index.ts"
 ## Epoki otwarte dla fal: `private.open_ages` (Ages.OPEN_COUNT).
-const AGES_MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
+const AGES_MIGRATION := "res://supabase/migrations/20270707100000_open_age_five.sql"
 ## Najnowsze składy fal i towary w `private.pve_endless_wave` i `private.pve_wave_goods` (#1092: artyleria i saletra w VI).
 const WAVES_MIGRATION := "res://supabase/migrations/20270616100000_age_six_bots_and_waves.sql"
 
@@ -75,6 +75,6 @@ func test_reference_waves() -> bool:
 	assert_eq(PveWaves.reward(PveWaves.COUNT), [200, 120, 200, 0] as Array[int], "fala 6 (pgTAP: ta sama liczba)")
 	assert_eq(PveWaves.reward(PveWaves.COUNT + 21), [300, 180, 300, 0] as Array[int], "fala 27 (pgTAP)")
 	assert_eq(PveWaves.size(PveWaves.MAX_WAVE), 80, "pułap ostatniej otwartej epoki (pgTAP)")
-	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), 3, "pułap w epoce IV, póki epoka V zamknięta (pgTAP)")
-	assert_eq(PveWaves.reward(PveWaves.MAX_WAVE), [3200, 1920, 3200, 0] as Array[int], "nagroda na pułapie (pgTAP)")
+	assert_eq(PveWaves.enemy_age(PveWaves.MAX_WAVE), 4, "pułap w epoce V, póki epoka VI zamknięta (pgTAP)")
+	assert_eq(PveWaves.reward(PveWaves.MAX_WAVE), [4000, 2400, 4000, 0] as Array[int], "nagroda na pułapie (pgTAP)")
 	return true

@@ -11,7 +11,7 @@ set search_path = public, extensions;
 
 select plan(72);
 
--- Epoki V i VI są zamknięte dla graczy (`private.open_ages`, #1084, ADR 0182), a ten test sprawdza ich treść: otwiera je
+-- Epoka VI jest zamknięta dla graczy (`private.open_ages`, ADR 0182), a ten test sprawdza też jej treść: otwiera ją
 -- w swojej transakcji.
 create or replace function private.open_ages() returns integer language sql immutable set search_path = '' as 'select 6';
 

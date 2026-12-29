@@ -565,7 +565,7 @@ static func new_time_ms(kind: int, level: int) -> int:
 
 ## Najwyższy poziom budynku `kind` przy Dworze na poziomie `manor_level` (oba narastająco). Budynek
 ## nie może przerosnąć zamku, więc do kolejnej epoki wchodzi dopiero po przebudowie Dworu i ze swojego
-## poziomu 5 tej epoki. Sam Dwór rośnie do końca ostatniej otwartej epoki (Ages.MAX_OPEN_LEVEL, epoka V jeszcze
+## poziomu 5 tej epoki. Sam Dwór rośnie do końca ostatniej otwartej epoki (Ages.MAX_OPEN_LEVEL, epoka VI jeszcze
 ## zamknięta). Rodzaj z LAST_LEVEL (Częstokół) nie rośnie ponad swój ostatni poziom. Budynek złota (ADR 0148) rośnie
 ## do ostatniego ze swoich GOLD_LEVELS_PER_AGE poziomów epoki Dworu (3 w epoce I, 6 w II … 18 w VI). Rodzaj bez poziomów
 ## stoi zawsze na start_level, więc Fałszywe stanowisko (poziom 11) czeka na Dwór epoki III.

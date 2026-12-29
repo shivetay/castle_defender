@@ -9,6 +9,8 @@ const K := BuildingTypes.Kind
 ## Technologie przejść I → II … V → VI.
 const ALL_KEYS: Array[String] = ["O1", "G1", "A7", "G6", "A12", "O14", "G33", "O19", "G15"]
 const MIGRATION := "res://supabase/migrations/20270501100000_age_six_balance.sql"
+## Najnowsza `private.open_ages` (#1082: epoka V otwarta).
+const OPEN_AGES_MIGRATION := "res://supabase/migrations/20270707100000_open_age_five.sql"
 const RANKING_FUNCTION := "res://supabase/functions/ranking/index.ts"
 const SHOWCASE_FUNCTIONS: Array[String] = ["res://supabase/functions/showcase/index.ts", "res://supabase/functions/_shared/showcase.ts"]
 
@@ -87,9 +89,9 @@ func test_transition_techs() -> bool:
 	return true
 
 
-## Epoki V i VI zamknięte (Ages.OPEN_COUNT): Dwór V nie przebudowuje się na VI, a napis mówi o epoce VI.
+## Epoka VI zamknięta (Ages.OPEN_COUNT): Dwór V nie przebudowuje się na VI, a napis mówi o epoce VI.
 func test_age_six_locked() -> bool:
-	assert_eq(Ages.OPEN_COUNT, 4, "otwarte epoki I–IV")
+	assert_eq(Ages.OPEN_COUNT, 5, "otwarte epoki I–V")
 	assert_eq(Ages.transition_missing(25, _research(ALL_KEYS)), PackedStringArray(["Epoka VI wkrótce"]), "Dwór V: epoka VI wkrótce")
 	assert_true(not Ages.can_advance(25, _research(ALL_KEYS)), "przejścia V → VI nie ma")
 	var grid := _manor_grid(25)
@@ -201,7 +203,8 @@ func test_army_research_and_doctrines() -> bool:
 func test_server_transition_matches_game() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty(), "migracja jest")
-	assert_true(sql.contains("create function private.open_ages()") and sql.contains("as $$\n  select %d\n$$;" % Ages.OPEN_COUNT),
+	var open_sql := FileAccess.get_file_as_string(OPEN_AGES_MIGRATION)
+	assert_true(open_sql.contains("function private.open_ages()") and open_sql.contains("as $$\n  select %d\n$$;" % Ages.OPEN_COUNT),
 			"private.open_ages = Ages.OPEN_COUNT")
 	assert_true(sql.contains("TRANSITION_TECHS V → VI = [\"O19\", \"G15\"]"), "przejście w komentarzu")
 	assert_true(sql.contains("then 5::smallint"), "epoka VI w castle_age")
