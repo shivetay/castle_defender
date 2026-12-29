@@ -1130,7 +1130,7 @@ w sekcji „Następny etap”.
     jak odparty. Ataki na boty rankingu nie zmieniają. Punkty zmienia tylko wyzwalacz w bazie przy
     zakończeniu ataku (`attacks` ze `started` do `finished`/`abandoned`), raz na bitwę; klient nie ma
     prawa do tych kolumn. Edge Function `ranking` (id z tokenu) zwraca 20 najlepszych z epoki wybranej
-    w kolumnie I–IV po lewej (ADR 0177, na start epoka gracza) i własny wiersz gracza w jego epoce:
+    w kolumnie otwartych epok (I–V) po lewej (ADR 0177, na start epoka gracza) i własny wiersz gracza w jego epoce:
     miejsce, nick, nazwę zamku, władcę i punkty, bez id innych graczy. W tabeli
     są tylko gracze z co najmniej jedną bitwą PvP w danej roli. Ranking otwiera przycisk na karcie
     Strażnicy: przełącznik Atak / Obrona, wiersz z portretem, przewijanie przeciąganiem o całe wiersze.

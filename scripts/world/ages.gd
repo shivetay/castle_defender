@@ -14,7 +14,7 @@ extends RefCounted
 ## III → IV, z 20 na 25 przejściem IV → V, a z 25 na 30 przejściem V → VI; każda wymaga technologii kluczowych z TRANSITION_TECHS.
 
 const NAMES: Array[String] = ["Epoka I", "Epoka II", "Epoka III", "Epoka IV", "Epoka V", "Epoka VI"]
-## Liczba epok w grze: I–IV, a epoki V (#956, ADR 0126) i VI (#1084, ADR 0182) jako szkielet.
+## Liczba epok w grze, razem z zamkniętą epoką VI (#1084, ADR 0182). Otwarte dla gracza liczy OPEN_COUNT.
 const COUNT := 6
 ## Poziomy budynku w jednej epoce.
 const LEVELS_PER_AGE := 5
