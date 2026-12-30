@@ -3,7 +3,7 @@ extends RefCounted
 ## Link do serwera Discord społeczności gry (#360), wspólny dla ekranu tytułowego i Ustawień.
 ## Otwiera go przeglądarka albo aplikacja Discord telefonu; gra niczego nie wysyła.
 
-const DISCORD_URL := "https://discord.gg/uYcFAhaHq"
+const DISCORD_URL := "https://discord.gg/GYxsYQmFpQ"
 const LABEL := "Discord"
 const OPENING := "Otwieram Discorda..."
 const FAILED := "Nie udało się otworzyć linku"

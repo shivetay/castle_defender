@@ -58,6 +58,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Kody z zapisu klienta (technologie, budynki, jednostki), także po usunięciu któregoś z drzewka | Każde miejsce zapisu, które trzyma kod, odrzuca nieznany: `done`, `active`, `active2`, kolejka. Test pgTAP wstawia zmyślony kod w każde z nich | L30 |
 | Efekt w czasie w bitwie (ogień, trucizna), który kolejne trafienie odnawia | Odnowienie nie przesuwa rytmu obrażeń: licznik z `% TICK_HZ` zachowuje resztę albo efekt nie zaczyna się od nowa, póki trwa. Test odnawia efekt częściej niż co sekundę i porównuje sumę obrażeń | L33 |
 | Miejsce albo zapas, który gra zwalnia przed rozliczeniem przez serwer (polegli w `held`) | Do rozliczenia liczy się jako zajęte w każdym limicie, który serwer sprawdza w zapisie: porównuj z tym, co wysyła `server_data`, nie ze stanem na ekranie. Test wypełnia limit w trakcie weryfikacji i sumuje wysłany zapis | L34 |
+| Link zewnętrzny wpisany w grę (`CommunityLink`) | Zaproszenie Discord nie ma terminu: `https://discord.com/api/v10/invites/<kod>?with_expiration=true` zwraca `"expires_at":null`. Zmiana linku w grze wymaga wydania, więc razem z nią popraw kartę w Google Play | L36 |
 
 ## Wpisy
 
@@ -541,3 +542,11 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   (klient: `SeasonNumbers.shown`).
 - **Strażnik:** `supabase/tests/database/season_ordinal_test.sql` i `tests/test_season_numbers.gd`. Prezent testerów nie zależy już
   od sezonu, przyznaje go admin (ADR 0247).
+
+### L36: link do Discorda w grze wygasł (30.12.2026, zgłoszenie właścicielki)
+
+- **Objaw:** przycisk „Discord” na ekranie tytułowym i w Ustawieniach otwiera nieważne zaproszenie (API: `Invite is expired`).
+- **Początek:** `7e7b7a2b` (#397, od 0.7.0): w grę trafiło zaproszenie, które miało termin ważności.
+- **Dlaczego przeszło:** test sprawdza tylko, że adres zaczyna się od `https://discord.gg/`, a link w dniu dodania działał.
+- **Rodzeństwo:** w kodzie gry to jedyne zaproszenie Discord (`git grep discord.gg`).
+- **Strażnik:** brak automatycznego, bo testy gry działają bez sieci. Nowe zaproszenie sprawdzone w API: ważne, `"expires_at":null`.
