@@ -20,7 +20,7 @@ extends RefCounted
 ## Władcy pustyni Saladyn i Al-Mansur (#1405, ADR 0250): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
 ## jest w DesertLooks. Perki (#1408) działają w bitwie, a serwer tylko podaje władców obu stron.
 ## Krzyżowcy de Molay i von Jungingen (#1427, ADR 0252): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
-## jest w CrusaderLooks. Perki dochodzą w #1430; do tego czasu grają jak Kasztelan.
+## jest w CrusaderLooks. Perki (#1430) działają w bitwie, a serwer tylko podaje władców obu stron.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -96,8 +96,8 @@ const INNATE := {
 	ALCHEMIK: "Żywność +5%, budowa gospodarcza +5% czasu",
 	SALADYN: "Morale atakujących go -10, ciężka bije -10%",
 	MANSUR: "Strzelcy ataku biją +10%, konnica bije -10%",
-	MOLAY: "",
-	JUNGINGEN: "",
+	MOLAY: "Konnica ataku bije +10%, strzelcy biją -10%",
+	JUNGINGEN: "Mury i brama +10%, lekka bije -10%",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -136,6 +136,14 @@ const SALADYN_HEAVY_PERCENT := 90
 ## w procentach, konnicy w ataku i w obronie.
 const MANSUR_RANGED_PERCENT := 110
 const MANSUR_CAVALRY_PERCENT := 90
+## De Molay, „Montgisard” (#1430, TYMCZASOWE): obrażenia własnej konnicy ataku w siodle i własnej klasy strzeleckiej
+## w procentach, strzelców w ataku i w obronie.
+const MOLAY_CAVALRY_PERCENT := 110
+const MOLAY_RANGED_PERCENT := 90
+## Von Jungingen, „Montfort” (#1430, TYMCZASOWE): wytrzymałość własnej linii murów z Pomostem i bramy oraz obrażenia
+## własnej lekkiej piechoty w procentach, w ataku i w obronie.
+const JUNGINGEN_WALL_HP_PERCENT := 110
+const JUNGINGEN_LIGHT_PERCENT := 90
 ## Władcy testerów (#1390): czas budowy Strażnika, czas badań Zegarmistrza i czas szkolenia u obu w procentach.
 const STRAZNIK_BUILD_PERCENT := 95
 const ZEGARMISTRZ_RESEARCH_PERCENT := 95
@@ -322,12 +330,13 @@ static func attack_speed(unit: int, id: String) -> int:
 	return JARL_LIGHT_SPEED if id == JARL and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.LIGHT else 0
 
 
-## Wytrzymałość `hp` budowli `kind` obrońcy z władcą `id` (Jarl: linia murów z Pomostem i brama -10%, w dół).
+## Wytrzymałość `hp` budowli `kind` obrońcy z władcą `id` (linia murów z Pomostem i brama: Jarl -10%, von Jungingen
+## +10%, w dół).
 static func wall_hp(hp: int, kind: int, id: String) -> int:
-	if id != JARL or not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE):
+	if id != JARL and id != JUNGINGEN or not (BuildingTypes.is_wall_line(kind) or kind == BuildingTypes.Kind.GATE):
 		return hp
 	@warning_ignore("integer_division")
-	return hp * JARL_WALL_HP_PERCENT / 100
+	return hp * (JARL_WALL_HP_PERCENT if id == JARL else JUNGINGEN_WALL_HP_PERCENT) / 100
 
 
 ## Obrażenia `dmg` od strzału w jednostkę `unit` strony z władcą `id`: Konung: ciężka piechota -15%, Jan: konnica
@@ -342,29 +351,37 @@ static func arrow_damage(dmg: int, unit: int, id: String, riding_attack: bool) -
 	return dmg * KONUNG_ARROW_PERCENT / 100
 
 
-## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id`, w dół: Konung: klasa strzelecka -10%, Jan
-## i Saladyn: ciężka piechota -10%, Mieszko: lekka i ciężka piechota w obronie (`defends`) +10%, Al-Mansur: konnica -10%,
-## gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez minusa). Premię strzelców Al-Mansura liczy strike_percent.
+## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id`, w dół: Konung i de Molay: klasa strzelecka -10%,
+## Jan i Saladyn: ciężka piechota -10%, von Jungingen: lekka piechota -10%, Mieszko: lekka i ciężka piechota w obronie
+## (`defends`) +10%, Al-Mansur: konnica -10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez minusa). Premie strzelców Al-Mansura i konnicy
+## de Molaya liczy strike_percent.
 static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted: bool) -> int:
 	var percent := 100
 	match UnitTypes.unit_class(unit):
 		RecruitmentConfig.UnitClass.RANGED when id == KONUNG:
 			percent = KONUNG_RANGED_PERCENT
+		RecruitmentConfig.UnitClass.RANGED when id == MOLAY:
+			percent = MOLAY_RANGED_PERCENT
 		RecruitmentConfig.UnitClass.FAST when id == MANSUR and mounted:
 			percent = MANSUR_CAVALRY_PERCENT
 		RecruitmentConfig.UnitClass.HEAVY when id == JAN:
 			percent = JAN_HEAVY_PERCENT
 		RecruitmentConfig.UnitClass.HEAVY when id == SALADYN:
 			percent = SALADYN_HEAVY_PERCENT
+		RecruitmentConfig.UnitClass.LIGHT when id == JUNGINGEN:
+			percent = JUNGINGEN_LIGHT_PERCENT
 		RecruitmentConfig.UnitClass.LIGHT, RecruitmentConfig.UnitClass.HEAVY when id == MIESZKO and defends:
 			percent = MIESZKO_INFANTRY_PERCENT
 	@warning_ignore("integer_division")
 	return dmg * percent / 100
 
 
-## Procent trafienia jednostki `unit` strony z władcą `id`: Al-Mansur, klasa strzelecka w ataku +10%. Bitwa liczy go razem
+## Procent trafienia jednostki `unit` strony z władcą `id`: Al-Mansur, klasa strzelecka w ataku +10%, de Molay, konnica
+## w ataku +10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez premii). Bitwa liczy go razem
 ## z rozrzutem (Battle._strike), bo osobno +10% znikałoby w zaokrągleniu przy słabych strzałach (łucznik 7).
-static func strike_percent(unit: int, id: String, defends: bool) -> int:
+static func strike_percent(unit: int, id: String, defends: bool, mounted: bool) -> int:
+	if id == MOLAY and not defends and mounted:
+		return MOLAY_CAVALRY_PERCENT
 	if id == MANSUR and not defends and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
 		return MANSUR_RANGED_PERCENT
 	return 100

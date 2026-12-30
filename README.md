@@ -1288,7 +1288,10 @@ w sekcji „Następny etap”.
 - **De Molay i von Jungingen** (#1427, ADR 0252): serwer i gra znają dwóch władców krzyżowców. Nadaje ich admin, a gracz
   wybiera ich do nowego zamku. Mają własne portrety, tarcze z rozszerzanym krzyżem i ozdoby (#1428, `CrusaderLooks`):
   czarno-białe chorągwie i buławy. Ich zamek stoi na tej samej pustyni co zamek Saladyna, zimą bez śniegu, ale ze zwykłymi
-  budynkami (#1429, `Rulers.has_desert`). Do kolejnych PR-ów (#1430–#1432) grają na zasadach Kasztelana.
+  budynkami (#1429, `Rulers.has_desert`).
+- **Perki de Molaya i von Jungingena** (#1430, ADR 0252, liczby TYMCZASOWE): konnica de Molaya w ataku, w siodle, bije +10%,
+  a jego strzelcy -10%. Mury i brama von Jungingena mają +10% wytrzymałości, także w Oblężeniu, a jego lekka piechota bije -10%.
+  Własne jednostki i budynki dojdą w #1431 i #1432.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

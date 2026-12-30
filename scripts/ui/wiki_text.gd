@@ -1302,6 +1302,10 @@ static func crusader_entry(owned: Array[String]) -> Entry:
 	for id in Rulers.CRUSADERS:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	if owned.has(Rulers.MOLAY):
+		e.body.append(Lang.t("Premię de Molaya ma każda konnica w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije bez niej."))
+	if owned.has(Rulers.JUNGINGEN):
+		e.body.append(Lang.t("Mocniejsze mury von Jungingena to wał, ostrokół albo mur, Pomost i brama. Działa to także w Oblężeniu."))
 	e.body.append(Lang.t("Z de Molayem dostajesz białą tarczę z czerwonym krzyżem i czarno-białe chorągwie, a z von Jungingenem białą tarczę z czarnym krzyżem i skrzyżowane buławy."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))

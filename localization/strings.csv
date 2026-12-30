@@ -3417,6 +3417,10 @@ Z każdym dostajesz jego tarczę z ramką i ozdobę pod portretem.,With each you
 "Ich zamek stoi na pustyni z oazą, także u rywala na mapie ataku. To tylko wygląd.","Their castle stands in a desert with an oasis, and rivals see it too on the attack map. It only changes the look."
 "Morale atakujących go -10, ciężka bije -10%","Attackers' morale -10, own heavy deals -10%"
 "Strzelcy ataku biją +10%, konnica bije -10%","Attack ranged deals +10%, cavalry deals -10%"
+"Konnica ataku bije +10%, strzelcy biją -10%","Attack cavalry deals +10%, ranged deals -10%"
+"Mury i brama +10%, lekka bije -10%","Walls and gate +10%, own light deals -10%"
+"Premię de Molaya ma każda konnica w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije bez niej.","De Molay's bonus goes to all mounted cavalry, including horse archers. A Dragoon who has dismounted fights without it."
+"Mocniejsze mury von Jungingena to wał, ostrokół albo mur, Pomost i brama. Działa to także w Oblężeniu.","Von Jungingen's stronger walls are the rampart, palisade or wall, the shooting platform and the gate. This also works in the Siege."
 Beduin,Bedouin
 Mameluk,Mamluk
 Nabbal,Nabbal

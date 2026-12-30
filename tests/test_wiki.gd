@@ -856,6 +856,7 @@ func test_crusaders_only_for_owner() -> bool:
 	var e := _find(WikiText.entries(S.CLASSES, [Rulers.MOLAY] as Array[String]), "Krzyżowcy")
 	assert_true(e != null and _text(e).contains("pustyni"), "teren zamku")
 	assert_true(e != null and _text(e).contains("de Molay: ") and not _text(e).contains("von Jungingen: "), "tylko posiadani")
+	assert_true(_text(e).contains("w siodle") and not _text(e).contains("Mocniejsze mury"), "zasady perka tylko posiadanego")
 	return true
 
 
