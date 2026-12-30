@@ -50,10 +50,13 @@ func test_seasonal_rulers_match_server() -> bool:
 	return true
 
 
-## Portret każdego władcy: 22×22, deterministyczny, inny niż pozostałe; nieznany dostaje Kasztelana.
+## Portret każdego władcy: 22×22, deterministyczny, inny niż pozostałe; nieznany dostaje Kasztelana. Krzyżowcy
+## dostają portrety w #1428.
 func test_portraits() -> bool:
 	var seen: Array[PackedByteArray] = []
 	for id: String in [Rulers.DEFAULT] + Rulers.SEASONAL + Rulers.CASTLE_RULERS:
+		if Rulers.is_crusader(id):
+			continue
 		var rows: Array = PortraitArt.PATTERNS[id]
 		assert_eq(rows.size(), PortraitArt.SIZE, "%s: wiersze" % id)
 		for row: String in rows:
@@ -203,7 +206,7 @@ func test_new_season_choice() -> bool:
 	for r in rects:
 		assert_true(r.size.x >= 12 and r.size.y >= 12, "cel dotyku")
 		assert_true(NewSeasonPanel.box_rect(VIEW).encloses(r), "portret w panelu")
-	assert_true(NewSeasonPanel.info_y(VIEW) + 3 * NewSeasonPanel.LINE_H <= NewSeasonPanel.box_rect(VIEW).end.y,
+	assert_true(NewSeasonPanel.info_y(VIEW, rects.size()) + 3 * NewSeasonPanel.LINE_H <= NewSeasonPanel.box_rect(VIEW).end.y,
 			"nazwa, perk i błąd w panelu")
 	panel.selected = "wodz"
 	panel._start()

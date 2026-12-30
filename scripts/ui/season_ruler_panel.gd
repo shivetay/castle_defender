@@ -29,9 +29,9 @@ const SAVED := "Kolejność zapisana"
 ## Portret w ramce: PICK_SIZE px, odstęp PICK_GAP (cel dotyku ponad 12×12).
 const PICK_SIZE := Vector2(PortraitArt.SIZE + 4, PortraitArt.SIZE + 4)
 const PICK_GAP := 6
-## Najszerszy rząd portretów: mieści się w panelu „Nowy sezon”. Dłuższy zmniejsza odstęp, a od 10 portretów ramki
-## nachodzą na siebie brzegiem (#1405).
-const PICK_ROW_W := 250
+## Ile portretów mieści rząd w panelu „Nowy sezon”; więcej staje w dwóch równych rzędach (#1427).
+const PICK_ROW := 8
+const PICK_ROW_GAP := 4
 const LIST_TOP := 18
 const ROW_W := 248.0
 const ROW_H := 24
@@ -127,20 +127,21 @@ func ok_enabled() -> bool:
 
 # --- Układ (bez stanu, testy) ------------------------------------------------------------------
 
-## Ramki `count` portretów w rzędzie wyśrodkowanym na `center_x`, od wysokości `y`.
+## Ramki `count` portretów w rzędach wyśrodkowanych na `center_x`, od wysokości `y`.
 static func pick_rects(center_x: float, y: float, count: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var gap := PICK_GAP if count < 2 else mini(PICK_GAP, floori((PICK_ROW_W - count * PICK_SIZE.x) / (count - 1)))
-	var span := count * PICK_SIZE.x + maxi(0, count - 1) * gap
-	var x := floorf(center_x - span / 2.0)
+	var first := count if count <= PICK_ROW else ceili(count / 2.0)
 	for i in count:
-		out.append(Rect2(Vector2(x + i * (PICK_SIZE.x + gap), y), PICK_SIZE))
+		var in_row := first if i < first else count - first
+		var span := in_row * PICK_SIZE.x + (in_row - 1) * PICK_GAP
+		var at := Vector2(i, 0) if i < first else Vector2(i - first, 1)
+		out.append(Rect2(Vector2(floorf(center_x - span / 2.0), y) + at * (PICK_SIZE + Vector2(PICK_GAP, PICK_ROW_GAP)), PICK_SIZE))
 	return out
 
 
-## Portret z ramkami `rects` pod punktem `p`; -1 poza nimi. Na zakładce wygrywa prawa ramka, bo leży na wierzchu.
+## Portret z ramkami `rects` pod punktem `p`; -1 poza nimi.
 static func pick_index(rects: Array[Rect2], p: Vector2) -> int:
-	for i in range(rects.size() - 1, -1, -1):
+	for i in rects.size():
 		if rects[i].has_point(p):
 			return i
 	return -1
@@ -258,12 +259,7 @@ static func choose_hint(id: String) -> String:
 ## mówi, który portret władcy ma gracz (#1352).
 static func draw_pick(ci: CanvasItem, rects: Array[Rect2], ids: Array[String], chosen: String, pressed: int,
 		treasury: TreasuryNet.State = null) -> void:
-	var order: Array = range(mini(rects.size(), ids.size()))
-	# zaznaczony na wierzchu, bo ramki długiego rzędu nachodzą na siebie
-	if ids.has(chosen) and ids.find(chosen) < order.size():
-		order.erase(ids.find(chosen))
-		order.append(ids.find(chosen))
-	for i: int in order:
+	for i in mini(rects.size(), ids.size()):
 		PixelUi.frame(ci, rects[i], PixelUi.theme_age, ids[i] == chosen or pressed == i)
 		ci.draw_texture(PortraitArt.ruler_texture(ids[i], treasury.variant(ids[i]) if treasury != null else 0),
 				rects[i].position + Vector2(2, 2))

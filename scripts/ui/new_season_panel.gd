@@ -245,9 +245,9 @@ static func pick_rects(view: Vector2, count: int) -> Array[Rect2]:
 	return SeasonRulerPanel.pick_rects(view.x / 2.0, first_line_y() + LINE_H + 3, count)
 
 
-## Pierwsza linia pod portretami (nazwa i perk zaznaczonego władcy).
-static func info_y(view: Vector2) -> float:
-	return pick_rects(view, 1)[0].end.y + 5
+## Pierwsza linia pod `count` portretami (nazwa i perk zaznaczonego władcy).
+static func info_y(view: Vector2, count: int) -> float:
+	return pick_rects(view, count)[-1].end.y + 5
 
 
 # --- Dotyk -------------------------------------------------------------------------------------
@@ -318,11 +318,11 @@ func _draw() -> void:
 func _draw_choose(view: Vector2) -> void:
 	PixelFont.draw_centered(self, Rect2(0, first_line_y(), view.x, PixelFont.LINE), SeasonRulerPanel.choose_hint(selected),
 			Palette.WOOD[3])
-	SeasonRulerPanel.draw_pick(self, pick_rects(view, choices().size()), choices(), selected, _pressed_pick,
-			look.state)
-	SeasonRulerPanel.draw_ruler_info(self, view, info_y(view), selected, text_width())
+	var count := choices().size()
+	SeasonRulerPanel.draw_pick(self, pick_rects(view, count), choices(), selected, _pressed_pick, look.state)
+	SeasonRulerPanel.draw_ruler_info(self, view, info_y(view, count), selected, text_width())
 	if not status.is_empty():
-		PixelFont.draw_centered(self, Rect2(0, info_y(view) + 2 * LINE_H + 2, view.x, PixelFont.LINE),
+		PixelFont.draw_centered(self, Rect2(0, info_y(view, count) + 2 * LINE_H + 2, view.x, PixelFont.LINE),
 				PixelFont._fit(status, text_width()), Palette.ACCENT)
 
 

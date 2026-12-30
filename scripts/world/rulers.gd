@@ -19,6 +19,8 @@ extends RefCounted
 ## budowę, badania i żywność liczy też serwer (migracja `*_tester_rulers.sql`).
 ## Władcy pustyni Saladyn i Al-Mansur (#1405, ADR 0250): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
 ## jest w DesertLooks. Perki (#1408) działają w bitwie, a serwer tylko podaje władców obu stron.
+## Krzyżowcy de Molay i von Jungingen (#1427, ADR 0252): wybór i cofnięcie jak u wikingów, z ostrokołem. Portrety
+## i dekoracje dochodzą w #1428, a perki w #1430; do tego czasu grają jak Kasztelan.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -49,8 +51,14 @@ const MANSUR := "mansur"
 ## Władcy pustyni w kolejności z katalogu.
 const DESERT: Array[String] = [SALADYN, MANSUR]
 
+const MOLAY := "molay"
+const JUNGINGEN := "jungingen"
+## Krzyżowcy w kolejności z katalogu.
+const CRUSADERS: Array[String] = [MOLAY, JUNGINGEN]
+
 ## Władcy ze stylem na jeden zamek w kolejności z katalogu (jak `private.castle_ruler_ids` na serwerze).
-const CASTLE_RULERS: Array[String] = [JARL, KONUNG, MIESZKO, JAN, STRAZNIK, ZEGARMISTRZ, ALCHEMIK, SALADYN, MANSUR]
+const CASTLE_RULERS: Array[String] = [JARL, KONUNG, MIESZKO, JAN, STRAZNIK, ZEGARMISTRZ, ALCHEMIK, SALADYN, MANSUR,
+		MOLAY, JUNGINGEN]
 
 ## Nazwy władców w UI.
 const NAMES := {
@@ -68,6 +76,8 @@ const NAMES := {
 	ALCHEMIK: "Alchemik",
 	SALADYN: "Saladyn",
 	MANSUR: "Al-Mansur",
+	MOLAY: "de Molay",
+	JUNGINGEN: "von Jungingen",
 }
 
 ## Perk wrodzony władcy (#308): plus i minus jedną linią albo pusty napis. Domyślny władca nie ma żadnego.
@@ -86,6 +96,8 @@ const INNATE := {
 	ALCHEMIK: "Żywność +5%, budowa gospodarcza +5% czasu",
 	SALADYN: "Morale atakujących go -10, ciężka bije -10%",
 	MANSUR: "Strzelcy ataku biją +10%, konnica bije -10%",
+	MOLAY: "",
+	JUNGINGEN: "",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -170,17 +182,22 @@ static func is_desert(id: String) -> bool:
 	return DESERT.has(id)
 
 
-## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I, Jan III, władcy testerów
-## i władcy pustyni).
+static func is_crusader(id: String) -> bool:
+	return CRUSADERS.has(id)
+
+
+## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I, Jan III, władcy testerów,
+## władcy pustyni i krzyżowcy).
 static func is_castle_ruler(id: String) -> bool:
 	return CASTLE_RULERS.has(id)
 
 
 ## Numer portretu `variant` (PortraitArt.variants) władcy `id` w katalogu serwera (`ruler_portrait`); -1: bez numeru,
-## także u władców testerów i pustyni, bo mają po jednym portrecie.
+## także u władców testerów, pustyni i krzyżowców, bo mają po jednym portrecie.
 static func portrait_item(id: String, variant: int) -> int:
 	var at := CASTLE_RULERS.find(id)
-	return at * 2 + variant if at >= 0 and not is_tester(id) and not is_desert(id) else -1
+	var single := is_tester(id) or is_desert(id) or is_crusader(id)
+	return at * 2 + variant if at >= 0 and not single else -1
 
 
 static func is_known(id: String) -> bool:
