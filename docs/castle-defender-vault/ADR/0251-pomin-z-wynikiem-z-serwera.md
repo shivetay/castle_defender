@@ -26,6 +26,7 @@ w 90% bitew do 13–17 s.
    i status `abandoned`, a istniejące wyzwalacze wkładają go od razu do kolejki. Klient nie wysyła wyniku.
 6. **Gdy worker nie policzy (3 próby):** pominięta bitwa nie daje łupu, ale armia, namiot i wozy wracają, a ranking się nie
    zmienia. Gracz nie ma wpływu na taką awarię. Porzucony atak bez Pomiń dalej liczy się jak przegrana.
+   Właścicielka potwierdziła ten punkt 30.12.2026.
    Limit czasu jednej próby workera rośnie ze 120 do 240 s.
 
 ## Rozważane opcje

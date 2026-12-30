@@ -572,6 +572,8 @@ func test_class_entries() -> bool:
 	var end := _text(_find(classes, "Koniec bitwy"))
 	assert_true(end.contains("10 s") and end.contains("3:08") and end.contains("polegną") and end.contains("ucieka"),
 			"hasło Koniec bitwy: zdobycie, czas, polegli i odwrót (#1155)")
+	assert_true(end.contains("Pomiń") and end.contains("za 5 Zł") and end.contains("2 min") and end.contains("armia wraca"),
+			"hasło Koniec bitwy: Pomiń z wynikiem z serwera (ADR 0251)")
 	var morale := _text(_find(classes, "Morale"))
 	assert_true(morale.contains("Poniżej 30") and morale.contains("Kodeks rycerski") and morale.contains("co najmniej 40")
 			and morale.contains("75%"), "hasło Morale z Kodeksem rycerskim (#606)")

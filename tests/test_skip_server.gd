@@ -23,7 +23,7 @@ func test_request_and_answers() -> bool:
 	c.handle_attack(SupabaseClient.AttackCall.FINISH, ok, 200, '{"status":"verifying","result":null,"loot":null}')
 	assert_eq(got[0][1], "", "serwer liczy bitwę")
 	c.handle_attack(SupabaseClient.AttackCall.FINISH, ok, 200, '{"status":"local"}')
-	assert_true(got[1][1] != "", "serwer nie policzy: liczy telefon")
+	assert_eq(got[1][1], AttackFinish.LOCAL, "serwer nie policzy: liczy telefon")
 	c.handle_attack(SupabaseClient.AttackCall.FINISH, ok, 400, '{"error":"unknown_field"}')
 	assert_true(got[2][1] != "", "starsza Edge Function: liczy telefon")
 	c.free()
@@ -191,7 +191,7 @@ func test_server_finishes_skipped_battle() -> bool:
 
 ## Odmowa, brak sieci i starszy serwer: resztę liczy telefon, a wpis przerwany czeka na zwykły koniec bitwy.
 func test_phone_finishes_when_server_cannot() -> bool:
-	for error: String in [SupabaseClient.NETWORK_ERROR, "unknown_field"]:
+	for error: String in [SupabaseClient.NETWORK_ERROR, AttackFinish.LOCAL, "unknown_field"]:
 		var game := _game()
 		game._on_attack_finished({}, error)
 		assert_true(game.battle_view != null and game._attacking, "bitwa zostaje: %s" % error)
@@ -210,6 +210,27 @@ func test_late_answer_takes_over() -> bool:
 	assert_true(game.battle_view._skipping, "po czasie liczy telefon")
 	game._on_attack_finished({"status": AttackFinish.VERIFYING, "result": null, "loot": [] as Array[int]}, "")
 	assert_true(game.battle_view == null, "zgoda serwera kończy liczenie")
+	_free(game)
+	return true
+
+
+## Telefon skończył krótką resztę bitwy przed spóźnioną zgodą serwera: zgoda nic nie rusza, wynik telefonu dalej czeka na
+## wysłanie, a następna odpowiedź należy już do niego.
+func test_late_answer_after_phone_finished() -> bool:
+	var game := _game()
+	game._on_skip_timeout(ID)
+	game.battle_view.free()
+	game.battle_view = null
+	game._attacking = false
+	game._pve.reset()
+	game._verify.settle(ID)
+	var claimed := BattleResult.new()
+	game._finish_result = claimed
+	game._finish_body = AttackFinish.request(ID, claimed, 1, [5, 6] as Array[int], true)
+	game._on_attack_finished({"status": AttackFinish.VERIFYING, "result": null, "loot": [] as Array[int]}, "")
+	assert_true(game._finish_result == claimed and game._finish_body["attack_id"] == ID, "wynik telefonu dalej czeka")
+	assert_true(game._verify.entries.is_empty() and not game.result_panel.visible, "bez drugiego wpisu i okna")
+	assert_eq(game._skip_id, "", "następna odpowiedź idzie zwykłą drogą")
 	_free(game)
 	return true
 

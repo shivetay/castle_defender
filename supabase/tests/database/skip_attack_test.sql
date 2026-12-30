@@ -208,6 +208,9 @@ create temp table r0 on commit drop as select pg_temp.rating() as r, pg_temp.gam
 set local role service_role;
 select ok(pg_temp.pvp(4, '00000000-0000-0000-0000-0000000251d2', true) is not null, 'atak na gracza z planem');
 reset role;
+-- namiot medyka (oddział 7) i dwa wozy (oddział 8) jadą z armią
+update public.attacks set attacker_tent = true, attacker_tent_squad = 7, attacker_wagons = 2, attacker_wagon_squads = '[[8, 2]]'
+where id = pg_temp.id(4);
 update r0 set r = pg_temp.rating(), g = pg_temp.games();  -- start 4 porzucił atak 3 (przegrana bez planu)
 set local role service_role;
 select is(pg_temp.skip(4), true, 'atak na gracza pominięty');
@@ -215,7 +218,7 @@ reset role;
 select pg_temp.kill(4);
 select is(pg_temp.state(4), 'abandoned:failed:true', 'worker się poddał');
 select ok(pg_temp.rating() = (select r from r0) and pg_temp.games() = (select g from r0), 'ranking bez zmian');
-select is(pg_temp.fallen(4), '[[1, 0], [2, 0]]'::jsonb, 'nikt nie poległ');
+select is(pg_temp.fallen(4), '[[1, 0], [2, 0], [7, 0], [8, 0]]'::jsonb, 'nikt nie poległ, namiot i wozy wracają');
 
 select * from finish();
 rollback;

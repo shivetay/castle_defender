@@ -56,6 +56,8 @@ const FINISHED := "finished"
 const VERIFYING := "verifying"
 const FAILED := "failed"
 const ABANDONED := "abandoned"
+## Odpowiedź tylko na Pomiń (ADR 0251) i zarazem kod błędu dla gry: serwer nie policzy bitwy, więc liczy ją telefon.
+const LOCAL := "local"
 
 
 ## Odpowiedź serwera: `{"status", "loot", "result"}`. Przy `finished` łup przyjęty przez serwer
