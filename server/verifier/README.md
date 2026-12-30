@@ -126,7 +126,7 @@ One-shot (exit 1 if queue empty):
 docker compose run --rm verifier worker --once
 ```
 
-Idle poll: 2 s. Godot timeout: 120 s. Logs: `attack_id`, elapsed ms, status / error
+Idle poll: 2 s. Godot timeout: 240 s. Logs: `attack_id`, elapsed ms, status / error
 **class name** only — no job JSON, no player data, no connection string.
 
 ## Cutover on the VPS (#306)

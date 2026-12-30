@@ -817,6 +817,7 @@ static func class_entries() -> Array[Entry]:
 
 
 ## Koniec bitwy (#1155): kiedy wygrywa atakujący, a kiedy obrońca. Przyczynę podaje też okno wyniku (ResultPanel).
+## Na końcu Pomiń: kto liczy bitwę i co, gdy serwer jej nie policzy (ADR 0251).
 static func battle_end_entry() -> Entry:
 	var e := Entry.new(Lang.t("Koniec bitwy"), -1)
 	e.body.append(Lang.t("Atak wygrywa, gdy Donżon padnie albo piechota atakującego stoi przy nim %d s bez obrońców w pobliżu.")
@@ -824,6 +825,9 @@ static func battle_end_entry() -> Entry:
 	e.body.append(Lang.t("Atak przegrywa, gdy wszyscy polegną, gdy reszta ucieka bez morale albo gdy minie limit czasu (%s).")
 			% Hud.format_time(BattleConfig.TIME_LIMIT_S * 1000))
 	e.body.append(Lang.t("Okno wyniku podaje przyczynę obok Zwycięstwa albo Porażki."))
+	e.body.append(Lang.t("Pomiń kończy bitwę od razu za %d Zł. Atak na gracza i wyprawę liczy wtedy serwer: okno wyniku otwiera się samo, zwykle po kilku sekundach, a następna Wyprawa czeka na wynik najwyżej %d min. Falę, a bez odpowiedzi serwera każdą bitwę, liczy telefon.")
+			% [BattleConfig.QUICK_BATTLE_GOLD, VerifyWait.SKIP_BLOCK_S / 60])
+	e.body.append(Lang.t("Gdy serwer nie da rady policzyć pominiętej bitwy, nie ma łupu, ale cała armia wraca, a ranking się nie zmienia."))
 	return e
 
 

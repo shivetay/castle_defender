@@ -2294,9 +2294,12 @@ func handle_attack(call: int, result: int, code: int, body: String) -> void:
 				_newcomer_next_ticks = 0  # atak na gracza kończy ochronę nowego gracza (#1124)
 			attack_started.emit(start, error)
 		AttackCall.FINISH:
-			var finish := AttackFinish.parse_response(SupabaseConfig.parse_json(body)) if error.is_empty() else {}
+			var answer: Variant = SupabaseConfig.parse_json(body)
+			var finish := AttackFinish.parse_response(answer) if error.is_empty() else {}
 			if error.is_empty() and finish.is_empty():
-				error = NETWORK_ERROR  # niepełna odpowiedź: ponowienie zwróci zapisany wynik
+				# niepełna odpowiedź: ponowienie zwróci zapisany wynik
+				var local: bool = answer is Dictionary and (answer as Dictionary).get("status") == AttackFinish.LOCAL
+				error = AttackFinish.LOCAL if local else NETWORK_ERROR
 			attack_finished.emit(finish if error.is_empty() else {}, error)
 		AttackCall.LAUNCH:
 			var launch := AttackLaunch.parse_response(SupabaseConfig.parse_json(body)) if error.is_empty() else {}

@@ -40,6 +40,10 @@ func await_reply() -> void:
 	curtain.await_reply()
 
 
+func await_server() -> void:
+	curtain.await_server()
+
+
 func finish_battle() -> void:
 	curtain.finish_battle()
 
