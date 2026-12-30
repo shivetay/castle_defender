@@ -74,6 +74,13 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Nazwy u Saladyna: Jeździec to Beduin, Drużynnik Mameluk, Strzelec z łukiem refleksyjnym Nabbal, Kopijnik Faris. U Al-Mansura: Hakownik to Andaluz, Strzelec konny Spahis, Muszkieter Arma, Gwardzista z partyzaną Mechazni. U obu Dwór to Kasba, a Kaplica Dom mądrości.
 - Zamek stoi na pustyni zamiast na trawie, co zmienia tylko wygląd. Pustynne kolory budynków są we wszystkich epokach, a własne kształty u Saladyna w I–III, u Al-Mansura w IV–VI. Bez symboli religijnych. Obaj budują ostrokół.
 
+## Krzyżowcy (plan)
+
+- De Molay (templariusz) i von Jungingen (Krzyżak) (#270, [[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen|ADR 0252]]): czwarta para płatnych władców ze stylem, jeszcze nie w grze. Zakup, wybór przy nowym zamku i zwrot jak u wikingów, po jednym portrecie; ceny są otwarte.
+- Perki (TYMCZASOWE): de Molay „Montgisard” (konnica w ataku +10% obrażeń, tylko w siodle, własna klasa strzelecka −10% obrażeń w ataku i w obronie), von Jungingen „Montfort” (własna linia murów i brama +10% wytrzymałości, własna lekka piechota −10% obrażeń w ataku i w obronie).
+- Nazwy u de Molaya: Topornik to Giermek, Jeździec Turkopol, Drużynnik Serwient, Kopijnik Brat rycerz. U von Jungingena: Topornik to Knecht, Drużynnik Półbrat, Rycerz Rycerz zakonny, Drab Zaciężny. Czekają na źródła. U obu Dwór to Komandoria, a Kaplica zostaje Kaplicą.
+- Zamek stoi na pustyni jak u Saladyna. Własne kształty budynków ma de Molay w epokach I–III (jasny kamień), von Jungingen w IV–VI (cegła). Krzyże zakonów są na tarczach, płaszczach i chorągwiach. Obaj budują ostrokół.
+
 ## Władcy testerów
 
 - Żelazny Strażnik, Zegarmistrz i Alchemik (#1390, [[ADR/0247-wladcy-testerow|ADR 0247]]): prezent za testy, przyznaje go admin w panelu wskazanym graczom, razem z dekoracjami; tytuł Wielki Tester osobno. Nigdy na sprzedaż. Gracz wybiera jednego z posiadanych do nowego zamku: na ekranie „Nowy sezon” albo po „Zacznij od nowa”.

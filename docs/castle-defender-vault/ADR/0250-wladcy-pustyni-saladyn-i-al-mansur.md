@@ -1,6 +1,7 @@
 # ADR 0250: Władcy pustyni Saladyn i Al-Mansur: pustynny teren, perki „Hattin” i „Tondibi”
 
 - **Status:** przyjęty
+- **Zmieniony przez:** [[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen|ADR 0252]] (pkt 3: pustynię mają też krzyżowcy)
 - **Data:** 2026-12-29
 - **Issue:** #270
 

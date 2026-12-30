@@ -8,6 +8,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 - Zakładka Czas w Targu (29.12.2026, bez issue): skrócenia budowy (minuty i procent) mają własną zakładkę za Złotem i znikają z Surowców; ×2 zbiorów zostaje w Surowcach. Pinezki działają jak dotąd.
 - Otwarcie epoki V (28.12.2026, #1082): epoka V otwiera się z najbliższym wydaniem, a nie dopiero 06.01.2027; epoka VI zostaje zamknięta (#1093). [[ADR/0182-epoka-vi-szkielet-cytadela-i-krzywa|ADR 0182]].
 - Pomiń z wynikiem z serwera (30.12.2026): atak na gracza i wyprawę po Pomiń kończy worker, zasłona stoi najwyżej 10 s, potem zamek i okno wyniku otwiera się samo; bez sieci liczy telefon; fale PvE bez zmian. [[ADR/0251-pomin-z-wynikiem-z-serwera|ADR 0251]].
+- Krzyżowcy de Molay i von Jungingen (30.12.2026, #270): czwarta para płatnych władców ze stylem, na tej samej pustyni co Saladyn; krzyże zakonów na tarczach, płaszczach i chorągwiach; de Molay wzmacnia konnicę w ataku, von Jungingen mury w obronie; po 4 nazwy jednostek, Dwór jako „Komandoria”; symulacje w PR z perkami (liczby tymczasowe). [[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen|ADR 0252]].
 - Władcy pustyni Saladyn i Al-Mansur (29.12.2026, #270): trzecia para płatnych władców ze stylem; pustynia zamiast trawy tylko jako wygląd, zimą bez śniegu i lodu; Saladyn osłabia morale atakujących, Al-Mansur wzmacnia strzelców w ataku; po 4 nazwy jednostek, Dwór jako „Kasba”, Kaplica jako „Dom mądrości”, bez symboli religijnych (liczby tymczasowe). [[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]].
 - Paczki złota i limit sezonu (28.12.2026, #1204): 50, 500 i 1000 złota za 4,99, 12,99 i 29,99 zł, najwyżej 3000 kupionego złota na sezon (było 1000), 6 razy w tygodniu na paczkę bez zmian. Zmienia część ADR 0167. [[ADR/0249-paczki-zlota-500-i-1000-limit-3000|ADR 0249]].
 - Władcy testerów (28.12.2026, #1390): Żelazny Strażnik, Zegarmistrz i Alchemik za darmo dla graczy wskazanych przez admina w panelu (nie automatycznie na start sezonu), gracz wybiera jednego z posiadanych do nowego zamku; perk ±5% tylko w zamku, nigdy na sprzedaż (liczby tymczasowe). [[ADR/0247-wladcy-testerow|ADR 0247]].
@@ -184,6 +185,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Pytania otwarte
 
+- Ceny de Molaya i von Jungingena w Google Play (#270, [[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen|ADR 0252]]): do ustalenia przed sprzedażą.
 - Ceny Saladyna i Al-Mansura w Google Play (#270, [[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]]): do ustalenia przed sprzedażą.
 - Ceny ośmiu produktów Mieszka I i Jana III w Google Play: cztery pełne i cztery tańsze dla drugiego portretu (#1357, #270, [[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]): do ustalenia przed sprzedażą.
 - Cena Jarla i Konunga w Google Play (#270, [[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]]): do ustalenia przed sprzedażą.
