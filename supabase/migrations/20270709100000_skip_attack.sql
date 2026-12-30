@@ -8,7 +8,7 @@
 --   i `"quick": true`). True: wynik da serwer. False: nic się nie zmieniło i bitwę liczy telefon jak dotąd (tryb `off`
 --   albo `shadow`, atak bez planu na serwerze albo starszy niż 10 minut). Cudzy albo nieznany atak: `attack_not_found`.
 --   Wynik liczy tylko worker, więc klient nie wysyła tu niczego, co mogłoby go zmienić.
--- - `attack_status` podaje też ocalałych, gdy telefon nie wysłał wyniku (tylko własny atak).
+-- - `attack_status` podaje też ocalałych pominiętej bitwy bez wyniku z telefonu (tylko własny atak).
 -- - Pominięta bitwa, której worker nie policzył (3 próby, `failed`), nie zabija armii i nie zmienia rankingu. Porzucony
 --   atak bez `quick` dalej liczy się jak przegrana.
 -- Nowych kolumn i danych o graczu nie ma.
@@ -48,7 +48,7 @@ comment on function public.skip_attack(uuid, uuid) is
 revoke all on function public.skip_attack(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.skip_attack(uuid, uuid) to service_role;
 
--- Status ataku jak w `20261129120000_attack_status.sql`, z ocalałymi bitwy bez wyniku z telefonu.
+-- Status ataku jak w `20261129120000_attack_status.sql`, z ocalałymi pominiętej bitwy bez wyniku z telefonu.
 create or replace function public.attack_status(p_attacker uuid, p_attack uuid)
 returns table (
   status text,
@@ -61,8 +61,8 @@ security invoker
 set search_path = ''
 as $$
   select s.status,
-    -- ADR 0251: bitwę bez wyniku z telefonu policzył worker, więc ocalałych gra zna tylko stąd (polegli w oknie wyniku)
-    case when s.status = 'finished' and a.claimed_result is null and a.verified_result ? 'survivors'
+    -- ADR 0251: pominiętą bitwę policzył worker, więc ocalałych gra zna tylko stąd (polegli w oknie wyniku)
+    case when s.status = 'finished' and a.quick and a.claimed_result is null and a.verified_result ? 'survivors'
         then a.result || jsonb_build_object('survivors', a.verified_result -> 'survivors')
       when s.status = 'finished' then a.result end,
     case when s.status = 'finished' then a.loot end

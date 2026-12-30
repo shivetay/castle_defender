@@ -39,8 +39,8 @@ w 90% bitew do 13–17 s.
 
 - Okno wyniku pominiętej bitwy nie ma wiersza o zabitych wrogach i straconych jednostkach, bo worker podaje tylko ocalałych.
   Poległych, rannych, łup, gwiazdki i PD generała pokazuje jak dotąd. Po ponownym starcie gry okno jest bez poległych.
-- Serwer: migracja `20270709100000_skip_attack.sql` i testy `skip_attack_test.sql`; `attack_status` podaje ocalałych, gdy
-  telefon nie wysłał wyniku. Nowych danych o graczu nie ma.
+- Serwer: migracja `20270709100000_skip_attack.sql` i testy `skip_attack_test.sql`; `attack_status` podaje ocalałych
+  tylko po pominiętej bitwie bez wyniku z telefonu. Nowych danych o graczu nie ma.
 - Kolejność wdrożenia dowolna: starsza Edge Function odrzuca nowe żądanie, a wtedy liczy telefon.
 - Zmienia punkt 3 ADR 0082 i, tylko dla pominiętych bitew, skutek `failed` z ADR 0018.
 

@@ -62,7 +62,7 @@ const ABANDONED := "abandoned"
 ## (w kolejności EconomyConfig.Res) i wynik serwera (null, gdy serwer go nie podał); przy `verifying` wynik
 ## z telefonu i pusty łup (łup przyjdzie po weryfikacji; w odpowiedzi na sam status jawny `"result": null`,
 ## bo wyniku z telefonu nie ma, #431); przy `failed` i `abandoned` bez łupu i wyniku. Pusty słownik =
-## odpowiedź niepełna. `survivors`: ocaleli według serwera, tylko gdy telefon nie wysłał wyniku (ADR 0251).
+## odpowiedź niepełna. `survivors`: ocaleli według serwera, tylko po pominiętej bitwie bez wyniku z telefonu (ADR 0251).
 ## Sam łup do magazynu dolicza odpowiedź na zapis zamku (`loot_applied`).
 static func parse_response(data: Variant) -> Dictionary:
 	if not data is Dictionary:
