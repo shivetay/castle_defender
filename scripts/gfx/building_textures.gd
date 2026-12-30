@@ -51,18 +51,20 @@ var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 var _lights: Dictionary[int, Array] = {}
 
 
-## Tekstury zamku władcy `ruler`: te same albo osobny cache w jego stylu, z tym samym motywem zimy; na pustyni bez śniegu. Rysowanie zamku
+## Tekstury zamku władcy `ruler`: te same albo osobny cache w jego stylu, z tym samym motywem zimy; na pustyni bez śniegu,
+## więc zimą krzyżowcy (#1429) mają osobny cache zwykłych budynków. Rysowanie zamku
 ## (CastleView.drawing_of), światła i proporce biorą je same z BuildGrid.ruler.
 func styled(ruler: String) -> BuildingTextures:
 	var want := VikingBuildingArt.style_of(ruler)
-	if want == style or style != VikingBuildingArt.Style.NONE:
+	var desert := Rulers.has_desert(ruler)
+	if style != VikingBuildingArt.Style.NONE or (want == style and not (winter and desert)):
 		return self
 	var out: BuildingTextures = _styled.get(want)
 	if out == null:
 		out = BuildingTextures.new()
 		out.style = want
 		_styled[want] = out
-	out.winter = winter and not DesertBuildingArt.is_desert(want)
+	out.winter = winter and not desert
 	out.festive = festive
 	return out
 

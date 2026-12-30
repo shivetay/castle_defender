@@ -854,6 +854,7 @@ func test_desert_rulers_only_for_owner() -> bool:
 func test_crusaders_only_for_owner() -> bool:
 	assert_true(_find(WikiText.entries(S.CLASSES), "Krzyżowcy") == null, "bez nich nie ma hasła")
 	var e := _find(WikiText.entries(S.CLASSES, [Rulers.MOLAY] as Array[String]), "Krzyżowcy")
+	assert_true(e != null and _text(e).contains("pustyni"), "teren zamku")
 	assert_true(e != null and _text(e).contains("de Molay: ") and not _text(e).contains("von Jungingen: "), "tylko posiadani")
 	return true
 

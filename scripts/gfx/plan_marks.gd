@@ -168,7 +168,7 @@ static func reach(ci: CanvasItem, cells: Array[Vector2i], col: Color, light_grou
 
 ## Czy zamek `grid` stoi na jasnym podłożu: śnieg (motyw zimowy) albo pustynia (#1407).
 static func is_light(grid: BuildGrid) -> bool:
-	return Rulers.is_desert(grid.ruler) or GameTheme.current.has(GameTheme.Part.TERRAIN)
+	return Rulers.has_desert(grid.ruler) or GameTheme.current.has(GameTheme.Part.TERRAIN)
 
 
 ## Kolor zasięgu `col`; na jasnym podłożu z Palette.LIGHT_GROUND_REACH.

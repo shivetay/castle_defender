@@ -1293,11 +1293,12 @@ static func desert_entry(owned: Array[String]) -> Entry:
 	return e
 
 
-## Krzyżowcy (#1428, ADR 0252): zasady wyboru, perki posiadanych (`owned`) i dekoracje.
+## Krzyżowcy (#1428, ADR 0252): zasady wyboru, pustynia (#1429), perki posiadanych (`owned`) i dekoracje.
 static func crusader_entry(owned: Array[String]) -> Entry:
 	var e := Entry.new(Lang.t("Krzyżowcy"), -1)
 	e.body.append(Lang.t("De Molaya i von Jungingena wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
 	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	e.body.append(Lang.t("Ich zamek stoi na pustyni z oazą, także u rywala na mapie ataku. To tylko wygląd."))
 	for id in Rulers.CRUSADERS:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])

@@ -1,6 +1,6 @@
 class_name DesertTerrain
 extends RefCounted
-## Pustynia w zamku Saladyna i Al-Mansura (#1407, ADR 0250): gotowy zielony teren z TerrainRenderer dostaje kolory piasku
+## Pustynia w zamku władców pustyni (#1407, ADR 0250) i krzyżowców (#1429, ADR 0252): gotowy zielony teren z TerrainRenderer dostaje kolory piasku
 ## (Palette.DESERT), a potem zielony brzeg oazy, palmy i suche krzewy. Tylko wygląd: układ mapy, miejsca pod budowę i bitwa
 ## zostają. Zimą bez śniegu i lodu. Hasze liczą się od rogu terenu zamku, jak w TerrainRenderer.
 @warning_ignore_start("integer_division")
