@@ -39,6 +39,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Limit przy założeniu zamku (INSERT) | Uczciwy gracz mógł grać długo bez sieci. Nadmiar, który da się obciąć, serwer obcina i oddaje w `loot_applied`; odmowa zostawia gracza bez zamku. Test zakłada zamek z pełnym magazynem | L32 |
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
 | Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleLayer`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
+| Symulacja bitwy (`Battle.step`) | Pętla po wszystkich jednostkach albo budynkach nie idzie co krok dla każdej jednostki: wynik zapamiętaj albo zawęź siatką (`_near_ring`, `TargetList`, `PathAreas`). Czas kroku mierz na bitwie z ponad 500 jednostkami i zamku z kilkuset budynkami, a sumę kontrolną porównaj z poprzednią wersją | L37 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
 | Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
 | Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
@@ -550,3 +551,16 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 - **Dlaczego przeszło:** test sprawdza tylko, że adres zaczyna się od `https://discord.gg/`, a link w dniu dodania działał.
 - **Rodzeństwo:** w kodzie gry to jedyne zaproszenie Discord (`git grep discord.gg`).
 - **Strażnik:** brak automatycznego, bo testy gry działają bez sieci. Nowe zaproszenie sprawdzone w API: ważne, `"expires_at":null`.
+
+### L37: duży atak na dużym zamku szedł w 7–8 klatkach na sekundę (30.12.2026, zgłoszenie właścicielki)
+
+- **Objaw:** atak 29 oddziałów na zamek z 831 budynkami (544 jednostki w bitwie) klatkował, a Pomiń wyglądało na zawieszenie. Krok
+  symulacji trwał ok. 29 ms na komputerze, a gra potrzebuje 30 kroków na sekundę.
+- **Początek:** narastało z jednostkami i budynkami: `artillery_target` (`7509adcd`, #539, od 0.8.0) przeglądał wszystkie budynki
+  dla każdego działa co krok, `_hunt_target` (`4da32ae5`, #766, od 0.12.0) bez osiągalnego celu szukał dróg od nowa co krok, a strzelcy na murach szukali wroga także w trakcie
+  przeładowania.
+- **Dlaczego przeszło:** testy sprawdzają wynik bitwy, nie czas kroku, a L11 mówiła tylko o rysowaniu.
+- **Rodzeństwo:** profil całego kroku na dwóch prawdziwych atakach; poprawione też baszty, pułapki, Gospodarka i konnica w polu. Po
+  poprawce 2,9× szybciej (17 oddziałów: 2×), wynik bitwy ten sam.
+- **Strażnik:** `tests/test_battle_speed.gd` pilnuje, że skróty dają to samo co pełne przeszukanie. Czasu CI nie mierzy, bo
+  maszyny są różne; mierzy się go ręcznie według reguły.
