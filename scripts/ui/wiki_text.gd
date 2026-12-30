@@ -167,7 +167,7 @@ const PORTRAIT_SALE_TEXT := "W Targu, w zakładce Władcy, kupisz portret za pie
 
 ## Hasła działu `section` w kolejności listy. Hasło o wikingach jest tylko dla gracza, który ma któregoś z nich
 ## (wśród posiadanych władców ze stylem `vikings`) albo może go kupić (`sold`, #1217), a hasło o Mieszku i Janie
-## (#1352, #1357) tak samo dla nich. Hasła o władcach testerów (#1390) i pustyni (#1406) widzi tylko ich posiadacz.
+## (#1352, #1357) tak samo dla nich. Hasła o władcach testerów (#1390), pustyni (#1406) i krzyżowcach (#1428) widzi tylko ich posiadacz.
 static func entries(section: int, vikings: Array[String] = [], sold: Array[String] = []) -> Array[Entry]:
 	match section:
 		Section.UNITS:
@@ -185,6 +185,8 @@ static func entries(section: int, vikings: Array[String] = [], sold: Array[Strin
 				out.append(tester_entry(vikings))
 			if vikings.any(Rulers.is_desert):
 				out.append(desert_entry(vikings))
+			if vikings.any(Rulers.is_crusader):
+				out.append(crusader_entry(vikings))
 			return out
 		Section.GOODS:
 			return good_entries()
@@ -1286,6 +1288,20 @@ static func desert_entry(owned: Array[String]) -> Entry:
 	if owned.has(Rulers.MANSUR):
 		e.body.append(Lang.t("Słabsza konnica Al-Mansura to każda w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije jak zwykle."))
 	e.body.append(Lang.t("Z Saladynem dostajesz okrągłą tarczę oraz łuk i kołczan, a z Al-Mansurem ośmiokątną tarczę i skrzyżowane muszkiety."))
+	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
+			% Lang.t(RulerLookPanel.TITLE))
+	return e
+
+
+## Krzyżowcy (#1428, ADR 0252): zasady wyboru, perki posiadanych (`owned`) i dekoracje.
+static func crusader_entry(owned: Array[String]) -> Entry:
+	var e := Entry.new(Lang.t("Krzyżowcy"), -1)
+	e.body.append(Lang.t("De Molaya i von Jungingena wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
+	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	for id in Rulers.CRUSADERS:
+		if owned.has(id):
+			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+	e.body.append(Lang.t("Z de Molayem dostajesz białą tarczę z czerwonym krzyżem i czarno-białe chorągwie, a z von Jungingenem białą tarczę z czarnym krzyżem i skrzyżowane buławy."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))
 	return e

@@ -19,8 +19,8 @@ extends RefCounted
 ## budowę, badania i żywność liczy też serwer (migracja `*_tester_rulers.sql`).
 ## Władcy pustyni Saladyn i Al-Mansur (#1405, ADR 0250): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
 ## jest w DesertLooks. Perki (#1408) działają w bitwie, a serwer tylko podaje władców obu stron.
-## Krzyżowcy de Molay i von Jungingen (#1427, ADR 0252): wybór i cofnięcie jak u wikingów, z ostrokołem. Portrety
-## i dekoracje dochodzą w #1428, a perki w #1430; do tego czasu grają jak Kasztelan.
+## Krzyżowcy de Molay i von Jungingen (#1427, ADR 0252): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
+## jest w CrusaderLooks. Perki dochodzą w #1430; do tego czasu grają jak Kasztelan.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"

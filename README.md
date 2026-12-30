@@ -1286,7 +1286,8 @@ w sekcji „Następny etap”.
   dachy domów i piasek zamiast darni, zimą bez śniegu. Kasbę (Dwór), Donżon i bramę w swoim stylu Saladyn ma w epokach I–III,
   a Al-Mansur w IV–VI, z białym murem i zieloną dachówką. Kapliczka i Kaplica to u nich Dom mądrości. Statystyki bez zmian.
 - **De Molay i von Jungingen** (#1427, ADR 0252): serwer i gra znają dwóch władców krzyżowców. Nadaje ich admin, a gracz
-  wybiera ich do nowego zamku. Do kolejnych PR-ów (#1428–#1432) mają portret i zasady Kasztelana.
+  wybiera ich do nowego zamku. Mają własne portrety, tarcze z rozszerzanym krzyżem i ozdoby (#1428, `CrusaderLooks`):
+  czarno-białe chorągwie i buławy. Do kolejnych PR-ów (#1429–#1432) grają na zasadach Kasztelana.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

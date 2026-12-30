@@ -850,6 +850,14 @@ func test_desert_rulers_only_for_owner() -> bool:
 	return true
 
 
+## Krzyżowcy (#1428): hasło tylko dla posiadacza i tylko z jego perkami.
+func test_crusaders_only_for_owner() -> bool:
+	assert_true(_find(WikiText.entries(S.CLASSES), "Krzyżowcy") == null, "bez nich nie ma hasła")
+	var e := _find(WikiText.entries(S.CLASSES, [Rulers.MOLAY] as Array[String]), "Krzyżowcy")
+	assert_true(e != null and _text(e).contains("de Molay: ") and not _text(e).contains("von Jungingen: "), "tylko posiadani")
+	return true
+
+
 ## Szturm epok V i VI (ADR 0248): zdanie o burzeniu mają tylko jednostki z premią, a Prochownia zdanie o działach.
 func test_modern_siege_lines() -> bool:
 	var line := Lang.t(WikiText.MODERN_SIEGE_TEXT)
