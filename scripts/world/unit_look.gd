@@ -1,8 +1,8 @@
 class_name UnitLook
 extends RefCounted
 ## Nazwy jednostek według władcy: siedem jednostek ma własną nazwę u wikinga (#1214, ADR 0192, Jarl i Konung tak samo),
-## a po cztery u Mieszka I i Jana III (#1354, ADR 0238) oraz Saladyna i Al-Mansura (#1409, ADR 0250). Ikony są
-## w PixelIcons.RULER_UNITS. Statystyki, koszty i wymagania się nie zmieniają, więc symulacja o tym nie wie.
+## a po cztery u Mieszka I i Jana III (#1354, ADR 0238), Saladyna i Al-Mansura (#1409, ADR 0250) oraz de Molaya
+## i von Jungingena (#1431, ADR 0252). Ikony są w PixelIcons.RULER_UNITS. Statystyki, koszty i wymagania się nie zmieniają, więc symulacja o tym nie wie.
 ## Boty, fale Oblężenia i dziedzictwo w Skarbcu zostają przy UnitTypes.unit_name.
 
 ## Jednostka → nazwa u wikinga. Każda mieści się na kafelku, więc nie ma osobnych skrótów.
@@ -41,6 +41,19 @@ const MANSUR_NAMES: Dictionary[int, String] = {
 	UnitTypes.Unit.MUSKETEER: "Arma",
 	UnitTypes.Unit.GUARDSMAN: "Mechazni",
 }
+## Jednostka → nazwa u de Molaya i u von Jungingena; źródła nazw są w opisie PR-a do #1431.
+const MOLAY_NAMES: Dictionary[int, String] = {
+	UnitTypes.Unit.AXE_WARRIOR: "Giermek",
+	UnitTypes.Unit.RIDER: "Turkopol",
+	UnitTypes.Unit.GAMBESON_WARRIOR: "Serwient",
+	UnitTypes.Unit.LANCER: "Brat rycerz",
+}
+const JUNGINGEN_NAMES: Dictionary[int, String] = {
+	UnitTypes.Unit.AXE_WARRIOR: "Knecht",
+	UnitTypes.Unit.GAMBESON_WARRIOR: "Półbrat",
+	UnitTypes.Unit.KNIGHT: "Rycerz zakonny",
+	UnitTypes.Unit.MERCENARY: "Zaciężny",
+}
 ## Władca → jego nazwy jednostek; kogo tu nie ma, ten ma zwykłe.
 const RULER_NAMES: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_NAMES,
@@ -49,6 +62,8 @@ const RULER_NAMES: Dictionary[String, Dictionary] = {
 	Rulers.JAN: JAN_NAMES,
 	Rulers.SALADYN: SALADYN_NAMES,
 	Rulers.MANSUR: MANSUR_NAMES,
+	Rulers.MOLAY: MOLAY_NAMES,
+	Rulers.JUNGINGEN: JUNGINGEN_NAMES,
 }
 
 ## Władca zamku gracza na ekranach gry (jak PixelUi.theme_age); ustawia go main przy zmianie władcy.

@@ -1,6 +1,7 @@
 extends TestCase
-## Nazwy i ikony jednostek Mieszka I i Jana III (#1354, ADR 0238) oraz Saladyna i Al-Mansura (#1409, ADR 0250): po cztery
-## u każdego, jeden nie zmienia jednostek drugiego, wikingowie zostają bez zmian, a przebieg bitwy nie zależy od nazw.
+## Nazwy i ikony jednostek Mieszka I i Jana III (#1354, ADR 0238) oraz Saladyna i Al-Mansura (#1409, ADR 0250),
+## de Molaya i von Jungingena (#1431, ADR 0252): po cztery u każdego, jeden nie zmienia jednostek drugiego, wikingowie
+## zostają bez zmian, a przebieg bitwy nie zależy od nazw.
 
 const U := UnitTypes.Unit
 const VIEW := Vector2(320, 180)
@@ -15,6 +16,10 @@ const EXPECTED: Dictionary[String, Dictionary] = {
 			U.REFLEX_ARCHER: "Nabbal (Strzelec z łukiem refleksyjnym)", U.LANCER: "Faris (Kopijnik)"},
 	Rulers.MANSUR: {U.ARQUEBUSIER: "Andaluz (Hakownik)", U.MOUNTED_CROSSBOWMAN: "Spahis (Strzelec konny)",
 			U.MUSKETEER: "Arma (Muszkieter)", U.GUARDSMAN: "Mechazni (Gwardzista z partyzaną)"},
+	Rulers.MOLAY: {U.AXE_WARRIOR: "Giermek (Topornik)", U.RIDER: "Turkopol (Jeździec)",
+			U.GAMBESON_WARRIOR: "Serwient (Drużynnik)", U.LANCER: "Brat rycerz (Kopijnik)"},
+	Rulers.JUNGINGEN: {U.AXE_WARRIOR: "Knecht (Topornik)", U.GAMBESON_WARRIOR: "Półbrat (Drużynnik)",
+			U.KNIGHT: "Rycerz zakonny (Rycerz)", U.MERCENARY: "Zaciężny (Drab)"},
 }
 
 
@@ -43,11 +48,12 @@ func test_icons() -> bool:
 	for ruler: String in PixelIcons.RULER_UNITS:
 		assert_eq(PixelIcons.RULER_UNITS[ruler].keys(), UnitLook.RULER_NAMES[ruler].keys(), "%s: ikona do każdej nazwy" % ruler)
 	var ours: Array = PixelIcons.MIESZKO_UNITS.values() + PixelIcons.JAN_UNITS.values() \
-			+ PixelIcons.SALADYN_UNITS.values() + PixelIcons.MANSUR_UNITS.values()
+			+ PixelIcons.SALADYN_UNITS.values() + PixelIcons.MANSUR_UNITS.values() \
+			+ PixelIcons.MOLAY_UNITS.values() + PixelIcons.JUNGINGEN_UNITS.values()
 	var seen := {}
 	for rows: Array in PixelIcons.UNITS + PixelIcons.VIKING_UNITS.values() + ours:
 		seen[rows] = true
-	assert_eq(seen.size(), UnitTypes.count() + UnitLook.VIKING_NAMES.size() + 16, "każda ikona jest inna")
+	assert_eq(seen.size(), UnitTypes.count() + UnitLook.VIKING_NAMES.size() + 24, "każda ikona jest inna")
 	for rows: Array in ours:
 		assert_eq(rows.size(), PixelIcons.SIZE, "5 wierszy")
 		for row: String in rows:
@@ -105,19 +111,21 @@ func test_widths() -> bool:
 	return true
 
 
-## Cele samouczka: u Mieszka Wojowie zamiast Toporników i dalej ostrokół, u Jana bez zmian.
+## Cele samouczka: Wojowie, Giermkowie albo Knechci zamiast Toporników i dalej ostrokół, u Jana bez zmian.
 func test_tutorial_goals() -> bool:
 	var grid := BuildGrid.new(TerrainMap.generate(1337))
-	var changed := 0
-	for g: Array in TutorialGoals.GOALS:
-		grid.ruler = Rulers.JAN
-		assert_eq(TutorialGoals.goal_text(g, grid), g[4] as String, "Jan: cel bez zmian")
-		grid.ruler = Rulers.MIESZKO
-		var text := TutorialGoals.goal_text(g, grid)
-		if text != g[4]:
-			changed += 1
-			assert_true(text.contains("%d Woj" % int(g[3])), "„%s”: liczba i nazwa" % text)
-		var woj := int(g[1]) == TutorialGoals.Check.UNIT and int(g[2]) == U.AXE_WARRIOR
-		assert_eq(text != g[4], woj, "„%s”: tylko Topornik" % text)
-	assert_eq(changed, TutorialGoals.MIESZKO_UNIT_TEXTS.size(), "każdy tekst ma swój cel")
+	var stems: Dictionary[String, String] = {Rulers.MIESZKO: "Woj", Rulers.MOLAY: "Gierm", Rulers.JUNGINGEN: "Knecht"}
+	for ruler: String in stems:
+		var changed := 0
+		for g: Array in TutorialGoals.GOALS:
+			grid.ruler = Rulers.JAN
+			assert_eq(TutorialGoals.goal_text(g, grid), g[4] as String, "Jan: cel bez zmian")
+			grid.ruler = ruler
+			var text := TutorialGoals.goal_text(g, grid)
+			if text != g[4]:
+				changed += 1
+				assert_true(text.contains("%d %s" % [int(g[3]), stems[ruler]]), "„%s”: liczba i nazwa" % text)
+			var axe := int(g[1]) == TutorialGoals.Check.UNIT and int(g[2]) == U.AXE_WARRIOR
+			assert_eq(text != g[4], axe, "„%s”: tylko Topornik" % text)
+		assert_eq(changed, TutorialGoals.RULER_UNIT_TEXTS[ruler].size(), "%s: każdy tekst ma swój cel" % ruler)
 	return true

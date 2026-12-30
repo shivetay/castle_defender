@@ -1291,7 +1291,9 @@ w sekcji „Następny etap”.
   budynkami (#1429, `Rulers.has_desert`).
 - **Perki de Molaya i von Jungingena** (#1430, ADR 0252, liczby TYMCZASOWE): konnica de Molaya w ataku, w siodle, bije +10%,
   a jego strzelcy -10%. Mury i brama von Jungingena mają +10% wytrzymałości, także w Oblężeniu, a jego lekka piechota bije -10%.
-  Własne jednostki i budynki dojdą w #1431 i #1432.
+- **Jednostki de Molaya i von Jungingena** (#1431, ADR 0252): po cztery mają własną nazwę i ikonę. U de Molaya Giermek,
+  Turkopol, Serwient i Brat rycerz, u von Jungingena Knecht, Półbrat, Rycerz zakonny i Zaciężny. Statystyki i koszty bez
+  zmian, a rywal widzi je w bitwie. Własne budynki dojdą w #1432.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

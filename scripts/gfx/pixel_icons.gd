@@ -200,6 +200,22 @@ const MANSUR_UNITS: Dictionary[int, Array] = {
 	UnitTypes.Unit.MUSKETEER: ["f...f", ".E.E.", "..T..", ".w.w.", "ww.ww"],
 	UnitTypes.Unit.GUARDSMAN: ["..f..", ".fEe.", "ggl..", "gGl..", "..m.."],
 }
+## Ikony jednostek de Molaya (#1431, ADR 0252, makiety z #1426), jak w UnitLook.MOLAY_NAMES: Giermek (miecz), Turkopol
+## (włócznia w podkowie), Serwient (hełm z rondem) i Brat rycerz (biały hełm z czerwonym krzyżem).
+const MOLAY_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.AXE_WARRIOR: ["..f..", "..f..", ".TTT.", "..m..", "..T.."],
+	UnitTypes.Unit.RIDER: [".EfE.", "EfffE", "E.l.E", "E.l.E", "f.i.f"],
+	UnitTypes.Unit.GAMBESON_WARRIOR: [".fEe.", "fEEEe", "fffee", ".m.m.", ".mmm."],
+	UnitTypes.Unit.LANCER: ["ffffE", "xxfxx", "faaaE", "ffafE", ".faE."],
+}
+## Ikony jednostek von Jungingena, jak w UnitLook.JUNGINGEN_NAMES: Knecht (włócznia i tarcza z krzyżem), Półbrat (szara tarcza
+## z półkrzyżem), Rycerz zakonny (biała tarcza z czarnym krzyżem) i Zaciężny (długi miecz na ukos).
+const JUNGINGEN_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.AXE_WARRIOR: ["f..ii", "fl.xi", ".lxxx", "..lxi", "..lii"],
+	UnitTypes.Unit.GAMBESON_WARRIOR: ["eEEEe", "ExxxE", "EExEE", "EExEE", ".EEE."],
+	UnitTypes.Unit.KNIGHT: ["iixii", "iixii", "xxxxx", "iixii", ".ixi."],
+	UnitTypes.Unit.MERCENARY: ["....f", "T..f.", ".Tf..", ".mT..", "m..T."],
+}
 ## Władca → ikony jego jednostek, te same klucze co w UnitLook.RULER_NAMES.
 const RULER_UNITS: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_UNITS,
@@ -208,6 +224,8 @@ const RULER_UNITS: Dictionary[String, Dictionary] = {
 	Rulers.JAN: JAN_UNITS,
 	Rulers.SALADYN: SALADYN_UNITS,
 	Rulers.MANSUR: MANSUR_UNITS,
+	Rulers.MOLAY: MOLAY_UNITS,
+	Rulers.JUNGINGEN: JUNGINGEN_UNITS,
 }
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

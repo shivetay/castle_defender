@@ -857,6 +857,7 @@ func test_crusaders_only_for_owner() -> bool:
 	assert_true(e != null and _text(e).contains("pustyni"), "teren zamku")
 	assert_true(e != null and _text(e).contains("de Molay: ") and not _text(e).contains("von Jungingen: "), "tylko posiadani")
 	assert_true(_text(e).contains("w siodle") and not _text(e).contains("Mocniejsze mury"), "zasady perka tylko posiadanego")
+	assert_true(_text(e).contains("Turkopol (Jeździec)") and not _text(e).contains("Knecht (Topornik)"), "jednostki tylko posiadanego")
 	return true
 
 

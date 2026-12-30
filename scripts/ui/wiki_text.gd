@@ -1293,7 +1293,8 @@ static func desert_entry(owned: Array[String]) -> Entry:
 	return e
 
 
-## Krzyżowcy (#1428, ADR 0252): zasady wyboru, pustynia (#1429), perki posiadanych (`owned`) i dekoracje.
+## Krzyżowcy (#1428, ADR 0252): zasady wyboru, pustynia (#1429), perki (#1430) i nazwy jednostek (#1431) posiadanych
+## (`owned`) oraz dekoracje.
 static func crusader_entry(owned: Array[String]) -> Entry:
 	var e := Entry.new(Lang.t("Krzyżowcy"), -1)
 	e.body.append(Lang.t("De Molaya i von Jungingena wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
@@ -1302,6 +1303,9 @@ static func crusader_entry(owned: Array[String]) -> Entry:
 	for id in Rulers.CRUSADERS:
 		if owned.has(id):
 			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+			e.body.append(Lang.t("Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
+			for unit: int in UnitLook.names_of(id):
+				e.body.append(UnitLook.both_names(unit, id))
 	if owned.has(Rulers.MOLAY):
 		e.body.append(Lang.t("Premię de Molaya ma każda konnica w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije bez niej."))
 	if owned.has(Rulers.JUNGINGEN):
