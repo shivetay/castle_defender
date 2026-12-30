@@ -18,7 +18,8 @@ from urllib.parse import urlparse, urlunparse
 
 import psycopg
 
-GODOT_TIMEOUT_S = 120
+# Mniej niż lease w claim_verification (5 min). Po 3 nieudanych próbach atak nie ma skutków, więc lepiej poczekać.
+GODOT_TIMEOUT_S = 240
 IDLE_SLEEP_S = 2.0
 LOG = logging.getLogger("verifier")
 

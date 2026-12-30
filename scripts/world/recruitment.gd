@@ -396,6 +396,24 @@ func men_lost(ids: Array[int], alive: Array[int]) -> int:
 	return n
 
 
+## Polegli i ranni w ludziach (x, y) z samego składu ataku: `ids[i]` to oddział, `army[i]` jego wpis [rodzaj, liczba],
+## a `alive[i]` ocaleli z serwera (ADR 0251). Bez stanu armii, bo serwer mógł już odjąć poległych. Ranni liczą się
+## osobno w każdym oddziale, jak na serwerze.
+static func losses_of(ids: Array[int], army: Array, alive: Array[int], percent: int) -> Vector2i:
+	var out := Vector2i.ZERO
+	for id in distinct(ids):
+		var lost := 0
+		var unit := 0
+		for i in mini(ids.size(), army.size()):
+			if ids[i] == id:
+				unit = int((army[i] as Array)[0])
+				var sent := int((army[i] as Array)[1])
+				lost += sent - clampi(alive[i] if i < alive.size() else 0, 0, sent)
+		var back := wounded_back(lost, percent)
+		out += Vector2i(RecruitmentConfig.men(unit, lost - back), RecruitmentConfig.men(unit, back))
+	return out
+
+
 ## Ilu ludzi z rannych wraca (#862): różnica między ocalałymi po leczeniu (`healed`) a z bitwy (`alive`)
 ## w oddziałach `ids`, według rodzaju oddziału (jak returned, ale w ludziach).
 func men_returned(ids: Array[int], alive: Array[int], healed: Array[int]) -> int:

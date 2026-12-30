@@ -7,8 +7,8 @@ extends RefCounted
 ## STARTUP_MAX_S, więc gracz nie widzi zamku z telefonu, który serwer zaraz podmieni.
 ## RESTORE: zamek z serwera właśnie się wczytuje; zasłona stoi do przeładowania sceny, a w nowej
 ## scenie znika po MIN_VISIBLE_S.
-## BATTLE: gracz pominął bitwę (#260); zasłona z pojedynkiem rycerzy stoi, aż policzy się reszta bitwy, a w ataku
-## na gracza także do odpowiedzi serwera (najwyżej REPLY_MAX_S). Bez niej gra wyglądała na zawieszoną.
+## BATTLE: gracz pominął bitwę (#260); zasłona z pojedynkiem rycerzy stoi do wyniku z serwera
+## (najwyżej REPLY_MAX_S), a gdy bitwę liczy telefon, aż policzy jej resztę. Bez niej gra wyglądała na zawieszoną.
 ## Każda zasłona stoi co najmniej MIN_VISIBLE_S (pojedynek BATTLE_MIN_S), żeby sama nie mignęła.
 
 enum Mode { HIDDEN, STARTUP, RESTORE, BATTLE }
@@ -101,6 +101,12 @@ func start_battle() -> void:
 func await_reply() -> void:
 	if mode == Mode.BATTLE:
 		_deadline = elapsed + REPLY_MAX_S
+
+
+## Resztę pominiętej bitwy liczy serwer (ADR 0251): zasłona stoi najwyżej REPLY_MAX_S od Pomiń, potem widać zamek.
+func await_server() -> void:
+	if mode == Mode.BATTLE:
+		_deadline = REPLY_MAX_S
 
 
 ## Wynik pominiętej bitwy jest gotowy do pokazania. Innych zasłon nie rusza.

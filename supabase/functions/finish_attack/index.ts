@@ -20,6 +20,8 @@
 // znacznik, a górna granica złota liczy QUICK_BATTLE_GOLD = 5 złota, które telefon odjął już u siebie. Bez znacznika
 // worker nie honoruje wyniku szybszego niż oglądanie bitwy w tempie ×4 (`failed`). Ponowienie dla zakończonego ataku
 // niczego już nie oznacza; reszta jak wyżej.
+// ADR 0251: samo `attack_id` z `"quick": true` to Pomiń bez wyniku: bitwę kończy worker (`public.skip_attack`), a odpowiedź
+// jest jak przy pytaniu o status. `{"status":"local"}`: serwer jej nie policzy, więc liczy telefon jak dotąd.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { clientOutdated } from "../_shared/client_version.ts";
@@ -90,6 +92,9 @@ Deno.serve(async (req) => {
   if (typeof b.attack_id !== "string" || !UUID.test(b.attack_id)) {
     return json({ error: "bad_attack" }, 400);
   }
+  if (b.result === undefined && b.quick === true && Object.keys(b).length === 2) {
+    return await skip(req, supabaseUrl, serviceKey, userData.user.id, b.attack_id);
+  }
   if (b.result === undefined) {
     // #431: sam status; reszta pól (łup, ocaleli, ruiny) należy tylko do wysłania wyniku
     if (Object.keys(b).length !== 1) {
@@ -159,6 +164,17 @@ Deno.serve(async (req) => {
     // #417: weryfikacja się nie udała (3 próby workera), skutków ataku nie będzie
     return json({ status: "failed" });
   }
+  if (row.status === "abandoned" && b.quick === true) {
+    // ADR 0251: odpowiedź na Pomiń zginęła i telefon policzył bitwę sam, a atak jest już u workera
+    const { data: skipped } = await admin.rpc("attack_status", { p_attacker: userData.user.id, p_attack: b.attack_id });
+    const now = Array.isArray(skipped) ? skipped[0]?.status : null;
+    if (now === "verifying") {
+      return json({ status: "verifying", result: null, loot: null });
+    }
+    if (now === "failed") {
+      return json({ status: "failed" });
+    }
+  }
   if (row.status !== "finished" && row.status !== "verifying") {
     // atak porzucony albo wygasły (10 minut od startu): wyniku już się nie przyjmuje
     return json({ error: "attack_expired" }, 410);
@@ -184,6 +200,24 @@ Deno.serve(async (req) => {
   // bez czasu tarczy obrońcy: atakujący go nie potrzebuje
   return json({ status: row.status, result: row.result, loot: row.loot });
 });
+
+// ADR 0251: pominięta bitwa idzie do workera; id atakującego tylko z tokenu.
+async function skip(req: Request, url: string, serviceKey: string, attacker: string, attack: string): Promise<Response> {
+  const admin = createClient(url, serviceKey);
+  if (await clientOutdated(req, admin)) {
+    return json({ error: "update_required" }, 426);
+  }
+  const { data, error } = await admin.rpc("skip_attack", { p_attacker: attacker, p_attack: attack });
+  if (error) {
+    const code = known(error);
+    if (code) {
+      return json({ error: code }, ERRORS[code]!);
+    }
+    console.error("skip_attack rpc", error.code);
+    return json({ error: "finish_failed" }, 500);
+  }
+  return data === true ? await status(req, url, serviceKey, attacker, attack) : json({ status: "local" });
+}
 
 // #431: status własnego ataku bez zapisu w ataku. Push do obrońcy przy `finished` jak po zwykłym wyniku: porzucony
 // atak rozstrzygnięty przez worker nie ma innego żądania atakującego, a attack_push_claim wysyła go najwyżej raz

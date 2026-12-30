@@ -44,6 +44,12 @@ static func status_request(attack_id: String) -> Dictionary:
 	return {"attack_id": attack_id}
 
 
+## Pomiń bez wyniku (ADR 0251): bitwę kończy serwer, a odpowiedź jest jak na sam status. Gdy serwer jej nie policzy
+## (tryb bez `enforce`, starsza Edge Function), odpowiedź jest błędem i resztę liczy telefon.
+static func skip_request(attack_id: String) -> Dictionary:
+	return {"attack_id": attack_id, "quick": true}
+
+
 ## Statusy odpowiedzi (#417, ADR 0023): wynik przyjęty, wynik czeka na weryfikację na serwerze (enforce)
 ## i weryfikacja się nie udała (bez łupu). `abandoned` tylko w odpowiedzi na sam status (#431).
 const FINISHED := "finished"
@@ -56,7 +62,8 @@ const ABANDONED := "abandoned"
 ## (w kolejności EconomyConfig.Res) i wynik serwera (null, gdy serwer go nie podał); przy `verifying` wynik
 ## z telefonu i pusty łup (łup przyjdzie po weryfikacji; w odpowiedzi na sam status jawny `"result": null`,
 ## bo wyniku z telefonu nie ma, #431); przy `failed` i `abandoned` bez łupu i wyniku. Pusty słownik =
-## odpowiedź niepełna. Sam łup do magazynu dolicza odpowiedź na zapis zamku (`loot_applied`).
+## odpowiedź niepełna. `survivors`: ocaleli według serwera, tylko gdy telefon nie wysłał wyniku (ADR 0251).
+## Sam łup do magazynu dolicza odpowiedź na zapis zamku (`loot_applied`).
 static func parse_response(data: Variant) -> Dictionary:
 	if not data is Dictionary:
 		return {}
@@ -85,7 +92,18 @@ static func parse_response(data: Variant) -> Dictionary:
 		if not (v is int or v is float):
 			return {}
 		loot.append(maxi(0, int(v)))
-	return {"status": FINISHED, "loot": loot, "result": DefenseLog.parse_result(d.get("result"))}
+	return {"status": FINISHED, "loot": loot, "result": DefenseLog.parse_result(d.get("result")),
+			"survivors": _survivors(d.get("result"))}
+
+
+static func _survivors(raw: Variant) -> Array[int]:
+	var out: Array[int] = []
+	var list: Variant = (raw as Dictionary).get("survivors") if raw is Dictionary else null
+	if not list is Array:
+		return out
+	for v: Variant in list as Array:
+		out.append(maxi(0, int(v)) if v is int or v is float else 0)
+	return out
 
 
 ## Ile razy klient wysyła wynik po błędzie sieci, zanim się podda (#240), i przerwa między próbami (s).

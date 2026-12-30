@@ -117,6 +117,11 @@ func _step_in_budget() -> bool:
 	return true
 
 
+## Pominięta bitwa czeka na decyzję, kto liczy jej resztę (ADR 0251): symulacja stoi. Odwołuje to start_skip.
+func pause() -> void:
+	running = false
+
+
 ## Szybka bitwa (#260): od następnej klatki liczy resztę bitwy bez efektów do pokazania. Wynik jest ten sam co po
 ## obejrzeniu, bo kroki symulacji są te same; zmienia się tylko czas oglądania.
 func start_skip() -> void:

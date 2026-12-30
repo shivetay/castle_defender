@@ -22,6 +22,11 @@ const TTL_S := 86400
 ## Przerwy między kolejnymi próbami (s); potem LATE_DELAY_S.
 const DELAYS: Array[int] = [5, 10, 20, 30]
 const LATE_DELAY_S := 60
+## Pominięta bitwa (ADR 0251): gracz czeka na wynik, więc pierwsze próby idą co SKIP_DELAY_S, potem jak zwykle.
+const SKIP_DELAY_S := 2
+const SKIP_TRIES := 10
+## Najdłużej tyle sekund od Pomiń nie da się zacząć nowego ataku: poległych zna na razie tylko serwer.
+const SKIP_BLOCK_S := 120
 
 ## Dopisek w oknie wyniku, gdy wynik czeka na weryfikację (łup z telefonu jako oczekujący).
 const PENDING_NOTE := "Kronikarz spisuje bitwę: łup w drodze"
@@ -37,6 +42,12 @@ const CORRECTED_NOTE := "Kronikarz poprawił przebieg bitwy"
 const LOST_MESSAGE := "Kronika zaginęła: bez łupu"
 ## Dopisek w oknie wyniku przerwanej bitwy, którą rozstrzygnął serwer (#431).
 const RESOLVED_NOTE := "Kronikarz dokończył bitwę pod Twoją nieobecność"
+## Pasek komunikatu, gdy zasłona po Pomiń zeszła przed wynikiem (ADR 0251); okno wyniku otworzy się samo.
+const SKIP_PENDING_MESSAGE := "Kronikarz kończy bitwę: wynik za chwilę"
+## Pasek komunikatu, gdy gracz chce zacząć atak przed wynikiem pominiętej bitwy.
+const SKIP_BLOCK_MESSAGE := "Poczekaj na wynik poprzedniej bitwy"
+## Pasek komunikatu, gdy serwer nie policzył pominiętej bitwy: strat też nie ma.
+const SKIP_LOST_MESSAGE := "Kronika zaginęła: armia wraca bez łupu"
 ## Pasek komunikatu, gdy przerwana bitwa przepadła bez weryfikacji (#431, tryb off).
 const ABANDONED_MESSAGE := "Bitwa przerwana: bez łupu"
 
@@ -72,6 +83,14 @@ class Entry:
 	var next_unix := 0
 	## Bitwa przerwana (#431): treść to samo id (pytanie o status), bez wyniku z telefonu.
 	var interrupted := false
+	## Kiedy gracz pominął bitwę (s, Unix), a jej wynik liczy serwer (ADR 0251); 0: bitwa niepominięta.
+	var skipped_unix := 0
+	## Generał ataku pominiętej bitwy (PD po wyniku serwera); -1: bez generała.
+	var general := -1
+	## Oddziały i armia pominiętej bitwy do policzenia poległych w oknie wyniku. Tylko w pamięci: po ponownym starcie
+	## gry okno pokazuje wynik bez poległych, jak przy przerwanej bitwie.
+	var ids: Array[int] = []
+	var army: Array = []
 
 	func attack_id() -> String:
 		return str(body.get("attack_id", ""))
@@ -90,7 +109,7 @@ class Entry:
 	func to_dict() -> Dictionary:
 		return {"body": body.duplicate(true), "bot": bot, "bot_idx": bot_idx, "fallen": fallen, "healed": healed,
 				"tent": tent, "wagons": wagons, "added_unix": added_unix, "tries": tries, "next_unix": next_unix,
-				"interrupted": interrupted}
+				"interrupted": interrupted, "skipped_unix": skipped_unix, "general": general}
 
 
 ## Od najstarszego.
@@ -150,6 +169,29 @@ func add_late_bot(start: Dictionary, error: String, now_unix: int, tent: bool = 
 	return find(id) != null
 
 
+## Gracz pominął bitwę i serwer przyjął ją do policzenia (ADR 0251): od teraz wpis przerwany czeka na wynik, a próby
+## idą gęsto. Zwraca wpis; null, gdy go nie ma.
+func skip(attack_id: String, general: int, ids: Array[int], army: Array, now_unix: int) -> Entry:
+	var e := find(attack_id)
+	if e == null:
+		return null
+	e.skipped_unix = now_unix
+	e.general = general
+	e.ids = ids.duplicate()
+	e.army = army.duplicate(true)
+	e.tries = 0
+	e.next_unix = now_unix + SKIP_DELAY_S
+	return e
+
+
+## Czy świeżo pominięta bitwa nie ma jeszcze wyniku, więc nowy atak musi poczekać (najwyżej SKIP_BLOCK_S).
+func blocks_attack(now_unix: int) -> bool:
+	for e in entries:
+		if e.skipped_unix > 0 and now_unix - e.skipped_unix < SKIP_BLOCK_S:
+			return true
+	return false
+
+
 ## Bitwa skończyła się zwyczajnie (#431): wpis przerwany znika, bo wynik idzie przez PendingFinish. Wpisu
 ## z wynikiem z telefonu nie rusza. Zwraca, czy coś zniknęło (wtedy trzeba zapisać plik).
 func settle(attack_id: String) -> bool:
@@ -202,7 +244,10 @@ func due(now_unix: int) -> Entry:
 ## Próba poszła i wynik dalej czeka (verifying albo brak sieci): następna po next_delay(tries).
 func retry_later(e: Entry, now_unix: int) -> void:
 	e.tries += 1
-	e.next_unix = now_unix + next_delay(e.tries)
+	if e.skipped_unix == 0:
+		e.next_unix = now_unix + next_delay(e.tries)
+	else:
+		e.next_unix = now_unix + (SKIP_DELAY_S if e.tries < SKIP_TRIES else next_delay(e.tries - SKIP_TRIES))
 
 
 ## Start gry albo powrót z tła: każdy wpis może iść od razu (po jednym naraz).
@@ -344,10 +389,14 @@ static func _entry(raw: Variant) -> Entry:
 				"loot": _ints(b["loot"]), "survivors": _ints(b["survivors"])}
 		if not e.bot:
 			e.body["destroyed"] = _ints(b.get("destroyed", []))  # zamek-bot powstaje z seeda, ruin nie ma (#99)
+		if b.get("quick") is bool and bool(b["quick"]):
+			e.body["quick"] = true  # ADR 0251: po niej serwer poznaje pominiętą bitwę, którą liczy sam
 	e.bot_idx = clampi(int(d["bot_idx"]), -1, BotRoster.COUNT) if e.bot else -1
 	e.fallen = maxi(0, int(d["fallen"]))
 	var h: Variant = d.get("healed", 0)
 	e.healed = maxi(0, int(h)) if h is int or h is float else 0
+	e.skipped_unix = _int(d.get("skipped_unix"), 0) if e.interrupted else 0
+	e.general = _int(d.get("general"), -1)
 	e.added_unix = int(d["added_unix"])
 	e.tries = maxi(0, int(d["tries"]))
 	e.next_unix = int(d["next_unix"])
@@ -358,6 +407,10 @@ static func _entry(raw: Variant) -> Entry:
 static func _status_body(b: Dictionary) -> bool:
 	var id: Variant = b.get("attack_id")
 	return b.size() == 1 and id is String and not (id as String).is_empty()
+
+
+static func _int(v: Variant, fallback: int) -> int:
+	return int(v) if v is int or v is float else fallback
 
 
 static func _ints(raw: Variant) -> Array[int]:

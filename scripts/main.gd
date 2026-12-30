@@ -431,8 +431,12 @@ var _finish_resumed := false
 var _resume_poll_s := 0.0
 ## Co ile sekund ponawiać zaległy wynik, gdy gra jest połączona.
 const RESUME_POLL_S := 30.0
+## Tyle sekund gra czeka na zgodę serwera po Pomiń (ADR 0251), zanim zacznie liczyć bitwę sama.
+const SKIP_WAIT_S := 5.0
 ## Ataki, których wynik czeka na weryfikację na serwerze (#417, ADR 0023): nie blokują nowych ataków.
 var _verify := VerifyWait.new()
+## Id ataku z wysłanym Pomiń, na które serwer jeszcze nie odpowiedział (ADR 0251); pusty: nic nie czeka.
+var _skip_id := ""
 ## Id ataku, o którego wynik weryfikacji pyta wysłane `finish_attack`; pusty, gdy żadne nie leci.
 var _verify_id := ""
 ## Zamek-bot, którego pierwsza wygrana czeka na odpowiedź serwera, zanim się odblokuje (#417); -1: nic.
@@ -2333,8 +2337,9 @@ func _on_skip_denied() -> void:
 	hud.message = Hud.skip_denied_text()
 
 
-## Szybka bitwa (#260): złoto ubywa od razu (bez zwrotu, wynik jest ten sam co po obejrzeniu), reszta bitwy
-## liczy się w kolejnych klatkach pod zasłoną z pojedynkiem rycerzy, a wynik idzie zwykłą drogą z flagą `quick`.
+## Szybka bitwa (#260): złoto ubywa od razu (bez zwrotu, wynik jest ten sam co po obejrzeniu) i wchodzi zasłona
+## z pojedynkiem rycerzy. Atak na gracza i wyprawę kończy serwer (ADR 0251). Falę PvE, a bez odpowiedzi serwera każdą
+## bitwę, liczy telefon w kolejnych klatkach pod zasłoną, a wynik idzie zwykłą drogą z flagą `quick`.
 func _on_skip_pressed() -> void:
 	_update_skip()
 	if not hud.skip_shown:
@@ -2346,8 +2351,67 @@ func _on_skip_pressed() -> void:
 	_quick = true
 	hud.skip_shown = false
 	_save()
-	battle_view.start_skip()
 	sync_loader.start_battle()
+	var id := _battle_attack_id()
+	if id.is_empty() or net == null:
+		battle_view.start_skip()
+		return
+	battle_view.pause()
+	_skip_id = id
+	if not net.finish_attack(AttackFinish.skip_request(id)):
+		_skip_id = ""
+		battle_view.start_skip()
+		return
+	get_tree().create_timer(SKIP_WAIT_S).timeout.connect(_on_skip_timeout.bind(id))
+
+
+## Id trwającego ataku na serwerze (gracz albo zamek-bot); pusty w fali i w bitwie bez serwera.
+func _battle_attack_id() -> String:
+	if battle_view == null or not _attacking or not _battle_online():
+		return ""
+	return _player.attack_id if _player != null else _pve.attack_id
+
+
+## Serwer nie odpowiedział na Pomiń w SKIP_WAIT_S: liczy telefon. Spóźniona zgoda serwera jeszcze to przerwie.
+func _on_skip_timeout(id: String) -> void:
+	if _skip_id == id and _battle_attack_id() == id:
+		battle_view.start_skip()
+
+
+## Odpowiedź na Pomiń (ADR 0251). Zgoda: bitwa znika z telefonu, a na wynik czeka wpis VerifyWait. Odmowa albo brak
+## sieci: liczy telefon. Gdy telefon zdążył policzyć bitwę sam, jego wynik i tak idzie zwykłą drogą.
+func _on_skip_answer(finish: Dictionary, error: String) -> void:
+	var id := _skip_id
+	_skip_id = ""
+	if _battle_attack_id() != id:
+		return
+	if not error.is_empty():
+		battle_view.start_skip()
+		return
+	if _verify.find(id) == null:
+		_keep_interrupted(id, _player == null, _pve.bot_idx)
+	var e := _verify.skip(id, Hud.general_kind_of(battle_view.battle, Battle.Side.ATTACKER), _battle_ids, _battle_army,
+			_now_unix())
+	_keep_verify()
+	battle_view.queue_free()
+	battle_view = null
+	_on_battle_states({})
+	hud.battle = false
+	hud.battle_general = -1
+	_attacking = false
+	_close_attack()
+	if _player != null:
+		_leave_player()
+	else:
+		_pve.reset()
+		_fit_attack_target()  # licznik z serwera mógł zejść w trakcie bitwy (#386)
+	_tent = false
+	_wagons = 0
+	hud.message = Lang.t(VerifyWait.SKIP_PENDING_MESSAGE)
+	sync_loader.await_server()
+	_save()
+	if str(finish.get("status", "")) != AttackFinish.VERIFYING:
+		_settle_verify(e, finish, "")
 
 
 ## Tempo bitwy: 1 → 2 → 4 → 1.
@@ -2573,6 +2637,9 @@ func _open_expedition(revenge: TargetSearch.Target) -> void:
 		# gracz wyszedł z Wyprawy, zanim atak poszedł na serwer: nowe wejście nie zaczyna ataku na stary cel
 		_castle_wait.cancel()
 		_starting = false
+	if _verify.blocks_attack(_now_unix()):
+		hud.message = Lang.t(VerifyWait.SKIP_BLOCK_MESSAGE)
+		return
 	if _attack_army().is_empty():
 		hud.message = _no_army_message()
 		return
@@ -3626,8 +3693,8 @@ func _poll_verify() -> void:
 	if net == null or not net.is_online() or net.is_attack_pending() or not _attack_quiet():
 		return
 	var e := _verify.due(now)
-	if e == null:
-		return
+	if e == null or (e.skipped_unix > 0 and hud.overlay):
+		return  # okno wyniku pominiętej bitwy czeka, aż gracz zamknie to, co ma otwarte
 	if net.finish_attack(e.body):
 		_verify_id = e.attack_id()
 
@@ -3636,6 +3703,9 @@ func _poll_verify() -> void:
 func _on_attack_finished(finish: Dictionary, error: String) -> void:
 	if not _verify_id.is_empty():
 		_on_verify_finished(finish, error)
+		return
+	if not _skip_id.is_empty():
+		_on_skip_answer(finish, error)
 		return
 	if str(finish.get("status", "")) == AttackFinish.ABANDONED:
 		# #431: abandoned zwraca tylko pytanie o sam status; wysłany wynik dostałby 410 attack_expired
@@ -3649,14 +3719,21 @@ func _on_attack_finished(finish: Dictionary, error: String) -> void:
 func _on_verify_finished(finish: Dictionary, error: String) -> void:
 	var e := _verify.find(_verify_id)
 	_verify_id = ""
-	if e == null:
-		return
-	match VerifyWait.outcome(e, finish, error):
+	if e != null:
+		_settle_verify(e, finish, error)
+
+
+func _settle_verify(e: VerifyWait.Entry, finish: Dictionary, error: String) -> void:
+	var outcome := VerifyWait.outcome(e, finish, error)
+	if e.skipped_unix > 0 and outcome != VerifyWait.Outcome.WAIT:
+		sync_loader.finish_battle()
+		hud.message = ""
+	match outcome:
 		VerifyWait.Outcome.WAIT:
 			_verify.retry_later(e, _now_unix())
 		VerifyWait.Outcome.LOST:
 			_verify.remove(e.attack_id())
-			hud.message = Lang.t(VerifyWait.LOST_MESSAGE)
+			hud.message = Lang.t(VerifyWait.SKIP_LOST_MESSAGE if e.skipped_unix > 0 else VerifyWait.LOST_MESSAGE)
 		VerifyWait.Outcome.DROPPED:
 			_verify.remove(e.attack_id())
 			if not e.interrupted:
@@ -3677,23 +3754,33 @@ func _on_verify_finished(finish: Dictionary, error: String) -> void:
 
 
 ## Przerwaną bitwę rozstrzygnął serwer (#431): okno wyniku z wynikiem i łupem z serwera, gdy nic innego nie jest
-## otwarte (inaczej sam komunikat); odblokowanie bota i złoto PvP jak po weryfikacji.
+## otwarte (inaczej sam komunikat); odblokowanie bota i złoto PvP jak po weryfikacji. Pominięta bitwa (ADR 0251) ma
+## w oknie też poległych, rannych i generała, a on dostaje PD.
 func _verify_resolved(e: VerifyWait.Entry, finish: Dictionary) -> void:
 	var server := finish.get("result") as BattleResult
 	if server == null:
 		return  # starsza Edge Function bez wyniku: nie ma czego pokazać, łup i tak przyjdzie z zapisu zamku
 	var loot := finish["loot"] as Array[int]
 	var message := VerifyWait.confirmed_message(e, server.won, bots_beaten)
+	var known := not e.army.is_empty()
+	var note := "" if known else Lang.t(VerifyWait.RESOLVED_NOTE)
 	if VerifyWait.unlocks(e, server.won, bots_beaten):
 		_unlock_bot(e.bot_idx)
+		if known:
+			note = _unlock_line(bots_beaten)
 	if not e.bot:
 		generals.add_pvp_gold(loot[EconomyConfig.Res.GOLD])  # złoto z PvP na wyższe poziomy generałów (#31)
+	if e.general >= 0:
+		generals.add_battle_xp(e.general, server.won, not e.bot)
 	if not hud.overlay and not result_panel.visible:
 		server.loot = loot.duplicate()
 		hud.message = ""
 		hud.overlay = true
 		SoundFx.notify()
-		result_panel.show_result(server, loot.duplicate(), 0, Lang.t(VerifyWait.RESOLVED_NOTE), "", 0, -1, e.tent, e.wagons)
+		var lost := Recruitment.losses_of(e.ids, e.army, finish.get("survivors", [] as Array[int]) as Array[int],
+				research.attack_wounded_percent(e.tent, server.won, grid))
+		result_panel.show_result(server, loot.duplicate(), lost.x, note, _attack_scout_note if known else "", lost.y,
+				e.general, e.tent, e.wagons)
 	else:
 		hud.message = message
 	_save()
