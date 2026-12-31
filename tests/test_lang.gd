@@ -58,9 +58,11 @@ func _names() -> Array[String]:
 			DefensePlan.TOWER_PRIORITY_NAMES, TrapConfig.NAMES, TechTree.BRANCH_NAMES, Generals.NAMES, Generals.PERK_NAMES, Generals.PERK_DESC, Generals.THEME_NAMES,
 			Generals.SPEC_NAMES, RulerPerks.NAMES, Rulers.NAMES.values(), CastleDoctrine.NAMES, BattleResult.STAR_NAMES,
 			AttackSide.NAMES, SeasonLadder.NAMES, SeasonLadder.NAMES_GEN, BotRoster.NAMES, PortraitSets.SHOP_NAMES,
-			PortraitSets.VIKING_NAMES, PortraitSets.POLISH_NAMES, PortraitOrnaments.NAMES, _paid_names(), UnitLook.VIKING_NAMES.values(), UnitLook.MIESZKO_NAMES.values(), UnitLook.JAN_NAMES.values(), UnitLook.SALADYN_NAMES.values(), UnitLook.MANSUR_NAMES.values(), BuildingLook.VIKING_NAMES.values(), BuildingLook.MIESZKO_NAMES.values(), BuildingLook.JAN_NAMES.values(),
-			BuildingLook.SHORT_NAMES.values(), BuildingLook.DESERT_NAMES.values(),
-			TutorialGoals.VIKING_UNIT_TEXTS.values(), TutorialGoals.MIESZKO_UNIT_TEXTS.values()]:
+			PortraitSets.VIKING_NAMES, PortraitSets.POLISH_NAMES, PortraitOrnaments.NAMES, _paid_names(), UnitLook.VIKING_NAMES.values(), UnitLook.MIESZKO_NAMES.values(), UnitLook.JAN_NAMES.values(), UnitLook.SALADYN_NAMES.values(), UnitLook.MANSUR_NAMES.values(),
+			UnitLook.MOLAY_NAMES.values(), UnitLook.JUNGINGEN_NAMES.values(), BuildingLook.VIKING_NAMES.values(), BuildingLook.MIESZKO_NAMES.values(), BuildingLook.JAN_NAMES.values(),
+			BuildingLook.SHORT_NAMES.values(), BuildingLook.DESERT_NAMES.values(), BuildingLook.CRUSADER_NAMES.values(),
+			TutorialGoals.VIKING_UNIT_TEXTS.values(), TutorialGoals.MIESZKO_UNIT_TEXTS.values(),
+			TutorialGoals.MOLAY_UNIT_TEXTS.values(), TutorialGoals.JUNGINGEN_UNIT_TEXTS.values()]:
 		for s: Variant in list:
 			out.append(str(s))
 	out.append_array([BuildingTypes.SCOUT_HOUSE_S3_NAME, BuildingTypes.CHAPEL_AGE_II_NAME, BuildingTypes.KEEP_AGE_II_NAME])
