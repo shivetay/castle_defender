@@ -857,13 +857,17 @@ func test_crusaders_only_for_owner() -> bool:
 	assert_true(e != null and _text(e).contains("pustyni"), "teren zamku")
 	assert_true(e != null and _text(e).contains("de Molay: ") and not _text(e).contains("von Jungingen: "), "tylko posiadani")
 	assert_true(_text(e).contains("w siodle") and not _text(e).contains("Mocniejsze mury"), "zasady perka tylko posiadanego")
-	assert_true(_text(e).contains("Turkopol (Jeździec)") and not _text(e).contains("Knecht (Topornik)"), "jednostki tylko posiadanego")
 	assert_true(e.body.has("Komandoria (Dwór)"), "nazwa Dworu")
 	assert_true(_text(e).contains("chorągwie") and _text(e).contains("buławy"), "dekoracje")
 	var other := _text(_find(WikiText.entries(S.CLASSES, [Rulers.JUNGINGEN] as Array[String]), "Krzyżowcy"))
 	assert_true(other.contains("von Jungingen: ") and not other.contains("de Molay: "), "sam von Jungingen")
 	assert_true(other.contains("Mocniejsze mury") and not other.contains("w siodle"), "zasady perka von Jungingena")
-	assert_true(other.contains("Knecht (Topornik)") and not other.contains("Turkopol (Jeździec)"), "jednostki von Jungingena")
+	for owner in Rulers.CRUSADERS:
+		var entry := _find(WikiText.entries(S.CLASSES, [owner] as Array[String]), "Krzyżowcy")
+		for id in Rulers.CRUSADERS:
+			assert_eq(UnitLook.names_of(id).size(), 4, "%s: cztery jednostki" % id)
+			for unit: int in UnitLook.names_of(id):
+				assert_eq(entry.body.has(UnitLook.both_names(unit, id)), id == owner, "%s w haśle dla %s: jednostka %d" % [id, owner, unit])
 	return true
 
 
