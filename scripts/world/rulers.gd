@@ -194,8 +194,8 @@ static func is_crusader(id: String) -> bool:
 	return CRUSADERS.has(id)
 
 
-## Czy zamek władcy stoi na pustyni (#1407, #1429): u władców pustyni i u krzyżowców, bo ci mają piasek, ale zwykłe
-## budynki. Styl arabski (Kasba, Dom mądrości, płaskie dachy) zależy od is_desert.
+## Czy zamek władcy stoi na pustyni (#1407, #1429): u władców pustyni i u krzyżowców. Styl arabski
+## budynków (Kasba, Dom mądrości, płaskie dachy) zależy od is_desert.
 static func has_desert(id: String) -> bool:
 	return is_desert(id) or is_crusader(id)
 

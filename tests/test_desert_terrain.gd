@@ -37,23 +37,6 @@ func test_who_has_desert() -> bool:
 	return true
 
 
-## Zimą krzyżowcy mają budynki takie same jak zwykłe latem, z lampkami.
-func test_crusader_buildings_without_snow() -> bool:
-	var summer := BuildingTextures.new()
-	var plain := BuildingTextures.new()
-	assert_eq(plain.styled(Rulers.MOLAY), plain, "latem zwykły cache")
-	plain.winter = true
-	plain.festive = true
-	var dry := plain.styled(Rulers.MOLAY)
-	assert_true(dry != plain and dry == plain.styled(Rulers.JUNGINGEN) and dry == dry.styled(Rulers.MOLAY), "jeden cache bez śniegu")
-	assert_true(not dry.winter and dry.festive and plain.winter, "bez śniegu, lampki zostają")
-	assert_eq(plain.styled(""), plain, "zwykły zamek pod śniegiem")
-	var kind := BuildingTypes.Kind.MANOR
-	assert_eq(dry.draw_building(kind, 1).get_image().get_data(), summer.draw_building(kind, 1).get_image().get_data(), "Dwór jak latem")
-	assert_true(plain.draw_building(kind, 1).get_image().get_data() != summer.draw_building(kind, 1).get_image().get_data(), "obok śnieg")
-	return true
-
-
 func test_desert_is_deterministic_and_uses_palette() -> bool:
 	var allowed := _rgba([Palette.DESERT, Palette.TIMBER, Palette.TERRAIN_GRAVEL, Palette.TERRAIN_COBBLE, Palette.TERRAIN_SLAB,
 			[Palette.BUILDING_OUTLINE]])
@@ -77,7 +60,7 @@ func test_no_snow_or_ice_in_winter() -> bool:
 	var plain := BuildingTextures.new()
 	plain.winter = true
 	plain.festive = true
-	for id in Rulers.DESERT:
+	for id in Rulers.DESERT + Rulers.CRUSADERS:
 		var t := plain.styled(id)
 		assert_true(t != plain and not t.winter and t.festive, "%s: bez śniegu, lampki zostają" % id)
 	assert_true(plain.winter and plain.styled(Rulers.JARL).winter, "inne zamki pod śniegiem")

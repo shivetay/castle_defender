@@ -190,7 +190,7 @@ const LAST_DRAWN_LEVEL := 15
 const LAST_ART_LEVEL := 20
 
 
-## `style` i `snowy`: budynki władcy (VikingBuildingArt, #1215, i DesertBuildingArt, #1410) i ich dachy pod śniegiem; bez stylu
+## `style` i `snowy`: budynki władcy (VikingBuildingArt, #1215, DesertBuildingArt, #1410, i CrusaderBuildingArt, #1432) i ich dachy pod śniegiem; bez stylu
 ## `snowy` nic nie zmienia. Kolory pustyni dokłada dopiero BuildingTextures (DesertBuildingArt.paint).
 static func make_image(kind: int, level: int, state: int, mask: int = 0, vertical: bool = false,
 		lean: int = Lean.NONE, cells: Vector2i = Vector2i.ZERO,
@@ -222,6 +222,10 @@ static func _make_image(kind: int, level: int, state: int, mask: int, vertical: 
 		return img
 	if DesertBuildingArt.draws(style, kind, level, state):
 		DesertBuildingArt.draw(img, style, kind, level, v)
+		_apply_state(img, kind, state, mask, level)
+		return img
+	if CrusaderBuildingArt.draws(style, kind, level, state):
+		CrusaderBuildingArt.draw(img, style, kind, level, v)
 		_apply_state(img, kind, state, mask, level)
 		return img
 	var look := VikingBuildingArt.look_of(kind, level, state, style, snowy)
