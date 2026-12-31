@@ -139,7 +139,8 @@ func _check_tabs(kind: int, age: int, t: LevelInfo.Table, where: String) -> void
 	for title: String in [BuildingTypes.name_of(kind), BuildingLook.both_names(kind, Rulers.JARL) if BuildingLook.VIKING_NAMES.has(kind) else "",
 			BuildingLook.both_names(kind, Rulers.MIESZKO) if BuildingLook.MIESZKO_NAMES.has(kind) else "",
 			BuildingLook.both_names(kind, Rulers.JAN) if BuildingLook.JAN_NAMES.has(kind) else "",
-			BuildingLook.both_names(kind, Rulers.SALADYN) if BuildingLook.DESERT_NAMES.has(kind) else ""]:
+			BuildingLook.both_names(kind, Rulers.SALADYN) if BuildingLook.DESERT_NAMES.has(kind) else "",
+			BuildingLook.both_names(kind, Rulers.MOLAY) if BuildingLook.CRUSADER_NAMES.has(kind) else ""]:
 		assert_true(PixelUi.ribbon_rect(box, title).end.x <= first.position.x, "%s: tytuł „%s” obok zakładek" % [where, title])
 
 

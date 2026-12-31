@@ -1286,7 +1286,17 @@ w sekcji „Następny etap”.
   dachy domów i piasek zamiast darni, zimą bez śniegu. Kasbę (Dwór), Donżon i bramę w swoim stylu Saladyn ma w epokach I–III,
   a Al-Mansur w IV–VI, z białym murem i zieloną dachówką. Kapliczka i Kaplica to u nich Dom mądrości. Statystyki bez zmian.
 - **De Molay i von Jungingen** (#1427, ADR 0252): serwer i gra znają dwóch władców krzyżowców. Nadaje ich admin, a gracz
-  wybiera ich do nowego zamku. Do kolejnych PR-ów (#1428–#1432) mają portret i zasady Kasztelana.
+  wybiera ich do nowego zamku. Mają własne portrety, tarcze z rozszerzanym krzyżem i ozdoby (#1428, `CrusaderLooks`):
+  czarno-białe chorągwie i buławy. Ich zamek stoi na tej samej pustyni co zamek Saladyna, zimą bez śniegu
+  (#1429, `Rulers.has_desert`).
+- **Perki de Molaya i von Jungingena** (#1430, ADR 0252, liczby TYMCZASOWE): konnica de Molaya w ataku, w siodle, bije +10%,
+  a jego strzelcy -10%. Mury i brama von Jungingena mają +10% wytrzymałości, także w Oblężeniu, a jego lekka piechota bije -10%.
+- **Jednostki de Molaya i von Jungingena** (#1431, ADR 0252): po cztery mają własną nazwę i ikonę. U de Molaya Giermek,
+  Turkopol, Serwient i Brat rycerz, u von Jungingena Knecht, Półbrat, Rycerz zakonny i Zaciężny. Statystyki i koszty bez
+  zmian, a rywal widzi je w bitwie.
+- **Budynki de Molaya i von Jungingena** (#1432, ADR 0252, `CrusaderBuildingArt`): kolory pustyni w każdej epoce. De Molay ma
+  w epokach I–III jasny kamień, okrągłe wieże i okrągły Donżon, a von Jungingen w IV–VI zamek z cegły ze szczytem schodkowym.
+  Dwór to u obu „Komandoria”, a Kaplica ma biały krzyż na szczycie. Proporce są białe z czarnym znakiem.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

@@ -3399,6 +3399,13 @@ Tarcza Al-Mansura,Al-Mansur's shield
 Łuk i kołczan,Bow and quiver
 Skrzyżowane muszkiety,Crossed muskets
 Władcy pustyni,Desert rulers
+Tarcza de Molaya,de Molay's shield
+Tarcza von Jungingena,von Jungingen's shield
+Czarno-białe chorągwie,Black and white banners
+Skrzyżowane buławy,Crossed maces
+Krzyżowcy,Crusaders
+"De Molaya i von Jungingena wybierasz tylko do nowego zamku, po „Zacznij od nowa”.","You choose de Molay and von Jungingen only for a new castle, after “Start over”."
+"Z de Molayem dostajesz białą tarczę z czerwonym krzyżem i czarno-białe chorągwie, a z von Jungingenem białą tarczę z czarnym krzyżem i skrzyżowane buławy.","With de Molay you get a white shield with a red cross and black and white banners, and with von Jungingen a white shield with a black cross and crossed maces."
 "Saladyna i Al-Mansura wybierasz tylko do nowego zamku, po „Zacznij od nowa”.","You choose Saladin and Al-Mansur only for a new castle, after “Start over”."
 "Z Saladynem dostajesz okrągłą tarczę oraz łuk i kołczan, a z Al-Mansurem ośmiokątną tarczę i skrzyżowane muszkiety.","With Saladin you get a round shield plus a bow and quiver, and with Al-Mansur an octagonal shield and crossed muskets."
 Władcy testerów,Tester rulers
@@ -3410,6 +3417,10 @@ Z każdym dostajesz jego tarczę z ramką i ozdobę pod portretem.,With each you
 "Ich zamek stoi na pustyni z oazą, także u rywala na mapie ataku. To tylko wygląd.","Their castle stands in a desert with an oasis, and rivals see it too on the attack map. It only changes the look."
 "Morale atakujących go -10, ciężka bije -10%","Attackers' morale -10, own heavy deals -10%"
 "Strzelcy ataku biją +10%, konnica bije -10%","Attack ranged deals +10%, cavalry deals -10%"
+"Konnica ataku bije +10%, strzelcy biją -10%","Attack cavalry deals +10%, ranged deals -10%"
+"Mury i brama +10%, lekka bije -10%","Walls and gate +10%, own light deals -10%"
+"Premię de Molaya ma każda konnica w siodle, także strzelcy na koniach. Dragon, który zsiadł z konia, bije bez niej.","De Molay's bonus goes to all mounted cavalry, including horse archers. A Dragoon who has dismounted fights without it."
+"Mocniejsze mury von Jungingena to wał, ostrokół albo mur, Pomost i brama. Działa to także w Oblężeniu.","Von Jungingen's stronger walls are the rampart, palisade or wall, the shooting platform and the gate. This also works in the Siege."
 Beduin,Bedouin
 Mameluk,Mamluk
 Nabbal,Nabbal
@@ -3425,3 +3436,17 @@ Dom mądrości,House of Wisdom
 Mądrość,Wisdom
 "Domy mają płaskie dachy z gliny. Saladyn ma własną Kasbę, Donżon i bramę do epoki III, a Al-Mansur od IV.","Houses have flat clay roofs. Saladin has his own Kasbah, Keep and gate until age III, Al-Mansur from age IV."
 Dwa budynki mają u nich własną nazwę:,Two buildings have their own name here:
+Giermek,Squire
+Turkopol,Turcopole
+Serwient,Sergeant
+Brat rycerz,Brother knight
+Knecht,Knecht
+Półbrat,Half-brother
+Rycerz zakonny,Order knight
+Zaciężny,Mercenary
+Wyszkol 60 Giermków,Train 60 Squires
+Wyszkol 150 Giermków,Train 150 Squires
+Wyszkol 60 Knechtów,Train 60 Knechts
+Wyszkol 150 Knechtów,Train 150 Knechts
+Komandoria,Commandery
+"Zamek de Molaya ma do epoki III okrągłe wieże z jasnego kamienia, a von Jungingena od epoki IV wieże z cegły. Jeden budynek ma własną nazwę:","De Molay's castle has round towers of pale stone until age III, von Jungingen's has brick towers from age IV. One building has its own name:"

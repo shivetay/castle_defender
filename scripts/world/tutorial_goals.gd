@@ -62,10 +62,20 @@ const MIESZKO_UNIT_TEXTS: Dictionary[String, String] = {
 	"Wyszkol 60 Toporników": "Wyszkol 60 Wojów",
 	"Wyszkol 150 Toporników": "Wyszkol 150 Wojów",
 }
+const MOLAY_UNIT_TEXTS: Dictionary[String, String] = {
+	"Wyszkol 60 Toporników": "Wyszkol 60 Giermków",
+	"Wyszkol 150 Toporników": "Wyszkol 150 Giermków",
+}
+const JUNGINGEN_UNIT_TEXTS: Dictionary[String, String] = {
+	"Wyszkol 60 Toporników": "Wyszkol 60 Knechtów",
+	"Wyszkol 150 Toporników": "Wyszkol 150 Knechtów",
+}
 const RULER_UNIT_TEXTS: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_UNIT_TEXTS,
 	Rulers.KONUNG: VIKING_UNIT_TEXTS,
 	Rulers.MIESZKO: MIESZKO_UNIT_TEXTS,
+	Rulers.MOLAY: MOLAY_UNIT_TEXTS,
+	Rulers.JUNGINGEN: JUNGINGEN_UNIT_TEXTS,
 }
 
 

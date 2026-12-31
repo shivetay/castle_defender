@@ -1,6 +1,7 @@
 extends SceneTree
-## Symulacje balansu władców (#1213, ADR 0192; #1353, ADR 0238): te same armie, zamki i seedy z każdym władcą,
-## odsetek wygranych w ataku i w obronie według epok, kombinacje z generałami oraz wał kontra ostrokół w epokach I i II.
+## Symulacje balansu władców (#1213, ADR 0192; #1353, ADR 0238; #1430, ADR 0252): te same armie, zamki i seedy z każdym władcą,
+## odsetek wygranych w ataku i w obronie według epok, kombinacje z generałami, fale Oblężenia oraz wał kontra ostrokół
+## w epokach I i II.
 ## Uruchom po zmianie liczb w `Rulers`. Jedna bitwa trwa 5–30 s, więc epoki i strony puszcza się osobnymi procesami
 ## (epoka od 0):
 ##   godot --headless --path . --script res://tools/ruler_balance.gd -- 0 atak wikingowie
@@ -37,6 +38,8 @@ const MIXES: Dictionary = {
 }
 ## Epoka, od której jest Charyzma (U17, TechTree).
 const CHARISMA_AGE := 3
+## Załogi zamku w falach Oblężenia: od przegranych do wygranych.
+const SIEGE_GARRISONS: Array[int] = [4, 10, 20]
 ## Składy strony badanej i przeciwnika.
 const MINE: Array[String] = ["lekka", "ciężka", "strzelcy"]
 const THEIRS: Array[String] = ["mieszana", "strzelcy"]
@@ -45,21 +48,19 @@ const THEIRS: Array[String] = ["mieszana", "strzelcy"]
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() != 3 or not args[0].is_valid_int() or not args[1] in ["atak", "obrona"] \
-			or not args[2] in ["wikingowie", "slowianie"]:
-		printerr("Użycie: -- <epoka od 0> atak|obrona wikingowie|slowianie")
+			or not args[2] in ["wikingowie", "slowianie", "krzyzowcy"]:
+		printerr("Użycie: -- <epoka od 0> atak|obrona wikingowie|slowianie|krzyzowcy")
 		quit(1)
 		return
 	var age := clampi(int(args[0]), 0, Ages.COUNT - 1)
-	var vikings := args[2] == "wikingowie"
-	if args[1] == "atak":
-		if vikings:
-			_attack(age)
-		else:
-			_polish_attack(age)
-	elif vikings:
-		_defense(age)
-	else:
-		_polish_defense(age)
+	var attacks := args[1] == "atak"
+	match args[2]:
+		"wikingowie":
+			(_attack if attacks else _defense).call(age)
+		"slowianie":
+			(_polish_attack if attacks else _polish_defense).call(age)
+		"krzyzowcy":
+			(_crusader_attack if attacks else _crusader_defense).call(age)
 	quit(0)
 
 
@@ -95,12 +96,7 @@ func _polish_attack(age: int) -> void:
 		_row(age, "atak", ruler, _wins(age, all, {"attacker": ruler}))
 	for ruler: String in ["", Rulers.WODZ, Rulers.JAN]:
 		_row(age, "atak, konnica", ruler, _wins(age, ["konnica"], {"attacker": ruler}))
-	for kind: int in [Generals.Kind.CAVALRY_MASTER, Generals.Kind.CAVALRY_COLONEL]:
-		if Generals.KIND_AGE[kind] > age:
-			continue
-		for ruler: String in ["", Rulers.WODZ, Rulers.JAN]:
-			_row(age, "atak, konnica, %s" % Generals.GIVEN_NAMES[kind], ruler,
-					_wins(age, ["konnica"], {"attacker": ruler, "attack_general": _general(kind, Generals.Perk.NONE)}))
+	_cavalry_generals(age, Rulers.JAN)
 	if age >= CHARISMA_AGE:
 		for ruler: String in ["", Rulers.WODZ, Rulers.MIESZKO]:
 			_row(age, "atak, Charyzma", ruler, _wins(age, all, {"attacker": ruler, "attack_perk": RulerPerks.Perk.CHARISMA}))
@@ -110,6 +106,51 @@ func _polish_attack(age: int) -> void:
 func _polish_defense(age: int) -> void:
 	for ruler: String in ["", Rulers.STAROSTA, Rulers.MIESZKO, Rulers.JAN]:
 		_row(age, "obrona", ruler, _wins(age, MINE, {"defender": ruler}))
+
+
+## Sama konnica w ataku z generałami, którzy ją wzmacniają: bez perka, z Wodzem i z `ruler`.
+func _cavalry_generals(age: int, ruler: String) -> void:
+	for kind: int in [Generals.Kind.CAVALRY_MASTER, Generals.Kind.CAVALRY_COLONEL]:
+		if Generals.KIND_AGE[kind] > age:
+			continue
+		for id: String in ["", Rulers.WODZ, ruler]:
+			_row(age, "atak, konnica, %s" % Generals.GIVEN_NAMES[kind], id,
+					_wins(age, ["konnica"], {"attacker": id, "attack_general": _general(kind, Generals.Perk.NONE)}))
+
+
+## De Molay i von Jungingen w ataku (#1430): wszystkie składy razem, sama konnica i de Molay z generałami konnicy.
+func _crusader_attack(age: int) -> void:
+	var all: Array[String] = MINE + (["konnica"] as Array[String])
+	for ruler: String in ["", Rulers.WODZ, Rulers.MOLAY, Rulers.JUNGINGEN]:
+		_row(age, "atak", ruler, _wins(age, all, {"attacker": ruler}))
+	for ruler: String in ["", Rulers.WODZ, Rulers.MOLAY]:
+		_row(age, "atak, konnica", ruler, _wins(age, ["konnica"], {"attacker": ruler}))
+	_cavalry_generals(age, Rulers.MOLAY)
+
+
+## De Molay i von Jungingen w obronie (#1430) i fale Oblężenia z von Jungingenem.
+func _crusader_defense(age: int) -> void:
+	for ruler: String in ["", Rulers.STAROSTA, Rulers.MOLAY, Rulers.JUNGINGEN]:
+		_row(age, "obrona", ruler, _wins(age, MINE, {"defender": ruler}))
+	for ruler: String in ["", Rulers.STAROSTA, Rulers.JUNGINGEN]:
+		_row(age, "obrona, Oblężenie", ruler, _siege_wins(age, ruler))
+
+
+## Wygrane atakującego i liczba bitew w falach Oblężenia epoki `age` (PveWaves, także epoki VI, jeszcze zamkniętej):
+## najmniejsza, średnia i największa fala na zamek z załogą SIEGE_GARRISONS i składami MINE.
+func _siege_wins(age: int, ruler: String) -> Vector2i:
+	var out := Vector2i.ZERO
+	var first := PveWaves._first_step(age)
+	var last := PveWaves._last_step(age)
+	for rank in RANKS:
+		for mix in MINE:
+			for step: int in [first, (first + last) / 2, last]:
+				for i in SIEGE_GARRISONS.size():
+					var b := _battle(age, rank, PveWaves._grown(age, step), _army(age, mix, SIEGE_GARRISONS[i]),
+							SEEDS[(rank + i + step) % SEEDS.size()], {"defender": ruler})
+					b.run()
+					out += Vector2i(1 if b.winner == Battle.Winner.ATTACKER else 0, 1)
+	return out
 
 
 ## Wiersz tabeli Markdown: wygrane strony władcy na liczbę bitew.

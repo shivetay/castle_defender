@@ -55,7 +55,7 @@ static func village(ruler: String) -> BuildGrid:
 
 ## Rysuje osadę władcy `ruler` od punktu `at`.
 func draw(ci: CanvasItem, at: Vector2, ruler: String) -> void:
-	var desert := Rulers.is_desert(ruler)
+	var desert := Rulers.has_desert(ruler)
 	if not _drawings.has(ruler):
 		var grid := village(ruler)
 		if not _ground.has(desert):

@@ -1,10 +1,12 @@
 extends TestCase
-## Pustynia w zamku Saladyna i Al-Mansura (#1407, ADR 0250): deterministyczny obraz z palety pustyni, zielony teren innych
-## bez zmian, zimą bez śniegu i lodu, a mapa taka sama jak na trawie.
+## Pustynia w zamku władców pustyni (#1407, ADR 0250) i krzyżowców (#1429, ADR 0252): deterministyczny obraz
+## z palety pustyni, zielony teren innych bez zmian, zimą bez śniegu i lodu, a mapa taka sama jak na trawie.
 
 const SEED := 42
 ## Suma kontrolna zielonego terenu z seeda SEED w epokach I i III, policzona przed dodaniem pustyni.
 const GREEN_HASH: Dictionary[int, int] = {0: 3573339221, 2: 3935638454}
+## To samo dla pustyni Saladyna, policzone przed dodaniem krzyżowców.
+const DESERT_HASH: Dictionary[int, int] = {0: 1259862693, 2: 3626655322}
 
 
 func _rgba(ramps: Array) -> Dictionary:
@@ -15,9 +17,23 @@ func _rgba(ramps: Array) -> Dictionary:
 	return out
 
 
-func test_green_terrain_unchanged() -> bool:
+func test_terrain_unchanged() -> bool:
 	for age in GREEN_HASH:
 		assert_eq(hash(TerrainRenderer.render(TerrainMap.generate(SEED), age).get_data()), GREEN_HASH[age], "epoka %d" % (age + 1))
+		assert_eq(hash(TerrainRenderer.render(TerrainMap.generate(SEED), age, false, true).get_data()), DESERT_HASH[age],
+				"pustynia, epoka %d" % (age + 1))
+	return true
+
+
+## Pustynię mają władcy pustyni i krzyżowcy, a boty i reszta trawę. Arabski styl budynków zostaje przy władcach pustyni.
+func test_who_has_desert() -> bool:
+	assert_true(not Rulers.has_desert(""), "bot i zamek bez władcy")
+	for id in Rulers.SEASONAL + Rulers.CASTLE_RULERS:
+		assert_eq(Rulers.has_desert(id), Rulers.DESERT.has(id) or Rulers.CRUSADERS.has(id), id)
+	for id in Rulers.CRUSADERS:
+		assert_true(not DesertBuildingArt.is_desert(VikingBuildingArt.style_of(id)), "%s: bez Kasby i płaskich dachów" % id)
+		for kind: int in BuildingLook.DESERT_NAMES:
+			assert_true(BuildingLook.names_of(id).get(kind) != BuildingLook.DESERT_NAMES[kind], "%s: bez nazwy pustynnej" % id)
 	return true
 
 
@@ -44,7 +60,7 @@ func test_no_snow_or_ice_in_winter() -> bool:
 	var plain := BuildingTextures.new()
 	plain.winter = true
 	plain.festive = true
-	for id in Rulers.DESERT:
+	for id in Rulers.DESERT + Rulers.CRUSADERS:
 		var t := plain.styled(id)
 		assert_true(t != plain and not t.winter and t.festive, "%s: bez śniegu, lampki zostają" % id)
 	assert_true(plain.winter and plain.styled(Rulers.JARL).winter, "inne zamki pod śniegiem")
@@ -85,7 +101,23 @@ func test_map_is_untouched() -> bool:
 	return true
 
 
-## Plan ataku: pustynia tylko u władcy pustyni, a gdy władcę podaje dopiero start bitwy, teren rysuje się od nowa.
+## Bitwa pod zamkiem krzyżowca: ta sama suma kontrolna, gdy zamek narysowano na pustyni i gdy nie.
+func test_battle_ignores_drawing() -> bool:
+	for id in Rulers.CRUSADERS:
+		var sums: Array[int] = []
+		for drawn: bool in [false, true]:
+			var bot := BotRoster.generate(0)
+			bot.grid.ruler = id
+			if drawn:
+				TerrainRenderer.render(bot.grid.terrain, 0, false, Rulers.has_desert(id))
+			var b := Battle.create_squads(bot.grid, bot.objective, [[UnitTypes.Unit.AXE_WARRIOR, 8]], bot.defenders, bot.spawn, SEED)
+			b.run(BattleConfig.TICK_HZ * 60)
+			sums.append(b.checksum())
+		assert_eq(sums[0], sums[1], id)
+	return true
+
+
+## Plan ataku: pustynia tylko u władcy pustyni i krzyżowca, a gdy władcę podaje dopiero start bitwy, teren rysuje się od nowa.
 func test_attack_planner_terrain() -> bool:
 	var planner := AttackPlanner.new()
 	var army: Array = [[UnitTypes.Unit.AXE_WARRIOR, 5]]
@@ -101,5 +133,13 @@ func test_attack_planner_terrain() -> bool:
 	assert_true(planner._terrain_desert and planner._terrain_tex != grass, "bitwa na pustyni")
 	planner.open(real, AttackPlan.new(), army, [1] as Array[int], 0)
 	assert_true(planner._terrain_desert, "plan na pustyni")
+	for id in Rulers.CRUSADERS:
+		var castle := BotRoster.generate(0)
+		castle.grid.ruler = id
+		planner.open(BotRoster.generate(0), AttackPlan.new(), army, [1] as Array[int], 0)
+		planner.reveal(castle)
+		assert_true(planner._terrain_desert, "%s: pustynia po starcie bitwy" % id)
+		planner.open(castle, AttackPlan.new(), army, [1] as Array[int], 0)
+		assert_true(planner._terrain_desert, "%s: rywal widzi pustynię" % id)
 	planner.free()
 	return true

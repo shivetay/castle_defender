@@ -1296,7 +1296,7 @@ func _process(delta: float) -> void:
 	ambient.torches_shown = not planner.visible
 	# na pustyni nie pada (#1407): liczy się zamek na ekranie, własny albo celu
 	var shown := planner.bot.grid if planner.visible and planner.bot != null else grid
-	ambient.snowfall = GameTheme.current.has(GameTheme.Part.SNOWFALL) and not Rulers.is_desert(shown.ruler)
+	ambient.snowfall = GameTheme.current.has(GameTheme.Part.SNOWFALL) and not Rulers.has_desert(shown.ruler)
 	# gwar zamku (#476) tylko na własnym zamku, bez bitwy, nakładek, ekranu tytułowego i tła
 	sound.in_castle = battle_view == null and not hud.overlay and not _in_background \
 		and not is_instance_valid(_title_layer)
@@ -1763,7 +1763,7 @@ func _tick() -> void:
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
 	PixelUi.theme_age = hud.age
-	if hud.age != _terrain_age or Rulers.is_desert(grid.ruler) != _terrain_desert:
+	if hud.age != _terrain_age or Rulers.has_desert(grid.ruler) != _terrain_desert:
 		_refresh_terrain()
 		queue_redraw()
 	if not queue.orders.is_empty():
@@ -1794,7 +1794,7 @@ func _tick() -> void:
 ## zmianie epoki Dworu albo władcy.
 func _refresh_terrain() -> void:
 	_terrain_age = grid.age()
-	_terrain_desert = Rulers.is_desert(grid.ruler)
+	_terrain_desert = Rulers.has_desert(grid.ruler)
 	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age,
 			GameTheme.current.has(GameTheme.Part.TERRAIN), _terrain_desert))
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain, _terrain_desert))

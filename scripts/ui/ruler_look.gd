@@ -215,6 +215,8 @@ static func set_title(set_id: int) -> String:
 		return Lang.t(TesterLooks.SET_NAMES[set_id - PortraitSets.TESTER_FIRST])
 	if PortraitSets.is_desert(set_id):
 		return Lang.t(DesertLooks.SET_NAMES[set_id - PortraitSets.DESERT_FIRST])
+	if PortraitSets.is_crusader(set_id):
+		return Lang.t(CrusaderLooks.SET_NAMES[set_id - PortraitSets.CRUSADER_FIRST])
 	return Lang.t(SET_NAME) % Lang.t(SeasonLadder.NAMES_GEN[set_id])
 
 
