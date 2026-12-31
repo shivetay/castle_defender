@@ -306,7 +306,7 @@ systemctl is-enabled castle-defender-verifier      # enabled: worker wstanie po 
 
 1. Z przebiegu **Actions → Wydanie** (tag `v$V`) pobierz artefakt `dunhold-$V-google-play-aab`
    i rozpakuj z niego plik `.aab`.
-2. [Play Console](https://play.google.com/console) → **Dunhold** → **Testowanie → Test wewnętrzny**
+2. [Play Console](https://play.google.com/console) → **Dunholm: Castle Siege Builder** → **Testowanie → Test wewnętrzny**
    (albo **Test zamknięty**) → **Utwórz nową wersję** → wgraj `.aab`.
 3. **Informacje o wersji**: tekst z `docs/opisy-play/$V.md` w `pl-PL`, `en-US` i `en-GB`. Job `play-internal`
    wpisuje go sam; przed promocją sprawdź, że są wszystkie trzy języki.

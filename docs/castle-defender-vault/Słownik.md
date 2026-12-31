@@ -5,9 +5,9 @@ Ten plik jest wejściem do lokalizacji (#64). Nazwy ustala [[ADR/0117-staropolsk
 
 ## Marka
 
-- **Dunholm** to nazwa gry dla gracza: splash, sklep, Discord, a docelowo `config/name` w osobnym PR.
+- **Dunholm** to nazwa gry dla gracza: splash, ikona na telefonie, sklep („Dunholm: Castle Siege Builder”, limit Play to 30 znaków), Discord, a docelowo `config/name` w osobnym PR.
 - **Castle Defender** to nazwa repozytorium i README.
-- **Dunhold** to tylko nazwa techniczna paczki i wtyczek Androida. Nie pojawia się w UI.
+- **Dunhold** to tylko nazwa techniczna w id paczki (`com.shivetay.dunhold`) i wtyczek Androida. Nie pojawia się w UI.
 
 ## Niespójności PL i decyzje (#400)
 
