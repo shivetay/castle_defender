@@ -380,7 +380,7 @@ static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted
 ## w ataku +10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez premii). Bitwa liczy go razem
 ## z rozrzutem (Battle._strike), bo osobno +10% znikałoby w zaokrągleniu przy słabych strzałach (łucznik 7).
 static func strike_percent(unit: int, id: String, defends: bool, mounted: bool) -> int:
-	if id == MOLAY and not defends and mounted:
+	if id == MOLAY and not defends and mounted and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.FAST:
 		return MOLAY_CAVALRY_PERCENT
 	if id == MANSUR and not defends and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
 		return MANSUR_RANGED_PERCENT

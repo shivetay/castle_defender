@@ -60,6 +60,7 @@ func test_molay_cavalry_strikes_harder() -> bool:
 	assert_eq(_strikes(Rulers.MOLAY, U.DRAGOON, SIDE.ATTACKER, true), _strikes("", U.DRAGOON, SIDE.ATTACKER, true), "Dragon pieszo")
 	for unit: int in [U.AXE_WARRIOR, U.GAMBESON_WARRIOR, U.ARCHER, U.BALLISTA]:
 		assert_eq(_strikes(Rulers.MOLAY, unit, SIDE.ATTACKER), _strikes("", unit, SIDE.ATTACKER), "%s bez premii" % UnitTypes.unit_name(unit))
+		assert_eq(Rulers.strike_percent(unit, Rulers.MOLAY, false, true), 100, "%s: premia tylko dla konnicy" % UnitTypes.unit_name(unit))
 	return true
 
 
@@ -90,6 +91,27 @@ func test_jungingen_walls_are_stronger() -> bool:
 	return true
 
 
+## Oblężenie (Battle.for_castle_squads): mury gracza z von Jungingenem mają 110%, reszta zamku bez zmian.
+func test_jungingen_walls_in_siege() -> bool:
+	var fixture := VIKINGS.new()
+	var army: Array = [[U.AXE_WARRIOR, 1]]
+	var battles: Array[Battle] = []
+	for id: String in ["", Rulers.JUNGINGEN]:
+		var grid := BotRoster.generate(BotRoster.first_of_age(0) + 12).grid
+		grid.ruler = id
+		battles.append(Battle.for_castle_squads(grid, army, army, BotCastle.edge_road(grid.terrain), 1))
+	var walls := 0
+	for kind: int in [K.RAMPART, K.PALISADE, K.PLATFORM, K.GATE, K.TOWER, K.MANOR]:
+		var plain: int = fixture._hp_of(battles[0], kind)
+		if plain < 0:
+			continue  # ten zamek nie ma takiego budynku
+		var stronger := BuildingTypes.is_wall_line(kind) or kind == K.GATE
+		walls += int(stronger)
+		assert_eq(fixture._hp_of(battles[1], kind), plain * (110 if stronger else 100) / 100, "%s w Oblężeniu" % BuildingTypes.NAMES[kind])
+	assert_true(walls >= 2, "zamek ma mury i bramę")
+	return true
+
+
 ## Ten sam seed i władca: ten sam przebieg, a bez perka inny.
 func test_battle_deterministic_with_each_perk() -> bool:
 	var army: Array = [[U.AXE_WARRIOR, 4], [U.GAMBESON_WARRIOR, 4], [U.RIDER, 4], [U.REFLEX_ARCHER, 4]]
@@ -108,7 +130,7 @@ func test_battle_deterministic_with_each_perk() -> bool:
 
 ## Perki krzyżowców nie dotykają innych władców.
 func test_other_rulers_unchanged() -> bool:
-	for id in Rulers.SEASONAL + Rulers.CASTLE_RULERS + ([""] as Array[String]):
+	for id in Rulers.SEASONAL + Rulers.CASTLE_RULERS + (["", Rulers.DEFAULT] as Array[String]):
 		if Rulers.is_crusader(id):
 			continue
 		assert_eq(Rulers.wall_hp(1000, K.GATE, id), 900 if id == Rulers.JARL else 1000, "%s: brama" % id)
