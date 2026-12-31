@@ -580,8 +580,8 @@ func _draw_flags() -> void:
 			1:
 				draw_rect(Rect2(f.x + d, f.y, 1, 1), Color(Palette.SHADOW, 0.35))
 			2:
-				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), col)
+				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), BuildingTextures.flag_low(f.w))
 				draw_rect(Rect2(f.x + 3 * d, f.y, 1, 1), col)
 			3:
 				draw_rect(Rect2(f.x + 2 * d, f.y, 1, 1), Color(Palette.SHADOW, 0.35))
-				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), col)
+				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), BuildingTextures.flag_low(f.w))

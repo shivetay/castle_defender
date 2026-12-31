@@ -6,6 +6,7 @@ extends RefCounted
 ## i złoto). Dom mądrości (Kapliczka i Kaplica) ma własny rysunek u obu w każdej epoce, bo zwykły ma krzyże.
 ## Obrys w kratkach, statystyki i rodzaje się nie zmieniają, więc symulacja o tym nie wie. Gruz i plac budowy zmieniają
 ## tylko kolory. Bez symboli religijnych i napisów.
+## Kolory (paint, rampy, epoki władcy) są wspólne z krzyżowcami (#1432): ich kształty rysuje CrusaderBuildingArt.
 @warning_ignore_start("integer_division")
 
 const Style := VikingBuildingArt.Style
@@ -34,29 +35,52 @@ enum Detail { DOME, AWNING, HATCH, JARS, CARPET }
 static var _swaps: Dictionary[int, Dictionary] = {}
 
 
+## Czy styl ma arabskie domy z płaskim dachem, Kasbę i Dom mądrości.
 static func is_desert(style: Style) -> bool:
 	return STYLES.has(style)
 
 
-## Czy epoka (indeks) ma własne kształty władcy: Saladyn I–III, Al-Mansur IV–VI.
+## Czy budynki mają kolory pustyni (paint): władcy pustyni i krzyżowcy.
+static func is_sandy(style: Style) -> bool:
+	return is_desert(style) or CrusaderBuildingArt.is_crusader(style)
+
+
+## Czy epoka (indeks) ma własne kształty władcy: Saladyn i de Molay I–III, Al-Mansur i von Jungingen IV–VI.
 static func is_own_age(style: Style, age: int) -> bool:
-	return is_desert(style) and (age > VikingBuildingArt.LAST_OWN_AGE) == (style == Style.MANSUR)
+	return is_sandy(style) and (age > VikingBuildingArt.LAST_OWN_AGE) == (style in [Style.MANSUR, Style.JUNGINGEN])
 
 
-## Rampa ścian: biały mur Al-Mansura w jego epokach, poza tym jasna glina.
+## Rampa ścian w epokach władcy: biały mur Al-Mansura i de Molaya, cegła von Jungingena; poza tym jasna glina.
 static func wall_ramp(style: Style, age: int) -> Array[Color]:
-	return Palette.KASBA_WHITE if style == Style.MANSUR and is_own_age(style, age) else Palette.KASBA_WALL
+	if is_own_age(style, age):
+		match style:
+			Style.MANSUR, Style.MOLAY:
+				return Palette.KASBA_WHITE
+			Style.JUNGINGEN:
+				return Palette.KASBA_RED_CLAY
+	return Palette.KASBA_WALL
 
 
-## Rampa dachów: zielona dachówka Al-Mansura w jego epokach, poza tym glina.
+## Rampa dachów w epokach władcy: zielona dachówka Al-Mansura, czerwona glina de Molaya i ciemna dachówka von Jungingena;
+## poza tym glina.
 static func roof_ramp(style: Style, age: int) -> Array[Color]:
-	return Palette.KASBA_GREEN_TILE if style == Style.MANSUR and is_own_age(style, age) else Palette.KASBA_CLAY
+	if is_own_age(style, age):
+		match style:
+			Style.MANSUR:
+				return Palette.KASBA_GREEN_TILE
+			Style.MOLAY:
+				return Palette.KASBA_RED_CLAY
+			Style.JUNGINGEN:
+				return Palette.ROOF_TILE_DARK
+	return Palette.KASBA_CLAY
 
 
 # --- Kolory ------------------------------------------------------------------------------------
 
-## Kolor proporców na gotowym obrazie: szafran Saladyna i zieleń Al-Mansura.
+## Kolor proporców na gotowym obrazie: szafran Saladyna, zieleń Al-Mansura i biel krzyżowców.
 static func flag(style: Style) -> Color:
+	if CrusaderBuildingArt.is_crusader(style):
+		return Palette.INK
 	return Palette.MANSUR_GREEN[1] if style == Style.MANSUR else Palette.SAFFRON[1]
 
 
@@ -122,7 +146,7 @@ static func _swap(style: Style, age: int, group: int) -> Dictionary[int, int]:
 		for c in ramp:
 			pairs.append([c, flag(style)])
 	if group == 2:
-		_add(pairs, Palette.BRICK, Palette.KASBA_RED_CLAY)
+		_add(pairs, Palette.BRICK, wall if style == Style.MOLAY and is_own_age(style, age) else Palette.KASBA_RED_CLAY)
 	return TerrainRenderer.swap_of(pairs)
 
 
