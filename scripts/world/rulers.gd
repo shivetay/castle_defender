@@ -194,8 +194,8 @@ static func is_crusader(id: String) -> bool:
 	return CRUSADERS.has(id)
 
 
-## Czy zamek władcy stoi na pustyni (#1407, #1429): u władców pustyni i u krzyżowców, bo ci mają piasek, ale zwykłe
-## budynki. Styl arabski (Kasba, Dom mądrości, płaskie dachy) zależy od is_desert.
+## Czy zamek władcy stoi na pustyni (#1407, #1429): u władców pustyni i u krzyżowców. Styl arabski
+## budynków (Kasba, Dom mądrości, płaskie dachy) zależy od is_desert.
 static func has_desert(id: String) -> bool:
 	return is_desert(id) or is_crusader(id)
 
@@ -380,7 +380,7 @@ static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted
 ## w ataku +10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez premii). Bitwa liczy go razem
 ## z rozrzutem (Battle._strike), bo osobno +10% znikałoby w zaokrągleniu przy słabych strzałach (łucznik 7).
 static func strike_percent(unit: int, id: String, defends: bool, mounted: bool) -> int:
-	if id == MOLAY and not defends and mounted:
+	if id == MOLAY and not defends and mounted and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.FAST:
 		return MOLAY_CAVALRY_PERCENT
 	if id == MANSUR and not defends and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
 		return MANSUR_RANGED_PERCENT

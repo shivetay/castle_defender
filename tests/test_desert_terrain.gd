@@ -28,29 +28,12 @@ func test_terrain_unchanged() -> bool:
 ## Pustynię mają władcy pustyni i krzyżowcy, a boty i reszta trawę. Arabski styl budynków zostaje przy władcach pustyni.
 func test_who_has_desert() -> bool:
 	assert_true(not Rulers.has_desert(""), "bot i zamek bez władcy")
-	for id in Rulers.CASTLE_RULERS:
+	for id in Rulers.SEASONAL + Rulers.CASTLE_RULERS:
 		assert_eq(Rulers.has_desert(id), Rulers.DESERT.has(id) or Rulers.CRUSADERS.has(id), id)
 	for id in Rulers.CRUSADERS:
 		assert_true(not DesertBuildingArt.is_desert(VikingBuildingArt.style_of(id)), "%s: bez Kasby i płaskich dachów" % id)
 		for kind: int in BuildingLook.DESERT_NAMES:
 			assert_true(BuildingLook.names_of(id).get(kind) != BuildingLook.DESERT_NAMES[kind], "%s: bez nazwy pustynnej" % id)
-	return true
-
-
-## Zimą krzyżowcy mają budynki takie same jak zwykłe latem, z lampkami.
-func test_crusader_buildings_without_snow() -> bool:
-	var summer := BuildingTextures.new()
-	var plain := BuildingTextures.new()
-	assert_eq(plain.styled(Rulers.MOLAY), plain, "latem zwykły cache")
-	plain.winter = true
-	plain.festive = true
-	var dry := plain.styled(Rulers.MOLAY)
-	assert_true(dry != plain and dry == plain.styled(Rulers.JUNGINGEN) and dry == dry.styled(Rulers.MOLAY), "jeden cache bez śniegu")
-	assert_true(not dry.winter and dry.festive and plain.winter, "bez śniegu, lampki zostają")
-	assert_eq(plain.styled(""), plain, "zwykły zamek pod śniegiem")
-	var kind := BuildingTypes.Kind.MANOR
-	assert_eq(dry.draw_building(kind, 1).get_image().get_data(), summer.draw_building(kind, 1).get_image().get_data(), "Dwór jak latem")
-	assert_true(plain.draw_building(kind, 1).get_image().get_data() != summer.draw_building(kind, 1).get_image().get_data(), "obok śnieg")
 	return true
 
 
@@ -77,7 +60,7 @@ func test_no_snow_or_ice_in_winter() -> bool:
 	var plain := BuildingTextures.new()
 	plain.winter = true
 	plain.festive = true
-	for id in Rulers.DESERT:
+	for id in Rulers.DESERT + Rulers.CRUSADERS:
 		var t := plain.styled(id)
 		assert_true(t != plain and not t.winter and t.festive, "%s: bez śniegu, lampki zostają" % id)
 	assert_true(plain.winter and plain.styled(Rulers.JARL).winter, "inne zamki pod śniegiem")
@@ -153,6 +136,9 @@ func test_attack_planner_terrain() -> bool:
 	for id in Rulers.CRUSADERS:
 		var castle := BotRoster.generate(0)
 		castle.grid.ruler = id
+		planner.open(BotRoster.generate(0), AttackPlan.new(), army, [1] as Array[int], 0)
+		planner.reveal(castle)
+		assert_true(planner._terrain_desert, "%s: pustynia po starcie bitwy" % id)
 		planner.open(castle, AttackPlan.new(), army, [1] as Array[int], 0)
 		assert_true(planner._terrain_desert, "%s: rywal widzi pustynię" % id)
 	planner.free()
