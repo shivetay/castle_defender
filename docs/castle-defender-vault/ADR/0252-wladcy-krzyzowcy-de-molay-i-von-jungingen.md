@@ -46,6 +46,11 @@ zakonów, a nie z życia obu postaci.
 wygranych ponad najlepszego władcę sezonowego, osobno w ataku i w obronie. Osobno liczą się: de Molay z generałami, którzy
 wzmacniają konnicę, oraz fale Oblężenia z von Jungingenem.
 
+**Zmiana z 31.12.2026 (decyzja właścicielki):** perki (#1430) scalają się bez symulacji, na założeniu, że mieszczą się w progu.
+Żadnego wyniku jeszcze nie ma. Testy determinizmu są w PR z perkami. Symulacje według zasad tego punktu są warunkiem
+sprzedaży (#1433): bez wyników w progu nie ma oferty. Gdy próg padnie, poprawiamy liczby TYMCZASOWE. Do tego czasu
+władców daje tylko admin.
+
 **6. Jednostki.** Po cztery nazwy i ikony. Statystyki, koszty i wymagania się nie zmieniają. Każda nazwa potrzebuje źródła
 przed kodem; bez źródła proponujemy inną.
 
@@ -75,6 +80,7 @@ produkty. **Ceny są otwarte.** Do czasu ofert z panelu władcę daje tylko admi
 - **Zakony bez krzyży, same barwy**: odrzucone, bez krzyża zakony są nieczytelne.
 - **Osobny teren dla krzyżowców**: odrzucony, pustynia już jest.
 - **Perki bez symulacji, jak w #1408**: odrzucone, płatny władca nie może wejść bez sprawdzonego balansu.
+  Od 31.12.2026 dotyczy to sprzedaży, a nie scalenia perków (pkt 5).
 
 ## Konsekwencje
 
@@ -83,7 +89,8 @@ produkty. **Ceny są otwarte.** Do czasu ofert z panelu władcę daje tylko admi
 - Perki zmieniają bitwę: nowa `sim_version` i pack weryfikacji. Jeśli nie zdążą przed Sezonem 1, czekają na start kolejnego
   sezonu ([[ADR/0137-wydania-epok-i-premiera-1-0-w-cyklu-sezonow|ADR 0137]]).
 - Serwer: dwaj nowi władcy i dekoracje w katalogu. Klient nie przyznaje władcy, a dane kasują się razem z kontem.
-- Ryzyko „pay to win” jest takie jak u poprzednich par. Chronią minus perka i symulacje przed scaleniem.
+- Ryzyko „pay to win” jest takie jak u poprzednich par. Chronią minus perka i symulacje przed
+  sprzedażą (pkt 5).
 - Każda kolejna epoka i jednostka musi odpowiedzieć, jak wygląda u ośmiu władców ze stylem.
 - Kolejność, każdy punkt w osobnym PR: makiety, serwer, portrety i dekoracje, teren, perki i symulacje, jednostki,
   budynki, sprzedaż ze zwrotami.
