@@ -161,7 +161,7 @@ func _draw() -> void:
 	if grid == null:
 		return
 	_refresh_layout()
-	if not winter or Rulers.is_desert(grid.ruler):
+	if not winter or Rulers.has_desert(grid.ruler):
 		_draw_glints()
 	if life:
 		if villagers_out(_minute()):
@@ -178,7 +178,7 @@ func _draw() -> void:
 ## Błysk: krótka jasna kreska, która przez 3 tyknięcia przesuwa się po kratce wody, w kolorach
 ## refleksów podłoża (Palette.TERRAIN_WATER, #667, a na pustyni DESERT_WATER).
 func _draw_glints() -> void:
-	var water := Palette.DESERT_WATER if Rulers.is_desert(grid.ruler) else Palette.TERRAIN_WATER
+	var water := Palette.DESERT_WATER if Rulers.has_desert(grid.ruler) else Palette.TERRAIN_WATER
 	var cell := TerrainMap.CELL
 	for phase in 3:
 		# faza (tick + h) % CYCLE == phase  ⇔  h % CYCLE == (phase - tick) mod CYCLE
@@ -580,8 +580,8 @@ func _draw_flags() -> void:
 			1:
 				draw_rect(Rect2(f.x + d, f.y, 1, 1), Color(Palette.SHADOW, 0.35))
 			2:
-				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), col)
+				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), BuildingTextures.flag_low(f.w))
 				draw_rect(Rect2(f.x + 3 * d, f.y, 1, 1), col)
 			3:
 				draw_rect(Rect2(f.x + 2 * d, f.y, 1, 1), Color(Palette.SHADOW, 0.35))
-				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), col)
+				draw_rect(Rect2(f.x + 2 * d, f.y + 1, 1, 1), BuildingTextures.flag_low(f.w))

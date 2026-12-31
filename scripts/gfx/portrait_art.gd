@@ -26,12 +26,16 @@ const LEGEND := {
 ## Władcy testerów (#1390): Strażnik w zamkniętym hełmie ze świecącą szczeliną, Zegarmistrz w goglach z miedzianą laską,
 ## Alchemik w fioletowym kapturze i masce z zielonymi szkłami (wzory w TesterLooks).
 ## Władcy pustyni (#1406): Saladyn w hełmie owiniętym turbanem i Al-Mansur w szerokim turbanie z klejnotem (DesertLooks).
+## Krzyżowcy (#1428): siwy de Molay w kolczym kapturze i von Jungingen w złotej opasce, obaj w białych płaszczach
+## z krzyżem (CrusaderLooks).
 const PATTERNS := {
 	Rulers.STRAZNIK: TesterLooks.WARDEN,
 	Rulers.ZEGARMISTRZ: TesterLooks.CLOCKMASTER,
 	Rulers.ALCHEMIK: TesterLooks.ALCHEMIST,
 	Rulers.SALADYN: DesertLooks.SALADYN,
 	Rulers.MANSUR: DesertLooks.MANSUR,
+	Rulers.MOLAY: CrusaderLooks.MOLAY,
+	Rulers.JUNGINGEN: CrusaderLooks.JUNGINGEN,
 	Rulers.DEFAULT: [
 		"......................",
 		"......................",
@@ -1052,6 +1056,8 @@ static var polish_legends: Dictionary = _polish_legends()
 static var tester_legend: Dictionary = _tester_legend()
 ## Legenda władców pustyni (#1406): legenda Mieszka (złoto i biel), szafran, zieleń i ciemna broda.
 static var desert_legend: Dictionary = _desert_legend()
+## Legendy krzyżowców (#1428) według Rulers.CRUSADERS: legenda Mieszka, siwizna albo brązowe włosy i barwa krzyża.
+static var crusader_legends: Array[Dictionary] = [_crusader_legend(0), _crusader_legend(1)]
 
 ## Klucz portretu generała w cache (id władców to słowa, więc się nie pokrywają).
 const GENERAL_KEY := "_general_%d"
@@ -1077,7 +1083,9 @@ static func ruler_image(ruler_id: String, variant: int = 0) -> Image:
 	var id := ruler_id if PATTERNS.has(ruler_id) else Rulers.DEFAULT
 	var v := known_variant(id, variant)
 	var rows: Array = PATTERNS[id] if v == 0 else VARIANT_PATTERNS[id][v - 1]
-	var back := TesterLooks.BACKS[Rulers.TESTERS.find(id)] if Rulers.is_tester(id) else Palette.WATER[1]
+	var back := Palette.WATER[0] if Rulers.is_crusader(id) else Palette.WATER[1]
+	if Rulers.is_tester(id):
+		back = TesterLooks.BACKS[Rulers.TESTERS.find(id)]
 	return _circle(rows, ruler_legend(id), back, Palette.THATCH[1])
 
 
@@ -1091,6 +1099,8 @@ static func ruler_legend(id: String) -> Dictionary:
 		return tester_legend
 	if Rulers.is_desert(id):
 		return desert_legend
+	if Rulers.is_crusader(id):
+		return crusader_legends[Rulers.CRUSADERS.find(id)]
 	return seasonal_legend if Rulers.is_seasonal(id) else LEGEND
 
 
@@ -1141,6 +1151,17 @@ static func _desert_legend() -> Dictionary:
 	out["e"] = Palette.MANSUR_GREEN[1]
 	out["b"] = Palette.TIMBER[0]
 	out["B"] = Palette.TIMBER[1]
+	return out
+
+
+static func _crusader_legend(i: int) -> Dictionary:
+	var out: Dictionary = (polish_legends[Rulers.MIESZKO] as Dictionary).duplicate()
+	out["x"] = CrusaderLooks.CROSSES[i]
+	out["g"] = Palette.STONE[2]
+	out["G"] = Palette.STONE[1]
+	out["t"] = Palette.THATCH[1]
+	out["b"] = Palette.TIMBER[2]
+	out["B"] = Palette.TIMBER[3]
 	return out
 
 

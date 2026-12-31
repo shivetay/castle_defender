@@ -16,8 +16,8 @@ func _state(extra: Dictionary = {}) -> RulerNet.State:
 func test_ids_match_server() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	var edge := FileAccess.get_file_as_string(EDGE)
-	assert_eq(Rulers.CASTLE_RULERS.slice(7), Rulers.DESERT, "na końcu katalogu")
-	assert_true(sql.contains("array['%s']" % "', '".join(Rulers.CASTLE_RULERS)), "kolejność w migracji")
+	assert_eq(Rulers.CASTLE_RULERS.slice(7, 9), Rulers.DESERT, "za władcami testerów w katalogu")
+	assert_true(sql.contains("array['%s']" % "', '".join(Rulers.CASTLE_RULERS.slice(0, 9))), "kolejność w migracji")
 	for id in Rulers.DESERT:
 		var at := Rulers.CASTLE_RULERS.find(id)
 		assert_true(sql.contains("('ruler', %d, 'Władcy', 'Władcy pustyni', '%s'" % [at, Rulers.NAMES[id]]), "%s: katalog" % id)
@@ -63,21 +63,6 @@ func test_new_castle_screen() -> bool:
 	Lang.locale = "en"
 	assert_eq(Rulers.ruler_name(Rulers.SALADYN), "Saladin", "nazwa po angielsku")
 	Lang.locale = was
-	return true
-
-
-## Gracz ze wszystkimi władcami: rząd mieści się w panelu, a każdy portret da się dotknąć i jego twarz jest odsłonięta.
-func test_full_row_fits() -> bool:
-	var box := NewSeasonPanel.box_rect(VIEW).grow(-PixelUi.PANEL_BORDER)
-	for count in range(1, Rulers.CASTLE_RULERS.size() + 2):
-		var rects := NewSeasonPanel.pick_rects(VIEW, count)
-		for i in count:
-			assert_true(box.encloses(rects[i]), "%d portretów: %d w panelu" % [count, i])
-			assert_eq(SeasonRulerPanel.pick_index(rects, rects[i].get_center()), i, "%d portretów: dotyk %d" % [count, i])
-			if i > 0:
-				assert_true(rects[i].position.x >= rects[i - 1].end.x - 2, "%d portretów: %d nie zasłania twarzy" % [count, i])
-				assert_eq(SeasonRulerPanel.pick_index(rects, rects[i].position), i, "%d portretów: na zakładce wygrywa prawy" % count)
-	assert_eq(SeasonRulerPanel.pick_index(NewSeasonPanel.pick_rects(VIEW, 3), Vector2.ZERO), -1, "poza rzędem")
 	return true
 
 

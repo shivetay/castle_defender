@@ -692,7 +692,7 @@ func test_body_fits() -> bool:
 	var width := WikiPanel.body_width(LEFT, RIGHT)
 	assert_true(WikiPanel.body_rows(VIEW) >= 5, "kilka linii na stronę")
 	for section in WikiText.SECTION_NAMES.size():
-		for e in WikiText.entries(section):
+		for e in WikiText.entries(section, Rulers.CASTLE_RULERS):
 			for line in WikiPanel.body_lines(e, LEFT, RIGHT):
 				assert_true(PixelFont.text_width(line) <= width, "%s: linia w szerokości" % e.title)
 	return true
@@ -706,7 +706,7 @@ func test_english_wiki() -> bool:
 	var gold := RegEx.create_from_string("(?<!\\p{L})Zł(?!\\p{L})")
 	for section in WikiText.SECTION_NAMES.size():
 		assert_true(polish.search(Lang.t(WikiText.SECTION_NAMES[section])) == null, "zakładka %d" % section)
-		for e in WikiText.entries(section):
+		for e in WikiText.entries(section, Rulers.CASTLE_RULERS):
 			assert_true(polish.search(e.title) == null, "tytuł %s" % e.title)
 			# „Zł” jako osobne słowo to ikona złota (PixelFont), nie polski tekst
 			var text := gold.sub(_text(e), "", true)
@@ -847,6 +847,27 @@ func test_desert_rulers_only_for_owner() -> bool:
 		assert_true(mansur.body.has(UnitLook.both_names(unit, Rulers.MANSUR)), "jednostka %d Al-Mansura" % unit)
 	for unit: int in UnitLook.SALADYN_NAMES:
 		assert_true(not mansur.body.has(UnitLook.both_names(unit, Rulers.SALADYN)), "bez jednostek Saladyna")
+	return true
+
+
+## Krzyżowcy (#1428): hasło tylko dla posiadacza i tylko z jego perkami.
+func test_crusaders_only_for_owner() -> bool:
+	assert_true(_find(WikiText.entries(S.CLASSES), "Krzyżowcy") == null, "bez nich nie ma hasła")
+	var e := _find(WikiText.entries(S.CLASSES, [Rulers.MOLAY] as Array[String]), "Krzyżowcy")
+	assert_true(e != null and _text(e).contains("pustyni"), "teren zamku")
+	assert_true(e != null and _text(e).contains("de Molay: ") and not _text(e).contains("von Jungingen: "), "tylko posiadani")
+	assert_true(_text(e).contains("w siodle") and not _text(e).contains("Mocniejsze mury"), "zasady perka tylko posiadanego")
+	assert_true(e.body.has("Komandoria (Dwór)"), "nazwa Dworu")
+	assert_true(_text(e).contains("chorągwie") and _text(e).contains("buławy"), "dekoracje")
+	var other := _text(_find(WikiText.entries(S.CLASSES, [Rulers.JUNGINGEN] as Array[String]), "Krzyżowcy"))
+	assert_true(other.contains("von Jungingen: ") and not other.contains("de Molay: "), "sam von Jungingen")
+	assert_true(other.contains("Mocniejsze mury") and not other.contains("w siodle"), "zasady perka von Jungingena")
+	for owner in Rulers.CRUSADERS:
+		var entry := _find(WikiText.entries(S.CLASSES, [owner] as Array[String]), "Krzyżowcy")
+		for id in Rulers.CRUSADERS:
+			assert_eq(UnitLook.names_of(id).size(), 4, "%s: cztery jednostki" % id)
+			for unit: int in UnitLook.names_of(id):
+				assert_eq(entry.body.has(UnitLook.both_names(unit, id)), id == owner, "%s w haśle dla %s: jednostka %d" % [id, owner, unit])
 	return true
 
 

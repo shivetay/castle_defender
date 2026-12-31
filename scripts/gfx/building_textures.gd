@@ -18,7 +18,7 @@ var festive := false:
 			festive = on
 			_clear()
 
-## Budynki wikinga, Mieszka I, Jana III, władców testerów i pustyni (#1215, #1355, #1356, #1390, #1407): styl całego cache, ustawia go tylko styled().
+## Budynki wikinga, Mieszka I, Jana III, władców testerów, pustyni i krzyżowców (#1215, #1355, #1356, #1390, #1407, #1432): styl całego cache, ustawia go tylko styled().
 var style := VikingBuildingArt.Style.NONE
 ## Osobne cache stylów: własny zamek i cel ataku mogą mieć naraz różne.
 var _styled: Dictionary[int, BuildingTextures] = {}
@@ -32,13 +32,23 @@ var _shadows: Dictionary[int, ImageTexture] = {}
 const NO_DOOR := Vector2i(-1, -1)
 
 ## Proporce na teksturze (#36): Vector4i(x płachty przy drzewcu, y, kierunek ±1, epoka koloru z Palette.BUILDING_FLAGS
-## albo TESTER_FLAG, SALADYN_FLAG, MANSUR_FLAG), wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
+## albo TESTER_FLAG, SALADYN_FLAG i dalsze), wykryte raz na obrazie razem z teksturą. AmbientView rysuje na nich łopotanie.
 var _flags: Dictionary[int, Array] = {}
 ## Zamiast epoki koloru: świecący proporzec władcy testerów (#1390).
 const TESTER_FLAG := -1
 ## Proporce władców pustyni (#1410).
 const SALADYN_FLAG := -2
 const MANSUR_FLAG := -3
+## Białe proporce krzyżowców z czarnym znakiem (#1432, flag_low).
+const MOLAY_FLAG := -4
+const JUNGINGEN_FLAG := -5
+## Styl z kolorami pustyni → jego proporzec.
+const STYLE_FLAGS: Dictionary[int, int] = {
+	VikingBuildingArt.Style.SALADYN: SALADYN_FLAG,
+	VikingBuildingArt.Style.MANSUR: MANSUR_FLAG,
+	VikingBuildingArt.Style.MOLAY: MOLAY_FLAG,
+	VikingBuildingArt.Style.JUNGINGEN: JUNGINGEN_FLAG,
+}
 ## Drzwi na teksturze (#850): lewy górny róg w pikselach obrazu albo NO_DOOR, wykryte raz razem z teksturą.
 ## TorchLights stawia przy nich pochodnię.
 var _doors: Dictionary[int, Vector2i] = {}
@@ -51,18 +61,18 @@ var _eaves: Dictionary[Vector3i, ImageTexture] = {}
 var _lights: Dictionary[int, Array] = {}
 
 
-## Tekstury zamku władcy `ruler`: te same albo osobny cache w jego stylu, z tym samym motywem zimy; na pustyni bez śniegu. Rysowanie zamku
-## (CastleView.drawing_of), światła i proporce biorą je same z BuildGrid.ruler.
+## Tekstury zamku władcy `ruler`: te same albo osobny cache w jego stylu, z tym samym motywem zimy, a na pustyni bez śniegu.
+## Rysowanie zamku (CastleView.drawing_of), światła i proporce biorą je same z BuildGrid.ruler.
 func styled(ruler: String) -> BuildingTextures:
 	var want := VikingBuildingArt.style_of(ruler)
-	if want == style or style != VikingBuildingArt.Style.NONE:
+	if style != VikingBuildingArt.Style.NONE or want == style:
 		return self
 	var out: BuildingTextures = _styled.get(want)
 	if out == null:
 		out = BuildingTextures.new()
 		out.style = want
 		_styled[want] = out
-	out.winter = winter and not DesertBuildingArt.is_desert(want)
+	out.winter = winter and not Rulers.has_desert(ruler)
 	out.festive = festive
 	return out
 
@@ -177,10 +187,11 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 			# po śniegu i po wykryciu proporców, bo oba szukają zwykłych kolorów
 			TesterLooks.accent(img, kind, state)
 			_recolor_flags(k, TESTER_FLAG)
-		if DesertBuildingArt.is_desert(style):
+		if DesertBuildingArt.is_sandy(style):
 			DesertBuildingArt.paint(img, style, kind, lv)
 			BuildingArt.draw_veteran_banner(img, b)  # barwa ligi zostaje, a nie pustynna
-			_recolor_flags(k, MANSUR_FLAG if style == VikingBuildingArt.Style.MANSUR else SALADYN_FLAG)
+			_recolor_flags(k, STYLE_FLAGS[style])
+			_mark_flags(img, _flags[k])
 		tex = ImageTexture.create_from_image(img)
 		_cache[k] = tex
 	return tex
@@ -194,6 +205,23 @@ func _recolor_flags(k: int, col: int) -> void:
 	_flags[k] = found
 
 
+## Czarny znak na białych proporcach krzyżowców: dolny rząd u de Molaya (czarno-biała chorągiew templariuszy, z czernią
+## na dole, bo u góry zlewa się z obrysem), a u von Jungingena słup przez środek, bo na płachcie 3×2 krzyż się nie mieści.
+static func _mark_flags(img: Image, found: Array) -> void:
+	for f: Vector4i in found:
+		if f.w == MOLAY_FLAG:
+			for i in 2:  # trzeci piksel to wcięcie
+				img.set_pixel(f.x + i * f.z, f.y + 1, Palette.SHADOW)
+		elif f.w == JUNGINGEN_FLAG:
+			for y in 2:
+				img.set_pixel(f.x + f.z, f.y + y, Palette.SHADOW)
+
+
+## Kolor dolnego rzędu płachty: czerń u de Molaya, poza tym jak flag_color.
+static func flag_low(age: int) -> Color:
+	return Palette.SHADOW if age == MOLAY_FLAG else flag_color(age)
+
+
 ## Kolor proporca o wartości `age` z flags(): epoka albo stała władcy (TESTER_FLAG i dalsze).
 static func flag_color(age: int) -> Color:
 	match age:
@@ -203,6 +231,8 @@ static func flag_color(age: int) -> Color:
 			return DesertBuildingArt.flag(VikingBuildingArt.Style.SALADYN)
 		MANSUR_FLAG:
 			return DesertBuildingArt.flag(VikingBuildingArt.Style.MANSUR)
+		MOLAY_FLAG, JUNGINGEN_FLAG:
+			return DesertBuildingArt.flag(VikingBuildingArt.Style.MOLAY)
 	return Palette.BUILDING_FLAGS[age]
 
 
@@ -326,7 +356,7 @@ func ground(kind: int, level: int, lean: int = 0, cells: Vector2i = Vector2i.ZER
 		var img := BuildingArt.yard_image(kind, lv, BuildingArt.footprint(kind, cells))
 		if winter:
 			SnowCover.apply_yard(img)
-		if DesertBuildingArt.is_desert(style):
+		if DesertBuildingArt.is_sandy(style):
 			DesertBuildingArt.paint(img, style, kind, lv)
 		tex = ImageTexture.create_from_image(img)
 	_grounds[k] = tex

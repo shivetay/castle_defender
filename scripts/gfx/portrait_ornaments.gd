@@ -5,8 +5,8 @@ extends RefCounted
 ## po bokach dolnej części tarczy, a dolne pod ostrzem.
 ## Id: 0 rogi, 1 flagi, 2 trąby, 3 topory Jarla, 4 włócznie Konunga (#1212), 5 miecze Mieszka i 6 skrzydła
 ## husarskie Jana (#1352); ozdoby 3..6 gracz dostaje razem z władcą. Id 7..32 to płatne
-## ozdoby (#1069, PaidOrnaments), 33..35 ozdoby władców testerów (#1390, TesterLooks), a 36 i 37 ozdoby
-## władców pustyni (#1406, DesertLooks). Inne id (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
+## ozdoby (#1069, PaidOrnaments), 33..35 ozdoby władców testerów (#1390, TesterLooks), 36 i 37 ozdoby
+## władców pustyni (#1406, DesertLooks), a 38 i 39 krzyżowców (#1428, CrusaderLooks). Inne id (przyszłe) się nie rysują. Płat flag i chorągiewka trąb mają
 ## kolor pokazanego zestawu portretu (PortraitSets.colors: ligi albo barwa zestawu ze sklepu), a bez zestawu kolor
 ## proporca epoki.
 
@@ -22,13 +22,15 @@ const PAID_FIRST := 7
 const TESTER_FIRST := PAID_FIRST + PaidOrnaments.COUNT
 ## Ozdoby władców pustyni (#1406, ADR 0250): id DESERT_FIRST + pozycja w Rulers.DESERT.
 const DESERT_FIRST := TESTER_FIRST + TesterLooks.COUNT
+## Ozdoby krzyżowców (#1428, ADR 0252): id CRUSADER_FIRST + pozycja w Rulers.CRUSADERS.
+const CRUSADER_FIRST := DESERT_FIRST + DesertLooks.COUNT
 ## Ile ozdób umie narysować klient.
-const COUNT := DESERT_FIRST + DesertLooks.COUNT
+const COUNT := CRUSADER_FIRST + CrusaderLooks.COUNT
 ## Ozdoby z płatem w kolorze zestawu albo epoki; reszta ma jedną teksturę na rozmiar.
 const WITH_CLOTH: Array[int] = [Kind.FLAGS, Kind.TRUMPETS]
 ## Ozdoby władców na jeden zamek w kolejności Rulers.CASTLE_RULERS.
 const RULER: Array[int] = [Kind.AXES, Kind.SPEARS, Kind.SWORDS, Kind.WINGS, TESTER_FIRST, TESTER_FIRST + 1,
-		TESTER_FIRST + 2, DESERT_FIRST, DESERT_FIRST + 1]
+		TESTER_FIRST + 2, DESERT_FIRST, DESERT_FIRST + 1, CRUSADER_FIRST, CRUSADER_FIRST + 1]
 ## Bez ozdoby.
 const NONE := -1
 ## Rozmiary: pod tarczą okienka władcy (52×64), na kafelku wyboru i pod tarczą karty celu (28×32).
@@ -61,6 +63,8 @@ static func is_paid(id: int) -> bool:
 
 ## Polska nazwa ozdoby `id` (valid).
 static func name_of(id: int) -> String:
+	if id >= CRUSADER_FIRST:
+		return CrusaderLooks.ORNAMENT_NAMES[id - CRUSADER_FIRST]
 	if id >= DESERT_FIRST:
 		return DesertLooks.ORNAMENT_NAMES[id - DESERT_FIRST]
 	if id >= TESTER_FIRST:
@@ -91,7 +95,9 @@ static func image(id: int, size: Vector2i, set_id: int, age: int) -> Image:
 		return img
 	if id >= TESTER_FIRST:
 		for side: int in [-1, 1]:
-			if id >= DESERT_FIRST:
+			if id >= CRUSADER_FIRST:
+				CrusaderLooks.ornament(img, side, id - CRUSADER_FIRST)
+			elif id >= DESERT_FIRST:
 				DesertLooks.ornament(img, side, id - DESERT_FIRST)
 			else:
 				TesterLooks.ornament(img, side, id - TESTER_FIRST)
