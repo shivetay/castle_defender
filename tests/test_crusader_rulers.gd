@@ -123,19 +123,26 @@ func test_looks() -> bool:
 	return true
 
 
-## ADR 0252: ramię krzyża wyraźnie się rozszerza na każdej wielkości tarczy, nigdy nie jest proste.
+## ADR 0252: ramię krzyża wyraźnie się rozszerza na każdej wielkości tarczy, nigdy nie jest proste. Liczy piksele
+## narysowanej tarczy: dolne ramię blisko środka i na końcu.
 func test_cross_is_flared() -> bool:
 	for i in CrusaderLooks.COUNT:
 		for size: Vector2i in [Vector2i(RulerPanel.CREST_SIZE), Vector2i(TargetPicker.CREST_SIZE),
 				Vector2i(RankingPanel.CREST_SIZE), Vector2i(RulerLook.SET_TILE) - Vector2i(6, 6)]:
 			var r := size.x * CrusaderLooks.CROSS_R[i]
+			var img := CrusaderLooks.shield(i, size)
+			var cross: Array[Color] = [CrusaderLooks.CROSSES[i], Palette.THATCH[2]]
 			var widths: Array[int] = []
 			for along: float in [r * 0.35, r * 0.95]:
-				var n := 0
-				for x in size.x:
-					var dx := x + 0.5 - size.x / 2.0
-					n += int(absf(dx) <= along and CrusaderLooks.in_cross(Vector2(dx, along), r))
-				widths.append(n)
+				var y := floori(size.y * CrusaderLooks.CROSS_Y[i] + along)
+				var left := floori((size.x - 1) / 2.0)
+				var right := left
+				while left >= 0 and cross.has(img.get_pixel(left, y)):
+					left -= 1
+				while right < size.x and cross.has(img.get_pixel(right, y)):
+					right += 1
+				widths.append(maxi(0, right - left - 1))
+			assert_true(widths[0] > 0, "tarcza %d %s: ramię przy środku" % [i, size])
 			assert_true(widths[1] >= widths[0] + 2, "tarcza %d %s: ramię %s" % [i, size, widths])
 	return true
 

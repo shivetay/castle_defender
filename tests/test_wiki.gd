@@ -692,7 +692,7 @@ func test_body_fits() -> bool:
 	var width := WikiPanel.body_width(LEFT, RIGHT)
 	assert_true(WikiPanel.body_rows(VIEW) >= 5, "kilka linii na stronę")
 	for section in WikiText.SECTION_NAMES.size():
-		for e in WikiText.entries(section):
+		for e in WikiText.entries(section, Rulers.CASTLE_RULERS):
 			for line in WikiPanel.body_lines(e, LEFT, RIGHT):
 				assert_true(PixelFont.text_width(line) <= width, "%s: linia w szerokości" % e.title)
 	return true
@@ -706,7 +706,7 @@ func test_english_wiki() -> bool:
 	var gold := RegEx.create_from_string("(?<!\\p{L})Zł(?!\\p{L})")
 	for section in WikiText.SECTION_NAMES.size():
 		assert_true(polish.search(Lang.t(WikiText.SECTION_NAMES[section])) == null, "zakładka %d" % section)
-		for e in WikiText.entries(section):
+		for e in WikiText.entries(section, Rulers.CASTLE_RULERS):
 			assert_true(polish.search(e.title) == null, "tytuł %s" % e.title)
 			# „Zł” jako osobne słowo to ikona złota (PixelFont), nie polski tekst
 			var text := gold.sub(_text(e), "", true)
@@ -859,6 +859,11 @@ func test_crusaders_only_for_owner() -> bool:
 	assert_true(_text(e).contains("w siodle") and not _text(e).contains("Mocniejsze mury"), "zasady perka tylko posiadanego")
 	assert_true(_text(e).contains("Turkopol (Jeździec)") and not _text(e).contains("Knecht (Topornik)"), "jednostki tylko posiadanego")
 	assert_true(e.body.has("Komandoria (Dwór)"), "nazwa Dworu")
+	assert_true(_text(e).contains("chorągwie") and _text(e).contains("buławy"), "dekoracje")
+	var other := _text(_find(WikiText.entries(S.CLASSES, [Rulers.JUNGINGEN] as Array[String]), "Krzyżowcy"))
+	assert_true(other.contains("von Jungingen: ") and not other.contains("de Molay: "), "sam von Jungingen")
+	assert_true(other.contains("Mocniejsze mury") and not other.contains("w siodle"), "zasady perka von Jungingena")
+	assert_true(other.contains("Knecht (Topornik)") and not other.contains("Turkopol (Jeździec)"), "jednostki von Jungingena")
 	return true
 
 

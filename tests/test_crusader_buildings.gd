@@ -64,6 +64,17 @@ func test_no_turf() -> bool:
 	return true
 
 
+## Ostrokół z pni palmowych: bez zwykłego jasnego drewna, które ma Kasztelan.
+func test_palm_palisade() -> bool:
+	var timber := Palette.TIMBER.slice(1)
+	for level in range(1, 6):
+		assert_true(_has(_image(Rulers.DEFAULT, K.PALISADE, level), timber), "%d: zwykłe drewno Kasztelana" % level)
+		for ruler in Rulers.CRUSADERS:
+			var img := _image(ruler, K.PALISADE, level)
+			assert_true(_has(img, Palette.PALM_TIMBER) and not _has(img, timber), "%s %d: pnie palm" % [ruler, level])
+	return true
+
+
 func test_no_snow() -> bool:
 	for ruler in Rulers.CRUSADERS:
 		for kind in BuildingTypes.count():
@@ -103,7 +114,8 @@ func test_chapel_cross() -> bool:
 			var img := _image(Rulers.CRUSADERS[n], K.CHAPEL, level)
 			for at: Vector2i in [Vector2i(3, 0), Vector2i(2, 1), Vector2i(3, 1), Vector2i(4, 1)]:
 				assert_eq(img.get_pixelv(at), Palette.INK, "poziom %d, piksel %s" % [level, at])
-			assert_true(not _has(img, [Palette.ACCENT] as Array[Color]), "bez czerwieni")
+		for level in range(1, 31):
+			assert_true(not _has(_image(Rulers.CRUSADERS[n], K.CHAPEL, level), [Palette.ACCENT] as Array[Color]), "poziom %d bez czerwieni" % level)
 	return true
 
 

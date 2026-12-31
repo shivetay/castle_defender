@@ -28,7 +28,7 @@ func test_terrain_unchanged() -> bool:
 ## Pustynię mają władcy pustyni i krzyżowcy, a boty i reszta trawę. Arabski styl budynków zostaje przy władcach pustyni.
 func test_who_has_desert() -> bool:
 	assert_true(not Rulers.has_desert(""), "bot i zamek bez władcy")
-	for id in Rulers.CASTLE_RULERS:
+	for id in Rulers.SEASONAL + Rulers.CASTLE_RULERS:
 		assert_eq(Rulers.has_desert(id), Rulers.DESERT.has(id) or Rulers.CRUSADERS.has(id), id)
 	for id in Rulers.CRUSADERS:
 		assert_true(not DesertBuildingArt.is_desert(VikingBuildingArt.style_of(id)), "%s: bez Kasby i płaskich dachów" % id)
@@ -136,6 +136,9 @@ func test_attack_planner_terrain() -> bool:
 	for id in Rulers.CRUSADERS:
 		var castle := BotRoster.generate(0)
 		castle.grid.ruler = id
+		planner.open(BotRoster.generate(0), AttackPlan.new(), army, [1] as Array[int], 0)
+		planner.reveal(castle)
+		assert_true(planner._terrain_desert, "%s: pustynia po starcie bitwy" % id)
 		planner.open(castle, AttackPlan.new(), army, [1] as Array[int], 0)
 		assert_true(planner._terrain_desert, "%s: rywal widzi pustynię" % id)
 	planner.free()
