@@ -90,7 +90,7 @@ class RoadArt:
 
 
 ## Teren w epoce zamku `age` (0 = I): od niej zależą tylko drogi i most. `winter`: zimowe podłoże.
-## `desert`: pustynia (Rulers.is_desert), także zimą bez śniegu.
+## `desert`: pustynia (Rulers.has_desert), także zimą bez śniegu.
 static func render(map: TerrainMap, age: int = 0, winter: bool = false, desert: bool = false) -> Image:
 	age = clampi(age, 0, Ages.COUNT - 1)
 	var cell := TerrainMap.CELL

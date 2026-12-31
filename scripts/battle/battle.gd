@@ -501,7 +501,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		if walls and CastleDoctrine.walls_bonus(s.kind):
 			@warning_ignore("integer_division")
 			s.max_hp = s.max_hp * CastleDoctrine.WALLS_HP_PERCENT / 100  # doktryna Murów (#107): +15%
-		s.max_hp = Rulers.wall_hp(s.max_hp, s.kind, b.ruler_of(Side.DEFENDER))  # Jarl (#1213): mury i brama -10%
+		s.max_hp = Rulers.wall_hp(s.max_hp, s.kind, b.ruler_of(Side.DEFENDER))  # mury i brama: Jarl (#1213) -10%, von Jungingen (#1430) +10%
 		s.base_hp = s.max_hp
 		s.hp = s.max_hp
 		b.structures[id] = s
@@ -2842,8 +2842,8 @@ func _age_six_general(f: Fighter, dmg: int) -> int:
 	return dmg
 
 
-## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213: klasa strzelecka -10%,
-## Jan i Mieszko, #1353: piechota, Saladyn, a u Al-Mansura konnica, #1408), w jednostki i budynki.
+## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213, i de Molay, #1430: klasa strzelecka -10%,
+## Jan i Mieszko, #1353, Saladyn, #1408, i von Jungingen, #1430: piechota, a u Al-Mansura konnica), w jednostki i budynki.
 func _innate_damage(f: Fighter, dmg: int) -> int:
 	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side), f.side == Side.DEFENDER, _mounted(f))
 
@@ -3227,13 +3227,13 @@ func _strategist_percent(f: Fighter) -> int:
 	return RulerPerks.later_wave_percent(ruler_perk(Side.ATTACKER))
 
 
-## Trafienie jednostki `f`: _roll z procentem perka `percent` i premiami Taktyka, Stratega, Sztabu (#117) i Al-Mansura
-## (#1408).
+## Trafienie jednostki `f`: _roll z procentem perka `percent` i premiami Taktyka, Stratega, Sztabu (#117), Al-Mansura
+## (#1408) i de Molaya (#1430).
 func _strike(f: Fighter, base: int, percent: int) -> int:
 	@warning_ignore("integer_division")
 	percent = percent * _tactician_percent(f) / 100 * _strategist_percent(f) / 100
 	@warning_ignore("integer_division")
-	percent = percent * Rulers.strike_percent(f.unit, ruler_of(f.side), f.side == Side.DEFENDER) / 100
+	percent = percent * Rulers.strike_percent(f.unit, ruler_of(f.side), f.side == Side.DEFENDER, _mounted(f)) / 100
 	if general_perk(f.side, Generals.Perk.HEADQUARTERS):
 		@warning_ignore("integer_division")
 		percent = percent * Generals.HEADQUARTERS_PERCENT / 100

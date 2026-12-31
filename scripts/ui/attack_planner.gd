@@ -95,7 +95,7 @@ func _ready() -> void:
 
 ## Rysuje teren celu, gdy zmieniła się jego epoka albo pustynia (#1407).
 func _refresh_terrain() -> void:
-	var desert := Rulers.is_desert(bot.grid.ruler)
+	var desert := Rulers.has_desert(bot.grid.ruler)
 	if _terrain_age == terrain_age(bot) and _terrain_desert == desert:
 		return
 	_terrain_age = terrain_age(bot)
