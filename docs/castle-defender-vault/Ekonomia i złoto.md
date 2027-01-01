@@ -96,6 +96,7 @@ Propozycja:
 - Mniej albo zero złota za cel dużo słabszy od własnej armii (przedział siły z [[ADR/0004-sila-celu-pvp-przedzial-z-serwera|ADR 0004]]) i za zamek nieaktywny od wielu dni.
 - Konto musi mieć minimalny postęp (np. Dwór 3), żeby atak na jego zamek dawał złoto. Utrudnia to farmienie świeżymi kontami bez zbierania identyfikatorów urządzeń.
 - Odwet, Test obrony i sparing nie dają złota (Odwet: [[ADR/0105-odwet|ADR 0105]]).
+- Nagrodą za atak na gracza poza łupem są jeńcy: skracają budowę w toku, nie dają złota (#1424, [[ADR/0256-jency-z-atakow-na-graczy|ADR 0256]]).
 
 ## Reklamy i zakupy
 
