@@ -2470,7 +2470,7 @@ func _update_battle() -> void:
 	# rząd oddziałów obok generała: w ataku strona atakującego, w obronie i powtórce obrońcy
 	hud.battle_side = Battle.Side.ATTACKER if _attacking else Battle.Side.DEFENDER
 	hud.battle_squads.assign(shown.tallies[hud.battle_side])
-	hud.battle_ruler = battle_view.battle.ruler_of(hud.battle_side)
+	hud.battle_ruler = shown.rulers[hud.battle_side]
 	var left_ms := (BattleConfig.time_limit_ticks() - shown.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:

@@ -53,6 +53,8 @@ class Shown:
 	var sides: Array[int] = []
 	## Battle.squad_tally obu stron (indeks Battle.Side).
 	var tallies: Array[Array] = [[], []]
+	## Battle.ruler_of obu stron (indeks Battle.Side).
+	var rulers: Array[String] = ["", ""]
 	## Stan zniszczeń (states_of).
 	var states: Dictionary = {}
 	var fx: Array[PackedInt32Array] = []
@@ -175,6 +177,7 @@ static func snapshot(b: Battle) -> Shown:
 			out.squads.append(sq)
 			out.sides.append(side)
 		out.tallies[side] = b.squad_tally(side)
+		out.rulers[side] = b.ruler_of(side)
 	out.states = states_of(b)
 	out.fx = b.take_fx()
 	return out
@@ -245,7 +248,7 @@ func _draw() -> void:
 			draw_rect(Rect2(p.x, p.y, DOT, DOT), side_color(f.side))
 	var origins := layout(shown.squads, _rows, _free)
 	for i in origins.size():
-		draw_squad(self, shown.squads[i], shown.sides[i], origins[i], battle.ruler_of(shown.sides[i]))
+		draw_squad(self, shown.squads[i], shown.sides[i], origins[i], shown.rulers[shown.sides[i]])
 	if running and not _skipping and battle.winner == Battle.Winner.NONE:
 		_advance()  # bitwa już narysowana, więc następne kroki nie muszą czekać na kolejną klatkę
 

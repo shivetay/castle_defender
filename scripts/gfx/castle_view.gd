@@ -78,7 +78,7 @@ static func draw_all(ci: CanvasItem, drawings: Array[Drawing]) -> void:
 
 ## To samo co draw_all, ale na obrazie `img` w pikselach mapy i tylko w prostokącie `area`, który najpierw czyści.
 static func blend_all(img: Image, drawings: Array[Drawing], area: Rect2i) -> void:
-	img.fill_rect(area, Color(0, 0, 0, 0))
+	img.fill_rect(area, Color(Palette.SHADOW, 0.0))
 	var inside: Array[Drawing] = []
 	for d in drawings:
 		if area.intersects(d.bounds()):

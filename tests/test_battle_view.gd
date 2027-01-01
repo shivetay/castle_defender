@@ -135,12 +135,24 @@ func test_steps_do_not_block_the_frame() -> bool:
 	assert_eq(view._task, -1, "pauza kończy paczkę")
 	assert_eq(view.shown.tick, BattleConfig.TICK_HZ, "i pokazuje jej wynik")
 	assert_eq(view.shown.tallies[Battle.Side.ATTACKER], view.battle.squad_tally(Battle.Side.ATTACKER), "oddziały do HUD")
+	for side: int in [Battle.Side.DEFENDER, Battle.Side.ATTACKER]:
+		assert_eq(view.shown.rulers[side], view.battle.ruler_of(side), "władca do HUD")
 	view.running = true
 	view._shown_frame = -1
 	view._physics_process(1.0)
 	var b := view.battle
 	view.free()
 	assert_eq(b.tick, 2 * BattleConfig.TICK_HZ, "zwolniony widok doczekał paczki")
+	return true
+
+
+## L38: pasek bitwy w main odświeża się co klatkę, także gdy wątek liczy krok, więc przed końcem bitwy bierze dane tylko
+## z `shown`.
+func test_hud_does_not_read_running_battle() -> bool:
+	var src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	var body := src.get_slice("func _update_battle() -> void:", 1).get_slice("if shown.winner == Battle.Winner.NONE:", 0)
+	assert_true(body.contains("shown.rulers["), "pasek bierze władcę z shown")
+	assert_true(not body.contains("battle_view.battle"), "trwającej bitwy nie czyta")
 	return true
 
 

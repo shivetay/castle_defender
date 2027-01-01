@@ -82,8 +82,19 @@ func test_patched_picture_matches_whole() -> bool:
 func test_castle_is_one_picture_and_covered_one_hides() -> bool:
 	var layer := FileAccess.get_file_as_string("res://scripts/gfx/castle_layer.gd")
 	assert_true(not layer.contains("CastleView.draw_all("), "budynki nie rysują się osobno")
-	var main := FileAccess.get_file_as_string("res://scripts/main.gd")
-	assert_true(main.contains("planner.visibility_changed.connect(_hide_covered_castle)"), "zakryty zamek się chowa")
+	var src := FileAccess.get_file_as_string("res://scripts/main.gd")
+	assert_true(src.contains("planner.visibility_changed.connect(_hide_covered_castle)"), "main słucha mapy celu")
+	var main: Node2D = preload("res://scripts/main.gd").new()
+	main.castle_layer = CastleLayer.new()
+	main.animations = CastleAnimations.new()
+	main.planner = AttackPlanner.new()
+	for covered: bool in [true, false]:
+		main.planner.visible = covered
+		main._hide_covered_castle()
+		assert_eq(main.castle_layer.visible, not covered, "zamek przy mapie celu: %s" % covered)
+		assert_eq(main.animations.visible, not covered, "animacje przy mapie celu: %s" % covered)
+	for node: Node in [main.castle_layer, main.animations, main.planner, main]:
+		node.free()
 	return true
 
 
