@@ -51,6 +51,8 @@ class State:
 	var generals := Generals.new()
 	## Płatne odświeżenia celów Wyprawy (#313).
 	var target_refresh := TargetRefresh.new()
+	## Tylko chwila ostatniej odbudowy za złoto (ADR 0255); same ruiny przychodzą z serwera.
+	var ruins := Ruins.new()
 	## Doktryna zamku z S5 (#107); jej numer ma też siatka (grid.doctrine) dla bitwy.
 	var doctrine := CastleDoctrine.new()
 	var grid: BuildGrid
@@ -70,7 +72,7 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		attack_target: int = 0, seal: SealCheck = null, scouting: Scouting = null,
 		generals: Generals = null, target_refresh: TargetRefresh = null,
 		doctrine: CastleDoctrine = null, attack_pick: AttackPick = null,
-		pve_reward_wave: int = PveWaves.COUNT) -> Dictionary:
+		pve_reward_wave: int = PveWaves.COUNT, ruins: Ruins = null) -> Dictionary:
 	var out := {
 		"version": FORMAT_VERSION,
 		"world_seed": world_seed,
@@ -89,6 +91,7 @@ static func to_dict(world_seed: int, grid: BuildGrid, economy: Economy, queue: B
 		"generals": generals.save_data() if generals != null else {},
 		"defense_xp": generals.defense_xp_id if generals != null else 0,
 		"refresh": target_refresh.save_data() if target_refresh != null else {},
+		"ruins": ruins.save_data() if ruins != null else {},
 	}
 	if doctrine != null:
 		doctrine.save_into(out)
@@ -154,6 +157,8 @@ static func from_dict(data: Dictionary, now_ms: int) -> State:
 	s.generals.set_attack(s.generals.attack_kind, s.defense.commander)
 	var refresh: Variant = d.get("refresh", {})
 	s.target_refresh.load_data(refresh as Dictionary if refresh is Dictionary else {})
+	var ruins: Variant = d.get("ruins", {})
+	s.ruins.load_data(ruins as Dictionary if ruins is Dictionary else {})
 	return s
 
 

@@ -523,6 +523,7 @@ func _ready() -> void:
 		scouting = saved.scouting
 		generals = saved.generals
 		target_refresh = saved.target_refresh
+		ruins = saved.ruins
 		doctrine = saved.doctrine
 		terrain = grid.terrain
 	else:
@@ -779,6 +780,7 @@ func _ready() -> void:
 	layer.add_child(damage_panel)
 	damage_panel.closed.connect(_on_overlay_closed)
 	damage_panel.focus_requested.connect(_on_queue_focus)
+	damage_panel.rebuild_requested.connect(_on_rebuild_requested)
 	hud.damage_pressed.connect(_on_damage_opened)
 	scout_notice = ScoutNotice.new()
 	layer.add_child(scout_notice)
@@ -1425,7 +1427,7 @@ func _save() -> void:
 	defense.prune(recruitment)
 	var save := SaveGame.to_dict(world_seed, grid, economy, queue, research, goods, recruitment,
 			pve_cleared, plan_to_save(attack_plan, _player != null), bots_beaten, defense, attack_target, seal_check, scouting, generals,
-			target_refresh, doctrine, attack_pick, pve_reward_wave)
+			target_refresh, doctrine, attack_pick, pve_reward_wave, ruins)
 	var err := SaveGame.write(SaveGame.PATH, save)
 	if err != OK:
 		push_warning("Nie udało się zapisać gry: %s" % error_string(err))
@@ -4643,9 +4645,22 @@ func _on_damage_opened() -> void:
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
-	damage_panel.open(ruins, grid, research, _now_ms())
+	damage_panel.open(ruins, grid, research, economy, _now_ms())
 	hud.message = Lang.t(DAMAGE_MESSAGE)
 	queue_redraw()
+
+
+## „Odbuduj od razu” (#1424, ADR 0255): wszystkie ruiny za złoto, cena stoi na przycisku. Zapis idzie od razu i niesie
+## chwilę odbudowy, z której serwer zna wydatek.
+func _on_rebuild_requested() -> void:
+	_tick()
+	var price := Ruins.rebuild_gold(grid.age())
+	if ruins.rebuild_now(economy, grid.age(), _now_ms()):
+		hud.message = Lang.t("Ruiny odbudowane za %d Zł") % price
+		_tick()
+		_save()
+	elif not ruins.is_empty():
+		hud.message = Lang.t("Za mało złota na odbudowę")
 
 
 ## Oko przy portrecie: okno najnowszego raportu zwiadu bez decyzji gracza.

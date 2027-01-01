@@ -80,7 +80,7 @@ func test_transition_techs() -> bool:
 	assert_eq([TechTree.is_key("O16"), TechTree.is_key("O19"), TechTree.is_key("G15")], [false, true, true], "★ O19 i G15")
 	assert_eq(Ages.transition_techs(4), ["O19", "G15"] as Array[String], "V → VI: O19 i G15")
 	assert_true(Ages.transition_techs(5).is_empty(), "z VI dalej nie ma przejścia")
-	assert_eq([ResearchConfig.gate_gold("O19"), ResearchConfig.gate_gold("G15")], [20, 20], "po 20 zł (ADR 0175)")
+	assert_eq([ResearchConfig.gate_gold("O19"), ResearchConfig.gate_gold("G15")], [20, 20], "po 20 zł (ADR 0182)")
 	assert_eq(_research(["O12", "O14"]).check("O16", 4), Research.Result.OK, "O16 do zbadania w epoce V")
 	assert_eq(_research(["O16"]).check("O19", 4), Research.Result.MISSING_REQUIREMENTS, "bez O17 nie")
 	assert_eq(_research(["O16", "O17"]).check("O19", 3), Research.Result.WRONG_AGE, "w epoce IV nie")
@@ -127,7 +127,7 @@ func test_age_six_curve() -> bool:
 	for level in range(26, 31):
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
 	assert_eq(forts, [4545, 5195, 5895, 6695, 7545], "umocnienia 26–30: 4395 + połowa przyrostu")
-	assert_eq(BuildConfig.cost(K.MANOR, 30), [368000, 303000, 303000, 0] as Array[int], "przebudowa Dworu na VI")
+	assert_eq(BuildConfig.cost(K.MANOR, 30), [368000, 303000, 303000, 100] as Array[int], "przebudowa Dworu na VI")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 30), 140 * HOUR, "przebudowa Dworu na VI: 140 h")
 	assert_eq(BuildConfig.time_ms(K.TOWER, 30), 250 * HOUR, "Wieża VI.5: 250 h")
 	for level in range(26, 30):
@@ -236,7 +236,8 @@ func test_server_tables_match_game() -> bool:
 	}
 	for label: String in tables:
 		assert_true(sql.contains("(array%s)[" % str(tables[label])), "%s w funkcji" % label)
-	assert_true(sql.contains("MANOR_COST = %s" % str(BuildConfig.MANOR_COST)), "koszt Dworu w komentarzu")
+	var gold_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270714100000_small_gold_costs.sql")
+	assert_true(gold_sql.contains("MANOR_COST = %s" % str(BuildConfig.MANOR_COST)), "koszt Dworu w komentarzu (ADR 0255)")
 	return true
 
 

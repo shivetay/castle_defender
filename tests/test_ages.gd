@@ -113,7 +113,7 @@ func test_transition_needs_manor_5_and_key_technology() -> bool:
 			BuildQueue.Result.NEEDS_TECH, "bez A7")
 	assert_eq(economy.amounts, [9000, 7600, 7600, 1000] as Array[int], "odmowa nic nie kosztuje")
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0, o1), BuildQueue.Result.OK, "z O1, G1, A7 i G30 przebudowa rusza")
-	assert_eq(economy.amounts, [0, 0, 0, 1000] as Array[int], "przebudowa kosztuje sumę dawnych poziomów 6–10")
+	assert_eq(economy.amounts, [0, 0, 0, 980] as Array[int], "przebudowa kosztuje sumę dawnych poziomów 6–10")
 	q.update(T0 + 4 * DAY, grid, economy, o1)
 	assert_eq(grid.manor_level(), 10, "Dwór od razu na ostatnim poziomie epoki II (ADR 0123)")
 	assert_eq(grid.age(), 1, "zamek w epoce II")
@@ -162,7 +162,7 @@ func test_age_ii_costs_and_times() -> bool:
 	assert_eq(BuildConfig.next_level(K.MANOR, 25), 30, "po epoce V przebudowa na VI (#1084)")
 	assert_eq(BuildConfig.cost(K.MANOR, 6), [0, 0, 0, 0] as Array[int], "środek epoki za darmo")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 6), 0, "środek epoki bez czasu")
-	assert_eq(BuildConfig.cost(K.MANOR, 10), [9000, 7600, 7600, 0] as Array[int], "przebudowa Dworu na epokę II")
+	assert_eq(BuildConfig.cost(K.MANOR, 10), [9000, 7600, 7600, 20] as Array[int], "przebudowa Dworu na epokę II")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 10), 10 * 3600 * 1000, "przebudowa Dworu na epokę II: 10 h")
 	assert_eq(BuildConfig.level_techs(K.MANOR, 10), ["O1", "G1", "A7", "G30"] as Array[String],
 			"przebudowa wymaga czterech technologii")

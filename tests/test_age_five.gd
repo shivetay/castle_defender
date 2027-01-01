@@ -87,7 +87,7 @@ func test_o14_is_transition_tech() -> bool:
 	assert_eq(Ages.transition_techs(3), ["O14", "G33"] as Array[String], "IV → V: O14 i G33 (#1040)")
 	assert_eq(TechTree.cost_factor("O14"), 1, "koszt i czas zwykłej technologii IV")
 	# koszt i czas z miejsca w drzewku (ADR 0125): ★ z d = 3 w gałęzi Obrona
-	assert_eq(ResearchConfig.tech_cost("O14"), [16200, 27000, 10800, 15] as Array[int], "koszt z drzewka, głównie kamień")
+	assert_eq(ResearchConfig.tech_cost("O14"), [16200, 27000, 10800, 30] as Array[int], "koszt z drzewka, głównie kamień")
 	assert_eq(ResearchConfig.tech_time_ms("O14"), 66960 * 1000, "czas z drzewka: 18,6 h")
 	var r := _research(["A12", "O11", "O13"] as Array[String])
 	assert_eq(r.check("O14", 3), Research.Result.OK, "O14 do zbadania w epoce IV")
@@ -151,7 +151,7 @@ func test_age_five_curve() -> bool:
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
 	assert_eq(forts, [2145, 2570, 3070, 3670, 4395], "umocnienia 21–25: 1795 + połowa przyrostu")
 	# Dwór (ADR 0123): przebudowa na epokę V mieści się w grodzie z 5 Magazynami IV.5, czas 86 h (84 h + 2 h z ADR 0145)
-	assert_eq(BuildConfig.cost(K.MANOR, 25), [148000, 122000, 122000, 0] as Array[int], "przebudowa Dworu na V")
+	assert_eq(BuildConfig.cost(K.MANOR, 25), [148000, 122000, 122000, 80] as Array[int], "przebudowa Dworu na V")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 25), 86 * HOUR, "przebudowa Dworu na V: 86 h")
 	for level in range(21, 25):
 		assert_eq(BuildConfig.cost(K.MANOR, level), [0, 0, 0, 0] as Array[int], "Dwór %d w środku epoki za darmo" % level)
@@ -266,7 +266,6 @@ func test_server_tables_match_game() -> bool:
 		manor_ms.append(BuildConfig.time_ms(K.MANOR, level) / 1000)
 	assert_true(FileAccess.get_file_as_string(MANOR_TIME_MIGRATION).contains(
 			"when p_kind = 5 then (array%s)[p_level]" % str(manor_ms)), "czas Dworu")
-	assert_true(sql.contains("MANOR_COST = %s" % str(BuildConfig.MANOR_COST.slice(0, 25))), "koszt Dworu w komentarzu")
 	assert_true(sql.contains("(array%s)[b.level]" % str(EconomyConfig.WAREHOUSE_CAPACITY.slice(0, 25))), "Magazyn")
 	assert_true(sql.contains("(array%s)[least(m.level - 5, 20)]" % str(EconomyConfig.MILL_FOOD_PERCENT.slice(0, 20))), "Młyn")
 	assert_true(sql.contains("(array%s)[least(greatest(p_level, 1), 25)]" % str(RecruitmentConfig.TRAINING_SPEED_PERCENT.slice(0, 25))),

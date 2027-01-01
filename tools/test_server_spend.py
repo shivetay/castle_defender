@@ -36,6 +36,7 @@ COUNTED = {
     "scripts/world/recruitment.gd:start": ("other_spend", "economy_growth_test.sql"),
     "scripts/world/research.gd:buy_slot": ("research_spend", "research_queue_test.sql"),
     "scripts/world/research.gd:start": ("research_spend", "economy_growth_test.sql"),
+    "scripts/world/ruins.gd:rebuild_now": ("ruin_gold_max", "small_gold_costs_test.sql"),
     "scripts/world/scouting.gd:send": ("other_spend", "economy_growth_test.sql"),
 }
 

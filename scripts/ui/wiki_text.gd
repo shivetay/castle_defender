@@ -70,7 +70,7 @@ const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fa
 ## Paczki złota za pieniądze (#894, ADR 0167) w haśle Targu.
 const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę."
 ## Kasztelania (#711, ADR 0226): lista ruin i odcinki bez Kontrmin.
-const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie."
+const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie. Przycisk Odbuduj od razu odbudowuje wszystkie ruiny za złoto; bez opłaty odbudują się same."
 const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny."
 ## Wóz taborowy (#1377, ADR 0245): dołączany do wyprawy zamiast oddziału.
 const ATTACHED_TEXT := "Nie broni zamku i nie idzie jako oddział. Dołączasz go na Składzie wyprawy przyciskami - i +, bez zajmowania miejsca oddziału. Im późniejsza epoka, tym więcej wozów weźmie jedna wyprawa. Po wygranej wszystkie wracają z łupem, a po przegranej wszystkie przepadają."

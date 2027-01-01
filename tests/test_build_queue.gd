@@ -79,8 +79,9 @@ func test_building_cannot_outgrow_manor() -> bool:
 	for code in Ages.transition_techs(0):
 		keys.done[code] = true
 	economy.capacities.assign([100000, 100000, 100000, 0])
-	economy.amounts.assign([20000, 20000, 20000, 0])
+	economy.amounts.assign([20000, 20000, 20000, 20])
 	assert_eq(q.order_upgrade(grid, economy, grid.manor_id(), T0 + 2 * HOUR, keys), BuildQueue.Result.OK, "przebudowa Dworu zlecona")
+	assert_eq(economy.amounts[R.GOLD], 0, "przebudowa na epokę II kosztuje 20 zł (ADR 0255)")
 	assert_eq(q.order_upgrade(grid, economy, tower, T0 + 2 * HOUR), BuildQueue.Result.NEEDS_MANOR, "dwór w budowie się nie liczy")
 	q.update(T0 + 100 * HOUR, grid, economy, keys)
 	assert_eq(grid.manor_level(), 10, "dwór epoki II")

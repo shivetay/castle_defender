@@ -2942,7 +2942,10 @@ zniszczony w %d%%,%d%% destroyed
 Ruiny odbudowują się same,Ruins rebuild on their own
 Złote odcinki bez Kontrmin: %d,Gold sections without Countermines: %d
 Kontrminy pilnują całego muru,Countermines guard the whole wall
-Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie.,The Damage button on the Castellany card shows buildings destroyed in another player's attack and how long they take to rebuild. Tap a row to go to the building on the map.
+Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie. Przycisk Odbuduj od razu odbudowuje wszystkie ruiny za złoto; bez opłaty odbudują się same.,The Damage button on the Castellany card shows buildings destroyed in another player's attack and how long they take to rebuild. Tap a row to go to the building on the map. The Rebuild now button repairs all ruins for gold; without paying they rebuild on their own.
+Odbuduj od razu,Rebuild now
+Ruiny odbudowane za %d Zł,Ruins rebuilt for %d Gd
+Za mało złota na odbudowę,Not enough gold to rebuild
 "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny.","Once Countermines is researched, the Check button in the Castellany also marks in gold the wall sections, Bastions and Casemates where no squad on Countermines would hear a tunnel or a mine."
 Ułan,Uhlan
 skrót:Ułan,Uhlan

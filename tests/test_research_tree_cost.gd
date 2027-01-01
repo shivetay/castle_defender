@@ -3,8 +3,8 @@ extends TestCase
 ## w #954 (wyliczonej skryptem poza grą), a nie z ResearchConfig.
 
 const MIGRATION := "res://supabase/migrations/20270106100000_research_tree_cost.sql"
-## Najnowsza tabela `private.research_tech` (ADR 0175: badania bez złota poza technologiami przejścia; #1085: O20–O22; #1089: A16, A18, A20, A37; #609: U8; #1254: A26; #965: A27; #1249, #1251: G9, G14; #1262: A32; #1250: U4, U6; #1253: U10; #1252: U9; #1263: O18; #1090: A33, A34; ADR 0244: A67, A68, O33, G36; ADR 0246: O34).
-const TABLE_MIGRATION := "res://supabase/migrations/20270702120000_fire_arrow_tech.sql"
+## Najnowsza tabela `private.research_tech` (ADR 0175: badania bez złota poza technologiami przejścia; #1085: O20–O22; #1089: A16, A18, A20, A37; #609: U8; #1254: A26; #965: A27; #1249, #1251: G9, G14; #1262: A32; #1250: U4, U6; #1253: U10; #1252: U9; #1263: O18; #1090: A33, A34; ADR 0244: A67, A68, O33, G36; ADR 0246: O34; ADR 0255: dwa razy więcej złota).
+const TABLE_MIGRATION := "res://supabase/migrations/20270714100000_small_gold_costs.sql"
 
 
 func test_root_tech_costs_like_before() -> bool:
@@ -25,14 +25,14 @@ func test_deeper_tech_costs_more() -> bool:
 	assert_eq(ResearchConfig.tech_time_ms("A51"), 26640 * 1000, "A51 7,4 h")
 	# O1 ★ korzeń Obrony, G6 ★ epoki II
 	assert_eq(ResearchConfig.tech_cost("O1"), [90, 150, 60, 0] as Array[int], "O1 ★")
-	assert_eq(ResearchConfig.tech_cost("G6"), [1010, 505, 505, 5] as Array[int], "G6 ★")
+	assert_eq(ResearchConfig.tech_cost("G6"), [1010, 505, 505, 10] as Array[int], "G6 ★")
 	return true
 
 
-## Złoto kosztują tylko technologie wymagane do przejścia do następnej epoki: 5 zł w epoce II i +5 za każdą kolejną
-## (ADR 0175). Reszta, także łańcuch złota G15, kosztuje 0.
+## Złoto kosztują tylko technologie wymagane do przejścia do następnej epoki: 10/20/30/20 zł w epokach II–V
+## (ADR 0175, ADR 0255). Reszta, także łańcuch złota G15, kosztuje 0.
 func test_gold_only_for_transition_techs() -> bool:
-	var want := {"G6": 5, "G31": 5, "A12": 10, "G32": 10, "O14": 15, "G33": 15, "O19": 20, "G15": 20}
+	var want := {"G6": 10, "G31": 10, "A12": 20, "G32": 20, "O14": 30, "G33": 30, "O19": 20, "G15": 20}
 	for code in TechTree.codes():
 		assert_eq(ResearchConfig.tech_cost(code)[EconomyConfig.Res.GOLD], int(want.get(code, 0)), "%s: złoto" % code)
 	return true
@@ -118,4 +118,47 @@ func test_server_table_matches_game() -> bool:
 		legacy.append(str(s * 1000))
 	assert_true(FileAccess.get_file_as_string(MIGRATION).contains("array[%s]" % ", ".join(legacy)),
 			"stare czasy epok w private.research_legacy_ms")
+	return true
+
+
+## Zwrot za czekającą technologię przejścia to zapłacona cena (ADR 0255): nowa z zapisu, a z kolejki sprzed zmiany stara.
+func test_queued_gate_gold_refund() -> bool:
+	var gold := EconomyConfig.Res.GOLD
+	var r := Research.new()
+	r.done["G4"] = true
+	r.jobs.append(Research.Job.new("A39", 0, 60000, [0, 0, 0, 0] as Array[int]))
+	r.queue.append("G6")
+	r.queue_gold["G6"] = 10
+	var saved := JSON.parse_string(JSON.stringify(r.save_data())) as Dictionary
+	assert_eq(saved["queue_gold"], {"G6": 10.0}, "zapłacona cena w zapisie")
+	assert_eq(ResearchConfig.gate_gold("G6", ResearchConfig.OLD_GATE_GOLD), 5, "stara cena")
+	var old := saved.duplicate(true)
+	old.erase("queue_gold")
+	var cheat := saved.duplicate(true)
+	cheat["queue_gold"] = {"G6": 500}
+	for row: Array in [[saved, 10], [old, 5], [cheat, 10]]:
+		var back := Research.new()
+		back.load_data(row[0] as Dictionary, 0)
+		if not back.queue.has("G6"):
+			assert_true(false, "G6 w kolejce")
+			return true
+		assert_eq(back.queued_cost("G6")[gold], int(row[1]), "zwrot w złocie")
+		var e := Economy.new(0)
+		e.amounts[gold] = 0
+		assert_eq(back.cancel("G6", e), Research.Result.OK, "anulowanie")
+		assert_eq(e.amounts[gold], int(row[1]), "złoto wraca")
+		assert_true(back.queue_gold.is_empty(), "bez śladu po zwrocie")
+	return true
+
+
+func test_server_gate_gold() -> bool:
+	var sql := FileAccess.get_file_as_string(TABLE_MIGRATION)
+	assert_true(sql.contains("GATE_GOLD = %s" % str(ResearchConfig.GATE_GOLD)), "nowe ceny")
+	var old := {}
+	for code in TechTree.codes():
+		if ResearchConfig.gate_gold(code) != ResearchConfig.gate_gold(code, ResearchConfig.OLD_GATE_GOLD):
+			old[code] = ResearchConfig.gate_gold(code, ResearchConfig.OLD_GATE_GOLD)
+	assert_eq(old.size(), 6, "sześć technologii ze zmienioną ceną")
+	for code: String in old:
+		assert_true(sql.contains("\"%s\": %d" % [code, old[code]]), "%s: stara cena na serwerze" % code)
 	return true

@@ -1,22 +1,27 @@
 class_name DamagePanel
 extends Node2D
 ## Ekran Zniszczenia z karty Kasztelanii (#711): budynki w odbudowie po ataku PvP (Ruins) z procentem zniszczenia
-## i czasem do końca odbudowy, u góry liczba ruin i czas, po którym cały zamek jest cały. Dotknięcie wiersza zamyka
-## ekran i pokazuje budynek na mapie; gdy ruiny się nie mieszczą, Dalej przewija listę. Ekran tylko pokazuje stan.
+## i czasem do końca odbudowy, u góry liczba ruin i czas, po którym cały zamek jest cały. „Odbuduj od razu” odbudowuje
+## wszystkie za złoto (ADR 0255); wydaje je main. Dotknięcie wiersza zamyka
+## ekran i pokazuje budynek na mapie; gdy ruiny się nie mieszczą, Dalej przewija listę. Poza odbudową ekran tylko pokazuje stan.
 ## Wróć albo dotknięcie pustego miejsca wraca do mapy. Lista liczy się z danych co klatkę (tekst i prostokąty,
 ## bez tekstur), więc czasy idą na żywo, a odbudowany budynek sam znika.
 
 signal closed
 ## Gracz dotknął wiersza budynku `id`; ekran już się zamknął.
 signal focus_requested(id: int)
+## Gracz dotknął „Odbuduj od razu”; ekran zostaje otwarty.
+signal rebuild_requested
 
-enum Target { NONE = -1, PANEL = 0, CLOSE = 1, MORE = 2, ROW = 100 }
+enum Target { NONE = -1, PANEL = 0, CLOSE = 1, MORE = 2, REBUILD = 3, ROW = 100 }
 
 const TITLE := "Zniszczenia"
 const INTACT := "Zamek cały"
 const SUMMARY := "Ruiny: %d, zamek cały za %s"
 const PERCENT := "zniszczony w %d%%"
 const MORE_LABEL := "Dalej"
+const REBUILD_LABEL := "Odbuduj od razu"
+const REBUILD_W := 120.0
 
 const ROW_H := 13
 const ROWS_Y := RankingPanel.LIST_Y + PixelFont.LINE + 2
@@ -27,6 +32,7 @@ const TEXT_GAP := 4
 var ruins: Ruins
 var grid: BuildGrid
 var research: Research
+var economy: Economy
 var now_ms := 0
 ## Pierwszy widoczny wiersz (przewijanie Dalej).
 var first := 0
@@ -36,10 +42,11 @@ var content_right := 320.0 - Hud.CORNER_INSET
 var _pressed: int = Target.NONE
 
 
-func open(r: Ruins, g: BuildGrid, res: Research, now: int) -> void:
+func open(r: Ruins, g: BuildGrid, res: Research, e: Economy, now: int) -> void:
 	ruins = r
 	grid = g
 	research = res
+	economy = e
 	now_ms = now
 	first = 0
 	_pressed = Target.NONE
@@ -115,6 +122,11 @@ static func more_rect(view: Vector2, right: float) -> Rect2:
 	return Hud.research_rect(view, right)
 
 
+## „Odbuduj od razu” przy lewej krawędzi, w jednym rzędzie z Dalej i Wróć.
+static func rebuild_rect(view: Vector2, left: float) -> Rect2:
+	return Rect2(Vector2(left, Hud.row_y(view)), Vector2(REBUILD_W, Hud.BUTTON_SIZE.y))
+
+
 ## Pierwszy wiersz strony po zmianie liczby ruin: `start`, a gdy lista się skróciła, początek ostatniej strony.
 static func page_start(start: int, fit: int, count: int) -> int:
 	@warning_ignore("integer_division")
@@ -122,13 +134,15 @@ static func page_start(start: int, fit: int, count: int) -> int:
 
 
 ## Cel pod punktem przy `count` ruinach i stronie od `start`: ROW + miejsce na stronie; Dalej tylko, gdy ruiny
-## nie mieszczą się na stronie. Dotyk panelu poza wierszami nic nie robi.
+## nie mieszczą się na stronie, a Odbuduj od razu, gdy są ruiny. Dotyk panelu poza wierszami nic nie robi.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, count: int, start: int) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	var fit := rows_fit(view)
 	if count > fit and more_rect(view, right).has_point(p):
 		return Target.MORE
+	if count > 0 and rebuild_rect(view, left).has_point(p):
+		return Target.REBUILD
 	for slot in mini(fit, count - start):
 		if row_rect(left, right, slot).has_point(p):
 			return Target.ROW + slot
@@ -175,6 +189,8 @@ func activate(t: int) -> void:
 			pass
 		Target.NONE, Target.CLOSE:
 			close()
+		Target.REBUILD:
+			rebuild_requested.emit()
 		Target.MORE:
 			first = ScoutPanel.next_first(rows(ruins, grid, research, now_ms).size(), rows_fit(_view()), first)
 		_:
@@ -203,6 +219,10 @@ func _draw() -> void:
 	var from := page_start(first, fit, list.size())
 	for slot in mini(fit, list.size() - from):
 		_draw_row(row_rect(content_left, content_right, slot), list[from + slot], _pressed == Target.ROW + slot)
+	if not list.is_empty():
+		var price := Ruins.rebuild_gold(grid.age())
+		PixelUi.cost_button(self, rebuild_rect(view, content_left), Lang.t(REBUILD_LABEL), price, EconomyConfig.Res.GOLD, ta,
+				_pressed == Target.REBUILD, false, economy.amounts[EconomyConfig.Res.GOLD] < price)
 	if list.size() > fit:
 		PixelUi.framed_button(self, more_rect(view, content_right), Lang.t(MORE_LABEL), ta, _pressed == Target.MORE, false)
 	PixelUi.action_button(self, close_rect(view, content_right), PixelIcons.ACTION_BACK, Lang.t(StatsPanel.CLOSE_LABEL), ta,
