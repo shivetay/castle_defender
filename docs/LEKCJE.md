@@ -41,6 +41,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleLayer`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
 | Symulacja bitwy (`Battle.step`) | Pętla po wszystkich jednostkach albo budynkach nie idzie co krok dla każdej jednostki: wynik zapamiętaj albo zawęź siatką (`_near_ring`, `TargetList`, `PathAreas`). Czas kroku mierz na bitwie z ponad 500 jednostkami i zamku z kilkuset budynkami, a sumę kontrolną porównaj z poprzednią wersją | L37 |
 | Widok trwającej bitwy (`BattleView`) | Kroków bitwy nie licz w wątku, który rysuje, bo jeden wolny krok zatrzymuje ekran niezależnie od budżetu. Liczy je wątek w tle, a rysowanie i HUD czytają `BattleView.shown`, nigdy bitwę, którą ten wątek właśnie liczy | L38 |
+| Warstwa z wieloma obrazkami (zamek, mapa) | Karta graficzna powtarza każde wywołanie rysowania w każdej klatce, także gdy `_draw` się nie uruchamia, a obrazek jest zakryty albo poza ekranem. Sklej obrazki w jeden i schowaj to, co zakryte. Liczbę wywołań mierz w oknie, nie w trybie headless (`RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME`) | L39 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
 | Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
 | Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
@@ -578,3 +579,16 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   każdego żołnierza. Pominięta bitwa dalej liczy się w wątku rysującym z budżetem, bo widać wtedy tylko zasłonę.
 - **Strażnik:** `test_steps_do_not_block_the_frame` w `tests/test_battle_view.gd` oraz `test_building_lists_match_full_search`
   i `test_resting_guards_change_nothing` w `tests/test_battle_speed.gd`. Klatek na telefonie CI nie mierzy.
+
+### L39: zamek rysował się setkami wywołań w każdej klatce (1.01.2027, podejrzenie właścicielki po L38)
+
+- **Objaw:** ten sam atak co w L38. Zamek celu z 831 budynkami (437 odcinków fosy, 191 palisady) to 649 wywołań rysowania w każdej
+  klatce, a z drugim takim zamkiem pod spodem 1298 i 4,7 ms na komputerze. Telefon ma na to dużo mniej mocy.
+- **Początek:** każdy budynek rysował osobno podwórze, cień, siebie, wpusty i okapy, każde z własnej tekstury. Do tego mapa celu
+  zakrywała własny zamek gracza, ale nikt go nie chował, więc rysowały się oba.
+- **Dlaczego przeszło:** L11 pilnowała, jak często uruchamia się `_draw`, a nie ile pracy zostawia karcie graficznej. Pomiar klatek
+  z L38 był w trybie headless i bez zamku, więc nie mógł tego pokazać.
+- **Rodzeństwo:** własny zamek poza bitwą i plan ataku używają tej samej warstwy, więc też rysują się jednym obrazem. Zostały odznaki
+  oddziałów, ok. 100 wywołań w dużej bitwie.
+- **Strażnik:** `test_patched_picture_matches_whole` i `test_castle_is_one_picture_and_covered_one_hides` w
+  `tests/test_castle_layer.gd`.

@@ -579,6 +579,7 @@ func _ready() -> void:
 	planner.textures = textures
 	planner.research = research
 	planner.visible = false
+	planner.visibility_changed.connect(_hide_covered_castle)
 	add_child(planner)
 
 	var layer := CanvasLayer.new()
@@ -6826,6 +6827,12 @@ func _refresh_ruins(now: int) -> void:
 	queue_redraw()
 	if _selected_id != 0:
 		_refresh_card()
+
+
+## Mapa celu ataku zakrywa cały własny zamek, a karta graficzna i tak rysowałaby oba (L39).
+func _hide_covered_castle() -> void:
+	castle_layer.visible = not planner.visible
+	animations.visible = not planner.visible
 
 
 func _draw() -> void:

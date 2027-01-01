@@ -52,6 +52,41 @@ func test_screens_draw_castle_through_layer() -> bool:
 	return true
 
 
+## L39: budynki rysują się jednym obrazem, a po zniszczeniach sklejony fragment daje to samo co sklejenie całości.
+func test_patched_picture_matches_whole() -> bool:
+	var g := BotCastle.generate(BotCastle.seed_for(1337, 0), 2).grid
+	var tex := BuildingTextures.new()
+	var layer := CastleLayer.new()
+	var under: Dictionary[Texture2D, Vector2i] = {}
+	var order := g.draw_order()
+	layer.show_castle(g, tex, under)
+	var intact := layer.picture().get_data()
+	var states := {}
+	for step in 12:
+		states[order[(step * 37) % order.size()]] = BuildingTypes.State.RUBBLE
+		if step % 4 == 3:
+			states.erase(states.keys()[0])  # odbudowany wraca do całego
+		layer.show_castle(g, tex, under, states)
+		var whole := CastleLayer.new()
+		whole.show_castle(g, tex, under, states)
+		assert_true(layer.picture().get_data() == whole.picture().get_data(), "krok %d: fragment jak całość" % step)
+		whole.free()
+	assert_true(layer.picture().get_data() != intact, "zniszczenia widać na obrazie")
+	layer.show_castle(g, tex, under)
+	assert_true(layer.picture().get_data() == intact, "po bitwie zamek znów jest cały")
+	layer.free()
+	return true
+
+
+## L39: mapa celu zakrywa własny zamek, więc warstwa pod nią się chowa; budynki idą na ekran jednym obrazem.
+func test_castle_is_one_picture_and_covered_one_hides() -> bool:
+	var layer := FileAccess.get_file_as_string("res://scripts/gfx/castle_layer.gd")
+	assert_true(not layer.contains("CastleView.draw_all("), "budynki nie rysują się osobno")
+	var main := FileAccess.get_file_as_string("res://scripts/main.gd")
+	assert_true(main.contains("planner.visibility_changed.connect(_hide_covered_castle)"), "zakryty zamek się chowa")
+	return true
+
+
 func _same(a: CastleView.Drawing, b: CastleView.Drawing) -> bool:
 	return a.yard == b.yard and a.shadow == b.shadow and a.at == b.at and a.body == b.body and a.points == b.points
 
