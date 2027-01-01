@@ -40,6 +40,7 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
 | Błąd z wtyczki Androida albo usługi zewnętrznej | Kod błędu dochodzi do gracza i do raportów błędów, a awaria ma inny tekst niż wybór gracza; `Log.w` na telefonie nie wystarcza | L10 |
 | Rysowanie co klatkę (`_process`, `queue_redraw`) | To, co się rusza, ma własną warstwę; zamek (`CastleLayer`) przerysowuje się tylko po zmianie. Koszt mierz na zamku z kilkuset budynkami, nie na startowym | L11 |
 | Symulacja bitwy (`Battle.step`) | Pętla po wszystkich jednostkach albo budynkach nie idzie co krok dla każdej jednostki: wynik zapamiętaj albo zawęź siatką (`_near_ring`, `TargetList`, `PathAreas`). Czas kroku mierz na bitwie z ponad 500 jednostkami i zamku z kilkuset budynkami, a sumę kontrolną porównaj z poprzednią wersją | L37 |
+| Widok trwającej bitwy (`BattleView`) | Kroków bitwy nie licz w wątku, który rysuje, bo jeden wolny krok zatrzymuje ekran niezależnie od budżetu. Liczy je wątek w tle, a rysowanie i HUD czytają `BattleView.shown`, nigdy bitwę, którą ten wątek właśnie liczy | L38 |
 | Nakładka na obraz kratki (śnieg, obrys, światło) | Kratki, które łączą się w jeden obiekt (mur, fosa), biorą krawędź z maski sąsiadów, nie z brzegu obrazu. Sprawdź na zrzucie ciąg pionowy i poziomy | L12 |
 | Sprawdzenie w wyzwalaczu zapisu zamku (nowy budynek, limit, reguła epoki) | Siatkę, epokę i opłacone poziomy licz raz (zmienna albo `with ... as materialized`), nigdy w warunku na każdy budynek lub technologię, i bez `private.json_int` na każdy budynek. Liczby wywołań pilnuje `faster_castle_checks_test.sql` na zamku z 500 budynkami | L13 |
 | Limit wpisów na liście z zamku (budynki, zarys, raport), na serwerze i w grze | Limit wynika z reguły gry (np. liczba kratek mapy 64×64), nie z „zamek ma ich mniej”. Po podniesieniu sprawdź limit rozmiaru kolumny, do której lista trafia. Test na zamku z ponad 500 budynkami sprawdza ostatni wpis | L14 |
@@ -564,3 +565,16 @@ review znajduje lukę, którą powinien był złapać test. W tym samym PR co po
   poprawce 2,9× szybciej (17 oddziałów: 2×), wynik bitwy ten sam.
 - **Strażnik:** `tests/test_battle_speed.gd` pilnuje, że skróty dają to samo co pełne przeszukanie. Czasu CI nie mierzy, bo
   maszyny są różne; mierzy się go ręcznie według reguły.
+
+### L38: po poprawce L37 atak przy x4 dalej szedł w ok. 10 klatkach na sekundę (1.01.2027, zgłoszenie właścicielki)
+
+- **Objaw:** w 0.33.0 atak na zamek z 392 budynkami (436 jednostek) przy x4 pokazywał ok. 10 klatek na sekundę. Na komputerze krok
+  trwał średnio 11 ms (najwolniejszy 56 ms), a samo zebranie odznak do rysowania 6,6 ms w każdej klatce.
+- **Początek:** kroki liczył ten sam wątek, który rysuje. Budżet z #1157 zawsze przepuszczał jeden cały krok na klatkę, więc gdy krok na
+  telefonie trwa dłużej niż klatka, ekran czeka na niego. L37 przyspieszyła krok, ale nie usunęła tego ograniczenia.
+- **Dlaczego przeszło:** po L37 mierzony był czas kroku na komputerze, a nie czas klatki ani koszt rysowania (`squads_view`). Czas klatki
+  w oknie z prawdziwym widokiem przy x4 pokazuje to od razu: 38 ms przed poprawką, równe 60 klatek na sekundę po niej.
+- **Rodzeństwo:** najbliższy mur i brama były liczone co krok dla każdej jednostki i wyrzucane, a `squads_view` przeglądał całą armię dla
+  każdego żołnierza. Pominięta bitwa dalej liczy się w wątku rysującym z budżetem, bo widać wtedy tylko zasłonę.
+- **Strażnik:** `test_steps_do_not_block_the_frame` w `tests/test_battle_view.gd` oraz `test_building_lists_match_full_search`
+  i `test_resting_guards_change_nothing` w `tests/test_battle_speed.gd`. Klatek na telefonie CI nie mierzy.

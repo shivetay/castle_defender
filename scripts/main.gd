@@ -2322,7 +2322,7 @@ func _battle_online() -> bool:
 
 ## Stan przycisku Pomiń w trwającej bitwie (#260).
 func _update_skip() -> void:
-	var running := battle_view != null and battle_view.battle.winner == Battle.Winner.NONE
+	var running := battle_view != null and battle_view.shown.winner == Battle.Winner.NONE
 	hud.skip_shown = can_quick(_battle_online(), _replaying, TutorialHints.active(tutorial_state, pve_cleared), running) \
 			and not _quick
 	hud.skip_enabled = economy.amounts[EconomyConfig.Res.GOLD] >= BattleConfig.QUICK_BATTLE_GOLD
@@ -2464,19 +2464,20 @@ func _wave_reward_limit() -> int:
 
 
 func _update_battle() -> void:
-	var b := battle_view.battle
+	var shown := battle_view.shown  # trwającą bitwę liczy wątek w tle (BattleView)
 	_update_skip()
 	# rząd oddziałów obok generała: w ataku strona atakującego, w obronie i powtórce obrońcy
 	hud.battle_side = Battle.Side.ATTACKER if _attacking else Battle.Side.DEFENDER
-	hud.battle_squads = b.squad_tally(hud.battle_side)
-	hud.battle_ruler = b.ruler_of(hud.battle_side)
-	var left_ms := (BattleConfig.time_limit_ticks() - b.tick) * 1000 / BattleConfig.TICK_HZ
+	hud.battle_squads.assign(shown.tallies[hud.battle_side])
+	hud.battle_ruler = battle_view.battle.ruler_of(hud.battle_side)
+	var left_ms := (BattleConfig.time_limit_ticks() - shown.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:
 		label = Lang.t("Powtórka")
 	hud.queue_text = "%s %s" % [label, Hud.format_time(left_ms)]
-	if b.winner == Battle.Winner.NONE:
+	if shown.winner == Battle.Winner.NONE:
 		return
+	var b := battle_view.battle
 	if _replaying:
 		_finish_replay(b)
 		return

@@ -93,8 +93,8 @@ func test_unit_dot_is_pixel_aligned() -> bool:
 	return true
 
 
-## #1157: gdy klatka nie ma już czasu, reszta kroków przepada (bitwa zwalnia), także w kolejnych wywołaniach fizyki tej
-## samej klatki. Wynik bitwy jest ten sam co bez widoku.
+## #1157, L38: kroki liczy wątek w tle, a gdy nie ma na nie czasu, reszta przepada (bitwa zwalnia). Kolejna paczka czeka
+## na następną klatkę obrazu. Wynik bitwy jest ten sam co bez widoku.
 func test_step_budget_slows_battle_without_changing_it() -> bool:
 	var army := [[U.AXE_WARRIOR, 5], [U.ARCHER, 3]]
 	var plain := _bot_battle(army)
@@ -105,15 +105,47 @@ func test_step_budget_slows_battle_without_changing_it() -> bool:
 	view.step_budget_us = 0
 	for i in 8:
 		view._physics_process(1.0 / 60.0)
+		view.settle()
 	assert_eq(view.battle.tick, 1, "bez budżetu jeden krok na klatkę obrazu")
 	view.step_budget_us = 1 << 40
-	view._physics_process(1.0 / 60.0)
-	assert_eq(view.battle.tick, 3, "zaległość przepadła, x4 to 2 kroki na 1/60 s")
+	_next_batch(view, 0.0)
+	assert_eq(view.battle.tick, 15, "zaległość z 7 wywołań to 14 kroków")
+	_next_batch(view, 1.0 / 60.0)
+	assert_eq(view.battle.tick, 17, "x4 to 2 kroki na 1/60 s")
 	while view.battle.winner == Battle.Winner.NONE:
-		view._budget_frame = -1  # nowa klatka obrazu
 		view.step_budget_us = view.battle.tick % 3
-		view._physics_process(0.1)
+		_next_batch(view, 0.1)
+		assert_eq(view.shown.tick, view.battle.tick, "widok pokazuje ostatni krok")
 	assert_eq(view.battle.checksum(), plain.checksum(), "ten sam przebieg")
-	assert_eq(view.battle.winner, plain.winner, "ten sam wynik")
+	assert_eq(view.shown.winner, plain.winner, "ten sam wynik")
 	view.free()
 	return true
+
+
+## L38: krok dużej bitwy nie zatrzymuje ekranu. _physics_process tylko zleca paczkę i nie czeka na nią, a zwolnienie
+## widoku w trakcie paczki czeka na jej koniec.
+func test_steps_do_not_block_the_frame() -> bool:
+	var view := BattleView.new()
+	view.battle = _bot_battle([[U.AXE_WARRIOR, 5]])
+	view.step_budget_us = 1 << 40
+	view._physics_process(1.0)
+	assert_true(view._task >= 0, "kroki idą w tle")
+	assert_eq(view.shown.tick, 0, "do końca paczki widać poprzedni stan")
+	view.pause()
+	assert_eq(view._task, -1, "pauza kończy paczkę")
+	assert_eq(view.shown.tick, BattleConfig.TICK_HZ, "i pokazuje jej wynik")
+	assert_eq(view.shown.tallies[Battle.Side.ATTACKER], view.battle.squad_tally(Battle.Side.ATTACKER), "oddziały do HUD")
+	view.running = true
+	view._shown_frame = -1
+	view._physics_process(1.0)
+	var b := view.battle
+	view.free()
+	assert_eq(b.tick, 2 * BattleConfig.TICK_HZ, "zwolniony widok doczekał paczki")
+	return true
+
+
+## Paczka kroków w nowej klatce obrazu, od zlecenia do pokazania.
+func _next_batch(view: BattleView, delta: float) -> void:
+	view._shown_frame = -1
+	view._physics_process(delta)
+	view.settle()
