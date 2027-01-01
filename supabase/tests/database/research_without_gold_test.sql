@@ -10,7 +10,7 @@ select plan(12);
 -- ---- cennik ----
 select results_eq($$select t.key, (t.value ->> 3)::integer from jsonb_each(private.research_tech()) t
     where (t.value ->> 3)::integer <> 0 order by t.key collate "C"$$,
-  $$values ('A12', 20), ('G15', 20), ('G31', 10), ('G32', 20), ('G33', 30), ('G6', 10), ('O14', 30), ('O19', 20)$$,
+  $$values ('A12', 20), ('G15', 40), ('G31', 10), ('G32', 20), ('G33', 30), ('G6', 10), ('O14', 30), ('O19', 40)$$,
   'złoto tylko w technologiach przejścia');
 select is(private.research_tech_cost('A6'), '{565, 185, 500, 0}'::bigint[], 'A6: udział złota przeszedł na żywność');
 

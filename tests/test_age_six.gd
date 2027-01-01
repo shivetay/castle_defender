@@ -80,7 +80,7 @@ func test_transition_techs() -> bool:
 	assert_eq([TechTree.is_key("O16"), TechTree.is_key("O19"), TechTree.is_key("G15")], [false, true, true], "★ O19 i G15")
 	assert_eq(Ages.transition_techs(4), ["O19", "G15"] as Array[String], "V → VI: O19 i G15")
 	assert_true(Ages.transition_techs(5).is_empty(), "z VI dalej nie ma przejścia")
-	assert_eq([ResearchConfig.gate_gold("O19"), ResearchConfig.gate_gold("G15")], [20, 20], "po 20 zł (ADR 0182)")
+	assert_eq([ResearchConfig.gate_gold("O19"), ResearchConfig.gate_gold("G15")], [40, 40], "po 40 zł (ADR 0255)")
 	assert_eq(_research(["O12", "O14"]).check("O16", 4), Research.Result.OK, "O16 do zbadania w epoce V")
 	assert_eq(_research(["O16"]).check("O19", 4), Research.Result.MISSING_REQUIREMENTS, "bez O17 nie")
 	assert_eq(_research(["O16", "O17"]).check("O19", 3), Research.Result.WRONG_AGE, "w epoce IV nie")

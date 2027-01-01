@@ -43,7 +43,7 @@ select is((private.production_max('{"grid": {"buildings": [[1, 4, 30, 0, 0, 2, 2
 -- ---- badania i fale ----
 select is(private.tech_tree() -> 'O16', '[4, ["O12", "O14"]]'::jsonb, 'O16 Rawelin w epoce V');
 select is(private.tech_tree() -> 'O19', '[4, ["O16", "O17"]]'::jsonb, 'O19 System fortów zewnętrznych w epoce V');
-select is(private.research_tech_cost('O19'), array[67390, 112320, 44925, 20]::bigint[], 'O19: warunek przejścia, 20 zł');
+select is(private.research_tech_cost('O19'), array[67390, 112320, 44925, 40]::bigint[], 'O19: warunek przejścia, 40 zł (ADR 0255)');
 select is(private.research_tech_cost('O16'), array[39740, 66240, 26495, 0]::bigint[], 'O16 bez złota (ADR 0175)');
 select is(private.research_cost(5, 0), '{102400, 76800, 51200, 0}'::bigint[], 'doktryna epoki VI');
 select is(private.doctrine_max_level(5), 5, 'doktryny w epoce VI do poziomu 5');
