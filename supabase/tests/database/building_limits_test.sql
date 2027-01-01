@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(45);
+select plan(50);
 
 -- ---- limit z epoki Dworu i kupionych miejsc ----
 select is(private.building_count_limit(4, 1, '{}'), 4::bigint, 'Chata drwala, Dwór I.1: 4');
@@ -49,16 +49,22 @@ select ok(private.building_limit_problem(jsonb_build_object('grid', pg_temp.grid
   jsonb_build_object('grid', pg_temp.grid(1, 9, 0)), '{}'), 'ponowna budowa ponad limit odrzucona');
 
 -- ---- jedna Kasztelania (24) na zamek ----
-create function pg_temp.seal(p_n integer) returns jsonb language sql as $$
+-- Zamek z `p_n` Kasztelaniami (ostatnia na poziomie `p_last`, 0 = plac budowy). Ruina zostaje w zabudowie ze swoim poziomem.
+create function pg_temp.seal(p_n integer, p_last integer default 0) returns jsonb language sql as $$
   select jsonb_build_object('grid', jsonb_build_object('buildings', '[[1, 5, 1, 30, 30, 2, 2]]'::jsonb
-    || coalesce((select jsonb_agg(jsonb_build_array(10 + i, 24, 0, i * 3, 0, 2, 2)) from generate_series(1, p_n) i), '[]'::jsonb)))
+    || coalesce((select jsonb_agg(jsonb_build_array(10 + i, 24, case when i = p_n then p_last else 1 end, i * 3, 0, 2, 2)) from generate_series(1, p_n) i), '[]'::jsonb)),
+    'queue', '{"orders": []}'::jsonb, 'research', '{"done": ["O2"]}'::jsonb,
+    'economy', '{"amounts": [0, 0, 0, 0]}'::jsonb)
 $$;
+grant execute on function pg_temp.seal(integer, integer) to authenticated;
 select is(private.building_count_limit(24, 30, '{}'), 1::bigint, 'Kasztelania: jedna też w epoce VI');
 select ok(not private.building_limit_problem(pg_temp.seal(0), pg_temp.seal(1), '{}'), 'pierwsza Kasztelania przechodzi');
 select ok(private.building_limit_problem(pg_temp.seal(1), pg_temp.seal(2), '{}'), 'druga Kasztelania odrzucona');
 select ok(not private.building_limit_problem(pg_temp.seal(2), pg_temp.seal(2), '{}'), 'dwie sprzed limitu przechodzą');
 select ok(not private.building_limit_problem(pg_temp.seal(2), pg_temp.seal(1), '{}'), 'rozbiórka nadmiarowej przechodzi');
 select ok(private.building_limit_problem(pg_temp.seal(2), pg_temp.seal(3), '{}'), 'trzecia odrzucona');
+select ok(not private.building_limit_problem(pg_temp.seal(2, 1), pg_temp.seal(2, 2), '{}'), 'ulepszenie jednej z dwóch przechodzi');
+select ok(private.building_limit_problem(pg_temp.seal(1, 1), pg_temp.seal(2), '{}'), 'gotowa albo w ruinie też się liczy');
 
 -- ---- bilans: cena nowych miejsc to wydatek złota ----
 select is((select f.spend[4] from private.build_flow('{"queue": {"orders": []}}',
@@ -69,11 +75,13 @@ select is((select f.spend[4] from private.build_flow('{"queue": {"orders": [], "
     '{"queue": {"orders": [], "building_slots": {"4": 4}}}') f), 4000::bigint, 'trzecie i czwarte: 1500 + 2500');
 
 -- ---- zapis zamku przez gracza ----
--- A: właściciel z 4 Chatami, B: zamek już ponad limitem (6 Chat), C: nowy gracz.
+-- A: właściciel z 4 Chatami, B: zamek już ponad limitem (6 Chat), C: nowy gracz, D: jedna Kasztelania, E: dwie sprzed limitu.
 insert into auth.users (id) values
   ('00000000-0000-0000-0000-000001025a01'),
   ('00000000-0000-0000-0000-000001025b01'),
-  ('00000000-0000-0000-0000-000001025c01');
+  ('00000000-0000-0000-0000-000001025c01'),
+  ('00000000-0000-0000-0000-000001025d01'),
+  ('00000000-0000-0000-0000-000001025e01');
 
 create function pg_temp.castle(p_huts integer, p_slots jsonb, p_gold integer, p_last integer default 1)
 returns jsonb language sql as $$
@@ -94,7 +102,9 @@ grant execute on function pg_temp.push(integer, jsonb, integer, integer) to auth
 set local session_replication_role = replica;
 insert into public.castles (player_id, map_seed, save_version, data, economy_credit) values
   ('00000000-0000-0000-0000-000001025a01', 77, 12, pg_temp.castle(4, '{}', 1000), '{0, 0, 0, 0}'),
-  ('00000000-0000-0000-0000-000001025b01', 78, 12, pg_temp.castle(6, '{}', 0), '{0, 0, 0, 0}');
+  ('00000000-0000-0000-0000-000001025b01', 78, 12, pg_temp.castle(6, '{}', 0), '{0, 0, 0, 0}'),
+  ('00000000-0000-0000-0000-000001025d01', 80, 12, pg_temp.seal(1, 1), '{0, 0, 0, 0}'),
+  ('00000000-0000-0000-0000-000001025e01', 81, 12, pg_temp.seal(2, 1), '{0, 0, 0, 0}');
 insert into public.castle_tax (player_id, paid) values ('00000000-0000-0000-0000-000001025a01', 2000);
 set local session_replication_role = origin;
 
@@ -141,6 +151,16 @@ select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000001
 select throws_ok($$insert into public.castles (player_id, map_seed, save_version, data) values
   ('00000000-0000-0000-0000-000001025c01', 79, 12, pg_temp.castle(5, '{}', 0))$$, 'PT422', 'building_limit',
   'nowy zamek ponad limitem odrzucony');
+
+-- D i E: Kasztelania przez zapis zamku
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000001025d01", "role": "authenticated"}', true);
+select throws_ok($$update public.castles set data = pg_temp.seal(2)
+  where player_id = '00000000-0000-0000-0000-000001025d01'$$, 'PT422', 'building_limit', 'zapis z drugą Kasztelanią odrzucony');
+select set_config('request.jwt.claims', '{"sub": "00000000-0000-0000-0000-000001025e01", "role": "authenticated"}', true);
+select throws_ok($$update public.castles set data = pg_temp.seal(3)
+  where player_id = '00000000-0000-0000-0000-000001025e01'$$, 'PT422', 'building_limit', 'zapis z trzecią odrzucony');
+select lives_ok($$update public.castles set data = pg_temp.seal(1, 1)
+  where player_id = '00000000-0000-0000-0000-000001025e01'$$, 'zapis po rozbiórce nadmiarowej przechodzi');
 reset role;
 
 select * from finish();

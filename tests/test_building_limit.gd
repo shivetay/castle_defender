@@ -102,6 +102,11 @@ func test_one_seal_house_per_castle() -> bool:
 			BuildQueue.Result.ONE_PER_CASTLE, "trzeciej nie postawi")
 	var id: int = copy.kinds.find_key(K.SEAL_HOUSE)
 	assert_eq(queue.order_upgrade(copy, _gold(0), id, 0, research), BuildQueue.Result.OK, "starą ulepszy")
+	for left: int in [1, 0]:
+		assert_true(copy.remove(copy.kinds.find_key(K.SEAL_HOUSE)), "rozbiórka, zostaje %d" % left)
+		var want := BuildQueue.Result.ONE_PER_CASTLE if left == 1 else BuildQueue.Result.OK
+		assert_eq(BuildQueue.new().check_build(copy, _gold(0), copy.spot_near(center, K.SEAL_HOUSE, 30).position, K.SEAL_HOUSE,
+				research), want, "nowa dopiero po rozbiórce obu (zostaje %d)" % left)
 	return true
 
 
@@ -262,6 +267,13 @@ func test_panel_shows_count_of_limit() -> bool:
 	panel.built_kinds = {2: K.TAX_COLLECTOR}
 	assert_true(panel.is_full(K.TAX_COLLECTOR) and not panel.can_place(), "Poborca już stoi: bez Postaw")
 	assert_eq(panel.title_state(), "Limit 1/1", "jedyny na zamek")
+	panel.research = Research.new()
+	panel.research.done["O2"] = true
+	panel.selected = K.SEAL_HOUSE
+	assert_true(panel.can_place(), "pierwsza Kasztelania: Postaw")
+	panel.built_kinds = {3: K.SEAL_HOUSE}
+	assert_true(not panel.can_place(), "Kasztelania już stoi: bez Postaw")
+	assert_eq(panel.title_state(), "Limit 1/1", "Kasztelania: jedna na zamek")
 	panel.free()
 	return true
 
