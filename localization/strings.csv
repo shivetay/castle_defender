@@ -2346,6 +2346,14 @@ Najpierw serwer rozliczy straty ataku,The server must settle attack losses first
 Łączenie kosztuje %d %s,Merging costs %d %s
 Podziel,Split
 Brak oddziału do podziału,No squad to split
+Rozwiąż,Disband
+"Przyciskiem %s odeślesz na zawsze wybrany oddział, bez zwrotu kosztu. Zwalnia to miejsca w armii i żywność. Jednostki w szkoleniu zostają w kolejce.","The %s button sends the selected squad away for good, with no cost returned. This frees army space and food. Units in training stay in the queue."
+Najpierw wybierz oddział do rozwiązania,First pick a squad to disband
+Rozwiązać oddział %s?,Disband squad %s?
+Odejdzie na zawsze: %s (%s).,Leaving for good: %s (%s).
+Koszt szkolenia nie wraca.,The training cost is not returned.
+Jednostki w szkoleniu zostają w kolejce.,Units in training stay in the queue.
+Rozwiązano: %s (−%d),Disbanded: %s (−%d)
 "Podzielono: %s, %d → %d + %d","Split: %s, %d → %d + %d"
 "Przyciskiem %s podzielisz oddział na pół za darmo: wybrany, jeśli ma co najmniej 2 jednostki, a inaczej największy. Nowy oddział zaczyna bez rozkazów obrony.","The %s button splits a squad in half for free: the selected one if it has at least 2 units, otherwise the largest. The new squad starts without defense orders."
 "Oddziały jednej jednostki, które razem mieszczą się w %d miejscach, połączysz przyciskiem %s na ekranie Wojsko, za %d żywności od każdego wchłoniętego oddziału. Garnizon Dworu łączy się tylko z garnizonem.","Squads of one unit that fit together in %d slots can be merged with the %s button on the Army screen, for %d food per absorbed squad. The Manor garrison merges only with the garrison."

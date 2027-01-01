@@ -746,6 +746,7 @@ func _ready() -> void:
 	recruit_panel.train_requested.connect(_on_train_requested)
 	recruit_panel.merge_requested.connect(_on_merge_requested)
 	recruit_panel.split_requested.connect(_on_split_requested)
+	recruit_panel.disband_requested.connect(_on_disband_requested)
 	recruit_panel.garrison_ids = func() -> Array[int]: return defense.garrison_ids()
 	recruit_panel.supplied = func() -> bool: return ArmySupply.active(goods, recruitment, _now_ms())
 	recruit_panel.closed.connect(_on_overlay_closed)
@@ -4819,6 +4820,25 @@ func _on_split_requested(unit: int, squad_id: int) -> void:
 		return
 	hud.message = Lang.t("Podzielono: %s, %d → %d + %d") % [UnitLook.own_short(unit), before, from.count,
 			before - from.count]
+	recruit_panel.select(unit)
+	_save()
+
+
+## Rozwiąż na ekranie Wojsko, po potwierdzeniu w panelu (ADR 0253): jednostki oddziału `squad_id` odchodzą bez zwrotu
+## kosztu (Recruitment.disband). Jak przy Połącz: póki wynik ataku czeka na serwer (PendingFinish, VerifyWait, `held`) albo
+## atak właśnie się zaczyna, nic się nie rozwiązuje, bo te jednostki mogą być w bitwie.
+func _on_disband_requested(unit: int, squad_id: int) -> void:
+	_tick()
+	if not _pending.body.is_empty() or not _verify.entries.is_empty() or _starting or _launching or _bot_waiting:
+		hud.message = Lang.t(Recruitment.MESSAGES[Recruitment.Result.LOSSES_PENDING])
+		return
+	var s := recruitment.squad(squad_id)
+	var gone := s.count if s != null else 0
+	var result := recruitment.disband(squad_id)
+	if result != Recruitment.Result.OK:
+		hud.message = Lang.t(Recruitment.MESSAGES[result])
+		return
+	hud.message = Lang.t("Rozwiązano: %s (−%d)") % [UnitLook.own_short(unit), gone]
 	recruit_panel.select(unit)
 	_save()
 

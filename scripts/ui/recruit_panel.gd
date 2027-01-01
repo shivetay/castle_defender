@@ -14,6 +14,8 @@ extends Node2D
 ## w rozmiarze oddziału, na końcu rzędu stoi Połącz (Recruitment.merge, żywność za każdy wchłonięty oddział;
 ## bez niej przycisk jest przygaszony, a dotknięcie mówi koszt). Obok stoi Podziel (Recruitment.split, #1299, za darmo):
 ## dzieli na pół wybrany oddział, a gdy żaden z co najmniej 2 jednostkami nie jest wybrany, największy oddział tego rodzaju.
+## Przed nimi stoi Rozwiąż (Recruitment.disband, ADR 0253): po potwierdzeniu odsyła na zawsze jednostki wybranego oddziału,
+## bez zwrotu kosztu; bez wybranego oddziału jest przygaszony. Dlatego da się wybrać też pełny oddział.
 ## Przycisk Opis przełącza szczegóły: koszt → opis jednostki → produkcja cywilna (postawieni
 ## wytwórcy: chata drwala, drzewcarz i inni) → zapas zbrojowni (towary do jednostek) → koszt.
 ## Dolne przyciski są mniejsze niż w reszcie HUD-u, a między nimi stoi pasek zapasu zbrojowni:
@@ -24,11 +26,14 @@ signal train_requested(unit: int, squad_id: int)
 signal merge_requested(unit: int)
 ## Dotknięto Podziel: podział oddziału rodzaju `unit`, najpierw `squad_id` (Recruitment.split).
 signal split_requested(unit: int, squad_id: int)
+## Potwierdzono Rozwiąż dla oddziału `squad_id` albo dotknięto go bez wybranego oddziału (Recruitment.NEW_SQUAD).
+signal disband_requested(unit: int, squad_id: int)
 signal closed
 ## Dotknięto licznika armii w tytule (okienko z limitem, InfoText.army).
 signal limit_pressed
 
-enum Target { NONE = -1, CLOSE = 1, TRAIN = 2, INFO = 3, LIMIT = 4, STOCK = 5, MERGE = 6, SPLIT = 7, TILE = 200, SQUAD = 300, ERA = 400 }
+enum Target { NONE = -1, CLOSE = 1, TRAIN = 2, INFO = 3, LIMIT = 4, STOCK = 5, MERGE = 6, SPLIT = 7, DISBAND = 8, CONFIRM = 9, BACK = 10,
+		TILE = 200, SQUAD = 300, ERA = 400 }
 ## Tryb szczegółów pod kafelkami: koszt, opis, produkcja cywilna albo zapas zbrojowni.
 enum DetailMode { COST, INFO, PRODUCTION, STOCK }
 
@@ -69,6 +74,13 @@ const TEXT_IN := 3
 const NEW_SQUAD_LABEL := "Nowy"
 const MERGE_LABEL := "Połącz"
 const SPLIT_LABEL := "Podziel"
+const DISBAND_LABEL := "Rozwiąż"
+const BACK_LABEL := "Wróć"
+## Ekran potwierdzenia Rozwiąż: pytanie, kto odchodzi, skutek i (gdy trwa) szkolenie do tego oddziału.
+const CONFIRM_TITLE := "Rozwiązać oddział %s?"
+const CONFIRM_LINES: Array[String] = ["Odejdzie na zawsze: %s (%s).", "Koszt szkolenia nie wraca."]
+const CONFIRM_TRAINING := "Jednostki w szkoleniu zostają w kolejce."
+const CONFIRM_Y := 60
 ## Dolne przyciski (Koszt/Opis, Szkol, Zamknij): mniejsze niż Hud.BUTTON_SIZE, żeby między nimi
 ## zmieścił się pasek zapasu; wciąż ponad minimum 12×12 px z CLAUDE.md.
 const BUTTON_SIZE := Vector2(40, 12)
@@ -125,6 +137,8 @@ var content_right := 320.0 - Hud.CORNER_INSET
 var hint_target: int = Target.NONE
 
 var _pressed: int = Target.NONE
+## Oddział na ekranie potwierdzenia Rozwiąż albo Recruitment.NEW_SQUAD, gdy ekranu nie ma.
+var _confirm_squad := Recruitment.NEW_SQUAD
 ## Wybrana zakładka epoki w widoku wszystkich jednostek (0 = epoka I); przy otwarciu bieżąca epoka.
 var era_tab := 0
 
@@ -159,6 +173,7 @@ func open_unit(unit: int) -> void:
 func select(unit: int) -> void:
 	selected = unit
 	target_squad = recruitment.default_squad(unit)
+	_confirm_squad = Recruitment.NEW_SQUAD
 
 
 func close() -> void:
@@ -348,9 +363,13 @@ static func requirement_named(items: Array, width: int) -> bool:
 
 
 ## Miejsca w rzędzie wyboru oddziału na całej szerokości treści: pierwsze to Nowy, dalej istniejące
-## oddziały. Z `merge` koniec rzędu zajmuje Połącz (merge_rect), a ze `split` przed nim Podziel (split_rect).
-static func squad_rects(left: float, right: float, count: int, merge: bool = false, split: bool = false) -> Array[Rect2]:
-	if split:
+## oddziały. Z `merge` koniec rzędu zajmuje Połącz (merge_rect), ze `split` przed nim Podziel (split_rect),
+## a z `disband` przed nimi Rozwiąż (disband_rect).
+static func squad_rects(left: float, right: float, count: int, merge: bool = false, split: bool = false,
+		disband: bool = false) -> Array[Rect2]:
+	if disband:
+		right = disband_rect(right, merge, split).position.x - GAP
+	elif split:
 		right = split_rect(right, merge).position.x - GAP
 	elif merge:
 		right = merge_rect(right).position.x - GAP
@@ -369,6 +388,40 @@ static func merge_rect(right: float) -> Rect2:
 ## Przycisk Podziel: na prawym końcu rzędu oddziałów albo, z Połącz (`merge`), tuż przed nim.
 static func split_rect(right: float, merge: bool) -> Rect2:
 	return merge_rect(merge_rect(right).position.x - GAP if merge else right)
+
+
+## Przycisk Rozwiąż: przed Połącz (`merge`) i Podziel (`split`), a bez nich na prawym końcu rzędu oddziałów.
+static func disband_rect(right: float, merge: bool, split: bool) -> Rect2:
+	return merge_rect(split_rect(right, merge).position.x - GAP) if split else split_rect(right, merge)
+
+
+## Przyciski ekranu potwierdzenia, wyśrodkowane pod tekstem: Rozwiąż (lewy) i Wróć (prawy).
+static func confirm_rect(view: Vector2) -> Rect2:
+	return Rect2(Vector2(floorf(view.x / 2.0) - GAP - Hud.BUTTON_SIZE.x, CONFIRM_Y + 5 * PixelFont.LINE), Hud.BUTTON_SIZE)
+
+
+static func back_rect(view: Vector2) -> Rect2:
+	return Rect2(confirm_rect(view).position + Vector2(Hud.BUTTON_SIZE.x + 2 * GAP, 0), Hud.BUTTON_SIZE)
+
+
+## Cel dotyku na ekranie potwierdzenia; reszta ekranu nie reaguje.
+static func confirm_target_at(p: Vector2, view: Vector2) -> int:
+	if confirm_rect(view).has_point(p):
+		return Target.CONFIRM
+	return Target.BACK if back_rect(view).has_point(p) else Target.NONE
+
+
+## Linie ekranu potwierdzenia rozwiązania oddziału `id`.
+static func confirm_texts(r: Recruitment, id: int) -> Array[String]:
+	var s := r.squad(id)
+	if s == null:
+		return [] as Array[String]
+	var out: Array[String] = [Lang.t(CONFIRM_TITLE) % squad_label(r, s.unit, id),
+			Lang.t(CONFIRM_LINES[0]) % [UnitLook.own_short(s.unit), RecruitmentConfig.count_text(s.unit, s.count)],
+			Lang.t(CONFIRM_LINES[1])]
+	if r.pending_for(id) > 0:
+		out.append(Lang.t(CONFIRM_TRAINING))
+	return out
 
 
 ## Linie szczegółów jednostki, już zawinięte do `width` px: [tekst, kolor]. Nazwa i stan dzielą
@@ -738,7 +791,7 @@ static func hint_rect(t: int, view: Vector2, left: float, right: float, count: i
 
 
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, count: int, squad_count: int = 0,
-		eras: int = 0, merge: bool = false, split: bool = false) -> int:
+		eras: int = 0, merge: bool = false, split: bool = false, disband: bool = false) -> int:
 	if close_rect(view, right).has_point(p):
 		return Target.CLOSE
 	var era := Hud.hit(era_rects(right, eras), p) if eras > 0 else -1
@@ -756,7 +809,9 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, coun
 		return Target.MERGE
 	if split and split_rect(right, merge).has_point(p):
 		return Target.SPLIT
-	var sq := Hud.hit(squad_rects(left, right, squad_count, merge, split), p)
+	if disband and disband_rect(right, merge, split).has_point(p):
+		return Target.DISBAND
+	var sq := Hud.hit(squad_rects(left, right, squad_count, merge, split, disband), p)
 	if sq >= 0:
 		return Target.SQUAD + sq
 	var tile := Hud.hit(tile_rects(left, right, count), p)
@@ -828,8 +883,10 @@ func _input(event: InputEvent) -> void:
 	if touch == null:
 		return
 	get_viewport().set_input_as_handled()
-	var t := target_at(touch.position, get_viewport_rect().size, content_left, content_right, units().size(),
-			squad_options(recruitment, selected).size(), era_count(age), can_merge(), can_split())
+	var view := get_viewport_rect().size
+	var t := confirm_target_at(touch.position, view) if _confirm_squad != Recruitment.NEW_SQUAD \
+			else target_at(touch.position, view, content_left, content_right, units().size(),
+			squad_options(recruitment, selected).size(), era_count(age), can_merge(), can_split(), can_disband())
 	if touch.pressed:
 		_pressed = t
 		return
@@ -847,9 +904,7 @@ func _activate(t: int) -> void:
 		if not list.is_empty() and not list.has(selected):
 			select(list[0])
 	elif t >= Target.SQUAD:
-		var sq: int = squad_options(recruitment, selected)[t - Target.SQUAD]
-		if sq == Recruitment.NEW_SQUAD or recruitment.free_in_squad(sq) > 0:
-			target_squad = sq
+		target_squad = squad_options(recruitment, selected)[t - Target.SQUAD]
 	elif t >= Target.TILE:
 		select(units()[t - Target.TILE])
 	elif t == Target.TRAIN:
@@ -864,6 +919,17 @@ func _activate(t: int) -> void:
 		merge_requested.emit(selected)
 	elif t == Target.SPLIT:
 		split_requested.emit(selected, target_squad)
+	elif t == Target.DISBAND:
+		if disband_ready():
+			_confirm_squad = target_squad
+		else:
+			disband_requested.emit(selected, Recruitment.NEW_SQUAD)
+	elif t == Target.CONFIRM:
+		var id := _confirm_squad
+		_confirm_squad = Recruitment.NEW_SQUAD
+		disband_requested.emit(selected, id)
+	elif t == Target.BACK:
+		_confirm_squad = Recruitment.NEW_SQUAD
 	elif t == Target.CLOSE:
 		close()
 
@@ -888,6 +954,17 @@ func can_split() -> bool:
 	return units().has(selected) and not UnitTypes.is_support(selected) and recruitment.can_split(selected, target_squad)
 
 
+## Czy pokazać Rozwiąż: wybrana jednostka jest na liście i ma oddział z wyszkolonymi.
+func can_disband() -> bool:
+	return units().has(selected) and not UnitTypes.is_support(selected) and recruitment.can_disband(selected)
+
+
+## Czy wybrany jest oddział z wyszkolonymi jednostkami, więc Rozwiąż wie, kogo odesłać.
+func disband_ready() -> bool:
+	var s := recruitment.squad(target_squad)
+	return s != null and s.unit == selected and s.count > 0
+
+
 ## Wynik próby szkolenia wybranej jednostki do `target_squad`, bez zmiany stanu. Przycisk Szkol
 ## gaśnie przy każdej przeszkodzie: pełna armia, kolejka albo oddział, brak surowców lub towarów.
 func train_check() -> Recruitment.Result:
@@ -901,6 +978,9 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	PixelUi.screen_backdrop(self, Rect2(0, Hud.BAR_H, view.x, view.y - 2 * Hud.BAR_H))
+	if _confirm_squad != Recruitment.NEW_SQUAD:
+		_draw_confirm(view)
+		return
 	var full := limit_warning(recruitment, grid, research)
 	PixelFont.draw_text(self, Vector2(content_left, TITLE_Y), title_text(recruitment, grid, research),
 			Palette.ACCENT if full else Palette.INK)
@@ -933,6 +1013,16 @@ func _draw() -> void:
 	var hint := hint_rect(hint_target, view, content_left, content_right, list.size())
 	if hint.has_area():
 		TutorialHints.draw_frame(self, hint, Time.get_ticks_msec())
+
+
+## Potwierdzenie Rozwiąż: pytanie, skutki i przyciski Rozwiąż oraz Wróć.
+func _draw_confirm(view: Vector2) -> void:
+	var texts := confirm_texts(recruitment, _confirm_squad)
+	for i in texts.size():
+		PixelFont.draw_centered(self, Rect2(0, CONFIRM_Y + i * PixelFont.LINE, view.x, PixelFont.LINE), texts[i],
+				Palette.INK if i == 0 else Palette.THATCH[2])
+	Hud.paint_button(self, confirm_rect(view), Lang.t(DISBAND_LABEL), _pressed == Target.CONFIRM, false)
+	Hud.paint_button(self, back_rect(view), Lang.t(BACK_LABEL), _pressed == Target.BACK, false)
 
 
 ## Napis pustej listy, łamany na szerokość ekranu.
@@ -1068,7 +1158,7 @@ static func resource_items(cost: Array[int], amounts: Array[int]) -> Array:
 	return out
 
 
-## Rząd wyboru oddziału: Nowy i oddziały wybranej jednostki; pełne są przygaszone.
+## Rząd wyboru oddziału: Nowy i oddziały wybranej jednostki; pełne, poza wybranym, są przygaszone.
 func _draw_squads() -> void:
 	if UnitTypes.is_support(selected):
 		PixelFont.draw_text(self, Vector2(content_left + TEXT_IN, SQUAD_Y + 2), support_text(recruitment, selected), Palette.THATCH[2])
@@ -1076,12 +1166,13 @@ func _draw_squads() -> void:
 	var options := squad_options(recruitment, selected)
 	var merge := can_merge()
 	var split := can_split()
-	var rects := squad_rects(content_left, content_right, options.size(), merge, split)
+	var disband := can_disband()
+	var rects := squad_rects(content_left, content_right, options.size(), merge, split, disband)
 	for i in rects.size():
 		var sq := options[i]
 		var full := sq != Recruitment.NEW_SQUAD and recruitment.free_in_squad(sq) <= 0
 		PixelUi.framed_button(self, rects[i], squad_label(recruitment, selected, sq), PixelUi.theme_age,
-				sq == target_squad or _pressed == Target.SQUAD + i, full)
+				sq == target_squad or _pressed == Target.SQUAD + i, full and sq != target_squad)
 	if merge:
 		var afford := economy.can_afford(recruitment.merge_cost(selected, garrison()))
 		PixelUi.framed_button(self, merge_rect(content_right), Lang.t(MERGE_LABEL), PixelUi.theme_age,
@@ -1089,3 +1180,6 @@ func _draw_squads() -> void:
 	if split:
 		PixelUi.framed_button(self, split_rect(content_right, merge), Lang.t(SPLIT_LABEL), PixelUi.theme_age,
 				_pressed == Target.SPLIT, false)
+	if disband:
+		PixelUi.framed_button(self, disband_rect(content_right, merge, split), Lang.t(DISBAND_LABEL), PixelUi.theme_age,
+				_pressed == Target.DISBAND, not disband_ready())
