@@ -10,7 +10,7 @@ extends Node2D
 ## przygaszona. Na końcu stoją przygaszone jednostki z bieżącej epoki, którym brakuje widocznej
 ## w drzewku technologii albo budynku (#503): stan w szczegółach mówi, co zbadać lub postawić. Dotknięcie kafelka pokazuje szczegóły: koszt z utrzymaniem, brakujące towary
 ## z budynkiem, który je robi, szkolenie, a w ostatnim rzędzie wybór oddziału: Nowy albo istniejący
-## oddział tego rodzaju z zajętymi miejscami (pełne są przygaszone). Gdy oddziały tego rodzaju razem mieszczą się
+## oddział tego rodzaju z zajętymi miejscami (pełne, poza wybranym, są przygaszone). Gdy oddziały tego rodzaju razem mieszczą się
 ## w rozmiarze oddziału, na końcu rzędu stoi Połącz (Recruitment.merge, żywność za każdy wchłonięty oddział;
 ## bez niej przycisk jest przygaszony, a dotknięcie mówi koszt). Obok stoi Podziel (Recruitment.split, #1299, za darmo):
 ## dzieli na pół wybrany oddział, a gdy żaden z co najmniej 2 jednostkami nie jest wybrany, największy oddział tego rodzaju.

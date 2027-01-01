@@ -139,6 +139,57 @@ end;
 $$;
 revoke all on function private.train_plan(jsonb, jsonb) from public, anon, authenticated;
 
+-- Utrzymanie na godzinę wszystkich jednostek rozwiązanych od początku zamku.
+create function private.upkeep_disbanded(p_castle jsonb)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(sum(n * private.unit_upkeep((i - 1)::integer)), 0)::bigint
+  from unnest(private.army_with_disbanded(array_fill(0::bigint, array[private.unit_count()]), p_castle))
+    with ordinality as a(n, i)
+$$;
+revoke all on function private.upkeep_disbanded(jsonb) from public, anon, authenticated;
+
+-- Jak w `20261124180000_economy_growth.sql`, bez rozwiązanych: już nie jedzą, a `army_paid` liczy je na zawsze.
+create or replace function private.upkeep_all(p_castle jsonb)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(sum(n * private.unit_upkeep((i - 1)::integer)), 0)::bigint - private.upkeep_disbanded(p_castle)
+  from unnest(private.army_paid(p_castle)) with ordinality as a(n, i)
+$$;
+
+-- Jak w `20270610100000_drummer.sql`, a rozwiązani od poprzedniego zapisu mogli do tej chwili jeść.
+create or replace function private.consumption_max(p_old jsonb, p_new jsonb)
+returns bigint[]
+language sql
+stable
+set search_path = ''
+as $$
+  with b as (select * from private.buildings_max(p_old, p_new)),
+  rec as (
+    select (e ->> 0)::bigint as kind, (e ->> 1)::integer as min_level, (e ->> 2)::bigint as cph, e -> 3 as ins
+    from jsonb_array_elements('[[9, 1, 3, {"0": 3, "1": 1}], [9, 1, 3, {"0": 2, "1": 1}], [9, 1, 2, {"0": 2, "1": 2}], [9, 1, 2, {"0": 5, "1": 1}], [11, 1, 2, {"0": 3}], [11, 3, 1, {"0": 4}], [12, 1, 3, {"0": 1}], [8, 1, 2, {"0": 1}], [8, 1, 2, {"0": 2}], [13, 1, 2, {"0": 1}], [14, 1, 3, {"0": 4}], [17, 1, 1, {"2": 10}], [34, 1, 2, {"0": 3}], [35, 1, 1, {"1": 2}], [36, 1, 1, {"0": 1}], [36, 1, 1, {"0": 3}], [38, 1, 1, {"0": 2}], [12, 11, 3, {"0": 1}], [12, 11, 3, {"0": 1}], [43, 1, 1, {"0": 1}], [36, 16, 1, {"0": 1}], [36, 16, 1, {"0": 4}], [12, 16, 3, {"0": 1}], [62, 1, 2, {"0": 1, "2": 2}], [36, 16, 1, {"0": 1}], [36, 21, 1, {"0": 4}], [43, 21, 1, {"0": 1}], [43, 21, 1, {"0": 1}], [57, 1, 1, {"2": 2}], [43, 26, 1, {"0": 1}], [43, 21, 1, {"0": 1}], [13, 26, 2, {"0": 2}]]'::jsonb) e
+    -- dawny przepis prochu: 1 kamień na cykl
+    union all
+    select 44, 1, 1, '{"1": 1}'::jsonb where private.old_powder_recipe_ok()
+  )
+  select array(
+    select coalesce((select sum(m.top) from (
+          select max(rec.cph * (array[100, 150, 200, 275, 350, 425, 500, 575, 650, 750, 850, 950, 1050, 1150, 1250, 1350, 1450, 1550, 1650, 1750, 1850, 1950, 2050, 2150, 2250, 2350, 2450, 2550, 2650, 2750])[b.level] / 100
+            * private.focus_lines(rec.kind, b.level) * (rec.ins ->> r::text)::bigint) as top
+          from rec join b on b.kind = rec.kind and b.level >= rec.min_level
+          where rec.ins ? r::text
+          group by b.id) m), 0)
+      + case when r = 2 then greatest(private.upkeep_all(p_old), private.upkeep_all(p_new)
+          + greatest(private.upkeep_disbanded(p_new) - private.upkeep_disbanded(p_old), 0)) else 0 end
+    from generate_series(0, 3) r order by r)::bigint[]
+$$;
+
 -- Licznik nie maleje w zapisach gracza: mniejszy, zły albo brakujący (starsza gra na drugim telefonie) wraca do wartości
 -- z poprzedniego zapisu, bez odmowy. Nazwa stawia wyzwalacz przed `castles_army_losses` i `castles_check_army`.
 create function private.keep_castle_disbanded()

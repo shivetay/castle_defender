@@ -78,7 +78,7 @@ func test_counter_survives_save_and_reaches_server() -> bool:
 	var back := Recruitment.new()
 	back.load_data(json, _grid(), 0)
 	assert_eq(back.disbanded, {U.SHIELDBEARER: 7}, "licznik po wczytaniu")
-	back.load_data({"disbanded": {"-1": 3, "x": 2, "9999": 1, "0": "5", "1": -4}}, _grid(), 0)
+	back.load_data({"disbanded": {"-1": 3, "x": 2, "9999": 1, "0": "5", "1": -4, str(U.MEDIC_TENT): 2}}, _grid(), 0)
 	assert_eq(back.disbanded, {}, "złe wpisy pominięte")
 	back.load_data({"disbanded": "x"}, _grid(), 0)
 	assert_eq(back.disbanded, {}, "zły kształt pominięty")

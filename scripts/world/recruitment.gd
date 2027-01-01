@@ -1009,7 +1009,7 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 		for key: Variant in gone:
 			var unit := int(str(key)) if str(key).is_valid_int() else -1
 			var n := clampi(int(gone[key]), 0, DISBANDED_MAX) if gone[key] is float or gone[key] is int else 0
-			if unit >= 0 and unit < UnitTypes.count() and n > 0:
+			if unit >= 0 and unit < UnitTypes.count() and not UnitTypes.is_support(unit) and n > 0:
 				disbanded[unit] = n
 	supplied_until_ms = clampi(int(d.get("supplied_until_ms", 0)), 0, now_ms + ArmySupply.DAY_MS)
 	_next_squad = 1

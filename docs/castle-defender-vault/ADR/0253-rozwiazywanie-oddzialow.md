@@ -20,6 +20,7 @@ takie same jednostki przed następnym zapisem, serwer zobaczyłby spadek surowc�
 4. **Blokada:** póki serwer nie rozliczył strat ataku albo atak się zaczyna, nic się nie rozwiązuje, jak przy Połącz.
 5. **Serwer:** zapis ma licznik `recruitment.disbanded` (rodzaj → liczba od początku zamku). Serwer dolicza go do armii
    w starym i nowym zapisie, gdy liczy szkolenie. Licznik nie maleje: mniejszy albo brakujący serwer zastępuje poprzednim.
+   Do zużycia żywności liczą się tylko rozwiązani od poprzedniego zapisu, bo do tej chwili mogli jeść.
 
 ## Rozważane opcje
 

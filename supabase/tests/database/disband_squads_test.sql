@@ -5,7 +5,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(13);
+select plan(18);
 
 insert into auth.users (id) values ('00000000-0000-0000-0000-0000000253a1');
 update public.players set attack_rating = 25310, defense_rating = 25310, age = 0 where id = '00000000-0000-0000-0000-0000000253a1';
@@ -47,6 +47,16 @@ select is(private.army_with_disbanded(private.army_owned('{}'), '{"recruitment":
 select ok(not has_function_privilege('authenticated', 'private.army_with_disbanded(bigint[], jsonb)', 'execute'),
   'gracz nie wywoła army_with_disbanded');
 
+-- ---- utrzymanie: rozwiązani jedzą najwyżej do zapisu, w którym odeszli ----
+select is(private.upkeep_all(pg_temp.castle(0, '[[1, 0, 10]]', 0, 0, '{"0": 500}')),
+  private.upkeep_all(pg_temp.castle(0, '[[1, 0, 10]]', 0, 0)), 'utrzymanie armii nie liczy rozwiązanych');
+select is(private.consumption_max(pg_temp.castle(0, '[]', 0, 0, '{"0": 500}'), pg_temp.castle(0, '[]', 0, 0, '{"0": 500}')),
+  private.consumption_max(pg_temp.castle(0, '[]', 0, 0), pg_temp.castle(0, '[]', 0, 0)),
+  'dawno rozwiązani nie podnoszą zużycia żywności');
+select is(private.consumption_max(pg_temp.castle(0, '[]', 0, 0), pg_temp.castle(0, '[]', 0, 0, '{"0": 10}')),
+  private.consumption_max(pg_temp.castle(0, '[]', 0, 0), pg_temp.castle(0, '[[1, 0, 10]]', 0, 0)),
+  'wyszkoleni i rozwiązani między zapisami mogli jeść');
+
 -- ---- zapis zamku: 20 toporników rozwiązanych i 20 nowych zleconych (260 żywności, 20 sztuk towaru) ----
 insert into public.castles (player_id, map_seed, save_version, data)
 values ('00000000-0000-0000-0000-0000000253a1', 2531, 12, pg_temp.castle(900, '[[1, 0, 10], [2, 0, 10]]', 0, 20));
@@ -58,6 +68,10 @@ select throws_ok($$select pg_temp.push(640, '[[4, 0, 10], [5, 0, 10]]', 0, 0, '{
   'PT422', 'train_too_fast', 'nowi w miejsce rozwiązanych bez czasu szkolenia odrzuceni');
 select throws_ok($$select pg_temp.push(900, '[[4, 0, 0], [5, 0, 0]]', 20, 0, '{"0": 20}')$$,
   'PT422', 'economy_too_fast', 'nowi w miejsce rozwiązanych bez zapłaty odrzuceni');
+select throws_ok($$select pg_temp.push(640, '[[4, 0, 0], [5, 0, 0]]', 20, 20, '{"0": 20}')$$,
+  'PT422', 'unit_no_goods', 'nowi w miejsce rozwiązanych bez towarów odrzuceni');
+select throws_ok($$select pg_temp.push(900, '[[1, 0, 10], [2, 0, 10]]', 0, 20, '{"0": 20}')$$,
+  'PT422', 'train_too_fast', 'sam zawyżony licznik liczy się jak szkolenie');
 select lives_ok($$select pg_temp.push(640, '[[4, 0, 0], [5, 0, 0]]', 20, 0, '{"0": 20}')$$,
   'rozwiązanie i nowe zlecenia w jednym zapisie przechodzą');
 
