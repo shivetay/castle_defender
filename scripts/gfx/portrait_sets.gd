@@ -8,6 +8,7 @@ extends RefCounted
 ## Id 46..48 to zestawy władców testerów (#1390, ADR 0247, TesterLooks): tarcza z miedzi i stali ze świecącym rdzeniem.
 ## Id 49 i 50 to zestawy władców pustyni (#1406, ADR 0250, DesertLooks): okrągła i ośmiokątna tarcza z gwiazdą.
 ## Id 51 i 52 to zestawy krzyżowców (#1428, ADR 0252, CrusaderLooks): biała tarcza z rozszerzanym krzyżem.
+## Id 53 i 54 to zestawy władców Japonii (#1452, ADR 0254, JapanLooks): rozłożony wachlarz i osłona karku z lameli.
 ## Inne id (przyszłe) i -1 rysują się jak bez zestawu: tarcza PixelUi.crest w kolorach epoki i zwykły portret.
 ## Tarcza ma obrys SHADOW i listwę materiału epoki (PixelUi.frame_ramp), pole w kolorach ligi (Palette.LEAGUES
 ## i LEAGUE_SHADES). Ramka zastępuje złoty pierścień portretu tonami ligi, z sękami, blokami, nitami, rombami
@@ -43,11 +44,14 @@ const TESTER_FIRST := PAID_FIRST + PaidBanners.COUNT
 const DESERT_FIRST := TESTER_FIRST + TesterLooks.COUNT
 ## Zestawy krzyżowców: id CRUSADER_FIRST + pozycja w Rulers.CRUSADERS, też razem z władcą.
 const CRUSADER_FIRST := DESERT_FIRST + DesertLooks.COUNT
+## Zestawy władców Japonii: id JAPAN_FIRST + pozycja w Rulers.JAPAN, też razem z władcą.
+const JAPAN_FIRST := CRUSADER_FIRST + CrusaderLooks.COUNT
 ## Zestawy władców na jeden zamek w kolejności Rulers.CASTLE_RULERS.
 const RULER: Array[int] = [VIKING_FIRST, VIKING_FIRST + 1, MIESZKO_SET, JAN_SET, TESTER_FIRST, TESTER_FIRST + 1,
-		TESTER_FIRST + 2, DESERT_FIRST, DESERT_FIRST + 1, CRUSADER_FIRST, CRUSADER_FIRST + 1]
+		TESTER_FIRST + 2, DESERT_FIRST, DESERT_FIRST + 1, CRUSADER_FIRST, CRUSADER_FIRST + 1,
+		JAPAN_FIRST, JAPAN_FIRST + 1]
 ## Ile zestawów umie narysować klient.
-const TOTAL := CRUSADER_FIRST + CrusaderLooks.COUNT
+const TOTAL := JAPAN_FIRST + JapanLooks.COUNT
 ## Ramka z plecionki: liczba odcinków pierścienia (trzy tony na zmianę).
 const BRAID := 24
 ## Klinów na okrągłej tarczy i nitów na jej obręczy.
@@ -101,7 +105,12 @@ static func is_desert(set_id: int) -> bool:
 
 ## Czy `set_id` to zestaw krzyżowca (CrusaderLooks).
 static func is_crusader(set_id: int) -> bool:
-	return set_id >= CRUSADER_FIRST and set_id < TOTAL
+	return set_id >= CRUSADER_FIRST and set_id < JAPAN_FIRST
+
+
+## Czy `set_id` to zestaw władcy Japonii (JapanLooks).
+static func is_japan(set_id: int) -> bool:
+	return set_id >= JAPAN_FIRST and set_id < TOTAL
 
 
 ## Czy `set_id` przychodzi tylko z władcą na jeden zamek, więc nie jest towarem.
@@ -129,6 +138,8 @@ static func colors(set_id: int) -> Array[Color]:
 		return DesertLooks.colors(set_id - DESERT_FIRST)
 	if is_crusader(set_id):
 		return CrusaderLooks.colors(set_id - CRUSADER_FIRST)
+	if is_japan(set_id):
+		return JapanLooks.colors(set_id - JAPAN_FIRST)
 	if set_id == VIKING_FIRST:
 		return [Palette.ACCENT, Palette.SHADOW]
 	if is_viking(set_id):
@@ -176,6 +187,8 @@ static func inside(set_id: int, x: int, y: int, w: int, h: int) -> bool:
 		return DesertLooks.inside(set_id - DESERT_FIRST, x, y, w, h)
 	if is_crusader(set_id):
 		return CrusaderLooks.inside(x, y, w, h)
+	if is_japan(set_id):
+		return JapanLooks.inside(set_id - JAPAN_FIRST, x, y, w, h)
 	var fx := (x + 0.5) / w * 2.0 - 1.0
 	var fy := (y + 0.5) / h
 	var ax := absf(fx)
@@ -241,6 +254,8 @@ static func shield_image(set_id: int, size: Vector2i, age: int) -> Image:
 		return DesertLooks.shield(set_id - DESERT_FIRST, size)
 	if is_crusader(set_id):
 		return CrusaderLooks.shield(set_id - CRUSADER_FIRST, size)
+	if is_japan(set_id):
+		return JapanLooks.shield(set_id - JAPAN_FIRST, size)
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	var c := PixelUi.frame_ramp(age)
 	for y in size.y:
@@ -412,6 +427,9 @@ static func frame(img: Image, set_id: int) -> void:
 		return
 	if is_crusader(set_id):
 		CrusaderLooks.frame(img)
+		return
+	if is_japan(set_id):
+		JapanLooks.frame(img, set_id - JAPAN_FIRST)
 		return
 	if comes_with_ruler(set_id):
 		_braid_frame(img, set_id)

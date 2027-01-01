@@ -100,7 +100,8 @@ const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każd
 const SCOUT_TARGET_TEXT := "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować."
 ## Zasięg zwiadu z poziomu budynku i jeden budynek zwiadu na zamek (#392): liczby z ScoutConfig.
 const SCOUT_RANGE_TEXT := "Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu."
-const ONE_SCOUT_BUILDING_TEXT := "W zamku stoi tylko jeden taki budynek."
+## Jedyny na zamek budynek, którego opis tego nie mówi: budynki zwiadu (#392) i Kasztelania.
+const ONE_BUILDING_TEXT := "W zamku stoi tylko jeden taki budynek."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
 const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku."
 ## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
@@ -187,6 +188,8 @@ static func entries(section: int, vikings: Array[String] = [], sold: Array[Strin
 				out.append(desert_entry(vikings))
 			if vikings.any(Rulers.is_crusader):
 				out.append(crusader_entry(vikings))
+			if vikings.any(Rulers.is_japan):
+				out.append(japan_entry(vikings))
 			return out
 		Section.GOODS:
 			return good_entries()
@@ -511,8 +514,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(VOUCHER_AD_TEXT))
 		out.append(Lang.t(SCOUT_TARGET_TEXT))
 		out.append(Lang.t(SCOUT_RANGE_TEXT) % [ScoutConfig.LEVEL_PERCENT, ScoutConfig.MAX_PERCENT])
-	if kind == BuildingTypes.Kind.SCOUT_HOUSE or kind == BuildingTypes.Kind.SIGNAL_TOWER:
-		out.append(Lang.t(ONE_SCOUT_BUILDING_TEXT))
+	if kind == BuildingTypes.Kind.SCOUT_HOUSE or kind == BuildingTypes.Kind.SIGNAL_TOWER or kind == BuildingTypes.Kind.SEAL_HOUSE:
+		out.append(Lang.t(ONE_BUILDING_TEXT))
 	if kind == BuildingTypes.Kind.DECOY_TOWER:
 		out.append(Lang.t(DECOY_TOWER_TEXT))
 		out.append(Lang.t(DECOY_TRAPS_TEXT) % [DefensePlan.DECOY_TRAPS_PER_TOWER, BuildConfig.DECOY_LIMIT])
@@ -1327,6 +1330,33 @@ static func crusader_entry(owned: Array[String]) -> Entry:
 	if owned.has(Rulers.JUNGINGEN):
 		e.body.append(Lang.t("Mocniejsze mury von Jungingena to wał, ostrokół albo mur, Pomost i brama. Działa to także w Oblężeniu."))
 	e.body.append(Lang.t("Z de Molayem dostajesz białą tarczę z czerwonym krzyżem i czarno-białe chorągwie, a z von Jungingenem białą tarczę z czarnym krzyżem i skrzyżowane buławy."))
+	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
+			% Lang.t(RulerLookPanel.TITLE))
+	return e
+
+
+## Władcy Japonii (#1452, ADR 0254): zasady wyboru, wiśnie (#1453), perki (#1454) i nazwy jednostek (#1455) posiadanych
+## (`owned`), zamek (#1456) oraz dekoracje.
+static func japan_entry(owned: Array[String]) -> Entry:
+	var e := Entry.new(Lang.t("Władcy Japonii"), -1)
+	e.body.append(Lang.t("Nobunagę i Ieyasu wybierasz tylko do nowego zamku, po „Zacznij od nowa”."))
+	e.body.append(Lang.t("Wybrany rządzi do końca tego zamku i nie zużywa wyboru władcy na sezon."))
+	e.body.append(Lang.t("Ich zamek stoi na zielonym terenie z kwitnącymi wiśniami, także u rywala na mapie ataku. To tylko wygląd."))
+	for id in Rulers.JAPAN:
+		if owned.has(id):
+			e.body.append("%s: %s." % [Rulers.ruler_name(id), Rulers.perk_text(id)])
+			e.body.append(Lang.t("Cztery jednostki mają u niego własną nazwę i ikonę, a statystyki i koszty jak zwykle:"))
+			for unit: int in UnitLook.names_of(id):
+				e.body.append(UnitLook.both_names(unit, id))
+	e.body.append(Lang.t("Zamek Nobunagi jest do epoki III drewniany, pod strzechą, a Ieyasu od epoki IV biały, z piętrowymi dachami. Jeden budynek ma własną nazwę:"))
+	for kind: int in BuildingLook.JAPAN_NAMES:
+		e.body.append(BuildingLook.both_names(kind, Rulers.NOBUNAGA))
+	e.body.append(Lang.t("Rozmiary, koszty i działanie budynków są takie jak zwykle."))
+	if owned.has(Rulers.NOBUNAGA):
+		e.body.append(Lang.t("Premię Nobunagi ma cała jego klasa strzelecka, gdy broni zamku. Słabsza konnica to każda w siodle. Dragon, który zsiadł z konia, bije jak zwykle."))
+	if owned.has(Rulers.IEYASU):
+		e.body.append(Lang.t("Ieyasu osłabia morale załogi zamku, który atakuje, na start bitwy. Ze Starostą w obronie oba minusy się sumują."))
+	e.body.append(Lang.t("Z Nobunagą dostajesz tarczę z wachlarzem i skrzyżowane wachlarze, a z Ieyasu tarczę z lameli i skrzyżowane katany."))
 	e.body.append(Lang.t("Nic nie zakłada się samo. Dekoracje zakładasz na ekranie %s, także przy innym władcy.")
 			% Lang.t(RulerLookPanel.TITLE))
 	return e

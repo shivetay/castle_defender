@@ -16,8 +16,8 @@ func _state(extra: Dictionary = {}) -> RulerNet.State:
 func test_ids_match_server() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	var edge := FileAccess.get_file_as_string(EDGE)
-	assert_eq(Rulers.CASTLE_RULERS.slice(9), Rulers.CRUSADERS, "na końcu katalogu")
-	assert_true(sql.contains("array['%s']" % "', '".join(Rulers.CASTLE_RULERS)), "kolejność w migracji")
+	assert_eq(Rulers.CASTLE_RULERS.slice(9, 11), Rulers.CRUSADERS, "po władcach pustyni")
+	assert_true(sql.contains("array['%s']" % "', '".join(Rulers.CASTLE_RULERS.slice(0, 11))), "kolejność w migracji")
 	for id in Rulers.CRUSADERS:
 		var at := Rulers.CASTLE_RULERS.find(id)
 		assert_true(sql.contains("('ruler', %d, 'Władcy', 'Krzyżowcy', '%s'" % [at, Rulers.NAMES[id]]), "%s: katalog" % id)

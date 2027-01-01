@@ -16,12 +16,15 @@ Tekstury generuj raz i cache’uj (`ImageTexture`); nie rysuj przez `set_pixel` 
 | `viking_building_art.gd` | Budynki zamku wikinga (ADR 0192): w epokach I–III długie domy i dachy (#1215), w IV–VI akcenty na zwykłych budynkach (#1216), tarcze na murach; ten sam układ ma Mieszko I (#1355); styl bierze `BuildingTextures.styled(ruler)` |
 | `desert_building_art.gd` | Budynki Saladyna i Al-Mansura (#1410, ADR 0250): płaskie dachy domów, zamiana kolorów gotowego obrazu na pustynne (`paint`), Kasba, Donżon i brama w epokach władcy (I–III, IV–VI) oraz Dom mądrości w każdej |
 | `crusader_building_art.gd` | Budynki de Molaya i von Jungingena (#1432, ADR 0252): Komandoria, Donżon, brama i Kaplica w epokach władcy (I–III, IV–VI); kolory pustyni daje `DesertBuildingArt.paint` |
+| `japan_building_art.gd` | Budynki Nobunagi i Ieyasu (#1456, ADR 0254): Goten, Donżon, brama i Kaplica w epokach władcy (I–III, IV–VI), kolory dachów reszty domów w tych epokach i proporce |
+| `japan_looks.gd` | Portrety, tarcze i ozdoby Nobunagi i Ieyasu (#1452, ADR 0254) |
 | `polish_building_art.gd` | Własne rysunki Dworu i Kapliczki polskich władców (ADR 0238): Mieszka I w epokach I–III (#1355, Palatium) i Jana III w IV–VI (#1356, Pałac) |
 | `age_iv_building_art.gd` | Budowle epoki IV z własnym rysunkiem na każdym poziomie 16–20: Rusznikarnia (#620, od ADR 0071 z hakownicami pod łupkiem), Prochownia (#616, kamienna komora z beczkami i znakiem ostrzegawczym), Saletrzarnia (#643, warzelnia z pryzmami ziemi i kotłem) |
 | `age_v_building_art.gd` | Budowle epoki V z własnym rysunkiem na każdym poziomie 21–25: Kurtyna ziemna z okładziną (#958, mur od poziomu 21, wał 6 px z darnią i ceglaną okładziną, ADR 0129) |
 | `building_textures.gd` | Cache tekstur budynków, `warm_up()` |
 | `terrain_renderer.gd` | Tekstura terenu z mapy w rampach `Palette.TERRAIN` (#667, ADR 0068): kafelki bazowe przez `blit_rect`, piksele liczone tylko na zboczach, brzegach, mostach i ozdobach; nawierzchnia dróg i most według epoki zamku (`render(map, age)`, ADR 0069: ziemia, żwir, bruk, płyty); `build_grid` to osobna warstwa krzyżyków siatki budowy (tylko w trybie budowy) |
 | `desert_terrain.gd` | Pustynia w zamku władców pustyni (#1407, ADR 0250) i krzyżowców (#1429, ADR 0252): zamienia gotowy zielony teren na piasek z oazą, palmami i krzewami z ramp `Palette.DESERT_*`; tylko czyta mapę |
+| `cherry_terrain.gd` | Kwitnące wiśnie w zamku władców Japonii (#1453, ADR 0254): zamiast części krzaków i kęp trawy; tylko czyta mapę, zimą ich nie ma |
 | `portrait_art.gd` | Portret władcy w okręgu do HUD-u (#228) |
 | `castle_view.gd` | Widok zamku na mapie; okap przybudówki dochodzi do lica muru (`_add_eaves`, #830) |
 | `ambient_view.gd` | Dym, błyski wody w kolorach `TERRAIN_WATER` (niska częstotliwość) |

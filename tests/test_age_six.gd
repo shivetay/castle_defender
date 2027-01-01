@@ -236,7 +236,7 @@ func test_server_tables_match_game() -> bool:
 	}
 	for label: String in tables:
 		assert_true(sql.contains("(array%s)[" % str(tables[label])), "%s w funkcji" % label)
-	var gold_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270714100000_small_gold_costs.sql")
+	var gold_sql := FileAccess.get_file_as_string("res://supabase/migrations/20270716100000_small_gold_costs.sql")
 	assert_true(gold_sql.contains("MANOR_COST = %s" % str(BuildConfig.MANOR_COST)), "koszt Dworu w komentarzu (ADR 0255)")
 	return true
 

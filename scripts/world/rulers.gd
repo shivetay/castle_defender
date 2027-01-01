@@ -21,6 +21,8 @@ extends RefCounted
 ## jest w DesertLooks. Perki (#1408) działają w bitwie, a serwer tylko podaje władców obu stron.
 ## Krzyżowcy de Molay i von Jungingen (#1427, ADR 0252): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
 ## jest w CrusaderLooks. Perki (#1430) działają w bitwie, a serwer tylko podaje władców obu stron.
+## Władcy Japonii Nobunaga i Ieyasu (#1451, ADR 0254): wybór i cofnięcie jak u wikingów, z ostrokołem. Wygląd
+## jest w JapanLooks. Perki (#1454) działają w bitwie, a serwer tylko podaje władców obu stron.
 
 ## Identyfikator domyślnego władcy w profilu gracza.
 const DEFAULT := "kasztelan"
@@ -56,9 +58,14 @@ const JUNGINGEN := "jungingen"
 ## Krzyżowcy w kolejności z katalogu.
 const CRUSADERS: Array[String] = [MOLAY, JUNGINGEN]
 
+const NOBUNAGA := "nobunaga"
+const IEYASU := "ieyasu"
+## Władcy Japonii w kolejności z katalogu.
+const JAPAN: Array[String] = [NOBUNAGA, IEYASU]
+
 ## Władcy ze stylem na jeden zamek w kolejności z katalogu (jak `private.castle_ruler_ids` na serwerze).
 const CASTLE_RULERS: Array[String] = [JARL, KONUNG, MIESZKO, JAN, STRAZNIK, ZEGARMISTRZ, ALCHEMIK, SALADYN, MANSUR,
-		MOLAY, JUNGINGEN]
+		MOLAY, JUNGINGEN, NOBUNAGA, IEYASU]
 
 ## Nazwy władców w UI.
 const NAMES := {
@@ -78,6 +85,8 @@ const NAMES := {
 	MANSUR: "Al-Mansur",
 	MOLAY: "de Molay",
 	JUNGINGEN: "von Jungingen",
+	NOBUNAGA: "Nobunaga",
+	IEYASU: "Ieyasu",
 }
 
 ## Perk wrodzony władcy (#308): plus i minus jedną linią albo pusty napis. Domyślny władca nie ma żadnego.
@@ -98,6 +107,8 @@ const INNATE := {
 	MANSUR: "Strzelcy ataku biją +10%, konnica bije -10%",
 	MOLAY: "Konnica ataku bije +10%, strzelcy biją -10%",
 	JUNGINGEN: "Mury i brama +10%, lekka bije -10%",
+	NOBUNAGA: "Strzelcy obrony biją +10%, konnica bije -10%",
+	IEYASU: "Morale załogi wroga -10, lekka bije -10%",
 }
 
 ## Wojewoda: czas szkolenia jednostek (bez generałów) w procentach i utrzymanie armii w procentach, w górę.
@@ -144,6 +155,14 @@ const MOLAY_RANGED_PERCENT := 90
 ## własnej lekkiej piechoty w procentach, w ataku i w obronie.
 const JUNGINGEN_WALL_HP_PERCENT := 110
 const JUNGINGEN_LIGHT_PERCENT := 90
+## Nobunaga, „Nagashino” (#1454, ADR 0254, TYMCZASOWE): obrażenia własnej klasy strzeleckiej w obronie i własnej konnicy
+## w siodle w procentach, konnicy w ataku i w obronie.
+const NOBUNAGA_RANGED_PERCENT := 110
+const NOBUNAGA_CAVALRY_PERCENT := 90
+## Ieyasu, „Sekigahara” (#1454, TYMCZASOWE): morale załogi atakowanego zamku na start bitwy i obrażenia własnej lekkiej
+## piechoty w procentach, w ataku i w obronie.
+const IEYASU_GARRISON_MORALE := -10
+const IEYASU_LIGHT_PERCENT := 90
 ## Władcy testerów (#1390): czas budowy Strażnika, czas badań Zegarmistrza i czas szkolenia u obu w procentach.
 const STRAZNIK_BUILD_PERCENT := 95
 const ZEGARMISTRZ_RESEARCH_PERCENT := 95
@@ -194,23 +213,32 @@ static func is_crusader(id: String) -> bool:
 	return CRUSADERS.has(id)
 
 
+static func is_japan(id: String) -> bool:
+	return JAPAN.has(id)
+
+
 ## Czy zamek władcy stoi na pustyni (#1407, #1429): u władców pustyni i u krzyżowców. Styl arabski
 ## budynków (Kasba, Dom mądrości, płaskie dachy) zależy od is_desert.
 static func has_desert(id: String) -> bool:
 	return is_desert(id) or is_crusader(id)
 
 
+## Czy na zielonym terenie zamku władcy kwitną wiśnie (#1453): u władców Japonii. Sam wygląd.
+static func has_cherries(id: String) -> bool:
+	return is_japan(id)
+
+
 ## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I, Jan III, władcy testerów,
-## władcy pustyni i krzyżowcy).
+## władcy pustyni, krzyżowcy i władcy Japonii).
 static func is_castle_ruler(id: String) -> bool:
 	return CASTLE_RULERS.has(id)
 
 
 ## Numer portretu `variant` (PortraitArt.variants) władcy `id` w katalogu serwera (`ruler_portrait`); -1: bez numeru,
-## także u władców testerów, pustyni i krzyżowców, bo mają po jednym portrecie.
+## także u władców testerów, pustyni, krzyżowców i Japonii, bo mają po jednym portrecie.
 static func portrait_item(id: String, variant: int) -> int:
 	var at := CASTLE_RULERS.find(id)
-	var single := is_tester(id) or is_desert(id) or is_crusader(id)
+	var single := is_tester(id) or is_desert(id) or is_crusader(id) or is_japan(id)
 	return at * 2 + variant if at >= 0 and not single else -1
 
 
@@ -253,6 +281,11 @@ static func defense_morale(id: String) -> int:
 ## Morale oddziałów, które atakują zamek władcy `id`, na start bitwy (Saladyn, ujemne).
 static func enemy_morale(id: String) -> int:
 	return SALADYN_ENEMY_MORALE if id == SALADYN else 0
+
+
+## Morale załogi zamku, który atakuje władca `id`, na start bitwy (Ieyasu, ujemne; sumuje się z defense_morale).
+static func garrison_morale(id: String) -> int:
+	return IEYASU_GARRISON_MORALE if id == IEYASU else 0
 
 
 ## Obrażenia pułapki `dmg` obrońcy z władcą `id` (Komes +20%, w dół).
@@ -352,9 +385,9 @@ static func arrow_damage(dmg: int, unit: int, id: String, riding_attack: bool) -
 
 
 ## Obrażenia `dmg` zadane przez jednostkę `unit` strony z władcą `id`, w dół: Konung i de Molay: klasa strzelecka -10%,
-## Jan i Saladyn: ciężka piechota -10%, von Jungingen: lekka piechota -10%, Mieszko: lekka i ciężka piechota w obronie
-## (`defends`) +10%, Al-Mansur: konnica -10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez minusa). Premie strzelców Al-Mansura i konnicy
-## de Molaya liczy strike_percent.
+## Jan i Saladyn: ciężka piechota -10%, von Jungingen i Ieyasu: lekka piechota -10%, Mieszko: lekka i ciężka piechota
+## w obronie (`defends`) +10%, Al-Mansur i Nobunaga: konnica -10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez minusa).
+## Premie strzelców Al-Mansura i Nobunagi oraz konnicy de Molaya liczy strike_percent.
 static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted: bool) -> int:
 	var percent := 100
 	match UnitTypes.unit_class(unit):
@@ -364,26 +397,32 @@ static func dealt_damage(dmg: int, unit: int, id: String, defends: bool, mounted
 			percent = MOLAY_RANGED_PERCENT
 		RecruitmentConfig.UnitClass.FAST when id == MANSUR and mounted:
 			percent = MANSUR_CAVALRY_PERCENT
+		RecruitmentConfig.UnitClass.FAST when id == NOBUNAGA and mounted:
+			percent = NOBUNAGA_CAVALRY_PERCENT
 		RecruitmentConfig.UnitClass.HEAVY when id == JAN:
 			percent = JAN_HEAVY_PERCENT
 		RecruitmentConfig.UnitClass.HEAVY when id == SALADYN:
 			percent = SALADYN_HEAVY_PERCENT
 		RecruitmentConfig.UnitClass.LIGHT when id == JUNGINGEN:
 			percent = JUNGINGEN_LIGHT_PERCENT
+		RecruitmentConfig.UnitClass.LIGHT when id == IEYASU:
+			percent = IEYASU_LIGHT_PERCENT
 		RecruitmentConfig.UnitClass.LIGHT, RecruitmentConfig.UnitClass.HEAVY when id == MIESZKO and defends:
 			percent = MIESZKO_INFANTRY_PERCENT
 	@warning_ignore("integer_division")
 	return dmg * percent / 100
 
 
-## Procent trafienia jednostki `unit` strony z władcą `id`: Al-Mansur, klasa strzelecka w ataku +10%, de Molay, konnica
-## w ataku +10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez premii). Bitwa liczy go razem
+## Procent trafienia jednostki `unit` strony z władcą `id`: Al-Mansur, klasa strzelecka w ataku +10%, Nobunaga, klasa strzelecka
+## w obronie +10%, de Molay, konnica w ataku +10%, gdy jedzie w siodle (`mounted`: Dragon, który zsiadł, bije bez premii). Bitwa liczy go razem
 ## z rozrzutem (Battle._strike), bo osobno +10% znikałoby w zaokrągleniu przy słabych strzałach (łucznik 7).
 static func strike_percent(unit: int, id: String, defends: bool, mounted: bool) -> int:
 	if id == MOLAY and not defends and mounted and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.FAST:
 		return MOLAY_CAVALRY_PERCENT
 	if id == MANSUR and not defends and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
 		return MANSUR_RANGED_PERCENT
+	if id == NOBUNAGA and defends and UnitTypes.unit_class(unit) == RecruitmentConfig.UnitClass.RANGED:
+		return NOBUNAGA_RANGED_PERCENT
 	return 100
 
 

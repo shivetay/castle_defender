@@ -2,7 +2,7 @@ class_name UnitLook
 extends RefCounted
 ## Nazwy jednostek według władcy: siedem jednostek ma własną nazwę u wikinga (#1214, ADR 0192, Jarl i Konung tak samo),
 ## a po cztery u Mieszka I i Jana III (#1354, ADR 0238), Saladyna i Al-Mansura (#1409, ADR 0250) oraz de Molaya
-## i von Jungingena (#1431, ADR 0252). Ikony są w PixelIcons.RULER_UNITS. Statystyki, koszty i wymagania się nie zmieniają, więc symulacja o tym nie wie.
+## i von Jungingena (#1431, ADR 0252), a także Nobunagi i Ieyasu (#1455, ADR 0254). Ikony są w PixelIcons.RULER_UNITS. Statystyki, koszty i wymagania się nie zmieniają, więc symulacja o tym nie wie.
 ## Boty, fale Oblężenia i dziedzictwo w Skarbcu zostają przy UnitTypes.unit_name.
 
 ## Jednostka → nazwa u wikinga. Każda mieści się na kafelku, więc nie ma osobnych skrótów.
@@ -54,6 +54,19 @@ const JUNGINGEN_NAMES: Dictionary[int, String] = {
 	UnitTypes.Unit.KNIGHT: "Rycerz zakonny",
 	UnitTypes.Unit.MERCENARY: "Zaciężny",
 }
+## Jednostka → nazwa u Nobunagi i u Ieyasu; źródła nazw są w komentarzu do #1455. Ashigaru i Teppo mają obaj.
+const NOBUNAGA_NAMES: Dictionary[int, String] = {
+	UnitTypes.Unit.SPEARMAN: "Ashigaru",
+	UnitTypes.Unit.GAMBESON_WARRIOR: "Samuraj",
+	UnitTypes.Unit.LANCER: "Konny samuraj",
+	UnitTypes.Unit.ARQUEBUSIER: "Teppo",
+}
+const IEYASU_NAMES: Dictionary[int, String] = {
+	UnitTypes.Unit.MERCENARY: "Ashigaru",
+	UnitTypes.Unit.PIKEMAN: "Nagae-yari",
+	UnitTypes.Unit.GUARDSMAN: "Hatamoto",
+	UnitTypes.Unit.MUSKETEER: "Teppo",
+}
 ## Władca → jego nazwy jednostek; kogo tu nie ma, ten ma zwykłe.
 const RULER_NAMES: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_NAMES,
@@ -64,6 +77,8 @@ const RULER_NAMES: Dictionary[String, Dictionary] = {
 	Rulers.MANSUR: MANSUR_NAMES,
 	Rulers.MOLAY: MOLAY_NAMES,
 	Rulers.JUNGINGEN: JUNGINGEN_NAMES,
+	Rulers.NOBUNAGA: NOBUNAGA_NAMES,
+	Rulers.IEYASU: IEYASU_NAMES,
 }
 
 ## Władca zamku gracza na ekranach gry (jak PixelUi.theme_age); ustawia go main przy zmianie władcy.

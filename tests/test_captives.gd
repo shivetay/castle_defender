@@ -2,7 +2,7 @@ extends TestCase
 ## Jeńcy (#1424, ADR 0256): liczby zgodne z serwerem, kontrakt `captives`, klucz żądania po utracie sieci, pas w Kolejce,
 ## jeńcy w oknie wyniku i zapowiedź na Wyprawie.
 
-const MIGRATION := "res://supabase/migrations/20270715100000_captives.sql"
+const MIGRATION := "res://supabase/migrations/20270717100000_captives.sql"
 const PGTAP := "res://supabase/tests/database/captives_test.sql"
 const EDGE := "res://supabase/functions/captives/index.ts"
 const VIEW := Vector2(320, 180)

@@ -5,6 +5,11 @@ extends Node2D
 ## od czego zależy obraz. Dotknięcie mapy przesuwa więc samą ramkę zaznaczenia, a nie kilkuset budynków.
 ## Po zmianie samych zniszczeń (bitwa) liczy od nowa tylko zmienione budynki i te, które się z nimi stykają (#1157):
 ## przeliczenie kilkuset budynków trwa dłużej niż klatka.
+## Budynki są sklejone w jeden obraz (L39): każdy rysowany osobno to kilka tekstur, a karta graficzna telefonu
+## powtarza w każdej klatce obrazu każde wywołanie rysowania, także budynku poza ekranem.
+
+## Przy tylu zmienionych budynkach naraz cały obraz skleja się od nowa, zamiast poprawiać każdy fragment osobno.
+const MAX_PATCHES := 8
 
 var _grid: BuildGrid
 var _textures: BuildingTextures
@@ -16,6 +21,14 @@ var _banner := -1
 var _key: Array = []
 ## Gotowe rysunki budynków (id → CastleView.Drawing).
 var _drawings: Dictionary[int, CastleView.Drawing] = {}
+## Budynki sklejone w jeden przezroczysty obraz wielkości mapy i jego tekstura; null przed pierwszym rysowaniem.
+var _picture: Image
+var _picture_tex: ImageTexture
+## Fragmenty obrazu (px mapy) do sklejenia od nowa po zmianie zniszczeń; `_stale` to cały obraz.
+var _patches: Array[Rect2i] = []
+var _stale := true
+## Obraz zmienił się od wysłania tekstury na kartę graficzną.
+var _picture_changed := false
 
 
 func _init() -> void:
@@ -36,6 +49,7 @@ func show_castle(grid: BuildGrid, textures: BuildingTextures, under: Dictionary[
 		_forget_changed(states)
 	else:
 		_drawings.clear()
+		_stale = true
 	_key = key
 	_grid = grid
 	_textures = textures
@@ -53,14 +67,24 @@ func _forget_changed(states: Dictionary) -> void:
 	for id: int in _grid.buildings:
 		if states.get(id) == _states.get(id):
 			continue
-		_drawings.erase(id)
 		var r := _grid.buildings[id]
+		var touched: Dictionary[int, bool] = {id: true}
 		for x in range(r.position.x, r.end.x):
-			_drawings.erase(_grid.building_at(Vector2i(x, r.position.y - 1)))
-			_drawings.erase(_grid.building_at(Vector2i(x, r.end.y)))
+			touched[_grid.building_at(Vector2i(x, r.position.y - 1))] = true
+			touched[_grid.building_at(Vector2i(x, r.end.y))] = true
 		for y in range(r.position.y, r.end.y):
-			_drawings.erase(_grid.building_at(Vector2i(r.position.x - 1, y)))
-			_drawings.erase(_grid.building_at(Vector2i(r.end.x, y)))
+			touched[_grid.building_at(Vector2i(r.position.x - 1, y))] = true
+			touched[_grid.building_at(Vector2i(r.end.x, y))] = true
+		touched.erase(0)
+		var patch := Rect2i(r.position * TerrainMap.CELL, r.size * TerrainMap.CELL)
+		for n in touched:
+			if _drawings.has(n):
+				patch = patch.merge(_drawings[n].bounds())
+				_drawings.erase(n)
+			if not _hidden.has(n):
+				_drawings[n] = CastleView.drawing_of(_grid, _textures, n, states, _hidden, _banner)
+				patch = patch.merge(_drawings[n].bounds())
+		_patches.append(patch)
 
 
 ## Rysunki widocznych budynków w kolejności rysowania; brakujące liczy.
@@ -80,4 +104,29 @@ func _draw() -> void:
 		return
 	for tex in _under:
 		draw_texture(tex, Vector2(_under[tex]))
-	CastleView.draw_all(self, drawings())
+	var fresh := picture()
+	if _picture_tex == null or _picture_tex.get_width() != fresh.get_width():
+		_picture_tex = ImageTexture.create_from_image(fresh)
+	elif _picture_changed:
+		_picture_tex.update(fresh)
+	_picture_changed = false
+	draw_texture(_picture_tex, Vector2.ZERO)
+
+
+## Budynki sklejone w jeden obraz wielkości mapy; skleja od nowa tylko to, co zmieniło się od ostatniego razu.
+func picture() -> Image:
+	var side := _grid.terrain.size * TerrainMap.CELL
+	if _picture == null or _picture.get_width() != side:
+		_picture = Image.create(side, side, false, Image.FORMAT_RGBA8)
+		_stale = true
+	var whole := Rect2i(0, 0, side, side)
+	if _stale or _patches.size() > MAX_PATCHES:
+		_patches = [whole]
+	if not _patches.is_empty():
+		var all := drawings()
+		for patch in _patches:
+			CastleView.blend_all(_picture, all, patch.intersection(whole))
+		_picture_changed = true
+	_patches = []
+	_stale = false
+	return _picture

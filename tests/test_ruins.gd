@@ -282,7 +282,7 @@ func test_rebuilt_ruins_stay_rebuilt() -> bool:
 
 ## Serwer zna cenę i najdłuższą odbudowę (private.ruin_gold_max).
 func test_server_knows_rebuild_price() -> bool:
-	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270714100000_small_gold_costs.sql")
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270716100000_small_gold_costs.sql")
 	assert_true(sql.contains("then %d * (private.castle_age(p_new) + 1)" % Ruins.REBUILD_GOLD_PER_AGE), "cena")
 	assert_true(sql.contains("r.now - %d * 3600 * 1000" % (Ruins.rebuild_ms(Ages.COUNT - 1) / HOUR)), "najdłuższa odbudowa")
 	return true

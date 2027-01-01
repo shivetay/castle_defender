@@ -259,6 +259,7 @@ numer, a stary zmienia tylko status na „zastąpiony przez”.
 | [[ADR/0251-pomin-z-wynikiem-z-serwera\|0251]] | Pomiń z wynikiem z serwera: atak i wyprawę kończy worker, telefon tylko bez sieci; zmienia część ADR 0082 i 0018 | przyjęty | — |
 | [[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen\|0252]] | Władcy krzyżowcy de Molay i von Jungingen: krzyże zakonów, pustynia, perki „Montgisard” i „Montfort” | przyjęty | #270 |
 | [[ADR/0253-rozwiazywanie-oddzialow\|0253]] | Rozwiązywanie oddziałów: cały wybrany oddział, bez zwrotu, po potwierdzeniu; licznik w zapisie dla serwera | przyjęty | — |
+| [[ADR/0254-wladcy-japonii-nobunaga-i-ieyasu\|0254]] | Władcy Japonii Nobunaga i Ieyasu: wiśnie, perki „Nagashino” i „Sekigahara” | przyjęty | #270 |
 | [[ADR/0255-balans-zlota-mniej-z-reklam-i-nowe-koszty\|0255]] | Balans złota: reklamy 125 zamiast 240 zł na dobę, złoto za przejście Dworu i odbudowę ruin, droższe technologie przejścia; zmienia część ADR 0175 | przyjęty | #1424 |
 | [[ADR/0256-jency-z-atakow-na-graczy\|0256]] | Jeńcy: wygrany atak na gracza daje 2 jeńców za gwiazdkę, wysłani za 15 zł skracają budowę w toku o 5 minut × epoka | przyjęty | #1424 |
 

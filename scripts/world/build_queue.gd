@@ -208,7 +208,8 @@ func check_build(grid: BuildGrid, economy: Economy, c: Vector2i, kind: int,
 	blocking_trap = -1
 	if not BuildConfig.is_unlocked(kind, research):
 		return Result.NEEDS_TECH
-	# plac budowy i ruina też się liczą: serwer przyjmie najwyżej jeden taki budynek (`bad_building`)
+	# plac budowy i ruina też się liczą: serwer przyjmie najwyżej jeden taki budynek (`bad_building`,
+	# a przy budynkach zwiadu i Kasztelanii `building_limit`)
 	if BuildingTypes.one_per_castle(kind) and grid.kinds.values().has(kind):
 		return Result.ONE_PER_CASTLE
 	# Bastion (#959), budynki produkcji z Magazynem (#1025) i wytwórcy (ADR 0150): limit z poziomu Dworu, też z placami budowy i ruinami
