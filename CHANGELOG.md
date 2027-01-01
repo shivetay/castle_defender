@@ -11,6 +11,26 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.33.0] - 2027-01-01
+
+### Dodane
+
+- Władcy pustyni: Saladyn i Al-Mansur do wyboru przy nowym zamku (#1405) (#1412)
+- Pomiń: wynik bitwy liczy serwer, telefon się nie zacina (#1421)
+- Władcy krzyżowcy: serwer zna de Molaya i von Jungingena (#1427) (#1434)
+- Wojsko: rozwiązywanie oddziału (#1441)
+
+### Zmienione
+
+- Władcy pustyni: decyzja o Saladynie, Al-Mansurze i pustynnym terenie (#270) (#1403)
+- Krzyżowcy: decyzja o de Molayu i von Jungingenie na pustyni (#270) (#1425)
+- Nazwa gry pod ikoną na telefonie to Dunholm (#1440)
+
+### Naprawione
+
+- Discord: nowy link zaproszenia, stary wygasł (#1419)
+- Bitwa: duże ataki liczą się 2–3 razy szybciej (#1420)
+
 ## [0.32.0] - 2026-12-29
 
 ### Dodane
