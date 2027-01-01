@@ -94,12 +94,12 @@ z panelu władcę daje tylko admin.
 - Serwer: dwaj nowi władcy i dekoracje w katalogu. Klient nie przyznaje władcy, a dane kasują się razem z kontem.
 - Ryzyko „pay to win” jest takie jak u poprzednich par. Chronią minus perka i symulacje.
 - Każda kolejna epoka i jednostka musi odpowiedzieć, jak wygląda u dziesięciu władców ze stylem.
-- Kolejność, każdy punkt w osobnym PR: makiety, serwer, portrety i dekoracje, teren, perki i symulacje, jednostki,
-  budynki, sprzedaż ze zwrotami.
+- Kolejność (po zmianie z 01.01.2027): jeden PR z serwerem, portretami i dekoracjami, terenem, perkami, jednostkami
+  i budynkami, potem symulacje (#1454), a na końcu osobny PR ze sprzedażą i zwrotami (#1457).
 
 ## Dotknięte notatki
 
-- [[Władca i generałowie]]: sekcja „Władcy Japonii (plan)”.
+- [[Władca i generałowie]]: sekcja „Władcy Japonii”.
 - [[Widok zamku]]: wiśnie na zielonym terenie.
 - [[Roadmapa do 1.0]]: piąta para władców ze stylem.
 - [[Otwarte pytania]]: wpis w „Ustalone”; ceny otwarte.
