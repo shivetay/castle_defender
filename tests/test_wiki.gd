@@ -874,6 +874,24 @@ func test_crusaders_only_for_owner() -> bool:
 	return true
 
 
+## Władcy Japonii (#1452): hasło tylko dla posiadacza, tylko z jego perkiem i jednostkami.
+func test_japan_only_for_owner() -> bool:
+	assert_true(_find(WikiText.entries(S.CLASSES), "Władcy Japonii") == null, "bez nich nie ma hasła")
+	for owner in Rulers.JAPAN:
+		var e := _find(WikiText.entries(S.CLASSES, [owner] as Array[String]), "Władcy Japonii")
+		assert_true(e != null and _text(e).contains("wiśniami"), "teren zamku")
+		assert_true(e.body.has("Goten (Dwór)"), "nazwa Dworu")
+		assert_true(_text(e).contains("wachlarze") and _text(e).contains("katany"), "dekoracje")
+		assert_eq(_text(e).contains("Premię Nobunagi"), owner == Rulers.NOBUNAGA, "%s: zasady perka Nobunagi" % owner)
+		assert_eq(_text(e).contains("osłabia morale załogi"), owner == Rulers.IEYASU, "%s: zasady perka Ieyasu" % owner)
+		for id in Rulers.JAPAN:
+			assert_eq(_text(e).contains("%s: " % Rulers.ruler_name(id)), id == owner, "%s w haśle dla %s" % [id, owner])
+			assert_eq(UnitLook.names_of(id).size(), 4, "%s: cztery jednostki" % id)
+			for unit: int in UnitLook.names_of(id):
+				assert_eq(e.body.has(UnitLook.both_names(unit, id)), id == owner, "%s w haśle dla %s: jednostka %d" % [id, owner, unit])
+	return true
+
+
 ## Szturm epok V i VI (ADR 0248): zdanie o burzeniu mają tylko jednostki z premią, a Prochownia zdanie o działach.
 func test_modern_siege_lines() -> bool:
 	var line := Lang.t(WikiText.MODERN_SIEGE_TEXT)

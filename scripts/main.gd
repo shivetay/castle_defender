@@ -466,6 +466,7 @@ var _terrain_tex: ImageTexture
 var _terrain_age := -1
 ## Czy _terrain_tex to pustynia (#1407).
 var _terrain_desert := false
+var _terrain_cherries := false
 ## Siatka budowy (#667): krzyżyki na rogach kratek trawy, raz z terenu; widoczna tylko w trybie budowy.
 var _grid_tex: ImageTexture
 var _grid_shown := false
@@ -1765,7 +1766,8 @@ func _tick() -> void:
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
 	PixelUi.theme_age = hud.age
-	if hud.age != _terrain_age or Rulers.has_desert(grid.ruler) != _terrain_desert:
+	if hud.age != _terrain_age or Rulers.has_desert(grid.ruler) != _terrain_desert \
+			or Rulers.has_cherries(grid.ruler) != _terrain_cherries:
 		_refresh_terrain()
 		queue_redraw()
 	if not queue.orders.is_empty():
@@ -1792,13 +1794,14 @@ func _tick() -> void:
 		_refresh_card()
 
 
-## Teren w epoce zamku (drogi i most, #667) i na pustyni władcy (#1407), z siatką budowy: rysuje się na nowo tylko przy
+## Teren w epoce zamku (drogi i most, #667) i na pustyni albo z wiśniami władcy (#1407, #1453), z siatką budowy: rysuje się na nowo tylko przy
 ## zmianie epoki Dworu albo władcy.
 func _refresh_terrain() -> void:
 	_terrain_age = grid.age()
 	_terrain_desert = Rulers.has_desert(grid.ruler)
+	_terrain_cherries = Rulers.has_cherries(grid.ruler)
 	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age,
-			GameTheme.current.has(GameTheme.Part.TERRAIN), _terrain_desert))
+			GameTheme.current.has(GameTheme.Part.TERRAIN), _terrain_desert, _terrain_cherries))
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain, _terrain_desert))
 
 

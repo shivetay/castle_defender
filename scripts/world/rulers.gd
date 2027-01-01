@@ -223,6 +223,11 @@ static func has_desert(id: String) -> bool:
 	return is_desert(id) or is_crusader(id)
 
 
+## Czy na zielonym terenie zamku władcy kwitną wiśnie (#1453): u władców Japonii. Sam wygląd.
+static func has_cherries(id: String) -> bool:
+	return is_japan(id)
+
+
 ## Czy władcę wybiera się tylko do nowego zamku i rządzi do jego końca (wikingowie, Mieszko I, Jan III, władcy testerów,
 ## władcy pustyni, krzyżowcy i władcy Japonii).
 static func is_castle_ruler(id: String) -> bool:

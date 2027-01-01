@@ -1297,6 +1297,14 @@ w sekcji „Następny etap”.
 - **Budynki de Molaya i von Jungingena** (#1432, ADR 0252, `CrusaderBuildingArt`): kolory pustyni w każdej epoce. De Molay ma
   w epokach I–III jasny kamień, okrągłe wieże i okrągły Donżon, a von Jungingen w IV–VI zamek z cegły ze szczytem schodkowym.
   Dwór to u obu „Komandoria”, a Kaplica ma biały krzyż na szczycie. Proporce są białe z czarnym znakiem.
+- **Nobunaga i Ieyasu** (#1450, ADR 0254): serwer i gra znają dwóch władców Japonii (#1451). Nadaje ich admin, a gracz
+  wybiera ich do nowego zamku. Mają własne portrety, tarcze z wachlarzem i rogatym hełmem oraz ozdoby (#1452, `JapanLooks`).
+  Ich zamek stoi na zielonym terenie z kwitnącymi wiśniami, zimą pod zwykłym śniegiem (#1453, `CherryTerrain`).
+- **Perki Nobunagi i Ieyasu** (#1454, ADR 0254, liczby TYMCZASOWE, bez symulacji balansu): strzelcy Nobunagi w obronie biją
+  +10%, a jego konnica w siodle -10%. Załoga zamku, który atakuje Ieyasu, zaczyna z morale -10, a jego lekka piechota bije -10%.
+- **Jednostki i budynki Nobunagi i Ieyasu** (#1455, #1456, ADR 0254, `JapanBuildingArt`): po cztery jednostki mają własną nazwę
+  i ikonę. Nobunaga ma w epokach I–III drewniany zamek pod strzechą, a Ieyasu w IV–VI biały donżon z piętrowymi dachami na
+  kamiennej podstawie. Dwór to u obu „Goten”. Statystyki bez zmian. Przed sprzedażą (#1457) trzeba policzyć balans symulacjami.
 - **Rozwiązywanie oddziałów** (ADR 0253): Rozwiąż na ekranie Wojsko odsyła wybrany oddział po potwierdzeniu, bez zwrotu
   kosztu. Szkolone jednostki zostają w kolejce.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
