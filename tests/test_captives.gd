@@ -113,17 +113,24 @@ func test_client_flow() -> bool:
 	assert_true(not net.send_captives(1), "drugie czeka na pierwsze")
 	net.handle_captives(A.SEND, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
 	assert_eq(sent[0], [0, SupabaseClient.NETWORK_ERROR], "bez sieci")
+	assert_true(net.has_captives_retry(), "wysłanie czeka na powtórkę")
 	assert_true(net.send_captives(2), "ponowienie")
 	assert_eq(net.captives_requests.back()["body"], first, "ta sama treść i klucz")
 	net.handle_captives(A.SEND, OK, 200, JSON.stringify({"held": 2, "build_minutes": 20}))
 	assert_eq(sent[1], [20, ""], "minuty z serwera")
+	assert_true(not net.has_captives_retry(), "po odpowiedzi nic nie czeka")
 	assert_true(net.send_captives(2), "następne wysłanie")
 	assert_true(net.captives_requests.back()["body"] != first, "nowy klucz po odpowiedzi")
 	net.handle_captives(A.SEND, OK, 409, JSON.stringify({"error": "no_build"}))
 	assert_eq(sent[2], [0, "no_build"], "odmowa z kodem")
-	assert_true(net.send_captives(1), "wysłanie")
+	assert_true(net.send_captives(3), "wysłanie, które straci sieć")
+	var lost := net.captives_requests.back()["body"] as String
+	net.handle_captives(A.SEND, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	net.refresh_captives()
+	net._process(0.0)
+	assert_eq(net.captives_requests.back()["body"], lost, "gra sama powtarza to samo wysłanie")
 	net.handle_captives(A.SEND, OK, 200, "{}")
-	assert_eq(sent[3], [0, SupabaseClient.REJECTED_ERROR], "zła odpowiedź")
+	assert_eq(sent[4], [0, SupabaseClient.REJECTED_ERROR], "zła odpowiedź")
 	net.handle_reset(OK, 200, "{}")
 	assert_true(loaded.back() == null, "reset zamku: jeńcy znikają")
 	net.free()
@@ -133,12 +140,15 @@ func test_client_flow() -> bool:
 func test_server_contract() -> bool:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
 	assert_true(not sql.is_empty() and FileAccess.file_exists(PGTAP), "migracja i testy pgTAP")
-	assert_true(sql.contains("PER_STAR = %d; DAY_MAX = %d; HELD_MAX = %d; MINUTES_PER_AGE = %d\n" % [CaptivesNet.PER_STAR,
-			CaptivesNet.DAY_MAX, CaptivesNet.HELD_MAX, CaptivesNet.MINUTES_PER_AGE]), "liczby w opisie")
+	assert_true(sql.contains("PER_STAR = %d; DAY_MAX = %d; HELD_MAX = %d; MINUTES_PER_AGE = %d; SEND_GOLD = %d\n" % [CaptivesNet.PER_STAR,
+			CaptivesNet.DAY_MAX, CaptivesNet.HELD_MAX, CaptivesNet.MINUTES_PER_AGE,
+			CaptivesNet.SEND_GOLD]), "liczby w opisie")
 	assert_true(sql.contains("select %d * count(*) into v_won" % CaptivesNet.PER_STAR), "jeńcy za gwiazdkę")
 	assert_true(sql.contains("least(v_won, %d, %d - v_gained, %d - v_held)" % [CaptivesNet.PER_ATTACK_MAX,
 			CaptivesNet.DAY_MAX, CaptivesNet.HELD_MAX]), "limity")
 	assert_true(sql.contains("p_count * %d * (private.castle_age(v_castle) + 1)" % CaptivesNet.MINUTES_PER_AGE), "praca")
+	for part: String in ["10000000), 0) < %d then", "array[0, 0, 0, -%d]::bigint[]", "gold_paid = k.gold_paid + %d,"]:
+		assert_true(sql.contains(part % CaptivesNet.SEND_GOLD), "opłata: %s" % part)
 	assert_true(sql.contains("alter table private.castle_captives enable row level security;"), "RLS")
 	for fn: String in ["captives_status(uuid)", "captives_send(uuid, integer, uuid)"]:
 		assert_true(sql.contains("revoke all on function public.%s from public, anon, authenticated;" % fn), "%s zamknięte" % fn)

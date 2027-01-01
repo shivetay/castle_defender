@@ -1,7 +1,8 @@
 // captives (#1424, ADR 0256): jeńcy z wygranych ataków na graczy. Id gracza idzie wyłącznie z tokenu, a treść żądania to
 // `{"action": "status"}` albo `{"action": "send", "count": 1..30, "key": "<uuid>"}`:
 // - status: `public.captives_status` (ilu jest, ilu jeszcze dziś, ilu dał ostatni atak);
-// - send: `public.captives_send` (praca jeńców do budowy w toku; powtórka z tym samym kluczem niczego nie zużywa).
+// - send: `public.captives_send` (za 15 zł praca jeńców do budowy w toku; powtórka z tym samym kluczem niczego
+//   nie zużywa).
 // Jeńców dopisuje tylko wyzwalacz bazy po rozstrzygnięciu ataku, więc klient nie ma tu czego zawyżyć.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -29,6 +30,8 @@ const ERRORS: Record<string, number> = {
   bad_count: 400,
   not_enough_captives: 409,
   no_build: 409,
+  no_gold: 409,
+  season_reset_pending: 409,
   player_not_found: 404,
 };
 

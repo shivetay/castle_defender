@@ -340,8 +340,8 @@ var _captives_call: int = CaptivesNet.Action.NONE
 ## Najwcześniejsze następne pobranie stanu jeńców i konto, którego dotyczy stan i wysłanie.
 var _captives_next_ticks := 0
 var _captives_user := ""
-## Wysłanie bez odpowiedzi (brak sieci): następna próba powtarza tę samą treść z tym samym kluczem, więc serwer,
-## który je już przyjął, oddaje poprzednią odpowiedź zamiast zużyć jeńców drugi raz.
+## Wysłanie bez odpowiedzi (brak sieci): gra sama powtarza tę samą treść z tym samym kluczem, więc serwer, który je już
+## przyjął, oddaje poprzednią odpowiedź zamiast zużyć jeńców i złoto drugi raz.
 var _captives_body := ""
 ## Reset zamku (#560) idzie osobnym połączeniem, naraz jedno żądanie. Na jego czas synchronizacja zamku stoi.
 var _reset: HTTPRequest
@@ -668,7 +668,10 @@ func _process(delta: float) -> void:
 		load_login_reward()
 	if state == State.ONLINE and _captives_call == CaptivesNet.Action.NONE \
 			and (ticks >= _captives_next_ticks or _captives_user != user_id()):
-		load_captives()
+		if _captives_body.is_empty() or _captives_user != user_id():
+			load_captives()
+		elif _captives_send(CaptivesNet.Action.SEND, _captives_body):
+			_captives_next_ticks = ticks + RETRY_S[3] * 1000
 	if _push_wait > 0.0:
 		_push_wait -= delta
 		if _push_wait <= 0.0:
@@ -2085,6 +2088,11 @@ func send_captives(count: int) -> bool:
 	return true
 
 
+## Czy poprzednie wysłanie jeńców czeka na powtórkę po utracie sieci (serwer mógł już zdjąć za nie złoto).
+func has_captives_retry() -> bool:
+	return not _captives_body.is_empty()
+
+
 ## Obsługa odpowiedzi o jeńcach (bez sieci, wołana też z testów). Po wysłaniu stan pobiera się od nowa.
 func handle_captives(call: int, result: int, code: int, body: String) -> void:
 	_captives_call = CaptivesNet.Action.NONE
@@ -2103,9 +2111,11 @@ func handle_captives(call: int, result: int, code: int, body: String) -> void:
 		var sent := CaptivesNet.parse_send(SupabaseConfig.parse_json(body)) if error.is_empty() else Vector2i(-1, 0)
 		if error.is_empty() and sent.x < 0:
 			error = REJECTED_ERROR
-		if error != NETWORK_ERROR:
+		if error == NETWORK_ERROR:
+			_captives_next_ticks = Time.get_ticks_msec() + RETRY_S[1] * 1000
+		else:
 			_captives_body = ""
-		_captives_next_ticks = 0
+			_captives_next_ticks = 0
 		captives_sent.emit(sent.y, error)
 
 

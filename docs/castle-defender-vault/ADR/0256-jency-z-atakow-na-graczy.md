@@ -19,7 +19,7 @@ Liczby TYMCZASOWE.
    zamki-boty, fale Oblężenia i Odwet nie dają nic.
 3. Liczy ich serwer, gdy atak dostaje skutki, czyli po weryfikacji wyniku. Telefon nie podaje ich liczby.
 4. Limity: 24 na dobę (Europe/Warsaw) i 30 w zamku. Nadmiar przepada.
-5. Gracz wysyła jeńców w Kolejce do budowy w toku. Ta od razu skraca się o **5 minut × numer epoki zamku** za jeńca,
+5. Gracz za **15 zł za wysłanie**, bez względu na liczbę, wysyła jeńców w Kolejce do budowy w toku. Ta od razu skraca się o **5 minut × numer epoki zamku** za jeńca,
    także przebudowa Dworu. Koszt budowy się nie zmienia. Skrócenie odejmuje się od czasu, który został, po technologiach.
 6. Wysłani jeńcy znikają. Nie jedzą i nie uciekają. Przepadają z resetem zamku i końcem sezonu.
 7. Obrońca nic przez nich nie traci.
@@ -29,6 +29,8 @@ Liczby TYMCZASOWE.
 
 - **Jeńcy jako zużywane skrócenie budowy** (wybrana): jasna nagroda za atak, prosta do policzenia na serwerze.
 - **Stała premia do budowy za trzymanych jeńców**: odrzucona, faworyzuje graczy, którzy już wygrywają.
+- **Opłata za każdego jeńca**: odrzucona, 10 jeńców za 150 zł to więcej, niż typowy gracz ma.
+- **Kupno jeńców za złoto**: odrzucone, sprzedaje tempo budowy bez ataku.
 - **Nazwa „Niewolnicy”**: odrzucona, „Jeńcy” pasują do epok i do sklepu z grami.
 - **Jeńcy z botów i Odwetu**: odrzucone, boty dałyby zysk bez ryzyka, a Odwet zachęcałby do umawiania się na ataki.
 
@@ -36,9 +38,11 @@ Liczby TYMCZASOWE.
 
 - Najwięcej na dobę to 24 jeńców: 2 h budowy w epoce I, 10 h w epoce V. Umówione ataki ogranicza limit doby.
 - Nowa tabela `private.castle_captives` (bez dostępu gracza), funkcje `captives_status` i `captives_send` oraz Edge
-  Function `captives`. Wysłanie ma klucz żądania, więc ponowienie po utracie sieci nie zużywa jeńców drugi raz.
-- Klucz żyje w pamięci gry. Gdy gra zgaśnie między wysłaniem a odpowiedzią, jeńcy są zużyci, a skrócenie nie wchodzi.
-- Nowe dane o graczu: liczba jeńców, licznik doby, id ostatniego ataku i klucz ostatniego wysłania. Kasują się z zamkiem
+  Function `captives`. Wysłanie ma klucz żądania, a gra sama ponawia je po utracie sieci, więc jeńcy i złoto nie schodzą drugi raz.
+- Cenę zdejmuje serwer jak w sklepie (`castle_loot_pending`), a `private.gold_budget` odejmuje sumę opłat.
+- Klucz żyje w pamięci gry. Gdy gra zgaśnie między wysłaniem a odpowiedzią, jeńcy i 15 zł są zużyte, a skrócenie nie
+  wchodzi.
+- Nowe dane o graczu: liczba jeńców, licznik doby, id ostatniego ataku, klucz ostatniego wysłania i suma opłat. Kasują się z zamkiem
   i kontem.
 - Migracja i funkcja muszą być na produkcji przed wydaniem gry. Bez nich gra po prostu nie pokazuje jeńców.
 

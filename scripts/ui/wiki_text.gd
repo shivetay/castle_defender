@@ -1072,7 +1072,7 @@ static func revenge_entry() -> Entry:
 static func captives_entry() -> Entry:
 	var e := Entry.new(Lang.t("Jeńcy"), -1)
 	e.body.append(Lang.t("Wygrany atak na innego gracza daje jeńców: im więcej gwiazdek, tym więcej. Zamki-boty, fale Oblężenia i Odwet jeńców nie dają."))
-	e.body.append(Lang.t("Jeńcy pracują przy budowie. W Kolejce, na zakładce Budynki, wyślesz ich do budowy w toku, a ta od razu się skróci. Im wyższa epoka zamku, tym więcej zrobi każdy."))
+	e.body.append(Lang.t("Jeńcy pracują przy budowie. W Kolejce, na zakładce Budynki, wyślesz ich za złoto do budowy w toku, a ta od razu się skróci. Cena jest jedna, bez względu na liczbę jeńców. Im wyższa epoka zamku, tym więcej zrobi każdy."))
 	e.body.append(Lang.t("Wysłani jeńcy znikają. Zamek mieści ich ograniczoną liczbę, a na dobę też jest limit. Nadmiar przepada."))
 	e.body.append(Lang.t("Jeńcy nie jedzą i nie uciekają. Przepadają z końcem sezonu i przy założeniu zamku od nowa. Obrońca niczego przez nich nie traci."))
 	return e

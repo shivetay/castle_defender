@@ -3795,6 +3795,8 @@ func _verify_resolved(e: VerifyWait.Entry, finish: Dictionary) -> void:
 			result_panel.attack_id = e.attack_id()
 	else:
 		hud.message = message
+	if not e.bot:
+		net.refresh_captives()
 	_save()
 	net.flush()  # zapis od razu: odpowiedź na niego przynosi łup (#274)
 
@@ -3823,6 +3825,8 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 			result_panel.attack_id = e.attack_id()
 	else:
 		hud.message = Lang.t(VerifyWait.CORRECTED_NOTE) if corrected else message
+	if not e.bot:
+		net.refresh_captives()
 	_save()
 	net.flush()  # zapis od razu: odpowiedź na niego przynosi łup (#274)
 
@@ -6397,10 +6401,14 @@ func _on_captives_loaded(status: CaptivesNet.Status) -> void:
 		hud.message = CaptivesNet.gain_text(status.last_gain)
 
 
-## Jeńcy do budowy: serwer musi najpierw znać zlecenie, więc żądanie czeka na zapis zamku.
+## Jeńcy do budowy: serwer musi najpierw znać zlecenie i złoto, więc żądanie czeka na zapis zamku.
 func _on_captives_requested(count: int) -> void:
 	if net == null or not net.is_online():
 		_on_captives_sent(0, SupabaseClient.NETWORK_ERROR)
+		return
+	_tick()
+	if economy.amounts[EconomyConfig.Res.GOLD] < CaptivesNet.SEND_GOLD and not net.has_captives_retry():
+		_on_captives_sent(0, "no_gold")
 		return
 	_captives_wait.start(net, Time.get_ticks_msec(), _send_captives.bind(count))
 
@@ -6410,7 +6418,8 @@ func _send_captives(count: int) -> void:
 		_on_captives_sent(0, SupabaseClient.NETWORK_ERROR)
 
 
-## Praca jeńców policzona przez serwer: te same minuty skracają budowę w toku na telefonie.
+## Praca jeńców policzona przez serwer: te same minuty skracają budowę w toku na telefonie. Cenę zdejmuje serwer przy
+## zapisie, który idzie od razu (`loot_applied`).
 func _on_captives_sent(minutes: int, error: String) -> void:
 	queue_panel.captives_busy = false
 	if not error.is_empty():
@@ -6421,6 +6430,7 @@ func _on_captives_sent(minutes: int, error: String) -> void:
 	hud.message = Lang.t(CaptivesNet.SENT_TEXT) % ShopNet.build_text(minutes)
 	_tick()
 	_save()
+	net.flush()
 
 
 func _on_research_requested(code: String) -> void:

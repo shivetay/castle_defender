@@ -16,8 +16,8 @@ extends Node2D
 ## jedno miejsce za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
 ## strzałki z paskiem przewijają listę. Przy budowie w toku i ofercie skrócenia za reklamę z wolnym limitem
 ## (#33, ADR 0074) przycisk „Reklama” na lewo od zakupu pokazuje reklamę z nagrodą; skrócenie daje dopiero
-## serwer. Gdy w zamku są jeńcy (#1424), a coś się buduje, pod listą Budynków stoi pas „Wyślij jeńców do budowy”
-## z ich liczbą i skróceniem. Wróć (strzała) albo dotknięcie pustego miejsca wraca do mapy. Lista
+## serwer. Gdy w zamku są jeńcy (#1424), a coś się buduje, pod listą Budynków stoi pas „Jeńcy do budowy”
+## z ich liczbą, skróceniem i ceną. Wróć (strzała) albo dotknięcie pustego miejsca wraca do mapy. Lista
 ## liczy się z danych co klatkę (tylko tekst i prostokąty, bez tekstur), więc czasy i paski idą na żywo.
 @warning_ignore_start("integer_division")
 
@@ -347,9 +347,9 @@ func captives_count() -> int:
 	return CaptivesNet.useful(captives.held, queue.longest_left_ms(now_ms), grid.age())
 
 
-## Napis pasa jeńców, np. „Wyślij jeńców do budowy: 6 (-1 h 30 min)”.
+## Napis pasa jeńców, np. „Jeńcy do budowy: 6 (-1 h 30 min) za 15 Zł”.
 static func captives_text(count: int, age: int) -> String:
-	return Lang.t(CaptivesNet.SEND_TEXT) % [count, ShopNet.build_text(CaptivesNet.minutes(count, age))]
+	return Lang.t(CaptivesNet.SEND_TEXT) % [count, ShopNet.build_text(CaptivesNet.minutes(count, age)), CaptivesNet.SEND_GOLD]
 
 
 ## Buduj, Wojsko albo Badania na pustej zakładce: na środku panelu, pod tekstem.

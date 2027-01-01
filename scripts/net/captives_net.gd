@@ -15,6 +15,8 @@ const DAY_MAX := 24
 const HELD_MAX := 30
 ## Praca jednego jeńca: minuty razy numer epoki zamku (I = 1).
 const MINUTES_PER_AGE := 5
+## Złoto za jedno wysłanie, bez względu na liczbę jeńców; zdejmuje je serwer.
+const SEND_GOLD := 15
 ## Odświeżanie stanu przy otwartej grze.
 const REFRESH_S := 600
 
@@ -22,11 +24,13 @@ const GAIN_TEXT := "Jeńcy: +%d"
 const GAIN_NONE_TEXT := "Jeńcy: limit"
 const TARGET_TEXT := "Za wygraną do %d jeńców"
 const TARGET_NONE_TEXT := "Limit jeńców"
-const SEND_TEXT := "Wyślij jeńców do budowy: %d (%s)"
+const SEND_TEXT := "Jeńcy do budowy: %d (%s) za %d Zł"
 const SENT_TEXT := "Jeńcy pomogli w budowie: %s"
 const ERROR_TEXT := {
 	"no_build": "Nic się nie buduje",
 	"not_enough_captives": "Nie masz tylu jeńców",
+	"no_gold": "Brakuje złota",
+	"season_reset_pending": "Zaczyna się nowy sezon",
 	"update_required": "Zaktualizuj grę",
 	"network": "Jeńcy czekają na gońca",
 }
@@ -67,7 +71,7 @@ static func send_body(count: int, key: String) -> String:
 	return JSON.stringify({"action": "send", "count": count, "key": key})
 
 
-## Losowy klucz żądania (UUID v4): powtórka z tym samym kluczem nie zużywa jeńców drugi raz. Nie ma wpływu na świat gry.
+## Losowy klucz żądania (UUID v4): powtórka z tym samym kluczem nie zużywa jeńców ani złota drugi raz. Nie ma wpływu na świat gry.
 static func new_key() -> String:
 	var b := Crypto.new().generate_random_bytes(16)
 	b[6] = b[6] & 0x0f | 0x40

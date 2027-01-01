@@ -3466,12 +3466,12 @@ Jeńcy: +%d,Captives: +%d
 Jeńcy: limit,Captives: limit
 Za wygraną do %d jeńców,Win: up to %d captives
 Limit jeńców,Captive limit
-Wyślij jeńców do budowy: %d (%s),Send captives to build: %d (%s)
+Jeńcy do budowy: %d (%s) za %d Zł,Captives to build: %d (%s) for %d Zł
 Jeńcy pomogli w budowie: %s,Captives helped build: %s
 Nie masz tylu jeńców,Not enough captives
 Jeńcy czekają na gońca,Captives await the courier
 Nie udało się wysłać jeńców,Could not send the captives
 "Wygrany atak na innego gracza daje jeńców: im więcej gwiazdek, tym więcej. Zamki-boty, fale Oblężenia i Odwet jeńców nie dają.","Winning an attack on another player gives captives: the more stars, the more captives. Bot castles, Siege waves and Revenge give none."
-"Jeńcy pracują przy budowie. W Kolejce, na zakładce Budynki, wyślesz ich do budowy w toku, a ta od razu się skróci. Im wyższa epoka zamku, tym więcej zrobi każdy.","Captives work on construction. In the Queue, on the Buildings tab, you can send them to the building in progress and it gets shorter at once. The higher your castle's age, the more work each one does."
+"Jeńcy pracują przy budowie. W Kolejce, na zakładce Budynki, wyślesz ich za złoto do budowy w toku, a ta od razu się skróci. Cena jest jedna, bez względu na liczbę jeńców. Im wyższa epoka zamku, tym więcej zrobi każdy.","Captives work on construction. In the Queue, on the Buildings tab, you can pay gold to send them to the building in progress and it gets shorter at once. The price is the same however many you send. The higher your castle's age, the more work each one does."
 "Wysłani jeńcy znikają. Zamek mieści ich ograniczoną liczbę, a na dobę też jest limit. Nadmiar przepada.","Captives you send are gone. A castle holds a limited number of them, and there is a daily limit too. Any extra are lost."
 Jeńcy nie jedzą i nie uciekają. Przepadają z końcem sezonu i przy założeniu zamku od nowa. Obrońca niczego przez nich nie traci.,Captives don't eat and don't escape. They are lost when the season ends and when you start a new castle. The defender loses nothing because of them.
