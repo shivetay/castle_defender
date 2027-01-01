@@ -1297,6 +1297,8 @@ w sekcji „Następny etap”.
 - **Budynki de Molaya i von Jungingena** (#1432, ADR 0252, `CrusaderBuildingArt`): kolory pustyni w każdej epoce. De Molay ma
   w epokach I–III jasny kamień, okrągłe wieże i okrągły Donżon, a von Jungingen w IV–VI zamek z cegły ze szczytem schodkowym.
   Dwór to u obu „Komandoria”, a Kaplica ma biały krzyż na szczycie. Proporce są białe z czarnym znakiem.
+- **Rozwiązywanie oddziałów** (ADR 0253): Rozwiąż na ekranie Wojsko odsyła wybrany oddział po potwierdzeniu, bez zwrotu
+  kosztu. Szkolone jednostki zostają w kolejce.
 - **Ikony sklepu** (#673, ADR 0066): zestaw 10 ikon 12×12 rysowanych w kodzie (stos monet, sakiewka, worek
   zboża, skrzynia skarbu, skrzynka, dzban, flakon, tobołek, kłoda drewna, blok kamienia). Admin wybiera
   opcjonalną ikonę grupy (przed nazwą na wstędze) i oferty (w rogu karty); bez ikony karta wygląda jak dotąd.

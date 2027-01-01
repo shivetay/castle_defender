@@ -25,17 +25,19 @@ extends RefCounted
 
 enum Result { OK, NO_BUILDING, NEEDS_TECH, WRONG_AGE, QUEUE_FULL, ARMY_FULL, NO_RESOURCES, NO_GOODS,
 		SQUAD_FULL, WRONG_SQUAD, ERA_PASSED, NO_UPKEEP, NOT_UNLOCKED, NOTHING_TO_MERGE, LOSSES_PENDING,
-		TENTS_FULL, NOTHING_TO_SPLIT }
+		TENTS_FULL, NOTHING_TO_SPLIT, NOTHING_TO_DISBAND }
 
 const MESSAGES: Array[String] = ["", "Brak budynku do szkolenia", "Najpierw zbadaj technologię",
 		"Wymaga późniejszej epoki", "Kolejka szkolenia pełna", "Limit armii pełny: dotknij „♞ … (?)”", "Brak surowców",
 		"Brak towarów", "Oddział pełny", "W oddziale jest inny rodzaj jednostek", "Tylko w epoce I",
 		"Za mało żywności na utrzymanie: dotknij „♞ … (?)”", "Jednostka dziedzictwa: zdobądź ją w sezonie",
 		"Brak oddziałów do połączenia", "Najpierw serwer rozliczy straty ataku", "Najwyżej 3 namioty w zamku",
-		"Brak oddziału do podziału"]
+		"Brak oddziału do podziału", "Najpierw wybierz oddział do rozwiązania"]
 
 ## Id „nowego oddziału” przy zleceniu szkolenia.
 const NEW_SQUAD := 0
+## Najwyższy licznik rozwiązanych jednostek rodzaju (`disbanded`); ten sam limit ma `private.army_with_disbanded` na serwerze.
+const DISBANDED_MAX := 1000000000
 
 
 class Squad:
@@ -81,6 +83,8 @@ var legacy := LegacyUnits.new()
 ## (SiegeUpkeep.parse_unpaid). Nie idą do ataku; liczą się najpierw jako machiny z garnizonu. Zostaje w zapisie
 ## lokalnym (bitwa z botem bez sieci), ale nie idzie do `castles.data` (server_data).
 var siege_unpaid: Dictionary = {}
+## Ile jednostek rodzaju gracz rozwiązał od początku zamku (disband, ADR 0253): {rodzaj: liczba}. Tylko rośnie.
+var disbanded: Dictionary = {}
 ## Do kiedy trwa premia za zaopatrzenie armii (#1376, ArmySupply), w czasie telefonu; liczona z `castles.supply_left_ms`.
 ## Tylko w zapisie na telefonie, jak siege_unpaid.
 var supplied_until_ms := 0
@@ -259,6 +263,27 @@ func battle_ids(skip: Array[int] = []) -> Array[int]:
 		if s.count > 0 and not skip.has(s.id) and not UnitTypes.is_support(s.unit):
 			out.append(s.id)
 	return out
+
+
+## Czy rodzaj `unit` ma oddział z wyszkolonymi jednostkami, który da się rozwiązać; Rozwiąż pokazuje się tylko wtedy.
+func can_disband(unit: int) -> bool:
+	return held.is_empty() and squads_of(unit).any(func(s: Squad) -> bool: return s.count > 0)
+
+
+## Rozwiązuje oddział `id` (ADR 0253): wyszkolone jednostki odchodzą na zawsze, bez zwrotu kosztu. Jednostki w szkoleniu
+## zostają w kolejce i trafią do tego oddziału; bez nich oddział znika. Ilu odeszło, zapamiętuje `disbanded`: serwer liczy
+## koszt, czas i towary szkolenia ze wzrostu armii, więc bez tego szkolenie w miejsce rozwiązanych wyglądałoby na ukryty
+## wydatek (L5). Jak przy merge: póki serwer nie odjął strat ataku (`held`), nic się nie rozwiązuje.
+func disband(id: int) -> Result:
+	if not held.is_empty():
+		return Result.LOSSES_PENDING
+	var s := squad(id)
+	if s == null or s.count <= 0 or UnitTypes.is_support(s.unit):
+		return Result.NOTHING_TO_DISBAND
+	disbanded[s.unit] = mini(int(disbanded.get(s.unit, 0)) + s.count, DISBANDED_MAX)
+	s.count = 0
+	_drop_empty_squads()
+	return Result.OK
 
 
 ## Oddziały ataku (#648): battle_squads(skip) bez jednostek spoza ataku (UnitTypes.in_attack, zwiad).
@@ -960,8 +985,11 @@ func save_data() -> Dictionary:
 	var unpaid: Dictionary = {}
 	for unit: int in siege_unpaid:
 		unpaid[str(unit)] = int(siege_unpaid[unit])
+	var gone: Dictionary = {}
+	for unit: int in disbanded:
+		gone[str(unit)] = int(disbanded[unit])
 	return {"squads": squad_list, "next_squad": _next_squad, "orders": list, "held": held_list,
-			"siege_unpaid": unpaid, "supplied_until_ms": supplied_until_ms}
+			"siege_unpaid": unpaid, "disbanded": gone, "supplied_until_ms": supplied_until_ms}
 
 
 ## Wczytuje stan z save_data(). Złe oddziały i zlecenia budynków, których nie ma w siatce,
@@ -974,6 +1002,15 @@ func load_data(d: Dictionary, grid: BuildGrid, now_ms: int) -> int:
 	orders.clear()
 	held.clear()
 	siege_unpaid = SiegeUpkeep.parse_unpaid(d.get("siege_unpaid", {}))
+	disbanded.clear()
+	var raw_gone: Variant = d.get("disbanded")
+	if raw_gone is Dictionary:
+		var gone := raw_gone as Dictionary
+		for key: Variant in gone:
+			var unit := int(str(key)) if str(key).is_valid_int() else -1
+			var n := clampi(int(gone[key]), 0, DISBANDED_MAX) if gone[key] is float or gone[key] is int else 0
+			if unit >= 0 and unit < UnitTypes.count() and not UnitTypes.is_support(unit) and n > 0:
+				disbanded[unit] = n
 	supplied_until_ms = clampi(int(d.get("supplied_until_ms", 0)), 0, now_ms + ArmySupply.DAY_MS)
 	_next_squad = 1
 	for entry: Variant in d.get("squads", []) as Array:
