@@ -3,8 +3,11 @@ extends Node2D
 ## Widok bitwy na mapie zamku (#15). Jednostki nie są ludzikami: jeden oddział to ikona klasy
 ## na ciemnym tle z ramką w kolorze strony, nad ikoną pasek morale (#98) i pod nią pasek zdrowia oddziału.
 ## Bez liczby jednostek przy odznace: miejsce w oddziale to grupa ludzi (#862, ADR 0121), więc „7” myliło. Pod odznakami efekty (#101): pociski, pył, ogień i dym.
-## Symulacja liczy się w _physics_process w stałym kroku (BattleConfig.TICK_HZ), a rysowanie
-## tylko czyta jej stan, więc widok nie wpływa na przebieg.
+## Symulacja liczy się w stałym kroku (BattleConfig.TICK_HZ) w wątku w tle (WorkerThreadPool, L38), a rysowanie tylko
+## czyta jej stan, więc widok nie wpływa na przebieg. Kroki idą paczkami: _physics_process zleca paczkę, a po jej końcu
+## pokazuje wynik, a następną zleca dopiero koniec rysowania (albo kolejna klatka obrazu). Dzięki temu nikt nie czyta bitwy,
+## którą liczy wątek, a wolny krok dużej bitwy spowalnia ją samą, zamiast zamrażać ekran.
+## Spoza widoku stan trwającej bitwy czyta się z `shown`, a `battle` wprost dopiero po jej końcu albo po pause().
 ## Po teście na telefonie (jednostki „przechodziły przez cały mur”):
 ## - mapa pod bitwą rysuje stan zniszczeń budynków (states_changed → CastleLayer);
 ## - odznaka oddziału stoi na jednej z jego jednostek (Battle.squads_view: najbliższej środka), a nie w średniej,
@@ -22,8 +25,8 @@ const BAR_H := 1
 ## Wysokość wiersza przy rozsuwaniu odznak: odznaka, pasek i 1 px odstępu.
 ## Odznaka od góry: pasek morale, ikona, pasek zdrowia.
 const ROW := BAR_H + BADGE + BAR_H + 1
-## Ile klatek z rzędu miejsce bliżej jednostki musi być wolne, zanim odznaka wróci na nie.
-const SETTLE_FRAMES := 20
+## Ile rysowań z rzędu (jedno po kroku symulacji) miejsce bliżej jednostki musi być wolne, zanim odznaka wróci na nie.
+const SETTLE_FRAMES := 10
 ## Kropka jednostki: 2×2 px w kolorze strony.
 const DOT := 2
 ## Pomost strzelecki (#389) i Droga kryta (#1257): o tyle pikseli w bok rysuje się każdy z dwóch strzelców na kratce.
@@ -34,8 +37,28 @@ const MINE_HEAP_PX := 4
 const PONTOON_PLANKS := 4
 ## Szerokość wieżyczki Bramy z broną (AgeIiiBuildingArt._draw_gate): brona zamyka przejazd między wieżyczkami.
 const PORTCULLIS_INSET := 6
-## Tyle mikrosekund jednej klatki obrazu może zająć symulacja (#1157); klatka przy 60 FPS ma 16 700.
-const STEP_BUDGET_US := 12000
+## Po tylu mikrosekundach paczka kroków w tle się kończy i widok ją pokazuje, choćby przy x4 należało się więcej kroków.
+const STEP_BUDGET_US := 30000
+## Tyle mikrosekund jednej klatki obrazu może zająć liczenie pominiętej bitwy (#1157); klatka przy 60 FPS ma 16 700.
+const SKIP_BUDGET_US := 12000
+
+
+## Stan bitwy po ostatniej pokazanej paczce kroków, policzony w tym samym wątku co ona.
+class Shown:
+	extends RefCounted
+	var tick := 0
+	var winner: int = Battle.Winner.NONE
+	## Odznaki do narysowania (Battle.squads_view): najpierw obrońcy, potem atakujący, i strona każdej.
+	var squads: Array[Dictionary] = []
+	var sides: Array[int] = []
+	## Battle.squad_tally obu stron (indeks Battle.Side).
+	var tallies: Array[Array] = [[], []]
+	## Battle.ruler_of obu stron (indeks Battle.Side).
+	var rulers: Array[String] = ["", ""]
+	## Stan zniszczeń (states_of).
+	var states: Dictionary = {}
+	var fx: Array[PackedInt32Array] = []
+
 
 var battle: Battle
 var running := true
@@ -48,10 +71,15 @@ var fx_tick := 0
 var _acc_us := 0
 ## Pominięta bitwa (#260): reszta kroków liczy się bez efektów w kolejnych klatkach, pod zasłoną z pojedynkiem.
 var _skipping := false
-## Budżet kroków (#1157): ile czasu zajęły już kroki w klatce obrazu `_budget_frame`.
+var shown := Shown.new()
 var step_budget_us := STEP_BUDGET_US
-var _budget_frame := -1
-var _spent_us := 0
+var skip_budget_us := SKIP_BUDGET_US
+## Zadanie WorkerThreadPool z paczką kroków (-1: bitwa stoi), ile kroków ma najwyżej policzyć i co z niej wyszło.
+var _task := -1
+var _batch := 0
+var _next: Shown
+## Klatka obrazu, w której widok pokazał ostatnią paczkę: następną zleca w niej dopiero koniec rysowania.
+var _shown_frame := -1
 ## Ostatni wysłany stan zniszczeń (id → BuildingTypes.State).
 var states: Dictionary = {}
 ## Wiersz odznaki (klucz oddziału → przesunięcie w wierszach) i ile klatek miejsce niżej jest wolne.
@@ -65,6 +93,12 @@ var tent_shown := false
 func _ready() -> void:
 	if battle != null:
 		battle.record_fx = true
+		shown = snapshot(battle)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)  # paczka liczy na polach tego widoku
 
 
 ## Stawia namiot medyka przy kratce startu `spawn` na mapie o boku `side` kratek.
@@ -76,55 +110,89 @@ func show_tent(spawn: Vector2i, side: int) -> void:
 func _physics_process(delta: float) -> void:
 	if battle == null or not running or _skipping:
 		return
-	queue_redraw()  # także bez kroku: układ odznak odlicza SETTLE_FRAMES w rysowaniach
 	_acc_us += int(delta * 1000000.0) * speed
+	if _task >= 0:
+		if WorkerThreadPool.is_task_completed(_task):
+			settle()
+		return
+	if _shown_frame != Engine.get_process_frames():
+		_advance()
+
+
+## Zleca paczkę należnych kroków, a po końcu bitwy przesuwa czas efektów.
+func _advance() -> void:
 	var tick_us := 1000000 / BattleConfig.TICK_HZ
 	if _acc_us < tick_us:
 		return
-	var before := fx_tick
-	while _acc_us >= tick_us:
-		if battle.winner == Battle.Winner.NONE:
-			if not _step_in_budget():
-				_acc_us %= tick_us
-				break
-			fx_tick = battle.tick
-		else:
-			fx_tick += 1
-		_acc_us -= tick_us
-	if fx_tick == before:
+	@warning_ignore("integer_division")
+	_batch = _acc_us / tick_us
+	_acc_us %= tick_us
+	if battle.winner == Battle.Winner.NONE:
+		_task = WorkerThreadPool.add_task(_run_batch)
 		return
-	effects.add_events(battle.take_fx())
+	fx_tick += _batch
 	effects.prune(fx_tick)
-	var now := states_of(battle)
-	if now != states:
-		states = now
+	queue_redraw()
+
+
+## Paczka najwyżej `_batch` kroków (w wątku w tle), z pierwszym zawsze. Gdy telefon nie nadąża, reszta przepada: bitwa
+## zwalnia, a kroki są te same, więc wynik też (#1157).
+func _run_batch() -> void:
+	var start := Time.get_ticks_usec()
+	for i in _batch:
+		battle.step()
+		if battle.winner != Battle.Winner.NONE or Time.get_ticks_usec() - start >= step_budget_us:
+			break
+	_next = snapshot(battle)
+
+
+## Czeka na paczkę kroków liczoną w tle i pokazuje jej wynik. Bez paczki nic nie robi.
+func settle() -> void:
+	if _task < 0:
+		return
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	_show(_next)
+
+
+func _show(next: Shown) -> void:
+	shown = next
+	_shown_frame = Engine.get_process_frames()
+	fx_tick = shown.tick
+	effects.add_events(shown.fx)
+	effects.prune(fx_tick)
+	queue_redraw()
+	if shown.states != states:
+		states = shown.states
 		states_changed.emit(states)
 
 
-## Jeden krok bitwy, jeśli klatka obrazu ma jeszcze na niego czas; pierwszy krok w klatce idzie zawsze. Godot przy
-## spóźnieniu woła _physics_process do 8 razy na klatkę, więc budżet jest wspólny dla tych wywołań. Nadmiar przepada:
-## na słabym telefonie bitwa zwalnia, zamiast zamrażać ekran. Kroki są te same, więc wynik też.
-func _step_in_budget() -> bool:
-	var frame := Engine.get_process_frames()
-	if frame != _budget_frame:
-		_budget_frame = frame
-		_spent_us = 0
-	elif _spent_us >= step_budget_us:
-		return false
-	var start := Time.get_ticks_usec()
-	battle.step()
-	_spent_us += Time.get_ticks_usec() - start
-	return true
+## Stan bitwy `b` do pokazania; zabiera z niej zdarzenia efektów.
+static func snapshot(b: Battle) -> Shown:
+	var out := Shown.new()
+	out.tick = b.tick
+	out.winner = b.winner
+	for side: int in [Battle.Side.DEFENDER, Battle.Side.ATTACKER]:
+		for sq in b.squads_view(side):
+			out.squads.append(sq)
+			out.sides.append(side)
+		out.tallies[side] = b.squad_tally(side)
+		out.rulers[side] = b.ruler_of(side)
+	out.states = states_of(b)
+	out.fx = b.take_fx()
+	return out
 
 
 ## Pominięta bitwa czeka na decyzję, kto liczy jej resztę (ADR 0251): symulacja stoi. Odwołuje to start_skip.
 func pause() -> void:
+	settle()
 	running = false
 
 
 ## Szybka bitwa (#260): od następnej klatki liczy resztę bitwy bez efektów do pokazania. Wynik jest ten sam co po
 ## obejrzeniu, bo kroki symulacji są te same; zmienia się tylko czas oglądania.
 func start_skip() -> void:
+	settle()
 	if battle == null or battle.winner != Battle.Winner.NONE:
 		return
 	battle.record_fx = false
@@ -136,23 +204,20 @@ func _process(_delta: float) -> void:
 		skip_steps()
 
 
-## Kroki pominiętej bitwy w jednej klatce obrazu: najwyżej `step_budget_us`, żeby zasłona się ruszała, ale zawsze
+## Kroki pominiętej bitwy w jednej klatce obrazu: najwyżej `skip_budget_us`, żeby zasłona się ruszała, ale zawsze
 ## co najmniej jeden. Po ostatnim kroku pokazuje stan końcowy.
 func skip_steps() -> void:
 	var start := Time.get_ticks_usec()
 	battle.step()
-	while battle.winner == Battle.Winner.NONE and Time.get_ticks_usec() - start < step_budget_us:
+	while battle.winner == Battle.Winner.NONE and Time.get_ticks_usec() - start < skip_budget_us:
 		battle.step()
 	if battle.winner == Battle.Winner.NONE:
 		return
 	_skipping = false
 	battle.take_fx()
 	effects = BattleEffects.new()
-	fx_tick = battle.tick
 	_acc_us = 0
-	states = states_of(battle)
-	states_changed.emit(states)
-	queue_redraw()
+	_show(snapshot(battle))
 
 
 ## Stan zniszczeń każdego budynku bitwy, który nie jest już cały (id → BuildingTypes.State).
@@ -169,6 +234,7 @@ static func states_of(b: Battle) -> Dictionary:
 func _draw() -> void:
 	if battle == null:
 		return
+	settle()  # rysowanie spoza _show (np. po pokazaniu ukrytego widoku) nie może czytać bitwy w trakcie kroku
 	if tent_shown:
 		draw_texture(MedicTentArt.texture(), Vector2(tent_at))
 	draw_pontoons(self, battle)
@@ -180,15 +246,11 @@ func _draw() -> void:
 		if f.alive() and f.aboard == 0:  # jadących w Wieży oblężniczej (#458) nie widać
 			var p := dot_origin(f.x, f.y) + platform_offset(battle, f, on_platform)
 			draw_rect(Rect2(p.x, p.y, DOT, DOT), side_color(f.side))
-	var squads: Array[Dictionary] = []
-	var sides: Array[int] = []
-	for side: int in [Battle.Side.DEFENDER, Battle.Side.ATTACKER]:
-		for sq in battle.squads_view(side):
-			squads.append(sq)
-			sides.append(side)
-	var origins := layout(squads, _rows, _free)
-	for i in squads.size():
-		draw_squad(self, squads[i], sides[i], origins[i], battle.ruler_of(sides[i]))
+	var origins := layout(shown.squads, _rows, _free)
+	for i in origins.size():
+		draw_squad(self, shown.squads[i], shown.sides[i], origins[i], shown.rulers[shown.sides[i]])
+	if running and not _skipping and battle.winner == Battle.Winner.NONE:
+		_advance()  # bitwa już narysowana, więc następne kroki nie muszą czekać na kolejną klatkę
 
 
 ## O7 Brona (#443, ADR 0057): na bramie, której brona opadła, w przejeździe między wieżyczkami rysuje się opuszczona
@@ -275,7 +337,7 @@ static func dot_origin(x: int, y: int) -> Vector2i:
 ## wiersz (kolejność stała, więc układ też). Tylko wygląd, symulacja tego nie widzi.
 ## Z pamięcią `rows`/`free` (słowniki widoku, klucz oddziału z Battle.squads_view) odznaka trzyma wiersz
 ## z poprzedniej klatki, póki jest wolny, a wraca wyżej dopiero, gdy miejsce bliżej jednostki jest
-## wolne przez SETTLE_FRAMES klatek z rzędu. Bez tego dwie mijające się odznaki przeskakiwały nad
+## wolne przez SETTLE_FRAMES rysowań z rzędu. Bez tego dwie mijające się odznaki przeskakiwały nad
 ## sobą co klatkę (po teście na telefonie).
 static func layout(squads: Array[Dictionary], rows: Dictionary = {}, free: Dictionary = {}) -> Array[Vector2i]:
 	var placed: Array[Rect2i] = []

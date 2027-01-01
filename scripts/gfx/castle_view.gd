@@ -21,6 +21,15 @@ class Drawing:
 		body.append(tex)
 		points.append(p)
 
+	## Prostokąt całego rysunku w pikselach mapy, z cieniem, wpustami i okapami.
+	func bounds() -> Rect2i:
+		var out := Rect2i(Vector2i(at), Vector2i(shadow.get_size()))
+		if yard != null:
+			out = out.merge(Rect2i(Vector2i(at), Vector2i(yard.get_size())))
+		for i in body.size():
+			out = out.merge(Rect2i(Vector2i(points[i]), Vector2i(body[i].get_size())))
+		return out
+
 
 ## Rysunek budynku `id` z tekstur z `plain`.
 ## `states` (id → BuildingTypes.State) to stan zniszczeń w trwającej bitwie (BattleView.states_of);
@@ -65,6 +74,30 @@ static func draw_all(ci: CanvasItem, drawings: Array[Drawing]) -> void:
 	for d in drawings:
 		for i in d.body.size():
 			ci.draw_texture(d.body[i], d.points[i])
+
+
+## To samo co draw_all, ale na obrazie `img` w pikselach mapy i tylko w prostokącie `area`, który najpierw czyści.
+static func blend_all(img: Image, drawings: Array[Drawing], area: Rect2i) -> void:
+	img.fill_rect(area, Color(Palette.SHADOW, 0.0))
+	var inside: Array[Drawing] = []
+	for d in drawings:
+		if area.intersects(d.bounds()):
+			inside.append(d)
+	for d in inside:
+		if d.yard != null:
+			_blend(img, d.yard, d.at, area)
+	for d in inside:
+		_blend(img, d.shadow, d.at, area)
+	for d in inside:
+		for i in d.body.size():
+			_blend(img, d.body[i], d.points[i], area)
+
+
+static func _blend(img: Image, tex: Texture2D, at: Vector2, area: Rect2i) -> void:
+	var src := BuildingTextures.image_of(tex)
+	var part := Rect2i(Vector2i(at), src.get_size()).intersection(area)
+	if part.has_area():
+		img.blend_rect(src, Rect2i(part.position - Vector2i(at), part.size), part.position)
 
 
 ## Rodzaj, z którym budynek `id` się rysuje: Fałszywe stanowisko (#448) w oczach atakującego (BuildGrid.decoy_level > 0)

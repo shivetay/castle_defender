@@ -31,7 +31,7 @@ func _battle() -> Battle:
 
 ## Pominięcie bitwy klatka po klatce, z budżetem na jeden krok, więc liczy się w wielu klatkach.
 func _skip(view: BattleView) -> void:
-	view.step_budget_us = 0
+	view.skip_budget_us = 0
 	view.start_skip()
 	view._process(0.0)
 	var frames := 1

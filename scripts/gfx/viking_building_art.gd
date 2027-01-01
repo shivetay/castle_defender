@@ -675,5 +675,5 @@ static func _shield_texture(style: Style, n: int) -> ImageTexture:
 		look.style = style
 		var img := Image.create(3, 3, false, Image.FORMAT_RGBA8)
 		_shield(img, look, Vector2i.ZERO, n)
-		_shields[k] = ImageTexture.create_from_image(img)
+		_shields[k] = BuildingTextures.texture_of(img)
 	return _shields[k]

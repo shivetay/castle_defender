@@ -158,7 +158,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if grid == null:
+	if grid == null or not torches_shown:  # mapa celu i tak zakrywa własny zamek
 		return
 	_refresh_layout()
 	if not winter or Rulers.has_desert(grid.ruler):
