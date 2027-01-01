@@ -48,7 +48,7 @@ const BRANCH_SHARE: Array = [
 const COST_ROUND := 5
 ## Złoto technologii wymaganej do przejścia do następnej epoki (Ages.TRANSITION_TECHS) według epoki technologii I–V
 ## (ADR 0175, ADR 0182, ADR 0255). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
-const GATE_GOLD: Array[int] = [0, 10, 20, 30, 20]
+const GATE_GOLD: Array[int] = [0, 10, 20, 30, 40]
 ## Ceny sprzed ADR 0255: tyle zapłacono za badanie, które czeka w kolejce bez zapisanej ceny (Research.queue_gold).
 const OLD_GATE_GOLD: Array[int] = [0, 5, 10, 15, 20]
 ## Jedno badanie naraz, z U10 Kwatermistrzostwo (#1253, ADR 0218) dwa.

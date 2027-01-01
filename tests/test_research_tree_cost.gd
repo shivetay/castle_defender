@@ -32,7 +32,7 @@ func test_deeper_tech_costs_more() -> bool:
 ## Złoto kosztują tylko technologie wymagane do przejścia do następnej epoki: 10/20/30/20 zł w epokach II–V
 ## (ADR 0175, ADR 0255). Reszta, także łańcuch złota G15, kosztuje 0.
 func test_gold_only_for_transition_techs() -> bool:
-	var want := {"G6": 10, "G31": 10, "A12": 20, "G32": 20, "O14": 30, "G33": 30, "O19": 20, "G15": 20}
+	var want := {"G6": 10, "G31": 10, "A12": 20, "G32": 20, "O14": 30, "G33": 30, "O19": 40, "G15": 40}
 	for code in TechTree.codes():
 		assert_eq(ResearchConfig.tech_cost(code)[EconomyConfig.Res.GOLD], int(want.get(code, 0)), "%s: złoto" % code)
 	return true
@@ -158,7 +158,7 @@ func test_server_gate_gold() -> bool:
 	for code in TechTree.codes():
 		if ResearchConfig.gate_gold(code) != ResearchConfig.gate_gold(code, ResearchConfig.OLD_GATE_GOLD):
 			old[code] = ResearchConfig.gate_gold(code, ResearchConfig.OLD_GATE_GOLD)
-	assert_eq(old.size(), 6, "sześć technologii ze zmienioną ceną")
+	assert_eq(old.size(), 8, "osiem technologii ze zmienioną ceną")
 	for code: String in old:
 		assert_true(sql.contains("\"%s\": %d" % [code, old[code]]), "%s: stara cena na serwerze" % code)
 	return true
