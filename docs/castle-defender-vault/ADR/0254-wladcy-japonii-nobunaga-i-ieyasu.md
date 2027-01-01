@@ -48,13 +48,12 @@ zostają europejskie. Każda nazwa potrzebuje źródła przed kodem; bez źród�
 | Nobunaga | Drużynnik | Samuraj | II | jest |
 | Nobunaga | Kopijnik | Konny samuraj | II | jest |
 | Nobunaga | Hakownik | Teppo | IV | jest |
-| Ieyasu | Drab | Ronin | IV | słabe, do decyzji |
+| Ieyasu | Drab | Ashigaru | IV | jest |
 | Ieyasu | Pikinier | Nagae-yari | IV | jest |
 | Ieyasu | Gwardzista z partyzaną | Hatamoto | V | jest |
 | Ieyasu | Muszkieter | Teppo | V | jest |
 
-Linki do źródeł są w #1455. Ronin jest sporny: pod Osaką (1614–1615) ronini walczyli po stronie Toyotomich, przeciw Ieyasu,
-a do jego wojsk wielu trafiło dopiero po wygranej.
+Linki do źródeł są w #1455. Ashigaru i Teppo są u obu władców.
 
 **5. Budynki.** Własne kształty ma Nobunaga w epokach I–III (drewniany zamek górski ze strzechą), a Ieyasu w IV–VI (biały
 donżon z piętrowymi dachami na kamiennej podstawie). Obrys w kratkach się nie zmienia. Dwór to u obu „Goten” (pałac).
@@ -76,6 +75,8 @@ z panelu władcę daje tylko admin.
 - **Nobunaga w ataku, Ieyasu w obronie**: odrzucone. Al-Mansur wzmacnia już strzelców w ataku, a nazwy bitew pasują do
   odwrotnych ról.
 - **Japońskie nazwy dla większej liczby jednostek**: odrzucone, każdy władca poza wikingami ma po cztery.
+- **Ronin jako nazwa Draba u Ieyasu**: odrzucony. Pod Osaką (1614–1615) ronini walczyli po stronie Toyotomich, przeciw
+  Ieyasu, a do jego wojsk wielu trafiło dopiero po wygranej.
 - **Herby rodów**: odrzucone. Herb Tokugawów może być chroniony; tego nie sprawdzono.
 - **Kod przed zaległymi symulacjami**: odrzucony, byłoby ośmiu płatnych władców bez sprawdzonego balansu.
 

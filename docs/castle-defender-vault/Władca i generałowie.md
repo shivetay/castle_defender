@@ -85,7 +85,7 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 
 - Nobunaga i Ieyasu (#270, [[ADR/0254-wladcy-japonii-nobunaga-i-ieyasu|ADR 0254]]): piąta para płatnych władców ze stylem, jeszcze nie w grze. Zakup, wybór przy nowym zamku i zwrot jak u wikingów, po jednym portrecie; ceny są otwarte. Kod powstanie dopiero po symulacjach #1353, #1408 i #1430.
 - Perki (TYMCZASOWE): Nobunaga „Nagashino” (własna klasa strzelecka w obronie +10% obrażeń, własna konnica −10% obrażeń w ataku i w obronie), Ieyasu „Sekigahara” (załoga atakowanego zamku −10 morale na start, własna lekka piechota −10% obrażeń w ataku i w obronie).
-- Nazwy u Nobunagi: Włócznik to Ashigaru, Drużynnik Samuraj, Kopijnik Konny samuraj, Hakownik Teppo. U Ieyasu: Drab to Ronin, Pikinier Nagae-yari, Gwardzista z partyzaną Hatamoto, Muszkieter Teppo. Nazwa Ronin jest do potwierdzenia. U obu Dwór to Goten, a Kaplica zostaje Kaplicą.
+- Nazwy u Nobunagi: Włócznik to Ashigaru, Drużynnik Samuraj, Kopijnik Konny samuraj, Hakownik Teppo. U Ieyasu: Drab to Ashigaru, Pikinier Nagae-yari, Gwardzista z partyzaną Hatamoto, Muszkieter Teppo. U obu Dwór to Goten, a Kaplica zostaje Kaplicą.
 - Teren jest zielony, z kwitnącymi wiśniami. Własne kształty budynków ma Nobunaga w epokach I–III (drewno i strzecha), Ieyasu w IV–VI (biały donżon na kamiennej podstawie). Zamiast herbów rodów mają wachlarz i hełm z rogami. Obaj budują ostrokół.
 
 ## Władcy testerów
