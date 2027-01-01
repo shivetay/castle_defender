@@ -8,7 +8,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(39);
+select plan(45);
 
 -- ---- limit z epoki Dworu i kupionych miejsc ----
 select is(private.building_count_limit(4, 1, '{}'), 4::bigint, 'Chata drwala, Dwór I.1: 4');
@@ -47,6 +47,18 @@ select ok(not private.building_limit_problem(jsonb_build_object('grid', pg_temp.
   jsonb_build_object('grid', pg_temp.grid(1, 8)), '{}'), 'rozbiórka ponad limitem przechodzi');
 select ok(private.building_limit_problem(jsonb_build_object('grid', pg_temp.grid(1, 8)),
   jsonb_build_object('grid', pg_temp.grid(1, 9, 0)), '{}'), 'ponowna budowa ponad limit odrzucona');
+
+-- ---- jedna Kasztelania (24) na zamek ----
+create function pg_temp.seal(p_n integer) returns jsonb language sql as $$
+  select jsonb_build_object('grid', jsonb_build_object('buildings', '[[1, 5, 1, 30, 30, 2, 2]]'::jsonb
+    || coalesce((select jsonb_agg(jsonb_build_array(10 + i, 24, 0, i * 3, 0, 2, 2)) from generate_series(1, p_n) i), '[]'::jsonb)))
+$$;
+select is(private.building_count_limit(24, 30, '{}'), 1::bigint, 'Kasztelania: jedna też w epoce VI');
+select ok(not private.building_limit_problem(pg_temp.seal(0), pg_temp.seal(1), '{}'), 'pierwsza Kasztelania przechodzi');
+select ok(private.building_limit_problem(pg_temp.seal(1), pg_temp.seal(2), '{}'), 'druga Kasztelania odrzucona');
+select ok(not private.building_limit_problem(pg_temp.seal(2), pg_temp.seal(2), '{}'), 'dwie sprzed limitu przechodzą');
+select ok(not private.building_limit_problem(pg_temp.seal(2), pg_temp.seal(1), '{}'), 'rozbiórka nadmiarowej przechodzi');
+select ok(private.building_limit_problem(pg_temp.seal(2), pg_temp.seal(3), '{}'), 'trzecia odrzucona');
 
 -- ---- bilans: cena nowych miejsc to wydatek złota ----
 select is((select f.spend[4] from private.build_flow('{"queue": {"orders": []}}',

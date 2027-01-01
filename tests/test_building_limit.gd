@@ -8,8 +8,8 @@ const K := BuildingTypes.Kind
 const MIGRATION := "res://supabase/migrations/20270122100000_building_limits.sql"
 ## Limit wytwórców (ADR 0150): ostatnia wersja listy rodzajów i limitu.
 const CRAFT_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
-## Limity z Saletrzarnią (#643): najnowsza `private.building_count_limit`.
-const LIMIT_MIGRATION := "res://supabase/migrations/20270501130000_saltpetre_works.sql"
+## Limity z jedną Kasztelanią: najnowsza `private.building_count_limit`.
+const LIMIT_MIGRATION := "res://supabase/migrations/20270712100000_one_seal_house.sql"
 const PRODUCERS: Array[int] = [K.LUMBER_HUT, K.FARM, K.QUARRY, K.FISHER]
 
 
@@ -76,6 +76,32 @@ func test_scout_buildings_one_per_castle() -> bool:
 		var queue := BuildQueue.new()
 		assert_eq(queue.check_build(grid, _gold(5000), grid.spot_near(grid.terrain.center(), kind, 30).position, kind, research),
 				BuildQueue.Result.ONE_PER_CASTLE, "%d: drugi nie, nawet gdy pierwszy w budowie" % kind)
+	return true
+
+
+## Jedna Kasztelania na zamek. Zamek z dwiema sprzed limitu zostaje i może je ulepszać, ale trzeciej nie postawi.
+func test_one_seal_house_per_castle() -> bool:
+	assert_true(BuildingTypes.one_per_castle(K.SEAL_HOUSE), "jedna na zamek")
+	assert_true(not BuildConfig.has_building_slots(K.SEAL_HOUSE), "bez miejsc za złoto")
+	var research := Research.new()
+	research.done["O2"] = true
+	var queue := BuildQueue.new()
+	var grid := _grid(5)
+	var center := grid.buildings[grid.manor_id()].get_center() as Vector2i
+	assert_eq(queue.check_build(grid, _gold(0), grid.spot_near(center, K.SEAL_HOUSE, 30).position, K.SEAL_HOUSE, research),
+			BuildQueue.Result.OK, "pierwsza wolno")
+	_add(grid, K.SEAL_HOUSE, 1, 0)
+	assert_eq(queue.check_build(grid, _gold(0), grid.spot_near(center, K.SEAL_HOUSE, 30).position, K.SEAL_HOUSE, research),
+			BuildQueue.Result.ONE_PER_CASTLE, "druga nie, nawet gdy pierwsza w budowie")
+	var old := _grid(5)
+	_add(old, K.SEAL_HOUSE, 2)
+	var copy := BuildGrid.new(old.terrain)
+	copy.load_data(old.save_data())
+	assert_eq(BuildPanel.built_count(copy.kinds, K.SEAL_HOUSE), 2, "dwie sprzed limitu zostają po wczytaniu")
+	assert_eq(queue.check_build(copy, _gold(0), copy.spot_near(center, K.SEAL_HOUSE, 30).position, K.SEAL_HOUSE, research),
+			BuildQueue.Result.ONE_PER_CASTLE, "trzeciej nie postawi")
+	var id: int = copy.kinds.find_key(K.SEAL_HOUSE)
+	assert_eq(queue.order_upgrade(copy, _gold(0), id, 0, research), BuildQueue.Result.OK, "starą ulepszy")
 	return true
 
 
@@ -272,6 +298,8 @@ func test_server_numbers_match_game() -> bool:
 	assert_true(limits.contains("PRODUCER_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.LUMBER_HUT])), "znacznik limitu produkcji")
 	assert_true(limits.contains("WAREHOUSE_LIMIT = %s" % str(BuildConfig.COUNT_LIMITS[K.WAREHOUSE])), "znacznik limitu Magazynu")
 	assert_true(sql.contains("BUILDING_SLOT_GOLD = %s" % str(BuildConfig.BUILDING_SLOT_GOLD)), "znacznik cen miejsc")
+	assert_true(limits.contains("when p_kind in (%d, %d, %d) then 1" % [K.SCOUT_HOUSE, K.SEAL_HOUSE, K.SIGNAL_TOWER]),
+			"po jednym budynku zwiadu i Kasztelanii w SQL")
 	var craft := FileAccess.get_file_as_string(CRAFT_MIGRATION)
 	assert_true(limits.contains("CRAFT_LIMIT = %s" % str(BuildConfig.CRAFT_LIMIT)), "znacznik limitu wytwórców")
 	assert_true(limits.contains("array%s::bigint[]" % str(BuildConfig.CRAFT_LIMIT)), "limity wytwórców w SQL")
