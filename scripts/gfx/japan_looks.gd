@@ -91,7 +91,7 @@ static func inside(i: int, x: int, y: int, w: int, h: int) -> bool:
 	return ax <= w * (0.38 + 0.12 * t) and ax / w + t <= 1.36
 
 
-## Tarcza: obrys, złota obręcz i pole. U Nobunagi żebra wachlarza na zmianę w dwóch tonach i złoty krąg u dołu, u Ieyasu
+## Tarcza: obrys, złota obręcz i pole. U Nobunagi wachlarz (_fan_field), u Ieyasu
 ## pasy lameli ze złotym sznurowaniem. Nie zależy od epoki.
 static func shield(i: int, size: Vector2i) -> Image:
 	var img := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
@@ -110,13 +110,17 @@ static func shield(i: int, size: Vector2i) -> Image:
 	return img
 
 
+## Wachlarz na tarczy: u góry bambusowe żebra, niżej czerwony liść w dwóch tonach fałd za złotym pasem. Bez białych
+## promieni, bo czerwono-białe promienie to znak wojenny z XX wieku.
 static func _fan_field(x: int, y: int, size: Vector2i) -> Color:
 	var v := Vector2(x + 0.5 - size.x / 2.0, y + 0.5)
-	var sun := v.distance_to(Vector2(0.0, size.y * 0.84))
-	if sun <= size.x * 0.11:
+	var far := v.length() / size.y
+	var fold := int((atan2(v.x, v.y) + FAN_ANGLE) / (2.0 * FAN_ANGLE) * RIBS * 2) % 2
+	if far < 0.5:
+		return Palette.WOOD[3] if fold == 0 else Palette.WOOD[1]
+	if far < 0.5 + 2.0 / size.y:
 		return Palette.THATCH[2]
-	var rib := int((atan2(v.x, v.y) + FAN_ANGLE) / (2.0 * FAN_ANGLE) * RIBS)
-	return FIELDS[0][0] if rib % 2 == 0 else Palette.INK
+	return FIELDS[0][fold]
 
 
 static func _lame_field(x: int, y: int, size: Vector2i, big: bool) -> Color:
@@ -154,7 +158,7 @@ static func ornament(img: Image, side: int, i: int) -> void:
 		_katana(img, side)
 
 
-## Wachlarz: trzonek spod tarczy i rozłożone żebra, na zmianę czerwone i białe, ze złotym brzegiem.
+## Wachlarz: trzonek spod tarczy i bambusowe żebra i czerwony liść ze złotym kręgiem i brzegiem.
 static func _fan(img: Image, side: int) -> void:
 	var k := img.get_height() / float(PortraitOrnaments.LARGE.y)
 	var ends := PortraitOrnaments._ends(img, side, Vector2(maxf(9.0 * k, 3.5), maxf(4.0 * k, 1.5)), 1.5)
@@ -168,9 +172,15 @@ static func _fan(img: Image, side: int) -> void:
 			var a := along.angle_to(v)
 			if v.length() > reach or v.length() < reach * 0.25 or absf(a) > FAN_ANGLE:
 				continue
-			var rib := int((a + FAN_ANGLE) / (2.0 * FAN_ANGLE) * (RIBS if k >= 1.0 else 3))
-			var col: Color = FIELDS[0][0] if rib % 2 == 0 else Palette.INK
-			img.set_pixel(x, y, Palette.THATCH[2] if v.length() > reach - maxf(2.0 * k, 1.0) else col)
+			var far := v.length() / reach
+			var col: Color = FIELDS[0][0]
+			if far < 0.5:
+				if int((a + FAN_ANGLE) / (2.0 * FAN_ANGLE) * RIBS) % 2 == 1:
+					continue
+				col = Palette.WOOD[3]
+			elif v.length() > reach - maxf(2.0 * k, 1.0) or v.distance_to(along * reach * 0.72) <= 2.6 * k:
+				col = Palette.THATCH[2]
+			img.set_pixel(x, y, col)
 
 
 ## Katana: rękojeść u góry na zewnątrz w ciemnym oplocie ze złotem, okrągły jelec i głownia lekko wygięta na zewnątrz.
