@@ -383,7 +383,7 @@ var ruler_perks: Dictionary[int, int] = {}
 ## Władcy z perkiem wrodzonym (#872, #1213, #1353, Rulers.has_innate): strona → identyfikator. Obrońca dostaje władcę z siatki
 ## zamku (BuildGrid.ruler) w create_squads, atakujący przez set_ruler. Starosta i Komes działają w obronie, Wódz w ataku,
 ## Jarl przyspiesza atak i osłabia własne mury, Mieszko wzmacnia piechotę obrony i obniża morale ataku, a Konung
-## i Jan działają po obu stronach.
+## i Jan działają po obu stronach. Ieyasu w ataku obniża morale załogi (Rulers.garrison_morale).
 var rulers: Dictionary[int, String] = {}
 ## Doktryny zamków (#107, CastleDoctrine.Doctrine): strona → doktryna. Obrońca dostaje ją z siatki zamku
 ## (BuildGrid.doctrine) w create_squads, atakujący przez set_doctrine. Rycerska działa tylko u atakującego,
@@ -765,7 +765,7 @@ func set_ruler_perk(side: int, perk: int) -> void:
 ## Władca atakującego z perkiem wrodzonym (#872, #1213, #1353, #1408, Rulers.has_innate; z serwera przy ataku na gracza,
 ## z profilu przy ataku na bota).
 ## Wołać po create i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Wódz od razu daje oddziałom ataku
-## +10 morale, a Mieszko -5. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
+## +10 morale, a Mieszko -5; Ieyasu (#1454) zabiera załodze 10 morale. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
 func set_ruler(side: int, id: String) -> void:
 	if side != Side.ATTACKER or not Rulers.has_innate(id) or rulers.has(side):
 		return
@@ -773,6 +773,9 @@ func set_ruler(side: int, id: String) -> void:
 	var morale_bonus := Rulers.attack_morale(id)
 	if morale_bonus != 0:
 		add_side_morale(side, morale_bonus)
+	var garrison := Rulers.garrison_morale(id)
+	if garrison != 0:
+		add_side_morale(Side.DEFENDER, garrison)
 
 
 ## Władca strony `side` z perkiem wrodzonym albo pusty napis.
@@ -2897,7 +2900,7 @@ func _age_six_general(f: Fighter, dmg: int) -> int:
 
 
 ## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213, i de Molay, #1430: klasa strzelecka -10%,
-## Jan i Mieszko, #1353, Saladyn, #1408, i von Jungingen, #1430: piechota, a u Al-Mansura konnica), w jednostki i budynki.
+## Jan i Mieszko, #1353, Saladyn, #1408, von Jungingen, #1430, i Ieyasu, #1454: piechota, a u Al-Mansura i Nobunagi konnica), w jednostki i budynki.
 func _innate_damage(f: Fighter, dmg: int) -> int:
 	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side), f.side == Side.DEFENDER, _mounted(f))
 
@@ -3277,7 +3280,7 @@ func _strategist_percent(f: Fighter) -> int:
 
 
 ## Trafienie jednostki `f`: _roll z procentem perka `percent` i premiami Taktyka, Stratega, Sztabu (#117), Al-Mansura
-## (#1408) i de Molaya (#1430).
+## (#1408), de Molaya (#1430) i Nobunagi (#1454).
 func _strike(f: Fighter, base: int, percent: int) -> int:
 	@warning_ignore("integer_division")
 	percent = percent * _tactician_percent(f) / 100 * _strategist_percent(f) / 100
