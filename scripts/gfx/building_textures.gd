@@ -192,7 +192,7 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 			BuildingArt.draw_veteran_banner(img, b)  # barwa ligi zostaje, a nie pustynna
 			_recolor_flags(k, STYLE_FLAGS[style])
 			_mark_flags(img, _flags[k])
-		tex = ImageTexture.create_from_image(img)
+		tex = texture_of(img)
 		_cache[k] = tex
 	return tex
 
@@ -358,7 +358,7 @@ func ground(kind: int, level: int, lean: int = 0, cells: Vector2i = Vector2i.ZER
 			SnowCover.apply_yard(img)
 		if DesertBuildingArt.is_sandy(style):
 			DesertBuildingArt.paint(img, style, kind, lv)
-		tex = ImageTexture.create_from_image(img)
+		tex = texture_of(img)
 	_grounds[k] = tex
 	return tex
 
@@ -374,12 +374,27 @@ func eave(kind: int, level: int, state: int, lean: int, cells: Vector2i, wall_ki
 		return _eaves[k]
 	var tex: ImageTexture = null
 	if BuildingArt.can_lean(kind):
-		var img := BuildingArt.eave_image(draw_building(kind, level, state, 0, false, lean, cells).get_image(),
-				draw_building(wall_kind, wall_level, wall_state, wall_mask).get_image(), lean, index)
+		var img := BuildingArt.eave_image(image_of(draw_building(kind, level, state, 0, false, lean, cells)),
+				image_of(draw_building(wall_kind, wall_level, wall_state, wall_mask)), lean, index)
 		if img != null:
-			tex = ImageTexture.create_from_image(img)
+			tex = texture_of(img)
 	_eaves[k] = tex
 	return tex
+
+
+## Tekstura z `img`, która pamięta swój obraz (image_of). `img` po tym się nie zmienia.
+static func texture_of(img: Image) -> ImageTexture:
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_meta(&"image", img)
+	return tex
+
+
+## Obraz tekstury, tylko do czytania. Bez zapamiętanego czyta go z karty graficznej, co zatrzymuje rysowanie, więc
+## robi to raz.
+static func image_of(tex: Texture2D) -> Image:
+	if not tex.has_meta(&"image"):
+		tex.set_meta(&"image", tex.get_image())
+	return tex.get_meta(&"image") as Image
 
 
 func cached_count() -> int:
@@ -401,6 +416,6 @@ func shadow(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask
 	var k := _key_of(kind, level, state, mask, vertical, lean, cells)
 	var sh: ImageTexture = _shadows.get(k)
 	if sh == null:
-		sh = ImageTexture.create_from_image(BuildingArt.shadow_image(tex.get_image(), BuildingArt.shadow_offset(kind)))
+		sh = texture_of(BuildingArt.shadow_image(image_of(tex), BuildingArt.shadow_offset(kind)))
 		_shadows[k] = sh
 	return sh

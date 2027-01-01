@@ -18,9 +18,18 @@ func add(s: Battle.Structure) -> void:
 	_y1.append(s.rect.end.y * BattleConfig.SUB - 1)
 
 
+## Dodaje budynek, do którego odległość liczy się od jednego punktu `p` (podjednostki), a nie od prostokąta.
+func add_point(s: Battle.Structure, p: Vector2i) -> void:
+	_items.append(s)
+	_x0.append(p.x)
+	_y0.append(p.y)
+	_x1.append(p.x)
+	_y1.append(p.y)
+
+
 ## Stojący budynek, którego najbliższy punkt leży od (`x`, `y`) nie bliżej niż `near` i nie dalej niż `far` podjednostek,
-## z nich najbliższy, a przy remisie wcześniejszy na liście. Null bez takiego.
-func nearest(x: int, y: int, near: int, far: int) -> Battle.Structure:
+## z nich najbliższy, a przy remisie wcześniejszy na liście. Z `unlit` pomija te, które płoną. Null bez takiego.
+func nearest(x: int, y: int, near: int, far: int, unlit: bool = false) -> Battle.Structure:
 	var best: Battle.Structure = null
 	var limit := far * far
 	var least := near * near
@@ -34,7 +43,7 @@ func nearest(x: int, y: int, near: int, far: int) -> Battle.Structure:
 		if dy < 0:
 			dy = mini(0, _y1[i] - y)
 		var d := dx * dx + dy * dy
-		if d > limit or d < least or _items[i].hp <= 0:
+		if d > limit or d < least or _items[i].hp <= 0 or (unlit and _items[i].burning > 0):
 			continue
 		best = _items[i]
 		limit = d - 1  # dalej liczy się tylko bliższy
