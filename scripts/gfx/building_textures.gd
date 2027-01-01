@@ -18,7 +18,8 @@ var festive := false:
 			festive = on
 			_clear()
 
-## Budynki wikinga, Mieszka I, Jana III, władców testerów, pustyni i krzyżowców (#1215, #1355, #1356, #1390, #1407, #1432): styl całego cache, ustawia go tylko styled().
+## Budynki wikinga, Mieszka I, Jana III, władców testerów, pustyni, krzyżowców i Japonii (#1215, #1355, #1356, #1390, #1407,
+## #1432, #1456): styl całego cache, ustawia go tylko styled().
 var style := VikingBuildingArt.Style.NONE
 ## Osobne cache stylów: własny zamek i cel ataku mogą mieć naraz różne.
 var _styled: Dictionary[int, BuildingTextures] = {}
@@ -42,12 +43,17 @@ const MANSUR_FLAG := -3
 ## Białe proporce krzyżowców z czarnym znakiem (#1432, flag_low).
 const MOLAY_FLAG := -4
 const JUNGINGEN_FLAG := -5
-## Styl z kolorami pustyni → jego proporzec.
+## Proporce władców Japonii (#1456, JapanBuildingArt.flag).
+const NOBUNAGA_FLAG := -6
+const IEYASU_FLAG := -7
+## Styl z kolorami pustyni albo Japonii → jego proporzec.
 const STYLE_FLAGS: Dictionary[int, int] = {
 	VikingBuildingArt.Style.SALADYN: SALADYN_FLAG,
 	VikingBuildingArt.Style.MANSUR: MANSUR_FLAG,
 	VikingBuildingArt.Style.MOLAY: MOLAY_FLAG,
 	VikingBuildingArt.Style.JUNGINGEN: JUNGINGEN_FLAG,
+	VikingBuildingArt.Style.NOBUNAGA: NOBUNAGA_FLAG,
+	VikingBuildingArt.Style.IEYASU: IEYASU_FLAG,
 }
 ## Drzwi na teksturze (#850): lewy górny róg w pikselach obrazu albo NO_DOOR, wykryte raz razem z teksturą.
 ## TorchLights stawia przy nich pochodnię.
@@ -177,6 +183,8 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		var open_top := m & BuildingTypes.N == 0 and not v and ln != BuildingArt.Lean.NORTH
 		var lit := festive and state == BuildingTypes.State.INTACT and FairyLights.has_lights(kind)
 		_lights[k] = FairyLights.detect(img, kind, open_top, _doors[k]) if lit else ([] as Array[Vector3i])
+		if JapanBuildingArt.is_japan(style):
+			JapanBuildingArt.paint(img, style, kind, lv)  # przed śniegiem, który zna jego dachy
 		if winter:
 			var intact := state == BuildingTypes.State.INTACT
 			SnowCover.apply(img, open_top and not BuildingTypes.is_moat(kind), intact)
@@ -192,7 +200,11 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 			BuildingArt.draw_veteran_banner(img, b)  # barwa ligi zostaje, a nie pustynna
 			_recolor_flags(k, STYLE_FLAGS[style])
 			_mark_flags(img, _flags[k])
-		tex = ImageTexture.create_from_image(img)
+		elif JapanBuildingArt.is_japan(style):
+			_recolor_flags(k, STYLE_FLAGS[style])
+			_paint_flags(img, _flags[k])
+			BuildingArt.draw_veteran_banner(img, b)
+		tex = texture_of(img)
 		_cache[k] = tex
 	return tex
 
@@ -217,9 +229,25 @@ static func _mark_flags(img: Image, found: Array) -> void:
 				img.set_pixel(f.x + f.z, f.y + y, Palette.SHADOW)
 
 
-## Kolor dolnego rzędu płachty: czerń u de Molaya, poza tym jak flag_color.
+## Płachty proporców w kolorach władcy Japonii; dopiero po śniegu, bo złoto to też kolor strzechy.
+static func _paint_flags(img: Image, found: Array) -> void:
+	for f: Vector4i in found:
+		for i in 3:
+			img.set_pixel(f.x + i * f.z, f.y, flag_color(f.w))
+			if i < 2:  # trzeci piksel to wcięcie
+				img.set_pixel(f.x + i * f.z, f.y + 1, flag_low(f.w))
+
+
+## Kolor dolnego rzędu płachty: czerń u de Molaya, własny u władców Japonii, poza tym jak flag_color.
 static func flag_low(age: int) -> Color:
-	return Palette.SHADOW if age == MOLAY_FLAG else flag_color(age)
+	match age:
+		MOLAY_FLAG:
+			return Palette.SHADOW
+		NOBUNAGA_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.NOBUNAGA)[1]
+		IEYASU_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.IEYASU)[1]
+	return flag_color(age)
 
 
 ## Kolor proporca o wartości `age` z flags(): epoka albo stała władcy (TESTER_FLAG i dalsze).
@@ -233,6 +261,10 @@ static func flag_color(age: int) -> Color:
 			return DesertBuildingArt.flag(VikingBuildingArt.Style.MANSUR)
 		MOLAY_FLAG, JUNGINGEN_FLAG:
 			return DesertBuildingArt.flag(VikingBuildingArt.Style.MOLAY)
+		NOBUNAGA_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.NOBUNAGA)[0]
+		IEYASU_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.IEYASU)[0]
 	return Palette.BUILDING_FLAGS[age]
 
 
@@ -358,7 +390,7 @@ func ground(kind: int, level: int, lean: int = 0, cells: Vector2i = Vector2i.ZER
 			SnowCover.apply_yard(img)
 		if DesertBuildingArt.is_sandy(style):
 			DesertBuildingArt.paint(img, style, kind, lv)
-		tex = ImageTexture.create_from_image(img)
+		tex = texture_of(img)
 	_grounds[k] = tex
 	return tex
 
@@ -374,12 +406,27 @@ func eave(kind: int, level: int, state: int, lean: int, cells: Vector2i, wall_ki
 		return _eaves[k]
 	var tex: ImageTexture = null
 	if BuildingArt.can_lean(kind):
-		var img := BuildingArt.eave_image(draw_building(kind, level, state, 0, false, lean, cells).get_image(),
-				draw_building(wall_kind, wall_level, wall_state, wall_mask).get_image(), lean, index)
+		var img := BuildingArt.eave_image(image_of(draw_building(kind, level, state, 0, false, lean, cells)),
+				image_of(draw_building(wall_kind, wall_level, wall_state, wall_mask)), lean, index)
 		if img != null:
-			tex = ImageTexture.create_from_image(img)
+			tex = texture_of(img)
 	_eaves[k] = tex
 	return tex
+
+
+## Tekstura z `img`, która pamięta swój obraz (image_of). `img` po tym się nie zmienia.
+static func texture_of(img: Image) -> ImageTexture:
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_meta(&"image", img)
+	return tex
+
+
+## Obraz tekstury, tylko do czytania. Bez zapamiętanego czyta go z karty graficznej, co zatrzymuje rysowanie, więc
+## robi to raz.
+static func image_of(tex: Texture2D) -> Image:
+	if not tex.has_meta(&"image"):
+		tex.set_meta(&"image", tex.get_image())
+	return tex.get_meta(&"image") as Image
 
 
 func cached_count() -> int:
@@ -401,6 +448,6 @@ func shadow(kind: int, level: int, state: int = BuildingTypes.State.INTACT, mask
 	var k := _key_of(kind, level, state, mask, vertical, lean, cells)
 	var sh: ImageTexture = _shadows.get(k)
 	if sh == null:
-		sh = ImageTexture.create_from_image(BuildingArt.shadow_image(tex.get_image(), BuildingArt.shadow_offset(kind)))
+		sh = texture_of(BuildingArt.shadow_image(image_of(tex), BuildingArt.shadow_offset(kind)))
 		_shadows[k] = sh
 	return sh

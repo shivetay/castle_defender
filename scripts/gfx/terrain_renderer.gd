@@ -90,8 +90,9 @@ class RoadArt:
 
 
 ## Teren w epoce zamku `age` (0 = I): od niej zależą tylko drogi i most. `winter`: zimowe podłoże.
-## `desert`: pustynia (Rulers.has_desert), także zimą bez śniegu.
-static func render(map: TerrainMap, age: int = 0, winter: bool = false, desert: bool = false) -> Image:
+## `desert`: pustynia (Rulers.has_desert), także zimą bez śniegu. `cherries`: kwitnące wiśnie (Rulers.has_cherries), latem.
+static func render(map: TerrainMap, age: int = 0, winter: bool = false, desert: bool = false,
+		cherries: bool = false) -> Image:
 	age = clampi(age, 0, Ages.COUNT - 1)
 	var cell := TerrainMap.CELL
 	var img := Image.create(map.size * cell, map.size * cell, false, Image.FORMAT_RGBA8)
@@ -141,8 +142,11 @@ static func render(map: TerrainMap, age: int = 0, winter: bool = false, desert: 
 		plants = DesertTerrain.plants(map)
 	for y in map.size:
 		for x in map.size:
-			if not plants.has(Vector2i(x, y)):
-				_draw_decor(img, map, Vector2i(x, y))
+			var c := Vector2i(x, y)
+			if cherries and not winter and CherryTerrain.grows_at(map, c):
+				CherryTerrain.draw(img, map, c)
+			elif not plants.has(c):
+				_draw_decor(img, map, c)
 	if desert:
 		DesertTerrain.paint(img, map, plants)
 	elif winter:

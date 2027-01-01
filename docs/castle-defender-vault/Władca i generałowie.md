@@ -81,10 +81,10 @@ Pełna lista perków z notatki (pomysły na 1.0; w grze są 4 linie powyżej z p
 - Nazwy u de Molaya: Topornik to Giermek, Jeździec Turkopol, Drużynnik Serwient, Kopijnik Brat rycerz. U von Jungingena: Topornik to Knecht, Drużynnik Półbrat, Rycerz Rycerz zakonny, Drab Zaciężny. Czekają na źródła. U obu Dwór to Komandoria, a Kaplica zostaje Kaplicą.
 - Zamek stoi na pustyni jak u Saladyna. Własne kształty budynków ma de Molay w epokach I–III (jasny kamień), von Jungingen w IV–VI (cegła). Krzyże zakonów są na tarczach, płaszczach i chorągwiach. Obaj budują ostrokół.
 
-## Władcy Japonii (plan)
+## Władcy Japonii
 
-- Nobunaga i Ieyasu (#270, [[ADR/0254-wladcy-japonii-nobunaga-i-ieyasu|ADR 0254]]): piąta para płatnych władców ze stylem, jeszcze nie w grze. Zakup, wybór przy nowym zamku i zwrot jak u wikingów, po jednym portrecie; ceny są otwarte. Kod powstanie dopiero po symulacjach #1353, #1408 i #1430.
-- Perki (TYMCZASOWE): Nobunaga „Nagashino” (własna klasa strzelecka w obronie +10% obrażeń, własna konnica −10% obrażeń w ataku i w obronie), Ieyasu „Sekigahara” (załoga atakowanego zamku −10 morale na start, własna lekka piechota −10% obrażeń w ataku i w obronie).
+- Nobunaga i Ieyasu (#270, [[ADR/0254-wladcy-japonii-nobunaga-i-ieyasu|ADR 0254]]): piąta para władców ze stylem. Kod wchodzi z PR #1460, władców daje na razie tylko admin, a sprzedaży jeszcze nie ma (#1457). Zakup, wybór przy nowym zamku i zwrot jak u wikingów, po jednym portrecie; ceny są otwarte. Kod powstał bez symulacji (01.01.2027), a symulacje są warunkiem sprzedaży.
+- Perki (TYMCZASOWE): Nobunaga „Nagashino” (własna klasa strzelecka w obronie +10% obrażeń, własna konnica −10% obrażeń w ataku i w obronie, tylko w siodle), Ieyasu „Sekigahara” (załoga atakowanego zamku −10 morale na start, własna lekka piechota −10% obrażeń w ataku i w obronie).
 - Nazwy u Nobunagi: Włócznik to Ashigaru, Drużynnik Samuraj, Kopijnik Konny samuraj, Hakownik Teppo. U Ieyasu: Drab to Ashigaru, Pikinier Nagae-yari, Gwardzista z partyzaną Hatamoto, Muszkieter Teppo. U obu Dwór to Goten, a Kaplica zostaje Kaplicą.
 - Teren jest zielony, z kwitnącymi wiśniami. Własne kształty budynków ma Nobunaga w epokach I–III (drewno i strzecha), Ieyasu w IV–VI (biały donżon na kamiennej podstawie). Zamiast herbów rodów mają wachlarz i hełm z rogami. Obaj budują ostrokół.
 

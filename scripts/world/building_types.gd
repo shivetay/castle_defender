@@ -391,12 +391,12 @@ static func is_unique(kind: int) -> bool:
 ## druga nie podwoiłaby żelaza jeszcze raz, Kopalnia złota (#1036, ADR 0148), Odlewnia złota (#1038), Kantor (#1040)
 ## oraz budynki zwiadu (#392): Stanica zwiadu (Dom zwiadowców) i Wieża ogniowa, których limit trzyma na serwerze
 ## `private.building_count_limit`, a także Szpital (#642), Śluza (#1273), Barbakan (#615), Sztab i Magazyn kazamatowy (#1086)
-## i Karczma (#525).
+## i Karczma (#525). Kasztelanię liczy ten sam limit serwera co budynki zwiadu.
 static func one_per_castle(kind: int) -> bool:
 	return kind == Kind.SIEGE_WORKSHOP or kind == Kind.TAX_COLLECTOR or kind == Kind.FOUNDRY or kind == Kind.GOLD_MINE \
 			or kind == Kind.GOLD_FOUNDRY or kind == Kind.EXCHANGE or kind == Kind.SCOUT_HOUSE or kind == Kind.SIGNAL_TOWER \
 			or kind == Kind.HOSPITAL or kind == Kind.SLUICE or kind == Kind.BARBICAN or kind == Kind.HEADQUARTERS \
-			or kind == Kind.CASEMATE_STORE or kind == Kind.TAVERN
+			or kind == Kind.CASEMATE_STORE or kind == Kind.TAVERN or kind == Kind.SEAL_HOUSE
 
 
 ## Czy budynek ma poziomy do ulepszania. Strażnica (#177) ma jeden poziom (decyzja właścicielki):

@@ -466,6 +466,7 @@ var _terrain_tex: ImageTexture
 var _terrain_age := -1
 ## Czy _terrain_tex to pustynia (#1407).
 var _terrain_desert := false
+var _terrain_cherries := false
 ## Siatka budowy (#667): krzyżyki na rogach kratek trawy, raz z terenu; widoczna tylko w trybie budowy.
 var _grid_tex: ImageTexture
 var _grid_shown := false
@@ -579,6 +580,7 @@ func _ready() -> void:
 	planner.textures = textures
 	planner.research = research
 	planner.visible = false
+	planner.visibility_changed.connect(_hide_covered_castle)
 	add_child(planner)
 
 	var layer := CanvasLayer.new()
@@ -1764,7 +1766,8 @@ func _tick() -> void:
 	hud.age_text = Ages.label_for_manor(grid.manor_level())
 	hud.age = Ages.of_level(grid.manor_level())
 	PixelUi.theme_age = hud.age
-	if hud.age != _terrain_age or Rulers.has_desert(grid.ruler) != _terrain_desert:
+	if hud.age != _terrain_age or Rulers.has_desert(grid.ruler) != _terrain_desert \
+			or Rulers.has_cherries(grid.ruler) != _terrain_cherries:
 		_refresh_terrain()
 		queue_redraw()
 	if not queue.orders.is_empty():
@@ -1791,13 +1794,14 @@ func _tick() -> void:
 		_refresh_card()
 
 
-## Teren w epoce zamku (drogi i most, #667) i na pustyni władcy (#1407), z siatką budowy: rysuje się na nowo tylko przy
+## Teren w epoce zamku (drogi i most, #667) i na pustyni albo z wiśniami władcy (#1407, #1453), z siatką budowy: rysuje się na nowo tylko przy
 ## zmianie epoki Dworu albo władcy.
 func _refresh_terrain() -> void:
 	_terrain_age = grid.age()
 	_terrain_desert = Rulers.has_desert(grid.ruler)
+	_terrain_cherries = Rulers.has_cherries(grid.ruler)
 	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(terrain, _terrain_age,
-			GameTheme.current.has(GameTheme.Part.TERRAIN), _terrain_desert))
+			GameTheme.current.has(GameTheme.Part.TERRAIN), _terrain_desert, _terrain_cherries))
 	_grid_tex = ImageTexture.create_from_image(TerrainRenderer.build_grid(terrain, _terrain_desert))
 
 
@@ -2322,7 +2326,7 @@ func _battle_online() -> bool:
 
 ## Stan przycisku Pomiń w trwającej bitwie (#260).
 func _update_skip() -> void:
-	var running := battle_view != null and battle_view.battle.winner == Battle.Winner.NONE
+	var running := battle_view != null and battle_view.shown.winner == Battle.Winner.NONE
 	hud.skip_shown = can_quick(_battle_online(), _replaying, TutorialHints.active(tutorial_state, pve_cleared), running) \
 			and not _quick
 	hud.skip_enabled = economy.amounts[EconomyConfig.Res.GOLD] >= BattleConfig.QUICK_BATTLE_GOLD
@@ -2464,19 +2468,20 @@ func _wave_reward_limit() -> int:
 
 
 func _update_battle() -> void:
-	var b := battle_view.battle
+	var shown := battle_view.shown  # trwającą bitwę liczy wątek w tle (BattleView)
 	_update_skip()
 	# rząd oddziałów obok generała: w ataku strona atakującego, w obronie i powtórce obrońcy
 	hud.battle_side = Battle.Side.ATTACKER if _attacking else Battle.Side.DEFENDER
-	hud.battle_squads = b.squad_tally(hud.battle_side)
-	hud.battle_ruler = b.ruler_of(hud.battle_side)
-	var left_ms := (BattleConfig.time_limit_ticks() - b.tick) * 1000 / BattleConfig.TICK_HZ
+	hud.battle_squads.assign(shown.tallies[hud.battle_side])
+	hud.battle_ruler = shown.rulers[hud.battle_side]
+	var left_ms := (BattleConfig.time_limit_ticks() - shown.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:
 		label = Lang.t("Powtórka")
 	hud.queue_text = "%s %s" % [label, Hud.format_time(left_ms)]
-	if b.winner == Battle.Winner.NONE:
+	if shown.winner == Battle.Winner.NONE:
 		return
+	var b := battle_view.battle
 	if _replaying:
 		_finish_replay(b)
 		return
@@ -6825,6 +6830,12 @@ func _refresh_ruins(now: int) -> void:
 	queue_redraw()
 	if _selected_id != 0:
 		_refresh_card()
+
+
+## Mapa celu ataku zakrywa cały własny zamek, a karta graficzna i tak rysowałaby oba (L39).
+func _hide_covered_castle() -> void:
+	castle_layer.visible = not planner.visible
+	animations.visible = not planner.visible
 
 
 func _draw() -> void:

@@ -346,6 +346,7 @@ func test_building_entries() -> bool:
 	var seal := _text(_find(buildings, BuildingTypes.name_of(K.SEAL_HOUSE)))
 	assert_true(seal.contains("luki w murach"), "Kasztelania: co robi")
 	assert_true(seal.contains("Zniszczenia") and seal.contains("na złoto"), "Kasztelania: ruiny i odcinki bez Kontrmin (#711)")
+	assert_true(seal.contains(WikiText.ONE_BUILDING_TEXT), "Kasztelania: jedna na zamek")
 	var range_text := _text(_find(buildings, BuildingTypes.name_of(K.ARCHERY_RANGE)))
 	assert_true(range_text.contains("Szkoli:") and range_text.contains(UnitTypes.unit_name(U.ARCHER)), "Strzelnica")
 	var watch := _text(_find(buildings, BuildingTypes.name_of(K.WATCHTOWER)))
@@ -870,6 +871,24 @@ func test_crusaders_only_for_owner() -> bool:
 			assert_eq(UnitLook.names_of(id).size(), 4, "%s: cztery jednostki" % id)
 			for unit: int in UnitLook.names_of(id):
 				assert_eq(entry.body.has(UnitLook.both_names(unit, id)), id == owner, "%s w haśle dla %s: jednostka %d" % [id, owner, unit])
+	return true
+
+
+## Władcy Japonii (#1452): hasło tylko dla posiadacza, tylko z jego perkiem i jednostkami.
+func test_japan_only_for_owner() -> bool:
+	assert_true(_find(WikiText.entries(S.CLASSES), "Władcy Japonii") == null, "bez nich nie ma hasła")
+	for owner in Rulers.JAPAN:
+		var e := _find(WikiText.entries(S.CLASSES, [owner] as Array[String]), "Władcy Japonii")
+		assert_true(e != null and _text(e).contains("wiśniami"), "teren zamku")
+		assert_true(e.body.has("Goten (Dwór)"), "nazwa Dworu")
+		assert_true(_text(e).contains("wachlarze") and _text(e).contains("katany"), "dekoracje")
+		assert_eq(_text(e).contains("Premię Nobunagi"), owner == Rulers.NOBUNAGA, "%s: zasady perka Nobunagi" % owner)
+		assert_eq(_text(e).contains("osłabia morale załogi"), owner == Rulers.IEYASU, "%s: zasady perka Ieyasu" % owner)
+		for id in Rulers.JAPAN:
+			assert_eq(_text(e).contains("%s: " % Rulers.ruler_name(id)), id == owner, "%s w haśle dla %s" % [id, owner])
+			assert_eq(UnitLook.names_of(id).size(), 4, "%s: cztery jednostki" % id)
+			for unit: int in UnitLook.names_of(id):
+				assert_eq(e.body.has(UnitLook.both_names(unit, id)), id == owner, "%s w haśle dla %s: jednostka %d" % [id, owner, unit])
 	return true
 
 

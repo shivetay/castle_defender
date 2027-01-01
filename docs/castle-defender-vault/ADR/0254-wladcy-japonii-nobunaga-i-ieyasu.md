@@ -39,6 +39,12 @@ są sporne, więc opis perka o nich nie mówi. „Sekigahara” (1600) nawiązuj
 najwyżej 5 punktów procentowych wygranych ponad najlepszego władcę sezonowego, osobno w ataku i w obronie. Osobno liczy się
 Ieyasu atakujący Starostę, bo ujemne morale załogi się sumuje.
 
+**Zmiana z 01.01.2027 (decyzja właścicielki):** kod powstaje od razu, bez symulacji zaległych i własnych. Żadnego wyniku
+jeszcze nie ma. Testy determinizmu są w PR z perkami. Symulacje według zasad tego punktu są warunkiem sprzedaży (#1457), jak
+u krzyżowców ([[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen|ADR 0252]]): bez wyników w progu nie ma oferty. Do tego
+czasu władców daje tylko admin. Całość bez sprzedaży wchodzi jednym PR-em, a makiety zastępują zrzuty z gry w tym PR.
+Minus konnicy Nobunagi liczy się tylko w siodle, jak u Al-Mansura: Dragon, który zsiadł, bije bez niego.
+
 **4. Jednostki.** Po cztery nazwy i ikony. Statystyki, koszty i wymagania się nie zmieniają. Późna konnica i działa
 zostają europejskie. Każda nazwa potrzebuje źródła przed kodem; bez źródła proponujemy inną.
 
@@ -78,7 +84,8 @@ z panelu władcę daje tylko admin.
 - **Ronin jako nazwa Draba u Ieyasu**: odrzucony. Pod Osaką (1614–1615) ronini walczyli po stronie Toyotomich, przeciw
   Ieyasu, a do jego wojsk wielu trafiło dopiero po wygranej.
 - **Herby rodów**: odrzucone. Herb Tokugawów może być chroniony; tego nie sprawdzono.
-- **Kod przed zaległymi symulacjami**: odrzucony, byłoby ośmiu płatnych władców bez sprawdzonego balansu.
+- **Kod przed zaległymi symulacjami**: najpierw odrzucony, bo byłoby ośmiu płatnych władców bez sprawdzonego balansu;
+  przyjęty zmianą z 01.01.2027 (punkt 3), bo do sprzedaży władców daje tylko admin.
 
 ## Konsekwencje
 
@@ -87,12 +94,12 @@ z panelu władcę daje tylko admin.
 - Serwer: dwaj nowi władcy i dekoracje w katalogu. Klient nie przyznaje władcy, a dane kasują się razem z kontem.
 - Ryzyko „pay to win” jest takie jak u poprzednich par. Chronią minus perka i symulacje.
 - Każda kolejna epoka i jednostka musi odpowiedzieć, jak wygląda u dziesięciu władców ze stylem.
-- Kolejność, każdy punkt w osobnym PR: makiety, serwer, portrety i dekoracje, teren, perki i symulacje, jednostki,
-  budynki, sprzedaż ze zwrotami.
+- Kolejność (po zmianie z 01.01.2027): jeden PR z serwerem, portretami i dekoracjami, terenem, perkami, jednostkami
+  i budynkami, potem symulacje (#1454), a na końcu osobny PR ze sprzedażą i zwrotami (#1457).
 
 ## Dotknięte notatki
 
-- [[Władca i generałowie]]: sekcja „Władcy Japonii (plan)”.
+- [[Władca i generałowie]]: sekcja „Władcy Japonii”.
 - [[Widok zamku]]: wiśnie na zielonym terenie.
 - [[Roadmapa do 1.0]]: piąta para władców ze stylem.
 - [[Otwarte pytania]]: wpis w „Ustalone”; ceny otwarte.

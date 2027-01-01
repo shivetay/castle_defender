@@ -59,6 +59,7 @@ var _terrain_tex: ImageTexture
 ## Epoka, w której narysowano _terrain_tex (drogi i most celu, #667), i czy na pustyni (#1407).
 var _terrain_age := -1
 var _terrain_desert := false
+var _terrain_cherries := false
 ## Stan zniszczeń budynków celu w trwającej bitwie (BattleView.states_of); poza bitwą pusty.
 var states: Dictionary = {}
 ## Podgląd przeciąganego końca strzałki (kratka); NO_TARGET = bez przeciągania.
@@ -93,15 +94,17 @@ func _ready() -> void:
 	add_child(_lights)
 
 
-## Rysuje teren celu, gdy zmieniła się jego epoka albo pustynia (#1407).
+## Rysuje teren celu, gdy zmieniła się jego epoka, pustynia (#1407) albo wiśnie (#1453).
 func _refresh_terrain() -> void:
 	var desert := Rulers.has_desert(bot.grid.ruler)
-	if _terrain_age == terrain_age(bot) and _terrain_desert == desert:
+	var cherries := Rulers.has_cherries(bot.grid.ruler)
+	if _terrain_age == terrain_age(bot) and _terrain_desert == desert and _terrain_cherries == cherries:
 		return
 	_terrain_age = terrain_age(bot)
 	_terrain_desert = desert
+	_terrain_cherries = cherries
 	_terrain_tex = ImageTexture.create_from_image(TerrainRenderer.render(bot.grid.terrain, _terrain_age,
-			GameTheme.current.has(GameTheme.Part.TERRAIN), desert))
+			GameTheme.current.has(GameTheme.Part.TERRAIN), desert, cherries))
 
 
 ## Start bitwy: prawdziwy zamek `target` zamiast odsłoniętego zwiadem, bez mgły. Teren i kratki są te same, więc cele i trasy

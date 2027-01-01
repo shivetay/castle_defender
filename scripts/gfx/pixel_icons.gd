@@ -216,6 +216,22 @@ const JUNGINGEN_UNITS: Dictionary[int, Array] = {
 	UnitTypes.Unit.KNIGHT: ["iixii", "iixii", "xxxxx", "iixii", ".ixi."],
 	UnitTypes.Unit.MERCENARY: ["....f", "T..f.", ".Tf..", ".mT..", "m..T."],
 }
+## Ikony jednostek Nobunagi (#1455, ADR 0254), jak w UnitLook.NOBUNAGA_NAMES: Ashigaru (słomiany kapelusz i włócznia),
+## Samuraj (hełm z rogami), Konny samuraj (czerwona chorągiewka w podkowie) i Teppo (rusznica na ukos z tlącym się lontem).
+const NOBUNAGA_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.SPEARMAN: ["..T.f", ".TTtl", "TTttt", ".ll.l", ".aa.l"],
+	UnitTypes.Unit.GAMBESON_WARRIOR: ["T...T", ".TaT.", "aaaaa", "x.l.x", "xaaax"],
+	UnitTypes.Unit.LANCER: [".EfE.", "EaaaE", "Ealaf", "E.l.E", "f.l.f"],
+	UnitTypes.Unit.ARQUEBUSIER: ["....E", "..oE.", "..Ek.", ".kk..", "kk..."],
+}
+## Ikony jednostek Ieyasu, jak w UnitLook.IEYASU_NAMES: Ashigaru (słomiany kapelusz z przodu), Nagae-yari (dwie bardzo długie
+## włócznie), Hatamoto (granatowy hełm z wysokimi rogami) i Teppo (pozioma rusznica z lontem).
+const IEYASU_UNITS: Dictionary[int, Array] = {
+	UnitTypes.Unit.MERCENARY: ["..T..", ".TtT.", "TtttT", ".lll.", ".sss."],
+	UnitTypes.Unit.PIKEMAN: ["f..f.", "l..l.", "l..l.", "lSSlS", "l..l."],
+	UnitTypes.Unit.GUARDSMAN: ["T...T", "T.T.T", ".SSS.", "SSSSS", "s.l.s"],
+	UnitTypes.Unit.MUSKETEER: [".o...", "EEEEk", ".mmkk", "...kk", "....k"],
+}
 ## Władca → ikony jego jednostek, te same klucze co w UnitLook.RULER_NAMES.
 const RULER_UNITS: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_UNITS,
@@ -226,6 +242,8 @@ const RULER_UNITS: Dictionary[String, Dictionary] = {
 	Rulers.MANSUR: MANSUR_UNITS,
 	Rulers.MOLAY: MOLAY_UNITS,
 	Rulers.JUNGINGEN: JUNGINGEN_UNITS,
+	Rulers.NOBUNAGA: NOBUNAGA_UNITS,
+	Rulers.IEYASU: IEYASU_UNITS,
 }
 
 ## Towary 5×5 w kolejności GoodsConfig.Good (pasek zapasu zbrojowni w Wojsku): surowe skóry,

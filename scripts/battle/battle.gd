@@ -37,6 +37,9 @@ const NEAR_CELLS := 4
 const NEAR_MARGIN := BattleConfig.SUB
 ## Pierścień, gdy strona nie ma jednostek (_near_ring).
 const NO_RING := 1 << 20
+## Zadania obrońcy, które bez wroga w zasięgu wzroku tylko trzymają miejsce (_rest).
+const REST_TASKS: Array[int] = [DefensePlan.Task.HOLD, DefensePlan.Task.KEEP, DefensePlan.Task.GARRISON,
+		DefensePlan.Task.WALL, DefensePlan.Task.FIELD]
 
 
 class Fighter:
@@ -114,6 +117,9 @@ class Fighter:
 	var aim_x := -1
 	var aim_y := -1
 	var aim_range := -1
+	## Obrońca odpoczywa na swoim miejscu, póki najbliższe pole siatki z atakującym leży co najmniej tyle pól dalej
+	## (_rest); 0: nie odpoczywa.
+	var rest_ring := 0
 
 	func cell() -> Vector2i:
 		@warning_ignore("integer_division")
@@ -155,6 +161,8 @@ class Structure:
 	var exploded := false
 	## Ticki do następnej kuli działa w Baszcie artyleryjskiej (#629), osobno od strzał (`cooldown`).
 	var gun_cooldown := 0
+	## Czy budynek może strzelać (strzały, obsadzony donżon, działa). Reszta bez ognia nie ma co robić w kroku bitwy.
+	var armed := false
 
 
 var tick := 0
@@ -322,6 +330,10 @@ var _towers_reach := 0
 var _towers_listed := false
 ## Budynki Gospodarki i Wytwórców po id rosnąco (_economy_list, #1195).
 var _economy: TargetList
+## Odcinki muru, bramy i drewno do szukania najbliższego (_nearest_wall, _nearest_gate, _nearest_wood), spisane raz.
+var _walls: TargetList
+var _gates: TargetList
+var _wood: TargetList
 ## Budynki, w które machina danego rodzaju strzela najpierw (_artillery_wants): rodzaj → lista w kolejności budynków.
 var _aim_lists: Dictionary[int, TargetList] = {}
 ## Zasięgi (_full_range) według strony i rodzaju, -1: nie policzony. Puste po zmianie badań albo generała.
@@ -371,7 +383,7 @@ var ruler_perks: Dictionary[int, int] = {}
 ## Władcy z perkiem wrodzonym (#872, #1213, #1353, Rulers.has_innate): strona → identyfikator. Obrońca dostaje władcę z siatki
 ## zamku (BuildGrid.ruler) w create_squads, atakujący przez set_ruler. Starosta i Komes działają w obronie, Wódz w ataku,
 ## Jarl przyspiesza atak i osłabia własne mury, Mieszko wzmacnia piechotę obrony i obniża morale ataku, a Konung
-## i Jan działają po obu stronach.
+## i Jan działają po obu stronach. Ieyasu w ataku obniża morale załogi (Rulers.garrison_morale).
 var rulers: Dictionary[int, String] = {}
 ## Doktryny zamków (#107, CastleDoctrine.Doctrine): strona → doktryna. Obrońca dostaje ją z siatki zamku
 ## (BuildGrid.doctrine) w create_squads, atakujący przez set_doctrine. Rycerska działa tylko u atakującego,
@@ -504,6 +516,7 @@ static func create_squads(grid: BuildGrid, objective_id: int, attackers: Array, 
 		s.max_hp = Rulers.wall_hp(s.max_hp, s.kind, b.ruler_of(Side.DEFENDER))  # mury i brama: Jarl (#1213) -10%, von Jungingen (#1430) +10%
 		s.base_hp = s.max_hp
 		s.hp = s.max_hp
+		s.armed = shoots_arrows(s.kind) or s.kind == BuildingTypes.Kind.KEEP or artillery_tower(s.kind, s.level)
 		b.structures[id] = s
 		if s.kind == BuildingTypes.Kind.SLUICE:
 			b.sluice = id
@@ -752,7 +765,7 @@ func set_ruler_perk(side: int, perk: int) -> void:
 ## Władca atakującego z perkiem wrodzonym (#872, #1213, #1353, #1408, Rulers.has_innate; z serwera przy ataku na gracza,
 ## z profilu przy ataku na bota).
 ## Wołać po create i przed pierwszym krokiem; drugie wywołanie nic nie zmienia. Wódz od razu daje oddziałom ataku
-## +10 morale, a Mieszko -5. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
+## +10 morale, a Mieszko -5; Ieyasu (#1454) zabiera załodze 10 morale. Władcę obrońcy bitwa bierze sama z siatki zamku (create_squads).
 func set_ruler(side: int, id: String) -> void:
 	if side != Side.ATTACKER or not Rulers.has_innate(id) or rulers.has(side):
 		return
@@ -760,6 +773,9 @@ func set_ruler(side: int, id: String) -> void:
 	var morale_bonus := Rulers.attack_morale(id)
 	if morale_bonus != 0:
 		add_side_morale(side, morale_bonus)
+	var garrison := Rulers.garrison_morale(id)
+	if garrison != 0:
+		add_side_morale(Side.DEFENDER, garrison)
 
 
 ## Władca strony `side` z perkiem wrodzonym albo pusty napis.
@@ -1129,8 +1145,9 @@ func step() -> void:
 		_heal_attackers()
 	if tick % (BattleConfig.HEAL_EVERY_S * BattleConfig.TICK_HZ) == 0:
 		_healers_act()
-	for id: int in structures:
-		var s := structures[id]
+	for s: Structure in structures.values():
+		if s.hp <= 0 or (s.burning == 0 and not s.armed):
+			continue
 		if s.hp > 0 and (shoots_arrows(s.kind) or (s.kind == BuildingTypes.Kind.KEEP and keep_manned(s))):
 			_tower_act(s)
 		if s.hp > 0 and artillery_tower(s.kind, s.level):
@@ -1365,46 +1382,51 @@ func alive_count(side: int) -> int:
 ## {squad, unit, alive, hp, max_hp, x, y, morale, rout, dismounted, courage}, gdzie x, y to średnia pozycja żywych w podjednostkach,
 ## a dismounted mówi, że któraś żywa jednostka zsiadła (Dragon, #1255): odznaka pokazuje wtedy pieszą ikonę.
 func squads_view(side: int) -> Array[Dictionary]:
-	var by_squad := {}
-	var order: Array[int] = []
+	var out: Array[Dictionary] = []
+	var members: Dictionary[int, Array] = {}
 	for f in fighters:
 		if f.side != side:
 			continue
-		if not by_squad.has(f.squad):
-			by_squad[f.squad] = {"squad": f.squad, "unit": f.unit, "alive": 0, "hp": 0, "max_hp": 0, "x": 0, "y": 0,
-					"morale": squad_morale(side, f.squad), "rout": rout_morale(side), "dismounted": false,
-					"courage": emboldened(side, f.squad)}
-			order.append(f.squad)
-		var v: Dictionary = by_squad[f.squad]
-		v["max_hp"] = int(v["max_hp"]) + max_hp_of(f)
-		if f.alive():
-			v["alive"] = int(v["alive"]) + 1
-			v["hp"] = int(v["hp"]) + f.hp
-			v["dismounted"] = bool(v["dismounted"]) or f.dismounted
-			v["x"] = int(v["x"]) + f.x
-			v["y"] = int(v["y"]) + f.y
-	var out: Array[Dictionary] = []
-	for sq in order:
-		var v: Dictionary = by_squad[sq]
-		var n := int(v["alive"])
-		if n == 0:
+		if not members.has(f.squad):
+			members[f.squad] = []
+		(members[f.squad] as Array).append(f)
+	for squad in members:
+		var first: Fighter = members[squad][0]
+		var unit_hp := max_hp_of(first)  # oddział to jeden rodzaj jednostki, więc każda ma tyle samo
+		var alive := 0
+		var hp := 0
+		var x := 0
+		var y := 0
+		var dismounted := false
+		for f: Fighter in members[squad]:
+			if f.hp <= 0:
+				continue
+			alive += 1
+			hp += f.hp
+			dismounted = dismounted or f.dismounted
+			x += f.x
+			y += f.y
+		if alive == 0:
 			continue
 		@warning_ignore("integer_division")
-		var cx := int(v["x"]) / n
+		var cx := x / alive
 		@warning_ignore("integer_division")
-		var cy := int(v["y"]) / n
+		var cy := y / alive
 		# pozycja odznaki to żywa jednostka oddziału najbliżej jego środka (przy remisie pierwsza): średnia
 		# oddziału rozdzielonego murem wypadała na murze, choć nikt tam nie stał (po teście na telefonie)
-		var best_d := -1
-		for f in fighters:
-			if f.side == side and f.squad == sq and f.alive():
-				var d := _dist2(f.x, f.y, cx, cy)
-				if best_d < 0 or d < best_d:
-					best_d = d
-					v["x"] = f.x
-					v["y"] = f.y
-		v["key"] = _squad_key(side, sq)
-		out.append(v)
+		var best: Fighter = null
+		var best_d := 0
+		for f: Fighter in members[squad]:
+			if f.hp <= 0:
+				continue
+			var d := _dist2(f.x, f.y, cx, cy)
+			if best == null or d < best_d:
+				best = f
+				best_d = d
+		out.append({"squad": squad, "unit": first.unit, "alive": alive, "hp": hp,
+				"max_hp": unit_hp * (members[squad] as Array).size(), "x": best.x, "y": best.y,
+				"morale": squad_morale(side, squad), "rout": rout_morale(side), "dismounted": dismounted,
+				"courage": emboldened(side, squad), "key": _squad_key(side, squad)})
 	return out
 
 
@@ -1835,6 +1857,11 @@ func _free_cell_near(c: Vector2i, n: int) -> Vector2i:
 # --- Jednostki -------------------------------------------------------------------------------------
 
 func _act(f: Fighter) -> void:
+	if f.rest_ring > 0:
+		if _resting(f):
+			f.cooldown = maxi(0, f.cooldown - 1)
+			return
+		f.rest_ring = 0
 	if f.cooldown > 0:
 		f.cooldown -= 1
 	if sluice != 0:
@@ -1897,6 +1924,33 @@ func _act(f: Fighter) -> void:
 		_wall_act(f)
 		return
 	_default_act(f)
+
+
+## Obrońca `f`, który nie ma wroga w zasięgu wzroku `cells` kratek i stoi tam, gdzie ma stać, odpoczywa: następne kroki nic
+## by nie zmieniły, więc _act je pomija, aż ktoś podejdzie (L38). Tylko zadania, w których cel zależy od samej odległości
+## do wroga. `cells` liczy się od jednostki.
+func _rest(f: Fighter, cells: int) -> void:
+	if f.side != Side.DEFENDER or BattleConfig.SKIRMISHERS.has(f.unit) or BattleConfig.CARACOLE_UNITS.has(f.unit) \
+			or BattleConfig.HEALERS.has(f.unit) or f.unit == UnitTypes.Unit.CARPENTER \
+			or (defence.has(f.squad) and not REST_TASKS.has(defence[f.squad].task)):
+		return
+	# najmniejsze pole, od którego nikt nie jest bliżej niż `cells`, z krokiem w trakcie ticku (jak w _enemy_for)
+	var field := NEAR_CELLS * BattleConfig.SUB
+	@warning_ignore("integer_division")
+	f.rest_ring = (cells * BattleConfig.SUB + NEAR_MARGIN) / field + 2
+
+
+## Czy odpoczynek z _rest dalej trwa: nikt nie podszedł, nikt nie ogłuszył, mur pod nogami stoi, a oddział się nie wycofuje.
+func _resting(f: Fighter) -> bool:
+	if f.stun > 0 or f.target != 0 or (f.wall != 0 and structures[f.wall].hp <= 0):
+		return false
+	var key := _squad_key(f.side, f.squad)
+	if int(morale.get(key, BattleConfig.MORALE_START)) < BattleConfig.MORALE_ROUT or _sq_retreat.has(key):
+		return false
+	_near_refresh()
+	var field := NEAR_CELLS * BattleConfig.SUB
+	@warning_ignore("integer_division")
+	return _near_ring(Side.ATTACKER, Vector2i(f.x / field, f.y / field)) >= f.rest_ring
 
 
 ## Mokry proch (#1273, ADR 0196): atakujący z bronią na proch moczy go na kratce fosy wodnej, póki Śluza stoi, i suszy
@@ -2206,6 +2260,8 @@ func _default_act(f: Fighter) -> void:
 		return
 	if f.side == Side.DEFENDER:
 		_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+		if _at_post(f):
+			_rest(f, range_of(f) + BattleConfig.DEFENDER_AGGRO_EXTRA)
 		return
 	if _attack_economy(f):
 		return
@@ -2215,6 +2271,7 @@ func _default_act(f: Fighter) -> void:
 ## Stawia jednostkę na środku kratki `cell`. Każdy przeskok (nie krok z _move_toward) idzie tędy, bo unieważnia siatkę
 ## szukania wroga.
 func _put(f: Fighter, cell: Vector2i) -> void:
+	f.rest_ring = 0
 	f.x = cell.x * BattleConfig.SUB + BattleConfig.SUB / 2
 	f.y = cell.y * BattleConfig.SUB + BattleConfig.SUB / 2
 	_near_stale = true
@@ -2843,7 +2900,7 @@ func _age_six_general(f: Fighter, dmg: int) -> int:
 
 
 ## Perk wrodzony władcy strony `f` w zadawanych obrażeniach (Konung, #1213, i de Molay, #1430: klasa strzelecka -10%,
-## Jan i Mieszko, #1353, Saladyn, #1408, i von Jungingen, #1430: piechota, a u Al-Mansura konnica), w jednostki i budynki.
+## Jan i Mieszko, #1353, Saladyn, #1408, von Jungingen, #1430, i Ieyasu, #1454: piechota, a u Al-Mansura i Nobunagi konnica), w jednostki i budynki.
 func _innate_damage(f: Fighter, dmg: int) -> int:
 	return Rulers.dealt_damage(dmg, f.unit, ruler_of(f.side), f.side == Side.DEFENDER, _mounted(f))
 
@@ -3198,17 +3255,12 @@ func _barbican_before(gate: Structure) -> Structure:
 
 
 func _nearest_gate(f: Fighter) -> Structure:
-	var best: Structure = null
-	var best_d := 0
-	for id: int in structures:
-		var s := structures[id]
-		if s.kind != BuildingTypes.Kind.GATE or s.hp <= 0:
-			continue
-		var d := _dist2(f.x, f.y, s.rect.position.x * BattleConfig.SUB, s.rect.position.y * BattleConfig.SUB)
-		if best == null or d < best_d:
-			best = s
-			best_d = d
-	return best
+	if _gates == null:
+		_gates = TargetList.new()
+		for id: int in structures:
+			if structures[id].kind == BuildingTypes.Kind.GATE:
+				_gates.add_point(structures[id], structures[id].rect.position * BattleConfig.SUB)
+	return _gates.nearest(f.x, f.y, 0, _map_reach())
 
 
 ## Obrażenia z rozrzutem z RNG bitwy (90–110%) razy `percent` (perk dodatkowy, #1184), co najmniej 1 przy niezerowym
@@ -3228,7 +3280,7 @@ func _strategist_percent(f: Fighter) -> int:
 
 
 ## Trafienie jednostki `f`: _roll z procentem perka `percent` i premiami Taktyka, Stratega, Sztabu (#117), Al-Mansura
-## (#1408) i de Molaya (#1430).
+## (#1408), de Molaya (#1430) i Nobunagi (#1454).
 func _strike(f: Fighter, base: int, percent: int) -> int:
 	@warning_ignore("integer_division")
 	percent = percent * _tactician_percent(f) / 100 * _strategist_percent(f) / 100
@@ -3754,7 +3806,8 @@ func _strike_near(f: Fighter, enemy: Fighter) -> bool:
 
 
 ## Budynek-cel manewru oddziału: ustalony raz, przy pierwszym ruchu po trasie. Wskazana kratka
-## daje budynek na niej, a bez wskazania `fallback` (np. najbliższa brama). Null, gdy cel padł.
+## daje budynek na niej, a bez wskazania `fallback` (np. najbliższa brama). Null, gdy cel padł. Gdy cel już jest
+## (_sq_goal), `fallback` się nie liczy, więc wywołanie nie szuka go od nowa dla każdej jednostki co krok (L38).
 func _goal(o: AttackPlan.Order, key: int, fallback: Structure) -> Structure:
 	if not _sq_goal.has(key):
 		var picked: Structure = null
@@ -4158,18 +4211,17 @@ func _order_fire(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 ## Najbliższy żywy drewniany budynek, który jeszcze nie płonie (przy remisie pierwszy w kolejności).
 func _nearest_wood(f: Fighter) -> Structure:
-	var best: Structure = null
-	var best_d := 0
-	for id: int in structures:
-		var s := structures[id]
-		if s.hp <= 0 or s.burning > 0 or not BuildingTypes.is_wooden_at(s.kind, s.level):
-			continue
-		var c := _rect_center_sub(s.rect)
-		var d := _dist2(f.x, f.y, c.x, c.y)
-		if best == null or d < best_d:
-			best = s
-			best_d = d
-	return best
+	if _wood == null:
+		_wood = TargetList.new()
+		for id: int in structures:
+			if BuildingTypes.is_wooden_at(structures[id].kind, structures[id].level):
+				_wood.add_point(structures[id], _rect_center_sub(structures[id].rect))
+	return _wood.nearest(f.x, f.y, 0, _map_reach(), true)
+
+
+## Zasięg szukania, w którym mieści się cała mapa, w podjednostkach.
+func _map_reach() -> int:
+	return 2 * _terrain.size * BattleConfig.SUB
 
 
 ## Szturm z drabinami: oddział podchodzi pod wskazany odcinek muru (bez wskazania pod najbliższy),
@@ -4179,7 +4231,7 @@ func _order_ladders(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	if f.climbed:
 		_default_act(f)
 		return
-	var wall := _goal(o, key, _nearest_wall(f))
+	var wall := _goal(o, key, null if _sq_goal.has(key) else _nearest_wall(f))
 	if wall == null:
 		f.climbed = true
 		_default_act(f)
@@ -4223,18 +4275,12 @@ func climb_ticks(f: Fighter) -> int:
 
 
 func _nearest_wall(f: Fighter) -> Structure:
-	var best: Structure = null
-	var best_d := 0
-	for id: int in structures:
-		var s := structures[id]
-		if s.hp <= 0 or not BuildingTypes.is_wall_line(s.kind):
-			continue
-		var c := _rect_center_sub(s.rect)
-		var d := _dist2(f.x, f.y, c.x, c.y)
-		if best == null or d < best_d:
-			best = s
-			best_d = d
-	return best
+	if _walls == null:
+		_walls = TargetList.new()
+		for id: int in structures:
+			if BuildingTypes.is_wall_line(structures[id].kind):
+				_walls.add_point(structures[id], _rect_center_sub(structures[id].rect))
+	return _walls.nearest(f.x, f.y, 0, _map_reach())
 
 
 ## Czy kratka `c` styka się z prostokątem `r` (także po skosie), ale w nim nie leży.
@@ -4305,7 +4351,7 @@ static func _ring(r: Rect2i) -> Array[Vector2i]:
 ## a reszta oddziału go osłania: walczy z wrogami przy taranie, inaczej idzie przy nim. Bez taranu
 ## piechota sama szturmuje bramę. Zadanie jest wykonane, gdy brama padnie. Petardier (#1262) idzie na bramę sam, bez osłony.
 func _order_ram(f: Fighter, o: AttackPlan.Order, key: int) -> void:
-	var gate := _goal(o, key, _nearest_gate(f))
+	var gate := _goal(o, key, null if _sq_goal.has(key) else _nearest_gate(f))
 	if gate == null:
 		_default_act(f)
 		return
@@ -4336,8 +4382,9 @@ func _order_ram(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 func _nearest_ram(f: Fighter) -> Fighter:
 	var best: Fighter = null
 	var best_d := 0
-	for g in fighters:
-		if g.side != f.side or not g.alive() or g.unit != UnitTypes.Unit.RAM:
+	_near_refresh()
+	for g: Fighter in _live[f.side]:
+		if not g.alive() or g.unit != UnitTypes.Unit.RAM:
 			continue
 		var d := _dist2(f.x, f.y, g.x, g.y)
 		if best == null or d < best_d:
@@ -4494,7 +4541,7 @@ func _order_feint(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		return
 	if _sq_feint.has(key):
 		return  # stoi pod murem i czeka na koniec pozoru
-	var wall := _goal(o, key, _nearest_wall(f))
+	var wall := _goal(o, key, null if _sq_goal.has(key) else _nearest_wall(f))
 	if wall == null:
 		return  # _goal oznaczył zadanie jako wykonane: od następnego ticku powrót
 	if _touches(f.cell(), wall.rect):
@@ -5712,6 +5759,8 @@ func _wall_act(f: Fighter) -> void:
 		_strike_unit(f, enemy)
 		return
 	f.target = 0
+	if enemy == null:
+		_rest(f, maxi(reach, range_of(f) + BattleConfig.DEFENDER_AGGRO_EXTRA))
 
 
 ## Najbliższy żywy wróg, który wszedł po drabinie (Fighter.climbed), w zasięgu wręcz `f`; przy remisie
@@ -5825,6 +5874,9 @@ func _field_act(f: Fighter) -> void:
 	f.target = 0
 	_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2,
 			false, _rider_astar)
+	if _at_post(f):
+		# do posterunku liczą się kratki, a pas wokół niego to kwadrat; zasięg broni doliczony dla strzału w ruchu
+		_rest(f, maxi(BattleConfig.FIELD_RADIUS + 1, range_of(f) + BattleConfig.DEFENDER_AGGRO_EXTRA))
 
 
 ## Najbliższy żywy wróg najwyżej FIELD_RADIUS kratek od posterunku `f` (_field_act); przy remisie niższe id.
@@ -5897,7 +5949,7 @@ func _hunt_target(f: Fighter, grid: AStarGrid2D) -> Fighter:
 	for o: Fighter in _foes(f.side):
 		reachable = reachable or o.cell() == here or areas.connected(here, o.cell())
 	if reachable:
-		for o in fighters:
+		for o: Fighter in _foes(f.side):
 			if _huntable(f, o):
 				(machines if BattleConfig.HUNT_TARGETS.has(o.unit) else others).append(_dist2(f.x, f.y, o.x, o.y) << 24 | o.id)
 	for group: PackedInt64Array in [machines, others]:
@@ -5952,6 +6004,14 @@ func _hold_section(f: Fighter) -> void:
 			return
 	f.target = 0
 	_walk(f, f.post, f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2, f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+	if enemy == null and _at_post(f):
+		_rest(f, range_of(f) + BattleConfig.DEFENDER_AGGRO_EXTRA)
+
+
+## Czy `f` stoi dokładnie na środku swojej kratki i nigdzie nie idzie.
+func _at_post(f: Fighter) -> bool:
+	return f.path.is_empty() and f.x == f.post.x * BattleConfig.SUB + BattleConfig.SUB / 2 \
+			and f.y == f.post.y * BattleConfig.SUB + BattleConfig.SUB / 2
 
 
 ## Patrol: krąży po punktach trasy oddziału (od miejsca startu), a wroga w zasięgu wzroku bije
@@ -6341,8 +6401,8 @@ func gun_target(s: Structure) -> Fighter:
 	var best_d := 0
 	var machine: Fighter = null
 	var machine_d := 0
-	for f in fighters:
-		if f.side != Side.ATTACKER or not f.alive() or f.aboard != 0:
+	for f: Fighter in _foes(Side.DEFENDER):
+		if not f.alive() or f.aboard != 0:
 			continue
 		var d := _dist2(origin.x, origin.y, f.x, f.y)
 		if d > r * r or d < m * m:
