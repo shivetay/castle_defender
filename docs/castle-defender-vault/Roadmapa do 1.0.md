@@ -32,7 +32,7 @@ Wersja 1.0 to pełna gra na Google Play: wszystkie 6 epok, cała zawartość z t
 ## Po wersji 1.0
 
 - Klany i sojusze: wsparcie posiłkami, wspólne wojny klanów, czat klanowy.
-- Państwa i frakcje z własnymi jednostkami i bonusami (świadomie poza 1.0). Wcześniej powstają tylko płatni władcy ze stylem: Jarl i Konung, Mieszko I i Jan III ([[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]), Saladyn i Al-Mansur ([[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]]) oraz de Molay i von Jungingen ([[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen|ADR 0252]]): perk oraz wygląd i nazwy istniejących jednostek i budynków ([[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]], #270), a testerzy dostają za darmo trzech władców z małym perkiem w zamku ([[ADR/0247-wladcy-testerow|ADR 0247]], #1390).
+- Państwa i frakcje z własnymi jednostkami i bonusami (świadomie poza 1.0). Wcześniej powstają tylko płatni władcy ze stylem: Jarl i Konung, Mieszko I i Jan III ([[ADR/0238-wladcy-mieszko-i-jan-iii|ADR 0238]]), Saladyn i Al-Mansur ([[ADR/0250-wladcy-pustyni-saladyn-i-al-mansur|ADR 0250]]), de Molay i von Jungingen ([[ADR/0252-wladcy-krzyzowcy-de-molay-i-von-jungingen|ADR 0252]]) oraz Nobunaga i Ieyasu ([[ADR/0254-wladcy-japonii-nobunaga-i-ieyasu|ADR 0254]]): perk oraz wygląd i nazwy istniejących jednostek i budynków ([[ADR/0192-wladcy-wikingowie-jarl-i-konung|ADR 0192]], #270), a testerzy dostają za darmo trzech władców z małym perkiem w zamku ([[ADR/0247-wladcy-testerow|ADR 0247]], #1390).
 - Mapa świata z sąsiadami zamiast losowego doboru przeciwnika.
 - Turnieje sezonowe i wydarzenia tematyczne.
 - Wersja na iOS (Godot eksportuje też na iOS).
