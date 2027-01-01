@@ -66,7 +66,7 @@ test (`test-env up`, nowy APK i poprzedni APK na serwerze testowym) → serwer n
 | Ścieżka w repo | Rola |
 | --- | --- |
 | `supabase/migrations/` | SQL: schemat, RLS, granty, RPC `private.*` |
-| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0025-poczta-wladcy|ADR 0025]], `login_reward` z [[ADR/0119-dar-wladcy-nagroda-za-logowanie|ADR 0119]], …) |
+| `supabase/functions/` | Edge Functions (`launch_attack`, `finish_attack`, `defense_history`, `mail_claim` z [[ADR/0025-poczta-wladcy|ADR 0025]], `login_reward` z [[ADR/0119-dar-wladcy-nagroda-za-logowanie|ADR 0119]], `captives` z [[ADR/0256-jency-z-atakow-na-graczy|ADR 0256]], …) |
 | `supabase/tests/database/` | pgTAP (RLS i sanity); CI job „Testy bazy” |
 
 Zapis zamku (`UPDATE castles`) pomija przy zapisie gracza sprawdzenia części `data`, które się nie zmieniły

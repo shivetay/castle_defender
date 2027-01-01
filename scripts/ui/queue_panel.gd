@@ -16,7 +16,8 @@ extends Node2D
 ## jedno miejsce za złoto (#447, ADR 0042), dopóki są miejsca do kupienia. Gdy wiersze się nie mieszczą,
 ## strzałki z paskiem przewijają listę. Przy budowie w toku i ofercie skrócenia za reklamę z wolnym limitem
 ## (#33, ADR 0074) przycisk „Reklama” na lewo od zakupu pokazuje reklamę z nagrodą; skrócenie daje dopiero
-## serwer. Wróć (strzała) albo dotknięcie pustego miejsca wraca do mapy. Lista
+## serwer. Gdy w zamku są jeńcy (#1424), a coś się buduje, pod listą Budynków stoi pas „Jeńcy do budowy”
+## z ich liczbą, skróceniem i ceną. Wróć (strzała) albo dotknięcie pustego miejsca wraca do mapy. Lista
 ## liczy się z danych co klatkę (tylko tekst i prostokąty, bez tekstur), więc czasy i paski idą na żywo.
 @warning_ignore_start("integer_division")
 
@@ -33,9 +34,11 @@ signal research_requested(code: String)
 signal buy_slot_requested
 ## Skrócenie budowy za reklamę (#33): oferta z katalogu reklam.
 signal ad_requested(offer_id: int)
+## Jeńcy (#1424) do budowy w toku.
+signal captives_requested(count: int)
 
 enum Tab { BUILDINGS, UNITS, RESEARCH }
-enum Target { NONE = -1, CLOSE = 1, ACTION = 2, UP = 3, BUY = 4, DOWN = 5, YES = 6, NO = 7, AD = 8, TAB = 100,
+enum Target { NONE = -1, CLOSE = 1, ACTION = 2, UP = 3, BUY = 4, DOWN = 5, YES = 6, NO = 7, AD = 8, CAPTIVES = 9, TAB = 100,
 		ROW = 200, CANCEL = 300 }
 
 const TAB_NAMES: Array[String] = ["Budynki", "Jednostki", "Badania"]
@@ -91,6 +94,10 @@ var confirm_id := 0
 var ad_offer: ShopNet.Offer
 ## Reklama w toku (przycisk pokazuje „...”).
 var ad_busy := false
+## Jeńcy z serwera (#1424, ADR 0256); null: stan nieznany, bez pasa.
+var captives: CaptivesNet.Status
+## Wysłanie jeńców w drodze (pas nieaktywny).
+var captives_busy := false
 var content_left := float(Hud.CORNER_INSET)
 var content_right := 320.0 - Hud.CORNER_INSET
 
@@ -278,14 +285,19 @@ static func panel_rect(view: Vector2, left: float, right: float) -> Rect2:
 	return Rect2(left - PANEL_OUT, top, right - left + 2 * PANEL_OUT, Hud.row_y(view) - 3 - top)
 
 
-## Dolna granica wierszy (wnętrze panelu).
-static func list_bottom(view: Vector2) -> float:
-	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2
+## Dolna granica wierszy (wnętrze panelu); z pasem jeńców (`strip`) o wiersz wyżej.
+static func list_bottom(view: Vector2, strip: bool = false) -> float:
+	return Hud.row_y(view) - 3 - PixelUi.PANEL_BORDER - 2 - (ROW_H + ROW_GAP if strip else 0)
 
 
 ## Ile wierszy mieści lista nad rzędem przycisków.
-static func rows_fit(view: Vector2) -> int:
-	return maxi(1, int((list_bottom(view) - LIST_Y + ROW_GAP) / (ROW_H + ROW_GAP)))
+static func rows_fit(view: Vector2, strip: bool = false) -> int:
+	return maxi(1, int((list_bottom(view, strip) - LIST_Y + ROW_GAP) / (ROW_H + ROW_GAP)))
+
+
+## Pas jeńców (#1424): cała szerokość na dole panelu listy.
+static func captives_rect(view: Vector2, left: float, right: float) -> Rect2:
+	return Rect2(left, list_bottom(view) - ROW_H, right - left, ROW_H)
 
 
 ## Wiersz `slot`; przy przewijanej liście (`scroll`) węższy o kolumnę strzałek.
@@ -303,8 +315,8 @@ static func up_rect(right: float) -> Rect2:
 	return Rect2(right - ARROW, LIST_Y, ARROW, ARROW)
 
 
-static func down_rect(view: Vector2, right: float) -> Rect2:
-	return Rect2(right - ARROW, list_bottom(view) - ARROW, ARROW, ARROW)
+static func down_rect(view: Vector2, right: float, strip: bool = false) -> Rect2:
+	return Rect2(right - ARROW, list_bottom(view, strip) - ARROW, ARROW, ARROW)
 
 
 ## Wróć w prawym dolnym rogu (strzała, jak Ranking i Wyprawa).
@@ -326,6 +338,18 @@ static func ad_rect(view: Vector2, right: float) -> Rect2:
 ## Czy pokazać Reklamę: zakładka Budynki, coś się buduje i jest oferta skrócenia.
 func shows_ad() -> bool:
 	return tab == Tab.BUILDINGS and ad_offer != null and queue != null and not queue.orders.is_empty()
+
+
+## Ilu jeńców pójdzie do budowy w toku (#1424): najwyżej tylu, ilu potrzeba do jej końca. 0: bez pasa.
+func captives_count() -> int:
+	if tab != Tab.BUILDINGS or captives == null or queue == null or grid == null:
+		return 0
+	return CaptivesNet.useful(captives.held, queue.longest_left_ms(now_ms), grid.age())
+
+
+## Napis pasa jeńców, np. „Jeńcy do budowy: 6 (-1 h 30 min) za 15 Zł”.
+static func captives_text(count: int, age: int) -> String:
+	return Lang.t(CaptivesNet.SEND_TEXT) % [count, ShopNet.build_text(CaptivesNet.minutes(count, age)), CaptivesNet.SEND_GOLD]
 
 
 ## Buduj, Wojsko albo Badania na pustej zakładce: na środku panelu, pod tekstem.
@@ -355,7 +379,7 @@ static func max_first(count: int, fit: int) -> int:
 ## (tylko zakładka Budynki), strzałki tylko przy przepełnionej liście, Buduj/Wojsko/Badania tylko przy pustej zakładce.
 ## Przy okienku anulowania (`confirming`) działają tylko Tak i Nie, a reszta ekranu to Nie.
 static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: int, count: int, start: int,
-		can_buy: bool = false, confirming: bool = false, can_ad: bool = false) -> int:
+		can_buy: bool = false, confirming: bool = false, can_ad: bool = false, strip: bool = false) -> int:
 	if confirming:
 		if confirm_button_rect(view, true).has_point(p):
 			return Target.YES
@@ -368,11 +392,13 @@ static func target_at(p: Vector2, view: Vector2, left: float, right: float, t: i
 		return Target.BUY
 	if count == 0 and action_rect(view, left, right).has_point(p):
 		return Target.ACTION
-	var fit := rows_fit(view)
+	if strip and captives_rect(view, left, right).has_point(p):
+		return Target.CAPTIVES
+	var fit := rows_fit(view, strip)
 	var scroll := count > fit
 	if scroll and up_rect(right).has_point(p):
 		return Target.UP
-	if scroll and down_rect(view, right).has_point(p):
+	if scroll and down_rect(view, right, strip).has_point(p):
 		return Target.DOWN
 	var tab_i := Hud.hit(tab_rects(left, right), p)
 	if tab_i >= 0:
@@ -413,7 +439,7 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	var t := target_at(touch.position, view, content_left, content_right, tab, rows().size(), first,
-			queue.next_slot_price() >= 0, confirm_id != 0, shows_ad())
+			queue.next_slot_price() >= 0, confirm_id != 0, shows_ad(), captives_count() > 0)
 	if touch.pressed:
 		_pressed = t
 		return
@@ -454,12 +480,17 @@ func activate(t: int) -> void:
 		tab = t - Target.TAB
 		first = 0
 		return
-	var fit := rows_fit(get_viewport_rect().size if is_inside_tree() else Vector2(320, 180))
+	var fit := rows_fit(get_viewport_rect().size if is_inside_tree() else Vector2(320, 180), captives_count() > 0)
 	match t:
 		Target.AD:
 			if shows_ad() and not ad_busy:
 				ad_busy = true
 				ad_requested.emit(ad_offer.id)
+		Target.CAPTIVES:
+			var count := captives_count()
+			if count > 0 and not captives_busy:
+				captives_busy = true
+				captives_requested.emit(count)
 		Target.BUY:
 			buy_slot_requested.emit()
 		Target.UP:
@@ -501,13 +532,18 @@ func _draw() -> void:
 				Lang.t(EMPTY_TEXTS[tab]), Palette.WOOD[3])
 		PixelUi.accent_button(self, action_rect(view, content_left, content_right), Lang.t(ACTION_LABELS[tab]), age,
 				live and _pressed == Target.ACTION)
-	var fit := rows_fit(view)
+	var captive_count := captives_count()
+	var fit := rows_fit(view, captive_count > 0)
 	var scroll := list.size() > fit
 	first = clampi(first, 0, max_first(list.size(), fit))
 	for slot in mini(fit, list.size() - first):
 		_draw_row(row_rect(content_left, content_right, slot, scroll), list[first + slot], first + slot, live, age)
 	if scroll:
 		_draw_scroll(view, list.size(), fit, live, age)
+	if captive_count > 0:
+		PixelUi.framed_button(self, captives_rect(view, content_left, content_right),
+				"..." if captives_busy else captives_text(captive_count, grid.age()), age,
+				live and _pressed == Target.CAPTIVES, captives_busy)
 	_draw_footer(view, age)
 	var price := queue.next_slot_price()
 	if tab == Tab.BUILDINGS and price >= 0:
@@ -598,7 +634,7 @@ func _draw_row(r: Rect2, row: Dictionary, i: int, live: bool, age: int) -> void:
 ## Strzałki i pasek przewijania przy prawym brzegu listy (jak Ranking).
 func _draw_scroll(view: Vector2, count: int, fit: int, live: bool, age: int) -> void:
 	var up := up_rect(content_right)
-	var down := down_rect(view, content_right)
+	var down := down_rect(view, content_right, captives_count() > 0)
 	PixelUi.framed_arrow_button(self, up, Vector2i.UP, age, live and _pressed == Target.UP)
 	PixelUi.framed_arrow_button(self, down, Vector2i.DOWN, age, live and _pressed == Target.DOWN)
 	var x := floorf(up.get_center().x - SCROLLBAR_W / 2.0)

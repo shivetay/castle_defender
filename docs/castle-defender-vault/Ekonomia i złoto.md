@@ -75,6 +75,7 @@ Stan: sekcja „Ustalone” to decyzje właścicielki z 29.11.2026. Reszta to pr
 | Przejście Dworu do nowej epoki | 20 / 40 / 60 / 80 / 100 zł (epoki II–VI, TYMCZASOWE) | raz na epokę ([[ADR/0255-balans-zlota-mniej-z-reklam-i-nowe-koszty\|ADR 0255]]) |
 | Odbudowa ruin od razu | 3 zł × epoka za wszystkie ruiny (TYMCZASOWE) | dobrowolna, ekran Zniszczenia z karty Kasztelanii; bez niej ruiny odbudowują się same ([[ADR/0255-balans-zlota-mniej-z-reklam-i-nowe-koszty\|ADR 0255]]) |
 | Technologie przejścia epoki | 10 / 20 / 30 / 40 zł (II–V, TYMCZASOWE) | dwa razy więcej niż przed #1424 ([[ADR/0255-balans-zlota-mniej-z-reklam-i-nowe-koszty\|ADR 0255]]) |
+| Wysłanie jeńców do budowy | 15 zł za wysłanie, bez względu na liczbę (TYMCZASOWE) | jeńcy tylko z wygranych ataków na graczy, najwyżej 24 na dobę ([[ADR/0256-jency-z-atakow-na-graczy\|ADR 0256]]) |
 | Kosmetyka | sztandary, kolory dachów i murów, portrety | bez statystyk; raz odblokowana zostaje na zawsze; zestawy portretu za ligę nie są na sprzedaż, sklep sprzeda inne ([[ADR/0157-kosmetyka-proporzec-ligi-i-zestawy-portretu\|ADR 0157]]); ozdoby pod portretem tylko w sklepie (#1069) i od admina (#1068) ([[ADR/0158-wyglad-wladcy-ozdoby-i-katalog-kosmetyki\|ADR 0158]]); sklep za złoto: 10 zestawów z postrzępionym dołem tarczy po 250 zł i 3 ozdoby po 150 zł, ceny TYMCZASOWE ([[ADR/0159-sklep-kosmetyki-za-zloto\|ADR 0159]]); tytuły gracza tylko za ligę i od admina, nie na sprzedaż ([[ADR/0208-tytuly-gracza\|ADR 0208]]); za pieniądze: chorągiew 9,99 zł, flaga zamku 7,99 zł, ozdoba 4,99 zł ([[ADR/0241-dekoracje-za-pieniadze-i-flagi-zamku\|ADR 0241]]) |
 
 ## Ukryte technologie: alternatywna ścieżka
@@ -96,6 +97,7 @@ Propozycja:
 - Mniej albo zero złota za cel dużo słabszy od własnej armii (przedział siły z [[ADR/0004-sila-celu-pvp-przedzial-z-serwera|ADR 0004]]) i za zamek nieaktywny od wielu dni.
 - Konto musi mieć minimalny postęp (np. Dwór 3), żeby atak na jego zamek dawał złoto. Utrudnia to farmienie świeżymi kontami bez zbierania identyfikatorów urządzeń.
 - Odwet, Test obrony i sparing nie dają złota (Odwet: [[ADR/0105-odwet|ADR 0105]]).
+- Nagrodą za atak na gracza poza łupem są jeńcy: skracają budowę w toku, nie dają złota, a ich wysłanie kosztuje 15 zł (TYMCZASOWE) (#1424, [[ADR/0256-jency-z-atakow-na-graczy|ADR 0256]]).
 
 ## Reklamy i zakupy
 
