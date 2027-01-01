@@ -158,6 +158,11 @@ signal login_reward_loaded(status: LoginRewardNet.Status, ok: bool)
 signal login_reward_claimed(result: LoginRewardNet.Result, error: String)
 ## Czekające przyspieszenie Daru zastosowane do budowy w toku: minuty albo kod błędu.
 signal login_reward_built(minutes: int, error: String)
+## Jeńcy (#1424, ADR 0256): stan z serwera po udanym pobraniu albo null, gdy poprzedni przestał obowiązywać (inne
+## konto, nowy zamek).
+signal captives_loaded(status: CaptivesNet.Status)
+## Wysłani jeńcy: minuty skrócenia budowy w toku albo kod błędu (`error`, pusty przy sukcesie).
+signal captives_sent(minutes: int, error: String)
 ## Konta nie ma już na serwerze (#501, ADR 0034): sesja i stan synchronizacji są skasowane, a stary zamek
 ## nie idzie już na serwer. Gra kasuje zapis i profil i zaczyna od zera na nowym koncie gościa.
 signal account_lost
@@ -329,6 +334,15 @@ var _gift: HTTPRequest
 var _gift_call: int = LoginRewardNet.Action.NONE
 ## Najwcześniejsze następne pobranie stanu daru: po połączeniu od razu, potem co LoginRewardNet.REFRESH_S.
 var _gift_next_ticks := 0
+## Jeńcy (#1424) idą osobnym połączeniem, naraz jedno żądanie (CaptivesNet.Action).
+var _captives: HTTPRequest
+var _captives_call: int = CaptivesNet.Action.NONE
+## Najwcześniejsze następne pobranie stanu jeńców i konto, którego dotyczy stan i wysłanie.
+var _captives_next_ticks := 0
+var _captives_user := ""
+## Wysłanie bez odpowiedzi (brak sieci): gra sama powtarza tę samą treść z tym samym kluczem, więc serwer, który je już
+## przyjął, oddaje poprzednią odpowiedź zamiast zużyć jeńców i złoto drugi raz.
+var _captives_body := ""
 ## Reset zamku (#560) idzie osobnym połączeniem, naraz jedno żądanie. Na jego czas synchronizacja zamku stoi.
 var _reset: HTTPRequest
 var _reset_pending := false
@@ -449,6 +463,7 @@ var shield_requests := 0
 var wave_rewards_requests := 0
 ## Testy: żądania Daru władcy (#49) poza `sent_requests` (action, body).
 var gift_requests: Array[Dictionary] = []
+var captives_requests: Array[Dictionary] = []
 ## Testy: pobrania flag (#280) poza `sent_requests`, żeby nie mieszały się z kolejnością synchronizacji.
 var flag_requests := 0
 ## Testy: pobrania wieści (#761) poza `sent_requests`.
@@ -570,6 +585,10 @@ func _ready() -> void:
 	_gift.timeout = TIMEOUT_S
 	add_child(_gift)
 	_gift.request_completed.connect(_on_gift_completed)
+	_captives = HTTPRequest.new()
+	_captives.timeout = TIMEOUT_S
+	add_child(_captives)
+	_captives.request_completed.connect(_on_captives_completed)
 	_reset = HTTPRequest.new()
 	_reset.timeout = TIMEOUT_S
 	add_child(_reset)
@@ -647,6 +666,12 @@ func _process(delta: float) -> void:
 		_wave_rewards_send()
 	if state == State.ONLINE and _gift_call == LoginRewardNet.Action.NONE and ticks >= _gift_next_ticks:
 		load_login_reward()
+	if state == State.ONLINE and _captives_call == CaptivesNet.Action.NONE \
+			and (ticks >= _captives_next_ticks or _captives_user != user_id()):
+		if _captives_body.is_empty() or _captives_user != user_id():
+			load_captives()
+		elif _captives_send(CaptivesNet.Action.SEND, _captives_body):
+			_captives_next_ticks = ticks + RETRY_S[3] * 1000
 	if _push_wait > 0.0:
 		_push_wait -= delta
 		if _push_wait <= 0.0:
@@ -2032,6 +2057,92 @@ func _on_gift_completed(result: int, code: int, _headers: PackedStringArray, bod
 	handle_login_reward(_gift_call, result, code, body.get_string_from_utf8())
 
 
+## Stan jeńców (#1424, akcja `status`); odpowiedź w `captives_loaded`. False: brak sieci albo inne żądanie jeszcze trwa.
+func load_captives() -> bool:
+	var ok := _captives_send(CaptivesNet.Action.STATUS, CaptivesNet.status_body())
+	if ok:
+		_captives_next_ticks = Time.get_ticks_msec() + RETRY_S[3] * 1000
+	return ok
+
+
+## Stan jeńców przy następnej klatce (powrót do aplikacji, rozstrzygnięty atak).
+func refresh_captives() -> void:
+	_captives_next_ticks = 0
+
+
+## Jeńcy poprzedniego konta albo zamku znikają z ekranów, a stan pobiera się od nowa.
+func _forget_captives() -> void:
+	_captives_next_ticks = 0
+	_captives_body = ""
+	captives_loaded.emit(null)
+
+
+## Wysyła `count` jeńców do budowy w toku; odpowiedź w `captives_sent`. False: brak sieci albo inne żądanie jeszcze trwa.
+func send_captives(count: int) -> bool:
+	if _captives_user != user_id():
+		return false  # stan jeńców tego konta jeszcze nie przyszedł
+	var body := _captives_body if not _captives_body.is_empty() else CaptivesNet.send_body(count, CaptivesNet.new_key())
+	if not _captives_send(CaptivesNet.Action.SEND, body):
+		return false
+	_captives_body = body
+	return true
+
+
+## Czy poprzednie wysłanie jeńców czeka na powtórkę po utracie sieci (serwer mógł już zdjąć za nie złoto).
+func has_captives_retry() -> bool:
+	return not _captives_body.is_empty()
+
+
+## Obsługa odpowiedzi o jeńcach (bez sieci, wołana też z testów). Po wysłaniu stan pobiera się od nowa.
+func handle_captives(call: int, result: int, code: int, body: String) -> void:
+	_captives_call = CaptivesNet.Action.NONE
+	if _captives_user != user_id():
+		return  # odpowiedź dla poprzedniego konta
+	if call == CaptivesNet.Action.STATUS:
+		var status: CaptivesNet.Status = null
+		if outcome_of(result, code) == Outcome.OK:
+			status = CaptivesNet.parse_status(SupabaseConfig.parse_json(body))
+		if status != null:
+			if _captives_next_ticks > 0:  # 0: refresh_captives w trakcie pobierania, więc następne idzie od razu
+				_captives_next_ticks = Time.get_ticks_msec() + CaptivesNet.REFRESH_S * 1000
+			captives_loaded.emit(status)
+	elif call == CaptivesNet.Action.SEND:
+		var error := edge_error(result, code, body)
+		var sent := CaptivesNet.parse_send(SupabaseConfig.parse_json(body)) if error.is_empty() else Vector2i(-1, 0)
+		if error.is_empty() and sent.x < 0:
+			error = REJECTED_ERROR
+		if error == NETWORK_ERROR:
+			_captives_next_ticks = Time.get_ticks_msec() + RETRY_S[1] * 1000
+		else:
+			_captives_body = ""
+			_captives_next_ticks = 0
+		captives_sent.emit(sent.y, error)
+
+
+func _captives_send(action: int, body: String) -> bool:
+	if _captives_call != CaptivesNet.Action.NONE or not is_online() or user_id().is_empty():
+		return false
+	if _captives_user != user_id():
+		_captives_user = user_id()
+		_forget_captives()
+	_captives_call = action
+	if fake_transport:
+		captives_requests.append({"action": action, "body": body})
+		return true
+	if _captives == null:
+		_captives_call = CaptivesNet.Action.NONE
+		return false
+	var err := _captives.request(config.url + CaptivesNet.PATH, rest_headers(), HTTPClient.METHOD_POST, body)
+	if err != OK:
+		handle_captives(action, HTTPRequest.RESULT_CANT_CONNECT, 0, "")
+	return true
+
+
+func _on_captives_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+	note_status(code)
+	handle_captives(_captives_call, result, code, body.get_string_from_utf8())
+
+
 ## Czy treść albo funkcja `key` ma być teraz widoczna (#280): flaga z serwera lub cache, inaczej stan domyślny
 ## (`feature.*` włączone, reszta wyłączona). Steruje tylko widocznością; nagrody i dostęp sprawdza serwer.
 func is_feature_active(key: String) -> bool:
@@ -2400,6 +2511,7 @@ func handle_reset(result: int, code: int, body: String) -> void:
 ## Zamek tego konta zniknął z serwera po resecie: stan synchronizacji zaczyna od zera (bez sezonu, który zostaje)
 ## i pamięta, że gra ma zacząć od nowa, aż do `restart_done`.
 func _forget_castle() -> void:
+	_forget_captives()
 	var season := sync_state.season_for(user_id())
 	sync_state = CastleSync.SyncState.new()
 	sync_state.player_id = user_id()
@@ -2800,6 +2912,7 @@ func _castle_on_season(row: Dictionary) -> void:
 		_castle_hold = true
 		_castle_dirty = false
 		_nickname_dirty = false
+		_forget_captives()
 		season_reset.emit(int(reset[0]), int(reset[1]))
 		return
 	if CastleSync.reset_unseen(row, sync_state.revision_for(uid), sync_state.force_push):

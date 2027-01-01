@@ -40,6 +40,16 @@ func test_every_item_has_entry() -> bool:
 	return true
 
 
+## Jeńcy (#1424, ADR 0256) w dziale Klasy: skąd się biorą, do czego służą i kiedy przepadają, bez liczb.
+func test_captives_entry() -> bool:
+	var e := _find(WikiText.entries(S.CLASSES), "Jeńcy")
+	assert_true(e != null, "hasło Jeńcy")
+	var text := "\n".join(e.body)
+	for part: String in ["Wygrany atak na innego gracza", "Odwet jeńców nie dają", "W Kolejce", "Nadmiar przepada", "z końcem sezonu"]:
+		assert_true(text.contains(part), "Wiki mówi: %s" % part)
+	return true
+
+
 ## Reguły PvP spoza danych gry w dziale Klasy: Odwet (#41, ADR 0105) bez złota, raz na dobę, z Historii obron;
 ## Sezony i ligi (#640, ADR 0111).
 func test_pvp_entries() -> bool:

@@ -2942,7 +2942,10 @@ zniszczony w %d%%,%d%% destroyed
 Ruiny odbudowują się same,Ruins rebuild on their own
 Złote odcinki bez Kontrmin: %d,Gold sections without Countermines: %d
 Kontrminy pilnują całego muru,Countermines guard the whole wall
-Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie.,The Damage button on the Castellany card shows buildings destroyed in another player's attack and how long they take to rebuild. Tap a row to go to the building on the map.
+Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie. Przycisk Odbuduj od razu odbudowuje wszystkie ruiny za złoto; bez opłaty odbudują się same.,The Damage button on the Castellany card shows buildings destroyed in another player's attack and how long they take to rebuild. Tap a row to go to the building on the map. The Rebuild now button repairs all ruins for gold; without paying they rebuild on their own.
+Odbuduj od razu,Rebuild now
+Ruiny odbudowane za %d Zł,Ruins rebuilt for %d Gd
+Za mało złota na odbudowę,Not enough gold to rebuild
 "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny.","Once Countermines is researched, the Check button in the Castellany also marks in gold the wall sections, Bastions and Casemates where no squad on Countermines would hear a tunnel or a mine."
 Ułan,Uhlan
 skrót:Ułan,Uhlan
@@ -3480,3 +3483,17 @@ Władcy Japonii,Rulers of Japan
 "Premię Nobunagi ma cała jego klasa strzelecka, gdy broni zamku. Słabsza konnica to każda w siodle. Dragon, który zsiadł z konia, bije jak zwykle.",Nobunaga's bonus covers all his ranged units when they defend the castle. The weaker cavalry is any in the saddle. A Dragoon who dismounted hits as usual.
 "Ieyasu osłabia morale załogi zamku, który atakuje, na start bitwy. Ze Starostą w obronie oba minusy się sumują.",Ieyasu lowers the morale of the garrison he attacks at the start of the battle. Against the Starost both penalties add up.
 "Z Nobunagą dostajesz tarczę z wachlarzem i skrzyżowane wachlarze, a z Ieyasu tarczę z lameli i skrzyżowane katany.","With Nobunaga you get a fan shield and crossed fans, and with Ieyasu a lamellar shield and crossed katanas."
+Jeńcy,Captives
+Jeńcy: +%d,Captives: +%d
+Jeńcy: limit,Captives: limit
+Za wygraną do %d jeńców,Win: up to %d captives
+Limit jeńców,Captive limit
+Jeńcy do budowy: %d (%s) za %d Zł,Captives to build: %d (%s) for %d Zł
+Jeńcy pomogli w budowie: %s,Captives helped build: %s
+Nie masz tylu jeńców,Not enough captives
+Jeńcy czekają na gońca,Captives await the courier
+Nie udało się wysłać jeńców,Could not send the captives
+"Wygrany atak na innego gracza daje jeńców: im więcej gwiazdek, tym więcej. Zamki-boty, fale Oblężenia i Odwet jeńców nie dają.","Winning an attack on another player gives captives: the more stars, the more captives. Bot castles, Siege waves and Revenge give none."
+"Jeńcy pracują przy budowie. W Kolejce, na zakładce Budynki, wyślesz ich za złoto do budowy w toku, a ta od razu się skróci. Cena jest jedna, bez względu na liczbę jeńców. Im wyższa epoka zamku, tym więcej zrobi każdy.","Captives work on construction. In the Queue, on the Buildings tab, you can pay gold to send them to the building in progress and it gets shorter at once. The price is the same however many you send. The higher your castle's age, the more work each one does."
+"Wysłani jeńcy znikają. Zamek mieści ich ograniczoną liczbę, a na dobę też jest limit. Nadmiar przepada.","Captives you send are gone. A castle holds a limited number of them, and there is a daily limit too. Any extra are lost."
+Jeńcy nie jedzą i nie uciekają. Przepadają z końcem sezonu i przy założeniu zamku od nowa. Obrońca niczego przez nich nie traci.,Captives don't eat and don't escape. They are lost when the season ends and when you start a new castle. The defender loses nothing because of them.

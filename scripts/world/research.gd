@@ -58,6 +58,9 @@ var levels: Dictionary = {}
 var jobs: Array[Job] = []
 ## Kody czekające za trwającymi badaniami, w kolejności startu (#527). Koszt jest już pobrany.
 var queue: Array[String] = []
+## Złoto zapłacone za czekające technologie przejścia epoki (kod → zł, ADR 0255): zwrot oddaje tyle, także po zmianie ceny.
+## Serwer liczy zwrot z tego samego pola zapisu (`private.gold_price_rows`).
+var queue_gold: Dictionary[String, int] = {}
 ## Miejsca czekające dokupione za złoto (0..ResearchConfig.MAX_EXTRA_SLOTS, #527). Zostają na stałe.
 var extra_slots := 0
 ## Władca gracza (#1390, Rulers.innate_id): Zegarmistrz skraca badania. Ustawia go main z profilu; nie trafia do zapisu.
@@ -311,6 +314,8 @@ func start(code: String, current_age: int, economy: Economy, now_ms: int, grid: 
 		return Result.NO_RESOURCES
 	if is_full():
 		queue.append(code)
+		if ResearchConfig.gate_gold(code) > 0:
+			queue_gold[code] = price[EconomyConfig.Res.GOLD]
 	else:
 		jobs.append(Job.new(code, now_ms, duration, price))
 	return Result.OK
@@ -323,7 +328,10 @@ func queued_cost(code: String) -> Array[int]:
 	var a := TechTree.age(code)
 	if TechTree.is_doctrine(code):
 		return ResearchConfig.doctrine_cost(a, doctrine_step(a) - 1)
-	return _own_cost(code)
+	var out := _own_cost(code)
+	if queue_gold.has(code):
+		out[EconomyConfig.Res.GOLD] = queue_gold[code]
+	return out
 
 
 ## Koszt technologii spoza puli doktryn: następny poziom TechTree.AGE_LEVELED (ADR 0244) albo miejsce w drzewku.
@@ -339,6 +347,7 @@ func cancel(code: String, economy: Economy) -> Result:
 		return Result.NOT_QUEUED
 	var refund := queued_cost(code)
 	queue.erase(code)
+	queue_gold.erase(code)
 	for res in refund.size():
 		economy.add(res, refund[res])
 	return Result.OK
@@ -359,6 +368,7 @@ func update(now_ms: int) -> String:
 		var next := queue[0]
 		var price := queued_cost(next)
 		queue.remove_at(0)
+		queue_gold.erase(next)
 		jobs.append(Job.new(next, job.finish_ms(), time_of(next), price))
 	return job.code
 
@@ -384,6 +394,8 @@ func save_data() -> Dictionary:
 		d[ACTIVE_KEYS[i]] = jobs[i].save_data()
 	if not queue.is_empty():
 		d["queue"] = queue.duplicate()
+	if not queue_gold.is_empty():
+		d["queue_gold"] = queue_gold.duplicate()
 	if extra_slots > 0:
 		d["extra_slots"] = extra_slots
 	return d
@@ -395,6 +407,7 @@ func load_data(d: Dictionary, now_ms: int) -> int:
 	levels.clear()
 	jobs.clear()
 	queue.clear()
+	queue_gold.clear()
 	extra_slots = clampi(int(d.get("extra_slots", 0)), 0, ResearchConfig.MAX_EXTRA_SLOTS)
 	var skipped := 0
 	for entry: Variant in d.get("done", []) as Array:
@@ -427,10 +440,17 @@ func load_data(d: Dictionary, now_ms: int) -> int:
 			price.append(maxi(0, int(amount)))
 		jobs.append(Job.new(code, int(a.get("start_ms", now_ms)), maxi(0, int(a.get("duration_ms", 0))), price))
 	# kolejka (#527): tylko technologie, które da się dodać przy trwającym badaniu, najwyżej waiting_capacity
+	var raw_gold: Variant = d.get("queue_gold", {})
+	var saved_gold := raw_gold as Dictionary if raw_gold is Dictionary else {}
 	for entry: Variant in d.get("queue", []) as Array:
 		var code := str(entry)
 		if is_busy() and _can_plan(code) and not RulerPerks.tech_codes().has(code) and queue.size() < waiting_capacity():
 			queue.append(code)
+			var price := ResearchConfig.gate_gold(code)
+			if price > 0:
+				var was := ResearchConfig.gate_gold(code, ResearchConfig.OLD_GATE_GOLD)
+				var paid: Variant = saved_gold.get(code)
+				queue_gold[code] = clampi(int(paid), was, price) if paid is int or paid is float else was
 		else:
 			skipped += 1
 	return skipped

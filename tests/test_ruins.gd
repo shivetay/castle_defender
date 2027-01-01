@@ -231,3 +231,58 @@ func test_migration_matches_game() -> bool:
 	var edge := FileAccess.get_file_as_string("res://supabase/functions/finish_attack/index.ts")
 	assert_true(edge.contains("const MAX_DESTROYED = %d;" % AttackFinish.MAX_DESTROYED), "limit w Edge Function")
 	return true
+
+
+## „Odbuduj od razu” (#1424, ADR 0255): 3 zł razy numer epoki za wszystkie ruiny, całą cenę albo nic.
+func test_rebuild_now() -> bool:
+	assert_eq([Ruins.rebuild_gold(0), Ruins.rebuild_gold(1), Ruins.rebuild_gold(5)], [3, 6, 18], "3 zł na epokę")
+	var ids: Array[int] = [7, 9]
+	var ruins := Ruins.new()
+	var e := Economy.new(0)
+	e.amounts[R.GOLD] = 100
+	assert_true(not ruins.rebuild_now(e, 1, 5000), "bez ruin nic nie kosztuje")
+	ruins.add(ids, 1000, 1)
+	ruins.add([7] as Array[int], 3000, 1)
+	assert_true(not ruins.rebuild_now(e, 1, 3000 + 2 * HOUR), "po czasie ruiny i tak stoją całe")
+	e.amounts[R.GOLD] = 5
+	assert_true(not ruins.rebuild_now(e, 1, 5000), "za mało złota")
+	assert_eq([e.amounts[R.GOLD], ruins.ends.size()], [5, 2], "nic się nie zmienia")
+	e.amounts[R.GOLD] = 100
+	assert_true(ruins.rebuild_now(e, 1, 5000), "odbudowa")
+	assert_eq(e.amounts[R.GOLD], 94, "6 zł w epoce II")
+	assert_true(ruins.is_empty(), "wszystko całe")
+	assert_eq(ruins.rebuilt_ms, 3000, "chwila ostatniego ataku z serwera, nie zegar telefonu")
+	assert_true(not ruins.rebuild_now(e, 1, 5000), "drugi raz nic")
+	assert_eq(e.amounts[R.GOLD], 94, "i nic nie kosztuje")
+	return true
+
+
+## Ponowny odczyt tych samych obron (także po restarcie gry) nie przywraca odbudowanych ruin, a nowy atak robi nowe.
+func test_rebuilt_ruins_stay_rebuilt() -> bool:
+	var ids: Array[int] = [7]
+	var ruins := Ruins.new()
+	var e := Economy.new(0)
+	e.amounts[R.GOLD] = 100
+	ruins.add(ids, 3000, 0)
+	ruins.rebuild_now(e, 0, 5000)
+	var grid := _grid()
+	var d := SaveGame.to_dict(1337, grid, e, BuildQueue.new(), null, null, null, 0, null, 0, null, 0, null, null, null, null,
+			null, null, PveWaves.COUNT, ruins)
+	var back := SaveGame.from_dict(JSON.parse_string(JSON.stringify(d)) as Dictionary, 0).ruins
+	assert_eq(back.rebuilt_ms, 3000, "chwila wraca z zapisu")
+	assert_true(not back.add(ids, 3000, 0) and not back.add(ids, 2000, 0), "stare ataki pominięte")
+	assert_true(back.add(ids, 4000, 0), "nowy atak")
+	d.erase("ruins")
+	assert_eq(SaveGame.from_dict(d, 0).ruins.rebuilt_ms, 0, "starszy zapis")
+	for bad: Variant in ["x", -5, null, []]:
+		back.load_data({"rebuilt_ms": bad})
+		assert_eq(back.rebuilt_ms, 0, "zła wartość: %s" % str(bad))
+	return true
+
+
+## Serwer zna cenę i najdłuższą odbudowę (private.ruin_gold_max).
+func test_server_knows_rebuild_price() -> bool:
+	var sql := FileAccess.get_file_as_string("res://supabase/migrations/20270716100000_small_gold_costs.sql")
+	assert_true(sql.contains("then %d * (private.castle_age(p_new) + 1)" % Ruins.REBUILD_GOLD_PER_AGE), "cena")
+	assert_true(sql.contains("r.now - %d * 3600 * 1000" % (Ruins.rebuild_ms(Ages.COUNT - 1) / HOUR)), "najdłuższa odbudowa")
+	return true

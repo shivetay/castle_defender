@@ -10,7 +10,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `hud.gd` | Główny HUD: układ (prostokąty), stan, dotyk, tryby (oglądanie / budowa / …), skróty do paneli |
 | `hud_painter.gd` | Wygląd HUD-u: rysuje stan `Hud` zestawem `PixelUi` (ADR 0065) |
 | `build_panel.gd` | Pasek wyboru budynków |
-| `queue_panel.gd` | Kolejka: budowa, szkolenie i badania (#1243); przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) |
+| `queue_panel.gd` | Kolejka: budowa, szkolenie i badania (#1243); przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) i pas jeńców (#1424) |
 | `research_panel.gd` | Drzewko badań |
 | `recruit_panel.gd` | Ekran Wojsko / rekrutacja |
 | `attack_panel.gd` / `attack_planner.gd` | Atak i plan manewrów; przyciski stron „Fale 1 i 3: <strona> ▸” (ADR 0232) i „Fale 2 i 4: <strona> ▸” (#834) i znacznik startu na mapie (#601) |
@@ -37,7 +37,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 | `mail_panel.gd` | Poczta władcy (#411): lista wiadomości, wiadomość z nagrodą i Odbierz, Poczta wymaga połączenia |
 | `news_panel.gd` | Tablica (#707, ADR 0085): modal z zakładką Wieści, lista z datą, treść wieści, Wróć; otwarcie oznacza wieści jako obejrzane |
 | `scout_panel.gd` | Zwiady z karty Stanicy zwiadu: zwiad w drodze z czasem powrotu i paskiem, pod nim raporty od najnowszego |
-| `damage_panel.gd` | Zniszczenia z karty Kasztelanii (#711): ruiny po ataku PvP z procentem i czasem odbudowy, dotyk pokazuje budynek |
+| `damage_panel.gd` | Zniszczenia z karty Kasztelanii (#711): ruiny po ataku PvP z procentem i czasem odbudowy, dotyk pokazuje budynek, „Odbuduj od razu” za złoto (ADR 0255) |
 | `scout_notice.gd` | Okno nowego raportu zwiadu z oka przy portrecie: cel, wynik, Atakuj i Odrzuć |
 | `stats_panel.gd` | Statystyki z karty Dworu (#564): zakładki Gospodarka, Zbrojownia i Wojsko, wiersze liczone z danych zamku, odświeżane co sekundę |
 | `ruler_panel.gd` | Widok władcy z portretu: okienko w ramce epoki ze wstęgą z imieniem, portret na tarczy herbowej, perk z badań pod listwą, Poczta i Zamknij w górnych rogach okienka, na dole „Wybierz władcę” albo „Draft władców” (#32, #658, #673, #871) |

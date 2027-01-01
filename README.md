@@ -213,7 +213,7 @@ w sekcji „Następny etap”.
 - Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
   rysunek na każdym poziomie. Epoka V jest otwarta od #1082 (`Ages.OPEN_COUNT` = 5, migracja `open_age_five`), a VI zamknięta i pilnuje
   tego też serwer (`private.open_ages`): zapis z Dworem zamkniętej epoki to `building_locked`. Otwarcie epoki podnosi obie
-  liczby razem. Przejście V → VI to Dwór 25, O19 ★ System fortów zewnętrznych (po nowej O16 Rawelin i O17) i G15 ★, po 20 zł,
+  liczby razem. Przejście V → VI to Dwór 25, O19 ★ System fortów zewnętrznych (po nowej O16 Rawelin i O17) i G15 ★, po 40 zł (ADR 0255),
   368000/303000/303000 i 140 h. Krzywa 59300–123000% kosztu i ×9000–×15000 czasu, premie w tempie 21–25, armia 3 za poziom
   Dworu (do 180), badania od 102400/76800/51200 i 6 h. Paleta `AGE_VI`: ciepły wapień, darń, łupek i granatowy proporzec.
   Inne budynki na 26–30 wyglądają jak na V.5, a fala epoki VI (#1092) ma własne jednostki,
