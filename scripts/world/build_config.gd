@@ -265,6 +265,7 @@ const FORT_TIME_PERCENT := 50
 ## epoki (decyzja właścicielki: koszt zsumowany), np. 10 = dawne 6–10. Przebudowa na epokę V (ADR 0126) kosztuje tyle,
 ## ile mieści gród z 5 Magazynami na IV.5 (1000 + 5 × 29500), bo suma dalszych poziomów (+20%) by się nie zmieściła, a na
 ## epokę VI (ADR 0182) tak samo z 5 Magazynami na V.5 (1000 + 5 × 74000).
+## Każda przebudowa kosztuje też złoto: 20, 40, 60, 80 i 100 zł (#1424, ADR 0255).
 ## Czas przebudowy ma własną krzywą (#947, ADR 0145: +2 h na każdym przejściu): 10 h na epokę II, 26 h na III, 50 h na IV,
 ## 86 h na V i 140 h na VI. Liczby TYMCZASOWE (decyzje właścicielki #262, #104, #607, #947, #956, #1025 i #1084).
 const MANOR_COST: Array = [
@@ -277,27 +278,27 @@ const MANOR_COST: Array = [
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
-	[9000, 7600, 7600, 0],
+	[9000, 7600, 7600, 20],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
-	[27600, 22900, 22900, 0],
+	[27600, 22900, 22900, 40],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
-	[75500, 62200, 62200, 0],
+	[75500, 62200, 62200, 60],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
-	[148000, 122000, 122000, 0],
+	[148000, 122000, 122000, 80],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
 	[0, 0, 0, 0],
-	[368000, 303000, 303000, 0],
+	[368000, 303000, 303000, 100],
 ]
 const MANOR_TIME_S: Array[int] = [0, 0, 0, 0, 0,
 		0, 0, 0, 0, 10 * 3600,

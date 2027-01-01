@@ -18,7 +18,7 @@ select is(private.build_cost(3, 15), '{9120, 3040, 3040, 0}'::bigint[], 'Wieża 
 select is(private.build_cost(0, 11), '{320, 0, 320, 0}'::bigint[], 'wał III.1: koszt z krzywej');
 select is(private.build_cost(5, 11), '{0, 0, 0, 0}'::bigint[], 'Dwór w środku epoki III za darmo (ADR 0123)');
 select is(private.build_cost(5, 13), '{0, 0, 0, 0}'::bigint[], 'Dwór III.3 za darmo');
-select is(private.build_cost(5, 15), '{27600, 22900, 22900, 0}'::bigint[], 'przebudowa Dworu na epokę III: suma dawnych 11–15');
+select is(private.build_cost(5, 15), '{27600, 22900, 22900, 40}'::bigint[], 'przebudowa Dworu na epokę III: suma dawnych 11–15');
 select is(private.build_cost(3, 99), '{147600, 49200, 49200, 0}'::bigint[], 'poziom ponad 30 jak 30 (epoka VI, #1084)');
 
 -- ---- czas budowy (BuildConfig.time_ms) ----

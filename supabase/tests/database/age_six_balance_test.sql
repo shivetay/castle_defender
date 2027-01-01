@@ -8,13 +8,13 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(62);
+select plan(61);
 
 -- ---- koszt i czas budowy ----
 select is(private.build_cost(3, 25), '{59280, 19760, 19760, 0}'::bigint[], 'Wieża V.5 bez zmian: 49400 procent');
 select is(private.build_cost(3, 26), '{71160, 23720, 23720, 0}'::bigint[], 'Wieża VI.1: 59300 procent');
 select is(private.build_cost(3, 30), '{147600, 49200, 49200, 0}'::bigint[], 'Wieża VI.5: 123000 procent');
-select is(private.build_cost(5, 30), '{368000, 303000, 303000, 0}'::bigint[], 'przebudowa Dworu na Cytadelę');
+select is(private.build_cost(5, 30), '{368000, 303000, 303000, 100}'::bigint[], 'przebudowa Dworu na Cytadelę');
 select is(private.build_cost(5, 26), '{0, 0, 0, 0}'::bigint[], 'Dwór ma jeden płatny poziom na epokę (ADR 0123)');
 select is((private.build_cost(53, 16))[4], 967::bigint, 'Kopalnia VI.1: 967 zł');
 select is((private.build_cost(53, 18))[4], 2917::bigint, 'Kopalnia VI.3: 2917 zł');
@@ -43,11 +43,10 @@ select is((private.production_max('{"grid": {"buildings": [[1, 4, 30, 0, 0, 2, 2
 -- ---- badania i fale ----
 select is(private.tech_tree() -> 'O16', '[4, ["O12", "O14"]]'::jsonb, 'O16 Rawelin w epoce V');
 select is(private.tech_tree() -> 'O19', '[4, ["O16", "O17"]]'::jsonb, 'O19 System fortów zewnętrznych w epoce V');
-select is(private.research_tech_cost('O19'), array[67390, 112320, 44925, 20]::bigint[], 'O19: warunek przejścia, 20 zł');
+select is(private.research_tech_cost('O19'), array[67390, 112320, 44925, 40]::bigint[], 'O19: warunek przejścia, 40 zł (ADR 0255)');
 select is(private.research_tech_cost('O16'), array[39740, 66240, 26495, 0]::bigint[], 'O16 bez złota (ADR 0175)');
 select is(private.research_cost(5, 0), '{102400, 76800, 51200, 0}'::bigint[], 'doktryna epoki VI');
 select is(private.doctrine_max_level(5), 5, 'doktryny w epoce VI do poziomu 5');
-select is(private.research_old_price() ? 'G15', false, 'G15 bez ulgi na starą cenę');
 select is(private.open_ages(), 5, 'otwarte epoki I–V (Ages.OPEN_COUNT)');
 select is(private.pve_endless_wave(9999), '{4, 80}'::integer[], 'pułap fal w epoce V, póki epoka VI zamknięta');
 

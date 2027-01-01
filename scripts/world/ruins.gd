@@ -10,7 +10,8 @@ extends RefCounted
 ## bez zmian, a w bitwie ruina broni się jak cały budynek. Lista zniszczeń pochodzi od klienta
 ## atakującego, dopóki serwer nie liczy powtórki (#29), więc kara jest celowo mała.
 ##
-## Stan nie trafia do zapisu gry: po starcie gry klient znowu czyta obrony z serwera. Czas to unix ms.
+## Ruiny nie trafiają do zapisu gry: po starcie gry klient znowu czyta obrony z serwera. Zapisuje się tylko chwila
+## ostatniego ataku, po którym gracz odbudował wszystko od razu za złoto (rebuild_now, ADR 0255). Czas to unix ms.
 ## Liczby TYMCZASOWE.
 @warning_ignore_start("integer_division")
 
@@ -18,19 +19,57 @@ extends RefCounted
 const REBUILD_MIN_BY_AGE: Array[int] = [60, 120, 180, 240, 300, 360]
 const PRODUCTION_PERCENT := 75
 const MS_PER_MIN := 60 * 1000
+## Złoto za odbudowę wszystkich ruin od razu, razy numer epoki zamku od I = 1 (#1424, ADR 0255).
+## Serwer zna ten wydatek z `private.ruin_gold_max`.
+const REBUILD_GOLD_PER_AGE := 3
 
 ## Id budynku → początek i koniec odbudowy (unix ms).
 var starts: Dictionary[int, int] = {}
 var ends: Dictionary[int, int] = {}
+## Ataki zakończone do tej chwili są już odbudowane za złoto, więc ponowny odczyt obron nie przywraca ich ruin.
+var rebuilt_ms := 0
 
 
 static func rebuild_ms(age: int) -> int:
 	return REBUILD_MIN_BY_AGE[clampi(age, 0, REBUILD_MIN_BY_AGE.size() - 1)] * MS_PER_MIN
 
 
+## Cena odbudowy wszystkich ruin od razu w epoce `age` (0 = I).
+static func rebuild_gold(age: int) -> int:
+	return REBUILD_GOLD_PER_AGE * (age + 1)
+
+
+## Odbudowuje od razu wszystkie ruiny za rebuild_gold(age): całą cenę albo nic. False, gdy w chwili `now_ms` nic nie stoi
+## w ruinie albo brakuje złota.
+func rebuild_now(economy: Economy, age: int, now_ms: int) -> bool:
+	if active_at(now_ms).is_empty():
+		return false
+	var cost: Array[int] = [0, 0, 0, 0]
+	cost[EconomyConfig.Res.GOLD] = rebuild_gold(age)
+	if not economy.spend(cost):
+		return false
+	for id: int in starts:
+		rebuilt_ms = maxi(rebuilt_ms, starts[id])
+	starts.clear()
+	ends.clear()
+	return true
+
+
+func save_data() -> Dictionary:
+	return {"rebuilt_ms": rebuilt_ms}
+
+
+## Wczytuje stan z save_data(). Brak pola albo zła wartość: nic nie odbudowano.
+func load_data(d: Dictionary) -> void:
+	var raw: Variant = d.get("rebuilt_ms", 0)
+	rebuilt_ms = maxi(0, int(raw)) if raw is int or raw is float else 0
+
+
 ## Budynki `ids` padły w ataku zakończonym o `at_ms`. Ten sam atak dodany drugi raz niczego nie
 ## zmienia, a późniejszy atak na ten sam budynek zaczyna odbudowę od nowa. Zwraca, czy coś się zmieniło.
 func add(ids: Array[int], at_ms: int, age: int) -> bool:
+	if rebuilt_ms > 0 and at_ms <= rebuilt_ms:
+		return false
 	var changed := false
 	var end := at_ms + rebuild_ms(age)
 	for id in ids:

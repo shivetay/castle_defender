@@ -46,9 +46,11 @@ const BRANCH_SHARE: Array = [
 ]
 ## Koszt zaokrąglony w dół do wielokrotności.
 const COST_ROUND := 5
-## Złoto technologii wymaganej do przejścia do następnej epoki (Ages.TRANSITION_TECHS), razy numer epoki od 0:
-## epoka I 0, II 5, III 10, IV 15, V 20 zł (ADR 0175, ADR 0182). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
-const GATE_GOLD_STEP := 5
+## Złoto technologii wymaganej do przejścia do następnej epoki (Ages.TRANSITION_TECHS) według epoki technologii I–V
+## (ADR 0175, ADR 0182, ADR 0255). Serwer ma je w tabeli `private.research_tech`. TYMCZASOWE.
+const GATE_GOLD: Array[int] = [0, 10, 20, 30, 40]
+## Ceny sprzed ADR 0255: tyle zapłacono za badanie, które czeka w kolejce bez zapisanej ceny (Research.queue_gold).
+const OLD_GATE_GOLD: Array[int] = [0, 5, 10, 15, 20]
 ## Jedno badanie naraz, z U10 Kwatermistrzostwo (#1253, ADR 0218) dwa.
 const RESEARCHERS := 1
 const MAX_RESEARCHERS := 2
@@ -144,10 +146,10 @@ static func work_cut(research: Research) -> int:
 	return WORK_CUT_PER_LEVEL * research.level(WORK_TECH) if research != null else 0
 
 
-## Złoto technologii `code`: GATE_GOLD_STEP razy epoka (0 = I), gdy wymaga jej przejście do następnej epoki, inaczej 0.
-static func gate_gold(code: String) -> int:
+## Złoto technologii `code` z tabeli `table` (GATE_GOLD), gdy wymaga jej przejście do następnej epoki, inaczej 0.
+static func gate_gold(code: String, table: Array[int] = GATE_GOLD) -> int:
 	var tech_age := TechTree.age(code)
-	return GATE_GOLD_STEP * tech_age if Ages.transition_techs(tech_age).has(code) else 0
+	return table[tech_age] if Ages.transition_techs(tech_age).has(code) else 0
 
 
 ## Czas technologii `code` w milisekundach: czas epoki razy mnożnik miejsca w drzewku.

@@ -78,8 +78,8 @@ func test_tech_g31() -> bool:
 	assert_eq(Ages.transition_techs(1), ["G6", "G31"] as Array[String], "warunek przejścia II → III")
 	assert_true(not BuildConfig.is_unlocked(K.GOLD_FOUNDRY, _research(["G30", "G6"])), "bez G31 zablokowana")
 	assert_true(BuildConfig.is_unlocked(K.GOLD_FOUNDRY, _research(["G31"])), "z G31 odblokowana")
-	assert_eq(ResearchConfig.gate_gold("G31"), 5, "złoto technologii przejścia (ADR 0175)")
-	assert_eq(ResearchConfig.tech_cost("G31"), [1350, 675, 675, 5] as Array[int], "koszt G31")
+	assert_eq(ResearchConfig.gate_gold("G31"), 10, "złoto technologii przejścia (ADR 0255)")
+	assert_eq(ResearchConfig.tech_cost("G31"), [1350, 675, 675, 10] as Array[int], "koszt G31")
 	return true
 
 

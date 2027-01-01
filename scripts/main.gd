@@ -413,6 +413,7 @@ var _shop_wait := CastleWait.new()
 var _mail_wait := CastleWait.new()
 var _gift_claim_wait := CastleWait.new()
 var _gift_build_save := CastleWait.new()
+var _captives_wait := CastleWait.new()
 var _finish_body: Dictionary = {}
 var _finish_result: BattleResult
 var _finish_fallen := 0
@@ -523,6 +524,7 @@ func _ready() -> void:
 		scouting = saved.scouting
 		generals = saved.generals
 		target_refresh = saved.target_refresh
+		ruins = saved.ruins
 		doctrine = saved.doctrine
 		terrain = grid.terrain
 	else:
@@ -717,6 +719,7 @@ func _ready() -> void:
 	queue_panel.research_requested.connect(_on_queue_research)
 	queue_panel.buy_slot_requested.connect(_on_queue_buy_slot)
 	queue_panel.ad_requested.connect(_on_ad_requested.bind(-1))
+	queue_panel.captives_requested.connect(_on_captives_requested)
 
 	research_panel = ResearchPanel.new()
 	research_panel.research = research
@@ -779,6 +782,7 @@ func _ready() -> void:
 	layer.add_child(damage_panel)
 	damage_panel.closed.connect(_on_overlay_closed)
 	damage_panel.focus_requested.connect(_on_queue_focus)
+	damage_panel.rebuild_requested.connect(_on_rebuild_requested)
 	hud.damage_pressed.connect(_on_damage_opened)
 	scout_notice = ScoutNotice.new()
 	layer.add_child(scout_notice)
@@ -969,6 +973,8 @@ func _ready() -> void:
 	net.login_reward_loaded.connect(_on_gift_loaded)
 	net.login_reward_claimed.connect(_on_gift_claimed)
 	net.login_reward_built.connect(_on_gift_built)
+	net.captives_loaded.connect(_on_captives_loaded)
+	net.captives_sent.connect(_on_captives_sent)
 	net.google_done.connect(_on_google_done)
 	net.google_conflict.connect(_on_google_conflict)
 	net.google_switched.connect(_on_google_switched)
@@ -1278,7 +1284,7 @@ func _process(delta: float) -> void:
 	_tick()
 	if net != null:
 		for wait: CastleWait in [_castle_wait, _scout_wait, _shop_wait, _mail_wait, _gift_claim_wait,
-				_gift_build_save]:
+				_gift_build_save, _captives_wait]:
 			wait.tick(net, Time.get_ticks_msec())
 	_pump_ads()
 	_wagon_check_left -= delta
@@ -1359,6 +1365,7 @@ func _notification(what: int) -> void:
 				net.refresh_tax()
 				net.refresh_protection()
 				net.refresh_login_reward()
+				net.refresh_captives()
 				net.refresh_wave_rewards()
 			if purchases != null:
 				purchases.wake(Time.get_ticks_msec())
@@ -1425,7 +1432,7 @@ func _save() -> void:
 	defense.prune(recruitment)
 	var save := SaveGame.to_dict(world_seed, grid, economy, queue, research, goods, recruitment,
 			pve_cleared, plan_to_save(attack_plan, _player != null), bots_beaten, defense, attack_target, seal_check, scouting, generals,
-			target_refresh, doctrine, attack_pick, pve_reward_wave)
+			target_refresh, doctrine, attack_pick, pve_reward_wave, ruins)
 	var err := SaveGame.write(SaveGame.PATH, save)
 	if err != OK:
 		push_warning("Nie udało się zapisać gry: %s" % error_string(err))
@@ -3644,8 +3651,10 @@ func _on_player_attack_finished(finish: Dictionary, error: String) -> void:
 	SoundFx.notify()
 	result_panel.show_result(r, got, _finish_fallen, note, _attack_scout_note, _finish_healed, _finish_general,
 			_finish_tent, _finish_wagons)
+	result_panel.attack_id = str(body.get("attack_id", ""))
 	_save()
 	if error.is_empty() and status == AttackFinish.FINISHED:
+		net.refresh_captives()
 		net.flush()  # zapis od razu: odpowiedź serwera przynosi łup (#274)
 
 
@@ -3782,8 +3791,12 @@ func _verify_resolved(e: VerifyWait.Entry, finish: Dictionary) -> void:
 				research.attack_wounded_percent(e.tent, server.won, grid))
 		result_panel.show_result(server, loot.duplicate(), lost.x, note, _attack_scout_note if known else "", lost.y,
 				e.general, e.tent, e.wagons)
+		if not e.bot:
+			result_panel.attack_id = e.attack_id()
 	else:
 		hud.message = message
+	if not e.bot:
+		net.refresh_captives()
 	_save()
 	net.flush()  # zapis od razu: odpowiedź na niego przynosi łup (#274)
 
@@ -3808,8 +3821,12 @@ func _verify_confirmed(e: VerifyWait.Entry, finish: Dictionary, corrected: bool)
 		SoundFx.notify()
 		result_panel.show_result(server, loot.duplicate(), e.fallen, Lang.t(VerifyWait.CORRECTED_NOTE), "", e.healed, -1,
 				e.tent, e.wagons)
+		if not e.bot:
+			result_panel.attack_id = e.attack_id()
 	else:
 		hud.message = Lang.t(VerifyWait.CORRECTED_NOTE) if corrected else message
+	if not e.bot:
+		net.refresh_captives()
 	_save()
 	net.flush()  # zapis od razu: odpowiedź na niego przynosi łup (#274)
 
@@ -4643,9 +4660,22 @@ func _on_damage_opened() -> void:
 	hud.hide_card()
 	_cursor = Rect2i()
 	hud.overlay = true
-	damage_panel.open(ruins, grid, research, _now_ms())
+	damage_panel.open(ruins, grid, research, economy, _now_ms())
 	hud.message = Lang.t(DAMAGE_MESSAGE)
 	queue_redraw()
+
+
+## „Odbuduj od razu” (#1424, ADR 0255): wszystkie ruiny za złoto, cena stoi na przycisku. Zapis idzie od razu i niesie
+## chwilę odbudowy, z której serwer zna wydatek.
+func _on_rebuild_requested() -> void:
+	_tick()
+	var price := Ruins.rebuild_gold(grid.age())
+	if ruins.rebuild_now(economy, grid.age(), _now_ms()):
+		hud.message = Lang.t("Ruiny odbudowane za %d Zł") % price
+		_tick()
+		_save()
+	elif not ruins.is_empty():
+		hud.message = Lang.t("Za mało złota na odbudowę")
 
 
 ## Oko przy portrecie: okno najnowszego raportu zwiadu bez decyzji gracza.
@@ -6350,6 +6380,57 @@ func _on_gift_built(minutes: int, error: String) -> void:
 		_gift.build_pending = 0
 	_tick()
 	_save()
+
+
+# --- Jeńcy (#1424, ADR 0256) --------------------------------------------------------------------------
+
+## Stan jeńców z serwera: pas w Kolejce, zapowiedź na Wyprawie i jeńcy z ostatniego ataku w otwartym oknie wyniku,
+## a po weryfikacji, gdy okno już zamknięte, na pasku.
+func _on_captives_loaded(status: CaptivesNet.Status) -> void:
+	var before := queue_panel.captives
+	queue_panel.captives = status
+	target_picker.captives = status
+	target_picker.queue_redraw()
+	if status == null:
+		_captives_wait.cancel()
+		queue_panel.captives_busy = false
+		return
+	if result_panel.show_captives(status.last_attack, status.last_gain):
+		return
+	if before != null and before.last_attack != status.last_attack and status.last_gain > 0 and not hud.overlay:
+		hud.message = CaptivesNet.gain_text(status.last_gain)
+
+
+## Jeńcy do budowy: serwer musi najpierw znać zlecenie i złoto, więc żądanie czeka na zapis zamku.
+func _on_captives_requested(count: int) -> void:
+	if net == null or not net.is_online():
+		_on_captives_sent(0, SupabaseClient.NETWORK_ERROR)
+		return
+	_tick()
+	if economy.amounts[EconomyConfig.Res.GOLD] < CaptivesNet.SEND_GOLD and not net.has_captives_retry():
+		_on_captives_sent(0, "no_gold")
+		return
+	_captives_wait.start(net, Time.get_ticks_msec(), _send_captives.bind(count))
+
+
+func _send_captives(count: int) -> void:
+	if not net.send_captives(count):
+		_on_captives_sent(0, SupabaseClient.NETWORK_ERROR)
+
+
+## Praca jeńców policzona przez serwer: te same minuty skracają budowę w toku na telefonie. Cenę zdejmuje serwer przy
+## zapisie, który idzie od razu (`loot_applied`).
+func _on_captives_sent(minutes: int, error: String) -> void:
+	queue_panel.captives_busy = false
+	if not error.is_empty():
+		hud.message = CaptivesNet.error_text(error)
+		return
+	_tick()
+	queue.speed_up(minutes * 60000, _now_ms())
+	hud.message = Lang.t(CaptivesNet.SENT_TEXT) % ShopNet.build_text(minutes)
+	_tick()
+	_save()
+	net.flush()
 
 
 func _on_research_requested(code: String) -> void:

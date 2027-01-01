@@ -105,6 +105,8 @@ var scout_ad: int = AdNet.PvpAd.HIDDEN
 var scout_marks: Dictionary[String, Vector2i] = {}
 ## Klucze celów-graczy, które serwer odrzucił jako niedostępne; czyści je nowa lista z serwera
 var _gone: Dictionary[String, bool] = {}
+## Jeńcy z serwera (#1424, ADR 0256); null: stan nieznany, bez zapowiedzi.
+var captives: CaptivesNet.Status
 ## Losuj (#313): cena następnego odświeżenia, czy gracz jest w sieci i czy stać go na nie (ustawia main).
 var refresh_cost := TargetRefresh.BASE_COST
 var refresh_online := false
@@ -507,9 +509,11 @@ func _draw() -> void:
 		PixelIcons.draw_ad_seal(self, scout_ad_rect(view, content_left), true, _pressed == Target.SCOUT_AD,
 				scout_ad == AdNet.PvpAd.SPENT)
 	var status := status_text()
+	var at := status_pos(view, content_right)
 	if not status.is_empty():
-		var at := status_pos(view, content_right)
 		PixelFont.draw_right(self, at.x, at.y, status, Palette.WOOD[3])
+	elif not is_gone(selected_target()):
+		PixelFont.draw_right(self, at.x, at.y, CaptivesNet.target_text(captives, selected_target()), Palette.THATCH[2])
 	var w := int(content_right - content_left)
 	for i in mini(scout_lines.size(), 2):
 		# brakujące surowce w koszcie zwiadu na czerwono, jak koszt ulepszenia na karcie budynku

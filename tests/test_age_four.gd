@@ -128,7 +128,7 @@ func test_age_four_curve() -> bool:
 		forts.append(BuildConfig.time_mult(K.RAMPART, level))
 	assert_eq(forts, [870, 1045, 1245, 1495, 1795], "umocnienia 16–20: 720 + połowa przyrostu")
 	# Dwór (ADR 0123): przebudowa na epokę IV to suma dawnych poziomów 16–20, czas 50 h (#947, ADR 0145)
-	assert_eq(BuildConfig.cost(K.MANOR, 20), [75500, 62200, 62200, 0] as Array[int], "przebudowa Dworu na IV")
+	assert_eq(BuildConfig.cost(K.MANOR, 20), [75500, 62200, 62200, 60] as Array[int], "przebudowa Dworu na IV")
 	assert_eq(BuildConfig.time_ms(K.MANOR, 20), 50 * HOUR, "przebudowa Dworu na IV: 50 h")
 	assert_eq(BuildConfig.time_ms(K.TOWER, 20), 3500 * 60 * 1000, "Wieża IV.5: 58 h")
 	return true

@@ -93,6 +93,10 @@ var killed := 0
 var lost := 0
 ## Przyczyna końca bitwy (Battle.EndReason, #1155); NONE: sam wynik (np. wynik z serwera).
 var reason: int = Battle.EndReason.NONE
+## Atak na gracza, którego wynik pokazuje okno (pusty: bot albo raport obrony), i jeńcy z niego (#1424) z serwera;
+## -1: nic o nich nie wiadomo, bez napisu.
+var attack_id := ""
+var captives := -1
 
 var _pressed := false
 
@@ -112,6 +116,8 @@ func show_result(r: BattleResult, gained: Array[int], fallen_count: int, unlock:
 	killed = r.defenders_killed
 	lost = r.attackers_killed
 	reason = r.end_reason
+	attack_id = ""
+	captives = -1
 	defender = false
 	visible = true
 	_pressed = false
@@ -128,6 +134,16 @@ func show_defense(r: BattleResult, lost_loot: Array[int], note: String = "", gen
 	killed = replay.attackers_killed if replay != null else 0
 	lost = replay.defenders_killed if replay != null else 0
 	reason = replay.end_reason if replay != null and note.is_empty() else Battle.EndReason.NONE
+
+
+## Jeńcy z ataku `id` (#1424): serwer dopisuje ich po rozstrzygnięciu, więc odpowiedź przychodzi już przy otwartym oknie.
+## False: okno pokazuje inny atak albo jest zamknięte.
+func show_captives(id: String, gain: int) -> bool:
+	if not visible or id.is_empty() or attack_id != id:
+		return false
+	captives = gain
+	queue_redraw()
+	return true
 
 
 func close() -> void:
@@ -206,11 +222,11 @@ static func goal_rect(p: Rect2, i: int) -> Rect2:
 
 
 ## Wiersze pod listwą: [ikona (PixelIcons.ACTION albo -1), [[tekst, kolor], ...]]. U obrońcy (`as_defender`)
-## łup to to, co stracił; polegli i ranni stoją w jednym wierszu, zabici wrogowie (`killed_count`) i stracone
+## łup to to, co stracił; polegli, ranni i jeńcy (`captive_count`, #1424; -1: bez napisu) stoją w jednym wierszu, zabici wrogowie (`killed_count`) i stracone
 ## jednostki (`lost_count`, #992) w kolejnym; puste wiersze znikają.
 static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock: String,
 		as_defender: bool = false, scout: String = "", healed_count: int = 0, killed_count: int = 0,
-		lost_count: int = 0, with_tent: bool = false, wagon_count: int = 0) -> Array:
+		lost_count: int = 0, with_tent: bool = false, wagon_count: int = 0, captive_count: int = -1) -> Array:
 	var out: Array = []
 	if not scout.is_empty():
 		out.append([PixelIcons.ACTION_SCOUT, [[scout, Palette.THATCH[2]]]])
@@ -222,6 +238,8 @@ static func lines(r: BattleResult, gained: Array[int], fallen_count: int, unlock
 		losses.append([Lang.t("Polegli: %d") % fallen_count, Palette.ACCENT])
 	if healed_count > 0:
 		losses.append([Lang.t("Ranni wrócili: %d") % healed_count, Palette.VALID])
+	if captive_count >= 0:
+		losses.append([CaptivesNet.gain_text(captive_count), Palette.GOLD[1]])
 	if not losses.is_empty():
 		out.append([-1, losses])
 	var fate: Color = Palette.VALID if r.won else Palette.ACCENT
@@ -298,7 +316,7 @@ func _draw() -> void:
 		return
 	var view := get_viewport_rect().size
 	var age := PixelUi.theme_age
-	var report := lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost, tent, wagons)
+	var report := _report()
 	var p := panel_rect(view, report.size())
 	# miecz po stronie atakującego, tarcza po stronie obrońcy (#673)
 	PixelUi.popup(self, view, p, title(result, defender),
@@ -327,8 +345,11 @@ func _draw() -> void:
 
 
 func _line_count() -> int:
-	return MAX_LINES if result == null else lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost,
-			tent, wagons).size()
+	return MAX_LINES if result == null else _report().size()
+
+
+func _report() -> Array:
+	return lines(result, got, fallen, unlock_text, defender, scout_text, healed, killed, lost, tent, wagons, captives)
 
 
 ## Pasek zniszczeń: wklęsła ramka, wypełnienie w kolorze proporca (u obrońcy czerwone) i procent na środku.

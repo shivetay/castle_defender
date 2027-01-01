@@ -70,7 +70,7 @@ const WAVE_LIMIT_TEXT := "Po samouczku nagrodę daje tylko część wygranych fa
 ## Paczki złota za pieniądze (#894, ADR 0167) w haśle Targu.
 const PURCHASE_TEXT := "Gdy Targ sprzedaje złoto za pieniądze, paczki są w zakładce Złoto, pod darmowymi ofertami. Potrzebujesz do nich konta Google. Każda paczka ma limit na tydzień, a całe kupione złoto limit na sezon. Złoto przepada z końcem sezonu, także kupione. Anulowany zakup nic nie kosztuje, a opłacony dotrze do zamku, nawet gdy zamkniesz grę."
 ## Kasztelania (#711, ADR 0226): lista ruin i odcinki bez Kontrmin.
-const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie."
+const DAMAGE_LIST_TEXT := "Przycisk Zniszczenia na karcie Kasztelanii pokazuje budynki zniszczone w ataku innego gracza i czas ich odbudowy. Dotknięty wiersz prowadzi do budynku na mapie. Przycisk Odbuduj od razu odbudowuje wszystkie ruiny za złoto; bez opłaty odbudują się same."
 const MINE_RISK_TEXT := "Po badaniu Kontrminy przycisk Sprawdź w Kasztelanii zaznacza też na złoto odcinki muru, Bastiony i Kazamaty, pod którymi żaden oddział z Kontrminami nie usłyszy podkopu ani miny."
 ## Wóz taborowy (#1377, ADR 0245): dołączany do wyprawy zamiast oddziału.
 const ATTACHED_TEXT := "Nie broni zamku i nie idzie jako oddział. Dołączasz go na Składzie wyprawy przyciskami - i +, bez zajmowania miejsca oddziału. Im późniejsza epoka, tym więcej wozów weźmie jedna wyprawa. Po wygranej wszystkie wracają z łupem, a po przegranej wszystkie przepadają."
@@ -807,6 +807,7 @@ static func class_entries() -> Array[Entry]:
 	out.append(drill_entry())
 	out.append(tutorial_entry())
 	out.append(revenge_entry())
+	out.append(captives_entry())
 	out.append(start_entry())
 	out.append(fog_plan_entry())
 	out.append(siege_upkeep_entry())
@@ -1065,6 +1066,16 @@ static func revenge_entry() -> Entry:
 	revenge.body.append(Lang.t("Odwet daje drewno, kamień i żywność, ale nie złoto. Ranking zmienia się jak zwykle."))
 	revenge.body.append(Lang.t("Odwetu nie da się pomścić. Napastnik widzi w historii, że to był Odwet."))
 	return revenge
+
+
+## Jeńcy (#1424, ADR 0256): reguła PvP spoza danych gry, obok Odwetu.
+static func captives_entry() -> Entry:
+	var e := Entry.new(Lang.t("Jeńcy"), -1)
+	e.body.append(Lang.t("Wygrany atak na innego gracza daje jeńców: im więcej gwiazdek, tym więcej. Zamki-boty, fale Oblężenia i Odwet jeńców nie dają."))
+	e.body.append(Lang.t("Jeńcy pracują przy budowie. W Kolejce, na zakładce Budynki, wyślesz ich za złoto do budowy w toku, a ta od razu się skróci. Cena jest jedna, bez względu na liczbę jeńców. Im wyższa epoka zamku, tym więcej zrobi każdy."))
+	e.body.append(Lang.t("Wysłani jeńcy znikają. Zamek mieści ich ograniczoną liczbę, a na dobę też jest limit. Nadmiar przepada."))
+	e.body.append(Lang.t("Jeńcy nie jedzą i nie uciekają. Przepadają z końcem sezonu i przy założeniu zamku od nowa. Obrońca niczego przez nich nie traci."))
+	return e
 
 
 ## Utrzymanie machin w złocie (#535, ADR 0146): stawki z SiegeUpkeep, a reguły naliczania spoza danych gry. Stoi

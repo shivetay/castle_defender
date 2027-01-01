@@ -91,7 +91,7 @@ func test_row_shows_building() -> bool:
 	var panel := DamagePanel.new()
 	var shown: Array[int] = []
 	panel.focus_requested.connect(func(building: int) -> void: shown.append(building))
-	panel.open(ruins, castle[0] as BuildGrid, null, T0)
+	panel.open(ruins, castle[0] as BuildGrid, null, Economy.new(T0), T0)
 	panel.activate(DamagePanel.Target.PANEL)
 	assert_true(panel.visible and shown.is_empty(), "dotyk panelu nic nie robi")
 	panel.activate(DamagePanel.Target.ROW)
@@ -114,8 +114,11 @@ func test_texts_fit() -> bool:
 	var r := DamagePanel.row_rect(LEFT, RIGHT, 0)
 	for code: String in ["pl", "en"]:
 		Lang.locale = code
-		for text: String in [DamagePanel.TITLE, DamagePanel.INTACT, DamagePanel.SUMMARY, DamagePanel.PERCENT]:
+		for text: String in [DamagePanel.TITLE, DamagePanel.INTACT, DamagePanel.SUMMARY, DamagePanel.PERCENT, DamagePanel.REBUILD_LABEL,
+				"Ruiny odbudowane za %d Zł", "Za mało złota na odbudowę"]:
 			assert_true(Lang.has_en(text), "EN dla „%s”" % text)
+		assert_eq(PixelUi.cost_button_label(Lang.t(DamagePanel.REBUILD_LABEL), Ruins.rebuild_gold(Ages.COUNT - 1), DamagePanel.REBUILD_W),
+				Lang.t(DamagePanel.REBUILD_LABEL), "%s: napis odbudowy mieści się z ceną" % code)
 		var percent := PixelFont.text_width(Lang.t(DamagePanel.PERCENT) % 100)
 		var time := PixelFont.text_width(Hud.format_time(6 * HOUR - 1))
 		assert_true(DamagePanel.PERCENT_X + percent + DamagePanel.TEXT_GAP <= r.size.x - 3 - time, "%s: procent i czas" % code)
@@ -128,4 +131,22 @@ func test_texts_fit() -> bool:
 							"%s: „%s” mieści się" % [code, building])
 	UnitLook.own_ruler = ""
 	Lang.locale = "pl"
+	return true
+
+
+## „Odbuduj od razu” (ADR 0255): tylko przy ruinach, obok Dalej i Wróć, bez nachodzenia; dotyk wysyła sygnał raz.
+func test_rebuild_button() -> bool:
+	var r := DamagePanel.rebuild_rect(VIEW, LEFT)
+	assert_true(r.size.y >= 12 and not r.intersects(DamagePanel.more_rect(VIEW, RIGHT))
+			and not r.intersects(DamagePanel.close_rect(VIEW, RIGHT)), "osobny przycisk")
+	assert_eq(DamagePanel.target_at(r.get_center(), VIEW, LEFT, RIGHT, 1, 0), DamagePanel.Target.REBUILD, "dotyk przy ruinach")
+	assert_eq(DamagePanel.target_at(r.get_center(), VIEW, LEFT, RIGHT, 0, 0), DamagePanel.Target.NONE, "bez ruin nie ma przycisku")
+	var panel := DamagePanel.new()
+	var got: Array[int] = []
+	panel.rebuild_requested.connect(func() -> void: got.append(1))
+	panel.open(Ruins.new(), BuildGrid.new(TerrainMap.generate(1337)), null, Economy.new(T0), T0)
+	panel.activate(DamagePanel.Target.REBUILD)
+	assert_eq(got.size(), 1, "sygnał")
+	assert_true(panel.visible, "ekran zostaje")
+	panel.free()
 	return true

@@ -21,8 +21,9 @@ Liczby TYMCZASOWE.
 2. **Dwór** kosztuje złoto przy przejściu do nowej epoki: 20 / 40 / 60 / 80 / 100 zł (epoki II–VI).
 3. **„Odbuduj od razu”**: gracz może od razu odbudować wszystkie ruiny po ataku za 3 zł × numer epoki zamku. Bez opłaty
    ruiny odbudowują się same, jak dotąd.
-4. **Technologie przejścia epoki** kosztują dwa razy więcej: 10 / 20 / 30 zł w epokach II / III / IV.
-5. Nowe ceny dotyczą nowych zleceń. Serwer przyjmuje też stare ceny, dopóki gra w starej wersji może wysłać zapis.
+4. **Technologie przejścia epoki** kosztują dwa razy więcej: 10 / 20 / 30 / 40 zł w epokach II / III / IV / V.
+5. Nowe ceny dotyczą nowych zleceń. Serwer przyjmuje też stare ceny, dopóki gra w starej wersji może wysłać zapis
+   (i 2 dni po podniesieniu `min_code` do 3400). Anulowane zlecenie oddaje tyle, ile za nie zapłacono.
 6. Poborca, Kopalnia złota, darmowe oferty, Dar władcy i łup PvP zostają bez zmian.
 
 ## Rozważane opcje
@@ -43,4 +44,5 @@ Liczby TYMCZASOWE.
 ## Dotknięte notatki
 
 - [[Ekonomia i złoto]]: złoto z reklam i nowe wydatki.
+- [[Balans]]: koszt przebudowy Dworu i technologii przejścia.
 - [[Otwarte pytania]]: wpis w „Ustalone”.
