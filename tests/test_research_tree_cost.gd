@@ -29,7 +29,7 @@ func test_deeper_tech_costs_more() -> bool:
 	return true
 
 
-## Złoto kosztują tylko technologie wymagane do przejścia do następnej epoki: 10/20/30/20 zł w epokach II–V
+## Złoto kosztują tylko technologie wymagane do przejścia do następnej epoki: 10/20/30/40 zł w epokach II–V
 ## (ADR 0175, ADR 0255). Reszta, także łańcuch złota G15, kosztuje 0.
 func test_gold_only_for_transition_techs() -> bool:
 	var want := {"G6": 10, "G31": 10, "A12": 20, "G32": 20, "O14": 30, "G33": 30, "O19": 40, "G15": 40}

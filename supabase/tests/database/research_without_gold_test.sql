@@ -1,5 +1,5 @@
 -- Testy badań bez złota (migracja `*_research_without_gold.sql`, ADR 0175), uruchamiane przez `supabase test db` (pgTAP).
--- Kryteria: złoto kosztują tylko technologie przejścia (10/20/30/20 zł, ADR 0255), zapis z ceną przechodzi, tańszy nie,
+-- Kryteria: złoto kosztują tylko technologie przejścia (10/20/30/40 zł, ADR 0255), zapis z ceną przechodzi, tańszy nie,
 -- a zwrot ucięty do pojemności magazynu nie jest ukrytym spadkiem. Stare ceny przejścia: `small_gold_costs_test.sql`.
 begin;
 create extension if not exists pgtap with schema extensions;
