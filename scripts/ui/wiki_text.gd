@@ -100,7 +100,8 @@ const GOLD_BUILDING_TEXT := "Budynek złota: %d poziomy na epokę Dworu, a każd
 const SCOUT_TARGET_TEXT := "Zwiad na gracza idzie tylko tam, gdzie możesz teraz zaatakować. Ostatnio zwiadowany gracz stoi pierwszy w Wyprawie, także po Losuj. Znika na czas, gdy nie możesz go zaatakować."
 ## Zasięg zwiadu z poziomu budynku i jeden budynek zwiadu na zamek (#392): liczby z ScoutConfig.
 const SCOUT_RANGE_TEXT := "Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu."
-const ONE_SCOUT_BUILDING_TEXT := "W zamku stoi tylko jeden taki budynek."
+## Jedyny na zamek budynek, którego opis tego nie mówi: budynki zwiadu (#392) i Kasztelania.
+const ONE_BUILDING_TEXT := "W zamku stoi tylko jeden taki budynek."
 ## Kopalnia złota (#1036): cykle i skrzynia z GoldMine, wspólny odbiór z Poborcą, czego dane nie mówią.
 const GOLD_MINE_TEXT := "Złoto liczy serwer za pełne cykle: na poziomie 1 co 24 h, na 2 co 16 h, od 3 co 8 h, po %d Zł, a od poziomu 4 każdy poziom daje +%d Zł na cykl. Zmiana poziomu zamyka cykl w toku."
 ## Odlewnia złota (#1038) i Mennica (#1039): premie do cyklu Kopalni (GoldMine.FOUNDRY_GOLD, MINT_GOLD) w obu hasłach.
@@ -511,8 +512,8 @@ static func building_body(kind: int) -> PackedStringArray:
 		out.append(Lang.t(VOUCHER_AD_TEXT))
 		out.append(Lang.t(SCOUT_TARGET_TEXT))
 		out.append(Lang.t(SCOUT_RANGE_TEXT) % [ScoutConfig.LEVEL_PERCENT, ScoutConfig.MAX_PERCENT])
-	if kind == BuildingTypes.Kind.SCOUT_HOUSE or kind == BuildingTypes.Kind.SIGNAL_TOWER:
-		out.append(Lang.t(ONE_SCOUT_BUILDING_TEXT))
+	if kind == BuildingTypes.Kind.SCOUT_HOUSE or kind == BuildingTypes.Kind.SIGNAL_TOWER or kind == BuildingTypes.Kind.SEAL_HOUSE:
+		out.append(Lang.t(ONE_BUILDING_TEXT))
 	if kind == BuildingTypes.Kind.DECOY_TOWER:
 		out.append(Lang.t(DECOY_TOWER_TEXT))
 		out.append(Lang.t(DECOY_TRAPS_TEXT) % [DefensePlan.DECOY_TRAPS_PER_TOWER, BuildConfig.DECOY_LIMIT])
