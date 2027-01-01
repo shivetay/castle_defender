@@ -45,13 +45,16 @@ zostają europejskie. Każda nazwa potrzebuje źródła przed kodem; bez źród�
 | Władca | Jednostka | Nazwa | Epoka | Źródło |
 |---|---|---|---|---|
 | Nobunaga | Włócznik | Ashigaru | II | jest |
-| Nobunaga | Drużynnik | Samuraj | II | do potwierdzenia |
-| Nobunaga | Kopijnik | Konny samuraj | II | brak |
+| Nobunaga | Drużynnik | Samuraj | II | jest |
+| Nobunaga | Kopijnik | Konny samuraj | II | jest |
 | Nobunaga | Hakownik | Teppo | IV | jest |
-| Ieyasu | Drab | Ronin | IV | brak |
+| Ieyasu | Drab | Ronin | IV | słabe, do decyzji |
 | Ieyasu | Pikinier | Nagae-yari | IV | jest |
-| Ieyasu | Gwardzista z partyzaną | Hatamoto | V | słabe |
+| Ieyasu | Gwardzista z partyzaną | Hatamoto | V | jest |
 | Ieyasu | Muszkieter | Teppo | V | jest |
+
+Linki do źródeł są w #1455. Ronin jest sporny: pod Osaką (1614–1615) ronini walczyli po stronie Toyotomich, przeciw Ieyasu,
+a do jego wojsk wielu trafiło dopiero po wygranej.
 
 **5. Budynki.** Własne kształty ma Nobunaga w epokach I–III (drewniany zamek górski ze strzechą), a Ieyasu w IV–VI (biały
 donżon z piętrowymi dachami na kamiennej podstawie). Obrys w kratkach się nie zmienia. Dwór to u obu „Goten” (pałac).
