@@ -121,7 +121,8 @@ func test_ornament_images() -> bool:
 							Palette.WOOD[2], Palette.WOOD[3], Palette.THATCH[0], Palette.THATCH[1], Palette.THATCH[2],
 							cloth[0], cloth[1], Palette.INK, Palette.STONE[2]] + Palette.GREY_STONE
 							+ (Palette.DECO.values() if PortraitOrnaments.is_paid(id) else [])
-							+ (TesterLooks.GLOW + [Palette.VALID, Palette.FIRE[4], Palette.GENERAL_METAL[2]] if id >= PortraitOrnaments.TESTER_FIRST else []))
+							+ (TesterLooks.GLOW + [Palette.VALID, Palette.FIRE[4], Palette.GENERAL_METAL[2]] if id >= PortraitOrnaments.TESTER_FIRST else [])
+							+ (JapanLooks.FIELDS[0] + JapanLooks.FIELDS[1] if id >= PortraitOrnaments.JAPAN_FIRST else []))
 					var opaque := 0
 					for y in size.y:
 						for x in size.x:

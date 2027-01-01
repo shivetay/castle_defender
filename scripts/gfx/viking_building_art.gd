@@ -15,10 +15,12 @@ extends RefCounted
 
 ## Kto rządzi zamkiem: NONE to zwykłe budynki. TESTER (#1390) też ma zwykłe budynki, a jego światła i zębatki dokłada
 ## BuildingTextures na gotowym obrazie (TesterLooks.accent). Budynki SALADYN i MANSUR rysuje DesertBuildingArt (#1410),
-## a MOLAY i JUNGINGEN CrusaderBuildingArt (#1432), nigdy pod śniegiem.
-enum Style { NONE, JARL, KONUNG, MIESZKO, JAN, TESTER, SALADYN, MANSUR, MOLAY, JUNGINGEN }
+## a MOLAY i JUNGINGEN CrusaderBuildingArt (#1432), nigdy pod śniegiem. NOBUNAGA i IEYASU rysuje JapanBuildingArt (#1456),
+## ze zwykłym śniegiem.
+enum Style { NONE, JARL, KONUNG, MIESZKO, JAN, TESTER, SALADYN, MANSUR, MOLAY, JUNGINGEN, NOBUNAGA, IEYASU }
 ## Style bez wyglądu z tej klasy (Look) i bez tarcz na murach.
-const PLAIN_STYLES: Array[Style] = [Style.NONE, Style.TESTER, Style.SALADYN, Style.MANSUR, Style.MOLAY, Style.JUNGINGEN]
+const PLAIN_STYLES: Array[Style] = [Style.NONE, Style.TESTER, Style.SALADYN, Style.MANSUR, Style.MOLAY, Style.JUNGINGEN,
+		Style.NOBUNAGA, Style.IEYASU]
 
 ## Najwyższa epoka (indeks) z rysunkami i dachami wikinga; w wyższych są tylko akcenty. U Jana odwrotnie.
 const LAST_OWN_AGE := 2
@@ -130,6 +132,10 @@ static func style_of(ruler: String) -> Style:
 			return Style.MOLAY
 		Rulers.JUNGINGEN:
 			return Style.JUNGINGEN
+		Rulers.NOBUNAGA:
+			return Style.NOBUNAGA
+		Rulers.IEYASU:
+			return Style.IEYASU
 	return Style.TESTER if Rulers.is_tester(ruler) else Style.NONE
 
 

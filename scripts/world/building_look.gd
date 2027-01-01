@@ -3,9 +3,9 @@ extends RefCounted
 ## Nazwy budynków według władcy gracza (#1215, ADR 0192): u wikinga Dwór to w każdej epoce „Długi dom”, a Kapliczka
 ## epoki I „Kamień runiczny”; u Mieszka I Dwór to „Palatium” (#1355, ADR 0238), a u Jana III „Pałac” (#1356). U Saladyna i Al-Mansura
 ## (#1410, ADR 0250) Dwór to „Kasba”, a Kapliczka i Kaplica „Dom mądrości”. U de Molaya i von Jungingena (#1432, ADR 0252)
-## Dwór to „Komandoria”. Reszta budynków, warunki
+## Dwór to „Komandoria”, a u Nobunagi i Ieyasu (#1456, ADR 0254) „Goten”. Reszta budynków, warunki
 ## („wymaga Dworu 5”), zadania i cudze zamki zostają przy nazwach z BuildingTypes. Władcę bierze z UnitLook.own_ruler, a wygląd rysują VikingBuildingArt,
-## DesertBuildingArt i CrusaderBuildingArt.
+## DesertBuildingArt, CrusaderBuildingArt i JapanBuildingArt.
 
 ## Rodzaj → nazwa u wikinga (Jarl i Konung tak samo).
 const VIKING_NAMES: Dictionary[int, String] = {
@@ -25,6 +25,9 @@ const DESERT_NAMES: Dictionary[int, String] = {
 const CRUSADER_NAMES: Dictionary[int, String] = {
 	BuildingTypes.Kind.MANOR: "Komandoria",
 }
+const JAPAN_NAMES: Dictionary[int, String] = {
+	BuildingTypes.Kind.MANOR: "Goten",
+}
 ## Władca → jego nazwy budynków; kto nie ma tu wpisu, ma zwykłe.
 const RULER_NAMES: Dictionary[String, Dictionary] = {
 	Rulers.JARL: VIKING_NAMES,
@@ -35,6 +38,8 @@ const RULER_NAMES: Dictionary[String, Dictionary] = {
 	Rulers.MANSUR: DESERT_NAMES,
 	Rulers.MOLAY: CRUSADER_NAMES,
 	Rulers.JUNGINGEN: CRUSADER_NAMES,
+	Rulers.NOBUNAGA: JAPAN_NAMES,
+	Rulers.IEYASU: JAPAN_NAMES,
 }
 ## Własna nazwa → skrót, gdy nie mieści się na kafelku budowy.
 const SHORT_NAMES: Dictionary[String, String] = {

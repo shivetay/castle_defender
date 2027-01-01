@@ -20,6 +20,10 @@ const EXPECTED: Dictionary[String, Dictionary] = {
 			U.GAMBESON_WARRIOR: "Serwient (Drużynnik)", U.LANCER: "Brat rycerz (Kopijnik)"},
 	Rulers.JUNGINGEN: {U.AXE_WARRIOR: "Knecht (Topornik)", U.GAMBESON_WARRIOR: "Półbrat (Drużynnik)",
 			U.KNIGHT: "Rycerz zakonny (Rycerz)", U.MERCENARY: "Zaciężny (Drab)"},
+	Rulers.NOBUNAGA: {U.SPEARMAN: "Ashigaru (Włócznik)", U.GAMBESON_WARRIOR: "Samuraj (Drużynnik)",
+			U.LANCER: "Konny samuraj (Kopijnik)", U.ARQUEBUSIER: "Teppo (Hakownik)"},
+	Rulers.IEYASU: {U.MERCENARY: "Ashigaru (Drab)", U.PIKEMAN: "Nagae-yari (Pikinier)",
+			U.GUARDSMAN: "Hatamoto (Gwardzista z partyzaną)", U.MUSKETEER: "Teppo (Muszkieter)"},
 }
 
 
@@ -49,11 +53,12 @@ func test_icons() -> bool:
 		assert_eq(PixelIcons.RULER_UNITS[ruler].keys(), UnitLook.RULER_NAMES[ruler].keys(), "%s: ikona do każdej nazwy" % ruler)
 	var ours: Array = PixelIcons.MIESZKO_UNITS.values() + PixelIcons.JAN_UNITS.values() \
 			+ PixelIcons.SALADYN_UNITS.values() + PixelIcons.MANSUR_UNITS.values() \
-			+ PixelIcons.MOLAY_UNITS.values() + PixelIcons.JUNGINGEN_UNITS.values()
+			+ PixelIcons.MOLAY_UNITS.values() + PixelIcons.JUNGINGEN_UNITS.values() \
+			+ PixelIcons.NOBUNAGA_UNITS.values() + PixelIcons.IEYASU_UNITS.values()
 	var seen := {}
 	for rows: Array in PixelIcons.UNITS + PixelIcons.VIKING_UNITS.values() + ours:
 		seen[rows] = true
-	assert_eq(seen.size(), UnitTypes.count() + UnitLook.VIKING_NAMES.size() + 24, "każda ikona jest inna")
+	assert_eq(seen.size(), UnitTypes.count() + UnitLook.VIKING_NAMES.size() + 32, "każda ikona jest inna")
 	for rows: Array in ours:
 		assert_eq(rows.size(), PixelIcons.SIZE, "5 wierszy")
 		for row: String in rows:

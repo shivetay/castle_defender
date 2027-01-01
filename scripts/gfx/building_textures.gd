@@ -18,7 +18,8 @@ var festive := false:
 			festive = on
 			_clear()
 
-## Budynki wikinga, Mieszka I, Jana III, władców testerów, pustyni i krzyżowców (#1215, #1355, #1356, #1390, #1407, #1432): styl całego cache, ustawia go tylko styled().
+## Budynki wikinga, Mieszka I, Jana III, władców testerów, pustyni, krzyżowców i Japonii (#1215, #1355, #1356, #1390, #1407,
+## #1432, #1456): styl całego cache, ustawia go tylko styled().
 var style := VikingBuildingArt.Style.NONE
 ## Osobne cache stylów: własny zamek i cel ataku mogą mieć naraz różne.
 var _styled: Dictionary[int, BuildingTextures] = {}
@@ -42,12 +43,17 @@ const MANSUR_FLAG := -3
 ## Białe proporce krzyżowców z czarnym znakiem (#1432, flag_low).
 const MOLAY_FLAG := -4
 const JUNGINGEN_FLAG := -5
-## Styl z kolorami pustyni → jego proporzec.
+## Proporce władców Japonii (#1456, JapanBuildingArt.flag).
+const NOBUNAGA_FLAG := -6
+const IEYASU_FLAG := -7
+## Styl z kolorami pustyni albo Japonii → jego proporzec.
 const STYLE_FLAGS: Dictionary[int, int] = {
 	VikingBuildingArt.Style.SALADYN: SALADYN_FLAG,
 	VikingBuildingArt.Style.MANSUR: MANSUR_FLAG,
 	VikingBuildingArt.Style.MOLAY: MOLAY_FLAG,
 	VikingBuildingArt.Style.JUNGINGEN: JUNGINGEN_FLAG,
+	VikingBuildingArt.Style.NOBUNAGA: NOBUNAGA_FLAG,
+	VikingBuildingArt.Style.IEYASU: IEYASU_FLAG,
 }
 ## Drzwi na teksturze (#850): lewy górny róg w pikselach obrazu albo NO_DOOR, wykryte raz razem z teksturą.
 ## TorchLights stawia przy nich pochodnię.
@@ -177,6 +183,8 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 		var open_top := m & BuildingTypes.N == 0 and not v and ln != BuildingArt.Lean.NORTH
 		var lit := festive and state == BuildingTypes.State.INTACT and FairyLights.has_lights(kind)
 		_lights[k] = FairyLights.detect(img, kind, open_top, _doors[k]) if lit else ([] as Array[Vector3i])
+		if JapanBuildingArt.is_japan(style):
+			JapanBuildingArt.paint(img, style, kind, lv)  # przed śniegiem, który zna jego dachy
 		if winter:
 			var intact := state == BuildingTypes.State.INTACT
 			SnowCover.apply(img, open_top and not BuildingTypes.is_moat(kind), intact)
@@ -192,6 +200,10 @@ func draw_building(kind: int, level: int, state: int = BuildingTypes.State.INTAC
 			BuildingArt.draw_veteran_banner(img, b)  # barwa ligi zostaje, a nie pustynna
 			_recolor_flags(k, STYLE_FLAGS[style])
 			_mark_flags(img, _flags[k])
+		elif JapanBuildingArt.is_japan(style):
+			_recolor_flags(k, STYLE_FLAGS[style])
+			_paint_flags(img, _flags[k])
+			BuildingArt.draw_veteran_banner(img, b)
 		tex = texture_of(img)
 		_cache[k] = tex
 	return tex
@@ -217,9 +229,25 @@ static func _mark_flags(img: Image, found: Array) -> void:
 				img.set_pixel(f.x + f.z, f.y + y, Palette.SHADOW)
 
 
-## Kolor dolnego rzędu płachty: czerń u de Molaya, poza tym jak flag_color.
+## Płachty proporców w kolorach władcy Japonii; dopiero po śniegu, bo złoto to też kolor strzechy.
+static func _paint_flags(img: Image, found: Array) -> void:
+	for f: Vector4i in found:
+		for i in 3:
+			img.set_pixel(f.x + i * f.z, f.y, flag_color(f.w))
+			if i < 2:  # trzeci piksel to wcięcie
+				img.set_pixel(f.x + i * f.z, f.y + 1, flag_low(f.w))
+
+
+## Kolor dolnego rzędu płachty: czerń u de Molaya, własny u władców Japonii, poza tym jak flag_color.
 static func flag_low(age: int) -> Color:
-	return Palette.SHADOW if age == MOLAY_FLAG else flag_color(age)
+	match age:
+		MOLAY_FLAG:
+			return Palette.SHADOW
+		NOBUNAGA_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.NOBUNAGA)[1]
+		IEYASU_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.IEYASU)[1]
+	return flag_color(age)
 
 
 ## Kolor proporca o wartości `age` z flags(): epoka albo stała władcy (TESTER_FLAG i dalsze).
@@ -233,6 +261,10 @@ static func flag_color(age: int) -> Color:
 			return DesertBuildingArt.flag(VikingBuildingArt.Style.MANSUR)
 		MOLAY_FLAG, JUNGINGEN_FLAG:
 			return DesertBuildingArt.flag(VikingBuildingArt.Style.MOLAY)
+		NOBUNAGA_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.NOBUNAGA)[0]
+		IEYASU_FLAG:
+			return JapanBuildingArt.flag(VikingBuildingArt.Style.IEYASU)[0]
 	return Palette.BUILDING_FLAGS[age]
 
 

@@ -136,7 +136,7 @@ func test_other_rulers_unchanged() -> bool:
 		assert_eq(Rulers.wall_hp(1000, K.GATE, id), 900 if id == Rulers.JARL else 1000, "%s: brama" % id)
 		assert_eq(Rulers.strike_percent(U.RIDER, id, false, true), 100, "%s: konnica" % id)
 		assert_eq(Rulers.dealt_damage(100, U.ARCHER, id, false, false), 90 if id == Rulers.KONUNG else 100, "%s: strzelcy" % id)
-		assert_eq(Rulers.dealt_damage(100, U.AXE_WARRIOR, id, false, false), 100, "%s: lekka w ataku" % id)
+		assert_eq(Rulers.dealt_damage(100, U.AXE_WARRIOR, id, false, false), 90 if id == Rulers.IEYASU else 100, "%s: lekka w ataku" % id)
 	return true
 
 

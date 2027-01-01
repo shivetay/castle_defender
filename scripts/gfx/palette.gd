@@ -304,6 +304,9 @@ const KASBA_GREEN_TILE: Array[Color] = [DESERT_BUILDING[12], DESERT_BUILDING[13]
 const KASBA_WHITE: Array[Color] = [DESERT_BUILDING[16], DESERT_BUILDING[17], DESERT_BUILDING[18], DESERT_BUILDING[19]]
 const PALM_TIMBER: Array[Color] = [DESERT_BUILDING[20], DESERT_BUILDING[21], DESERT_BUILDING[22]]
 
+## Kwiat wiśni na terenie władców Japonii (#1453), od cienia do światła.
+const CHERRY: Array[Color] = [Color("8e4c68"), Color("c87a98"), Color("e6a6bc"), Color("f6d2de")]
+
 ## Pora dnia (#36): mnożnik koloru świata (CanvasModulate), nie kolor do rysowania. Noc, świt,
 ## dzień i zmierzch. Noc jest jasna na tyle, żeby budynki i jednostki dało się rozpoznać na telefonie.
 const DAYLIGHT: Array[Color] = [Color("aab0d8"), Color("ecd0b6"), Color("ffffff"), Color("ecc2a0")]
