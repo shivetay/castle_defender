@@ -310,6 +310,8 @@ var card_tax_armed := -1
 var speed_label := Lang.t("Tempo ×1")
 ## Generał strony gracza w bitwie (#597, Generals.Kind; -1: bez generała): portret w lewym górnym rogu.
 var battle_general := -1
+## Okrzyk generała (BattleShout) w dymku pod medalionem; pusty: cisza.
+var battle_shout := ""
 ## Oddziały strony gracza w bitwie (Battle.squad_tally): rząd obok generała, odświeżany co klatkę przez Main.
 var battle_squads: Array[Vector3i] = []
 ## Strona gracza w bitwie (Battle.Side): kolor ramek oddziałów na polu.
@@ -435,6 +437,16 @@ static func squad_rects(left: float, right: float, general: bool, squads: Array[
 		out.append(Rect2(x, y, w, SQUAD_CHIP_H))
 		x += w + SQUAD_GAP
 	return out
+
+
+## Dymek okrzyku `text` pod medalionem `medal` i pod ostatnim wierszem plakietek oddziałów `chips`, od lewej krawędzi
+## medalionu, z miejscem na ogonek (PixelUi.BUBBLE_TAIL).
+static func shout_rect(medal: Rect2, chips: Array[Rect2], text: String) -> Rect2:
+	var bottom := medal.end.y
+	for chip in chips:
+		bottom = maxf(bottom, chip.end.y)
+	return Rect2(Vector2(medal.position.x, bottom + PixelUi.BUBBLE_TAIL),
+			Vector2(PixelFont.text_width(text), PixelFont.LINE) + 2 * SHIELD_TIP_PAD)
 
 
 ## Czy rząd oddziałów jest widoczny: w bitwie bez nakładki, gdy strona gracza ma oddziały.

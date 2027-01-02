@@ -67,6 +67,9 @@ w sekcji „Następny etap”.
   i wraca na wolne miejsce za 50 zł. Rezerwa nie dowodzi. Serwer liczy wydatki zwolnionych i przywrócenia
   z różnicy zapisów zamku (migracja `generals_reserve`, kolumny `generals_dropped` i `generals_restored`),
   więc zwolnienie nie podnosi górnej granicy złota i PD. Migracja jest na projekcie `castle_defender`.
+  W ataku generał woła w dymku pod swoim portretem (`BattleShout`, sam tekst, 3 s, raz na bitwę każdy okrzyk): na start, w 98. sekundzie, gdy
+  wojsko idzie prosto na donżon, i na odwrót: w ostatnich 10 s albo gdy wycofuje się większość oddziałów na polu i nie ma
+  już rezerw. Podczas zdobywania donżonu nie woła do odwrotu. W falach i powtórkach obrony milczy.
 
 - Perki władcy (#32, etap 11 #133, `scripts/world/ruler_perks.gd`, `RulerPerks`, panel `scripts/ui/ruler_panel.gd`):
   1 miejsce na perk i 6 perków MVP z notatki, wybieranych po dotknięciu portretu władcy w HUD-zie. Zdobywca
