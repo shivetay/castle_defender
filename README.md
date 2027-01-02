@@ -209,7 +209,8 @@ w sekcji „Następny etap”.
   obozy. Na pasie nie stanie budynek, posterunek, patrol ani pułapka, a trasa ataku i postój Ostrzału tak. Zapis zamku, obrona
   i dane na serwerze zostają w kratkach 0..63, plan ataku ma 0..71 (migracja `map_strip`: wyżej niż 63 tylko od wersji 3100).
   Obrony sprzed zmiany tracą powtórkę („Powtórka z poprzedniej wersji gry”), a wynik i łup zostają.
-  Bitwa trwa do 188 s, Gospodarka jest celem do 98 s (o 8 s dłużej, na marsz przez pas), a plan ataku na gracza ma 6 minut.
+  Bitwa trwa do 188 s, Gospodarka jest celem do 98 s (o 8 s dłużej, na marsz przez pas; od tej chwili także bez baszt
+  i pościgu, prosto na donżon, ADR 0257), a plan ataku na gracza ma 6 minut.
 - Szkielet epoki VI (#1084, ADR 0182): poziomy 26–30 to VI.1–VI.5 (pasek: 1730 r.), a Dwór nazywa się Cytadela i ma własny
   rysunek na każdym poziomie. Epoka V jest otwarta od #1082 (`Ages.OPEN_COUNT` = 5, migracja `open_age_five`), a VI zamknięta i pilnuje
   tego też serwer (`private.open_ages`): zapis z Dworem zamkniętej epoki to `building_locked`. Otwarcie epoki podnosi obie

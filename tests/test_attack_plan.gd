@@ -552,6 +552,40 @@ func test_ranged_stands_without_route_after_target() -> bool:
 	return true
 
 
+## Ostrzał z postojem za zamkniętym murem (ADR 0257): strzelcy przebijają się, zamiast stać przed bramą.
+func test_ranged_breaks_into_hold_behind_wall() -> bool:
+	var c := _castle()
+	var ring: Rect2i = c[4]
+	var inside := Vector2i(ring.position.x + 1, ring.end.y - 2)
+	var p := AttackPlan.new()
+	p.add(1, M.RANGED).hold = inside
+	var b := _battle(c, [[U.ARCHER, 4]], [], p)
+	var arrived := false
+	while b.winner == Battle.Winner.NONE and not arrived:
+		b.step()
+		for f in b.fighters:
+			arrived = arrived or f.cell() == inside
+	assert_true(arrived, "łucznicy weszli na postój za murem")
+	return true
+
+
+## Ostrzał po zburzeniu wskazanego celu (ADR 0257): od KEEP_FIRST_S oddział nie stoi, tylko rusza na donżon.
+func test_ranged_goes_for_keep_after_limit() -> bool:
+	var c := _castle()
+	var grid: BuildGrid = c[0]
+	var hut_cell := _cell_of(grid, c[3])
+	var p := AttackPlan.new()
+	p.add(1, M.RANGED, hut_cell)
+	var b := _battle(c, [[U.ARCHER, 4]], [], p)
+	b.step()
+	b.structures[c[3]].hp = 0
+	b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ
+	var keep: Battle.Structure = b.structures[c[1]]
+	b.run()
+	assert_true(keep.hp < keep.max_hp, "łucznicy ostrzelali donżon")
+	return true
+
+
 ## Ostrzał z linią marszu jest deterministyczny: ten sam seed i plan dają ten sam przebieg.
 func test_ranged_march_is_deterministic() -> bool:
 	var c := _castle()

@@ -9,9 +9,10 @@ const TICK_HZ := 30
 const SUB := 256
 ## Limit czasu bitwy; po nim wygrywa obrońca. 8 s ponad 180 z notatki to marsz przez pas dookoła zamku (#1364, ADR 0240).
 const TIME_LIMIT_S := 188
-## Od tej sekundy bitwy atakujący nie burzy już Gospodarki ani Wytwórców z własnego wyboru i idzie na donżon
-## (ADR 0197): reszta limitu zostaje na dojście i zdobycie. Z 90 s przesunięte o marsz przez pas (ADR 0240).
-const ECONOMY_LIMIT_S := 98
+## Od tej sekundy bitwy atakująca piechota i strzelcy idą prosto na donżon: z własnego wyboru nie burzą już Gospodarki,
+## Wytwórców (ADR 0197) ani baszt i nie gonią wroga, którego tylko widzą (ADR 0257). Reszta limitu zostaje na
+## dojście i zdobycie. Z 90 s przesunięte o marsz przez pas (ADR 0240).
+const KEEP_FIRST_S := 98
 ## Szybkość z notatki Jednostki (1–6) to ćwierć kratki na sekundę za punkt: 6 = 1,5 kratki/s.
 const SPEED_SUB_PER_TICK := SUB / 4 / TICK_HZ
 ## Odstęp między uderzeniami jednostki (1 na sekundę).

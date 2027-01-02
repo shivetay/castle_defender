@@ -1,6 +1,6 @@
 # ADR 0094: Priorytety celów atakującego
 
-- **Status:** przyjęty
+- **Status:** przyjęty, część zmieniona przez [[ADR/0257-donzon-pierwszy-od-98-sekundy|ADR 0257]]
 - **Data:** 2026-12-05
 - **Issue:** #756
 
