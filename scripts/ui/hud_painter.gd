@@ -126,6 +126,8 @@ static func _column(hud: Hud, pressed: int) -> void:
 		GeneralCard.draw_medal(hud, Hud.battle_portrait_rect(hud.content_left), hud.battle_general)
 	if hud.shows_battle_squads():
 		_battle_squads(hud)
+	if hud.shows_battle_portrait() and not hud.battle_shout.is_empty():
+		_shout(hud)
 	for i in targets.size():
 		var t := targets[i]
 		var r := Hud.mode_column_rect(hud.content_right, i, icons)
@@ -170,6 +172,15 @@ static func _battle_squads(hud: Hud) -> void:
 			# jednostka bez ikony: pierwsza litera nazwy, jak plakietka oddziału na polu (BattleView)
 			PixelFont.draw_centered(hud, badge, Lang.short(UnitTypes.SHORT_NAMES[sq.x]).left(1), Palette.INK)
 		PixelFont.draw_text(hud, Vector2(badge.end.x + 2, r.position.y + 1), Hud.squad_text(sq), text_col)
+
+
+## Okrzyk generała: dymek w ramce epoki z ogonkiem do medalionu.
+static func _shout(hud: Hud) -> void:
+	var medal := Hud.battle_portrait_rect(hud.content_left)
+	var chips := Hud.squad_rects(hud.content_left, hud.content_right, true, hud.battle_squads)
+	var r := Hud.shout_rect(medal, chips, hud.battle_shout)
+	PixelUi.speech_bubble(hud, r, floorf(medal.get_center().x), hud.age)
+	PixelFont.draw_text(hud, r.position + Hud.SHIELD_TIP_PAD, hud.battle_shout, Palette.INK, true)
 
 
 ## Strzałki wokół ramki podglądu oraz Buduj i Anuluj (#509) przy lewej krawędzi (#661).

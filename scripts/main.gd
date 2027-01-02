@@ -374,6 +374,8 @@ const WAVE_LIMIT_NOTE := "Limit nagród: %d/24 h"
 const WAVE_FAILED_MESSAGE := "Fala bez gońca: bez nagrody"
 ## Czy trwająca bitwa to atak (inaczej fala PvE).
 var _attacking := false
+## Okrzyki generała w trwającym ataku.
+var _shout := BattleShout.new()
 ## Atak na gracza (#240): cel z kopii z serwera (null przy zamku-bocie), czekanie na `start_attack`
 ## i wynik czekający na przyjęcie przez `finish_attack` (treść żądania, wynik, polegli, próby).
 var _player: PlayerCastle
@@ -2481,6 +2483,8 @@ func _update_battle() -> void:
 	hud.battle_side = Battle.Side.ATTACKER if _attacking else Battle.Side.DEFENDER
 	hud.battle_squads.assign(shown.tallies[hud.battle_side])
 	hud.battle_ruler = shown.rulers[hud.battle_side]
+	# okrzyki tylko w ataku: w obronie i powtórce dowodzi komendant obrony
+	hud.battle_shout = BattleShout.text(_shout.update(shown, Time.get_ticks_msec()), hud.battle_general) if _attacking else ""
 	var left_ms := (BattleConfig.time_limit_ticks() - shown.tick) * 1000 / BattleConfig.TICK_HZ
 	var label := Lang.t("Atak") if _attacking else Lang.t("Fala %d") % (_battle_wave + 1)
 	if _replaying:
@@ -3356,6 +3360,7 @@ func _begin_battle(b: Battle) -> void:
 	var army := _battle_army
 	scouting.use_report(_target_key(planner.bot, _player))
 	_attacking = true
+	_shout = BattleShout.new()
 	attack_panel.visible = false
 	planner.show_plan = false
 	planner.queue_redraw()

@@ -103,6 +103,24 @@ static func frame(ci: CanvasItem, r: Rect2, age: int, active: bool = false, disa
 	ci.draw_rect(Rect2(inner.position, Vector2.ONE), c[3])
 
 
+## Wysokość ogonka dymka z wypowiedzią nad jego ramką.
+const BUBBLE_TAIL := 4
+
+
+## Dymek z wypowiedzią: ramka epoki `r` i ogonek w górę, z czubkiem w kolumnie `tip_x`.
+static func speech_bubble(ci: CanvasItem, r: Rect2, tip_x: float, age: int) -> void:
+	frame(ci, r, age)
+	var c := frame_ramp(age)
+	for i in BUBBLE_TAIL + 2:  # dwa ostatnie wiersze otwierają obrys i jasną listwę ramki
+		var y := r.position.y - BUBBLE_TAIL + i
+		if i < BUBBLE_TAIL:
+			ci.draw_rect(Rect2(tip_x - i, y, 2 * i + 1, 1), Palette.SHADOW)
+		var half := mini(i, BUBBLE_TAIL) - 1
+		if half >= 0:
+			ci.draw_rect(Rect2(tip_x - half, y, 2 * half + 1, 1), c[1])
+			ci.draw_rect(Rect2(tip_x - half, y, 1, 1), c[2])
+
+
 ## Przycisk w ramce epoki: napis bez cienia, zawsze na środku (#673: cień i przesunięcie wciśniętego obciążały go
 ## w dół). Wciśnięty albo wybrany ma zamienione listwy i ciemne tło, nieaktywny ciemne tło i przygaszony napis.
 static func framed_button(ci: CanvasItem, r: Rect2, label: String, age: int, active: bool, disabled: bool) -> void:

@@ -57,6 +57,9 @@ class Shown:
 	var rulers: Array[String] = ["", ""]
 	## Stan zniszczeń (states_of).
 	var states: Dictionary = {}
+	## Okrzyki generała (BattleShout): czy atak się wycofuje (attack_retreating) i czy właśnie zdobywa donżon.
+	var retreating := false
+	var capturing := false
 	var fx: Array[PackedInt32Array] = []
 
 
@@ -179,8 +182,22 @@ static func snapshot(b: Battle) -> Shown:
 		out.tallies[side] = b.squad_tally(side)
 		out.rulers[side] = b.ruler_of(side)
 	out.states = states_of(b)
+	out.retreating = attack_retreating(b)
+	out.capturing = b.capture_ticks > 0
 	out.fx = b.take_fx()
 	return out
+
+
+## Czy wycofuje się większość oddziałów ataku, które są na polu, a żadna rezerwa już nie wejdzie.
+static func attack_retreating(b: Battle) -> bool:
+	for squad: Vector3i in b.squad_tally(Battle.Side.ATTACKER):
+		if squad.z == Battle.SquadState.RESERVE:
+			return false
+	var routed: Dictionary[int, bool] = {}
+	for f in b.fighters:
+		if f.side == Battle.Side.ATTACKER and f.alive():
+			routed[f.squad] = b.routed(f)
+	return routed.values().count(true) * 2 > routed.size()
 
 
 ## Pominięta bitwa czeka na decyzję, kto liczy jej resztę (ADR 0251): symulacja stoi. Odwołuje to start_skip.

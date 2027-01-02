@@ -173,6 +173,7 @@ w kolejnych krokach, co ustaliła właścicielka i co zostało otwarte. Zasady s
   - przeciąganie zostaje, doszły strzałki z paskiem jak w Kolejce; wczytywanie, brak sieci (na czerwono) i pusta skrzynka jako tekst na środku.
 - **Stragany w Targu**: karta na cały rząd albo na pół rzędu ma po lewej półkę ze stosem towaru (ikony 12×12, 1–6 sztuk, więcej przy większej ofercie), obok nazwę i ilość. Karta na cały rząd ma przycisk 92×16 z prawej zamiast paska na całą szerokość. Ikona z panelu admina zastępuje towar, pakiet miesza swoje surowce, skrócenie budowy i ×2 zachowują klepsydrę. Trzy oferty w rzędzie i generałowie bez zmian. Tak samo wóz kupca.
 - **Reklamy na górze Targu** (19.12.2026): grupy ofert za reklamę stoją w każdej zakładce nad darmowymi, a ich przycisk ma złotą ikonę odtwarzania przed „Obejrzyj 2/6”. Grupa z wyczerpanym limitem przy otwarciu Targu schodzi pod darmowe; kolejność nie zmienia się do zamknięcia Targu, żeby karty nie skakały pod palcem. W rzędzie wozu kupca oferty za reklamę też są pierwsze.
+- **Okrzyki generała** (02.01.2027): w ataku dymek w ramce epoki z ogonkiem (`PixelUi.speech_bubble`) pod medalionem generała i pod ostatnim wierszem oddziałów, 3 s przy każdym tempie. Start, 98. sekunda (donżon) i odwrót, po dwa teksty przypisane na stałe do generała, bez dźwięku. Obrona i powtórki bez okrzyków.
 
 ## Otwarte
 

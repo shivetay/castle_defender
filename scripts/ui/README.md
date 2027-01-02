@@ -9,6 +9,7 @@ Wejście: dotyk (`InputEventScreenTouch` / `ScreenDrag`); mysz tylko przez emula
 |---|---|
 | `hud.gd` | Główny HUD: układ (prostokąty), stan, dotyk, tryby (oglądanie / budowa / …), skróty do paneli |
 | `hud_painter.gd` | Wygląd HUD-u: rysuje stan `Hud` zestawem `PixelUi` (ADR 0065) |
+| `battle_shout.gd` | Okrzyki generała w ataku: kiedy i co woła w dymku pod medalionem |
 | `build_panel.gd` | Pasek wyboru budynków |
 | `queue_panel.gd` | Kolejka: budowa, szkolenie i badania (#1243); przy budowie w toku przycisk Reklama (skrócenie za reklamę z nagrodą, #33) i pas jeńców (#1424) |
 | `research_panel.gd` | Drzewko badań |
