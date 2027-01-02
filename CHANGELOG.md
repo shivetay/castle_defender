@@ -11,6 +11,24 @@ albo etykieta. Sekcja „Nieopublikowane” zostaje na ręczne wyjątki. Wydanie
 
 ## [Nieopublikowane]
 
+## [0.34.0] - 2027-01-02
+
+### Dodane
+
+- Kasztelania: tylko jedna na zamek (#1446)
+- Władcy Japonii: Nobunaga i Ieyasu (#270) (#1448)
+- Złoto: mniej z reklam, nowe koszty i jeńcy, którzy przyspieszają budowę (#1424) (#1449)
+- Atak: generał woła do ataku, na donżon i do odwrotu (#1462)
+
+### Zmienione
+
+- Dziennik wdrożenia 0.33.0 (#1444)
+- Bitwa: od połowy bitwy atakujący idą prosto na donżon, a strzelcy nie stoją przed bramą (#1461)
+
+### Naprawione
+
+- Bitwa: płynny obraz przy dużych atakach i tempie x4 (#1445)
+
 ## [0.33.0] - 2027-01-01
 
 ### Dodane
