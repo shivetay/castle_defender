@@ -569,6 +569,32 @@ func test_ranged_breaks_into_hold_behind_wall() -> bool:
 	return true
 
 
+## Postój z automatu za zamkniętym murem (ADR 0257): strzelcy też się przebijają i ostrzeliwują donżon.
+func test_ranged_breaks_into_automatic_hold() -> bool:
+	var c := _castle()
+	var grid: BuildGrid = c[0]
+	var p := AttackPlan.new()
+	p.add(1, M.RANGED)
+	var open := _battle(c, [[U.ARCHER, 4]], [], p)
+	while open._sq_fire.is_empty():
+		open.step()
+	var hold: Vector2i = open._sq_fire.values()[0]
+	var fence := Rect2i(hold, Vector2i.ONE).grow(1)
+	for y in range(fence.position.y, fence.end.y):
+		for x in range(fence.position.x, fence.end.x):
+			if Vector2i(x, y) != hold:
+				assert_true(grid.place_on_any_ground(Rect2i(x, y, 1, 1), K.PALISADE) != 0, "palisada wokół postoju")
+	var b := _battle(c, [[U.ARCHER, 4]], [], p)
+	var arrived := false
+	while b.winner == Battle.Winner.NONE and not arrived:
+		b.step()
+		for f in b.fighters:
+			arrived = arrived or f.cell() == hold
+	assert_eq(b._sq_fire.values()[0], hold, "ten sam postój")
+	assert_true(arrived, "łucznicy weszli na postój otoczony palisadą")
+	return true
+
+
 ## Ostrzał po zburzeniu wskazanego celu (ADR 0257): od KEEP_FIRST_S oddział nie stoi, tylko rusza na donżon.
 func test_ranged_goes_for_keep_after_limit() -> bool:
 	var c := _castle()
@@ -577,10 +603,27 @@ func test_ranged_goes_for_keep_after_limit() -> bool:
 	var p := AttackPlan.new()
 	p.add(1, M.RANGED, hut_cell)
 	var b := _battle(c, [[U.ARCHER, 4]], [], p)
-	b.step()
-	b.structures[c[3]].hp = 0
-	b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ
 	var keep: Battle.Structure = b.structures[c[1]]
+	var hut: Battle.Structure = b.structures[c[3]]
+	while hut.hp == hut.max_hp and b.winner == Battle.Winner.NONE:
+		b.step()
+	hut.hp = 0
+	# przed limitem oddział stoi na postoju, z którego donżonu nie dosięga
+	for i in BattleConfig.TICK_HZ:
+		b.step()
+	var before: Array[Vector2i] = []
+	for f in b.fighters:
+		before.append(f.cell())
+		assert_true(not b._rect_in_range(f, keep.rect, b.range_of(f)), "z postoju donżon jest poza zasięgiem")
+	for i in BattleConfig.TICK_HZ:
+		b.step()
+	for k in b.fighters.size():
+		assert_eq(b.fighters[k].cell(), before[k], "przed limitem łucznik %d stoi" % k)
+	b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ
+	for i in BattleConfig.TICK_HZ * 3:
+		b.step()
+	for k in b.fighters.size():
+		assert_true(b.fighters[k].cell() != before[k], "od limitu łucznik %d rusza z postoju" % k)
 	b.run()
 	assert_true(keep.hp < keep.max_hp, "łucznicy ostrzelali donżon")
 	return true

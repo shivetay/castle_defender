@@ -415,15 +415,39 @@ func test_chase_ends_at_time_limit() -> bool:
 	return true
 
 
-## Po limicie jednostka dalej bije wroga, którego ma w zasięgu ciosu.
+## Konnica, jednostki specjalne i machiny po KEEP_FIRST_S zachowują się tak samo jak przed limitem.
+func test_rider_special_and_machine_ignore_time_limit() -> bool:
+	var c := _economy_castle()
+	for unit: int in [U.RIDER, U.FIRE_RAISER, U.DIGGER, U.PERRIER]:
+		var course: Array = []
+		for start: int in [0, BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ]:
+			var b := Battle.create(c[0], c[1], {unit: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
+			var f := _first(b, Battle.Side.ATTACKER)
+			var d := _first(b, Battle.Side.DEFENDER)
+			_put(f, _under(b, c[2], 2))
+			_put(d, _under(b, c[2], 5))
+			b.tick = start
+			var steps: Array = []
+			for i in BattleConfig.TICK_HZ:
+				b.step()
+				steps.append([f.target, f.x, f.y])
+			course.append(steps)
+		assert_eq(course[0], course[1], "jednostka %d: ten sam cel i ruch po limicie" % unit)
+	return true
+
+
+## Po limicie jednostka dalej bije wroga, którego ma w zasięgu: piechur ciosem, łucznik strzałem z miejsca.
 func test_enemy_in_reach_is_struck_after_limit() -> bool:
 	var c := _economy_castle()
-	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
-	var f := _first(b, Battle.Side.ATTACKER)
-	var d := _first(b, Battle.Side.DEFENDER)
-	_put(f, _under(b, c[2], 2))
-	_put(d, _under(b, c[2], 3))
-	b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ
-	b.step()
-	assert_eq(f.target, d.id, "bije wroga obok siebie")
+	for unit: int in [U.AXE_WARRIOR, U.ARCHER]:
+		var b := Battle.create(c[0], c[1], {unit: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
+		var f := _first(b, Battle.Side.ATTACKER)
+		var d := _first(b, Battle.Side.DEFENDER)
+		var at := _under(b, c[2], 2)
+		_put(f, at)
+		_put(d, at + Vector2i(0, maxi(1, b.range_of(f) - 1)))
+		b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ
+		b.step()
+		assert_eq(f.target, d.id, "jednostka %d bije wroga w zasięgu" % unit)
+		assert_eq(f.cell(), at, "jednostka %d nie rusza z miejsca" % unit)
 	return true
