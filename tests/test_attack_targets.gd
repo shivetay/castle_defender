@@ -1,7 +1,7 @@
 extends TestCase
 ## Priorytety celów atakującego (#756, ADR 0094): piechota i strzelcy burzą basztę, która ich ostrzeliwuje,
 ## zanim pójdą dalej na donżon. Kolejność: wróg w zasięgu ciosu → baszta, w której zasięgu stoją → wróg
-## w polu widzenia → Gospodarka i Wytwórcy w polu widzenia, póki nie widać donżonu i nie minęło ECONOMY_LIMIT_S
+## w polu widzenia → Gospodarka i Wytwórcy w polu widzenia, póki nie widać donżonu i nie minęło KEEP_FIRST_S
 ## (ADR 0185, ADR 0197) → marsz na donżon (umocnienie na ścieżce burzą jak dotąd).
 
 const K := BuildingTypes.Kind
@@ -331,13 +331,13 @@ func test_objective_seen_while_chasing() -> bool:
 	return true
 
 
-## Od ECONOMY_LIMIT_S sekund bitwy nikt nie bierze Gospodarki, a trzymany cel przepada (ADR 0197).
+## Od KEEP_FIRST_S sekund bitwy nikt nie bierze Gospodarki, a trzymany cel przepada (ADR 0197).
 func test_economy_ends_at_time_limit() -> bool:
 	var c := _economy_castle()
 	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {}, SPAWN, 1)
 	var f := _first(b, Battle.Side.ATTACKER)
 	_put(f, _under(b, c[2], 1))
-	b.tick = BattleConfig.ECONOMY_LIMIT_S * BattleConfig.TICK_HZ - 1
+	b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ - 1
 	assert_true(b.economy_target(f) != null, "tuż przed limitem chata jest celem")
 	b.tick += 1
 	assert_true(b.economy_target(f) == null, "od limitu chata nie jest celem")
@@ -370,4 +370,84 @@ func test_same_seed_same_result_with_economy() -> bool:
 	b.run()
 	assert_eq(a.checksum(), b.checksum(), "ten sam seed, ten sam przebieg")
 	assert_eq(a.tick, b.tick, "ta sama długość bitwy")
+	return true
+
+
+# --- Donżon pierwszy od KEEP_FIRST_S (ADR 0257) --------------------------------------------------------------------
+
+## Od KEEP_FIRST_S nikt nie bierze baszty, a trzymana przepada, także u jednostki, która stoi w jej zasięgu.
+func test_tower_ends_at_time_limit() -> bool:
+	var c := _castle()
+	var b := Battle.create(c[0], c[1], {U.AXE_WARRIOR: 1}, {}, SPAWN, 1)
+	var f := _first(b, Battle.Side.ATTACKER)
+	_put(f, _below(b, c[2], 3))
+	b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ - 1
+	assert_true(b.tower_target(f) != null, "tuż przed limitem baszta jest celem")
+	b.tick += 1
+	assert_true(b.tower_target(f) == null, "od limitu baszta nie jest celem")
+	assert_eq(f.tower, 0, "trzymana baszta porzucona")
+	return true
+
+
+## Od KEEP_FIRST_S piechota i strzelcy nie gonią wroga, którego tylko widzą, bez rozkazu i w Szturmie na donżon.
+## Oddział ze wskazanym budynkiem i Harcownik, który nie bije budynków, gonią dalej.
+func test_chase_ends_at_time_limit() -> bool:
+	var c := _economy_castle()
+	var grid: BuildGrid = c[0]
+	var hut_cell := grid.buildings[c[2]].position
+	# [jednostka, ma rozkaz, cel rozkazu, czy po limicie dalej goni]
+	for row: Array in [[U.AXE_WARRIOR, false, AttackPlan.NO_TARGET, false], [U.ARCHER, false, AttackPlan.NO_TARGET, false],
+			[U.AXE_WARRIOR, true, AttackPlan.NO_TARGET, false], [U.AXE_WARRIOR, true, hut_cell, true],
+			[U.HARCOWNIK, false, AttackPlan.NO_TARGET, true]]:
+		for late: bool in [false, true]:
+			var b := Battle.create(grid, c[1], {row[0]: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
+			if row[1]:
+				var p := AttackPlan.new()
+				p.add(1, M.FRONTAL, row[2] as Vector2i)
+				b.set_plan(p)
+			var f := _first(b, Battle.Side.ATTACKER)
+			var d := _first(b, Battle.Side.DEFENDER)
+			_put(f, _under(b, c[2], 2))
+			_put(d, _under(b, c[2], 2 + maxi(1, b.range_of(f)) + 2))
+			b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ if late else 0
+			b.step()
+			assert_eq(f.target == d.id, not late or row[3] as bool, "pościg: %s, po limicie: %s" % [row, late])
+	return true
+
+
+## Konnica, jednostki specjalne i machiny po KEEP_FIRST_S zachowują się tak samo jak przed limitem.
+func test_rider_special_and_machine_ignore_time_limit() -> bool:
+	var c := _economy_castle()
+	for unit: int in [U.RIDER, U.FIRE_RAISER, U.DIGGER, U.PERRIER]:
+		var course: Array = []
+		for start: int in [0, BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ]:
+			var b := Battle.create(c[0], c[1], {unit: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
+			var f := _first(b, Battle.Side.ATTACKER)
+			var d := _first(b, Battle.Side.DEFENDER)
+			_put(f, _under(b, c[2], 2))
+			_put(d, _under(b, c[2], 5))
+			b.tick = start
+			var steps: Array = []
+			for i in BattleConfig.TICK_HZ:
+				b.step()
+				steps.append([f.target, f.x, f.y])
+			course.append(steps)
+		assert_eq(course[0], course[1], "jednostka %d: ten sam cel i ruch po limicie" % unit)
+	return true
+
+
+## Po limicie jednostka dalej bije wroga, którego ma w zasięgu: piechur ciosem, łucznik strzałem z miejsca.
+func test_enemy_in_reach_is_struck_after_limit() -> bool:
+	var c := _economy_castle()
+	for unit: int in [U.AXE_WARRIOR, U.ARCHER]:
+		var b := Battle.create(c[0], c[1], {unit: 1}, {U.SHIELDBEARER: 1}, SPAWN, 1)
+		var f := _first(b, Battle.Side.ATTACKER)
+		var d := _first(b, Battle.Side.DEFENDER)
+		var at := _under(b, c[2], 2)
+		_put(f, at)
+		_put(d, at + Vector2i(0, maxi(1, b.range_of(f) - 1)))
+		b.tick = BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ
+		b.step()
+		assert_eq(f.target, d.id, "jednostka %d bije wroga w zasięgu" % unit)
+		assert_eq(f.cell(), at, "jednostka %d nie rusza z miejsca" % unit)
 	return true

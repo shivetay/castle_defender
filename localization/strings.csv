@@ -2602,7 +2602,9 @@ Kartacze,Canister
 Cele w ataku,Targets in attack
 "Piechota i strzelcy najpierw biją wroga w zasięgu, potem basztę, która ich ostrzeliwuje.","Infantry and ranged units first hit an enemy in range, then a tower that shoots at them."
 "Potem gonią wroga w polu widzenia, a bez niego burzą pobliski budynek z Gospodarki albo Wytwórców.","Then they chase an enemy in sight; with none, they wreck a nearby Economy or Crafts building."
-"Gdy zobaczą donżon, a najpóźniej w połowie bitwy, zostawiają te budynki i idą na niego.","Once they see the keep, or at the latest halfway through the battle, they leave those buildings and march on it."
+"Gdy zobaczą donżon, zostawiają te budynki i idą na niego.","Once they see the keep, they leave those buildings and march on it."
+"Najpóźniej w połowie bitwy idą prosto na donżon: nie burzą już baszt i nie gonią wroga, którego tylko widzą.","At the latest halfway through the battle they go straight for the keep: they no longer destroy towers or chase an enemy they merely see."
+Oddział z innym rozkazem najpierw go kończy.,A squad with another order finishes it first.
 Konnica i machiny mają własne cele.,Cavalry and machines have their own targets.
 "Każdy poziom Stanicy zwiadu ponad pierwszy odsłania o %d%% zamku więcej, razem najwyżej %d%%. Liczy się poziom z chwili wysłania zwiadu.","Each level of the Scouts' outpost above the first reveals %d%% more of the castle, up to %d%% in total. The level at the moment you send the scouts counts."
 W zamku stoi tylko jeden taki budynek.,A castle holds only one building of this kind.

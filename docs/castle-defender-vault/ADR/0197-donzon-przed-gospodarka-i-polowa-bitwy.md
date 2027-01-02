@@ -1,6 +1,6 @@
 # ADR 0197: Donżon w polu widzenia przed Gospodarką, a od połowy bitwy marsz na donżon
 
-- **Status:** przyjęty
+- **Status:** przyjęty, część zmieniona przez [[ADR/0257-donzon-pierwszy-od-98-sekundy|ADR 0257]]
 - **Data:** 2026-12-20
 - **Issue:** brak (zgłoszenie właścicielki z testów; uzupełnia #1195)
 

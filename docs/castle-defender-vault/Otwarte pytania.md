@@ -4,6 +4,7 @@ Pytania projektowe do decyzji właściciela oraz braki względem planu / kodu na
 
 ## Ustalone
 
+- Donżon pierwszy od 98 s (2.01.2027): piechota i strzelcy zostawiają wtedy baszty i nie gonią wroga, którego tylko widzą; oddział z własnym rozkazem najpierw go kończy. [[ADR/0257-donzon-pierwszy-od-98-sekundy|ADR 0257]].
 - Balans złota (01.01.2027, #1424): oferty za reklamy dają razem 125 zamiast 240 zł na dobę; nowe małe koszty: Dwór przy przejściu epoki (20–100 zł), odbudowa ruin od razu (3 zł × epoka) i dwa razy droższe technologie przejścia epoki (liczby tymczasowe). [[ADR/0255-balans-zlota-mniej-z-reklam-i-nowe-koszty|ADR 0255]].
 - Jeńcy (01.01.2027, #1424): wygrany atak na gracza daje 2 jeńców za gwiazdkę (bez botów, fal i Odwetu), najwyżej 24 na dobę i 30 w zamku; wysłani za 15 zł (za wysłanie, nie za jeńca) do budowy w toku znikają i skracają ją o 5 minut × numer epoki każdy (liczby tymczasowe). [[ADR/0256-jency-z-atakow-na-graczy|ADR 0256]].
 - Wóz kupca ze skróceniami budowy (29.12.2026, bez issue): docelowo trzy oferty za reklamę, 2 h, 1 h i 30 min, wpisane w panelu admina zamiast obecnych; pierwsza na cały rząd, dwie pod nią. Gdy budowie zostało mniej niż daje skrócenie, przed reklamą okienko o przepadającym czasie jak w [[ADR/0202-reklama-skrocenie-budowy-raz-na-7-dni|ADR 0202]].

@@ -8,14 +8,14 @@ Kto idzie do ataku, wybiera gracz przed planem na ekranie Skład wyprawy, w limi
 
 ## Manewry ataku
 
-Kolejność celów atakującego bez rozkazu i w Szturmie frontalnym / Oskrzydleniu bez wskazanego budynku: wróg w zasięgu ciosu → baszta, w której zasięgu stoi (piechota i strzelcy, nie konnica) → wróg w polu widzenia → budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (piechota i strzelcy, [[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]; tylko póki jednostka nie zobaczy donżonu i nie minie 98 s bitwy, [[ADR/0197-donzon-przed-gospodarka-i-polowa-bitwy|ADR 0197]], [[ADR/0240-pas-bez-zabudowy-wokol-mapy|ADR 0240]]) → marsz na donżon, a umocnienie na ścieżce burzy po drodze ([[ADR/0094-priorytety-celow-atakujacego|ADR 0094]]).
+Kolejność celów atakującego bez rozkazu i w Szturmie frontalnym / Oskrzydleniu bez wskazanego budynku: wróg w zasięgu ciosu → baszta, w której zasięgu stoi (piechota i strzelcy, nie konnica) → wróg w polu widzenia → budynek z zakładki Gospodarka albo Wytwórcy w polu widzenia (piechota i strzelcy, [[ADR/0185-atakujacy-burzy-gospodarke-i-wytworcow|ADR 0185]]; tylko póki jednostka nie zobaczy donżonu i nie minie 98 s bitwy, [[ADR/0197-donzon-przed-gospodarka-i-polowa-bitwy|ADR 0197]], [[ADR/0240-pas-bez-zabudowy-wokol-mapy|ADR 0240]]) → marsz na donżon, a umocnienie na ścieżce burzy po drodze ([[ADR/0094-priorytety-celow-atakujacego|ADR 0094]]). Od 98 s bitwy piechota i strzelcy biją już tylko wroga w zasięgu ciosu i idą na donżon: bez baszt i bez pościgu; oddział z własnym rozkazem najpierw go kończy ([[ADR/0257-donzon-pierwszy-od-98-sekundy|ADR 0257]]).
 Parametry każdego manewru: cel, trasa (0–3 punkty), start (od razu / po X s / po zadaniu innego oddziału), odwrót (np. przy 50% strat).
 Pod mgłą plan nie zdradza budynków (#1323): dotknięcie każdej zakrytej kratki lądu daje punkt trasy, a koniec strzałki można przeciągnąć na dowolną zakrytą kratkę („Cel: miejsce pod mgłą”). Gdy w bitwie nic tam nie stoi, oddział wybiera cel sam.
 
 | Manewr | Co robi oddział | Od epoki |
 | --- | --- | --- |
 | Szturm frontalny | idzie najkrótszą drogą na cel; bez wskazanego budynku po drodze burzy basztę, która go ostrzeliwuje (kolejność celów niżej, [[ADR/0094-priorytety-celow-atakujacego\|ADR 0094]]) | I |
-| Ostrzał z dystansu | idzie na punkt postoju (na planie obszar 3×3) i ostrzeliwuje cel; linią marszu od postoju rusza tylko bez celu w zasięgu (#314); postój liczy bitwa albo gracz przeciąga go na planie (ręczny postój, [[ADR/0073-reczny-postoj-ostrzalu\|ADR 0073]]); na planie zasięg wybranego oddziału z postoju (#730) | I |
+| Ostrzał z dystansu | idzie na punkt postoju (na planie obszar 3×3) i ostrzeliwuje cel; linią marszu od postoju rusza tylko bez celu w zasięgu (#314); postój liczy bitwa albo gracz przeciąga go na planie (ręczny postój, [[ADR/0073-reczny-postoj-ostrzalu\|ADR 0073]]); umocnienie na drodze na postój burzy, a po upadku celu od 98 s idzie na donżon ([[ADR/0257-donzon-pierwszy-od-98-sekundy\|ADR 0257]]); na planie zasięg wybranego oddziału z postoju (#730) | I |
 | Podpalenie | celuje w drewniane budowle | I |
 | Oskrzydlenie | obchodzi zamek bokiem i uderza w wybrany odcinek z flanki | I |
 | Szturm z drabinami | wchodzi na mur w wybranym miejscu, omija bramę (piechota; Drabiniarz jako jej pomocnik skraca wspinanie, [[ADR/0234-pomocnicy-oddzialow\|ADR 0234]]) | II |

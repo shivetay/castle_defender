@@ -90,14 +90,14 @@ class Fighter:
 	var aboard := 0
 	var bailed := false
 	## Priorytety celów (#756, ADR 0094): id baszty, którą atakujący burzy, bo stanął w jej zasięgu, albo 0.
-	## Trzyma się, aż baszta padnie albo jednostka się wycofa.
+	## Trzyma się, aż baszta padnie, jednostka się wycofa albo minie KEEP_FIRST_S (ADR 0257).
 	var tower := 0
 	## Rozstawianie działa epoki VI (#1089): ile ticków działo jeszcze stoi przed strzałem i gdzie stało w ostatnim ticku.
 	var deploy := 0
 	var stood := Vector2i(-1, -1)
 	## Gospodarka i Wytwórcy w polu widzenia (#1195): id budynku, który atakujący burzy, gdy nie ma już wroga
 	## w polu widzenia, albo 0. Trzyma się, aż budynek padnie, jednostka się wycofa, zobaczy donżon albo minie
-	## ECONOMY_LIMIT_S (ADR 0197).
+	## KEEP_FIRST_S (ADR 0197).
 	var economy := 0
 	## Czy jednostka widziała już cel bitwy (donżon): od tej chwili nie bierze Gospodarki ani Wytwórców, także gdy
 	## obejście muru odsunie ją od donżonu (ADR 0197).
@@ -2246,14 +2246,15 @@ func _default_act(f: Fighter) -> void:
 		return
 	_note_objective(f)
 	# kolejność celów atakującego (#756, ADR 0094): wróg w zasięgu ciosu → baszta, która go ostrzeliwuje →
-	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia, póki nie widać donżonu i nie minęło ECONOMY_LIMIT_S
-	# (#1195, ADR 0197) → marsz na cel bitwy (umocnienie na ścieżce burzy po drodze)
+	# wróg w polu widzenia → Gospodarka i Wytwórcy w polu widzenia, póki nie widać donżonu i nie minęło KEEP_FIRST_S
+	# (#1195, ADR 0197) → marsz na cel bitwy (umocnienie na ścieżce burzy po drodze). Od KEEP_FIRST_S zostaje tylko wróg
+	# w zasięgu ciosu i marsz (_keep_first, ADR 0257)
 	if _engaged(f):
 		return
 	var enemy := _enemy_for(f)
 	if _strike_near(f, enemy) or _attack_tower(f):
 		return
-	if enemy != null:
+	if enemy != null and not _keep_first(f):
 		f.target = enemy.id
 		# pościg też idzie po ścieżce: atakujący przebija się przez umocnienia, obrońca czeka
 		_walk(f, enemy.cell(), enemy.x, enemy.y, f.side == Side.ATTACKER)
@@ -3858,7 +3859,8 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 	if o.target == AttackPlan.NO_TARGET and (o.manoeuvre == AttackPlan.Manoeuvre.FRONTAL \
 			or o.manoeuvre == AttackPlan.Manoeuvre.FLANK) and _attack_tower(f):
 		return
-	if enemy != null:
+	# oddział ze wskazanym budynkiem trzyma się planu także po KEEP_FIRST_S (ADR 0257)
+	if enemy != null and not (t.id == objective and _keep_first(f)):
 		f.target = enemy.id
 		_walk(f, enemy.cell(), enemy.x, enemy.y, true)
 		return
@@ -3870,10 +3872,13 @@ func _order_assault(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 
 ## Baszta (BuildingTypes.is_tower) albo dzieło zewnętrzne (is_outwork, #1085), które atakujący piechur albo strzelec ma burzyć (#756, ADR 0094): trzymana
 ## w `Fighter.tower`, póki stoi, a bez niej najbliższa żywa baszta, w której zasięgu (tower_range) jednostka stoi;
-## przy równej odległości niższe id. Null dla obrońcy, konnicy, jednostek specjalnych i machin albo gdy żadna
-## baszta jednostki nie sięga.
+## przy równej odległości niższe id. Null dla obrońcy, konnicy, jednostek specjalnych i machin, gdy żadna
+## baszta jednostki nie sięga, i od KEEP_FIRST_S (trzymana baszta też przepada, ADR 0257).
 func tower_target(f: Fighter) -> Structure:
 	if f.side != Side.ATTACKER or not _tower_breaker(f.unit):
+		return null
+	if _keep_first(f):
+		f.tower = 0
 		return null
 	if f.tower != 0:
 		var held: Structure = structures.get(f.tower, null)
@@ -3897,6 +3902,14 @@ func tower_target(f: Fighter) -> Structure:
 	if best != null:
 		f.tower = best.id
 	return best
+
+
+## Czy atakujący piechur albo strzelec ma już iść prosto na donżon (ADR 0257): od KEEP_FIRST_S nie bierze baszt,
+## Gospodarki ani Wytwórców i nie goni wroga, którego tylko widzi. Nie dla jednostek, które nie biją budynków
+## (Harcownik): pod donżonem nie miałyby co robić.
+func _keep_first(f: Fighter) -> bool:
+	return tick >= BattleConfig.KEEP_FIRST_S * BattleConfig.TICK_HZ and f.side == Side.ATTACKER \
+			and _tower_breaker(f.unit) and not BattleConfig.NO_BUILDING_UNITS.has(f.unit)
 
 
 ## Czy jednostka `unit` atakującego burzy baszty, które ją ostrzeliwują (#756): piechota lekka i ciężka oraz
@@ -3944,12 +3957,12 @@ func _attack_tower(f: Fighter) -> bool:
 ## już wroga w polu widzenia (#1195): trzymany w `Fighter.economy`, póki stoi, a bez niego najbliższy żywy w polu
 ## widzenia (zasięg + AGGRO_EXTRA, do najbliższej kratki budynku); przy równej odległości niższe id. Null dla obrońcy,
 ## konnicy, jednostek specjalnych, machin i jednostek, które nie biją budynków, albo gdy żadnego nie widać.
-## Null (i koniec trzymanego celu) także dla jednostki, która zobaczyła już cel bitwy, i od ECONOMY_LIMIT_S (ADR 0197).
+## Null (i koniec trzymanego celu) także dla jednostki, która zobaczyła już cel bitwy, i od KEEP_FIRST_S (ADR 0197).
 func economy_target(f: Fighter) -> Structure:
 	if f.side != Side.ATTACKER or not _tower_breaker(f.unit) or BattleConfig.NO_BUILDING_UNITS.has(f.unit):
 		return null
 	_note_objective(f)
-	if f.saw_objective or tick >= BattleConfig.ECONOMY_LIMIT_S * BattleConfig.TICK_HZ:
+	if f.saw_objective or _keep_first(f):
 		f.economy = 0
 		return null
 	if f.economy != 0:
@@ -4014,7 +4027,8 @@ func _attack_economy(f: Fighter) -> bool:
 ## i stamtąd strzela. Wróg albo cel w zasięgu: stój i strzelaj, bez podchodzenia. Gdy w zasięgu nie
 ## ma nic, oddział rusza z postoju naprzód: po swojej linii marszu (punkty trasy z planu), a potem
 ## na cel, aż znów coś wejdzie w zasięg. Cel padł i nie ma trasy: oddział stoi i strzela do tego,
-## co podejdzie. Jednostki bez dystansu: jak w szturmie.
+## co podejdzie, a od KEEP_FIRST_S rusza na donżon (ADR 0257). Umocnienie na drodze na postój burzy, zamiast stać przed
+## zamkniętą bramą. Jednostki bez dystansu: jak w szturmie.
 ## Ręczny postój z planu (`o.hold`, #730, ADR 0073): oddział najpierw dochodzi na tę kratkę (wroga w zasięgu bije
 ## po drodze), a cel w zasięgu ostrzeliwuje dopiero z postoju; dalej jak wyżej. Bez `hold` postój liczy automat.
 ## `Fighter.wp`: 0 = w drodze na postój, k ≥ 1 = minął postój i k − 1 punktów linii marszu.
@@ -4031,7 +4045,7 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		var manual := _fire_hold_cell(key, t, r, o.hold, min_range_of(f))
 		if f.cell() != manual:
 			_walk(f, manual, manual.x * BattleConfig.SUB + BattleConfig.SUB / 2,
-					manual.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+					manual.y * BattleConfig.SUB + BattleConfig.SUB / 2, true)
 			return
 		f.wp = 1
 	if t != null and _spares(f.unit, t):
@@ -4045,7 +4059,7 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		var hold := _fire_hold_cell(key, t, r, AttackPlan.NO_TARGET, min_range_of(f))
 		if f.cell() != hold:
 			_walk(f, hold, hold.x * BattleConfig.SUB + BattleConfig.SUB / 2,
-					hold.y * BattleConfig.SUB + BattleConfig.SUB / 2, false)
+					hold.y * BattleConfig.SUB + BattleConfig.SUB / 2, true)
 			return
 	f.wp = maxi(f.wp, 1)
 	# W zasięgu nic: marsz naprzód po linii marszu, potem na cel.
@@ -4058,6 +4072,8 @@ func _order_ranged(f: Fighter, o: AttackPlan.Order, key: int) -> void:
 		f.wp += 1
 	if t != null:
 		_walk_to(f, t, true)
+	elif _keep_first(f):
+		_default_act(f)
 
 
 ## Jedna kratka postoju oddziału na Ostrzał: od strony wejścia, w zasięgu `cells` od budynku-celu, albo
